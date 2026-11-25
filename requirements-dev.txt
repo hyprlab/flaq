@@ -9,3 +9,4 @@ ruff==0.17.0
 #   .venv/bin/python -m playwright install chromium
 playwright==1.61.0
 fakeredis==2.41.0
+emoji==2.16.0  # tools/emoji-data.py builds static/emoji from it

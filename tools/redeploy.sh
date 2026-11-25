@@ -8,7 +8,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 docker compose up -d --build
-port=$(docker compose port "$(docker compose config --services | head -1)" 8000 | cut -d: -f2)
+# The service that publishes the app's port (the others are its database and Redis).
+for svc in $(docker compose config --services); do
+    port=$(docker compose port "$svc" 8000 2>/dev/null | cut -d: -f2) && [ -n "$port" ] && break
+done
 for _ in $(seq 1 30); do
     if curl -fsS "http://127.0.0.1:$port/healthz" >/dev/null 2>&1; then
         echo "Up: http://localhost:$port ($(curl -fsS "http://127.0.0.1:$port/healthz"))"

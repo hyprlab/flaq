@@ -1,4 +1,4 @@
-# The project name, fixed so the container and its volume keep their names
+# The project name, fixed so the containers and volumes keep their names
 # whatever the folder is called.
 name: tack
 
@@ -16,20 +16,57 @@ services:
       - APP_TAGLINE=${APP_TAGLINE:-Self-hosted team messaging, encrypted.}
       # Session signing key. If unset, one is generated and kept in the volume.
       - SECRET_KEY=${SECRET_KEY:-}
-      # Set to 1 when the app is served over HTTPS.
+      # The key every message and file is encrypted with. If unset, one is
+      # generated and kept in the volume: back it up (docs/ENCRYPTION.md).
+      - TACK_MASTER_KEY=${TACK_MASTER_KEY:-}
+      - DATABASE_URL=postgresql://tack:${POSTGRES_PASSWORD:-tack}@tack-db:5432/tack
+      - REDIS_URL=redis://tack-redis:6379/0
+      # Web processes. Each holds thousands of open sockets.
+      - WEB_WORKERS=${WEB_WORKERS:-2}
+      # Set to 1 when the app is served over HTTPS (it should be).
       - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-0}
       # How many reverse proxies sit in front (Cloudflare Tunnel, Caddy...).
       - TRUST_PROXY=${TRUST_PROXY:-0}
       # Cloudflare Turnstile. Usually set up in Settings > Security instead.
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
+      # Web Push contact, sent to browser push services.
+      - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:admin@localhost}
       # Fresh-install defaults. After setup, Settings > Admin wins.
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-1}
-      - WORKER_MINUTES=${WORKER_MINUTES:-15}
-      - ITEMS_PER_PAGE=${ITEMS_PER_PAGE:-40}
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-1024}
     volumes:
       - tack-data:/data
+    depends_on:
+      tack-db:
+        condition: service_healthy
+      tack-redis:
+        condition: service_started
+    restart: unless-stopped
+
+  tack-db:
+    image: postgres:16-alpine
+    container_name: tack-db
+    environment:
+      - POSTGRES_USER=tack
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-tack}
+      - POSTGRES_DB=tack
+    volumes:
+      - tack-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tack -d tack"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  tack-redis:
+    image: redis:7-alpine
+    container_name: tack-redis
+    # Events and presence only: nothing in Redis needs to survive a restart.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
     restart: unless-stopped
 
 volumes:
   tack-data:
+  tack-db:

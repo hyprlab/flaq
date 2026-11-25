@@ -8,6 +8,8 @@
 #   static   ruff (lint, format), check-code.py, check-docs.py, commit messages
 #   tests    pytest without the browser, with the coverage floor
 #   browser  the Playwright suite, visual comparison included
+#   postgres the API's tests against PostgreSQL: TEST_DATABASE_URL, or a
+#            throwaway container on port 55432
 #   image    docker build
 #
 # CI runs each stage in its own job (.github/workflows/ci.yml) by calling this
@@ -65,18 +67,38 @@ browser() {
     "$py" -m pytest -q -m browser
 }
 
+# The API and its rules, against the database production runs on. Tests that
+# reach into SQLite itself (the backup command, the pragmas) stay on SQLite.
+postgres() {
+    step "API tests on PostgreSQL"
+    local url="${TEST_DATABASE_URL:-}" started=""
+    if [ -z "$url" ]; then
+        docker run -d --rm --name tack-check-pg -p 127.0.0.1:55432:5432 -e POSTGRES_USER=tack \
+            -e POSTGRES_PASSWORD=tack -e POSTGRES_DB=tack postgres:16-alpine >/dev/null
+        started=1
+        url=postgresql://tack:tack@127.0.0.1:55432/tack
+        for _ in $(seq 1 30); do docker exec tack-check-pg pg_isready -U tack -q 2>/dev/null && break; sleep 1; done
+    fi
+    local status=0
+    TEST_DATABASE_URL="$url" "$py" -m pytest -q -p no:cacheprovider tests/test_core_*.py tests/test_channels.py \
+        tests/test_conversations.py tests/test_search.py tests/test_files.py tests/test_push.py \
+        tests/test_emoji.py tests/test_settings_profile.py tests/test_admin_people.py || status=$?
+    [ -z "$started" ] || docker stop tack-check-pg >/dev/null
+    return $status
+}
+
 image() {
     step "docker build"
     docker build -q -t "$pkg-check" . >/dev/null && echo "built $pkg-check"
 }
 
 stages=("$@")
-[ ${#stages[@]} -gt 0 ] || stages=(static tests browser image)
+[ ${#stages[@]} -gt 0 ] || stages=(static tests browser postgres image)
 [ "${stages[0]}" != "--fast" ] || stages=(static tests)
 for stage in "${stages[@]}"; do
     case "$stage" in
-        static|tests|browser|image) "$stage" ;;
-        *) echo "unknown stage: $stage (static, tests, browser, image, or --fast)" >&2; exit 2 ;;
+        static|tests|browser|postgres|image) "$stage" ;;
+        *) echo "unknown stage: $stage (static, tests, browser, postgres, image, or --fast)" >&2; exit 2 ;;
     esac
 done
 step "all checks passed: ${stages[*]}"
