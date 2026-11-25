@@ -1,26 +1,34 @@
 # Design system
 
 The interface comes from Hyprfeed's "electric editorial" design: Inter
-everywhere, true neutral greys, and one accent color spent sparingly. It is
-hand-written in the stylesheets in `static/css/`, linked in a fixed order:
-`tokens` (the fonts and every token), `base` (the reset, type, icons and
-controls), `layout` (the shell), `records`, `overlays` (dialogs, the palette,
-the sheet, toasts), `settings` and `pages` (sign-in, setup, errors). Each
-file's rules may override the ones before it. Icons are inline SVG, drawn by
-`{{ icon("name") }}` from `icons.py`.
+everywhere, true neutral greys, and one accent color spent sparingly; Tack's
+accent is violet. It is hand-written in the stylesheets in `static/css/`,
+linked in a fixed order: `tokens` (the fonts and every token), `base` (the
+reset, type, icons and controls), `layout` (the shell), `chat` (the
+conversation, messages, threads), `composer` (writing, autocomplete, the
+message toolbar), `overlays` (dialogs, toasts), `settings`, `pages` (sign-in,
+setup, errors), then one per feature: `panels` (channels, people and the list
+views), `emoji`, `media`, `search`. Each file's rules may override the ones
+before it. Icons are inline SVG from `icons.py`: `{{ icon("name") }}` in
+templates, `icon("name")` in JavaScript, which draws from a sprite the page
+carries once.
 
 ## Principles
 
-- **The accent is scarce.** It marks the brand, new items, and the active
-  state (the current nav row, chip, focused field). Used anywhere else it
-  stops meaning anything.
+- **The accent is scarce.** It marks the brand, unread mention badges, the
+  "New" line, your own reactions, and the active state (the current nav row,
+  chip, focused field, the send button). Used anywhere else it stops meaning
+  anything. Messages that mention you take `--highlight`, a warm yellow, so
+  they read as "for you" rather than "selected".
+- **The conversation is the page.** It fills the window; the sidebar, the
+  message list and the thread pane each scroll on their own, and the page
+  itself never does.
 - **Surfaces carry the hierarchy**, not borders and shadows: `--bg` for the
   page, `--panel` for the sidebar and quiet containers, `--surface` for cards
   and dialogs, `--field` for inputs.
-- **Motion explains where something went.** The sheet rises in from below and
-  leaves through the top, toward the toast that confirms what happened. The
-  record form slides in from the right and leaves the same way. Every
-  animation is off under `prefers-reduced-motion`.
+- **Motion explains where something went.** A dialog rises a little as it
+  opens; the reaction drawer slides open from the reactions it already shows.
+  Every animation is off under `prefers-reduced-motion`.
 - **Nothing shifts.** List rows keep their grid cells when a marker hides; the
   settings window keeps its size between sections; the scrollbar gutter is
   reserved so opening a dialog doesn't move the page.
@@ -43,7 +51,10 @@ Set on `:root` and per theme on `html[data-theme="light"|"dark"]`.
 | `--danger` | Destructive actions and errors; lighter in the dark theme, so it reads at 4.5:1 there as well |
 | `--radius`, `--radius-sm` | 14px for cards and panels, 10px for controls |
 | `--shadow-1`, `--shadow-2` | Resting and raised |
-| `--sidebar-w`, `--topbar-h` | Shell dimensions |
+| `--sidebar-w`, `--topbar-h`, `--thread-w` | Shell dimensions |
+| `--chat`, `--msg-hover` | Behind the messages, and a message under the pointer |
+| `--highlight` | A message that mentions you, and one jumped to |
+| `--online` | The presence dot of someone active |
 
 To rebrand, change the accent tokens in `tokens.css`, in both themes (the dark
 theme uses a slightly different accent for contrast): `--accent`,
@@ -71,17 +82,21 @@ Long-form text uses `.prose` at 16.5px and 1.72.
 | `.navitem`, `.sidebar-label`, `.sidelist`, `.sideitem` | Sidebar rows. `.is-active` adds the `--selected` pill and a short rounded accent bar against its left edge, outside it. |
 | `.topbar`, `.context-title`, `.topbar-actions` | The sticky, blurred bar over the content |
 | `.searchpill`, `.viewswitch`, `.menu`/`.menubtn`/`.menupop`/`.menuopt` | Topbar controls |
-| `.card`, `.row`, `.kicker`, `.new-dot`, `.pinbtn`, `.is-done` | Records as cards or list rows |
-| `.empty`, `.pager`, `.pager-end` | Empty states and paging |
+| `.av`, `.presence` | An avatar (a rounded square; initials on a hue from the id when there is no picture) and its presence dot |
+| `.sideitem.is-unread`, `.conv-icon` | Sidebar conversations: bold when unread, with a `#`, a lock, or a face |
+| `.msg`, `.msg--continued`, `.msg--mention`, `.msg--system`, `.msg-head`, `.msg-body`, `.msg-thread` | A message, grouped under its author's first, highlighted when it names you |
+| `.day-divider`, `.new-divider` | The sticky day label, and the line above the first unread message |
+| `.msgbar`, `.msgbar-btn`, `.msgmenu` | The toolbar over a hovered message, where the reaction drawer sits |
+| `.mention`, `.md-code`, `.md-pre` | Mentions and code in message text |
+| `.composer`, `.composer-tray`, `.composer-bar`, `.ac-pop`, `.ac-item` | Writing a message, attachments waiting to go, and autocomplete |
+| `.thread-pane` | The thread beside the conversation; over it under 1180px |
+| `.typing`, `.offline-bar`, `.jump-recent` | Who is typing, the connection being lost, and the way back to the newest messages |
 | `.modal`, `.modal--wide`, `.modal-head`, `.modal-body` | Dialogs, built on `<dialog>` |
 | `.settings`, `.settings-nav`, `.settings-navitem`, `.settings-head`, `.settings-pane` | The settings window: a rail of sections beside the chosen one; on phones a list that slides into each section |
-| `.slideout`, `.field--grow` | The record form: a full-height panel down the right edge, over the topbar, 40% of the window (the full width on phones), whose notes take the height left. Its dialog carries `data-exit` for the exit animation. |
-| `.sheet`, `.sheet-bar`, `.sheet-article`, `.prose` | The full-height detail view |
-| `.palette` and its parts | The Ctrl/Cmd+K search |
+| `.palette` and its parts | The Ctrl/Cmd+K quick switcher |
 | `.toast`, `.toast--error`, `.toast-action` | Confirmations under the topbar, with an optional action such as Undo in the accent: a dark pill in the light theme, a raised charcoal one in the dark, and a red one for an error in each |
 | `.about-hero`, `.tech-stack`, `.release-list` | The About section |
 | `.auth-card`, `.auth-mark`, `.flash`, `.wizard`, `.wiz-*`, `.error-code` | Sign-in, setup and error pages |
-| `.ptr` | Pull to refresh on touch devices |
 
 ## Interface rules
 
@@ -91,25 +106,29 @@ Long-form text uses `.prose` at 16.5px and 1.72.
 - **Errors are shown; success mostly isn't.** A failed action always says what
   went wrong, in a sentence, as an inline form error or an error toast. A
   success toast is for actions whose result is not already visible (a saved
-  preference, a deleted record with Undo), not for every click.
+  preference, a message saved for later), not for every click.
 - **Undo instead of "Are you sure?"** for anything recoverable. A confirmation
   dialog is kept for what can't be undone: deleting an account.
 - **Optimistic, then honest.** A toggle updates at once and rolls back with an
   error toast if the server refuses.
-- **Every screen has a URL.** Filters, sort, view and the open record are query
-  parameters.
+- **Every screen has a URL.** A conversation is `/c/<id>`, its thread
+  `/c/<id>/t/<thread>`, a message jumped to `/c/<id>/m/<message>`, and every
+  view has its own path; switching screens doesn't reload the page.
 - **A reload keeps your place.** Refreshing brings back the dialog that was
-  open, as it was: the settings section and its scroll, a half-typed record,
-  the search query. Every `<dialog>` gets this by default (one with nothing to
+  open, as it was: the settings section and its scroll, the search query.
+  A half-written message is a draft kept per conversation and thread. Every `<dialog>` gets this by default (one with nothing to
   remember simply reopens); `data-restore="off"` opts one out, and a dialog
   with state registers `remember(id, {save, restore})` from `restore.js` in
   its module. Only a reload restores; arriving at the page any other way
   starts clean.
-- **Keyboard first.** Every action in the sheet has a key, the palette opens
+- **Keyboard first.** Moving between conversations has keys, the switcher opens
   from anywhere, and focus is always visible (`:focus-visible` draws the
   accent outline).
-- **Phones get the same app.** Under 900px the sidebar becomes a drawer; under
-  700px settings goes full screen as a list of sections, each opening with a
-  Back button (Escape goes back too); under 560px the view switch moves into
-  settings.
+- **Phones get the same app.** Under 1180px the thread pane opens over the
+  conversation; under 900px the sidebar becomes a drawer; under 700px settings
+  goes full screen as a list of sections, each opening with a Back button
+  (Escape goes back too), and the formatting buttons fold away.
+- **Sending feels instant.** A message is drawn the moment it is sent, marked
+  as sending, and replaced by the server's copy; a reaction or a save changes
+  at once and rolls back if the server refuses.
 - **American spelling** in everything the interface says.

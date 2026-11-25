@@ -10,13 +10,39 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0 license"></a>
 </p>
 
-Tack is a self-hosted web app that runs in one Docker container with its data
-in a single SQLite volume.
+Tack is team chat you run yourself: channels, direct messages, threads,
+reactions and files, delivered live to everyone, with every message and file
+encrypted at rest on your own server. It runs in Docker with PostgreSQL and
+Redis beside it, and holds hundreds of people connected at once. The web app
+works in any modern browser; desktop and phone apps are planned on the same
+[API](docs/API.md).
 
 ## Features
 
-- Accounts with a first-run setup wizard; the first account is the admin
-- Light and dark themes that follow the system
+- **Channels**, public and private, with topics, descriptions, pins, member
+  management, archiving, and a channel browser
+- **Direct and group messages**, and a note to self
+- **Threads**, with replies that can also go to the channel, and a Threads
+  view of everything you follow
+- **Reactions** from a hover drawer of your favorites or the full emoji
+  picker, and custom emoji
+- **Files of every kind**: drag and drop, paste, progress, image previews, a
+  viewer, video and audio that play in place
+- **Formatting** (bold, italic, strike, code, quotes), @mentions, @here,
+  @channel, #channel links, emoji shortcodes, and slash commands
+- **Notifications** in the browser, also when Tack is closed (Web Push), per
+  conversation, with Do Not Disturb, sounds and unread badges
+- **Presence and status**: active and away, a status with an emoji that
+  clears itself
+- **Search** with `from:`, `in:`, `has:` and dates, a quick switcher (Ctrl K)
+  and keyboard shortcuts for moving around
+- **Saved items**, **Activity** (mentions and reactions), edit and delete,
+  mark unread, typing indicators, drafts kept per conversation
+- **Encryption**: TLS in transit; AES-256-GCM at rest for message text, file
+  names and files; a blind index so search works without plaintext
+  ([ENCRYPTION.md](docs/ENCRYPTION.md))
+- **Admin**: people, deactivation, registration, upload limits; a first-run
+  wizard; light and dark themes
 
 ## Install with Docker Compose
 
@@ -26,7 +52,8 @@ docker compose up -d
 ```
 
 Then open http://localhost:8105. The first visit opens the setup wizard.
-Configuration is covered in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
+Set your own master key before the first start, and serve Tack over HTTPS;
+both are covered in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
 
 ## Documentation
 
@@ -34,6 +61,8 @@ Configuration is covered in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
 | --- | --- |
 | [Documentation](docs/DOCUMENTATION.md) | Configuration, deployment, backups |
 | [Architecture](docs/ARCHITECTURE.md) | How the pieces fit, and why |
+| [API](docs/API.md) | HTTP and WebSocket, for the native apps |
+| [Encryption](docs/ENCRYPTION.md) | What is encrypted, and what that protects against |
 | [Contributing](docs/CONTRIBUTING.md) | Commits, prose style, tests |
 | [Releasing](docs/RELEASING.md) | Versions, the beta and stable channels |
 | [Changelog](CHANGELOG.md) | What changed in each release |

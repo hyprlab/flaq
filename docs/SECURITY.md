@@ -20,12 +20,15 @@ Only the latest stable release receives security fixes.
 | Threat | Defense |
 | --- | --- |
 | Cross-site request forgery | A per-session token on every POST, PUT, PATCH and DELETE, compared in constant time |
-| Cross-site scripting | Jinja autoescaping; user text rendered with `textContent` in JavaScript; foreign HTML through an allowlist sanitizer |
+| Cross-site scripting | Jinja autoescaping; message text escaped before any formatting is applied, so the only markup is the formatter's own; uploads served with a sandboxing Content-Security-Policy, and inline only for types a browser can't run as a page |
 | Clickjacking | `X-Frame-Options: DENY` |
 | Password guessing | Salted hashes (Werkzeug's scrypt/pbkdf2); a throttle of eight failures per account and address per fifteen minutes; optional Cloudflare Turnstile, turned on in Settings > Security only after a challenge passes with the new keys |
 | Open redirects | The post-sign-in `next` must be a same-site path |
 | Session theft | `HttpOnly` and `SameSite=Lax` cookies; `Secure` with `SESSION_COOKIE_SECURE=1`; sign-in ids carry a stamp of the password, so changing or resetting it ends every other session and remember-me cookie of the account |
-| Reading other accounts' data | Every record route checks ownership and answers 404, not 403 |
+| Reading other people's conversations | Every route that takes a conversation, message or file goes through `access.py`, and answers 404, not 403, for what the person may not know exists |
+| A stolen database or disk | Message text, file names and files are encrypted with keys derived from a master key kept apart ([ENCRYPTION.md](ENCRYPTION.md)) |
+| Cross-site WebSocket hijacking | A socket signed in by cookie must come from Tack's own origin |
+| A stolen app token | Only its hash is stored; it can be signed out from Settings > Devices, and it stops with a deactivated account |
 | A default password | There is none: the first account is created in the setup wizard |
 | Stale pages | HTML is served `no-store` |
 | Running as root | The container runs as an unprivileged user |
@@ -36,7 +39,10 @@ Only the latest stable release receives security fixes.
   admin resets passwords in Settings, or with `flask reset-password`.
 - There is no two-factor authentication yet.
 - TLS is the reverse proxy's job.
-- The in-memory sign-in throttle resets when the container restarts.
+- The in-memory sign-in throttle resets when the container restarts, and is
+  counted per web worker.
+- Messages are not end-to-end encrypted: whoever controls the running server
+  can read them ([ENCRYPTION.md](ENCRYPTION.md#what-it-does-not-protect-against)).
 - The Turnstile secret is stored in the database unencrypted, like every other
   setting; whoever can read the volume can read it. It is never sent to a
   browser.

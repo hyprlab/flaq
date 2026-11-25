@@ -4,7 +4,8 @@ Installing, configuring and running Tack.
 
 ## Installing
 
-Tack runs as one Docker container with its data in one volume.
+Tack runs as three containers: the app, PostgreSQL for its data, and Redis
+for carrying events between the app's workers.
 
 ```sh
 mkdir tack && cd tack
@@ -12,10 +13,20 @@ curl -O https://raw.githubusercontent.com/hyprlab/tack/main/docker-compose.yml
 docker compose up -d
 ```
 
-Open `http://<host>:8100`. The first visit opens the setup wizard, which
-creates the admin account. There is no default account or password.
-Changing a password, in Settings > Account or by an admin's reset, signs the
-account out everywhere else; the session that changed it stays signed in.
+Open `http://<host>:8105`. The first visit opens the setup wizard, which
+creates the admin account and the #general and #random channels. There is no
+default account or password. Serve it over HTTPS before anyone uses it for
+real ([Behind a reverse proxy](#behind-a-reverse-proxy)): browsers only allow
+notifications, and Tack only keeps sessions safe, on a secure origin.
+
+Before the first start, set your own master key and database password in a
+`.env` file next to `docker-compose.yml`, and keep a copy of the key
+somewhere other than the server ([ENCRYPTION.md](ENCRYPTION.md)):
+
+```sh
+echo "TACK_MASTER_KEY=$(python3 -c 'import secrets,base64;print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())')" >> .env
+echo "POSTGRES_PASSWORD=$(python3 -c 'import secrets;print(secrets.token_urlsafe(24))')" >> .env
+```
 
 From a clone of the repository, `docker compose up -d --build` builds the
 image from source instead: `docker-compose.override.yml` is picked up
@@ -23,27 +34,38 @@ automatically.
 
 ## Configuration
 
-Everything is optional. Put values in a `.env` file next to
-`docker-compose.yml` (`.env.example` lists them all), then
-`docker compose up -d` to apply.
+Everything is optional. Put values in `.env` (`.env.example` lists them
+all), then `docker compose up -d` to apply.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `IMAGE_TAG` | `latest` | The image to run: `latest` for stable, `beta`, or a version to pin |
 | `APP_NAME` | `Tack` | What the app calls itself |
 | `APP_TAGLINE` | `Self-hosted team messaging, encrypted.` | The line under the name on the sign-in page and in About |
+| `TACK_MASTER_KEY` | generated | The key messages and files are encrypted with ([ENCRYPTION.md](ENCRYPTION.md)). If unset, one is generated and kept in the volume |
+| `POSTGRES_PASSWORD` | `tack` | The database password, used by both containers |
 | `SECRET_KEY` | generated | Signs sessions. If unset, one is generated and kept in the volume |
+| `WEB_WORKERS` | `2` | Web processes. Each holds thousands of open connections; add one per CPU core you want to use |
 | `SESSION_COOKIE_SECURE` | `0` | Set to `1` when the app is served over HTTPS |
 | `TRUST_PROXY` | `0` | How many reverse proxies are in front; see below |
+| `VAPID_SUBJECT` | `mailto:admin@localhost` | The contact browsers' push services are given; use a real address |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | empty | Cloudflare Turnstile keys; see [Turnstile](#turnstile). Usually set in the app instead |
 | `ALLOW_REGISTRATION` | `1` | Whether anyone can create an account |
-| `WORKER_MINUTES` | `15` | How often background work runs; `0` turns it off |
-| `ITEMS_PER_PAGE` | `40` | Records per page |
-| `DATA_DIR` | `/data` | Where the database lives inside the container |
+| `MAX_UPLOAD_MB` | `1024` | The largest file anyone can send |
+| `DATABASE_URL` | set by compose | `postgresql://...`; without it, SQLite in the data volume |
+| `REDIS_URL` | set by compose | Without it, the app runs one worker and keeps events in process |
+| `DATA_DIR` | `/data` | Where files and keys live inside the container |
 
-`ALLOW_REGISTRATION`, `WORKER_MINUTES`, `ITEMS_PER_PAGE` and the Turnstile
-keys are only defaults for a fresh install. Once they are changed in Settings
-(under Admin or Security), what is saved there wins.
+`ALLOW_REGISTRATION`, `MAX_UPLOAD_MB` and the Turnstile keys are only defaults
+for a fresh install. Once they are changed in Settings (under Admin or
+Security), what is saved there wins.
+
+### A small install without PostgreSQL
+
+For a handful of people, Tack also runs as a single container on SQLite: drop
+the `tack-db` and `tack-redis` services and the `DATABASE_URL`, `REDIS_URL`
+and `depends_on` lines from the compose file. It then runs one web process,
+which still holds hundreds of connections.
 
 ## Turnstile
 
@@ -91,11 +113,38 @@ read, which the changelog says.
 ## Behind a reverse proxy
 
 Behind Cloudflare Tunnel, Caddy, Traefik or nginx, set `TRUST_PROXY` to the
-number of proxies in front, usually `1`. The app then takes the client's
-address and the scheme from the `X-Forwarded-*` headers, which the sign-in
-throttle and redirects need. Setting it higher than the real number lets a
-client forge its address. With HTTPS at the proxy, also set
+number of proxies in front, usually `1`, so the app takes the client's address
+and scheme from the `X-Forwarded-*` headers. Setting it higher than the real
+number lets a client forge its address. With HTTPS at the proxy, also set
 `SESSION_COOKIE_SECURE=1`.
+
+The proxy must pass WebSockets through (`/api/v1/ws`) and allow large uploads
+and long-lived connections. Caddy and Cloudflare Tunnel do both by default:
+
+```
+chat.example.com {
+    reverse_proxy 127.0.0.1:8105
+}
+```
+
+nginx needs to be told:
+
+```
+location / {
+    proxy_pass http://127.0.0.1:8105;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 1h;
+    client_max_body_size 1100m;
+}
+```
+
+with `map $http_upgrade $connection_upgrade { default upgrade; '' close; }` in
+the `http` block.
 
 ## Updating
 
@@ -108,18 +157,20 @@ existing install needs something done by hand; the changelog says what.
 
 ## Backups
 
-Everything is in the volume: the SQLite database and the generated secret key.
-For a consistent copy while the app runs:
+An instance is three things, and a backup needs all three:
 
-```sh
-docker exec tack flask backup /data/backup-$(date +%F).db
-docker cp tack:/data/backup-$(date +%F).db .
-```
+1. **The database.** `docker exec tack-db pg_dump -U tack -Fc tack > tack-$(date +%F).dump`
+   while it runs. Restore into an empty database with `pg_restore`.
+2. **The data volume** (`tack-data`): uploaded files, encrypted, and the
+   generated keys. Copy it with the app stopped, or with any tool that
+   snapshots volumes.
+3. **The master key**, kept somewhere else as well. It is `TACK_MASTER_KEY` in
+   `.env`, or `.master_key` in the data volume when it was generated. Without
+   it, the database and the files are unreadable, which is the point of
+   encrypting them, and also why the key must not live only beside them.
 
-`flask backup` uses SQLite's online backup API; copying the `.db` file by hand
-while the app writes can produce a torn copy. To restore, stop the container,
-replace `tack.db` in the volume (and remove any `-wal` and `-shm` files
-beside it), and start it again.
+On SQLite, `docker exec tack flask backup /data/backup-$(date +%F).db` writes
+a consistent copy of the database while the app runs.
 
 ## Commands
 
@@ -129,7 +180,7 @@ Run inside the container:
 | --- | --- |
 | `flask create-user EMAIL [--admin] [--name NAME]` | Create an account; asks for the password |
 | `flask reset-password EMAIL` | Set a new password; the way back in for a locked-out admin |
-| `flask backup PATH` | Write a consistent copy of the database |
+| `flask backup PATH` | Write a consistent copy of an SQLite database (PostgreSQL: `pg_dump`, above) |
 | `flask turnstile status`, `flask turnstile off` | Show whether Turnstile is on; turn it off when nobody can sign in |
 
 ```sh
@@ -144,13 +195,30 @@ its database, without signing in. The image's `HEALTHCHECK` uses it, so
 
 ## Keyboard
 
-| Key | Where | What it does |
-| --- | --- | --- |
-| Ctrl K, ⌘K or `/` | anywhere | Search |
-| `n` | the list | New record |
-| `j`, `k` | a record | Next, previous |
-| `p`, `d`, `e` | a record | Pin, mark as done, edit |
-| Esc | a dialog | Close it |
+| Key | What it does |
+| --- | --- |
+| Ctrl K, ⌘K | Jump to a conversation or person, or search messages |
+| Alt ↑, Alt ↓ | Previous, next conversation |
+| Alt Shift ↑, Alt Shift ↓ | Previous, next unread conversation |
+| Ctrl Shift K | New message |
+| Ctrl Shift L | Browse channels |
+| Ctrl Shift T, Ctrl Shift A | Threads, Activity |
+| Esc | Mark the conversation read; close a dialog |
+| Enter, Shift Enter | Send, new line (swapped by a preference) |
+| ↑ in an empty message box | Edit your last message |
+| Ctrl B, Ctrl I, Ctrl Shift X | Bold, italic, strikethrough |
+| Ctrl / | All shortcuts |
+
+On a Mac, ⌘ stands in for Ctrl.
+
+## Scaling
+
+One gevent worker holds thousands of idle connections; what limits an
+instance is how many messages it delivers per second, which grows with the
+number of people in the busiest channels. `tools/loadtest.py` measures it
+against a running instance. Add workers with `WEB_WORKERS` (Redis keeps them
+in step), and give PostgreSQL a larger `shared_buffers` once the database is
+measured in gigabytes.
 
 ## Troubleshooting
 
@@ -163,14 +231,25 @@ persistent, so a new key is generated each time. Keep the volume, or set
 `SECRET_KEY`.
 
 **"Too many attempts."** Eight failed sign-ins for one account from one
-address lock that pair out for fifteen minutes. Restarting the container
-clears it. Behind a proxy without `TRUST_PROXY`, every client shares the
-proxy's address.
+address lock that pair out for fifteen minutes, per web worker. Restarting
+the container clears it. Behind a proxy without `TRUST_PROXY`, every client
+shares the proxy's address.
+
+**"Reconnecting…" never goes away.** The reverse proxy isn't passing
+WebSockets through; see [Behind a reverse proxy](#behind-a-reverse-proxy).
+
+**Messages appear for some people only after a reload.** Several web workers
+without Redis: each only hears its own events. Set `REDIS_URL`, or
+`WEB_WORKERS=1`.
+
+**No notifications.** Browsers allow them only on HTTPS (or localhost), and
+only after the person turns them on in Settings > Notifications.
 
 **The challenge on the sign-in page fails for everyone.** The Turnstile
 widget no longer lists the hostname the app is reached on. Run
 `docker exec tack flask turnstile off`, fix the hostname list in the
 Cloudflare dashboard, then turn it back on in Settings > Security.
 
-**The container stays unhealthy.** `docker compose logs` shows why. The usual
-cause is a volume the container user (uid 1000) can't write to.
+**The container stays unhealthy.** `docker compose logs tack` shows why. The
+usual causes are a volume the container user (uid 1000) can't write to, or a
+`POSTGRES_PASSWORD` changed after the database was created.

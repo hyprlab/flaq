@@ -32,6 +32,7 @@ a stage can be run alone (`tools/check.sh static`).
 | `static` | `ruff check`, `ruff format --check`, `tools/check-code.py`, `tools/check-docs.py`, and the commit message hook over the commits not yet on `main` |
 | `tests` | `pytest` without the browser, with the coverage floor |
 | `browser` | The Playwright suite in `tests/browser`, the visual comparison included |
+| `postgres` | The API's tests against PostgreSQL: `TEST_DATABASE_URL`, or a throwaway container on port 55432 |
 | `image` | `docker build` |
 
 The pre-commit hook runs the `static` checks but the commit messages, in
@@ -88,8 +89,9 @@ Subjects follow [Conventional Commits](https://www.conventionalcommits.org):
   breaking change. The type is not decoration: `tools/next-version.sh` reads
   it to decide the next version ([RELEASING.md](RELEASING.md)).
 - The area is where the change lives: `auth`, `setup`, `admin`, `settings`,
-  `sidebar`, `sheet`, `search`, `worker`, `db`, `ui`, `docker`, `release`,
-  plus the app's own. Leave it out only when there is no single place.
+  `sidebar`, `search`, `worker`, `db`, `ui`, `docker`, `release`, and Tack's
+  own: `api`, `realtime`, `messages`, `threads`, `channels`, `files`,
+  `emoji`, `notify`, `crypto`. Leave it out only when there is no single place.
 - An issue number goes at the end: `fix(auth): keep the next page after sign-in (#12)`.
 - Releases: `chore(release): 1.4.0`, `chore(release): 1.5.0-beta.1`.
 

@@ -9,4 +9,15 @@ All notable changes to Tack are documented here. The format follows
 ## [0.1.0] — 2026-11-25
 
 ### Added
-- The first version, started from the Hyprlab Flask template
+- Channels, public and private, with topics, descriptions, pins, members, archiving and a channel browser
+- Direct and group messages, and a note to self
+- Threads, with replies that can also be sent to the channel, and a Threads view
+- Emoji reactions from a hover drawer or the full picker, and custom emoji
+- Photos, video, audio and files of any kind, with previews and a viewer
+- Formatting, mentions, @here and @channel, channel links and slash commands
+- Browser notifications, also while Tack is closed, with per-conversation settings and Do Not Disturb
+- Presence, status with an emoji, and typing indicators
+- Search with filters, a quick switcher and keyboard shortcuts
+- Saved items, Activity, editing, deleting and marking unread
+- Encryption at rest for messages, file names and files
+- An API with bearer tokens for desktop and phone apps
