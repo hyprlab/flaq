@@ -8,12 +8,17 @@ The answer is made at the transport, under requests, so it holds however the
 app calls requests. GOOD_TOKEN passes with any secret but "wrong-secret".
 """
 
-import json
-import sys
-from urllib.parse import parse_qsl
+from gevent import monkey
 
-from requests.adapters import HTTPAdapter
-from requests.models import Response
+# Before requests is imported, as gunicorn's gevent worker would patch it.
+monkey.patch_all()
+
+import json  # noqa: E402
+import sys  # noqa: E402
+from urllib.parse import parse_qsl  # noqa: E402
+
+from requests.adapters import HTTPAdapter  # noqa: E402
+from requests.models import Response  # noqa: E402
 
 SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 GOOD_TOKEN = "browser-test-token"
@@ -45,17 +50,16 @@ def main(port: str) -> None:
     HTTPAdapter.send = send
     from gunicorn.app.wsgiapp import run
 
-    # The Dockerfile's arguments: one worker, eight threads.
+    # The Dockerfile's arguments (gevent, one worker without Redis), on a
+    # local port and without the access log.
     sys.argv = [
         "gunicorn",
-        "--workers",
-        "1",
-        "--threads",
-        "8",
-        "--timeout",
-        "90",
+        "--config",
+        "gunicorn.conf.py",
         "--bind",
         f"127.0.0.1:{port}",
+        "--access-logfile",
+        "/dev/null",
         "--log-level",
         "warning",
         "tack:create_app()",

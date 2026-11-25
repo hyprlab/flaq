@@ -1,52 +1,65 @@
-{% macro navitem(name, label, icon_name, active, count=None) %}
-        <a class="navitem {{ 'is-active' if active }}" href="{{ url_for('main.index', filter=name) }}">
+{% macro viewlink(name, label, icon_name) %}
+        <a class="navitem" href="/{{ name }}" data-nav data-view="{{ name }}">
           {{ icon(icon_name) }}
           <span>{{ label }}</span>
           {{ caller() if caller else "" }}
-          {%- if count %}<span class="count">{{ count }}</span>{% endif %}
         </a>
 {% endmacro %}
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-head">
-      <a class="brand" href="{{ url_for('main.index') }}">
+      <a class="brand" href="/" data-nav>
         {% include "partials/mark.html" %}
         <span class="wordmark">{{ app_name }}</span>
       </a>
+      <button class="iconbtn" data-open="newdm-modal" aria-label="New message" title="New message">
+        {{ icon("edit") }}
+      </button>
       <button class="iconbtn sidebar-close" data-close-sidebar aria-label="Close menu">
         {{ icon("close") }}
       </button>
     </div>
 
     <div class="sidebar-scroll">
-      <nav class="nav-primary" aria-label="Records">
-        {% call navitem("open", "Open", "open", filter == "open") -%}
-          {% if counts.open %}<span class="count count--accent" id="count-open">{{ counts.open if counts.open < 1000 else '999+' }}</span>{% endif %}
+      <nav class="nav-primary" aria-label="Views">
+        {% call viewlink("threads", "Threads", "thread") -%}
+          <span class="count count--accent" id="threads-count" hidden></span>
         {%- endcall %}
-        {{ navitem("all", "All records", "all", filter == "all") }}
-        {{ navitem("pinned", "Pinned", "pin", filter == "pinned", counts.pinned) }}
-        {{ navitem("done", "Done", "done", filter == "done", counts.done) }}
+        {{ viewlink("activity", "Activity", "activity") }}
+        {{ viewlink("saved", "Saved", "bookmark") }}
+        {{ viewlink("channels", "Channels", "hash") }}
+        {{ viewlink("people", "People", "people") }}
       </nav>
 
-      {# The scrolling section: where an app lists its own collection (feeds,
-         projects, boards). The head above and the foot below stay pinned
-         however long it grows. .sideitem is the row style. #}
-      <div class="sidebar-label">
-        <span>Collections</span>
-        <button class="iconbtn iconbtn--sm" data-open="item-modal" aria-label="New record" title="New record">
-          {{ icon("plus") }}
-        </button>
+      <div class="sb-section" id="sb-starred" hidden>
+        <div class="sidebar-label"><span>Starred</span></div>
+        <ul class="sidelist"></ul>
       </div>
-      <ul class="sidelist">
-        <li class="sidelist-empty">The app's own collection goes here.</li>
-      </ul>
+      <div class="sb-section" id="sb-channels">
+        <div class="sidebar-label">
+          <span>Channels</span>
+          <button class="iconbtn iconbtn--sm" data-open="channel-modal" aria-label="New channel" title="New channel">
+            {{ icon("plus") }}
+          </button>
+        </div>
+        <ul class="sidelist"></ul>
+      </div>
+      <div class="sb-section" id="sb-dms">
+        <div class="sidebar-label">
+          <span>Direct messages</span>
+          <button class="iconbtn iconbtn--sm" data-open="newdm-modal" aria-label="New message" title="New message">
+            {{ icon("plus") }}
+          </button>
+        </div>
+        <ul class="sidelist"></ul>
+      </div>
     </div>
 
     <div class="sidebar-foot">
-      <button type="button" class="user" data-open="settings-modal" data-settings-section="account" title="Account settings">
-        <span class="avatar" id="user-avatar">{{ current_user.display_name[0]|upper }}</span>
+      <button type="button" class="user" id="me-button" aria-label="Your profile and status">
+        <span class="user-face" id="me-face"></span>
         <span class="user-meta">
           <span class="user-name" id="user-name">{{ current_user.display_name }}</span>
-          <span class="user-email" id="user-email" {% if not current_user.name %}hidden{% endif %}>{{ current_user.username }}</span>
+          <span class="user-email" id="me-status">@{{ current_user.handle }}</span>
         </span>
       </button>
       <button class="iconbtn" data-theme-toggle aria-label="Toggle theme" title="Toggle theme">

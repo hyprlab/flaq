@@ -1,0 +1,130 @@
+"""The JSON shape of everything, as the web client and the native apps read
+it (docs/API.md). Times are ISO 8601 UTC with a Z; ids are integers."""
+
+from collections import defaultdict
+
+from flask import url_for
+
+from .models import Conversation, File, Membership, Message, User
+from .models.base import iso, utcnow
+
+
+def user_json(u: User) -> dict:
+    status_live = u.status_expires_at is None or u.status_expires_at > utcnow()
+    return {
+        "id": u.id,
+        "handle": u.handle,
+        "name": u.name or "",
+        "display_name": u.display_name,
+        "title": u.title or "",
+        "is_admin": u.is_admin,
+        "is_active": u.is_active,
+        "avatar_url": url_for("people.avatar", user_id=u.id, v=u.avatar_version) if u.avatar else None,
+        "status": {
+            "emoji": u.status_emoji if status_live else "",
+            "text": u.status_text if status_live else "",
+            "expires_at": iso(u.status_expires_at) if status_live else None,
+        },
+        "away": u.away,
+        "dnd_until": iso(u.dnd_until) if u.dnd_until and u.dnd_until > utcnow() else None,
+        "timezone": u.timezone or "",
+    }
+
+
+def me_json(u: User) -> dict:
+    data = user_json(u)
+    data.update(
+        email=u.username,
+        theme=u.theme,
+        notify=u.notify,
+        notify_sound=u.notify_sound,
+        enter_sends=u.enter_sends,
+        compact=u.compact,
+    )
+    return data
+
+
+def membership_json(m: Membership | None) -> dict | None:
+    if m is None:
+        return None
+    return {
+        "role": m.role,
+        "last_read_id": m.last_read_id,
+        "notify": m.notify,
+        "muted": m.muted,
+        "starred": m.starred,
+        "hidden": m.hidden,
+    }
+
+
+def conversation_json(c: Conversation, mine: Membership | None, member_ids=None, counts=None) -> dict:
+    unread, mentions = (counts or {}).get(c.id, (0, 0))
+    data = {
+        "id": c.id,
+        "kind": c.kind,
+        "name": c.name or "",
+        "topic": c.topic,
+        "purpose": c.purpose,
+        "is_default": c.is_default,
+        "archived": c.archived_at is not None,
+        "created_by": c.created_by,
+        "created_at": iso(c.created_at),
+        "last_message_id": c.last_message_id,
+        "last_message_at": iso(c.last_message_at),
+        "membership": membership_json(mine),
+        "unread": unread,
+        "mentions": mentions,
+    }
+    if member_ids is not None:
+        data["member_ids"] = member_ids
+        data["member_count"] = len(member_ids)
+    return data
+
+
+def file_json(f: File) -> dict:
+    return {
+        "id": f.id,
+        "name": f.name,
+        "mime": f.mime,
+        "size": f.size,
+        "kind": f.kind,
+        "width": f.width,
+        "height": f.height,
+        "user_id": f.user_id,
+        "conversation_id": f.conversation_id,
+        "message_id": f.message_id,
+        "url": url_for("files.download", file_id=f.id, name=f.name),
+        "thumb_url": url_for("files.thumbnail", file_id=f.id) if f.has_thumb else None,
+        "created_at": iso(f.created_at),
+    }
+
+
+def reactions_json(m: Message) -> list[dict]:
+    """Grouped by emoji, in the order each was first used."""
+    groups: dict[str, list[int]] = defaultdict(list)
+    for r in sorted(m.reactions, key=lambda r: r.id):
+        groups[r.emoji].append(r.user_id)
+    return [{"emoji": e, "user_ids": ids, "count": len(ids)} for e, ids in groups.items()]
+
+
+def message_json(m: Message) -> dict:
+    deleted = m.deleted_at is not None
+    return {
+        "id": m.id,
+        "conversation_id": m.conversation_id,
+        "user_id": m.user_id,
+        "thread_id": m.thread_id,
+        "broadcast": m.broadcast,
+        "kind": m.kind,
+        "text": "" if deleted else m.text,
+        "created_at": iso(m.created_at),
+        "edited_at": iso(m.edited_at),
+        "deleted": deleted,
+        "reply_count": m.reply_count,
+        "last_reply_at": iso(m.last_reply_at),
+        "reply_user_ids": m.reply_user_ids,
+        "pinned": m.pinned_at is not None,
+        "pinned_by": m.pinned_by,
+        "reactions": [] if deleted else reactions_json(m),
+        "files": [] if deleted else [file_json(f) for f in m.files],
+    }

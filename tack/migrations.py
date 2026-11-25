@@ -1,8 +1,31 @@
 """Schema changes for databases created by older versions."""
 
+from contextlib import contextmanager
+
 from flask import Flask
+from sqlalchemy import text
 
 from .models import db
+
+SCHEMA_LOCK = 0x7461636B  # "tack"
+
+
+@contextmanager
+def schema_lock():
+    """One process at a time sets up the schema. Every web worker starts at
+    once, and on PostgreSQL two running create_all() together collide; an
+    advisory lock makes the others wait and then find the tables made. SQLite
+    serializes the writes itself."""
+    if db.engine.dialect.name != "postgresql":
+        yield
+        return
+    with db.engine.connect() as conn:
+        conn.execute(text("SELECT pg_advisory_lock(:k)"), {"k": SCHEMA_LOCK})
+        try:
+            yield
+        finally:
+            conn.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": SCHEMA_LOCK})
+            conn.commit()
 
 
 def migrate(app: Flask) -> None:
@@ -14,7 +37,7 @@ def migrate(app: Flask) -> None:
     the database unreadable to the previous version is a MAJOR release
     (docs/RELEASING.md).
     """
-    from sqlalchemy import inspect, text
+    from sqlalchemy import inspect
 
     inspector = inspect(db.engine)
 
@@ -25,13 +48,14 @@ def migrate(app: Flask) -> None:
     # to leave them alone. New steps go at the end, before "fmt: on".
     # fmt: off
 
-    # The shape every step takes. Keep it as the pattern, or delete it once
-    # the app has steps of its own.
-    if "infinite_scroll" not in columns("users"):
-        db.session.execute(text(
-            "ALTER TABLE users ADD COLUMN infinite_scroll BOOLEAN NOT NULL DEFAULT 1"
-        ))
-        db.session.commit()
-        app.logger.info("migrated: added users.infinite_scroll")
+    # The shape every step takes, for the first one:
+    #
+    #   if "pronouns" not in columns("users"):
+    #       db.session.execute(text("ALTER TABLE users ADD COLUMN pronouns VARCHAR(40) NOT NULL DEFAULT ''"))
+    #       db.session.commit()
+    #       app.logger.info("migrated: added users.pronouns")
+
+
+
 
     # fmt: on

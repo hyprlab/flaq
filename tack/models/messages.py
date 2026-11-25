@@ -1,0 +1,120 @@
+"""Messages and what hangs off them: reactions, mentions, saves, thread
+follows, and the blind search index."""
+
+import json
+
+from .base import db, utcnow
+from .types import Encrypted
+
+
+class Message(db.Model):
+    __tablename__ = "messages"
+    __table_args__ = (db.Index("ix_messages_conv_thread_id", "conversation_id", "thread_id", "id"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(
+        db.Integer, db.ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), index=True)
+    # A reply names the message that started its thread; a top-level message has none.
+    thread_id = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), index=True)
+    # A reply also sent to the channel shows in both places.
+    broadcast = db.Column(db.Boolean, default=False, nullable=False)
+    kind = db.Column(db.String(10), default="text", nullable=False)  # text|me|system
+    text = db.Column(Encrypted, nullable=False, default="")
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    edited_at = db.Column(db.DateTime)
+    deleted_at = db.Column(db.DateTime)
+    # Thread roots only.
+    reply_count = db.Column(db.Integer, default=0, nullable=False)
+    last_reply_at = db.Column(db.DateTime)
+    reply_users = db.Column(db.String(200), default="[]", nullable=False)  # JSON: up to 5 recent repliers
+    pinned_at = db.Column(db.DateTime)
+    pinned_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+
+    reactions = db.relationship("Reaction", backref="message", cascade="all, delete-orphan", lazy="selectin")
+    files = db.relationship("File", backref="message", lazy="selectin", order_by="File.id")
+
+    @property
+    def reply_user_ids(self) -> list[int]:
+        try:
+            return json.loads(self.reply_users or "[]")
+        except ValueError:
+            return []
+
+    def note_reply(self, user_id: int, at) -> None:
+        """Count a new reply on this thread root."""
+        ids = [user_id] + [i for i in self.reply_user_ids if i != user_id]
+        self.reply_users = json.dumps(ids[:5])
+        self.reply_count = (self.reply_count or 0) + 1
+        self.last_reply_at = at
+
+
+class Reaction(db.Model):
+    __tablename__ = "reactions"
+    __table_args__ = (db.UniqueConstraint("message_id", "user_id", "emoji", name="uq_reaction"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    message_id = db.Column(
+        db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    emoji = db.Column(db.String(64), nullable=False)  # the character itself, or :custom-name:
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class Mention(db.Model):
+    """Someone named in a message, directly or by @channel and @here: what
+    the red badge counts and the Activity view lists."""
+
+    __tablename__ = "mentions"
+    __table_args__ = (db.UniqueConstraint("message_id", "user_id", name="uq_mention"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    message_id = db.Column(
+        db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    conversation_id = db.Column(db.Integer, nullable=False, index=True)
+
+
+class SavedItem(db.Model):
+    """A message saved for later."""
+
+    __tablename__ = "saved_items"
+    __table_args__ = (db.UniqueConstraint("user_id", "message_id", name="uq_saved"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    message_id = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    done = db.Column(db.Boolean, default=False, nullable=False)
+
+
+class ThreadFollow(db.Model):
+    """A thread someone takes part in: started it, replied, or was mentioned.
+    It is what the Threads view lists, with its own read position."""
+
+    __tablename__ = "thread_follows"
+    __table_args__ = (db.UniqueConstraint("user_id", "thread_id", name="uq_thread_follow"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    thread_id = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), nullable=False)
+    last_read_id = db.Column(db.Integer, default=0, nullable=False)
+    following = db.Column(db.Boolean, default=True, nullable=False)
+
+
+class SearchToken(db.Model):
+    """The blind index: a keyed hash of each word (and word prefix) of a
+    message, so search finds words without the plaintext being stored."""
+
+    __tablename__ = "search_tokens"
+    __table_args__ = (db.Index("ix_search_token", "token", "message_id"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    message_id = db.Column(
+        db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    conversation_id = db.Column(db.Integer, nullable=False)
+    token = db.Column(db.String(16), nullable=False)

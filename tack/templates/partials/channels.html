@@ -1,0 +1,87 @@
+{# Making conversations and looking into one: Create a channel, New message,
+   and the conversation details dialog. Behavior in newchannel.js, newdm.js
+   and details.js. #}
+{% from "partials/buttons.html" import close_button %}
+<dialog class="modal" id="channel-modal" aria-labelledby="channel-modal-title">
+  {# The close button stays outside the form, so Enter submits rather than closes. #}
+  <div class="modal-step" data-step="name">
+    <div class="modal-head">
+      <h3 id="channel-modal-title">Create a channel</h3>
+      {{ close_button() }}
+    </div>
+    <form class="modal-body" novalidate>
+      <label class="field">
+        <span class="field-label">Name</span>
+        <span class="field-prefixed">
+          <span class="field-prefix" aria-hidden="true">#</span>
+          <input name="name" maxlength="80" autocomplete="off" spellcheck="false" placeholder="e.g. plan-budget" required autofocus>
+        </span>
+      </label>
+      <p class="hint" data-name-hint>Names are lower case, with dashes for spaces.</p>
+      <label class="field">
+        <span class="field-label">Description <span class="field-optional">optional</span></span>
+        <input name="purpose" maxlength="250" autocomplete="off" placeholder="What is this channel for?">
+      </label>
+      <div class="vis" role="radiogroup" aria-label="Who can find it">
+        <label class="vis-opt">
+          <input type="radio" name="visibility" value="public" checked>
+          {{ icon("hash") }}
+          <span class="vis-text"><strong>Public</strong><small>Anyone here can find it and join.</small></span>
+        </label>
+        <label class="vis-opt">
+          <input type="radio" name="visibility" value="private">
+          {{ icon("lock") }}
+          <span class="vis-text"><strong>Private</strong><small>Only people who are added can see it.</small></span>
+        </label>
+      </div>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="panel-actions">
+        <button type="button" class="btn btn--ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn--primary" data-create>Create</button>
+      </div>
+    </form>
+  </div>
+  <div class="modal-step" data-step="people" hidden>
+    <div class="modal-head">
+      <h3 data-people-title>Add people</h3>
+      {{ close_button() }}
+    </div>
+    <div class="modal-body">
+      <div data-picker></div>
+      <p class="hint">You can add people later from the channel's details.</p>
+      <p class="form-error" role="alert" hidden></p>
+      <div class="panel-actions">
+        <button type="button" class="btn btn--ghost" data-skip>Skip for now</button>
+        <button type="button" class="btn btn--primary" data-add disabled>Add</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal" id="newdm-modal" aria-labelledby="newdm-title">
+  <div class="modal-head">
+    <h3 id="newdm-title">New message</h3>
+    {{ close_button() }}
+  </div>
+  <div class="modal-body">
+    <div data-picker></div>
+    <p class="hint" data-dm-hint></p>
+    <p class="form-error" role="alert" hidden></p>
+    <div class="panel-actions">
+      <button type="button" class="btn btn--ghost" data-close>Cancel</button>
+      <button type="button" class="btn btn--primary" data-start disabled>Message</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal modal--wide details" id="details-modal" aria-labelledby="details-title">
+  <div class="modal-head details-head">
+    <h3 class="details-title" id="details-title"></h3>
+    <button type="button" class="iconbtn details-star" data-star aria-pressed="false" aria-label="Star" title="Star">
+      {{ icon("star", "icon-off") }}{{ icon("star-filled", "icon-on") }}
+    </button>
+    {{ close_button() }}
+  </div>
+  <div class="details-tabs" role="tablist" aria-labelledby="details-title"></div>
+  <div class="details-body" role="tabpanel" tabindex="-1"></div>
+</dialog>

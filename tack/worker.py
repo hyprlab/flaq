@@ -62,6 +62,9 @@ def _loop(app: Flask) -> None:
 
 def run_once(app: Flask) -> None:
     with app.app_context():
+        # With several workers, one runs each pass: whoever takes the lock.
+        if not app.extensions["broker"].lock("worker", 50):
+            return
         started = time.monotonic()
         try:
             touched = _work()
@@ -75,5 +78,21 @@ def run_once(app: Flask) -> None:
 
 
 def _work() -> int:
-    """The actual work. Returns the number of rows it changed, for the log."""
-    return 0
+    """Clear statuses whose time is up, and remove uploads never sent.
+    Returns the number of rows it changed, for the log."""
+    from datetime import timedelta
+
+    from . import people_status, storage
+    from .models import File, utcnow
+
+    touched = people_status.expire_statuses()
+    abandoned = File.query.filter(File.message_id.is_(None), File.created_at < utcnow() - timedelta(days=1))
+    keys = []
+    for f in abandoned.limit(500).all():
+        keys.append(f.storage_key)
+        db.session.delete(f)
+    # The rows go first: a failed commit must not leave rows whose files are gone.
+    db.session.commit()
+    for key in keys:
+        storage.delete(key)
+    return touched + len(keys)

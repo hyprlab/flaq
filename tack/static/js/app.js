@@ -1,29 +1,55 @@
-/* Tack client: native ES modules, no dependencies, no build step.
+/* Tack's web client: native ES modules, no dependencies, no build step.
  *
- * Each module guards on the elements it needs. A feature that nothing else
- * imports (theme, sidebar drawer, settings, preferences, admin, turnstile,
- * menus, the palette, paging, pull to refresh, about) is removed by deleting
- * its module and its line here; api, dom, toast, dialogs, restore, records
- * and record-form are shared. The order is the order they set up in;
- * restoreDialogs() runs last, once every dialog has registered what it
- * remembers across a reload. Every module URL is versioned by the import map
- * in base.html, so a redeploy is never served from a stale cache.
+ * boot loads the embedded state; live keeps it current from the socket;
+ * the rest draw it. Feature modules plug into the core through hooks.js
+ * rather than being imported by it, so each is removed by deleting its
+ * file and its line here. router.start() runs last, once every module has
+ * subscribed, and draws the first screen; restoreDialogs() then brings back
+ * a dialog that was open before a reload.
  */
+import "./boot.js";
 import "./theme.js";
 import "./sidebar.js";
 import "./dialogs.js";
 import "./settings.js";
-import "./preferences.js";
+import "./settings-profile.js";
+import "./settings-account.js";
+import "./settings-devices.js";
 import "./admin.js";
 import "./turnstile.js";
 import "./menus.js";
-import "./records.js";
-import "./record-form.js";
-import "./sheet.js";
-import "./palette.js";
-import "./paging.js";
-import "./pull-to-refresh.js";
 import "./about.js";
+import "./socket.js";
+import "./live.js";
+import "./convlist.js";
+import "./me.js";
+import "./completions.js";
+import "./header.js";
+import "./typing.js";
+import "./screens.js";
+import "./files.js";
+import "./emoji.js";
+import "./emojipicker.js";
+import "./reactions.js";
+import "./reactbar.js";
+import "./emojisettings.js";
+import "./chat.js";
+import "./thread.js";
+import "./msgactions.js";
+import "./notify.js";
+import "./notifyprompt.js";
+import "./favicon.js";
+import "./webpush.js";
+import "./idle.js";
+import "./memenu.js";
+import "./statusdialog.js";
+import "./notifysettings.js";
+import "./switcher.js";
+import "./searchview.js";
+import "./panels.js";
+import "./shortcuts.js";
+import { start } from "./router.js";
 import { restoreDialogs } from "./restore.js";
 
+if (document.getElementById("boot")) start();
 restoreDialogs();

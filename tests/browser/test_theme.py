@@ -68,7 +68,8 @@ def test_system_follows_the_system_live(new_page, api):
 
 
 def test_the_theme_choices_in_settings(page, api):
-    page.get_by_role("button", name="Settings").click()
+    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
+    page.locator('.settings-navitem[data-section="preferences"]').click()
     for choice in ("Dark", "Light", "System"):
         page.locator(".theme-chip", has_text=choice).click()
         value = choice.lower()
@@ -82,8 +83,8 @@ def test_the_theme_choices_in_settings(page, api):
     expect(page.locator('input[name="theme"][value="dark"]')).to_be_checked()
 
 
-def test_the_topbar_has_no_switch(page):
-    expect(page.locator(".topbar").get_by_role("button", name="Toggle theme")).to_have_count(0)
+def test_the_conversation_header_has_no_switch(page):
+    expect(page.locator("#content").get_by_role("button", name="Toggle theme")).to_have_count(0)
 
 
 def test_the_switch_flips_and_remembers(page, api):

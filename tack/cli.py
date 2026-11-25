@@ -4,7 +4,7 @@ Inside the container:
 
     docker exec -it tack flask create-user you@example.com --admin
     docker exec -it tack flask reset-password you@example.com
-    docker exec tack flask backup /data/backup-$(date +%F).db
+    docker exec tack flask backup /data/backup-$(date +%F).db   (SQLite; pg_dump for PostgreSQL)
     docker exec tack flask turnstile off
 
 (The image sets FLASK_APP, so no --app is needed inside the container.)
@@ -79,9 +79,15 @@ def backup(destination: Path):
     """Write a consistent copy of the SQLite database, safe while the app runs.
 
     Uses SQLite's online backup API, so a write in progress can't leave a torn
-    copy the way copying the file (and its -wal) by hand can.
+    copy the way copying the file (and its -wal) by hand can. A PostgreSQL
+    database is backed up with pg_dump instead.
     """
     uri = current_app.config["SQLALCHEMY_DATABASE_URI"]
+    if uri.startswith("postgres"):
+        raise click.ClickException(
+            "This server keeps its data in PostgreSQL, which this command can't copy. "
+            'Use pg_dump instead, for example: pg_dump "$DATABASE_URL" > tack.sql'
+        )
     if not uri.startswith("sqlite:///"):
         raise click.ClickException("backup only knows how to copy a SQLite database.")
     source = uri.removeprefix("sqlite:///")
@@ -95,6 +101,10 @@ def backup(destination: Path):
         dst.close()
         src.close()
     click.echo(f"Backed up to {destination} ({destination.stat().st_size // 1024} KB).")
+    click.echo(
+        "Message text in it is encrypted: keep the master key with it. "
+        f"Uploaded files are not in it; they are in {current_app.config['FILES_DIR']}."
+    )
 
 
 @click.group("turnstile")

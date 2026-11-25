@@ -1,14 +1,11 @@
-      <p class="setting-label">Profile</p>
-      <label class="field field--narrow">
-        <span class="field-label">Name</span>
-        <input id="acct-name" maxlength="120" placeholder="Your name" autocomplete="name" value="{{ current_user.name or '' }}">
-      </label>
-      <p class="setting-label setting-label--spaced">Change password</p>
+      <p class="setting-label">Change password</p>
       <form id="password-form" class="stack">
-        <label class="field"><span class="field-label">Current password</span>
+        <label class="field field--narrow"><span class="field-label">Current password</span>
           <input type="password" id="pw-current" autocomplete="current-password" required></label>
-        <label class="field"><span class="field-label">New password</span>
+        <label class="field field--narrow"><span class="field-label">New password</span>
           <input type="password" id="pw-new" minlength="8" autocomplete="new-password" required></label>
+        <p class="hint">At least 8 characters. Your other browsers are signed out; the desktop and
+          phone apps stay signed in, and <button type="button" class="link-button" data-settings-goto="devices">Devices</button> can sign them out.</p>
         <p class="form-error" id="pw-error" hidden></p>
         <button class="btn btn--primary" type="submit">Update password</button>
       </form>

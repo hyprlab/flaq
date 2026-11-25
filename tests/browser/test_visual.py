@@ -1,10 +1,8 @@
-"""The visual baseline: every page, and every settings section, on the
-desktop and a phone, in light and dark. See visual.py for the comparison.
-
-The data is fixed, dates included, so the pages look the same on every run.
-Masked: the version and the changelog, which change with each release, and
-any paragraph with <code> in it, which is drawn in the system's monospace
-font and so differs from machine to machine.
+"""The visual baseline: every screen, dialog and settings section, on the
+desktop, a phone and between the breakpoints, in light and dark (visual.py
+compares). The data is fixed, dates included, and uses no emoji, whose fonts
+differ by machine. Masked: the version and the changelog, which change with
+each release, and monospace text, which is in the system's own font.
 """
 
 import sqlite3
@@ -16,19 +14,48 @@ from playwright.sync_api import expect
 from .conftest import DESKTOP, PHONE, Api, Server
 from .visual import compare
 
-# Between the breakpoints: 820px is past 1060 and 900, 640px past 700 too
-# but not 560, so a media query applied out of order shows up here.
+# Between the breakpoints: 1000px is past 1180 (the thread pane overlays)
+# but not 900, 820px past 900 too (the sidebar is a drawer).
 TABLET = {"width": 820, "height": 1000}
-SMALL = {"width": 640, "height": 900}
-MASKS = [".settings-nav-version", ".about-version", ".release-list", "p:has(code)"]
-SECTIONS = ["appearance", "account", "admin", "security", "about"]
-RECORDS = [
-    ("Plan the garden", "Seeds, soil and a fence before the first frost.", {"pinned": True}),
-    ("Write the quarterly report", "Numbers from finance, then the summary for the board.", {}),
-    ("Call the plumber", "", {"done": True}),
-    ("Read the field guide", "Chapters four to six, with notes on the birds by the river.", {}),
-    ("Renew the passport", "Photos first.", {}),
+SMALL = {"width": 1000, "height": 800}
+MASKS = [
+    ".settings-nav-version",
+    ".about-version",
+    ".release-list",
+    ".md-code",
+    ".md-pre",
+    "p:has(code)",
+    "code",
 ]
+SECTIONS = [
+    "profile",
+    "preferences",
+    "notifications",
+    "account",
+    "devices",
+    "emoji",
+    "admin",
+    "security",
+    "about",
+]
+CHAT = [
+    ("admin", "Morning all. The *deploy* went out at nine and everything looks _green_."),
+    ("bob", "Nice. I'm looking at the queue latency next, graph at https://example.com/dash"),
+    ("bob", "> latency is up 12% since Tuesday\nI think it's the new retry policy."),
+    ("admin", "Thanks @bob, can you write up what you find in #random?"),
+    ("bob", "Will do."),
+]
+
+
+def _seed(admin: Api, bob: Api) -> None:
+    for who, text in CHAT:
+        (admin if who == "admin" else bob).message(text)
+    root = admin.message("Who can review the release notes today?")
+    bob.message("I can, after lunch.", thread_id=root["id"])
+    admin.message("Thank you!", thread_id=root["id"])
+    dm = admin.post("/api/v1/dms", {"user_ids": [bob.get("/api/v1/me")["user"]["id"]]})["conversation"]
+    bob.post(f"/api/v1/conversations/{dm['id']}/messages", {"text": "Got a minute for the release notes?"})
+    admin.post("/api/v1/channels", {"name": "design", "purpose": "Mockups, reviews and the style guide."})
 
 
 @pytest.fixture(scope="module")
@@ -36,17 +63,23 @@ def shots_server(tmp_path_factory):
     """One instance with fixed data for every shot in this module."""
     with Server(tmp_path_factory.mktemp("visual")) as server:
         admin = Api(server).setup(worker_minutes=15)
-        admin.post("/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob"})
-        for title, body, flags in reversed(RECORDS):
-            admin.item(title, body, **flags)
+        admin.post(
+            "/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob Ortiz"}
+        )
+        bob = Api(server).login("bob@example.com", "password1")
+        _seed(admin, bob)
         with closing(sqlite3.connect(server.data_dir / "tack.db")) as db:
             db.execute("UPDATE users SET created_at = '2024-01-15 09:00:00.000000'")
             db.execute(
-                "UPDATE items SET created_at = datetime('2024-03-01', '+' || id || ' days'), "
-                "updated_at = created_at"
+                "UPDATE messages SET created_at = datetime('2024-03-01 09:00', '+' || (id * 3) || ' minutes')"
+            )
+            db.execute(
+                "UPDATE messages SET last_reply_at = datetime('2024-03-01 11:00') WHERE reply_count > 0"
+            )
+            db.execute(
+                "UPDATE conversations SET created_at = '2024-01-15 09:00:00', last_message_at = '2024-03-01 11:00:00'"
             )
             db.commit()
-        bob = Api(server).login("bob@example.com", "password1")
         yield server, {"admin": admin, "bob": bob}
 
 
@@ -67,9 +100,15 @@ def shot(name, viewport=DESKTOP, user="admin", fresh=False):
     return register
 
 
+def at(page, path="/c/1"):
+    """A screen of the app, once the socket is up and the screen has drawn."""
+    page.goto(path)
+    page.wait_for_selector("#me-face .presence.is-active")
+
+
 def open_settings(page, section, phone=False):
     if phone:
-        page.get_by_role("button", name="Open menu").click()
+        page.get_by_role("button", name="Open menu").first.click()
     page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
     if section:
         page.locator(f'.settings-navitem[data-section="{section}"]').click()
@@ -94,66 +133,81 @@ def _setup(page):
     page.goto("/setup")
 
 
-@shot("setup-account", user=None, fresh=True)
-def _setup_account(page):
-    page.goto("/setup")
-    page.get_by_role("button", name="Get started").click()
-    page.locator("#wiz-name").blur()
-
-
 @shot("error-404")
 def _error(page):
     page.goto("/no-such-page")
 
 
-@shot("cards")
-def _cards(page):
-    page.goto("/")
+@shot("conversation")
+def _conversation(page):
+    at(page)
+    expect(page.locator(".msg", has_text="Will do.")).to_be_visible()
 
 
-@shot("list")
-def _list(page):
-    page.goto("/?view=list&filter=all")
+@shot("thread")
+def _thread(page):
+    at(page)
+    page.locator(".msg-thread").first.click()
+    expect(page.locator("#thread-list .msg", has_text="Thank you!")).to_be_visible()
 
 
-@shot("empty", user="bob")
-def _empty(page):
-    page.goto("/")
+@shot("dm", user="bob")
+def _dm(page):
+    at(page, "/c/3")
+    expect(page.locator(".msg", has_text="Got a minute")).to_be_visible()
 
 
-@shot("sort-menu")
-def _menu(page):
-    page.goto("/?sort=title")
-    page.locator("#sort-menu .menubtn").click()
+@shot("channels")
+def _channels(page):
+    at(page, "/channels")
+    expect(page.locator("#view")).to_contain_text("design")
 
 
-@shot("sheet")
-def _sheet(page):
-    page.goto("/")
-    page.locator("[data-item]", has_text="Plan the garden").click()
-    expect(page.locator("#sheet-title")).to_have_text("Plan the garden")
+@shot("people")
+def _people(page):
+    at(page, "/people")
+    expect(page.locator("#view")).to_contain_text("Bob Ortiz")
 
 
-@shot("palette")
-def _palette(page):
-    page.goto("/")
+@shot("threads", user="bob")
+def _threads(page):
+    at(page, "/threads")
+    expect(page.locator("#view")).to_contain_text("release notes")
+
+
+@shot("search")
+def _search(page):
+    at(page, "/search?q=release")
+    expect(page.locator("#view .msg").first).to_be_visible()
+
+
+@shot("switcher")
+def _switcher(page):
+    at(page)
     page.keyboard.press("Control+k")
-    page.locator("#search-input").fill("the")
-    expect(page.locator(".palette-item")).to_have_count(5)
+    page.keyboard.type("de")
+    expect(page.locator("dialog[open]")).to_contain_text("design")
 
 
-@shot("record-form")
-def _form(page):
-    page.goto("/")
-    page.keyboard.press("n")
-    page.fill("#item-title", "A new record")
+@shot("new-channel")
+def _new_channel(page):
+    at(page)
+    page.locator("#sb-channels").get_by_role("button", name="New channel").click()
+    page.keyboard.type("Team Updates")
+
+
+@shot("details")
+def _details(page):
+    at(page)
+    page.locator("#conv-title").click()
+    expect(page.locator("dialog[open]")).to_contain_text("general")
 
 
 for _section in SECTIONS:
 
     @shot(f"settings-{_section}")
     def _settings(page, section=_section):
-        page.goto("/")
+        at(page)
         open_settings(page, section)
 
 
@@ -165,42 +219,35 @@ def _phone_login(page):
     page.goto("/login")
 
 
-@shot("phone-cards", viewport=PHONE)
-def _phone_cards(page):
-    page.goto("/")
+@shot("phone-conversation", viewport=PHONE)
+def _phone_conversation(page):
+    at(page)
 
 
 @shot("phone-drawer", viewport=PHONE)
 def _phone_drawer(page):
-    page.goto("/")
-    page.get_by_role("button", name="Open menu").click()
+    at(page)
+    page.get_by_role("button", name="Open menu").first.click()
 
 
-@shot("phone-sheet", viewport=PHONE)
-def _phone_sheet(page):
-    page.goto("/")
-    page.locator("[data-item]", has_text="Read the field guide").click()
-    expect(page.locator("#sheet-title")).to_have_text("Read the field guide")
-
-
-@shot("phone-record-form", viewport=PHONE)
-def _phone_form(page):
-    page.goto("/")
-    page.keyboard.press("n")
-    page.fill("#item-title", "A new record")
+@shot("phone-thread", viewport=PHONE)
+def _phone_thread(page):
+    at(page)
+    page.locator(".msg-thread").first.click()
+    expect(page.locator("#thread-list .msg", has_text="Thank you!")).to_be_visible()
 
 
 @shot("phone-settings", viewport=PHONE)
 def _phone_settings(page):
-    page.goto("/")
+    at(page)
     open_settings(page, None, phone=True)
 
 
-for _section in SECTIONS:
+for _section in ("profile", "admin"):
 
     @shot(f"phone-settings-{_section}", viewport=PHONE)
     def _phone_section(page, section=_section):
-        page.goto("/")
+        at(page)
         open_settings(page, section, phone=True)
 
 
@@ -208,29 +255,15 @@ for _section in SECTIONS:
 
 for _prefix, _viewport in (("tablet", TABLET), ("small", SMALL)):
 
-    @shot(f"{_prefix}-cards", viewport=_viewport)
-    def _mid_cards(page):
-        page.goto("/")
+    @shot(f"{_prefix}-conversation", viewport=_viewport)
+    def _mid_conversation(page):
+        at(page)
 
-    @shot(f"{_prefix}-list", viewport=_viewport)
-    def _mid_list(page):
-        page.goto("/?view=list&filter=all")
-
-    @shot(f"{_prefix}-drawer", viewport=_viewport)
-    def _mid_drawer(page):
-        page.goto("/")
-        page.get_by_role("button", name="Open menu").click()
-
-    @shot(f"{_prefix}-sheet", viewport=_viewport)
-    def _mid_sheet(page):
-        page.goto("/")
-        page.locator("[data-item]", has_text="Plan the garden").click()
-        expect(page.locator("#sheet-title")).to_have_text("Plan the garden")
-
-    @shot(f"{_prefix}-settings-admin", viewport=_viewport)
-    def _mid_admin(page):
-        page.goto("/")
-        open_settings(page, "admin", phone=True)
+    @shot(f"{_prefix}-thread", viewport=_viewport)
+    def _mid_thread(page):
+        at(page)
+        page.locator(".msg-thread").first.click()
+        expect(page.locator("#thread-list .msg", has_text="Thank you!")).to_be_visible()
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])

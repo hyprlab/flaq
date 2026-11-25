@@ -1,5 +1,5 @@
-/* The first-run wizard on /setup: four steps, the admin account created on
- * the third. Loaded only by setup.html. */
+/* The first-run wizard on /setup: four steps, the admin account, #general
+ * and #random created on the third. Loaded only by setup.html. */
 import { setBusy } from "./api.js";
 import { formError } from "./dom.js";
 
@@ -7,7 +7,6 @@ var CSRF = document.querySelector('meta[name="csrf"]').content;
 var steps = Array.prototype.slice.call(document.querySelectorAll(".wiz-step"));
 var dots = Array.prototype.slice.call(document.querySelectorAll(".wiz-dot"));
 var current = 0;
-var accountCreated = false;
 
 function show(n) {
   current = n;
@@ -43,54 +42,55 @@ document.querySelectorAll("[data-back]").forEach(function (btn) {
 document.querySelectorAll("[data-next]").forEach(function (btn) {
   btn.addEventListener("click", function () {
     if (current === 0) { show(1); return; }
-    if (current === 1) {
-      var email = document.getElementById("wiz-email").value.trim();
-      var pw = document.getElementById("wiz-password").value;
-      var confirm = document.getElementById("wiz-confirm").value;
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err(1, "Enter a valid email address."); return; }
-      if (pw.length < 8) { err(1, "Passwords need at least 8 characters."); return; }
-      if (pw !== confirm) { err(1, "Passwords don't match."); return; }
-      err(1, null);
-      show(2);
-      return;
-    }
-    if (current === 2) {
-      err(2, null);
-      setBusy(btn, true);
-      post("/setup", {
-        name: document.getElementById("wiz-name").value.trim(),
-        username: document.getElementById("wiz-email").value.trim(),
-        password: document.getElementById("wiz-password").value,
-        registration_open: document.getElementById("wiz-registration").checked,
-        worker_minutes: parseInt(document.getElementById("wiz-worker").value, 10)
-      }).then(function () {
-        accountCreated = true;
-        show(3);
-      }).catch(function (e) {
-        err(2, e.message);
-      }).finally(function () { setBusy(btn, false); });
-    }
+    if (current === 1) { accountStep(); return; }
+    if (current === 2) createWorkspace(btn);
   });
 });
 
-document.getElementById("wiz-add-form").addEventListener("submit", function (e) {
-  e.preventDefault();
-  if (!accountCreated) return;
-  var input = document.getElementById("wiz-title");
-  var title = input.value.trim();
-  if (!title) return;
-  var btn = this.querySelector("button");
-  err(3, null);
+function value(id) { return document.getElementById(id).value; }
+
+function accountProblem() {
+  if (!value("wiz-name").trim()) return "Enter your full name.";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value("wiz-email").trim())) return "Enter a valid email address.";
+  if (value("wiz-password").length < 8) return "Passwords need at least 8 characters.";
+  if (value("wiz-password") !== value("wiz-confirm")) return "Passwords don't match.";
+  return null;
+}
+
+function accountStep() {
+  var problem = accountProblem();
+  err(1, problem);
+  if (!problem) show(2);
+}
+
+function createWorkspace(btn) {
+  var open = document.getElementById("wiz-registration").checked;
+  err(2, null);
   setBusy(btn, true);
-  post("/items", { title: title })
-    .then(function (data) {
-      var li = document.createElement("li");
-      li.textContent = data.item.title;
-      document.getElementById("wiz-added").appendChild(li);
-      input.value = "";
-    })
-    .catch(function (e) { err(3, e.message); })
-    .finally(function () { setBusy(btn, false); });
+  post("/setup", {
+    name: value("wiz-name").trim(),
+    username: value("wiz-email").trim(),
+    password: value("wiz-password"),
+    registration_open: open,
+    max_upload_mb: parseInt(value("wiz-upload"), 10),
+    worker_minutes: parseInt(value("wiz-worker"), 10)
+  }).then(function () {
+    document.getElementById("wiz-invite").hidden = !open;
+    document.getElementById("wiz-invite-open").hidden = !open;
+    document.getElementById("wiz-invite-closed").hidden = open;
+    show(3);
+  }).catch(function (e) {
+    err(2, e.message);
+  }).finally(function () { setBusy(btn, false); });
+}
+
+document.getElementById("wiz-copy").addEventListener("click", function () {
+  var btn = this;
+  navigator.clipboard.writeText(document.getElementById("wiz-invite-url").textContent).then(function () {
+    btn.textContent = "Copied";
+  }, function () {
+    btn.textContent = "Select and copy it";
+  });
 });
 
 document.getElementById("wiz-finish").addEventListener("click", function () {

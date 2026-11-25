@@ -1,5 +1,11 @@
 /* The settings window: a rail of sections and one pane at a time. On a phone
- * only one of the two shows, and .is-showing-pane says which. */
+ * only one of the two shows, and .is-showing-pane says which.
+ *
+ * openDialog("settings-modal", "<id>") opens it at a section; a button with
+ * data-open="settings-modal" data-settings-section="<id>" does the same, and
+ * one with data-settings-goto="<id>" moves to a section from inside it. A
+ * pane that loads what it shows listens for "settings:section" on the
+ * dialog, which says which section is now in view. */
 import { onOpen, openDialog } from "./dialogs.js";
 import { remember } from "./restore.js";
 
@@ -29,6 +35,16 @@ function showSettingsSection(name, focusItem) {
     chosen.querySelector("span").textContent;
   settingsModal.classList.add("is-showing-pane");
   if (focusItem) chosen.focus();
+  announce(name);
+}
+
+function announce(name) {
+  settingsModal.dispatchEvent(new CustomEvent("settings:section", { detail: name }));
+}
+
+function activeSection() {
+  var item = settingsModal.querySelector(".settings-navitem.is-active");
+  return item && item.getAttribute("data-section");
 }
 
 function showSettingsList() {
@@ -56,7 +72,14 @@ if (settingsModal) {
   // it was left, except on a phone, where it starts at the list.
   onOpen("settings-modal", function (dialog, section) {
     if (section) showSettingsSection(section);
-    else if (narrow.matches) dialog.classList.remove("is-showing-pane");
+    else {
+      if (narrow.matches) dialog.classList.remove("is-showing-pane");
+      announce(activeSection());
+    }
+  });
+  settingsModal.addEventListener("click", function (e) {
+    var link = e.target.closest("[data-settings-goto]");
+    if (link) showSettingsSection(link.getAttribute("data-settings-goto"), true);
   });
 
   settingsItems().forEach(function (item) {
@@ -76,10 +99,9 @@ if (settingsModal) {
 
   remember("settings-modal", {
     save: function (d) {
-      var active = d.querySelector(".settings-navitem.is-active");
       var pane = d.querySelector(".settings-pane.is-active");
       return {
-        section: active && active.getAttribute("data-section"),
+        section: activeSection(),
         pane: d.classList.contains("is-showing-pane"),
         scroll: pane ? pane.scrollTop : 0
       };

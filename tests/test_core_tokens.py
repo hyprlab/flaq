@@ -1,0 +1,102 @@
+"""Bearer tokens for the desktop and phone apps."""
+
+from tack.auth import MAX_FAILURES
+from tack.models import ApiToken, User, db
+
+from .core_support import PASSWORD, query, team
+
+
+def sign_in(app, email: str, password: str = PASSWORD, device: str = "Phone"):
+    """POST /api/v1/auth/token from a client with no session, as an app does."""
+    body = {"email": email, "password": password, "device": device}
+    return app.test_client().post("/api/v1/auth/token", json=body)
+
+
+def new_token(app, person) -> str:
+    resp = sign_in(app, person.email)
+    assert resp.status_code == 201, resp.get_data(as_text=True)
+    return resp.get_json()["token"]
+
+
+def bearer(app, token: str, method: str, url: str, body=None):
+    headers = {"Authorization": f"Bearer {token}"}
+    return app.test_client().open(url, method=method, json=body, headers=headers)
+
+
+def test_create_and_use_without_csrf(app):
+    ada, _grace = team(app)
+    resp = sign_in(app, "ADA@example.com ")
+    assert resp.status_code == 201
+    data = resp.get_json()
+    assert data["token"].startswith("tack_") and data["user"]["id"] == ada.id
+    (row,) = query(app, ApiToken, user_id=ada.id)
+    assert row.name == "Phone" and row.token_hash == ApiToken.digest(data["token"])
+    assert data["token"] not in row.token_hash
+    assert bearer(app, data["token"], "GET", "/api/v1/me").get_json()["user"]["id"] == ada.id
+    general = ada.channel("general")["id"]
+    sent = bearer(
+        app, data["token"], "POST", f"/api/v1/conversations/{general}/messages", {"text": "from phone"}
+    )
+    assert sent.status_code == 201
+    # The same post on a cookie session without the CSRF header is refused.
+    assert ada.client.post(f"/api/v1/conversations/{general}/messages", json={"text": "x"}).status_code == 400
+    (row,) = query(app, ApiToken, user_id=ada.id)
+    assert row.last_used_at is not None
+
+
+def test_wrong_password_and_throttle(app):
+    ada, _grace = team(app)
+    assert sign_in(app, ada.email, "wrong-password").get_json()["error"] == "Wrong email or password."
+    assert sign_in(app, "nobody@example.com").status_code == 401
+    assert app.test_client().post("/api/v1/auth/token", json={}).status_code == 401
+    for _ in range(MAX_FAILURES - 1):
+        assert sign_in(app, ada.email, "wrong-password").status_code == 401
+    assert sign_in(app, ada.email).status_code == 429  # even with the right password now
+    assert sign_in(app, "grace@example.com").status_code == 201  # another account is not held up
+
+
+def test_unknown_and_missing_tokens(app):
+    team(app, 1)
+    assert bearer(app, "tack_not-a-token", "GET", "/api/v1/me").status_code == 401
+    assert app.test_client().get("/api/v1/me", headers={"Authorization": "Bearer "}).status_code == 401
+
+
+def test_query_token_only_on_the_socket_path(app):
+    ada, _grace = team(app)
+    token = new_token(app, ada)
+    assert app.test_client().get(f"/api/v1/me?token={token}").status_code == 401
+
+
+def test_revoke_the_current_token(app):
+    ada, _grace = team(app)
+    token, other = new_token(app, ada), new_token(app, ada)
+    assert bearer(app, token, "DELETE", "/api/v1/auth/token").status_code == 200
+    assert bearer(app, token, "GET", "/api/v1/me").status_code == 401
+    assert bearer(app, other, "GET", "/api/v1/me").status_code == 200
+
+
+def test_list_and_revoke_by_id(app):
+    ada, grace = team(app)
+    token, graces = new_token(app, ada), new_token(app, grace)
+    (listed,) = ada.ok("GET", "/api/v1/auth/tokens")["tokens"]
+    assert listed["name"] == "Phone" and listed["created_at"]
+    (graces_id,) = [t.id for t in query(app, ApiToken, user_id=grace.id)]
+    ada.ok("DELETE", f"/api/v1/auth/tokens/{graces_id}")  # not hers: nothing happens
+    assert bearer(app, graces, "GET", "/api/v1/me").status_code == 200
+    ada.ok("DELETE", f"/api/v1/auth/tokens/{listed['id']}")
+    assert bearer(app, token, "GET", "/api/v1/me").status_code == 401
+    assert ada.ok("GET", "/api/v1/auth/tokens")["tokens"] == []
+
+
+def test_deactivated_people_are_refused(app):
+    ada, grace, alan = team(app, 3)
+    graces, alans = new_token(app, grace), new_token(app, alan)
+    ada.ok("POST", f"/admin/users/{grace.id}/active", {"active": False})
+    assert bearer(app, graces, "GET", "/api/v1/me").status_code == 401
+    # The right password learns why; a wrong one still learns nothing.
+    refused = sign_in(app, grace.email)
+    assert refused.status_code == 403 and "deactivated" in refused.get_json()["error"]
+    with app.app_context():  # a token that outlived its account's deactivation
+        db.session.get(User, alan.id).is_active = False
+        db.session.commit()
+    assert bearer(app, alans, "GET", "/api/v1/me").status_code == 401

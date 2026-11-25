@@ -1,5 +1,7 @@
 """The setup wizard, signing in and out, and registration, in the browser."""
 
+import re
+
 from playwright.sync_api import expect
 
 from .conftest import ADMIN, Api
@@ -9,6 +11,9 @@ def wizard_account(page):
     step = page.locator('.wiz-step[data-step="1"]')
     expect(step).to_have_class("wiz-step is-active")
     expect(page.locator("#wiz-name")).to_be_focused()
+    step.get_by_role("button", name="Continue").click()
+    expect(page.locator("#wiz-error-1")).to_have_text("Enter your full name.")
+    page.fill("#wiz-name", "Ada")
     page.fill("#wiz-email", "not-an-email")
     step.get_by_role("button", name="Continue").click()
     expect(page.locator("#wiz-error-1")).to_have_text("Enter a valid email address.")
@@ -21,7 +26,6 @@ def wizard_account(page):
     step.get_by_role("button", name="Continue").click()
     expect(page.locator("#wiz-error-1")).to_have_text("Passwords don't match.")
     page.fill("#wiz-confirm", "password1")
-    page.fill("#wiz-name", "Ada")
     step.get_by_role("button", name="Continue").click()
     expect(page.locator("#wiz-error-1")).to_be_hidden()
     expect(page.locator(".wiz-dot.is-active")).to_have_count(3)
@@ -33,22 +37,23 @@ def wizard_instance(page):
     expect(page.locator('.wiz-step[data-step="1"]')).to_have_class("wiz-step is-active")
     page.locator('.wiz-step[data-step="1"]').get_by_role("button", name="Continue").click()
     page.uncheck("#wiz-registration")
+    page.fill("#wiz-upload", "50")
     page.fill("#wiz-worker", "99999")
-    step.get_by_role("button", name="Create the instance").click()
+    step.get_by_role("button", name="Create the workspace").click()
     expect(page.locator("#wiz-error-2")).to_have_text(
         "The background interval must be between 0 and 1440 minutes."
     )
     page.fill("#wiz-worker", "0")
-    step.get_by_role("button", name="Create the instance").click()
+    step.get_by_role("button", name="Create the workspace").click()
 
 
-def wizard_first_record(page):
+def wizard_ready(page):
     step = page.locator('.wiz-step[data-step="3"]')
     expect(step).to_have_class("wiz-step is-active")
-    page.fill("#wiz-title", "My first record")
-    step.get_by_role("button", name="Add").click()
-    expect(page.locator("#wiz-added li")).to_have_text(["My first record"])
-    expect(page.locator("#wiz-title")).to_have_value("")
+    expect(step).to_contain_text("#general")
+    # Sign-up was turned off, so there is no link to share.
+    expect(page.locator("#wiz-invite")).to_be_hidden()
+    expect(page.locator("#wiz-invite-closed")).to_be_visible()
     page.get_by_role("button", name="Open Tack").click()
 
 
@@ -56,19 +61,38 @@ def test_the_setup_wizard(new_page, server):
     page = new_page()
     page.goto("/")
     expect(page).to_have_url(server.url + "/setup")
-    expect(page.locator(".wiz-step.is-active .wiz-title")).to_have_text("Welcome")
+    expect(page.locator(".wiz-step.is-active .wiz-title")).to_have_text("Welcome to Tack")
+    expect(page.locator(".wiz-step.is-active")).to_contain_text("#general and #random")
     page.get_by_role("button", name="Get started").click()
     wizard_account(page)
     wizard_instance(page)
-    wizard_first_record(page)
+    wizard_ready(page)
 
-    expect(page).to_have_url(server.url + "/")
-    expect(page.locator(".card-title")).to_have_text(["My first record"])
+    expect(page).to_have_url(re.compile(re.escape(server.url) + r"/(c/\d+)?$"))
+    expect(page.locator("#sidebar .sideitem", has_text="general")).to_have_count(1)
+    expect(page.locator("#sidebar .sideitem", has_text="random")).to_have_count(1)
     expect(page.locator("#user-name")).to_have_text("Ada")
-    page.get_by_role("button", name="Settings").click()
+    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
     page.locator('.settings-navitem[data-section="admin"]').click()
     expect(page.locator("#reg-open")).not_to_be_checked()
     expect(page.locator("#inst-worker")).to_have_value("0")
+    expect(page.locator("#inst-upload")).to_have_value("50")
+
+
+def test_the_invite_link_when_sign_up_is_open(new_page, server):
+    page = new_page()
+    page.goto("/setup")
+    page.get_by_role("button", name="Get started").click()
+    for field, value in (
+        ("#wiz-name", "Ada"),
+        ("#wiz-email", "a@example.com"),
+        ("#wiz-password", "password1"),
+    ):
+        page.fill(field, value)
+    page.fill("#wiz-confirm", "password1")
+    page.locator('.wiz-step[data-step="1"]').get_by_role("button", name="Continue").click()
+    page.get_by_role("button", name="Create the workspace").click()
+    expect(page.locator("#wiz-invite-url")).to_have_text(server.url + "/register")
 
 
 def test_signing_in_and_out(new_page, server):
@@ -85,17 +109,30 @@ def test_signing_in_and_out(new_page, server):
 
     page.fill('input[name="password"]', ADMIN["password"])
     page.get_by_role("button", name="Sign in").click()
-    expect(page).to_have_url(server.url + "/")
-    expect(page.locator(".context-title")).to_have_text("Open")
+    expect(page.locator("#conv-title")).to_contain_text("general")
 
     page.get_by_role("button", name="Sign out").click()
     expect(page).to_have_url(server.url + "/login")
-    page.goto("/?filter=done")
-    expect(page).to_have_url(server.url + "/login?next=/?filter%3Ddone")
+    page.goto("/saved")
+    expect(page).to_have_url(server.url + "/login?next=/saved")
     page.fill('input[name="username"]', ADMIN["username"])
     page.fill('input[name="password"]', ADMIN["password"])
     page.get_by_role("button", name="Sign in").click()
-    expect(page).to_have_url(server.url + "/?filter=done")
+    expect(page).to_have_url(server.url + "/saved")
+
+
+def test_a_deactivated_account_is_told_so(new_page, api, server):
+    api.post("/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob"})
+    bob = next(u for u in api.get("/admin/users")["users"] if u["name"] == "Bob")
+    api.post(f"/admin/users/{bob['id']}/active", {"active": False})
+    page = new_page()
+    page.goto("/login")
+    page.fill('input[name="username"]', "bob@example.com")
+    page.fill('input[name="password"]', "password1")
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.locator(".flash--error")).to_have_text(
+        "This account has been deactivated. Ask an admin of this server to reactivate it."
+    )
 
 
 def test_registration_open(new_page, server):
@@ -104,6 +141,7 @@ def test_registration_open(new_page, server):
     page.goto("/login")
     page.get_by_role("link", name="Create an account").click()
     expect(page).to_have_url(server.url + "/register")
+    expect(page.locator('input[name="name"]')).to_be_focused()
     page.fill('input[name="name"]', "Grace")
     page.fill('input[name="username"]', "grace@example.com")
     page.fill('input[name="password"]', "password1")
@@ -114,10 +152,12 @@ def test_registration_open(new_page, server):
     page.fill('input[name="password"]', "password1")
     page.fill('input[name="confirm"]', "password1")
     page.get_by_role("button", name="Create account").click()
-    expect(page).to_have_url(server.url + "/")
     expect(page.locator("#user-name")).to_have_text("Grace")
-    page.get_by_role("button", name="Settings").click()
-    expect(page.locator(".settings-navitem")).to_have_text(["Appearance", "Account", "About"])
+    expect(page.locator("#sidebar .sideitem", has_text="general")).to_have_count(1)
+    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
+    # Workspace holds only Emoji, which everyone may add to; no admin sections.
+    expect(page.locator(".settings-nav-label")).to_have_text(["Personal", "Workspace"])
+    expect(page.locator('.settings-navitem[data-section="security"]')).to_have_count(0)
 
 
 def test_registration_closed(new_page, server):

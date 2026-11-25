@@ -30,3 +30,27 @@ def _sqlite_pragmas(dbapi_conn, _record):
 def _sqlite_begin(conn):
     if conn.dialect.name == "sqlite":
         conn.exec_driver_sql("BEGIN")
+        conn.info["tack_reading"] = True
+
+
+@event.listens_for(Engine, "savepoint")
+def _sqlite_savepoint(conn, _name):
+    conn.info["tack_reading"] = False  # COMMIT below would end the savepoint too
+
+
+@event.listens_for(Engine, "before_cursor_execute")
+def _sqlite_fresh_write(conn, cursor, statement, _params, _context, _executemany):
+    """Take the write lock on a fresh snapshot. A transaction that has only
+    read so far holds a snapshot from its first SELECT; if anyone committed
+    since, its first write fails at once with SQLITE_BUSY_SNAPSHOT ("database
+    is locked"), which no busy_timeout waits out. That happens whenever a
+    request reads (signs the user in) and then waits (for the rest of its
+    body, a slow client), or with several workers. Nothing has been written
+    yet, so ending the read and beginning again loses nothing; it reads as
+    PostgreSQL's READ COMMITTED does."""
+    if not conn.info.get("tack_reading") or conn.dialect.name != "sqlite":
+        return
+    if statement.lstrip()[:6].upper() in ("INSERT", "UPDATE", "DELETE"):
+        conn.info["tack_reading"] = False
+        cursor.connection.execute("COMMIT")
+        cursor.connection.execute("BEGIN IMMEDIATE")

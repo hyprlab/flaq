@@ -10,7 +10,7 @@ import pytest
 from flask import render_template_string
 
 import tack
-from tack.models import Item, Setting, User, db, get_setting, int_setting, set_setting, utcnow
+from tack.models import ApiToken, Setting, User, db, get_setting, int_setting, set_setting, utcnow
 
 # ———— template globals and filters ————
 
@@ -81,7 +81,7 @@ def config(monkeypatch, tmp_path):
             "TRUST_PROXY",
             "ALLOW_REGISTRATION",
             "WORKER_MINUTES",
-            "ITEMS_PER_PAGE",
+            "MAX_UPLOAD_MB",
             "SECRET_KEY",
             "APP_NAME",
             "DATABASE_URL",
@@ -122,7 +122,7 @@ def test_defaults(config, tmp_path):
     cfg = module.Config
     assert (cfg.APP_NAME, cfg.APP_TAGLINE) == ("Tack", "Self-hosted team messaging, encrypted.")
     assert cfg.SOURCE_URL == "https://github.com/hyprlab/tack"
-    assert (cfg.TRUST_PROXY, cfg.WORKER_MINUTES, cfg.ITEMS_PER_PAGE) == (0, 15, 40)
+    assert (cfg.TRUST_PROXY, cfg.WORKER_MINUTES, cfg.MAX_UPLOAD_MB) == (0, 1, 1024)
     assert cfg.ALLOW_REGISTRATION is True and cfg.SESSION_COOKIE_SECURE is False
     assert cfg.SQLALCHEMY_DATABASE_URI == f"sqlite:///{tmp_path / 'data' / 'tack.db'}"
     assert (cfg.SESSION_COOKIE_HTTPONLY, cfg.SESSION_COOKIE_SAMESITE) == (True, "Lax")
@@ -132,8 +132,8 @@ def test_defaults(config, tmp_path):
 
 
 def test_numbers_fall_back_when_garbled(config):
-    cfg = config(TRUST_PROXY="two", WORKER_MINUTES="", ITEMS_PER_PAGE="25").Config
-    assert (cfg.TRUST_PROXY, cfg.WORKER_MINUTES, cfg.ITEMS_PER_PAGE) == (0, 15, 25)
+    cfg = config(TRUST_PROXY="two", WORKER_MINUTES="", MAX_UPLOAD_MB="25").Config
+    assert (cfg.TRUST_PROXY, cfg.WORKER_MINUTES, cfg.MAX_UPLOAD_MB) == (0, 1, 25)
 
 
 def test_a_secret_key_is_generated_once_and_kept(config, tmp_path):
@@ -167,11 +167,12 @@ def test_the_connection_pragmas(app):
 def test_foreign_keys_cascade_in_the_database(app, admin):
     with app.app_context():
         owner = User.query.one()
-        db.session.add(Item(user_id=owner.id, title="x"))
+        db.session.add(ApiToken(user_id=owner.id, token_hash="x" * 64))
         db.session.commit()
+        db.session.execute(db.text("DELETE FROM memberships"))
         db.session.execute(db.text("DELETE FROM users"))
         db.session.commit()
-        assert db.session.execute(db.text("SELECT COUNT(*) FROM items")).scalar() == 0
+        assert db.session.execute(db.text("SELECT COUNT(*) FROM api_tokens")).scalar() == 0
 
 
 # ———— models ————
@@ -182,6 +183,8 @@ def test_display_name_and_password_stamp(app):
         user = User(username="a@example.com")
         user.set_password("password1")
         assert user.display_name == "a@example.com"
+        user.handle = "a"
+        assert user.display_name == "a"
         user.name = "Ada"
         assert user.display_name == "Ada"
         stamp = user.password_stamp
@@ -193,10 +196,25 @@ def test_display_name_and_password_stamp(app):
         assert user.get_id() == f"{user.id}.{user.password_stamp}"
 
 
-def test_summary_is_one_line_and_short():
-    item = Item(title="t", body="  one\n\ntwo\tthree  " + "x" * 300)
-    assert item.summary.startswith("one two three ") and len(item.summary) == 220
-    assert Item(title="t", body=None).summary == ""
+@pytest.mark.parametrize(
+    "text, handle",
+    [
+        ("Ada.Lovelace@example.com", "ada.lovelace"),
+        ("Grace Hopper", "gracehopper"),
+        ("-._@x.org", "user"),
+        ("x" * 50, "x" * 40),
+    ],
+)
+def test_handles_are_made_from_an_email_or_a_name(text, handle):
+    from tack.models.users import handle_from
+
+    assert handle_from(text) == handle
+
+
+def test_a_taken_handle_gets_the_next_free_number(app, admin):
+    with app.app_context():
+        assert User.query.one().handle == "admin"
+        assert User.free_handle("admin@elsewhere.org") == "admin2"
 
 
 def test_settings_helpers(app):

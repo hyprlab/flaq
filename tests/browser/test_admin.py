@@ -1,20 +1,21 @@
-"""Every admin action, from Settings."""
+"""Every admin action, from Settings > Admin."""
 
 import re
 
 from playwright.sync_api import expect
 
-from .conftest import Api, wait_for_reload
+from .conftest import Api
 
 
 def admin_section(page):
-    page.get_by_role("button", name="Settings").click()
+    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
     page.locator('.settings-navitem[data-section="admin"]').click()
     expect(page.locator('.settings-pane[data-pane="admin"]')).to_be_visible()
+    expect(page.locator("#admin-people .person").first).to_be_visible()
 
 
 def row(page, username):
-    return page.locator(f'.manage-item[data-username="{username}"]')
+    return page.locator(f'.person[data-username="{username}"]')
 
 
 def test_registration(page, api, server):
@@ -31,102 +32,123 @@ def test_instance_settings(page, api):
     page.fill("#inst-worker", "30")
     page.locator("#inst-worker").press("Tab")
     expect(page.locator("#toast")).to_have_text("Background interval saved")
-    page.fill("#inst-perpage", "5")
-    page.locator("#inst-perpage").press("Tab")
-    expect(page.locator("#toast")).to_have_text("The page size must be between 10 and 500.")
+    page.fill("#inst-upload", "0")
+    page.locator("#inst-upload").press("Tab")
+    expect(page.locator("#toast")).to_have_text("The largest upload must be between 1 and 4096.")
     expect(page.locator("#toast")).to_have_class(re.compile(r"toast--error"))
-    page.fill("#inst-perpage", "50")
-    page.locator("#inst-perpage").press("Tab")
-    expect(page.locator("#toast")).to_have_text("Page size saved")
+    page.fill("#inst-upload", "50")
+    page.locator("#inst-upload").press("Tab")
+    expect(page.locator("#toast")).to_have_text("Largest upload saved")
     page.reload()
     expect(page.locator("#inst-worker")).to_have_value("30")
-    expect(page.locator("#inst-perpage")).to_have_value("50")
+    expect(page.locator("#inst-upload")).to_have_value("50")
 
 
-def test_the_instance_counts(page, api):
-    api.item("One")
-    page.reload()
+def test_the_instance_numbers(page, api):
     admin_section(page)
-    expect(page.locator(".admin-stats")).to_have_text("1 user · 1 record")
+    expect(page.locator('[data-stat="messages"]')).to_have_text("0")
+    api.message("One")
+    api.register("grace@example.com", "Grace Hopper")
+    # Fetched afresh each time the section comes into view.
+    page.locator('.settings-navitem[data-section="profile"]').click()
+    page.locator('.settings-navitem[data-section="admin"]').click()
+    expect(page.locator('[data-stat="messages"]')).to_have_text("1")
+    expect(page.locator('[data-stat="people"]')).to_have_text("2")
+    expect(page.locator('[data-stat="channels"]')).to_have_text("2")
 
 
-def test_adding_a_user(page, api):
+def test_the_people_list_and_its_search(page, api):
+    api.register("grace@example.com", "Grace Hopper").message("Hello")
     admin_section(page)
-    page.fill("#au-name", "Grace")
+    grace = row(page, "grace@example.com")
+    expect(grace.locator(".manage-title")).to_have_text("Grace Hopper")
+    expect(grace.locator(".manage-sub")).to_have_text(
+        re.compile(r"^Member · grace@example\.com · joined .+ · 1\smessage$")
+    )
+    expect(row(page, "admin@example.com").locator(".manage-title")).to_contain_text("you")
+    page.fill("#admin-search", "HOPP")
+    expect(page.locator("#admin-people .person")).to_have_count(1)
+    page.fill("#admin-search", "nobody")
+    expect(page.locator("#admin-people .person")).to_have_count(0)
+    expect(page.locator("#admin-people-empty")).to_be_visible()
+    page.fill("#admin-search", "")
+    expect(page.locator("#admin-people .person")).to_have_count(2)
+
+
+def test_adding_a_person(page, api):
+    admin_section(page)
+    form = page.locator("#admin-adduser")
+    expect(form).to_be_hidden()
+    page.get_by_role("button", name="Add a person").click()
+    page.fill("#au-name", "Grace Hopper")
     page.fill("#au-email", "admin@example.com")
     page.fill("#au-password", "password1")
-    page.get_by_role("button", name="Add user").click()
+    form.get_by_role("button", name="Create account").click()
     expect(page.locator("#au-error")).to_have_text("An account with that email already exists.")
     page.fill("#au-email", "grace@example.com")
     page.check("#au-admin")
-    wait_for_reload(page, lambda: page.get_by_role("button", name="Add user").click())
-    expect(page.locator("#toast")).to_have_text("User created")
-    # The reload brings the settings window back where it was.
-    expect(page.locator("#settings-modal")).to_be_visible()
-    expect(page.locator("#settings-section-title")).to_have_text("Admin")
+    form.get_by_role("button", name="Create account").click()
+    expect(page.locator("#toast")).to_have_text("Account created for grace@example.com")
+    expect(form).to_be_hidden()
     grace = row(page, "grace@example.com")
-    expect(grace.locator(".manage-title")).to_contain_text("Grace")
-    expect(grace.locator(".chip")).to_have_text("admin")
-    expect(page.locator(".admin-stats")).to_have_text("2 users · 0 records")
+    expect(grace.locator(".manage-sub")).to_have_text(re.compile(r"^Admin · "))
+    assert any(u["email"] == "grace@example.com" for u in api.get("/admin/users")["users"])
 
 
 def test_resetting_a_password(page, api, server):
-    api.post("/admin/users", {"username": "bob@example.com", "password": "password1"})
-    page.reload()
+    api.post("/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob"})
     admin_section(page)
-    prompts = []
-
-    def answer(dialog):
-        prompts.append(dialog.message)
-        dialog.accept(answers.pop(0)) if answers[0] is not None else (answers.pop(0), dialog.dismiss())
-
-    answers = [None, "short", "password9"]
-    page.on("dialog", answer)
-    button = row(page, "bob@example.com").get_by_role("button", name="Reset password")
-    with page.expect_event("dialog"):
-        button.click()
-    page.wait_for_timeout(300)
-    expect(page.locator("#toast")).to_be_hidden()
-    button.click()
-    expect(page.locator("#toast")).to_have_text("Passwords need at least 8 characters.")
-    button.click()
+    bob = row(page, "bob@example.com")
+    bob.get_by_role("button", name="Reset password").click()
+    field = bob.get_by_role("textbox", name="New password for bob@example.com")
+    expect(field).to_be_focused()
+    field.fill("short")
+    bob.get_by_role("button", name="Set password", exact=True).click()
+    expect(bob.locator(".form-error")).to_have_text("Passwords need at least 8 characters.")
+    field.fill("password9")
+    bob.get_by_role("button", name="Set password", exact=True).click()
     expect(page.locator("#toast")).to_have_text("Password reset for bob@example.com")
-    assert prompts[0] == 'New password for "bob@example.com" (at least 8 characters):'
+    expect(field).to_have_count(0)
     Api(server).login("bob@example.com", "password9")
+    # Escape closes the form and leaves the window open.
+    bob.get_by_role("button", name="Reset password").click()
+    page.keyboard.press("Escape")
+    expect(bob.locator(".person-reset")).to_have_count(0)
+    expect(page.locator("#settings-modal")).to_be_visible()
 
 
 def test_toggling_admin(page, api):
-    api.post("/admin/users", {"username": "bob@example.com", "password": "password1"})
-    page.reload()
+    api.post("/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob"})
     admin_section(page)
-    expect(row(page, "admin@example.com").get_by_role("button", name=re.compile("admin"))).to_have_count(0)
-    wait_for_reload(
-        page, lambda: row(page, "bob@example.com").get_by_role("button", name="Make admin").click()
-    )
-    expect(page.locator("#toast")).to_have_text("bob@example.com is now an admin")
-    expect(row(page, "bob@example.com").locator(".chip")).to_have_text("admin")
-    wait_for_reload(
-        page, lambda: row(page, "bob@example.com").get_by_role("button", name="Remove admin").click()
-    )
-    expect(page.locator("#toast")).to_have_text("bob@example.com is no longer an admin")
+    me = row(page, "admin@example.com")
+    expect(me.get_by_role("button", name=re.compile("admin"))).to_have_count(0)
+    expect(me.get_by_role("button", name="Deactivate")).to_have_count(0)
+    bob = row(page, "bob@example.com")
+    bob.get_by_role("button", name="Make admin").click()
+    expect(bob.locator(".manage-sub")).to_have_text(re.compile(r"^Admin · "))
+    bob.get_by_role("button", name="Remove admin").click()
+    expect(bob.locator(".manage-sub")).to_have_text(re.compile(r"^Member · "))
+    assert not next(u for u in api.get("/admin/users")["users"] if u["name"] == "Bob")["is_admin"]
 
 
-def test_deleting_a_user(page, api):
-    api.post("/admin/users", {"username": "bob@example.com", "password": "password1"})
-    page.reload()
+def test_deactivating_with_undo(page, api, server):
+    api.post("/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob"})
     admin_section(page)
-    messages = []
-    page.once("dialog", lambda d: (messages.append(d.message), d.dismiss()))
-    row(page, "bob@example.com").get_by_role("button", name="Delete user").click()
-    page.wait_for_timeout(300)
-    expect(row(page, "bob@example.com")).to_have_count(1)
-    assert messages == ['Delete "bob@example.com" and everything they own? This cannot be undone.']
-    page.once("dialog", lambda d: d.accept())
-    wait_for_reload(
-        page, lambda: row(page, "bob@example.com").get_by_role("button", name="Delete user").click()
+    bob = row(page, "bob@example.com")
+    bob.get_by_role("button", name="Deactivate").click()
+    expect(page.locator("#toast")).to_contain_text("Deactivated Bob")
+    expect(bob).to_have_class(re.compile(r"\bis-deactivated\b"))
+    expect(bob.locator(".manage-title")).to_contain_text("deactivated")
+    stranger = Api(server)
+    refused = stranger.http.post(
+        server.url + "/login",
+        data={"_csrf": stranger.token, "username": "bob@example.com", "password": "password1"},
     )
-    expect(page.locator("#toast")).to_have_text("Deleted bob@example.com")
-    expect(row(page, "bob@example.com")).to_have_count(0)
+    assert "This account has been deactivated." in refused.text
+    page.locator("#toast").get_by_role("button", name="Undo").click()
+    expect(bob).not_to_have_class(re.compile(r"\bis-deactivated\b"))
+    expect(bob.get_by_role("button", name="Deactivate")).to_be_visible()
+    Api(server).login("bob@example.com", "password1")
 
 
 def test_a_plain_account_has_no_admin_sections(new_page, api, server):
@@ -134,8 +156,11 @@ def test_a_plain_account_has_no_admin_sections(new_page, api, server):
     bob = Api(server).login("bob@example.com", "password1")
     page = new_page(bob)
     page.goto("/")
-    page.get_by_role("button", name="Settings").click()
-    expect(page.locator(".settings-navitem")).to_have_text(["Appearance", "Account", "About"])
-    expect(page.locator(".settings-nav-label")).to_have_text(["Preferences"])
+    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
+    # Workspace holds only Emoji, which everyone may add to; no admin sections.
+    expect(page.locator(".settings-nav-label")).to_have_text(["Personal", "Workspace"])
+    expect(page.locator('.settings-navitem[data-section="security"]')).to_have_count(0)
+    expect(page.locator('.settings-navitem[data-section="admin"]')).to_have_count(0)
     expect(page.locator("#reg-open")).to_have_count(0)
     expect(page.locator("#ts-form")).to_have_count(0)
+    assert bob.http.get(server.url + "/admin/users", headers={"X-CSRF": bob.token}).status_code == 403

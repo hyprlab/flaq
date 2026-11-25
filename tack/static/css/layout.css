@@ -1,7 +1,10 @@
 /* The shell: sidebar, topbar, menus, and how they fold up on smaller screens. */
 
 /* ————— Shell layout ————— */
-.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100dvh; }
+/* A chat app fills the window and never scrolls as a page: the sidebar, the
+   message list and the thread each scroll on their own. */
+body.is-app { overflow: hidden; }
+.shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr) auto; height: 100dvh; }
 
 .sidebar {
   position: sticky; top: 0; height: 100dvh;
@@ -71,20 +74,15 @@
 .user:hover { background: var(--wash); }
 .user-meta { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
 .user-name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.user-email { font-size: 11px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.avatar {
-  width: 28px; height: 28px; border-radius: 50%; flex: none;
-  display: grid; place-items: center;
-  background: var(--ink); color: var(--bg);
-  font-size: 12.5px; font-weight: 700;
-}
+.user-email { font-size: 11.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-face { display: flex; flex: none; }
 
 .scrim { position: fixed; inset: 0; z-index: 40; background: var(--scrim); backdrop-filter: blur(2px); }
 
 /* ————— Topbar ————— */
-.content { min-width: 0; }
+.content { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--chat); }
 .topbar {
-  position: sticky; top: 0; z-index: 30;
+  position: relative; z-index: 30; flex: none;
   display: flex; align-items: center; gap: 12px;
   padding: 12px clamp(16px, 3.5vw, 36px);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
@@ -106,17 +104,6 @@
 }
 .topbar-actions { display: flex; align-items: center; gap: 6px; }
 
-.viewswitch {
-  display: flex; gap: 2px; padding: 3px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-sm);
-}
-.viewswitch-btn {
-  display: grid; place-items: center; width: 32px; height: 28px;
-  border-radius: 7px; color: var(--faint); transition: background .15s, color .15s;
-}
-.viewswitch-btn svg { width: 17px; height: 17px; stroke-width: 1.6; }
-.viewswitch-btn:hover { color: var(--ink); }
-.viewswitch-btn.is-active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
 
 html[data-theme="light"] .icon-sun { display: none; }
 html[data-theme="dark"] .icon-moon { display: none; }
@@ -185,7 +172,7 @@ html[data-theme="dark"] .icon-moon { display: none; }
 
 /* ————— The shell on smaller screens ————— */
 @media (max-width: 900px) {
-  .shell { grid-template-columns: 1fr; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
   .sidebar {
     position: fixed; inset: 0 auto 0 0; z-index: 50;
     width: min(300px, 84vw);
@@ -199,5 +186,4 @@ html[data-theme="dark"] .icon-moon { display: none; }
 }
 @media (max-width: 560px) {
   .context-title { font-size: 15.5px; }
-  .viewswitch { display: none; }  /* the view lives in settings on phones */
 }

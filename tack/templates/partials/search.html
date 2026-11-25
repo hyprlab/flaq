@@ -1,0 +1,24 @@
+{# The quick switcher (Ctrl/Cmd+K) and the keyboard shortcuts list (Ctrl/Cmd+/). #}
+<dialog class="palette switcher" id="switcher" aria-label="Jump to a conversation">
+  <div class="palette-inputrow">
+    {{ icon("search") }}
+    <input type="text" id="switcher-input" placeholder="Jump to a channel or person"
+           autocomplete="off" spellcheck="false" enterkeyhint="go"
+           role="combobox" aria-expanded="true" aria-controls="switcher-list" aria-autocomplete="list"
+           aria-label="Jump to a channel or person">
+    <kbd>Esc</kbd>
+  </div>
+  <div class="palette-results" id="switcher-list" role="listbox" aria-label="Conversations"></div>
+  <p class="switcher-foot" aria-hidden="true">
+    <span><kbd>↑</kbd><kbd>↓</kbd> to move</span>
+    <span><kbd>Enter</kbd> to open</span>
+  </p>
+</dialog>
+
+<dialog class="modal modal--wide shortcuts" id="shortcuts-modal" aria-labelledby="shortcuts-title">
+  <div class="modal-head">
+    <h3 id="shortcuts-title">Keyboard shortcuts</h3>
+    <button type="button" class="iconbtn" data-close aria-label="Close">{{ icon("close") }}</button>
+  </div>
+  <div class="modal-body shortcuts-body" id="shortcuts-list"></div>
+</dialog>

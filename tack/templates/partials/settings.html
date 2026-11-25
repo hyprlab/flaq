@@ -4,11 +4,15 @@
    the header and the panes all follow it; a section's pane is
    partials/settings/<id>.html. About is pinned at the rail's foot. #}
 {% set settings_sections = [
-  ('appearance', 'Appearance', 'Preferences', 'sun'),
-  ('account', 'Account', 'Preferences', 'account'),
+  ('profile', 'Profile', 'Personal', 'account'),
+  ('preferences', 'Preferences', 'Personal', 'sliders'),
+  ('notifications', 'Notifications', 'Personal', 'bell'),
+  ('account', 'Account', 'Personal', 'key'),
+  ('devices', 'Devices', 'Personal', 'devices'),
+  ('emoji', 'Emoji', 'Workspace', 'emoji'),
 ] + ([
-  ('admin', 'Admin', 'Instance', 'admin'),
-  ('security', 'Security', 'Instance', 'security'),
+  ('admin', 'Admin', 'Workspace', 'admin'),
+  ('security', 'Security', 'Workspace', 'security'),
 ] if current_user.is_admin else []) %}
 {% set about_section = ('about', 'About', None, 'about') %}
 {% macro settings_navitem(id, label, icon_name, active=false) %}

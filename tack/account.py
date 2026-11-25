@@ -1,29 +1,84 @@
-"""The signed-in person's own preferences and password."""
+"""The signed-in person's own profile, preferences and password.
+
+``apply_settings`` is what PATCH /api/v1/me (people.py) and the older POST
+/settings both call: whichever fields are present change, the rest stay.
+"""
+
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from flask import Blueprint, jsonify, request, session
 from flask_login import current_user, login_required, login_user
 
-from .models import VIEWS, db
+from . import people_status
+from .models import HANDLE_RE, User, db
 from .validation import check, clean_name, json_body, password_problem, refuse
 
 bp = Blueprint("account", __name__)
 
 THEMES = ("system", "light", "dark")
+NOTIFY = ("all", "mentions", "none")
+FLAGS = ("notify_sound", "enter_sends", "compact")
+# What a mention can't be, because it already means a group of people.
+RESERVED_HANDLES = ("channel", "here", "everyone")
+
+
+def _handle(raw) -> str:
+    handle = (raw or "").strip().lstrip("@").lower() if isinstance(raw, str) else ""
+    if not HANDLE_RE.match(handle):
+        refuse("Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40.")
+    clash = User.query.filter(User.handle == handle, User.id != current_user.id).first()
+    if clash is not None or handle in RESERVED_HANDLES:
+        refuse(f"@{handle} is taken.", 409)
+    return handle
+
+
+def _timezone(raw) -> str:
+    """An IANA zone name such as Europe/Paris, or empty for "not set"."""
+    zone = (raw or "").strip() if isinstance(raw, str) else ""
+    if not zone:
+        return ""
+    try:
+        ZoneInfo(zone)
+    except (ZoneInfoNotFoundError, ValueError):
+        refuse("Choose a time zone from the list.")
+    return zone[:64]
+
+
+def _profile(user: User, data: dict) -> None:
+    if "name" in data:
+        name = clean_name(data.get("name") if isinstance(data.get("name"), str) else "")
+        if name is None:
+            refuse("Enter your full name.")
+        user.name = name
+    if "title" in data:
+        user.title = str(data.get("title") or "").strip()[:120]
+    if "handle" in data:
+        user.handle = _handle(data["handle"])
+    if "timezone" in data:
+        user.timezone = _timezone(data["timezone"])
+
+
+def apply_settings(data: dict) -> User:
+    """Profile and preferences, whichever are present; the rest unchanged.
+    Every check runs before anything is saved."""
+    user = current_user._get_current_object()
+    _profile(user, data)
+    if data.get("theme") in THEMES:
+        user.theme = data["theme"]
+    if data.get("notify") in NOTIFY:
+        user.notify = data["notify"]
+    for flag in FLAGS:
+        if flag in data:
+            setattr(user, flag, bool(data[flag]))
+    db.session.commit()
+    people_status.publish_user(user)
+    return user
 
 
 @bp.post("/settings")
 @login_required
 def settings():
-    data = json_body()
-    if "name" in data:
-        current_user.name = clean_name(data.get("name"))
-    if data.get("theme") in THEMES:
-        current_user.theme = data["theme"]
-    if data.get("view_mode") in VIEWS:
-        current_user.view_mode = data["view_mode"]
-    if "infinite_scroll" in data:
-        current_user.infinite_scroll = bool(data["infinite_scroll"])
-    db.session.commit()
+    apply_settings(json_body())
     return jsonify(ok=True)
 
 

@@ -1,5 +1,7 @@
-{# The brand block and flashed messages every auth page opens with. #}
-{% with tagline = true %}{% include "partials/brand.html" %}{% endwith %}
+{# The brand block, the page's one line of introduction (set lede in the
+   page), and flashed messages: what every auth page opens with. #}
+{% include "partials/brand.html" %}
+{% if lede %}<p class="auth-lede">{{ lede }}</p>{% endif %}
 {% with messages = get_flashed_messages(with_categories=true) %}
   {% for category, message in messages %}
     <div class="flash flash--{{ category }}">{{ message }}</div>

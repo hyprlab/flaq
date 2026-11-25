@@ -25,7 +25,7 @@ def test_backup_writes_a_readable_copy(app, tmp_path):
     result = app.test_cli_runner().invoke(args=["backup", str(dest)])
     assert result.exit_code == 0, result.output
     tables = {r[0] for r in sqlite3.connect(dest).execute("SELECT name FROM sqlite_master")}
-    assert {"users", "items", "settings"} <= tables
+    assert {"users", "conversations", "messages", "settings"} <= tables
 
 
 # ———— characterization ————
@@ -78,16 +78,40 @@ def test_backup_refusals(app, tmp_path):
     taken.write_text("")
     result = runner.invoke(args=["backup", str(taken)])
     assert result.exit_code == 1 and f"Error: {taken} already exists." in result.output
-    app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://somewhere/db"
+    app.config["SQLALCHEMY_DATABASE_URI"] = "mysql://somewhere/db"
     result = runner.invoke(args=["backup", str(tmp_path / "new.db")])
     assert result.exit_code == 1
     assert "Error: backup only knows how to copy a SQLite database." in result.output
 
 
+def test_backup_points_postgresql_at_pg_dump(app, tmp_path):
+    app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql+psycopg2://somewhere/db"
+    result = app.test_cli_runner().invoke(args=["backup", str(tmp_path / "new.db")])
+    assert result.exit_code == 1
+    assert "keeps its data in PostgreSQL" in result.output and 'pg_dump "$DATABASE_URL"' in result.output
+    assert not (tmp_path / "new.db").exists()
+
+
 def test_backup_reports_the_size(app, tmp_path):
     dest = tmp_path / "copy.db"
     result = app.test_cli_runner().invoke(args=["backup", str(dest)])
-    assert result.output == f"Backed up to {dest} ({dest.stat().st_size // 1024} KB).\n"
+    assert result.output == (
+        f"Backed up to {dest} ({dest.stat().st_size // 1024} KB).\n"
+        "Message text in it is encrypted: keep the master key with it. "
+        f"Uploaded files are not in it; they are in {app.config['FILES_DIR']}.\n"
+    )
+
+
+def test_a_backup_holds_the_messages(app, client, csrf, admin, tmp_path):
+    from tack.models import Message, db
+
+    general = client.get("/api/v1/conversations").get_json()["conversations"][0]["id"]
+    client.post(f"/api/v1/conversations/{general}/messages", json={"text": "kept"}, headers={"X-CSRF": csrf})
+    dest = tmp_path / "copy.db"
+    assert app.test_cli_runner().invoke(args=["backup", str(dest)]).exit_code == 0
+    rows = sqlite3.connect(dest).execute("SELECT COUNT(*) FROM messages").fetchone()[0]
+    with app.app_context():
+        assert rows == db.session.query(Message).count() >= 1
 
 
 def test_turnstile_status_from_the_environment(app):

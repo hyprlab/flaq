@@ -164,6 +164,7 @@ def test_with_trust_proxy_each_forwarded_address_counts_alone(app, admin):
 def register(client, token, **fields):
     data = {
         "_csrf": token,
+        "name": "New Person",
         "username": "new@example.com",
         "password": "password1",
         "confirm": "password1",
@@ -177,6 +178,18 @@ def test_the_sign_up_page(stranger):
     html = client.get("/register").data.decode()
     assert "<title>Create account — Tack</title>" in html
     assert 'name="confirm" type="password" required minlength="8"' in html
+    assert '<span class="field-label">Full name</span>' in html and 'name="name" type="text" required' in html
+    assert '<p class="auth-lede">Create an account to join your team.</p>' in html
+
+
+@pytest.mark.parametrize("name", ["", "   "])
+def test_sign_up_needs_a_full_name(app, stranger, name):
+    client, token = stranger
+    resp = register(client, token, name=name)
+    assert resp.status_code == 400
+    assert '<div class="flash flash--error">Enter your full name.</div>' in resp.data.decode()
+    with app.app_context():
+        assert User.query.filter_by(username="new@example.com").first() is None
 
 
 @pytest.mark.parametrize(
@@ -215,6 +228,49 @@ def test_a_closed_sign_up_goes_back_to_sign_in(stranger, post):
     assert b"Registration is closed on this server." in resp.data
     assert b"Create an account" not in resp.data
     assert register(client, token).status_code == 302
+
+
+def test_a_new_account_is_announced(stranger, monkeypatch):
+    from tack import events
+
+    seen = []
+    monkeypatch.setattr(events, "publish", lambda ids, event: seen.append((ids, event)))
+    client, token = stranger
+    register(client, token)
+    ids, event = seen[-1]
+    assert ids is None and event["type"] == "user.updated" and event["user"]["name"] == "New Person"
+
+
+# ———— deactivated accounts ————
+
+DEACTIVATED = "This account has been deactivated. Ask an admin of this server to reactivate it."
+
+
+def test_a_deactivated_account_is_told_so(app, post, second_user):
+    post("/admin/users/2/active", {"active": False})
+    client = app.test_client()
+    resp = login(client, token_for(client), username="other@example.com")
+    assert resp.status_code == 403
+    assert f'<div class="flash flash--error">{DEACTIVATED}</div>' in resp.data.decode()
+    assert client.get("/").status_code == 302
+
+
+def test_only_the_right_password_hears_it(app, post, second_user):
+    """Otherwise the message would tell a stranger the account exists."""
+    post("/admin/users/2/active", {"active": False})
+    client = app.test_client()
+    resp = login(client, token_for(client), username="other@example.com", password="wrong-password")
+    assert resp.status_code == 401 and WRONG in resp.data.decode()
+
+
+def test_an_app_of_a_deactivated_account_is_refused(app, post, second_user):
+    resp = app.test_client().post(
+        "/api/v1/auth/token", json={"email": "other@example.com", "password": "password1"}
+    )
+    token = resp.get_json()["token"]
+    post("/admin/users/2/active", {"active": False})
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
+    assert app.test_client().get("/api/v1/me", headers=headers).status_code == 401
 
 
 # ———— sign out ————

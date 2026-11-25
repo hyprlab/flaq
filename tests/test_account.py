@@ -1,4 +1,5 @@
-"""Per-user preferences (POST /settings) and changing one's own password."""
+"""Per-user preferences (POST /settings, which PATCH /api/v1/me shares) and
+changing one's own password. The profile fields are test_settings_profile.py."""
 
 import pytest
 
@@ -14,12 +15,8 @@ def test_settings_answers_ok_and_an_empty_body_changes_nothing(app, post, admin)
     before = me(app)
     assert post("/settings").get_json() == {"ok": True}
     after = me(app)
-    assert (after.name, after.theme, after.view_mode, after.infinite_scroll) == (
-        before.name,
-        before.theme,
-        before.view_mode,
-        before.infinite_scroll,
-    )
+    fields = ("name", "handle", "title", "timezone", "theme", "compact", "enter_sends", "notify")
+    assert [getattr(after, f) for f in fields] == [getattr(before, f) for f in fields]
 
 
 @pytest.mark.parametrize(
@@ -27,9 +24,6 @@ def test_settings_answers_ok_and_an_empty_body_changes_nothing(app, post, admin)
     [
         ("  Ada Lovelace  ", "Ada Lovelace"),
         ("x" * 130, "x" * 120),
-        ("", None),
-        ("   ", None),
-        (None, None),
     ],
 )
 def test_name(app, post, admin, sent, stored):
@@ -37,12 +31,18 @@ def test_name(app, post, admin, sent, stored):
     assert me(app).name == stored
 
 
-def test_a_cleared_name_shows_the_email(client, post, admin):
-    post("/settings", {"name": ""})
+@pytest.mark.parametrize("sent", ["", "   ", None, 7])
+def test_a_full_name_cant_be_cleared(app, post, admin, sent):
+    resp = post("/settings", {"name": sent})
+    assert resp.status_code == 400 and resp.get_json() == {"error": "Enter your full name."}
+    assert me(app).name == "Ada"
+
+
+def test_the_sidebar_shows_the_name_and_handle(client, post, admin):
+    post("/settings", {"name": "Ada Lovelace"})
     html = client.get("/").data.decode()
-    assert '<span class="user-name" id="user-name">admin@example.com</span>' in html
-    assert '<span class="avatar" id="user-avatar">A</span>' in html
-    assert 'id="user-email" hidden>' in html
+    assert '<span class="user-name" id="user-name">Ada Lovelace</span>' in html
+    assert '<span class="user-email" id="me-status">@admin</span>' in html
 
 
 @pytest.mark.parametrize(
@@ -61,26 +61,25 @@ def test_theme(app, client, post, admin, theme, stored):
     assert f'data-theme-pref="{stored}"' in client.get("/").data.decode()
 
 
-@pytest.mark.parametrize("view, stored", [("list", "list"), ("cards", "cards"), ("grid", "cards")])
-def test_view_mode(app, post, admin, view, stored):
-    post("/settings", {"view_mode": view})
-    assert me(app).view_mode == stored
-
-
+@pytest.mark.parametrize("flag", ["compact", "enter_sends", "notify_sound"])
 @pytest.mark.parametrize(
     "sent, stored", [(False, False), (0, False), ("", False), (True, True), ("no", True)]
 )
-def test_infinite_scroll(app, post, admin, sent, stored):
-    post("/settings", {"infinite_scroll": sent})
-    assert me(app).infinite_scroll is stored
+def test_flags(app, post, admin, flag, sent, stored):
+    post("/settings", {flag: sent})
+    assert getattr(me(app), flag) is stored
 
 
-def test_preferences_render_in_the_appearance_section(client, post, admin):
-    post("/settings", {"theme": "dark", "view_mode": "list", "infinite_scroll": False})
+def test_preferences_render_in_their_section(client, post, admin):
     html = client.get("/").data.decode()
+    assert '<body class="is-app">' in html
+    assert '<input type="radio" name="enter_sends" value="1" checked>' in html
+    post("/settings", {"theme": "dark", "compact": True, "enter_sends": False})
+    html = client.get("/").data.decode()
+    assert '<body class="is-app is-compact">' in html
     assert '<input type="radio" name="theme" value="dark" checked>' in html
-    assert '<input type="radio" name="view_mode" value="list" checked>' in html
-    assert '<input type="checkbox" id="infinite-scroll" >' in html
+    assert '<input type="checkbox" data-pref="compact" checked>' in html
+    assert '<input type="radio" name="enter_sends" value="0" checked>' in html
 
 
 # ———— password ————

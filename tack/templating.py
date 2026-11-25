@@ -106,6 +106,7 @@ def init_app(app: Flask, version: str) -> None:
 
     app.add_template_global(static_url)
     app.add_template_global(icons.icon)
+    app.add_template_global(icons.sprite)
     app.add_template_global(js_preloads)
     app.add_template_global(js_import_map)
     app.jinja_env.globals["app_changelog"] = about_docs.changelog

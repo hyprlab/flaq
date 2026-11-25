@@ -28,7 +28,7 @@ def json_error(message: str, status: int):
 
 def wants_json() -> bool:
     """API callers get JSON errors; page loads get the error page."""
-    if request.headers.get("X-CSRF") or request.is_json:
+    if request.headers.get("X-CSRF") or request.is_json or request.path.startswith("/api/"):
         return True
     # HTML first: a client that accepts anything (curl, */*) gets the page;
     # only one that asks for JSON by name gets JSON.

@@ -11,12 +11,13 @@
 
     <!-- Step 1 · Welcome -->
     <section class="wiz-step is-active" data-step="0">
-      <h2 class="wiz-title">Welcome</h2>
-      <p class="wiz-text">Setting up this instance takes about a minute.</p>
+      <h2 class="wiz-title">Welcome to {{ app_name }}</h2>
+      <p class="wiz-text">A place for your team's conversations, on your own server. Setting it up
+        takes about a minute.</p>
       <ul class="wiz-list">
-        <li>Create the admin account</li>
-        <li>Choose how the instance behaves</li>
-        <li>Add a first record</li>
+        <li>Create your account, the first admin</li>
+        <li>Decide who can join and how big uploads can be</li>
+        <li>Start in #general and #random, which are made for you</li>
       </ul>
       <div class="wiz-nav">
         <button class="btn btn--primary btn--block" data-next>Get started</button>
@@ -25,13 +26,13 @@
 
     <!-- Step 2 · Admin account -->
     <section class="wiz-step" data-step="1">
-      <h2 class="wiz-title">Create the admin account</h2>
-      <p class="wiz-text">This account manages users, registration and instance
-        settings. More accounts can be added later.</p>
+      <h2 class="wiz-title">Create your account</h2>
+      <p class="wiz-text">You'll be this server's admin: you can add people, change who may join,
+        and make others admins too.</p>
       <div class="auth-form">
         <label class="field">
-          <span class="field-label">Name</span>
-          <input id="wiz-name" type="text" autocomplete="name" maxlength="120" placeholder="Your name">
+          <span class="field-label">Full name</span>
+          <input id="wiz-name" type="text" autocomplete="name" maxlength="120" placeholder="Ada Lovelace" required>
         </label>
         <label class="field">
           <span class="field-label">Email</span>
@@ -39,7 +40,7 @@
         </label>
         <label class="field">
           <span class="field-label">Password</span>
-          <input id="wiz-password" type="password" minlength="8" autocomplete="new-password" required>
+          <input id="wiz-password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
         </label>
         <label class="field">
           <span class="field-label">Confirm password</span>
@@ -53,47 +54,47 @@
       </div>
     </section>
 
-    <!-- Step 3 · Instance settings -->
+    <!-- Step 3 · How the server behaves -->
     <section class="wiz-step" data-step="2">
-      <h2 class="wiz-title">Choose how the instance behaves</h2>
-      <p class="wiz-text">Everything here can be changed later in Settings, under Admin.</p>
+      <h2 class="wiz-title">Set up the server</h2>
+      <p class="wiz-text">All of this can be changed later in Settings, under Admin.</p>
       <div class="auth-form">
-        <label class="check">
+        <label class="check pref-row">
           <input type="checkbox" id="wiz-registration" checked>
-          <span>Allow others to create accounts</span>
+          <span><b>Let people sign up</b> Anyone with the address can create an account.
+            Without it, you add each person yourself.</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Largest upload (MB)</span>
+          <input id="wiz-upload" type="number" min="1" max="4096" step="1" value="{{ upload_mb }}">
         </label>
         <label class="field">
           <span class="field-label">Background work every (minutes)</span>
-          <input id="wiz-worker" type="number" min="0" max="1440" step="1" value="15">
+          <input id="wiz-worker" type="number" min="0" max="1440" step="1" value="{{ worker }}">
         </label>
-        <p class="hint">0 turns the background worker off.</p>
+        <p class="hint">It clears statuses whose time is up and removes uploads never sent. 0 turns it off.</p>
       </div>
       <p class="form-error" id="wiz-error-2" hidden></p>
       <div class="wiz-nav">
         <button class="btn btn--ghost" data-back>Back</button>
         <button class="btn btn--primary" data-next>
-          <span class="btn-label">Create the instance</span>
+          <span class="btn-label">Create the workspace</span>
           <span class="btn-busy" hidden>Setting up…</span>
         </button>
       </div>
     </section>
 
-    <!-- Step 4 · First record -->
+    <!-- Step 4 · Ready -->
     <section class="wiz-step" data-step="3">
-      <h2 class="wiz-title">Add a first record</h2>
-      <p class="wiz-text">Something to look at when the app opens. This step can be skipped.</p>
-      <form class="auth-form" id="wiz-add-form">
-        <label class="field">
-          <span class="field-label">Title</span>
-          <input id="wiz-title" type="text" maxlength="300" placeholder="Shape this app into something">
-        </label>
-        <button class="btn btn--ghost" type="submit">
-          <span class="btn-label">Add</span>
-          <span class="btn-busy" hidden>Adding…</span>
-        </button>
-      </form>
-      <p class="form-error" id="wiz-error-3" hidden></p>
-      <ul class="wiz-added" id="wiz-added"></ul>
+      <h2 class="wiz-title">You're all set</h2>
+      <p class="wiz-text">Your first channels are ready: #general for the whole team, and #random
+        for everything else. Now bring your team in.</p>
+      <div class="wiz-invite" id="wiz-invite">
+        <code id="wiz-invite-url">{{ url_for('auth.register', _external=True) }}</code>
+        <button class="btn btn--ghost btn--xs" type="button" id="wiz-copy">Copy</button>
+      </div>
+      <p class="hint" id="wiz-invite-open">Share this sign-up link, or add people in Settings, under Admin.</p>
+      <p class="hint" id="wiz-invite-closed" hidden>Sign-up is off, so add people in Settings, under Admin.</p>
       <div class="wiz-nav">
         <button class="btn btn--primary btn--block" id="wiz-finish">Open {{ app_name }}</button>
       </div>

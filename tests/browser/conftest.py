@@ -80,6 +80,11 @@ class Server:
             self.proc.kill()
 
 
+class _ServerRef:
+    def __init__(self, url: str):
+        self.url = url
+
+
 class Api:
     """An HTTP client with its own session, for arranging data."""
 
@@ -111,14 +116,39 @@ class Api:
         assert resp.status_code == 302, resp.status_code
         return self
 
-    def item(self, title: str, body: str = "", **flags) -> dict:
-        item = self.post("/items", {"title": title, "body": body})["item"]
-        if flags:
-            item = self.post(f"/items/{item['id']}", flags)["item"]
-        return item
+    def send(self, method: str, path: str, body: dict | None = None) -> dict:
+        resp = self.http.request(method, self.base + path, json=body or {}, headers={"X-CSRF": self.token})
+        assert resp.ok, f"{method} {path}: {resp.status_code} {resp.text[:200]}"
+        return resp.json()
 
-    def items(self, count: int, prefix: str = "Record") -> list[dict]:
-        return [self.item(f"{prefix} {n:03d}") for n in range(count)]
+    def conversation(self, name: str = "general") -> dict:
+        """A conversation of the signed-in person's, by channel name."""
+        convs = self.get("/api/v1/conversations")["conversations"]
+        return next(c for c in convs if c["name"] == name)
+
+    def message(self, text: str, conv: str = "general", **extra) -> dict:
+        conv_id = self.conversation(conv)["id"]
+        return self.post(f"/api/v1/conversations/{conv_id}/messages", {"text": text, **extra})["message"]
+
+    def messages(self, count: int, prefix: str = "Message", conv: str = "general") -> list[dict]:
+        return [self.message(f"{prefix} {n:03d}", conv) for n in range(count)]
+
+    def register(self, email: str, name: str = "", password: str = "password1") -> "Api":
+        """Another account, signed in on a session of its own."""
+        other = Api(_ServerRef(self.base))
+        other.http.post(
+            self.base + "/register",
+            data={
+                "_csrf": other.token,
+                "username": email,
+                "password": password,
+                "confirm": password,
+                # Sign-up asks for a full name; without one, the email's first part.
+                "name": name or email.split("@")[0].title(),
+            },
+            allow_redirects=False,
+        )
+        return other
 
     def cookies(self) -> list[dict]:
         return [{"name": c.name, "value": c.value, "url": self.base} for c in self.http.cookies]
@@ -209,18 +239,19 @@ def page(new_page, api):
     """The admin's browser, on the desktop, at the app."""
     page = new_page(api)
     page.goto("/")
+    page.wait_for_selector("#conv-title .conv-title-text")
     return page
 
 
-def card(page, title):
-    """A record's card or row."""
-    return page.locator("[data-item]", has_text=title)
+def message(page, text):
+    """A message in the open conversation or thread, by its text."""
+    return page.locator(".msg", has_text=text)
 
 
-def open_record(page, title):
-    """Open a record's sheet by clicking it, and wait until it shows."""
-    card(page, title).click()
-    playwright_api.expect(page.locator("#sheet-title")).to_have_text(title)
+def open_conversation(page, name):
+    """Click a conversation in the sidebar and wait until its header shows it."""
+    page.locator("#sidebar .sideitem", has_text=name).first.click()
+    playwright_api.expect(page.locator("#conv-title")).to_contain_text(name)
 
 
 # Short enough that the About pane overflows whatever an app's changelog holds.

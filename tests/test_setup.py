@@ -61,8 +61,9 @@ def test_the_defaults(app, client, csrf):
     submit(client, csrf, name="   ")
     with app.app_context():
         assert User.query.one().name is None
-        assert get_setting("registration_open") == "1" and get_setting("worker_minutes") == "15"
-        assert get_setting("items_per_page") is None
+        # The background interval is the WORKER_MINUTES the server runs with (0 in tests).
+        assert get_setting("registration_open") == "1" and get_setting("worker_minutes") == "0"
+        assert get_setting("max_upload_mb") is None
 
 
 def test_the_wizard_runs_once(client, csrf):
@@ -77,3 +78,30 @@ def test_after_setup_a_stranger_sees_sign_in(app, client, csrf):
     stranger = app.test_client()
     assert stranger.get("/setup").headers["Location"].endswith("/login")
     assert stranger.get("/").headers["Location"].startswith("/login")
+
+
+def test_the_wizard_speaks_of_the_first_channels(client):
+    html = client.get("/setup").data.decode()
+    assert "#general" in html and "#random" in html
+    assert 'id="wiz-upload" type="number" min="1" max="4096" step="1" value="1024"' in html
+
+
+def test_the_upload_limit(app, client, csrf):
+    assert submit(client, csrf, max_upload_mb="250").status_code == 200
+    with app.app_context():
+        assert get_setting("max_upload_mb") == "250"
+
+
+@pytest.mark.parametrize("upload", [0, 4097, "lots"])
+def test_a_bad_upload_limit_creates_nothing(app, client, csrf, upload):
+    resp = submit(client, csrf, max_upload_mb=upload)
+    assert resp.status_code == 400 and resp.get_json()["error"].startswith("The largest upload must be")
+    with app.app_context():
+        assert User.query.count() == 0
+
+
+def test_setup_makes_the_first_channels_with_the_admin_in_them(client, csrf):
+    submit(client, csrf)
+    convs = client.get("/api/v1/conversations").get_json()["conversations"]
+    assert sorted(c["name"] for c in convs) == ["general", "random"]
+    assert all(c["membership"] is not None for c in convs)

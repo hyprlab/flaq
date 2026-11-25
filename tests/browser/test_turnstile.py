@@ -152,6 +152,7 @@ def test_a_refused_challenge_blocks_sign_in(page, new_page, server):
     stranger = new_page(stub_cloudflare=True)
     stranger.add_init_script("window.__turnstileMode = 'refuse'")
     stranger.goto("/register")
+    stranger.fill('input[name="name"]', "New Person")
     stranger.fill('input[name="username"]', "new@example.com")
     stranger.fill('input[name="password"]', "password1")
     stranger.fill('input[name="confirm"]', "password1")

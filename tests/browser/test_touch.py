@@ -1,4 +1,4 @@
-"""Pull to refresh, on a touch device."""
+"""On a phone with a touchscreen: the sidebar drawer and the settings list."""
 
 import re
 
@@ -10,62 +10,8 @@ from .conftest import PHONE
 def touch_page(new_page, api):
     page = new_page(api, viewport=PHONE, has_touch=True, is_mobile=True)
     page.goto("/")
-    cdp = page.context.new_cdp_session(page)
-
-    def touch(kind, y=0):
-        points = [] if kind == "touchEnd" else [{"x": 195, "y": y}]
-        cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": points})
-
-    return page, touch
-
-
-def test_a_long_pull_reloads(new_page, api):
-    page, touch = touch_page(new_page, api)
-    ptr = page.locator("#ptr")
-    expect(ptr).to_be_hidden()
-    touch("touchStart", 100)
-    for y in range(120, 420, 20):
-        touch("touchMove", y)
-    expect(ptr).to_have_class(re.compile(r"\bis-dragging\b"))
-    expect(ptr).to_have_class(re.compile(r"\bis-armed\b"))
-    expect(ptr).to_be_visible()
-    with page.expect_navigation(wait_until="load"):
-        touch("touchEnd")
-    expect(page.locator("#ptr")).not_to_have_class(re.compile(r"\bis-refreshing\b"))
-
-
-def test_a_short_pull_springs_back(new_page, api):
-    page, touch = touch_page(new_page, api)
-    ptr = page.locator("#ptr")
-    touch("touchStart", 100)
-    for y in (120, 140, 160):
-        touch("touchMove", y)
-    expect(ptr).to_have_class(re.compile(r"\bis-dragging\b"))
-    expect(ptr).not_to_have_class(re.compile(r"\bis-armed\b"))
-    page.evaluate("window.__stayed = true")
-    touch("touchEnd")
-    expect(ptr).not_to_have_class(re.compile(r"\bis-dragging\b"))
-    assert page.evaluate("document.getElementById('ptr').style.transform") == ""
-    page.wait_for_timeout(300)
-    assert page.evaluate("window.__stayed") is True
-
-
-def test_no_pull_while_a_dialog_is_open(new_page, api):
-    page, touch = touch_page(new_page, api)
-    page.get_by_role("button", name="Open menu").tap()
-    expect(page.locator("#sidebar")).to_have_class(re.compile(r"\bis-open\b"))
-    touch("touchStart", 100)
-    for y in range(120, 420, 20):
-        touch("touchMove", y)
-    expect(page.locator("#ptr")).not_to_have_class(re.compile(r"\bis-dragging\b"))
-    touch("touchEnd")
-    page.locator(".sidebar").get_by_role("button", name="Settings").tap()
-    expect(page.locator("#settings-modal")).to_be_visible()
-    touch("touchStart", 300)
-    for y in range(320, 620, 20):
-        touch("touchMove", y)
-    expect(page.locator("#ptr")).not_to_have_class(re.compile(r"\bis-dragging\b"))
-    touch("touchEnd")
+    expect(page.locator("#conv-title")).to_contain_text("general")
+    return page
 
 
 def test_the_phone_sidebar_is_a_drawer(new_page, api):
@@ -84,6 +30,29 @@ def test_the_phone_sidebar_is_a_drawer(new_page, api):
     expect(sidebar).not_to_have_class(re.compile(r"\bis-open\b"))
     # Opening a dialog from the drawer closes it.
     page.get_by_role("button", name="Open menu").click()
-    page.locator(".sidebar-label").get_by_role("button", name="New record").click()
-    expect(page.locator("#item-modal")).to_be_visible()
+    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
+    expect(page.locator("#settings-modal")).to_be_visible()
     expect(sidebar).not_to_have_class(re.compile(r"\bis-open\b"))
+
+
+def test_settings_by_tapping(new_page, api):
+    page = touch_page(new_page, api)
+    page.get_by_role("button", name="Open menu").tap()
+    page.locator(".sidebar-foot").get_by_role("button", name="Settings").tap()
+    modal = page.locator("#settings-modal")
+    modal.locator('.settings-navitem[data-section="preferences"]').tap()
+    expect(modal.locator('.settings-pane[data-pane="preferences"]')).to_be_visible()
+    modal.locator(".theme-chip", has_text="Dark").tap()
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    modal.get_by_role("button", name="All settings").tap()
+    expect(modal.locator(".settings-nav")).to_be_visible()
+
+
+def test_every_settings_row_is_big_enough_to_tap(new_page, api):
+    page = touch_page(new_page, api)
+    page.get_by_role("button", name="Open menu").tap()
+    page.locator(".sidebar-foot").get_by_role("button", name="Settings").tap()
+    heights = page.locator("#settings-modal .settings-navitem").evaluate_all(
+        "items => items.map(i => i.getBoundingClientRect().height)"
+    )
+    assert heights and min(heights) >= 40, heights

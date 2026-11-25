@@ -1,0 +1,56 @@
+      {# Filled from the signed-in person's record (state.me) by settings-profile.js,
+         so a change made on another device shows here too. #}
+      <form id="profile-form" class="profile-form" novalidate>
+        <div class="profile-photo">
+          <span class="profile-av" id="profile-av" aria-hidden="true"></span>
+          <div class="profile-photo-body">
+            <p class="field-label">Profile photo</p>
+            <div class="profile-photo-actions">
+              <label class="btn btn--ghost btn--xs profile-upload">
+                {{ icon("camera") }}<span id="profile-upload-label">Upload a photo</span>
+                <input type="file" id="profile-photo" accept="image/png,image/jpeg,image/gif,image/webp" class="visually-hidden">
+              </label>
+              <button type="button" class="btn btn--ghost btn--xs" id="profile-photo-remove" {% if not current_user.avatar %}hidden{% endif %}>Remove</button>
+            </div>
+            <p class="hint">PNG, JPEG, GIF or WebP, up to 10 MB. It is cropped to a square.</p>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <label class="field">
+            <span class="field-label">Full name</span>
+            <input id="profile-name" maxlength="120" autocomplete="name" required value="{{ current_user.name or '' }}">
+          </label>
+          <label class="field">
+            <span class="field-label">Username</span>
+            <span class="field-affix">
+              <span class="field-affix-at" aria-hidden="true">@</span>
+              <input id="profile-handle" maxlength="40" autocomplete="username" spellcheck="false" autocapitalize="off" required value="{{ current_user.handle }}">
+            </span>
+          </label>
+          <label class="field">
+            <span class="field-label">Title</span>
+            <input id="profile-title" maxlength="120" placeholder="Such as Product designer" value="{{ current_user.title }}">
+          </label>
+          <label class="field">
+            <span class="field-label">Time zone</span>
+            <select id="profile-timezone" data-saved="{{ current_user.timezone }}">
+              <option value="{{ current_user.timezone }}">{{ current_user.timezone or 'Not set' }}</option>
+            </select>
+          </label>
+        </div>
+        <p class="hint profile-tz-hint" id="profile-tz-hint" hidden>Detected from this browser. Save to keep it.</p>
+
+        <label class="field profile-email">
+          <span class="field-label">Email</span>
+          <input id="profile-email" type="email" value="{{ current_user.username }}" readonly aria-describedby="profile-email-hint">
+        </label>
+        <p class="hint" id="profile-email-hint">You sign in with it. It can't be changed here.</p>
+
+        <p class="form-error" id="profile-error" hidden></p>
+        <div class="settings-actions">
+          <button class="btn btn--primary" type="submit" id="profile-save" disabled>
+            <span class="btn-label">Save changes</span><span class="btn-busy" hidden>Saving…</span>
+          </button>
+        </div>
+      </form>

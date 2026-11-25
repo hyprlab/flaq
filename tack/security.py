@@ -4,7 +4,7 @@ the response headers."""
 import secrets
 from functools import wraps
 
-from flask import Flask, abort, request, session
+from flask import Flask, abort, current_app, request, session
 from flask_login import current_user, login_required
 
 from .errors import json_error
@@ -18,8 +18,16 @@ def csrf_token() -> str:
     return session["_csrf"]
 
 
+# Routes a request with no session may POST to: the native apps' sign-in.
+CSRF_EXEMPT = {"tokens.create"}
+
+
 def check_csrf():
     if request.method not in ("POST", "PUT", "PATCH", "DELETE"):
+        return None
+    # A bearer token is sent by the app itself, never attached by a browser
+    # to a forged request, so it needs no CSRF token beside it.
+    if request.headers.get("Authorization", "").startswith("Bearer ") or request.endpoint in CSRF_EXEMPT:
         return None
     sent = request.headers.get("X-CSRF") or request.form.get("_csrf") or ""
     expected = session.get("_csrf", "")
@@ -36,7 +44,9 @@ def headers(resp):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Referrer-Policy", "same-origin")
-    resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(self), geolocation=()")
+    if current_app.config["SESSION_COOKIE_SECURE"]:
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return resp
 
 

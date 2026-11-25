@@ -1,9 +1,12 @@
 """Test fixtures.
 
 Every test gets its own temporary data directory and database, so nothing
-touches the developer's var/ and the tests run in any order.
+touches the developer's var/ and the tests run in any order. With
+TEST_DATABASE_URL set (tools/check.sh postgres), the database is that
+PostgreSQL one instead, emptied before each test.
 """
 
+import os
 import re
 
 import pytest
@@ -11,8 +14,20 @@ import pytest
 CSRF_RE = re.compile(rb'name="csrf" content="([^"]+)"')
 
 
+def _empty_postgres(url: str) -> None:
+    from sqlalchemy import create_engine, text
+
+    engine = create_engine(url.replace("postgresql://", "postgresql+psycopg2://", 1))
+    with engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    engine.dispose()
+
+
 @pytest.fixture()
 def app(tmp_path, monkeypatch):
+    if os.environ.get("TEST_DATABASE_URL"):
+        monkeypatch.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
+        _empty_postgres(os.environ["TEST_DATABASE_URL"])
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.setenv("WORKER_MINUTES", "0")
     monkeypatch.setenv("SECRET_KEY", "test-key")
@@ -33,13 +48,6 @@ def app(tmp_path, monkeypatch):
         from tack.models import db
 
         db.engine.dispose()  # close its SQLite connections now, not at exit
-
-
-def make(post, title="Record", **extra) -> dict:
-    """A record, created through the API as the client creates one."""
-    resp = post("/items", {"title": title, **extra})
-    assert resp.status_code == 200, resp.get_json()
-    return resp.get_json()["item"]
 
 
 def token_for(client) -> str:
@@ -95,6 +103,7 @@ def second_user(app, admin):
         "/register",
         data={
             "_csrf": token,
+            "name": "Grace Hopper",
             "username": "other@example.com",
             "password": "password1",
             "confirm": "password1",

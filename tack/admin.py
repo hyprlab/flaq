@@ -1,12 +1,16 @@
-"""Instance settings, registration and user management, for admins only."""
+"""Instance settings, registration and the people on the server, for admins
+only. Every route is behind ``admin_required``, which checks before the view
+looks anything up."""
 
-from flask import Blueprint, jsonify
+from flask import Blueprint, current_app, jsonify
 from flask_login import current_user
 from sqlalchemy import func
 
-from . import turnstile
-from .models import Item, User, db, int_setting, set_setting
+from . import events, people_status, turnstile
+from .models import ApiToken, Conversation, File, Message, User, db, int_setting, set_setting
+from .models.base import iso
 from .security import admin_required
+from .serialize import user_json
 from .validation import (
     bounded_int,
     check,
@@ -23,25 +27,61 @@ bp = Blueprint("admin", __name__, url_prefix="/admin")
 INSTANCE_SETTINGS = {
     # key: (lowest, highest, how the error names it)
     "worker_minutes": (0, 1440, "The background interval"),
-    "items_per_page": (10, 500, "The page size"),
+    "max_upload_mb": (1, 4096, "The largest upload"),
 }
 
 
+def file_size(n: int) -> str:
+    """Bytes as a person reads them: 0 MB, 12.4 MB, 3.1 GB."""
+    if n >= 1024**3:
+        return f"{n / 1024**3:.1f} GB"
+    return f"{round(n / 1024**2, 1):g} MB"
+
+
+def stats() -> dict:
+    """The numbers at the top of the Admin section. Keys are named so none
+    clashes with a dict method, which Jinja would render instead."""
+    return {
+        "people": User.query.filter_by(is_active=True).count(),
+        "channels": Conversation.query.filter(Conversation.kind.in_(("channel", "private"))).count(),
+        "messages": Message.query.filter(Message.deleted_at.is_(None)).count(),
+        "storage": file_size(db.session.query(func.sum(File.size)).scalar() or 0),
+        "sockets": current_app.extensions["hub"].count(),
+    }
+
+
 def pane_context() -> dict:
-    """What the Admin and Security sections need. Empty for anyone else, so
-    the queries never run for an ordinary account."""
+    """What the Admin and Security sections render with. Empty for anyone
+    else, so the queries never run for an ordinary account. The people list
+    is fetched when the section opens (GET /admin/users), not on every page."""
     if not current_user.is_admin:
         return {}
     return {
-        "admin_users": User.query.order_by(User.created_at).all(),
-        "admin_item_counts": dict(
-            db.session.query(Item.user_id, func.count(Item.id)).group_by(Item.user_id).all()
-        ),
-        "admin_stats": {"users": User.query.count(), "records": Item.query.count()},
-        "inst_worker": int_setting("worker_minutes", 15),
-        "inst_per_page": int_setting("items_per_page", 40),
+        "admin_stats": stats(),
+        "inst_worker": int_setting("worker_minutes", current_app.config["WORKER_MINUTES"]),
+        "inst_upload": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),
         "turnstile": turnstile.status(),
     }
+
+
+def person_json(user: User, messages: int = 0) -> dict:
+    """A row of the people list: the public profile, the email, and more."""
+    data = user_json(user)
+    data.update(email=user.username, created_at=iso(user.created_at), messages=messages)
+    return data
+
+
+@bp.get("/users")
+@admin_required
+def people():
+    counts = dict(
+        db.session.query(Message.user_id, func.count(Message.id))
+        .filter(Message.deleted_at.is_(None))
+        .group_by(Message.user_id)
+        .all()
+    )
+    users = User.query.order_by(User.created_at, User.id).all()
+    return jsonify(users=[person_json(u, counts.get(u.id, 0)) for u in users], stats=stats())
 
 
 @bp.post("/instance")
@@ -76,16 +116,27 @@ def create_user():
     user = User.create(
         username, password, name=clean_name(data.get("name")), is_admin=bool(data.get("is_admin"))
     )
-    return jsonify(ok=True, id=user.id)
+    people_status.publish_user(user)
+    return jsonify(ok=True, id=user.id, user=person_json(user))
+
+
+def _someone_else(user_id: int, refusal: str) -> User:
+    user = db.get_or_404(User, user_id)
+    if user.id == current_user.id:
+        refuse(refusal)
+    return user
 
 
 @bp.post("/users/<int:user_id>/password")
 @admin_required
 def reset_password(user_id):
+    """A new password ends the account's sessions and signs out its apps,
+    so a reset also locks out whoever had the old one."""
     user = db.get_or_404(User, user_id)
     new = json_body().get("new", "")
     check(password_problem(new))
     user.set_password(new)
+    ApiToken.query.filter_by(user_id=user.id).delete()
     db.session.commit()
     return jsonify(ok=True)
 
@@ -93,20 +144,25 @@ def reset_password(user_id):
 @bp.post("/users/<int:user_id>/toggle-admin")
 @admin_required
 def toggle_admin(user_id):
-    user = db.get_or_404(User, user_id)
-    if user.id == current_user.id:
-        refuse("You can't change your own admin status.")
+    user = _someone_else(user_id, "You can't change your own admin status.")
     user.is_admin = not user.is_admin
     db.session.commit()
+    people_status.publish_user(user)
     return jsonify(ok=True, is_admin=user.is_admin)
 
 
-@bp.post("/users/<int:user_id>/delete")
+@bp.post("/users/<int:user_id>/active")
 @admin_required
-def delete_user(user_id):
-    user = db.get_or_404(User, user_id)
-    if user.id == current_user.id:
-        refuse("You can't delete your own account from here.")
-    db.session.delete(user)  # their records cascade through the relationship
+def set_active(user_id):
+    """Deactivate or reactivate. A deactivated account can't sign in, its
+    apps are signed out, and its messages stay, as in Slack."""
+    user = _someone_else(user_id, "You can't deactivate your own account.")
+    user.is_active = bool(json_body().get("active"))
+    if not user.is_active:
+        ApiToken.query.filter_by(user_id=user.id).delete()
     db.session.commit()
-    return jsonify(ok=True)
+    people_status.publish_user(user)
+    if not user.is_active:
+        # Its open windows, on every worker, sign out now rather than at their next request.
+        events.to_user(user.id, {"type": "session.ended"})
+    return jsonify(ok=True, active=user.is_active)

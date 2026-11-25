@@ -1,0 +1,157 @@
+/* Settings > Admin > People: everyone on the server, searchable, with what
+ * an admin can do to each account. Loaded when the Admin section comes into
+ * view; every action updates its row in place. */
+import { api, get } from "./api.js";
+import { formError } from "./dom.js";
+import { icon } from "./icons.js";
+import { avatar, el } from "./names.js";
+import { state, upsertUser } from "./store.js";
+import { parse } from "./timefmt.js";
+import { toast, toastError } from "./toast.js";
+
+var list = document.getElementById("admin-people");
+var people = [];
+var dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+function count(n, word) { return n + "\u00a0" + word + (n === 1 ? "" : "s"); }
+
+function title(u, me) {
+  var t = el("span", "manage-title");
+  t.appendChild(el("span", "manage-name", u.display_name));
+  if (me) t.appendChild(el("span", "chip chip--muted", "you"));
+  if (!u.is_active) t.appendChild(el("span", "chip chip--muted chip--off", "deactivated"));
+  return t;
+}
+
+function sub(u) {
+  var role = u.is_admin ? "Admin" : "Member";
+  return el("span", "manage-sub", [role, u.email, "joined " + dateFmt.format(parse(u.created_at)),
+    count(u.messages, "message")].join(" · "));
+}
+
+function iconAction(name, label, fn) {
+  var b = el("button", "iconbtn iconbtn--sm");
+  b.type = "button";
+  b.setAttribute("aria-label", label);
+  b.title = label;
+  b.appendChild(icon(name));
+  b.addEventListener("click", fn);
+  return b;
+}
+
+function actions(u, li) {
+  var box = el("div", "person-actions");
+  // Your own password is changed under Account, which keeps you signed in.
+  if (u.id === state.me.id) return box;
+  box.appendChild(iconAction("key", "Reset password", function () { openReset(u, li); }));
+  box.appendChild(iconAction(u.is_admin ? "shield" : "admin", u.is_admin ? "Remove admin" : "Make admin",
+    function () { toggleAdmin(u); }));
+  var act = el("button", "btn btn--ghost btn--xs", u.is_active ? "Deactivate" : "Reactivate");
+  act.type = "button";
+  act.addEventListener("click", function () { setActive(u, !u.is_active); });
+  box.appendChild(act);
+  return box;
+}
+
+function row(u) {
+  var li = el("li", "manage-item person" + (u.is_active ? "" : " is-deactivated"));
+  li.setAttribute("data-person", u.id);
+  li.setAttribute("data-username", u.email);
+  var meta = el("div", "manage-meta");
+  meta.append(title(u, u.id === state.me.id), sub(u));
+  li.append(avatar(u.id, 34), meta, actions(u, li));
+  return li;
+}
+
+function redraw(u) {
+  var old = list.querySelector('[data-person="' + u.id + '"]');
+  if (old) old.replaceWith(row(u));
+}
+
+function matches(u, q) {
+  return !q || [u.display_name, u.email, u.handle].some(function (s) {
+    return (s || "").toLowerCase().indexOf(q) !== -1;
+  });
+}
+
+function draw() {
+  var q = document.getElementById("admin-search").value.trim().toLowerCase();
+  var shown = people.filter(function (u) { return matches(u, q); });
+  list.replaceChildren.apply(list, shown.map(row));
+  document.getElementById("admin-people-empty").hidden = shown.length > 0 || !people.length;
+}
+
+export function addPerson(u) {
+  upsertUser(u);
+  people.push(u);
+  draw();
+}
+
+function toggleAdmin(u) {
+  api("/admin/users/" + u.id + "/toggle-admin").then(function (data) {
+    u.is_admin = data.is_admin;
+    redraw(u);
+  }).catch(toastError);
+}
+
+function setActive(u, active, quiet) {
+  api("/admin/users/" + u.id + "/active", { active: active }).then(function (data) {
+    u.is_active = data.active;
+    redraw(u);
+    if (quiet) return;
+    toast((active ? "Reactivated " : "Deactivated ") + u.display_name, "Undo", function () {
+      setActive(u, !active, true);
+    });
+  }).catch(toastError);
+}
+
+function resetForm(u, li) {
+  var form = el("form", "person-reset");
+  var field = el("input");
+  field.type = "text";
+  field.autocomplete = "off";
+  field.spellcheck = false;
+  field.setAttribute("aria-label", "New password for " + u.email);
+  field.placeholder = "New password for " + u.display_name;
+  var err = el("p", "form-error");
+  err.hidden = true;
+  var cancel = el("button", "btn btn--ghost btn--xs", "Cancel");
+  cancel.type = "button";
+  cancel.addEventListener("click", function () { form.remove(); });
+  form.append(field, cancel, el("button", "btn btn--primary btn--xs", "Set password"), err);
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    api("/admin/users/" + u.id + "/password", { new: field.value }).then(function () {
+      form.remove();
+      toast("Password reset for " + u.email);
+    }).catch(function (x) { formError(err, x.message); });
+  });
+  li.appendChild(form);
+  return field;
+}
+
+function openReset(u, li) {
+  var open = li.querySelector(".person-reset");
+  if (open) { open.remove(); return; }
+  resetForm(u, li).focus();
+}
+
+export function loadPeople() {
+  return get("/admin/users").then(function (data) {
+    people = data.users;
+    list.removeAttribute("aria-busy");
+    draw();
+    return data;
+  });
+}
+
+if (list) {
+  document.getElementById("admin-search").addEventListener("input", draw);
+  // Escape in a reset form closes the form, not the settings window.
+  list.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && e.target.closest(".person-reset")) {
+      e.stopPropagation();
+      e.preventDefault();
+      e.target.closest(".person-reset").remove();
+    }
+  });
+}

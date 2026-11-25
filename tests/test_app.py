@@ -1,8 +1,9 @@
 """What the template guarantees.
 
 These cover what is easy to break while reshaping the app and expensive to
-notice later: the setup gate, CSRF, record ownership, the admin guard, and the
-error shapes the client depends on. Add to them rather than replacing them.
+notice later: the setup gate, CSRF, who may change a message, the admin
+guard, and the error shapes the client depends on. Add to them rather than
+replacing them.
 """
 
 
@@ -27,69 +28,56 @@ def test_setup_runs_once(client, csrf, admin):
 
 
 def test_post_without_csrf_is_refused(client, csrf, admin):
-    resp = client.post("/items", json={"title": "x"})
+    resp = client.post("/api/v1/conversations/1/messages", json={"text": "x"})
     assert resp.status_code == 400
     assert "error" in resp.get_json()
 
 
-def test_item_round_trip(client, csrf, admin):
+def general(client) -> int:
+    convs = client.get("/api/v1/conversations").get_json()["conversations"]
+    return next(c["id"] for c in convs if c["name"] == "general")
+
+
+def test_setup_makes_general_and_random(client, admin):
+    names = {
+        c["name"]: c["is_default"] for c in client.get("/api/v1/conversations").get_json()["conversations"]
+    }
+    assert names == {"general": True, "random": True}
+
+
+def test_message_round_trip(client, csrf, admin):
     h = {"X-CSRF": csrf}
-    item = client.post("/items", json={"title": "Write it down", "body": "Later."}, headers=h).get_json()[
-        "item"
-    ]
-    assert client.get(f"/items/{item['id']}").get_json()["item"]["title"] == "Write it down"
-
-    updated = client.post(f"/items/{item['id']}", json={"pinned": True, "done": True}, headers=h).get_json()[
-        "item"
-    ]
-    assert updated["pinned"] and updated["done"]
-
-    deleted = client.post(f"/items/{item['id']}/delete", headers=h).get_json()
-    assert client.get(f"/items/{item['id']}", headers=h).status_code == 404
-
-    restored = client.post("/items/restore", json=deleted["item"], headers=h).get_json()["item"]
-    assert restored["title"] == "Write it down" and restored["pinned"]
+    conv = general(client)
+    sent = client.post(f"/api/v1/conversations/{conv}/messages", json={"text": "Write it down"}, headers=h)
+    message = sent.get_json()["message"]
+    assert client.get(f"/api/v1/messages/{message['id']}").get_json()["message"]["text"] == "Write it down"
+    edited = client.patch(f"/api/v1/messages/{message['id']}", json={"text": "Changed"}, headers=h)
+    assert edited.get_json()["message"]["text"] == "Changed"
+    assert client.delete(f"/api/v1/messages/{message['id']}", headers=h).status_code == 200
+    assert client.get(f"/api/v1/messages/{message['id']}").get_json()["message"]["deleted"] is True
 
 
-def test_item_needs_a_title(client, csrf, admin):
-    resp = client.post("/items", json={"title": "   "}, headers={"X-CSRF": csrf})
-    assert resp.status_code == 400
-    assert "title" in resp.get_json()["error"].lower()
-
-
-def test_records_belong_to_their_owner(client, csrf, admin, second_user):
-    mine = client.post("/items", json={"title": "Private"}, headers={"X-CSRF": csrf}).get_json()["item"]
-    other, token = second_user
-    assert other.get(f"/items/{mine['id']}", headers={"X-CSRF": token}).status_code == 404
-    assert (
-        other.post(f"/items/{mine['id']}", json={"title": "Stolen"}, headers={"X-CSRF": token}).status_code
-        == 404
+def test_a_message_needs_text(client, csrf, admin):
+    resp = client.post(
+        f"/api/v1/conversations/{general(client)}/messages", json={"text": "  "}, headers={"X-CSRF": csrf}
     )
-    assert other.get("/search?q=priv").get_json()["results"] == []
+    assert resp.status_code == 400 and resp.get_json()["error"]
 
 
-def test_search(client, csrf, admin):
-    client.post("/items", json={"title": "Findable 100%"}, headers={"X-CSRF": csrf})
-    assert client.get("/search?q=F").get_json()["results"] == []
-    assert len(client.get("/search?q=fin").get_json()["results"]) == 1
-    # LIKE wildcards in the query are matched literally.
-    assert len(client.get("/search?q=0%25").get_json()["results"]) == 1
-    assert client.get("/search?q=__").get_json()["results"] == []
-
-
-def test_listing_filters_sorts_and_pages(client, csrf, app, admin):
-    h = {"X-CSRF": csrf}
-    for n in range(12):
-        client.post("/items", json={"title": f"Item {n:02d}"}, headers=h)
-    client.post("/admin/instance", json={"items_per_page": 10}, headers=h)
-
-    first = client.get("/?sort=title&view=list").data.decode()
-    assert first.index("Item 00") < first.index("Item 09")
-    assert 'id="load-more"' in first and "Item 11" not in first
-
-    second = client.get("/?sort=title&view=list&page=2&partial=1").data.decode()
-    assert "Item 11" in second and "<aside" not in second
-    assert "That's everything" in second
+def test_messages_belong_to_their_author(client, csrf, admin, second_user):
+    conv = general(client)
+    mine = client.post(
+        f"/api/v1/conversations/{conv}/messages", json={"text": "Mine"}, headers={"X-CSRF": csrf}
+    )
+    msg_id = mine.get_json()["message"]["id"]
+    other, token = second_user
+    h = {"X-CSRF": token}
+    assert other.patch(f"/api/v1/messages/{msg_id}", json={"text": "Stolen"}, headers=h).status_code in (
+        403,
+        404,
+    )
+    assert other.delete(f"/api/v1/messages/{msg_id}", headers=h).status_code in (403, 404)
+    assert client.get(f"/api/v1/messages/{msg_id}").get_json()["message"]["text"] == "Mine"
 
 
 def test_admin_routes_refuse_a_plain_account(second_user):
@@ -99,7 +87,7 @@ def test_admin_routes_refuse_a_plain_account(second_user):
     )
 
 
-def test_admin_cannot_delete_or_demote_itself(client, csrf, admin):
+def test_admin_cannot_deactivate_or_demote_itself(client, csrf, admin):
     h = {"X-CSRF": csrf}
     assert (
         client.post(
@@ -107,18 +95,8 @@ def test_admin_cannot_delete_or_demote_itself(client, csrf, admin):
         ).status_code
         == 200
     )
-    assert client.post("/admin/users/1/delete", headers=h).status_code == 400
+    assert client.post("/admin/users/1/active", json={"active": False}, headers=h).status_code == 400
     assert client.post("/admin/users/1/toggle-admin", headers=h).status_code == 400
-
-
-def test_deleting_a_user_deletes_their_records(client, csrf, admin, second_user):
-    other, token = second_user
-    other.post("/items", json={"title": "Theirs"}, headers={"X-CSRF": token})
-    assert client.post("/admin/users/2/delete", headers={"X-CSRF": csrf}).status_code == 200
-    from tack.models import Item
-
-    with client.application.app_context():
-        assert Item.query.count() == 0
 
 
 def test_instance_settings_are_range_checked(client, csrf, admin):
@@ -158,7 +136,7 @@ def test_failed_sign_ins_are_throttled(client, csrf, admin):
 
 
 def test_errors_are_json_for_the_api_and_a_page_for_people(client, csrf, admin):
-    api = client.get("/items/999", headers={"X-CSRF": csrf})
+    api = client.get("/api/v1/messages/999", headers={"X-CSRF": csrf})
     assert api.status_code == 404 and "error" in api.get_json()
     page = client.get("/no-such-page")
     assert page.status_code == 404 and b"error-code" in page.data
@@ -166,7 +144,7 @@ def test_errors_are_json_for_the_api_and_a_page_for_people(client, csrf, admin):
 
 def test_signed_out_api_calls_get_json_401(app, admin):
     stranger = app.test_client()
-    resp = stranger.get("/items/1", headers={"Accept": "application/json"})
+    resp = stranger.get("/api/v1/me", headers={"Accept": "application/json"})
     assert resp.status_code == 401 and "error" in resp.get_json()
 
 
@@ -187,9 +165,11 @@ def test_changelog_renders_in_the_about_tab(client, csrf, admin):
 def test_admin_tab_shows_instance_counts(client, csrf, admin):
     """A dict key named like a dict method ("items") renders as the method in
     Jinja; the stats must come out as numbers."""
-    client.post("/items", json={"title": "One"}, headers={"X-CSRF": csrf})
+    client.post(
+        f"/api/v1/conversations/{general(client)}/messages", json={"text": "One"}, headers={"X-CSRF": csrf}
+    )
     body = client.get("/").data.decode()
-    assert "1 user · 1 record" in body
+    assert '<dd data-stat="people">1</dd>' in body and '<dd data-stat="messages">1</dd>' in body
     assert "built-in method" not in body
 
 

@@ -1,8 +1,9 @@
 """First-run setup wizard.
 
 Shown exactly once: while the instance has zero users, every request is steered
-to /setup. The wizard creates the admin account and the initial instance
-settings in one POST, signs the admin in, and hands over to the app. There is
+to /setup. The wizard creates the admin account, the first channels (#general
+and #random) and the initial instance settings in one POST, signs the admin
+in, and hands over to the app. There is
 no seeded account and no default password.
 """
 
@@ -56,7 +57,11 @@ def steer_to_setup():
 def wizard():
     if not needs_setup():
         return redirect(url_for("auth.login"))
-    return render_template("setup.html")
+    return render_template(
+        "setup.html",
+        upload_mb=current_app.config["MAX_UPLOAD_MB"],
+        worker=current_app.config["WORKER_MINUTES"],
+    )
 
 
 @bp.route("/setup", methods=["POST"])
@@ -68,12 +73,34 @@ def submit():
     password = data.get("password") or ""
     check(email_problem(username))
     check(password_problem(password))
-    worker = bounded_int(data.get("worker_minutes", 15), 0, 1440, "The background interval", " minutes")
+    worker = bounded_int(
+        data.get("worker_minutes", current_app.config["WORKER_MINUTES"]),
+        0,
+        1440,
+        "The background interval",
+        " minutes",
+    )
+    upload = data.get("max_upload_mb")
+    if upload is not None:
+        upload = bounded_int(upload, 1, 4096, "The largest upload", " MB")
 
     admin = User.create(username, password, name=clean_name(data.get("name")), is_admin=True)
+    login_user(admin, remember=True)
+    first_channels()
     set_setting("registration_open", "1" if data.get("registration_open", True) else "0")
     set_setting("worker_minutes", str(worker))
+    if upload is not None:
+        set_setting("max_upload_mb", str(upload))
 
     current_app.extensions["setup_done"] = True
-    login_user(admin, remember=True)
     return jsonify(ok=True)
+
+
+def first_channels() -> None:
+    """#general, which everyone joins and can't leave, and #random."""
+    from .channels import create_channel, join_default_channels
+
+    create_channel("general", "Announcements and conversation for everyone.", default=True)
+    create_channel("random", "Anything that isn't work.", default=True)
+    for user in User.query.all():
+        join_default_channels(user)

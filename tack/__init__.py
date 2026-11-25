@@ -1,10 +1,11 @@
 """Application factory.
 
 create_app() assembles the app from modules that each do one thing: the
-SQLite connection (database), the session CSRF token and headers (security),
-the first-run gate (setup), error pages (errors), what templates see
-(templating), migrations, and the background worker. Blueprints hold the
-routes.
+database connection (database), the session CSRF token and headers
+(security), the first-run gate (setup), error pages (errors), what templates
+see (templating), the sockets and their broker (realtime), migrations, and
+the background worker. Blueprints hold the routes; the /api/v1 ones are what
+the web client and the native apps share (docs/API.md).
 """
 
 import logging
@@ -16,13 +17,24 @@ from . import (
     admin,
     auth,
     cli,
+    commands,
+    conversations,
+    emoji,
     errors,
+    files,
     health,
+    lists,
     main,
+    messages,
     migrations,
+    people,
+    push,
+    realtime,
+    search,
     security,
     setup,
     templating,
+    tokens,
     turnstile,
     worker,
 )
@@ -36,7 +48,38 @@ __version__ = "0.1.0"
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-BLUEPRINTS = (auth.bp, main.bp, setup.bp, account.bp, admin.bp, turnstile.bp, health.bp)
+BLUEPRINTS = (
+    auth.bp,
+    main.bp,
+    setup.bp,
+    account.bp,
+    admin.bp,
+    turnstile.bp,
+    health.bp,
+    tokens.bp,
+    conversations.bp,
+    messages.bp,
+    commands.bp,
+    people.bp,
+    files.bp,
+    search.bp,
+    lists.bp,
+    emoji.bp,
+    push.bp,
+)
+
+
+def _cooperative_postgres() -> None:
+    """Under gunicorn's gevent workers, make psycopg2 yield while it waits
+    on PostgreSQL, so one slow query doesn't stall every socket in the worker."""
+    try:
+        from gevent import monkey
+    except ImportError:  # pragma: no cover
+        return
+    if monkey.is_module_patched("socket"):
+        from psycogreen.gevent import patch_psycopg
+
+        patch_psycopg()
 
 
 def create_app(config_class=Config) -> Flask:
@@ -49,8 +92,10 @@ def create_app(config_class=Config) -> Flask:
         hops = app.config["TRUST_PROXY"]
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops, x_host=hops)
 
+    _cooperative_postgres()
     db.init_app(app)
     auth.init_app(app)
+    realtime.init_app(app)
     for blueprint in BLUEPRINTS:
         app.register_blueprint(blueprint)
     cli.register(app)
@@ -61,7 +106,7 @@ def create_app(config_class=Config) -> Flask:
     errors.init_app(app)
     templating.init_app(app, __version__)
 
-    with app.app_context():
+    with app.app_context(), migrations.schema_lock():
         db.create_all()
         migrations.migrate(app)
 

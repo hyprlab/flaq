@@ -1,10 +1,11 @@
 {% extends "auth/form.html" %}
 {% block title %}Create account — {{ app_name }}{% endblock %}
+{% set lede = "Create an account to join your team." %}
 {% block fields %}
       <label class="field">
-        <span class="field-label">Name</span>
-        <input name="name" type="text" autocomplete="name" maxlength="120" placeholder="Your name"
-               value="{{ request.form.get('name', '') }}">
+        <span class="field-label">Full name</span>
+        <input name="name" type="text" required autofocus autocomplete="name" maxlength="120"
+               placeholder="Ada Lovelace" value="{{ request.form.get('name', '') }}">
       </label>
       <label class="field">
         <span class="field-label">Email</span>
@@ -14,7 +15,8 @@
       </label>
       <label class="field">
         <span class="field-label">Password</span>
-        <input name="password" type="password" required minlength="8" autocomplete="new-password">
+        <input name="password" type="password" required minlength="8" autocomplete="new-password"
+               placeholder="At least 8 characters">
       </label>
       <label class="field">
         <span class="field-label">Confirm password</span>

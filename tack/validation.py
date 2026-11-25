@@ -36,8 +36,10 @@ def check(problem: str | None, status: int = 400) -> None:
 
 
 def json_body() -> dict:
-    """The request's JSON object, or an empty one for a body that isn't JSON."""
-    return request.get_json(silent=True) or {}
+    """The request's JSON object, or an empty one for a body that isn't a
+    JSON object (a list or a string would crash every ``.get``)."""
+    data = request.get_json(silent=True)
+    return data if isinstance(data, dict) else {}
 
 
 def clean_email(raw) -> str:

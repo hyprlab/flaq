@@ -47,9 +47,82 @@ def test_a_failed_pass_rolls_back_and_raises(app, monkeypatch):
         assert db.session.get(Setting, "half-done") is None
 
 
-def test_the_template_work_changes_nothing(app):
+def test_with_nothing_due_the_work_changes_nothing(app, admin):
     with app.app_context():
         assert worker._work() == 0
+
+
+def upload(app, days_old: float, sent: bool = False) -> str:
+    """A stored file, uploaded days_old days ago, attached to a message or not."""
+    from datetime import timedelta
+
+    from tack import storage
+    from tack.models import File, Message, db, utcnow
+
+    key = storage.new_key()
+    storage.write_bytes(b"bytes", key)
+    message_id = None
+    if sent:
+        message = Message(conversation_id=1, user_id=1, text="with a file")
+        db.session.add(message)
+        db.session.flush()
+        message_id = message.id
+    db.session.add(
+        File(
+            user_id=1,
+            conversation_id=1,
+            message_id=message_id,
+            name="a.txt",
+            mime="text/plain",
+            kind="file",
+            size=5,
+            storage_key=key,
+            created_at=utcnow() - timedelta(days=days_old),
+        )
+    )
+    db.session.commit()
+    return key
+
+
+def test_the_work_prunes_uploads_never_sent(app, admin):
+    from tack import storage
+    from tack.models import File
+
+    with app.app_context():
+        stale, fresh, sent = upload(app, 2), upload(app, 0.5), upload(app, 2, sent=True)
+        assert worker._work() == 1
+        assert {f.storage_key for f in File.query.all()} == {fresh, sent}
+        assert not storage.exists(stale) and storage.exists(fresh) and storage.exists(sent)
+
+
+def test_the_work_clears_statuses_whose_time_is_up(app, admin, monkeypatch):
+    from datetime import timedelta
+
+    from tack import events
+    from tack.models import User, db, utcnow
+
+    published = []
+    monkeypatch.setattr(events, "publish", lambda ids, event: published.append(event))
+    with app.app_context():
+        user = User.query.one()
+        user.status_emoji, user.status_text = ":palm_tree:", "Away"
+        user.status_expires_at = utcnow() - timedelta(minutes=1)
+        db.session.commit()
+        assert worker._work() == 1
+        user = User.query.one()
+        assert (user.status_emoji, user.status_text, user.status_expires_at) == ("", "", None)
+    assert published[-1]["type"] == "user.updated" and published[-1]["user"]["status"]["text"] == ""
+
+
+def test_a_pass_runs_only_with_the_lock(app, monkeypatch):
+    """With several web workers, only the one that takes the broker's lock works."""
+    calls = []
+    monkeypatch.setattr(worker, "_work", lambda: calls.append(1) or 0)
+    broker = app.extensions["broker"]
+    monkeypatch.setattr(broker, "lock", lambda name, seconds: (name, seconds) == ("worker", 50) and not calls)
+    worker.run_once(app)
+    worker.run_once(app)
+    assert calls == [1]
 
 
 def run(script: str, tmp_path, **env) -> dict:
@@ -107,12 +180,16 @@ def fake_sleep(seconds):
         raise Stop
 
 class InlineThread:
+    # Runs the worker's thread in place; any other thread (presence) is left unstarted.
     def __init__(self, *args, **kwargs):
         self.target = kwargs.get("target") or args[1]
+        self.args = kwargs.get("args", ())
         self.name = kwargs.get("name")
     def start(self):
+        if self.name != "tack-worker":
+            return
         try:
-            self.target()
+            self.target(*self.args)
         except Stop:
             pass
 

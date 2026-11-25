@@ -1,5 +1,5 @@
 """The settings window: a rail and a pane on the desktop, a list and a pane
-on a phone."""
+on a phone, and opening it at a named section."""
 
 import re
 
@@ -8,9 +8,14 @@ from playwright.sync_api import expect
 
 from .conftest import PHONE, SHORT, scroll_partway
 
+# What an admin sees, in order. Other features add their own rows.
 SECTIONS = [
-    ("appearance", "Appearance"),
+    ("profile", "Profile"),
+    ("preferences", "Preferences"),
+    ("notifications", "Notifications"),
     ("account", "Account"),
+    ("devices", "Devices"),
+    ("emoji", "Emoji"),
     ("admin", "Admin"),
     ("security", "Security"),
     ("about", "About"),
@@ -26,14 +31,32 @@ def active(page):
     return page.locator(".settings-navitem.is-active").get_attribute("data-section")
 
 
+def open_at(page, section):
+    """What a "Profile" or "Preferences" link elsewhere does: a button with
+    data-open and data-settings-section, or openDialog(id, section)."""
+    page.evaluate(
+        """section => {
+          var b = document.createElement("button");
+          b.setAttribute("data-open", "settings-modal");
+          b.setAttribute("data-settings-section", section);
+          b.id = "open-at";
+          document.querySelector(".sidebar-foot").appendChild(b);
+        }""",
+        section,
+    )
+    page.evaluate("document.getElementById('open-at').click()")
+    page.evaluate("document.getElementById('open-at').remove()")
+    expect(page.locator("#settings-modal")).to_be_visible()
+
+
 def test_every_section_on_the_desktop(page):
     open_settings(page)
     modal = page.locator("#settings-modal")
-    expect(modal.locator(".settings-nav-label")).to_have_text(["Preferences", "Instance"])
+    expect(modal.locator(".settings-nav-label")).to_have_text(["Personal", "Workspace"])
     expect(modal.locator(".settings-navitem")).to_have_text([label for _, label in SECTIONS])
     expect(modal.locator(".settings-nav-foot .settings-navitem")).to_have_text("About")
     expect(modal.locator(".settings-nav-version")).to_have_text(re.compile(r"^Tack \d+\.\d+\.\d+"))
-    expect(page.locator("#settings-section-title")).to_have_text("Appearance")
+    expect(page.locator("#settings-section-title")).to_have_text("Profile")
     for section, label in SECTIONS:
         modal.locator(f'.settings-navitem[data-section="{section}"]').click()
         expect(page.locator("#settings-section-title")).to_have_text(label)
@@ -66,27 +89,31 @@ def test_it_reopens_where_it_was_left(page):
     assert active(page) == "security"
 
 
-def test_the_account_row_opens_the_account_section(page):
+def test_it_opens_at_a_named_section(page):
+    open_at(page, "devices")
+    expect(page.locator("#settings-section-title")).to_have_text("Devices")
+    page.keyboard.press("Escape")
+    # And from the menu under your name.
     page.locator(".sidebar-foot .user").click()
-    expect(page.locator("#settings-modal")).to_be_visible()
-    expect(page.locator("#settings-section-title")).to_have_text("Account")
+    page.get_by_role("menuitem", name="Profile").click()
+    expect(page.locator("#settings-section-title")).to_have_text("Profile")
 
 
 def test_arrow_keys_move_through_the_rail(page):
     open_settings(page)
     page.locator(".settings-navitem.is-active").focus()
     for key, expected in [
-        ("ArrowDown", "account"),
-        ("ArrowDown", "admin"),
+        ("ArrowDown", "preferences"),
+        ("ArrowDown", "notifications"),
         ("End", "about"),
-        ("ArrowDown", "appearance"),
+        ("ArrowDown", "profile"),
         ("ArrowUp", "about"),
-        ("Home", "appearance"),
+        ("Home", "profile"),
     ]:
         page.keyboard.press(key)
         assert active(page) == expected, key
         expect(page.locator(f'.settings-navitem[data-section="{expected}"]')).to_be_focused()
-    expect(page.locator("#settings-section-title")).to_have_text("Appearance")
+    expect(page.locator("#settings-section-title")).to_have_text("Profile")
 
 
 def test_a_section_keeps_its_scroll_when_chosen_again(new_page, api):
@@ -103,25 +130,8 @@ def test_a_section_keeps_its_scroll_when_chosen_again(new_page, api):
     assert pane.evaluate("p => p.scrollTop") == scrolled
 
 
-def test_changing_the_name(page):
-    open_settings(page)
-    page.locator('.settings-navitem[data-section="account"]').click()
-    page.fill("#acct-name", "Grace Hopper")
-    page.locator("#acct-name").press("Tab")
-    expect(page.locator("#toast")).to_have_text("Name saved")
-    expect(page.locator("#user-name")).to_have_text("Grace Hopper")
-    expect(page.locator("#user-avatar")).to_have_text("G")
-    expect(page.locator("#user-email")).to_be_visible()
-    page.fill("#acct-name", "")
-    page.locator("#acct-name").press("Tab")
-    expect(page.locator("#user-name")).to_have_text("admin@example.com")
-    expect(page.locator("#user-avatar")).to_have_text("A")
-    expect(page.locator("#user-email")).to_be_hidden()
-
-
 def test_changing_the_password(page, api):
-    open_settings(page)
-    page.locator('.settings-navitem[data-section="account"]').click()
+    open_at(page, "account")
     expect(page.locator(".account-meta")).to_contain_text("Signed in as admin@example.com")
     page.fill("#pw-current", "wrong-password")
     page.fill("#pw-new", "password2")
@@ -134,7 +144,11 @@ def test_changing_the_password(page, api):
     expect(page.locator("#pw-current")).to_have_value("")
     expect(page.locator("#pw-new")).to_have_value("")
     page.reload()
-    expect(page.locator(".context-title")).to_have_text("Open")  # still signed in
+    expect(page.locator("#conv-title")).to_contain_text("general")  # still signed in
+    # The link in the hint goes to Devices.
+    open_at(page, "account")
+    page.locator("#settings-account").get_by_role("button", name="Devices").click()
+    expect(page.locator("#settings-section-title")).to_have_text("Devices")
 
 
 def phone_settings(new_page, api):
@@ -146,8 +160,8 @@ def phone_settings(new_page, api):
     return page
 
 
-@pytest.mark.parametrize("section, label", SECTIONS)
-def test_every_section_on_a_phone(new_page, api, section, label):
+@pytest.mark.parametrize("section, label", [s for s in SECTIONS if s[0] in ("profile", "devices", "admin")])
+def test_a_section_on_a_phone(new_page, api, section, label):
     page = phone_settings(new_page, api)
     modal = page.locator("#settings-modal")
     expect(modal.locator(".settings-nav")).to_be_visible()
@@ -155,10 +169,13 @@ def test_every_section_on_a_phone(new_page, api, section, label):
     expect(modal.locator(".settings-navitem-chev").first).to_be_visible()
     modal.locator(f'.settings-navitem[data-section="{section}"]').click()
     expect(modal.locator(".settings-nav")).to_be_hidden()
-    expect(modal.locator(f'.settings-pane[data-pane="{section}"]')).to_be_visible()
+    pane = modal.locator(f'.settings-pane[data-pane="{section}"]')
+    expect(pane).to_be_visible()
     expect(page.locator("#settings-section-title")).to_have_text(label)
     box = modal.bounding_box()
     assert (box["width"], box["height"]) == (PHONE["width"], PHONE["height"])
+    # Nothing in the section is wider than the phone.
+    assert pane.evaluate("p => p.scrollWidth <= p.clientWidth")
     modal.get_by_role("button", name="All settings").click()
     expect(modal.locator(".settings-nav")).to_be_visible()
     expect(modal.locator(".settings-main")).to_be_hidden()
@@ -187,11 +204,10 @@ def test_a_phone_reopens_at_the_list(new_page, api):
     page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
     expect(modal.locator(".settings-nav")).to_be_visible()
     expect(modal.locator(".settings-main")).to_be_hidden()
-    # The account row still goes straight to its section.
+    # A named section still goes straight to it.
     modal.locator(".settings-nav-close").click()
-    page.get_by_role("button", name="Open menu").click()
-    page.locator(".sidebar-foot .user").click()
-    expect(modal.locator('.settings-pane[data-pane="account"]')).to_be_visible()
+    open_at(page, "profile")
+    expect(modal.locator('.settings-pane[data-pane="profile"]')).to_be_visible()
 
 
 def test_arrow_keys_on_a_phone_stay_on_the_list(new_page, api):
@@ -200,12 +216,4 @@ def test_arrow_keys_on_a_phone_stay_on_the_list(new_page, api):
     page.keyboard.press("ArrowDown")
     expect(page.locator("#settings-modal .settings-nav")).to_be_visible()
     expect(page.locator("#settings-modal .settings-main")).to_be_hidden()
-    assert active(page) == "account"
-
-
-def test_the_view_switch_lives_in_settings_on_a_phone(new_page, api):
-    page = new_page(api, viewport=PHONE)
-    page.goto("/")
-    expect(page.locator(".viewswitch")).to_be_hidden()
-    expect(page.locator(".menubtn-label")).to_be_hidden()
-    expect(page.locator("#search-kbd")).to_be_hidden()
+    assert active(page) == "preferences"

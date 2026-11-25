@@ -255,7 +255,8 @@ def test_sign_up_needs_the_challenge_when_on(client, csrf, admin, app):
     from tests.conftest import CSRF_RE
 
     token = CSRF_RE.search(page.data).group(1).decode()
-    form = {"_csrf": token, "username": "n@example.com", "password": "password1", "confirm": "password1"}
+    form = {"_csrf": token, "name": "N", "username": "n@example.com", "password": "password1"}
+    form["confirm"] = form["password"]
     resp = stranger.post("/register", data=form)
     assert resp.status_code == 400 and b"Verification failed. Please try again." in resp.data
     form["cf-turnstile-response"] = GOOD_TOKEN
