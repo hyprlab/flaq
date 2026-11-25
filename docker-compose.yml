@@ -1,0 +1,35 @@
+# The project name, fixed so the container and its volume keep their names
+# whatever the folder is called.
+name: tack
+
+services:
+  tack:
+    # IMAGE_TAG=beta follows the beta channel; a version (1.4.0) pins one.
+    image: hyprlab/tack:${IMAGE_TAG:-latest}
+    container_name: tack
+    ports:
+      # host:container. Change the left side if 8105 is taken on your host.
+      - "8105:8000"
+    environment:
+      # What the app calls itself.
+      - APP_NAME=${APP_NAME:-Tack}
+      - APP_TAGLINE=${APP_TAGLINE:-Self-hosted team messaging, encrypted.}
+      # Session signing key. If unset, one is generated and kept in the volume.
+      - SECRET_KEY=${SECRET_KEY:-}
+      # Set to 1 when the app is served over HTTPS.
+      - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-0}
+      # How many reverse proxies sit in front (Cloudflare Tunnel, Caddy...).
+      - TRUST_PROXY=${TRUST_PROXY:-0}
+      # Cloudflare Turnstile. Usually set up in Settings > Security instead.
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
+      # Fresh-install defaults. After setup, Settings > Admin wins.
+      - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-1}
+      - WORKER_MINUTES=${WORKER_MINUTES:-15}
+      - ITEMS_PER_PAGE=${ITEMS_PER_PAGE:-40}
+    volumes:
+      - tack-data:/data
+    restart: unless-stopped
+
+volumes:
+  tack-data:

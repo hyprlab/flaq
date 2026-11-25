@@ -1,0 +1,7 @@
+{# The icon buttons drawn in more than one place. #}
+
+{% macro close_button(cls="iconbtn", title="") -%}
+<button class="{{ cls }}" data-close aria-label="Close"{% if title %} title="{{ title }}"{% endif %}>
+  {{ icon("close") }}
+</button>
+{%- endmacro %}

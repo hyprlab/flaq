@@ -1,0 +1,7 @@
+{# The brand block and flashed messages every auth page opens with. #}
+{% with tagline = true %}{% include "partials/brand.html" %}{% endwith %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}
+    <div class="flash flash--{{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endwith %}

@@ -1,0 +1,17 @@
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+requests==2.32.3
+gunicorn==22.0.0
+Markdown==3.6
+# Realtime: WebSockets on gevent, fanned out across workers through Redis.
+gevent==26.9.0
+flask-sock==0.7.0
+redis==8.2.0
+# PostgreSQL, made cooperative under gevent by psycogreen.
+psycopg2-binary==2.9.13
+psycogreen==1.0.2
+# Encryption at rest, Web Push and image thumbnails.
+cryptography==50.0.2
+pywebpush==2.5.0
+pillow==13.0.0

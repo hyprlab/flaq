@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme-pref="{{ current_user.theme if current_user.is_authenticated else 'system' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#F6F6F6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#202020" media="(prefers-color-scheme: dark)">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="icon" href="{{ static_url('img/logo.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="180x180" href="{{ static_url('img/apple-touch-icon.png') }}">
+  {# In this order: each file's rules may override the ones before it. #}
+  {% for sheet in ("tokens", "base", "layout", "records", "overlays", "settings", "pages") %}
+  <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
+  {% endfor %}
+  <script>
+    // Resolve the theme before first paint, or the page flashes the wrong one.
+    (function () {
+      var pref = document.documentElement.getAttribute('data-theme-pref') || 'system';
+      var theme = pref === 'system'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+        : pref;
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <script type="importmap">{{ js_import_map()|tojson }}</script>
+  {% for url in js_preloads() %}
+  <link rel="modulepreload" href="{{ url }}">
+  {% endfor %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+  {% block body %}{% endblock %}
+  <script type="module" src="{{ static_url('js/app.js') }}"></script>
+</body>
+</html>
