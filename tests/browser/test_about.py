@@ -29,8 +29,9 @@ def test_the_about_section(page):
         "href", "https://github.com/hyprlab/flaq"
     )
     expect(pane.get_by_role("link", name="GNU AGPL-3.0")).to_be_visible()
-    expect(pane.locator(".tech-tile")).to_have_count(9)
-    expect(pane.locator(".tech-tile-name").first).to_have_text("Python")
+    expect(pane.locator(".tech-tile-name")).to_have_text(
+        ["Python", "Flask", "Jinja", "SQLAlchemy", "PostgreSQL", "Redis", "Gunicorn", "JavaScript", "Docker"]
+    )
     icon = pane.locator(".tech-icon").first.evaluate("e => getComputedStyle(e).maskImage")
     assert re.search(r"/static/img/tech/python\.svg\?v=\d+", icon)
 
