@@ -19,14 +19,16 @@ default account or password. Serve it over HTTPS before anyone uses it for
 real ([Behind a reverse proxy](#behind-a-reverse-proxy)): browsers only allow
 notifications, and Tack only keeps sessions safe, on a secure origin.
 
-Before the first start, set your own master key and database password in a
-`.env` file next to `docker-compose.yml`, and keep a copy of the key
-somewhere other than the server ([ENCRYPTION.md](ENCRYPTION.md)):
+Before the first start, set your own database password in a `.env` file next
+to `docker-compose.yml`:
 
 ```sh
-echo "TACK_MASTER_KEY=$(python3 -c 'import secrets,base64;print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())')" >> .env
 echo "POSTGRES_PASSWORD=$(python3 -c 'import secrets;print(secrets.token_urlsafe(24))')" >> .env
 ```
+
+There are no encryption keys to set or keep: messages are end-to-end
+encrypted, and each person's keys are sealed by their own password
+([ENCRYPTION.md](ENCRYPTION.md)).
 
 From a clone of the repository, `docker compose up -d --build` builds the
 image from source instead: `docker-compose.override.yml` is picked up
@@ -42,9 +44,9 @@ all), then `docker compose up -d` to apply.
 | `IMAGE_TAG` | `latest` | The image to run: `latest` for stable, `beta`, or a version to pin |
 | `APP_NAME` | `Tack` | What the app calls itself |
 | `APP_TAGLINE` | `Self-hosted team messaging, encrypted.` | The line under the name on the sign-in page and in About |
-| `TACK_MASTER_KEY` | generated | The key messages and files are encrypted with ([ENCRYPTION.md](ENCRYPTION.md)). If unset, one is generated and kept in the volume |
 | `POSTGRES_PASSWORD` | `tack` | The database password, used by both containers |
 | `SECRET_KEY` | generated | Signs sessions. If unset, one is generated and kept in the volume |
+| `KDF_ITERATIONS` | `600000` | PBKDF2 rounds for accounts made from now on ([ENCRYPTION.md](ENCRYPTION.md)) |
 | `WEB_WORKERS` | `2` | Web processes. Each holds thousands of open connections; add one per CPU core you want to use |
 | `SESSION_COOKIE_SECURE` | `0` | Set to `1` when the app is served over HTTPS |
 | `TRUST_PROXY` | `0` | How many reverse proxies are in front; see below |
@@ -157,17 +159,17 @@ existing install needs something done by hand; the changelog says what.
 
 ## Backups
 
-An instance is three things, and a backup needs all three:
+An instance is two things, and a backup needs both:
 
 1. **The database.** `docker exec tack-db pg_dump -U tack -Fc tack > tack-$(date +%F).dump`
    while it runs. Restore into an empty database with `pg_restore`.
-2. **The data volume** (`tack-data`): uploaded files, encrypted, and the
-   generated keys. Copy it with the app stopped, or with any tool that
-   snapshots volumes.
-3. **The master key**, kept somewhere else as well. It is `TACK_MASTER_KEY` in
-   `.env`, or `.master_key` in the data volume when it was generated. Without
-   it, the database and the files are unreadable, which is the point of
-   encrypting them, and also why the key must not live only beside them.
+2. **The data volume** (`tack-data`): the uploaded files, sealed by the
+   apps, and the generated session and push keys. Copy it with the app
+   stopped, or with any tool that snapshots volumes.
+
+Both hold only ciphertext for messages and files, so a backup is as safe to
+store as the server itself. Nobody, the admin included, can read messages
+from a backup without a member's password.
 
 On SQLite, `docker exec tack flask backup /data/backup-$(date +%F).db` writes
 a consistent copy of the database while the app runs.
@@ -244,6 +246,16 @@ without Redis: each only hears its own events. Set `REDIS_URL`, or
 
 **No notifications.** Browsers allow them only on HTTPS (or localhost), and
 only after the person turns them on in Settings > Notifications.
+
+**"This message will appear when a teammate's app is online."** The person is
+new to the conversation, or their password was reset, and no member's app
+has been open since to share the keys. It opens by itself once one is. If
+every member of a conversation has lost their keys (all reset), its history
+can't be recovered: that is what end-to-end encryption means.
+
+**Asked for the password after signing in.** The browser's storage was
+cleared, so it no longer holds the person's keys. The password unlocks them
+again; nothing is lost.
 
 **The challenge on the sign-in page fails for everyone.** The Turnstile
 widget no longer lists the hostname the app is reached on. Run

@@ -90,6 +90,8 @@ Long-form text uses `.prose` at 16.5px and 1.72.
 | `.mention`, `.md-code`, `.md-pre` | Mentions and code in message text |
 | `.composer`, `.composer-tray`, `.composer-bar`, `.ac-pop`, `.ac-item` | Writing a message, attachments waiting to go, and autocomplete |
 | `.thread-pane` | The thread beside the conversation; over it under 1180px |
+| `.msg-body.is-locked` | A message waiting for its key, said plainly; it opens by itself when the key arrives |
+| `.unlock` | The one place a person is asked for their password after signing in: a browser that lost its keys |
 | `.typing`, `.offline-bar`, `.jump-recent` | Who is typing, the connection being lost, and the way back to the newest messages |
 | `.modal`, `.modal--wide`, `.modal-head`, `.modal-body` | Dialogs, built on `<dialog>` |
 | `.settings`, `.settings-nav`, `.settings-navitem`, `.settings-head`, `.settings-pane` | The settings window: a rail of sections beside the chosen one; on phones a list that slides into each section |
@@ -128,6 +130,11 @@ Long-form text uses `.prose` at 16.5px and 1.72.
   conversation; under 900px the sidebar becomes a drawer; under 700px settings
   goes full screen as a list of sections, each opening with a Back button
   (Escape goes back too), and the formatting buttons fold away.
+- **Encryption is invisible.** No screen mentions keys, epochs or envelopes.
+  A person signs in with a password and reads their messages; the rare
+  moments encryption shows (a message waiting for a teammate's app, a
+  colleague's security code changing) say what is happening in everyday
+  words and what, if anything, to do.
 - **Sending feels instant.** A message is drawn the moment it is sent, marked
   as sending, and replaced by the server's copy; a reaction or a save changes
   at once and rolls back if the server refuses.

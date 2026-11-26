@@ -1,10 +1,11 @@
 # Architecture
 
 Tack is a Flask app that keeps a WebSocket open to every client, stores its
-data in PostgreSQL (or SQLite for a small install), fans events out between
-web workers through Redis, and encrypts every message and file at rest. The
-web client is native JavaScript modules with no build step. This page is how
-the pieces fit and why.
+data in PostgreSQL (or SQLite for a small install), and fans events out
+between web workers through Redis. Messages and files are end-to-end
+encrypted: the apps seal and open them, and the server stores and relays
+ciphertext it can't read. The web client is native JavaScript modules with no
+build step. This page is how the pieces fit and why.
 
 ## Layout
 
@@ -15,15 +16,16 @@ tack/
   models/          the tables, one module per concern: users, conversations, messages, files
   database.py      how every SQLite connection is set up
   migrations.py    migrate(): the guarded schema steps
-  crypto.py        the keyring: AES-256-GCM sealing and the blind search index
-  storage.py       files on disk, encrypted in fixed-size chunks
+  passwords.py     the server's side of password-derived sign-in: salts, cost, checking
+  epochs.py        conversation keys: envelopes, rotation, who may receive and share what
+  keys.py          the /api/v1 key routes: identities, envelopes, epochs, sharing
+  storage.py       files on disk, as the apps sealed them
   realtime.py      the WebSocket, presence, publishing to it
   hub.py           this process's open sockets, by user
   broker.py        events between workers (Redis, or in process) and who is online
   events.py        publish(user_ids, event), after a commit
   access.py        who may see and do what in a conversation
   serialize.py     the JSON shape of everything
-  textparse.py     mentions as tokens, text limits, previews
   messaging.py     posting, editing, deleting, and what each sets off
   actions.py       reactions, pins, saves, read positions
   channels.py      making conversations and changing who is in them
@@ -35,11 +37,13 @@ tack/
   main.py          the web client's pages and the bootstrap they embed
   account.py, admin.py, auth.py, setup.py, turnstile.py, health.py, cli.py
   worker.py        periodic work: expiring statuses, pruning unsent uploads
-  static/js/       one module per feature; app.js imports them
+  static/js/       one module per feature; app.js imports them; e2e-*.js and
+                   outgoing.js are the end-to-end encryption
   static/css/      tokens, base, layout, chat, composer, overlays, settings, pages, panels, emoji, media, search
   templates/       the app shell and its partials, auth, setup, error
 gunicorn.conf.py   gevent workers; how many depends on Redis
-tools/             release and repository tooling, the checks, the load test
+tools/             release and repository tooling, the checks, the load test, and
+                   tackcrypto.py, the reference implementation of the encryption
 tests/             pytest; tests/browser drives the app in Chromium
 ```
 
@@ -85,15 +89,35 @@ announces the user as away, so the announcement happens once.
 is what PostgreSQL is for. The models use nothing dialect-specific, so the
 tests and a small single-worker install run on SQLite.
 
-**Encryption at rest, with the keys on the server.** See
-[ENCRYPTION.md](ENCRYPTION.md). Message text and file names are an
-`Encrypted` column type, so no route handles ciphertext; files are sealed in
-fixed-size chunks so a byte range reads only the chunks it touches.
+**End-to-end encryption, with nothing for people to manage.** The apps hold
+the keys and the server holds ciphertext ([ENCRYPTION.md](ENCRYPTION.md)).
+What made that usable without keys, codes or recovery phrases: the password
+derives both the sign-in secret and the key that seals the person's private
+keys, so any device opens with the password alone; and each conversation's
+keys are wrapped for every member and shared with newcomers by whichever
+member's app is online, so history follows people in, as Slack's does, and
+survives a password reset. The server's part is bookkeeping it can check
+without reading: who must receive an epoch, who may share one, what is
+waiting to be shared.
 
-**Mentions are tokens.** A message stores `<@7>`, `<#3>`, `<!here>`, as
+**The client reads plaintext; one module opens it.** Every API answer and
+every socket event passes through `e2e-open.js` before any view sees it, so
+the message list, threads, search results and notifications read `m.text` as
+if nothing were encrypted, and a message whose key arrives later opens and
+redraws itself. Sending goes the other way through `outgoing.js`, which also
+does what the server used to do with text it could read: turning `@name` into
+a mention token, and declaring who is mentioned so the server can badge and
+notify them.
+
+**A reference implementation in Python.** `tools/tackcrypto.py` follows the
+specification line by line. The tests use it to act as real clients, a
+browser test holds the web client's WebCrypto code to it byte for byte, and
+the desktop and phone apps will be held to it the same way.
+
+**Mentions are tokens.** A message holds `<@7>`, `<#3>`, `<!here>`, as
 Slack does, so renaming a person or a channel never breaks an old message.
-Clients draw the tokens with today's names. Plain `@handle` and `#name` from
-any client are turned into tokens on the way in.
+Apps draw the tokens with today's names, and turn what was typed into tokens
+before sealing.
 
 **One API for every client.** The web client uses exactly the `/api/v1`
 routes the desktop and phone apps will use ([API.md](API.md)). The web client
@@ -131,7 +155,8 @@ makes #general and #random.
 | An API route | The blueprint for its concern (`conversations.py`, `messages.py`, `people.py`, `files.py`, `search.py`, `lists.py`, `tokens.py`, `emoji.py`, `push.py`); a new blueprint joins `BLUEPRINTS` in `__init__.py`; a new route, `tests/snapshots/routes.txt`; the route, [API.md](API.md) |
 | What a change sets off (events, mentions, counts) | The service module: `messaging.py`, `actions.py`, `channels.py`, `people_status.py` |
 | A socket event | Published with `events.py` after the commit; handled in `static/js/live.js`; listed in [API.md](API.md#events) |
-| A permission rule | `access.py` |
+| A permission rule | `access.py`; who may receive or share a key, `epochs.py` |
+| Anything about the encryption | [ENCRYPTION.md](ENCRYPTION.md) first, then `tools/tackcrypto.py` and the `e2e-*.js` modules together, with `tests/browser/test_e2e_interop.py` holding them to each other |
 | A JSON shape | `serialize.py` |
 | A model or a column | `models/<concern>.py`; a column on an existing table also needs a migration step |
 | A migration step | The end of `migrate()` in `migrations.py`, inside its `fmt: off` fence |
@@ -158,24 +183,30 @@ them on every commit and in CI ([CONTRIBUTING.md](CONTRIBUTING.md#checks)).
    with a `local_id`.
 2. The route checks membership (`access.py`) and, if the text is a slash
    command, runs it instead (`commands.py`).
-3. `messaging.post` turns plain mentions into tokens, attaches uploaded
-   files, records mentions, updates the thread root and follows, moves the
-   author's read position, writes the blind-index entries, and commits.
-4. `message.new` is published to every member. Each worker's broker delivers
+3. Before that, the app turned mentions into tokens, sealed the text and
+   its files' entries under the conversation's current epoch (making a new
+   one first if needed), and hashed its words for search.
+4. `messaging.post` checks the cipher's shape and epoch, attaches the
+   uploaded files, records the mentions the app declared, updates the thread
+   root and follows, moves the author's read position, stores the search
+   hashes, and commits.
+5. `message.new` is published to every member. Each worker's broker delivers
    it to the sockets it holds; the sender's client swaps its drawn copy for
    the real one by `local_id`.
-5. `notify.message_posted` sends Web Push to members who have no open socket
-   and want to hear about it.
+   Each app opens it with its own copy of the epoch's key.
+6. `notify.message_posted` sends Web Push to members who have no open socket
+   and want to hear about it, with the cipher for their browser to open.
 
 ## Where state lives
 
 | | |
 | --- | --- |
-| PostgreSQL (or `tack.db` in `DATA_DIR`) | Everything durable; message text and file names encrypted |
-| `DATA_DIR/files/` | Uploaded files and their previews, encrypted |
-| `DATA_DIR/.master_key`, `.secret_key`, the VAPID key | Generated on first start unless set in the environment |
+| PostgreSQL (or `tack.db` in `DATA_DIR`) | Everything durable; messages as ciphertext, keys only as envelopes and password-sealed backups |
+| `DATA_DIR/files/` | Uploaded files, sealed by the apps |
+| `DATA_DIR/.secret_key`, the VAPID key | Generated on first start unless set in the environment |
+| Each browser's IndexedDB | That person's private keys, which can't be exported, and the conversation keys opened so far; emptied at sign-out |
 | Redis | Events in flight and presence; nothing durable |
 | The session cookie | The signed-in user and the CSRF token |
 
-Backing up an instance is backing up the database, the data volume, and the
-master key apart from both ([DOCUMENTATION.md](DOCUMENTATION.md#backups)).
+Backing up an instance is backing up the database and the data volume
+([DOCUMENTATION.md](DOCUMENTATION.md#backups)).

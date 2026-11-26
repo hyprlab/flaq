@@ -1,103 +1,228 @@
 # Encryption
 
-What Tack encrypts, with which keys, and what that does and does not protect
-against. The short version: everything travels over TLS, and message text,
-file names and file contents are encrypted at rest with keys that live on the
-server. It is the model Slack and most team chat use. It is not end-to-end
-encryption; the last section says what that would take.
+Messages and files in Tack are end-to-end encrypted: they are encrypted in
+the sender's app and decrypted in the recipients' apps, and the server only
+ever holds ciphertext and the keys to it wrapped for each person. Nobody with
+the server, its database or its backups can read them, the people who run it
+included. People never see a key: their password unlocks everything, on any
+device, and their teammates' apps share what a newcomer needs without anyone
+doing anything.
 
-## In transit
+This page is the specification. The web client (`static/js/e2e/`), the
+reference implementation the tests use (`tools/tackcrypto.py`), and the
+desktop and phone apps must all follow it byte for byte.
 
-Tack expects to be served over HTTPS behind a reverse proxy
-([DOCUMENTATION.md](DOCUMENTATION.md#behind-a-reverse-proxy)). Pages, the API and the
-WebSocket (`wss://`) all ride on that TLS connection. With
-`SESSION_COOKIE_SECURE=1` the session cookie is never sent over plain HTTP and
-responses carry `Strict-Transport-Security`.
+## What is and isn't encrypted
 
-Web Push notifications are encrypted for the receiving browser
-(RFC 8291) before they leave the server, so the browser vendor's push service
-relays them without being able to read them.
-
-## At rest
-
-| What | How |
+| End-to-end encrypted | Visible to the server |
 | --- | --- |
-| Message text | AES-256-GCM, a fresh 96-bit nonce per message, in the `Encrypted` column type |
-| File names | The same |
-| File contents and image previews | AES-256-GCM in 64 KiB chunks (below) |
-| Search | A blind index of keyed hashes (below) |
-| Everything else | Stored as is (see "What is not encrypted") |
+| Message text, edits included | Who is in which conversation, who wrote when, thread structure |
+| File contents, names, types, image previews and dimensions | A file's size and kind (image, video, audio, file) |
+| Search terms (a blind index the server can't reverse) | Who a message mentions, so it can badge and notify them |
+| Each person's private keys (a backup sealed by their password) | Reactions, pins, saves, read positions |
+| | Channel names, topics and descriptions; people's names, statuses and avatars; custom emoji |
+| | System lines such as "joined" and "renamed the channel" |
 
-**Keys.** One 256-bit master key, `TACK_MASTER_KEY`, or a key generated on
-first start and kept in the data volume as `.master_key`. Separate keys for
-messages, files and the search index are derived from it with HKDF-SHA256, so
-each key has one job.
+Everything also travels over TLS, and Web Push payloads are encrypted for the
+receiving browser (RFC 8291).
 
-**Sealed values** are one version byte, the nonce, then the ciphertext and its
-16-byte tag. GCM's tag means a changed byte is detected, not decrypted into
-nonsense. The version byte leaves room for a new key or algorithm: a later
-version reads the old ones and writes the new.
+## Building blocks
 
-**Files** are stored as a header (a magic string and a random 8-byte prefix)
-followed by chunks of 64 KiB of plaintext, each sealed with a nonce made of the
-prefix and the chunk's number. The chunk's number and whether it is the last
-are bound in as associated data, so chunks can't be reordered, dropped, or the
-file cut short without decryption failing. Fixed-size chunks are what let a
-video seek or a download resume: a byte range decrypts only the chunks it
-covers.
+Only primitives every platform has natively: WebCrypto in browsers,
+CryptoKit on Apple platforms, the JCA on Android, `cryptography` in Python.
 
-**Search** can't read encrypted text, so each message also gets a blind
-index: an HMAC-SHA256 (under its own key, truncated to 64 bits) of every word
-and every word prefix of three letters or more, lower-cased and with accents
-removed. A search hashes the words typed and looks for messages that have all
-of them. The index reveals which messages share a word, and how often words
-recur, to someone holding the database; it never reveals the words.
+| | |
+| --- | --- |
+| Key agreement | ECDH on P-256 |
+| Signatures | ECDSA on P-256 with SHA-256 (the signature hashes the bytes given), encoded as `r ‖ s` (64 bytes) |
+| Encryption | AES-256-GCM, 96-bit random nonces, 128-bit tags |
+| Key derivation | HKDF-SHA256 with an empty salt; PBKDF2-SHA256 for passwords |
+| Search index | HMAC-SHA256, truncated to 8 bytes |
 
-## What this protects against
+Binary values travel as unpadded base64url; `eph SPKI` in a signed string is its DER bytes. Public keys are SubjectPublicKeyInfo
+(SPKI) DER; private keys in the backup are PKCS #8 DER. `‖` is concatenation,
+and `|` inside a quoted label is a literal character. Integers in labels are
+written in decimal.
 
-- A copy of the database, a backup of it, or the disk it lived on, without
-  the master key: message text, file names and search terms are unreadable.
-- A copy of the files volume without the master key: files are unreadable.
-- Tampering with stored messages or files: detected, not silently accepted.
+## Passwords and the identity
 
-## What it does not protect against
+**Deriving.** The server gives out a 16-byte salt and an iteration count per
+account (`GET /api/v1/auth/prelogin?email=`; an unknown address gets a stable
+made-up salt, so the answer doesn't reveal who has an account).
 
-- **Anyone who controls the running server.** The key is on the server, so
-  whoever has root on it, or can change the code it runs, can read
-  everything. Choose who runs your instance accordingly.
-- **Metadata.** Who is in which conversation, who wrote when, reactions,
-  channel names and topics, people's names, file sizes and types are stored
-  in the clear, because the server needs them to work.
-- **A lost key.** Without the master key nothing encrypted can be recovered.
-  Back it up apart from the database and the data volume
-  ([DOCUMENTATION.md](DOCUMENTATION.md#backups)).
-
-## Choosing your own key
-
-Generate one and set it before the first start:
-
-```sh
-python3 -c "import secrets, base64; print(base64.urlsafe_b64encode(secrets.token_bytes(32)).decode())"
+```
+master   = PBKDF2-SHA256(password UTF-8, salt, iterations, 32 bytes)
+auth     = HKDF(master, info "tack/auth", 32 bytes)     → base64url, sent as the sign-in secret
+backupk  = HKDF(master, info "tack/backup", 32 bytes)   → AES-256-GCM key, never sent
 ```
 
-Put the result in `.env` as `TACK_MASTER_KEY=...`. Changing the key of an
-instance that already has messages makes them unreadable; there is no
-rotation command yet.
+The server stores a slow hash of `auth`, so it can check sign-ins without ever
+learning the password or `backupk`. Password length rules are the app's to
+enforce, since the server never sees the password.
 
-## End-to-end encryption
+**The identity** is two key pairs per person: an ECDH key for receiving keys,
+and an ECDSA key for signing. They are made once, on the first sign-in, and
+uploaded with a backup of the private halves:
 
-End-to-end encryption would mean the server never holds the keys: each
-device has its own key pair and messages are encrypted to the devices of
-everyone in the conversation. It changes what the server can do:
+```
+backup = base64url(nonce ‖ AES-256-GCM(backupk, nonce, JSON{"ecdh": pkcs8, "sign": pkcs8}, aad "tack/backup|<user id>"))
+```
 
-- search would run on each device, over what that device has downloaded;
-- someone who joins a channel couldn't read its history unless a member's
-  device re-shares the keys;
-- every new device needs its keys from an existing one, or a recovery key;
-- link previews, push notification text and server-side retention rules all
-  need rethinking.
+Signing in on another device fetches the backup and opens it with the
+password. The web client then keeps both private keys in IndexedDB as
+non-extractable keys and forgets the password. Changing the password seals
+the same backup under the new `backupk`.
 
-The native apps are where this becomes practical, since they can hold keys
-safely. The likely first step is opt-in end-to-end encryption for direct
-messages, built on an audited protocol (Messaging Layer Security, RFC 9420),
-alongside the server-held encryption described here.
+**A reset** by an admin can't recover the backup, which only the old password
+opens. It discards the identity: the person's next sign-in makes a new one,
+their `keys_version` goes up, and their teammates' apps share the
+conversations' keys again to the new identity. History survives as long as
+one other member of each conversation still has its keys.
+
+## Conversation keys
+
+Every conversation has numbered **epochs**, each with a random 32-byte
+`secret`. From it:
+
+```
+msgkey    = HKDF(secret, info "tack/msg|<conversation id>|<epoch>", 32 bytes)      AES-256-GCM
+searchkey = HKDF(secret, info "tack/search|<conversation id>|<epoch>", 32 bytes)   HMAC-SHA256
+```
+
+**An envelope** carries an epoch's secret to one person:
+
+```
+eph       = a fresh ECDH key pair
+label     = "tack/wrap|<conversation id>|<epoch>|<recipient id>|<recipient keys_version>"
+kek       = HKDF(ECDH(eph.private, recipient.ecdh_public), info label, 32 bytes)
+ct        = AES-256-GCM(kek, nonce, secret, aad label)
+signer    = "|<wrapper id>|<wrapper keys_version>"
+sig       = ECDSA(wrapper.sign_private, label ‖ signer ‖ eph SPKI ‖ nonce ‖ ct)
+envelope  = {"eph": SPKI, "iv": nonce, "ct": ct, "by": wrapper id, "kv": wrapper keys_version,
+             "rv": recipient keys_version, "sig": sig}
+```
+
+The server refuses an envelope whose `rv` isn't the recipient's identity now
+(409): their password was reset while it was being made, and the app makes it
+again for the new identity. A recipient checks the signature against the signing key of the wrapper's
+identity `kv`, and that the wrapper is a member, before trusting the secret.
+The server keeps every identity a person has had (`GET
+/api/v1/users/<id>/keys`), so what someone signed before a reset still
+checks out afterwards.
+
+**Rotation.** A new epoch is made by whichever app next needs one, with
+envelopes for every member who has an identity:
+
+- when the conversation has no epoch yet (a new channel or direct message);
+- after a member leaves or is removed (the server sets `needs_rotation`), so
+  they can't read what follows;
+- when the app about to send has no key for the current epoch (a newcomer
+  nobody has shared keys with yet), so it can post at once.
+
+The server accepts `epoch = current + 1` only, with envelopes for exactly the
+members who have identities; a second app rotating at the same moment gets
+409 and uses the epoch that won.
+
+**Sharing.** Newcomers read the whole history, as in Slack: any member's app
+that holds an epoch shares it with members who lack it. The server lists what
+each app can share (`GET /api/v1/keys/requests`) and tells members when there
+is something to share (the `keys.needed` event); apps answer in the
+background. A member who has no identity yet (an account made by an admin and
+never used) is left out of envelopes and gets them shared on their first
+sign-in.
+
+## Messages
+
+```
+payload = JSON {"text": ..., "kind": "text"|"me", "files": [file entries]}
+aad     = "tack/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
+ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
+sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)
+cipher  = {"v": 1, "epoch": epoch, "kv": sender keys_version, "iv": nonce, "ct": ct, "sig": sig}
+```
+
+Text uses the tokens in [API.md](API.md#message-text) for mentions. The app
+also sends, beside the cipher, who the message mentions (`mentions`,
+`mention_all`) and its search tokens, which are all the server sees. An edit
+replaces the cipher, under the current epoch.
+
+A message whose key the app doesn't have yet shows that it will unlock when a
+teammate's app is online, and unlocks itself when the key arrives.
+
+## Files
+
+Each file gets a random 32-byte key and is sealed before upload in chunks of
+65,536 bytes of plaintext:
+
+```
+prefix  = 8 random bytes
+nonce_i = prefix ‖ uint32_be(i)
+chunk_i = AES-256-GCM(filekey, nonce_i, plaintext_i, aad uint32_be(i) ‖ (0x01 if last else 0x00))
+blob    = "TACKE1" ‖ prefix ‖ chunk_0 ‖ chunk_1 ‖ ...
+```
+
+The message's payload carries each file's entry:
+`{"id", "key", "name", "mime", "size", "width", "height", "thumb"}`, where
+`thumb` is a small WebP preview as a `data:` URL, inside the encrypted
+payload. The server stores the blob, knows its size and kind, and nothing
+else.
+
+## Search
+
+The app hashes every word, and every word prefix of three letters or more,
+lower-cased and without accents, with the epoch's `searchkey`, keeping the
+first 8 bytes as 16 hex digits. A search sends, for each word typed, its hash
+under every epoch the person holds; the server finds messages that have one
+hash for every word. It never learns the words, only which messages share
+them.
+
+## Trusting keys
+
+The server hands out everyone's public keys, so a dishonest server could try
+to substitute its own. Two things stop that from going unnoticed.
+
+**Pinning.** An app remembers every identity version of each person the
+first time it sees them (`GET /api/v1/users/<id>/keys`), and compares every
+later answer with what it remembered:
+
+- a version it has not seen, higher than the ones it has, is a new identity
+  after a password reset: expected, and shown as a quiet notice in the
+  direct message with that person ("Grace's security code changed, usually
+  because their password was reset");
+- a version it has seen, now with different keys, is not expected: the app
+  shows a warning there and in the security code until the two people
+  compare codes.
+
+The web client keeps what it pinned in IndexedDB beside the keys, and
+forgets it at sign-out like the rest. It also checks that the keys the
+server lists for the person themselves are the ones their browser holds: a
+signature made with the private signing key must verify, and an ECDH
+exchange with a fresh key pair must agree from both sides.
+
+**The security code.** Two people compare a code made from both their
+current identities, in person or on a call; a substituted key changes it.
+For each of the two, in ascending order of user id:
+
+```
+digest = SHA-256("tack/safety|<user id>|" ‖ ecdh SPKI ‖ signing SPKI)
+groups = for i in 0..5: uint40_be(digest[5i .. 5i+5]) mod 100000, as 5 decimal digits
+```
+
+The code is the lower id's six groups followed by the higher id's six:
+twelve groups of five digits, the same on both sides. Each person's half is
+the same in every code they are part of. When they match, an app may record
+the pair as verified; the record holds the code, so it lapses by itself
+when either person's identity changes. Verifying after a warning accepts the
+identities the server lists now.
+
+## What this does not protect against
+
+- **A device someone else controls.** The keys are in the app; malware on
+  the device can read what the person can.
+- **A weak password.** Whoever has the database can try to guess passwords
+  against the backup; PBKDF2's cost slows that, a strong password stops it.
+- **Metadata**, listed in the table above.
+- **A server that changes the web client.** The browser runs whatever code
+  the server sends. The desktop and phone apps, whose code doesn't come from
+  the server, close this gap; the web client trusts the server it loads from,
+  as every web client does.

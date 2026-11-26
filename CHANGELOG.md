@@ -19,5 +19,6 @@ All notable changes to Tack are documented here. The format follows
 - Presence, status with an emoji, and typing indicators
 - Search with filters, a quick switcher and keyboard shortcuts
 - Saved items, Activity, editing, deleting and marking unread
-- Encryption at rest for messages, file names and files
+- End-to-end encryption of messages, files and search, unlocked by your password alone, with history shared to newcomers by teammates' apps
+- A security code to compare with a teammate from their profile, and a notice in your direct message when their keys change
 - An API with bearer tokens for desktop and phone apps

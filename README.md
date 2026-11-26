@@ -11,8 +11,10 @@
 </p>
 
 Tack is team chat you run yourself: channels, direct messages, threads,
-reactions and files, delivered live to everyone, with every message and file
-encrypted at rest on your own server. It runs in Docker with PostgreSQL and
+reactions and files, delivered live to everyone, and end-to-end encrypted, so
+not even the server it runs on can read them. Nobody handles keys: a password
+unlocks everything on any device, and teammates' apps quietly share what a
+newcomer needs to read the history. It runs in Docker with PostgreSQL and
 Redis beside it, and holds hundreds of people connected at once. The web app
 works in any modern browser; desktop and phone apps are planned on the same
 [API](docs/API.md).
@@ -38,8 +40,9 @@ works in any modern browser; desktop and phone apps are planned on the same
   and keyboard shortcuts for moving around
 - **Saved items**, **Activity** (mentions and reactions), edit and delete,
   mark unread, typing indicators, drafts kept per conversation
-- **Encryption**: TLS in transit; AES-256-GCM at rest for message text, file
-  names and files; a blind index so search works without plaintext
+- **End-to-end encryption** of messages, files and search, without keys or
+  codes for anyone to manage; history stays readable after a password reset,
+  and a safety code to compare when it matters
   ([ENCRYPTION.md](docs/ENCRYPTION.md))
 - **Admin**: people, deactivation, registration, upload limits; a first-run
   wizard; light and dark themes
@@ -52,8 +55,8 @@ docker compose up -d
 ```
 
 Then open http://localhost:8105. The first visit opens the setup wizard.
-Set your own master key before the first start, and serve Tack over HTTPS;
-both are covered in [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
+Serve Tack over HTTPS before anyone uses it, as
+[docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) describes.
 
 ## Documentation
 

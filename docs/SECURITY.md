@@ -22,11 +22,12 @@ Only the latest stable release receives security fixes.
 | Cross-site request forgery | A per-session token on every POST, PUT, PATCH and DELETE, compared in constant time |
 | Cross-site scripting | Jinja autoescaping; message text escaped before any formatting is applied, so the only markup is the formatter's own; uploads served with a sandboxing Content-Security-Policy, and inline only for types a browser can't run as a page |
 | Clickjacking | `X-Frame-Options: DENY` |
-| Password guessing | Salted hashes (Werkzeug's scrypt/pbkdf2); a throttle of eight failures per account and address per fifteen minutes; optional Cloudflare Turnstile, turned on in Settings > Security only after a challenge passes with the new keys |
+| Password guessing | The password never reaches the server: apps send a secret derived with PBKDF2 (600,000 rounds), which the server hashes again (Werkzeug's scrypt); a throttle of eight failures per account and address per fifteen minutes; optional Cloudflare Turnstile, turned on in Settings > Security only after a challenge passes with the new keys |
 | Open redirects | The post-sign-in `next` must be a same-site path |
 | Session theft | `HttpOnly` and `SameSite=Lax` cookies; `Secure` with `SESSION_COOKIE_SECURE=1`; sign-in ids carry a stamp of the password, so changing or resetting it ends every other session and remember-me cookie of the account |
 | Reading other people's conversations | Every route that takes a conversation, message or file goes through `access.py`, and answers 404, not 403, for what the person may not know exists |
-| A stolen database or disk | Message text, file names and files are encrypted with keys derived from a master key kept apart ([ENCRYPTION.md](ENCRYPTION.md)) |
+| Anyone with the server, its database or its backups | Messages and files are end-to-end encrypted: the server holds ciphertext and keys wrapped for each person, and never a password ([ENCRYPTION.md](ENCRYPTION.md)) |
+| A server handing out its own keys | Apps pin each person's keys, show when they change, and offer a safety code to compare |
 | Cross-site WebSocket hijacking | A socket signed in by cookie must come from Tack's own origin |
 | A stolen app token | Only its hash is stored; it can be signed out from Settings > Devices, and it stops with a deactivated account |
 | A default password | There is none: the first account is created in the setup wizard |
@@ -36,13 +37,17 @@ Only the latest stable release receives security fixes.
 ## Out of scope
 
 - The app sends no email, so there is no self-service password reset; an
-  admin resets passwords in Settings, or with `flask reset-password`.
+  admin resets passwords in Settings, or with `flask reset-password`. A reset
+  makes the person new keys, and their history reopens once a teammate's app
+  shares it.
 - There is no two-factor authentication yet.
 - TLS is the reverse proxy's job.
 - The in-memory sign-in throttle resets when the container restarts, and is
   counted per web worker.
-- Messages are not end-to-end encrypted: whoever controls the running server
-  can read them ([ENCRYPTION.md](ENCRYPTION.md#what-it-does-not-protect-against)).
+- The web client is code the server sends, so a server that is itself
+  compromised could send a client that leaks keys; the desktop and phone apps
+  close this gap ([ENCRYPTION.md](ENCRYPTION.md#what-this-does-not-protect-against)).
+- Metadata (who talks to whom, when, channel names) is visible to the server.
 - The Turnstile secret is stored in the database unencrypted, like every other
   setting; whoever can read the volume can read it. It is never sent to a
   browser.

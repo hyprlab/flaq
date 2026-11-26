@@ -4,29 +4,45 @@ The HTTP and WebSocket API under `/api/v1`, which the web client uses and the
 desktop and phone apps are built on. Everything is JSON. Times are ISO 8601 in
 UTC with a `Z`; ids are integers.
 
+Messages and files are end-to-end encrypted, so an app does the cryptography
+in [ENCRYPTION.md](ENCRYPTION.md): it never sends a password, message text, a
+file's name or a search word, and the server never sends them back. This page
+says where each piece travels; ENCRYPTION.md says how each is made, and
+`tools/tackcrypto.py` is the reference implementation to test against.
+
 ## Signing in
 
-A native app exchanges an email and password for a bearer token once, keeps
-it in the platform's secure storage, and sends it with every request:
+A native app derives the sign-in secret from the password
+([ENCRYPTION.md](ENCRYPTION.md#passwords-and-the-identity)), exchanges it for
+a bearer token once, keeps the token and the opened identity in the
+platform's secure storage, and sends the token with every request:
 
 ```
-POST /api/v1/auth/token   {"email": "...", "password": "...", "device": "Jason's MacBook"}
-→ 201 {"token": "tack_...", "user": {me}}
+GET  /api/v1/auth/prelogin?email=ana@example.com   → {"salt": "...", "iterations": 600000}
+POST /api/v1/auth/token   {"email": "...", "auth": "<derived>", "device": "Ana's MacBook"}
+→ 201 {"token": "tack_...", "user": {me}, "identity": {identity}}
 
 Authorization: Bearer tack_...
 ```
 
+**Identity**: `public_key`, `signing_key`, `key_backup` (null for an account
+that has never signed in, or after a reset: then the app makes the identity
+with `PUT /api/v1/keys/identity`), `keys_version`.
+
 | Route | |
 | --- | --- |
-| `POST /api/v1/auth/token` | Sign in; the token is shown only in this answer |
+| `GET /api/v1/auth/prelogin?email=` | The salt and iterations to derive with; the same kind of answer for an address with no account |
+| `POST /api/v1/auth/token` | Sign in with `auth`; the token is shown only in this answer, with the identity to open |
 | `DELETE /api/v1/auth/token` | Sign this app out: the token it sent stops working |
 | `GET /api/v1/auth/tokens` | The person's signed-in apps: `id`, `name`, `created_at`, `last_used_at` |
 | `DELETE /api/v1/auth/tokens/<id>` | Sign one of them out |
 
-Bearer requests need no CSRF token. The web client instead uses the session
-cookie and sends the session's token as `X-CSRF` on every request. Repeated
-wrong passwords are throttled (429). A deactivated account's tokens stop
-working.
+Bearer requests need no CSRF token. The web client instead signs in with
+`POST /login` `{username, auth, remember}` (and signs up with `POST /register`
+`{name, username, auth}`), uses the session cookie, and sends the session's
+token as `X-CSRF` on every request. A password sent as it is, rather than
+derived, is refused. Repeated wrong passwords are throttled (429). A
+deactivated account's tokens stop working.
 
 ## Errors
 
@@ -61,7 +77,8 @@ Then open the socket ([Events](#events)). After a reconnect, fetch
 **User**: `id`, `handle` (what @mentions use), `name`, `display_name`, `title`,
 `is_admin`, `is_active`, `avatar_url` (or null for initials), `status`
 `{emoji, text, expires_at}`, `away`, `dnd_until` (notifications paused until),
-`timezone`. **Me** adds `email`, `theme`, `notify` (`all`, `mentions`,
+`timezone`, and the current identity: `public_key`, `signing_key`,
+`keys_version` (null keys until the person's first sign-in). **Me** adds `email`, `theme`, `notify` (`all`, `mentions`,
 `none`), `notify_sound`, `enter_sends`, `compact`.
 
 **Conversation**: `id`, `kind` (`channel`, `private`, `dm`, `group`), `name`
@@ -70,26 +87,36 @@ Then open the socket ([Events](#events)). After a reconnect, fetch
 `member_count`, `member_ids` (direct and group messages only), `unread`,
 `mentions`, and `membership` (null when not a member): `role` (`owner`,
 `member`), `last_read_id`, `notify` (`default`, `all`, `mentions`, `none`),
-`muted`, `starred`, `hidden`.
+`muted`, `starred`, `hidden`; and `current_epoch` (0 until the first message)
+and `needs_rotation` (someone left: the next sender makes a new epoch).
 
 **Message**: `id`, `conversation_id`, `user_id`, `thread_id` (null for a
 top-level message), `broadcast` (a reply also shown in the channel), `kind`
-(`text`, `me`, `system`), `text`, `created_at`, `edited_at`, `deleted`,
-`reply_count`, `last_reply_at`, `reply_user_ids`, `pinned`, `pinned_by`,
-`reactions` `[{emoji, count, user_ids}]`, `files` `[file]`.
+(`text` or `system`), `cipher` (the sealed message, null for system lines and
+deleted messages), `text` (system lines only: "joined", "renamed the channel
+to #x"), `mention_all` (`here`, `channel` or null), `mentions` (the ids it calls on,
+@channel and @here expanded, so a badge can count it before the text opens),
+`created_at`,
+`edited_at`, `deleted`, `reply_count`, `last_reply_at`, `reply_user_ids`,
+`pinned`, `pinned_by`, `reactions` `[{emoji, count, user_ids}]`, `files`
+`[file]`. The text, its `me` kind, and each file's name, type, key and
+preview are inside `cipher`.
 
-**File**: `id`, `name`, `mime`, `size`, `kind` (`image`, `video`, `audio`,
-`file`), `width`, `height`, `user_id`, `conversation_id`, `message_id`, `url`,
-`thumb_url` (a WebP preview, images only), `created_at`.
+**Cipher**: `{v: 1, epoch, kv, iv, ct, sig}`, made and opened as in
+[ENCRYPTION.md](ENCRYPTION.md#messages).
+
+**File**: `id`, `size` (of the sealed blob), `kind` (`image`, `video`,
+`audio`, `file`, as the sender's app declared), `user_id`, `conversation_id`,
+`message_id`, `url`, `created_at`.
 
 ### Message text
 
 Text is Slack's markup: `*bold*`, `_italic_`, `~strike~`, `` `code` ``,
 triple-backtick blocks, `>` quotes, and bare `https://` links. Mentions are
 tokens: `<@7>` a person, `<#3>` a channel, `<!here>` and `<!channel>`. Draw
-them with the current names. A client may send plain `@handle`, `#name`,
-`@here` and `@channel`; the server turns them into tokens. `:shortcode:` emoji
-are drawn by the client. Up to 40,000 characters.
+them with the current names. The app turns what was typed (`@handle`,
+`#name`, `@here`, `@channel`) into tokens before sealing, since the server
+can't. `:shortcode:` emoji are drawn by the app. Up to 40,000 characters.
 
 ## Conversations
 
@@ -109,16 +136,17 @@ are drawn by the client. Up to 40,000 characters.
 | `PATCH /api/v1/conversations/<id>/membership` | `{notify, muted, starred, hidden}` |
 | `POST /api/v1/conversations/<id>/read` | `{message_id}`: the read position; an earlier id marks unread |
 | `GET /api/v1/conversations/<id>/pins` | Pinned messages |
-| `GET /api/v1/conversations/<id>/files` | Files sent there |
+| `GET /api/v1/conversations/<id>/files` | `{messages, more}`: the messages with files, newest first, `?before=<id>` |
 
 ## Messages
 
 | Route | |
 | --- | --- |
 | `GET /api/v1/conversations/<id>/messages` | `?limit=50` and one of `before=<id>`, `after=<id>`, `around=<id>`; oldest first, with `more_before` and `more_after`. Thread replies appear only when also sent to the channel |
-| `POST /api/v1/conversations/<id>/messages` | `{text, thread_id, broadcast, file_ids, local_id}` → 201 `{message}`. A slash command answers `{message}` or `{ok, command, notice}` |
+| `POST /api/v1/conversations/<id>/messages` | `{cipher, mentions, mention_all, tokens, thread_id, broadcast, file_ids, local_id}` → 201 `{message}`. 409 when the epoch changed: seal again |
+| `POST /api/v1/conversations/<id>/commands` | `{name, args, thread_id}` → `{ok, command, notice}`: every slash command but `/me` and `/shrug`, which the app carries out and seals |
 | `GET /api/v1/messages/<id>` | One |
-| `PATCH /api/v1/messages/<id>` | `{text}`, your own |
+| `PATCH /api/v1/messages/<id>` | `{cipher, mentions, mention_all, tokens}`, your own, sealed under the current epoch |
 | `DELETE /api/v1/messages/<id>` | Your own, or any as an admin |
 | `GET /api/v1/messages/<id>/replies` | `{root, replies, following, last_read_id}` |
 | `POST /api/v1/messages/<id>/thread/read` | `{message_id}` |
@@ -128,20 +156,42 @@ are drawn by the client. Up to 40,000 characters.
 | `POST`, `DELETE /api/v1/messages/<id>/save` | |
 | `GET /api/v1/commands` | The slash commands |
 
-`local_id` is any string up to 64 characters. It comes back on the
-`message.new` event, so a client can replace the copy it drew while sending.
+Beside the cipher the app declares what the server needs and can't read:
+`mentions` (ids of members the text names), `mention_all` (`here` or
+`channel`), and `tokens` (the message's search hashes,
+[ENCRYPTION.md](ENCRYPTION.md#search)). `local_id` is any string up to 64
+characters. It comes back on the `message.new` event, so a client can replace
+the copy it drew while sending.
+
+## Keys
+
+| Route | |
+| --- | --- |
+| `GET /api/v1/keys/identity` | Your identity, backup included |
+| `PUT /api/v1/keys/identity` | `{public_key, signing_key, key_backup}`: the first identity, or the next after a reset; 409 while one is in place |
+| `POST /api/v1/keys/unlock` | `{auth}` → your identity: for an app signed in that has lost its keys. Throttled like signing in |
+| `GET /api/v1/users/<id>/keys` | Every identity a person has had: `[{version, public_key, signing_key}]`, to check old signatures |
+| `GET /api/v1/keys?after=<id>` | Your envelopes for your current identity: `[{id, conversation_id, epoch, envelope}]`, 1000 a page, with `more` |
+| `GET /api/v1/conversations/<id>/keys` | `{current_epoch, needs_rotation, recipients: [{user_id, keys_version}], keys: [{epoch, envelope}]}`: what sending needs |
+| `POST /api/v1/conversations/<id>/epochs` | `{epoch, envelopes: {user id: envelope}}`: the next epoch, with an envelope for exactly the `recipients`; 409 if another app got there first |
+| `GET /api/v1/keys/requests` | `[{conversation_id, epoch, user_id, keys_version}]`: keys your app holds that members lack |
+| `POST /api/v1/keys/share` | `{envelopes: [{conversation_id, epoch, user_id, envelope}]}`, up to 500 |
+
+An app answers `keys/requests` when it starts, after a reconnect, and on each
+`keys.needed` event, after a short random pause so a busy server isn't asked
+by everyone at once.
 
 ## Files
 
-Upload first, then send the message with the file ids:
+Seal the file ([ENCRYPTION.md](ENCRYPTION.md#files)), upload the blob, then
+send the message with the file's entry inside the cipher and its id beside it:
 
 ```
-POST /api/v1/files   multipart/form-data, one "file"   → 201 {"file": {...}}
-POST /api/v1/conversations/7/messages   {"text": "", "file_ids": [12]}
+POST /api/v1/files   multipart/form-data: "file" (the sealed blob), "kind"   → 201 {"file": {...}}
+POST /api/v1/conversations/7/messages   {"cipher": {...}, "file_ids": [12], ...}
 ```
 
-`GET /files/<id>/<name>` downloads a file (it honors `Range`; `?download=1`
-asks for an attachment) and `GET /thumbs/<id>` an image's preview.
+`GET /files/<id>` downloads the sealed blob (it honors `Range`).
 `DELETE /api/v1/files/<id>` removes your own upload before it is sent (a sent
 file answers 409; delete its message instead). Uploads never sent are removed
 after a day.
@@ -166,19 +216,23 @@ after a day.
 | `GET /api/v1/threads` | Followed threads: `{root, replies (latest 3), unread, last_read_id}` |
 | `GET /api/v1/activity` | Mentions of you and reactions to your messages |
 | `GET /api/v1/saved` | Saved messages |
-| `GET /api/v1/search?q=&page=&tz=` | `{messages, more, page, terms, conversations, channels, users}` |
+| `POST /api/v1/search` | `{q, words, exclude, link, page, tz}` → `{messages, more, page, conversations}` |
 
-Search matches whole words and word beginnings, all words required, newest
-first, 30 a page, from the conversations the person is in and every public
-channel. `-word` leaves out messages with that word. Modifiers:
+The app turns each word typed into a group of hashes, one under each epoch it
+holds ([ENCRYPTION.md](ENCRYPTION.md#search)): `words` is one group a word,
+all required; `exclude` the groups of words after a `-`; `link` the hashes of
+"http" and "www", for `has:link`. `q` carries only the modifiers. Results are
+newest first, 30 a page, from the conversations the person is in and every
+public channel, whatever hashes are sent. At most 10 groups each of `words`
+and `exclude`, 5000 hashes a group and 30000 in all; a word whose group is
+empty (no epoch held) matches nothing. Channels and people are matched by
+the app from what it already has. Modifiers:
 `from:@handle` (or `from:me`), `in:#channel`, `in:@handle` (the direct
 message), `in:@a,@b` (the group message), `has:file`, `has:image`,
 `has:link`, `has:pin`, and `before:`, `after:`, `on:` with a
 `2026-11-01` date, `today` or `yesterday`, read as days in `tz` (an IANA
-zone name; the person's own time zone if not given). `terms` are the words
-matched, lower case without accents, for highlighting. `conversations` are
-the ones the messages are in; `channels` and `users` match the words, on the
-first page of a search without modifiers.
+zone name; the person's own time zone if not given). `conversations` are the
+ones the messages are in.
 
 ## Custom emoji and push
 
@@ -189,8 +243,14 @@ first page of a search without modifiers.
 | `DELETE /api/v1/emoji/<name>` | Who added it, or an admin |
 | `POST`, `DELETE /api/v1/push/subscription` | A browser's Web Push subscription: `{endpoint, keys: {p256dh, auth}}` |
 
-Native apps will use their platforms' push services (APNs, FCM), which are not
-in the API yet.
+A Web Push payload is JSON: `title` (the conversation), `body` (a generic
+"Sender: New message" or "Shared a file", shown when the browser can't open
+the message), `url`, `tag`, `icon`, `message_id`, `conversation_id`,
+`sender_id`, and, when the message is small enough to fit, its `cipher` and
+`names` (`{user id: display name}`, to draw mention tokens). The service worker
+opens the cipher with the epoch's key from the page's IndexedDB. Native apps
+will use their platforms' push services (APNs, FCM) the same way, which are
+not in the API yet.
 
 ## Events
 
@@ -222,6 +282,11 @@ a ping of your own or ignore it.
 | `presence` | `user_id`, `presence` (`active` or `away`) |
 | `user.updated` | `user` |
 | `emoji.changed` | Custom emoji were added or removed: fetch them again |
+| `keys.added` | `conversation_id`, `epoch`, `envelope`: a key for you, from a rotation or a teammate sharing |
+| `keys.needed` | Someone lacks keys your app may hold: ask `GET /api/v1/keys/requests` |
+| `conversation.epoch` | `conversation_id`, `epoch`: messages are now sealed under this epoch |
+| `conversation.rotate` | `conversation_id`: someone can no longer be trusted with what follows; the next sender makes a new epoch |
+| `session.ended` | Your account was deactivated: sign out |
 
 A socket refused for want of a sign-in closes with code 4401. A client that
 falls too far behind is disconnected; reconnect with a backoff and catch up
