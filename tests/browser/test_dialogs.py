@@ -80,7 +80,7 @@ def test_a_dialog_marked_data_exit_animates_out(page):
 def test_with_reduced_motion_it_closes_at_once(new_page, api):
     page = new_page(api, reduced_motion="reduce")
     page.add_init_script(EXIT_DIALOG)
-    page.goto("/")
+    page.goto("/app")
     page.evaluate("document.getElementById('exit-dialog').showModal()")
     page.locator("#exit-dialog").get_by_role("button", name="Done").click()
     assert page.evaluate("document.getElementById('exit-dialog').open") is False
@@ -105,7 +105,7 @@ def test_the_messages_behind_a_dialog_do_not_scroll(page, api):
 
 def test_settings_come_back_with_their_section_and_scroll(new_page, api):
     page = new_page(api, viewport=SHORT)
-    page.goto("/")
+    page.goto("/app")
     open_settings(page)
     page.locator('.settings-navitem[data-section="about"]').click()
     scrolled = scroll_partway(page.locator('.settings-pane[data-pane="about"]'))
@@ -127,7 +127,7 @@ def test_a_draft_comes_back(page):
 
 def test_only_a_reload_brings_a_dialog_back(page, server):
     open_settings(page)
-    page.goto(server.url + "/")
+    page.goto(server.url + "/app")
     page.wait_for_timeout(300)
     expect(page.locator("#settings-modal")).to_be_hidden()
 

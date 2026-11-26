@@ -8,6 +8,7 @@
  * inside them is formatted. Providers of "format:text" (emoji) run last.
  */
 import { run } from "./hooks.js";
+import { convPath } from "./router.js";
 import { conv, state, user } from "./store.js";
 
 var HOLE = "\u0000";
@@ -49,7 +50,7 @@ function mentionHtml(id) {
 function channelHtml(id) {
   var c = conv(id);
   if (!c) return '<span class="mention mention--channel">#private-channel</span>';
-  return '<a class="mention mention--channel" data-nav href="/c/' + id + '">#' + escape(c.name) + "</a>";
+  return '<a class="mention mention--channel" data-nav href="' + convPath(id) + '">#' + escape(c.name) + "</a>";
 }
 
 function tokens(html) {

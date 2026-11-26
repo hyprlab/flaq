@@ -34,13 +34,17 @@ flaq/
   conversations.py, messages.py, people.py, files.py, search.py, lists.py,
   tokens.py, emoji.py, push.py     the /api/v1 routes, by concern
   notify.py        who to notify of a message, and Web Push
-  main.py          the web client's pages and the bootstrap they embed
+  site.py          the public page at /
+  main.py          the web client's pages under /app and the bootstrap they embed
+  admin_pages.py   the admin console's pages under /admin; admin.py has its JSON routes
   account.py, admin.py, auth.py, setup.py, turnstile.py, health.py, cli.py
   worker.py        periodic work: expiring statuses, pruning unsent uploads
   static/js/       one module per feature; app.js imports them; e2e-*.js and
                    outgoing.js are the end-to-end encryption
-  static/css/      tokens, base, layout, chat, composer, overlays, settings, pages, panels, emoji, media, search
-  templates/       the app shell and its partials, auth, setup, error
+  static/css/      tokens, base, layout, chat, composer, overlays, settings, pages, panels, emoji, media, search,
+                   notify, admin
+  templates/       the app shell and its partials, site (the public page), admin (the
+                   console), auth, setup, error
 gunicorn.conf.py   gevent workers; how many depends on Redis
 tools/             release and repository tooling, the checks, the load test, and
                    flaqcrypto.py, the reference implementation of the encryption
@@ -162,7 +166,8 @@ makes #general and #random.
 | A migration step | The end of `migrate()` in `migrations.py`, inside its `fmt: off` fence |
 | A validation rule or refusal | `validation.py` when more than one route checks it; the route's module otherwise |
 | A per-user preference | A `User` column, a migration step, `account.apply_settings`, `serialize.me_json`, a control in its settings pane |
-| An admin setting | `INSTANCE_SETTINGS` in `admin.py` |
+| An admin setting | `INSTANCE_SETTINGS` in `admin.py`, its field in `templates/admin/settings.html` and its id in `static/js/admin.js` |
+| A page of the admin console | A row in `SECTIONS` and a view in `admin_pages.py`, and `templates/admin/<name>.html` extending `admin/base.html` |
 | A settings section | A row in `settings_sections` in `partials/settings.html`, and `partials/settings/<id>.html` |
 | A dialog | A partial in `templates/partials/`, included by `partials/dialogs.html`; its behavior in its JavaScript module |
 | A client feature | One module in `static/js/` that registers its hooks, imported by `app.js` |

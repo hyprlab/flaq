@@ -11,7 +11,7 @@ def test_reacting_from_the_drawer_shows_live_to_others(page, new_page, api):
     api.message("Shipping the release today")
     open_conversation(page, "general")
     grace = new_page(other)
-    grace.goto("/")
+    grace.goto("/app")
     open_conversation(grace, "general")
 
     row = message(page, "Shipping the release today")

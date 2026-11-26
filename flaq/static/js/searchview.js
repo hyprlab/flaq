@@ -10,6 +10,7 @@ import { prepare, warm } from "./searchhash.js";
 import { asksForSomething, mods, words } from "./searchmods.js";
 import { publicChannels } from "./searchplaces.js";
 import { messageCards, messagesSection, others } from "./searchresults.js";
+import { appUrl } from "./router.js";
 import { setSidebar } from "./sidebar.js";
 import { toastError } from "./toast.js";
 
@@ -128,7 +129,7 @@ function idle(q) {
 
 // Search for q: into the URL (a new history entry when push), then the results.
 function run(q, push) {
-  var url = "/search" + (q ? "?q=" + encodeURIComponent(q) : "");
+  var url = appUrl("/search" + (q ? "?q=" + encodeURIComponent(q) : ""));
   if (url !== location.pathname + location.search) history[push ? "pushState" : "replaceState"]({}, "", url);
   view.page = 0;
   generation++;

@@ -50,7 +50,7 @@ async function signIn(form, register, btn) {
   } catch (_) {
     // Signed in with the keys not yet open: the app asks for the password once more.
   }
-  return signed.redirect || "/";
+  return signed.redirect || "/app";
 }
 
 function failed(form, register, error, err) {

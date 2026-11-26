@@ -245,7 +245,7 @@ ones the messages are in.
 
 A Web Push payload is JSON: `title` (the conversation), `body` (a generic
 "Sender: New message" or "Shared a file", shown when the browser can't open
-the message), `url`, `tag`, `icon`, `message_id`, `conversation_id`,
+the message), `url` (the web app's path to it, `/app/c/<id>`), `tag`, `icon`, `message_id`, `conversation_id`,
 `sender_id`, and, when the message is small enough to fit, its `cipher` and
 `names` (`{user id: display name}`, to draw mention tokens). The service worker
 opens the cipher with the epoch's key from the page's IndexedDB. Native apps

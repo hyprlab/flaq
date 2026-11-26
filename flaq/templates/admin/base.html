@@ -1,0 +1,37 @@
+{# The admin console's frame: a rail of sections (admin_pages.SECTIONS) and
+   the page. Each section's template extends this and fills "page". #}
+{% extends "base.html" %}
+{% block title %}{{ title }} · Admin · {{ app_name }}{% endblock %}
+{% block bodyclass %}admin-body{% endblock %}
+{% block body %}
+{{ sprite() }}
+<div class="admin-shell">
+  <nav class="admin-rail" aria-label="Server admin">
+    <a class="brand admin-brand" href="{{ url_for('admin_pages.overview') }}">
+      {% include "partials/mark.html" %}
+      <span class="wordmark">{{ app_name }}</span>
+      <span class="chip chip--muted">Admin</span>
+    </a>
+    <div class="nav-primary admin-nav">
+      {% for href, name, label, icon_name in nav %}
+      <a class="navitem {{ 'is-active' if name == section }}" href="{{ href }}"
+         {%- if name == section %} aria-current="page"{% endif %}>
+        {{ icon(icon_name) }}<span>{{ label }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    <div class="admin-rail-foot">
+      <a class="navitem" href="{{ url_for('main.index') }}">{{ icon("message") }}<span>Open {{ app_name }}</span></a>
+      <a class="navitem" href="{{ url_for('site.index') }}">{{ icon("external") }}<span>Public page</span></a>
+    </div>
+  </nav>
+  <main class="admin-main">
+    <header class="admin-head">
+      <h1 class="admin-title">{{ title }}</h1>
+      {% block lede %}{% endblock %}
+    </header>
+{% block page %}{% endblock %}
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+{% endblock %}

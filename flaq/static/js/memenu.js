@@ -113,6 +113,7 @@ function build() {
   box.appendChild(el("hr", "menusep"));
   box.appendChild(option("account", "Profile", act(function () { openDialog("settings-modal", "profile"); })));
   box.appendChild(option("settings", "Preferences", act(function () { openDialog("settings-modal", "notifications"); })));
+  if (me.is_admin) box.appendChild(option("admin", "Server admin", act(function () { location.assign("/admin"); })));
   return box;
 }
 

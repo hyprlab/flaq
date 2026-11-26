@@ -20,8 +20,8 @@ def test_every_response_carries_the_security_headers(client, url):
 
 
 def test_only_html_is_no_store(client, csrf, admin):
-    assert client.get("/").headers["Cache-Control"] == "no-store"
-    assert client.get("/c/1").headers["Cache-Control"] == "no-store"
+    assert client.get("/app").headers["Cache-Control"] == "no-store"
+    assert client.get("/app/c/1").headers["Cache-Control"] == "no-store"
     assert "no-store" not in client.get("/healthz").headers.get("Cache-Control", "")
     assert "no-store" not in client.get("/api/v1/me").headers.get("Cache-Control", "")
     assert "no-store" not in client.get("/static/img/icon-64.png").headers.get("Cache-Control", "")

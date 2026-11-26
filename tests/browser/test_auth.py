@@ -59,7 +59,7 @@ def wizard_ready(page):
 
 def test_the_setup_wizard(new_page, server):
     page = new_page()
-    page.goto("/")
+    page.goto("/app")
     expect(page).to_have_url(server.url + "/setup")
     expect(page.locator(".wiz-step.is-active .wiz-title")).to_have_text("Welcome to Flaq")
     expect(page.locator(".wiz-step.is-active")).to_contain_text("#general and #random")
@@ -68,12 +68,11 @@ def test_the_setup_wizard(new_page, server):
     wizard_instance(page)
     wizard_ready(page)
 
-    expect(page).to_have_url(re.compile(re.escape(server.url) + r"/(c/\d+)?$"))
+    expect(page).to_have_url(re.compile(re.escape(server.url) + r"/app(/c/\d+)?$"))
     expect(page.locator("#sidebar .sideitem", has_text="general")).to_have_count(1)
     expect(page.locator("#sidebar .sideitem", has_text="random")).to_have_count(1)
     expect(page.locator("#user-name")).to_have_text("Ada")
-    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
-    page.locator('.settings-navitem[data-section="admin"]').click()
+    page.goto("/admin/settings")
     expect(page.locator("#reg-open")).not_to_be_checked()
     expect(page.locator("#inst-worker")).to_have_value("0")
     expect(page.locator("#inst-upload")).to_have_value("50")
@@ -98,8 +97,8 @@ def test_the_invite_link_when_sign_up_is_open(new_page, server):
 def test_signing_in_and_out(new_page, server):
     Api(server).setup()
     page = new_page()
-    page.goto("/")
-    expect(page).to_have_url(server.url + "/login?next=/")
+    page.goto("/app")
+    expect(page).to_have_url(server.url + "/login?next=/app")
     expect(page.locator('input[name="username"]')).to_be_focused()
     page.fill('input[name="username"]', ADMIN["username"])
     page.fill('input[name="password"]', "wrong-password")
@@ -121,12 +120,12 @@ def test_signing_in_and_out(new_page, server):
     assert page.evaluate("""() => new Promise(r => { const q = indexedDB.open('flaq-e2e');
         q.onsuccess = () => { const g = q.result.transaction('identity').objectStore('identity').get('me');
         g.onsuccess = () => r(g.result === undefined); }; })""")
-    page.goto("/saved")
-    expect(page).to_have_url(server.url + "/login?next=/saved")
+    page.goto("/app/saved")
+    expect(page).to_have_url(server.url + "/login?next=/app/saved")
     page.fill('input[name="username"]', ADMIN["username"])
     page.fill('input[name="password"]', ADMIN["password"])
     page.get_by_role("button", name="Sign in").click()
-    expect(page).to_have_url(server.url + "/saved")
+    expect(page).to_have_url(server.url + "/app/saved")
 
 
 def test_the_button_says_what_it_is_doing_while_the_password_is_worked_on(new_page, server):
@@ -174,7 +173,7 @@ def test_a_failing_app_module_doesnt_stop_signing_in(browser, server):
     page.fill('input[name="username"]', ADMIN["username"])
     page.fill('input[name="password"]', ADMIN["password"])
     page.get_by_role("button", name="Sign in").click()
-    page.wait_for_url(server.url + "/")
+    page.wait_for_url(server.url + "/app")
     context.close()
 
 

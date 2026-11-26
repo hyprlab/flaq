@@ -6,8 +6,8 @@ from flask import Blueprint, current_app, jsonify
 from flask_login import current_user
 from sqlalchemy import func
 
-from . import epochs, events, people_status, turnstile
-from .models import ApiToken, Conversation, File, Membership, Message, User, db, int_setting, set_setting
+from . import epochs, events, people_status
+from .models import ApiToken, Conversation, File, Membership, Message, User, db, set_setting
 from .models.base import iso
 from .passwords import clean_auth
 from .security import admin_required
@@ -39,7 +39,7 @@ def file_size(n: int) -> str:
 
 
 def stats() -> dict:
-    """The numbers at the top of the Admin section. Keys are named so none
+    """The numbers on the console's overview. Keys are named so none
     clashes with a dict method, which Jinja would render instead."""
     return {
         "people": User.query.filter_by(is_active=True).count(),
@@ -47,20 +47,6 @@ def stats() -> dict:
         "messages": Message.query.filter(Message.deleted_at.is_(None)).count(),
         "storage": file_size(db.session.query(func.sum(File.size)).scalar() or 0),
         "sockets": current_app.extensions["hub"].count(),
-    }
-
-
-def pane_context() -> dict:
-    """What the Admin and Security sections render with. Empty for anyone
-    else, so the queries never run for an ordinary account. The people list
-    is fetched when the section opens (GET /admin/users), not on every page."""
-    if not current_user.is_admin:
-        return {}
-    return {
-        "admin_stats": stats(),
-        "inst_worker": int_setting("worker_minutes", current_app.config["WORKER_MINUTES"]),
-        "inst_upload": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),
-        "turnstile": turnstile.status(),
     }
 
 

@@ -107,12 +107,12 @@ def test_a_channel_previewed_before_joining_says_why_it_is_unreadable(page, api,
     grace = api.register("grace@example.com", "Grace Hopper")
     made = grace.post("/api/v1/channels", {"name": "design"})["conversation"]
     grace.person.send(made["id"], "Mockups are in the shared folder")
-    page.goto(f"/c/{made['id']}")
+    page.goto(f"/app/c/{made['id']}")
     note = page.locator(".preview-note")
     expect(note).to_contain_text("Join #design to read its messages")
     expect(page.locator(".msg-body.is-locked")).to_have_count(0)
     graces = new_page(grace)  # a member's app online shares the keys once Ada joins
-    graces.goto("/")
+    graces.goto("/app")
     page.locator("#composer-banner").get_by_role("button", name="Join channel").click()
     expect(note).to_be_hidden()
     expect(message(page, "Mockups are in the shared folder")).to_be_visible(timeout=15000)

@@ -53,7 +53,7 @@ def test_a_refused_change_says_why_and_keeps_the_form(page, api):
 
 def test_the_time_zone_starts_at_the_browsers(new_page, api):
     page = new_page(api, timezone_id="Asia/Tokyo")
-    page.goto("/")
+    page.goto("/app")
     profile(page)
     expect(page.locator("#profile-timezone")).to_have_value("Asia/Tokyo")
     expect(page.locator("#profile-tz-hint")).to_be_visible()

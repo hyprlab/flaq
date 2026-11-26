@@ -1,0 +1,100 @@
+/* The admin console at /admin (templates/admin/): a rail of sections beside
+   one page, which scrolls as a page; on a phone the rail folds into a bar
+   above it. Then each page's parts. */
+
+.admin-shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100dvh; }
+.admin-rail {
+  position: sticky; top: 0; height: 100dvh;
+  display: flex; flex-direction: column; gap: 18px;
+  background: var(--panel); border-right: 1px solid var(--line);
+  padding: 18px 14px 14px;
+}
+.admin-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+.admin-brand .chip { margin-left: 2px; }
+.admin-nav { flex: 1; }
+.admin-rail-foot { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--line); }
+.admin-main { width: 100%; max-width: 820px; padding: 34px 40px 64px; }
+.admin-head { margin-bottom: 26px; }
+.admin-title { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+.admin-lede { margin-top: 6px; font-size: 14px; color: var(--muted); max-width: 62ch; }
+.people-head .admin-lede { margin: 0; }
+.people-head .btn { flex: none; white-space: nowrap; }
+
+.admin-facts { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.admin-fact { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.admin-fact:last-child { border-bottom: 0; }
+.admin-fact dt { font-size: 13.5px; color: var(--muted); }
+.admin-fact dd { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.admin-fact code { font-family: var(--mono); font-size: .92em; }
+
+@media (max-width: 760px) {
+  .admin-shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .admin-rail {
+    position: static; height: auto; gap: 10px; padding: 12px 16px;
+    border-right: 0; border-bottom: 1px solid var(--line);
+  }
+  .admin-brand { padding: 0; }
+  .admin-nav { flex: none; flex-direction: row; align-items: center; overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
+  .admin-nav .navitem { flex: none; }
+  .admin-nav .navitem.is-active::before { display: none; }
+  .admin-rail-foot { display: none; }
+  .admin-main { padding: 22px 16px 48px; }
+  .admin-fact { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+
+/* Admin: the numbers, the instance, the people */
+.admin-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.admin-stat { padding: 11px 12px; border-radius: var(--radius-sm); background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+.admin-stat dt { font-size: 11px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-stat dd { margin: 3px 0 0; font-size: 19px; font-weight: 750; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inst-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.inst-grid + .hint { margin-top: 8px; }
+.people-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 26px 0 10px; }
+.people-head .setting-label { margin: 0; }
+.adduser {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-bottom: 14px;
+  padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
+}
+.adduser-admin, .adduser-hint, .adduser .form-error, .adduser-actions { grid-column: 1 / -1; }
+.adduser-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.people-search { position: relative; display: block; margin-bottom: 4px; }
+.people-search svg { position: absolute; left: 11px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+.people-search input {
+  width: 100%; padding: 9px 12px 9px 35px; font: inherit; font-size: 14px; color: var(--ink);
+  background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.people-search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
+.manage-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.manage-list[aria-busy="true"] { min-height: 120px; }
+.manage-item { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+.manage-item:last-child { border-bottom: 0; }
+.manage-item > .av { cursor: default; }
+.manage-title { display: flex; align-items: center; gap: 6px; }
+.manage-name { overflow: hidden; text-overflow: ellipsis; }
+.person.is-deactivated > .av, .person.is-deactivated .manage-name { opacity: .5; }
+.chip--off { color: var(--danger); }
+.person-actions { display: flex; align-items: center; gap: 4px; flex: none; }
+.person-actions .btn { margin-left: 4px; min-width: 88px; }
+.person-reset { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; padding: 8px 0 2px 46px; }
+.person-reset input {
+  flex: 1; min-width: 160px; padding: 7px 10px; font: inherit; font-size: 13.5px; color: var(--ink);
+  background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.person-reset input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
+.person-reset .form-error, .person-reset-note { width: 100%; }
+.person-reset-note { font-size: 12.5px; line-height: 1.45; }
+.people-empty { padding: 18px 0; text-align: center; }
+@media (max-width: 700px) {
+  /* Phones: fields stack, the numbers wrap, a person's actions go under them. */
+  .inst-grid, .adduser { grid-template-columns: 1fr; }
+  .admin-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .person-actions { width: 100%; padding-left: 46px; }
+  .person-reset { padding-left: 0; }
+}
+
+/* Security: Turnstile */
+.ts-status { display: flex; align-items: center; gap: 10px; margin: 14px 0 18px; }
+.ts-challenge { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+#ts-widget { min-height: 65px; }
+.ts-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.ts-recovery { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }

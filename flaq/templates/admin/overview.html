@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block lede %}<p class="admin-lede">What is on this server and how it runs. Messages and files are
+  end-to-end encrypted: the numbers below are all the server can see of them.</p>{% endblock %}
+{% block page %}
+    {% set stat_tiles = [
+      ('people', 'People'), ('channels', 'Channels'), ('messages', 'Messages'),
+      ('storage', 'Files'), ('sockets', 'Online now'),
+    ] %}
+    <dl class="admin-stats" id="admin-stats">
+      {% for key, label in stat_tiles %}
+      <div class="admin-stat"><dt>{{ label }}</dt><dd data-stat="{{ key }}">{{ stats[key] }}</dd></div>
+      {% endfor %}
+    </dl>
+
+    <p class="setting-label setting-label--spaced">This server</p>
+    <dl class="admin-facts">
+      <div class="admin-fact"><dt>Version</dt><dd class="admin-version">{{ app_version }}</dd></div>
+      {% for label, value in runtime %}
+      <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+      <div class="admin-fact"><dt>Sign-up page</dt><dd><code>{{ url_for('auth.register', _external=True) }}</code></dd></div>
+    </dl>
+{% endblock %}

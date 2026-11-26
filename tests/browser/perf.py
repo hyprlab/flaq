@@ -50,7 +50,7 @@ def first_loads(browser, server, api) -> dict:
         responses = []
         # A function, not responses.append: Playwright marks its handlers.
         page.on("requestfinished", lambda request, bucket=responses: bucket.append(request))
-        page.goto("/", wait_until="load")
+        page.goto("/app", wait_until="load")
         page.wait_for_function("window.__firstUse !== null")
         page.wait_for_load_state("networkidle")
         timing = page.evaluate("""() => {

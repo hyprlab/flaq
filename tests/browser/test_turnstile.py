@@ -12,14 +12,13 @@ from .conftest import ADMIN, Api
 @pytest.fixture()
 def page(new_page, api):
     page = new_page(api, stub_cloudflare=True)
-    page.goto("/")
+    page.goto("/app")
     return page
 
 
 def security(page):
-    page.get_by_role("button", name="Settings").click()
-    page.locator('.settings-navitem[data-section="security"]').click()
-    expect(page.locator('.settings-pane[data-pane="security"]')).to_be_visible()
+    page.goto("/admin/security")
+    expect(page.locator("#ts-form")).to_be_visible()
 
 
 def turn_on(page, site="site-key-1", secret="secret-wxyz"):
@@ -125,7 +124,7 @@ def test_cloudflare_out_of_reach(page):
 def test_the_dark_theme_gets_a_dark_widget(new_page, api):
     api.post("/settings", {"theme": "dark"})
     page = new_page(api, stub_cloudflare=True)
-    page.goto("/")
+    page.goto("/app")
     security(page)
     turn_on(page)
     expect(page.locator("#toast")).to_have_text("Turnstile is on")
@@ -142,7 +141,7 @@ def test_sign_in_with_the_challenge_on(page, new_page, server):
     stranger.fill('input[name="username"]', ADMIN["username"])
     stranger.fill('input[name="password"]', ADMIN["password"])
     stranger.get_by_role("button", name="Sign in").click()
-    expect(stranger).to_have_url(server.url + "/")
+    expect(stranger).to_have_url(server.url + "/app")
 
 
 def test_a_refused_challenge_blocks_sign_in(page, new_page, server):

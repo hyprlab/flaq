@@ -1,5 +1,6 @@
-/* Settings > Admin: the instance's numbers and settings, and adding a
- * person. The people list itself is admin-people.js. */
+/* The admin console's Server settings and People pages (/admin/settings,
+ * /admin/people): the instance's settings, and adding a person. The people
+ * list itself is admin-people.js. */
 import { addPerson, loadPeople } from "./admin-people.js";
 import { api } from "./api.js";
 import { formError } from "./dom.js";
@@ -30,13 +31,6 @@ if (regOpen) {
     api("/admin/instance", body).then(function () { toast(spec[2]); }).catch(toastError);
   });
 });
-
-function drawStats(stats) {
-  Object.keys(stats).forEach(function (key) {
-    var cell = document.querySelector('#admin-stats [data-stat="' + key + '"]');
-    if (cell) cell.textContent = stats[key];
-  });
-}
 
 var addForm = document.getElementById("admin-adduser");
 var addToggle = document.getElementById("admin-add-toggle");
@@ -81,8 +75,5 @@ if (addForm) {
   addToggle.addEventListener("click", function () { showAddForm(addForm.hidden); });
   document.getElementById("au-cancel").addEventListener("click", function () { showAddForm(false); });
   addForm.addEventListener("submit", createAccount);
-  document.getElementById("settings-modal").addEventListener("settings:section", function (e) {
-    if (e.detail !== "admin") return;
-    loadPeople().then(function (data) { drawStats(data.stats); }).catch(toastError);
-  });
+  loadPeople().catch(toastError);
 }

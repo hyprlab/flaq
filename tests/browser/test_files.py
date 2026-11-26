@@ -23,7 +23,7 @@ def test_an_attached_image_is_sealed_sent_previewed_and_opens_in_the_viewer(page
     other = api.register("grace@example.com", "Grace Hopper")
     open_conversation(page, "general")
     grace = new_page(other)
-    grace.goto("/")
+    grace.goto("/app")
     open_conversation(grace, "general")
 
     # Hold the upload at the server's door, to see it in progress and what it carries.

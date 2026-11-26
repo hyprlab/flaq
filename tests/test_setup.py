@@ -36,7 +36,7 @@ def test_the_wizard_page(client):
 def test_refusals_create_nothing(app, client, csrf, fields, error):
     resp = submit(client, csrf, **fields)
     assert resp.status_code == 400 and resp.get_json() == {"error": error}
-    assert client.get("/").headers["Location"].endswith("/setup")
+    assert client.get("/app").headers["Location"].endswith("/setup")
     with app.app_context():
         assert User.query.count() == 0
 
@@ -60,7 +60,7 @@ def test_setting_up(app, client, csrf):
         "keys_version": 0,
     }
     assert client.get_cookie("remember_token") is not None
-    assert client.get("/").status_code == 200
+    assert client.get("/app").status_code == 200
     with app.app_context():
         admin = User.query.one()
         assert (admin.username, admin.name, admin.is_admin) == ("admin@example.com", "Ada", True)
@@ -88,7 +88,7 @@ def test_after_setup_a_stranger_sees_sign_in(app, client, csrf):
     submit(client, csrf)
     stranger = app.test_client()
     assert stranger.get("/setup").headers["Location"].endswith("/login")
-    assert stranger.get("/").headers["Location"].startswith("/login")
+    assert stranger.get("/app").headers["Location"].startswith("/login")
 
 
 def test_the_wizard_speaks_of_the_first_channels(client):

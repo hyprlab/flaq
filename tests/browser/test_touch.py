@@ -9,14 +9,14 @@ from .conftest import PHONE
 
 def touch_page(new_page, api):
     page = new_page(api, viewport=PHONE, has_touch=True, is_mobile=True)
-    page.goto("/")
+    page.goto("/app")
     expect(page.locator("#conv-title")).to_contain_text("general")
     return page
 
 
 def test_the_phone_sidebar_is_a_drawer(new_page, api):
     page = new_page(api, viewport=PHONE)
-    page.goto("/")
+    page.goto("/app")
     sidebar, scrim = page.locator("#sidebar"), page.locator(".scrim")
     expect(scrim).to_be_hidden()
     page.get_by_role("button", name="Open menu").click()

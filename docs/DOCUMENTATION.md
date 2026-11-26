@@ -59,8 +59,8 @@ all), then `docker compose up -d` to apply.
 | `DATA_DIR` | `/data` | Where files and keys live inside the container |
 
 `ALLOW_REGISTRATION`, `MAX_UPLOAD_MB` and the Turnstile keys are only defaults
-for a fresh install. Once they are changed in Settings (under Admin or
-Security), what is saved there wins.
+for a fresh install. Once they are changed in the admin console (Server
+settings or Security, at `/admin`), what is saved there wins.
 
 ### A small install without PostgreSQL
 
@@ -78,7 +78,7 @@ password guessing and sign-up spam. It is off until an admin turns it on.
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/turnstile),
    add a widget and list the hostname the app is reached on (for example
    `app.example.com`, or the server's address on a LAN).
-2. In the app, open Settings > Security, paste the site key and the secret key,
+2. In the admin console, open Security (`/admin/security`), paste the site key and the secret key,
    and press **Verify and turn on**.
 3. Complete the challenge that appears. The keys are saved only if Cloudflare
    accepts the answer, which proves they belong together and work on this
@@ -260,7 +260,7 @@ again; nothing is lost.
 **The challenge on the sign-in page fails for everyone.** The Turnstile
 widget no longer lists the hostname the app is reached on. Run
 `docker exec flaq flask turnstile off`, fix the hostname list in the
-Cloudflare dashboard, then turn it back on in Settings > Security.
+Cloudflare dashboard, then turn it back on in the admin console, under Security.
 
 **The container stays unhealthy.** `docker compose logs flaq` shows why. The
 usual causes are a volume the container user (uid 1000) can't write to, or a

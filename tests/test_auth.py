@@ -53,10 +53,10 @@ def test_signing_in(stranger):
     client, token = stranger
     resp = login(client, token)
     data = resp.get_json()
-    assert resp.status_code == 200 and data["ok"] is True and data["redirect"] == "/"
+    assert resp.status_code == 200 and data["ok"] is True and data["redirect"] == "/app"
     assert data["identity"]["key_backup"] is None  # setup made no keys: the page makes them
     assert client.get_cookie("remember_token") is None
-    assert client.get("/").status_code == 200
+    assert client.get("/app").status_code == 200
 
 
 def test_signing_in_hands_back_the_key_backup(app, stranger, ada):
@@ -84,7 +84,7 @@ def test_a_plain_form_post_says_javascript_is_needed(stranger):
         )
         assert resp.status_code == 400
         assert f'<div class="flash flash--error">{NO_SCRIPT}</div>' in resp.data.decode()
-    assert client.get("/").status_code == 302  # nobody was signed in
+    assert client.get("/app").status_code == 302  # nobody was signed in
 
 
 def test_keep_me_signed_in_sets_the_remember_cookie(stranger):
@@ -109,7 +109,7 @@ def test_sign_in_never_leaves_the_site(stranger, dest):
     from urllib.parse import quote
 
     client, token = stranger
-    assert login(client, token, query="?next=" + quote(dest)).get_json()["redirect"] == "/"
+    assert login(client, token, query="?next=" + quote(dest)).get_json()["redirect"] == "/app"
 
 
 @pytest.mark.parametrize(
@@ -136,8 +136,8 @@ def test_the_prelogin_answer_never_says_who_has_an_account(stranger):
 
 
 def test_a_signed_in_visit_to_sign_in_or_up_goes_home(client, admin):
-    assert client.get("/login").headers["Location"] == "/"
-    assert client.get("/register").headers["Location"] == "/"
+    assert client.get("/login").headers["Location"] == "/app"
+    assert client.get("/register").headers["Location"] == "/app"
 
 
 # ———— sign up ————
@@ -192,14 +192,14 @@ def test_signing_up(app, stranger):
     client, token = stranger
     resp = register(client, token, username="  New@Example.com ", name="  " + "z" * 130)
     data = resp.get_json()
-    assert resp.status_code == 200 and data["redirect"] == "/"
+    assert resp.status_code == 200 and data["redirect"] == "/app"
     assert data["identity"] == {
         "public_key": None,
         "signing_key": None,
         "key_backup": None,
         "keys_version": 0,
     }
-    assert client.get("/").status_code == 200
+    assert client.get("/app").status_code == 200
     with app.app_context():
         created = User.query.filter_by(username="new@example.com").one()
         assert created.is_admin is False and created.name == "z" * 120
@@ -246,7 +246,7 @@ def test_a_deactivated_account_is_told_so(app, post, second_user):
     client = app.test_client()
     resp = login(client, token_for(client), username="other@example.com")
     assert resp.status_code == 403 and resp.get_json()["error"] == DEACTIVATED
-    assert client.get("/").status_code == 302
+    assert client.get("/app").status_code == 302
 
 
 def test_only_the_right_password_hears_it(app, post, second_user):
@@ -273,7 +273,7 @@ def test_an_app_of_a_deactivated_account_is_refused(app, post, second_user):
 def test_signing_out(client, csrf, admin):
     resp = client.post("/logout", data={"_csrf": csrf})
     assert resp.status_code == 302 and resp.headers["Location"] == "/login"
-    assert client.get("/").status_code == 302
+    assert client.get("/app").status_code == 302
 
 
 def test_signing_in_again_opens_the_same_keys(app, ada):

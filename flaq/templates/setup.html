@@ -58,7 +58,7 @@
     <!-- Step 3 · How the server behaves -->
     <section class="wiz-step" data-step="2">
       <h2 class="wiz-title">Set up the server</h2>
-      <p class="wiz-text">All of this can be changed later in Settings, under Admin.</p>
+      <p class="wiz-text">All of this can be changed later in the admin console, at /admin.</p>
       <div class="auth-form">
         <label class="check pref-row">
           <input type="checkbox" id="wiz-registration" checked>
@@ -94,8 +94,8 @@
         <code id="wiz-invite-url">{{ url_for('auth.register', _external=True) }}</code>
         <button class="btn btn--ghost btn--xs" type="button" id="wiz-copy">Copy</button>
       </div>
-      <p class="hint" id="wiz-invite-open">Share this sign-up link, or add people in Settings, under Admin.</p>
-      <p class="hint" id="wiz-invite-closed" hidden>Sign-up is off, so add people in Settings, under Admin.</p>
+      <p class="hint" id="wiz-invite-open">Share this sign-up link, or add people in the admin console.</p>
+      <p class="hint" id="wiz-invite-closed" hidden>Sign-up is off, so add people in the admin console.</p>
       <div class="wiz-nav">
         <button class="btn btn--primary btn--block" id="wiz-finish">Open {{ app_name }}</button>
       </div>

@@ -90,9 +90,9 @@ def test_the_people_list(app, client, admin, people):
     assert row["created_at"].endswith("Z") and listed[0]["messages"] == 0
 
 
-def test_the_people_list_is_not_rendered_into_every_page(client, second_user):
-    """It is fetched when the section opens, so ordinary page loads don't count messages."""
-    html = client.get("/").data.decode()
+def test_the_people_list_is_fetched_not_rendered(client, second_user):
+    """The page fetches it (GET /admin/users), so the page itself counts no messages."""
+    html = client.get("/admin/people").data.decode()
     assert 'id="admin-people"' in html and "other@example.com" not in html
 
 

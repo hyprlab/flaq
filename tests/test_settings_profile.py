@@ -91,7 +91,7 @@ def test_an_unknown_time_zone_is_refused(app, send, admin, zone):
 
 def test_the_profile_section_renders_the_record(client, send, admin):
     send("patch", "/api/v1/me", {"title": "Analyst", "timezone": "Asia/Tokyo"})
-    html = client.get("/").data.decode()
+    html = client.get("/app").data.decode()
     assert 'id="profile-name" maxlength="120" autocomplete="name" required value="Ada"' in html
     assert 'value="admin"' in html and 'value="Analyst"' in html
     assert 'data-saved="Asia/Tokyo"' in html
@@ -173,6 +173,6 @@ def test_someone_elses_device_cant_be_signed_out(app, send, second_user):
 
 
 def test_the_devices_section_is_in_settings(client, admin):
-    html = client.get("/").data.decode()
+    html = client.get("/app").data.decode()
     assert 'data-section="devices"' in html and 'id="device-list"' in html
     assert "desktop and phone apps signed in to your account" in html

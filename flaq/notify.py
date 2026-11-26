@@ -132,7 +132,7 @@ def _base(message, conversation, author: User) -> dict:
     the members' apps; a browser's service worker opens the cipher with the
     keys it holds (static/sw.js), and shows the body when it can't."""
     text = "Shared a file" if message.files else "New message"
-    path = f"/c/{conversation.id}" + (f"/t/{message.thread_id}" if message.thread_id else "")
+    path = f"/app/c/{conversation.id}" + (f"/t/{message.thread_id}" if message.thread_id else "")
     icon = (
         url_for("people.avatar", user_id=author.id, v=author.avatar_version)
         if author.avatar

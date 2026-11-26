@@ -42,7 +42,7 @@ def turn_on(client, csrf, **overrides):
 
 
 def test_off_by_default(client, csrf, admin):
-    body = client.get("/").data.decode()
+    body = client.get("/admin/security").data.decode()
     assert 'id="ts-chip">Off' in body
 
 
@@ -84,7 +84,7 @@ def test_turned_on_the_sign_in_page_needs_the_challenge(client, csrf, admin, app
 
 def test_the_secret_never_reaches_the_page(client, csrf, admin):
     turn_on(client, csrf)
-    body = client.get("/").data.decode()
+    body = client.get("/admin/security").data.decode()
     assert "secret-abcd" not in body
     assert "ends in abcd" in body
 
@@ -100,7 +100,7 @@ def test_blank_secret_keeps_the_saved_one(client, csrf, admin):
 def test_turning_off_wins_over_the_environment(client, csrf, admin, app):
     app.config["TURNSTILE_SITE_KEY"] = "env-site"
     app.config["TURNSTILE_SECRET_KEY"] = "env-secret"
-    status = client.get("/").data.decode()
+    status = client.get("/admin/security").data.decode()
     assert "From the TURNSTILE_SITE_KEY" in status
     resp = client.post("/admin/turnstile/disable", headers={"X-CSRF": csrf})
     assert resp.get_json()["status"]["on"] is False
@@ -119,10 +119,10 @@ def test_only_admins_can_change_it(second_user):
     assert other.post("/admin/turnstile/disable", headers={"X-CSRF": token}).status_code == 403
 
 
-def test_security_section_is_admin_only(client, csrf, admin, second_user):
-    assert 'data-pane="security"' in client.get("/").data.decode()
+def test_the_security_page_is_admin_only(client, csrf, admin, second_user):
+    assert 'id="ts-form"' in client.get("/admin/security").data.decode()
     other, _ = second_user
-    assert 'data-pane="security"' not in other.get("/").data.decode()
+    assert other.get("/admin/security").status_code == 403
 
 
 def test_cli_turns_it_off(client, csrf, admin, app):
@@ -170,7 +170,7 @@ def test_the_status_while_off_keeps_the_saved_keys(client, csrf, admin):
         "ok": True,
         "status": {"on": False, "source": None, "site_key": "site-123", "secret_hint": "abcd"},
     }
-    html = client.get("/").data.decode()
+    html = client.get("/admin/security").data.decode()
     assert 'id="ts-site" value="site-123"' in html
     assert 'data-on="0" data-has-secret="1"' in html
     assert "Verify and turn on" in html and 'id="ts-off" hidden' in html
@@ -178,7 +178,7 @@ def test_the_status_while_off_keeps_the_saved_keys(client, csrf, admin):
 
 def test_the_status_while_on(client, csrf, admin):
     turn_on(client, csrf)
-    html = client.get("/").data.decode()
+    html = client.get("/admin/security").data.decode()
     assert 'id="ts-chip">On' in html and "Sign-in and sign-up show a challenge." in html
     assert "Verify and save the keys" in html and 'id="ts-off" hidden' not in html
     assert "docker exec flaq flask turnstile off" in html

@@ -94,13 +94,13 @@ self.addEventListener("push", function (event) {
       body: n.body,
       icon: data.icon,
       tag: data.tag,
-      data: { url: data.url || "/" }
+      data: { url: data.url || "/app" }
     });
   }));
 });
 
 self.addEventListener("notificationclick", function (event) {
-  var url = (event.notification.data && event.notification.data.url) || "/";
+  var url = (event.notification.data && event.notification.data.url) || "/app";
   event.notification.close();
   event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (tabs) {
     var tab = tabs.find(function (c) { return new URL(c.url).origin === self.location.origin; });

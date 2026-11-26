@@ -7,7 +7,7 @@ import { startEdit } from "./editmsg.js";
 import { run } from "./hooks.js";
 import { icon } from "./icons.js";
 import { el } from "./names.js";
-import { convPath, go } from "./router.js";
+import { appUrl, convPath, go } from "./router.js";
 import { bucket, emit, findMessage, on, state } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
@@ -29,7 +29,7 @@ function messageOf(row) {
 }
 
 function copyLink(m) {
-  var url = location.origin + "/c/" + m.conversation_id + (m.thread_id ? "/t/" + m.thread_id : "/m/" + m.id);
+  var url = location.origin + appUrl("/c/" + m.conversation_id + (m.thread_id ? "/t/" + m.thread_id : "/m/" + m.id));
   navigator.clipboard.writeText(url).then(function () { toast("Link copied."); }, toastError);
 }
 

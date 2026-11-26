@@ -33,7 +33,7 @@ def test_the_theme_is_set_before_the_body_exists(new_page, api, pref, scheme, ex
     api.post("/settings", {"theme": pref})
     page = new_page(api, color_scheme=scheme)
     page.add_init_script(THEME_AT_BODY)
-    page.goto("/")
+    page.goto("/app")
     assert page.evaluate("window.__themeAtBody") == expected
     assert theme(page) == [pref, expected]
     inline = page.evaluate(
@@ -56,7 +56,7 @@ def test_signed_out_pages_follow_the_system(new_page, server, path):
 
 def test_system_follows_the_system_live(new_page, api):
     page = new_page(api, color_scheme="light")
-    page.goto("/")
+    page.goto("/app")
     assert theme(page) == ["system", "light"]
     page.emulate_media(color_scheme="dark")
     expect(page.locator("html")).to_have_attribute("data-theme", "dark")

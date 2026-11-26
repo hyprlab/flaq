@@ -10,10 +10,7 @@
   ('account', 'Account', 'Personal', 'key'),
   ('devices', 'Devices', 'Personal', 'devices'),
   ('emoji', 'Emoji', 'Server', 'emoji'),
-] + ([
-  ('admin', 'Admin', 'Server', 'admin'),
-  ('security', 'Security', 'Server', 'security'),
-] if current_user.is_admin else []) %}
+] %}
 {% set about_section = ('about', 'About', None, 'about') %}
 {% macro settings_navitem(id, label, icon_name, active=false) %}
   <button type="button" class="settings-navitem {{ 'is-active' if active }}" role="tab"

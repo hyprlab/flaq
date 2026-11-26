@@ -22,7 +22,7 @@ Only the latest stable release receives security fixes.
 | Cross-site request forgery | A per-session token on every POST, PUT, PATCH and DELETE, compared in constant time |
 | Cross-site scripting | Jinja autoescaping; message text escaped before any formatting is applied, so the only markup is the formatter's own; uploads served with a sandboxing Content-Security-Policy, and inline only for types a browser can't run as a page |
 | Clickjacking | `X-Frame-Options: DENY` |
-| Password guessing | The password never reaches the server: apps send a secret derived with PBKDF2 (600,000 rounds), which the server hashes again (Werkzeug's scrypt); a throttle of eight failures per account and address per fifteen minutes; optional Cloudflare Turnstile, turned on in Settings > Security only after a challenge passes with the new keys |
+| Password guessing | The password never reaches the server: apps send a secret derived with PBKDF2 (600,000 rounds), which the server hashes again (Werkzeug's scrypt); a throttle of eight failures per account and address per fifteen minutes; optional Cloudflare Turnstile, turned on in the admin console (`/admin/security`) only after a challenge passes with the new keys |
 | Open redirects | The post-sign-in `next` must be a same-site path |
 | Session theft | `HttpOnly` and `SameSite=Lax` cookies; `Secure` with `SESSION_COOKIE_SECURE=1`; sign-in ids carry a stamp of the password, so changing or resetting it ends every other session and remember-me cookie of the account |
 | Reading other people's conversations | Every route that takes a conversation, message or file goes through `access.py`, and answers 404, not 403, for what the person may not know exists |
@@ -37,7 +37,7 @@ Only the latest stable release receives security fixes.
 ## Out of scope
 
 - The app sends no email, so there is no self-service password reset; an
-  admin resets passwords in Settings, or with `flask reset-password`. A reset
+  admin resets passwords in the admin console, or with `flask reset-password`. A reset
   makes the person new keys, and their history reopens once another member's app
   shares it.
 - There is no two-factor authentication yet.

@@ -44,7 +44,7 @@ def test_a_full_name_cant_be_cleared(app, post, admin, sent):
 
 def test_the_sidebar_shows_the_name_and_handle(client, post, admin):
     post("/settings", {"name": "Ada Lovelace"})
-    html = client.get("/").data.decode()
+    html = client.get("/app").data.decode()
     assert '<span class="user-name" id="user-name">Ada Lovelace</span>' in html
     assert '<span class="user-email" id="me-status">@admin</span>' in html
 
@@ -62,7 +62,7 @@ def test_the_sidebar_shows_the_name_and_handle(client, post, admin):
 def test_theme(app, client, post, admin, theme, stored):
     post("/settings", {"theme": theme})
     assert me(app).theme == stored
-    assert f'data-theme-pref="{stored}"' in client.get("/").data.decode()
+    assert f'data-theme-pref="{stored}"' in client.get("/app").data.decode()
 
 
 @pytest.mark.parametrize("flag", ["compact", "enter_sends", "notify_sound"])
@@ -75,11 +75,11 @@ def test_flags(app, post, admin, flag, sent, stored):
 
 
 def test_preferences_render_in_their_section(client, post, admin):
-    html = client.get("/").data.decode()
+    html = client.get("/app").data.decode()
     assert '<body class="is-app">' in html
     assert '<input type="radio" name="enter_sends" value="1" checked>' in html
     post("/settings", {"theme": "dark", "compact": True, "enter_sends": False})
-    html = client.get("/").data.decode()
+    html = client.get("/app").data.decode()
     assert '<body class="is-app is-compact">' in html
     assert '<input type="radio" name="theme" value="dark" checked>' in html
     assert '<input type="checkbox" data-pref="compact" checked>' in html
@@ -170,7 +170,7 @@ def test_a_remembered_session_stays_remembered(app, csrf):
     assert resp.status_code == 200
     client.delete_cookie("session")
     # The new remember-me cookie alone signs the browser back in.
-    assert client.get("/", headers={"Accept": "text/html"}).status_code == 200
+    assert client.get("/app", headers={"Accept": "text/html"}).status_code == 200
 
 
 def test_a_session_without_remember_me_gets_no_cookie(app, client, csrf, admin):

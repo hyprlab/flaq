@@ -83,7 +83,7 @@ def verify_form() -> bool:
 
 
 def status() -> dict:
-    """What the Security section shows. The secret never leaves the server;
+    """What the console's Security page shows. The secret never leaves the server;
     only its last four characters do, so an admin can tell which one is saved."""
     keys = config()
     stored_site = get_setting("turnstile_site_key") or ""

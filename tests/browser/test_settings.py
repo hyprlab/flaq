@@ -16,8 +16,6 @@ SECTIONS = [
     ("account", "Account"),
     ("devices", "Devices"),
     ("emoji", "Emoji"),
-    ("admin", "Admin"),
-    ("security", "Security"),
     ("about", "About"),
 ]
 
@@ -82,11 +80,11 @@ def test_the_window_keeps_its_size(page):
 
 def test_it_reopens_where_it_was_left(page):
     open_settings(page)
-    page.locator('.settings-navitem[data-section="security"]').click()
+    page.locator('.settings-navitem[data-section="emoji"]').click()
     page.keyboard.press("Escape")
     expect(page.locator("#settings-modal")).to_be_hidden()
     open_settings(page)
-    assert active(page) == "security"
+    assert active(page) == "emoji"
 
 
 def test_it_opens_at_a_named_section(page):
@@ -120,7 +118,7 @@ def test_a_section_keeps_its_scroll_when_chosen_again(new_page, api):
     """A quirk the refactor keeps (see the final report): the code resets the
     scroll while the pane is still hidden, which has no effect."""
     page = new_page(api, viewport=SHORT)
-    page.goto("/")
+    page.goto("/app")
     open_settings(page)
     page.locator('.settings-navitem[data-section="about"]').click()
     pane = page.locator('.settings-pane[data-pane="about"]')
@@ -165,21 +163,21 @@ def test_after_a_password_change_another_browser_opens_the_same_messages(page, n
     page.get_by_role("button", name="Update password").click()
     expect(page.locator("#toast")).to_have_text("Password updated")
     elsewhere = new_page(Api(server)._as("admin@example.com", "password2"))
-    elsewhere.goto("/")
+    elsewhere.goto("/app")
     expect(message(elsewhere, "Sealed before the change")).to_be_visible()
     expect(elsewhere.locator("#unlock-modal")).to_be_hidden()
 
 
 def phone_settings(new_page, api):
     page = new_page(api, viewport=PHONE)
-    page.goto("/")
+    page.goto("/app")
     page.get_by_role("button", name="Open menu").click()
     page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
     expect(page.locator("#settings-modal")).to_be_visible()
     return page
 
 
-@pytest.mark.parametrize("section, label", [s for s in SECTIONS if s[0] in ("profile", "devices", "admin")])
+@pytest.mark.parametrize("section, label", [s for s in SECTIONS if s[0] in ("profile", "devices", "emoji")])
 def test_a_section_on_a_phone(new_page, api, section, label):
     page = phone_settings(new_page, api)
     modal = page.locator("#settings-modal")

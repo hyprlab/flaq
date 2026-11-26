@@ -1,17 +1,19 @@
-/* Settings > Admin > People: everyone on the server, searchable, with what
- * an admin can do to each account. Loaded when the Admin section comes into
- * view; every action updates its row in place. */
+/* The admin console's People page (/admin/people): everyone on the server,
+ * searchable, with what an admin can do to each account. Loaded when the
+ * page opens; every action updates its row in place. */
 import { api, get } from "./api.js";
 import { formError } from "./dom.js";
 import { newPasswordProblem, working } from "./e2e-form.js";
 import { derive } from "./e2e-identity.js";
 import { icon } from "./icons.js";
 import { avatar, el } from "./names.js";
-import { state, upsertUser } from "./store.js";
+import { upsertUser } from "./store.js";
 import { parse } from "./timefmt.js";
 import { toast, toastError } from "./toast.js";
 
 var list = document.getElementById("admin-people");
+// The console has no chat state; the list says whose page it is.
+var meId = list ? Number(list.getAttribute("data-me")) : 0;
 var people = [];
 var dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 function count(n, word) { return n + "\u00a0" + word + (n === 1 ? "" : "s"); }
@@ -43,7 +45,7 @@ function iconAction(name, label, fn) {
 function actions(u, li) {
   var box = el("div", "person-actions");
   // Your own password is changed under Account, which keeps you signed in.
-  if (u.id === state.me.id) return box;
+  if (u.id === meId) return box;
   box.appendChild(iconAction("key", "Reset password", function () { openReset(u, li); }));
   box.appendChild(iconAction(u.is_admin ? "shield" : "admin", u.is_admin ? "Remove admin" : "Make admin",
     function () { toggleAdmin(u); }));
@@ -59,7 +61,7 @@ function row(u) {
   li.setAttribute("data-person", u.id);
   li.setAttribute("data-username", u.email);
   var meta = el("div", "manage-meta");
-  meta.append(title(u, u.id === state.me.id), sub(u));
+  meta.append(title(u, u.id === meId), sub(u));
   li.append(avatar(u.id, 34), meta, actions(u, li));
   return li;
 }

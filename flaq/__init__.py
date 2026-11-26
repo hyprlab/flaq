@@ -15,6 +15,7 @@ from flask import Flask
 from . import (
     account,
     admin,
+    admin_pages,
     auth,
     cli,
     commands,
@@ -34,6 +35,7 @@ from . import (
     search,
     security,
     setup,
+    site,
     templating,
     tokens,
     turnstile,
@@ -50,11 +52,13 @@ __version__ = "0.1.0"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
 BLUEPRINTS = (
+    site.bp,
     auth.bp,
     main.bp,
     setup.bp,
     account.bp,
     admin.bp,
+    admin_pages.bp,
     turnstile.bp,
     health.bp,
     tokens.bp,

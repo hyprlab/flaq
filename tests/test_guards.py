@@ -32,7 +32,7 @@ USER_POSTS = [
     "/logout",
 ]
 ALL_POSTS = USER_POSTS + ADMIN_POSTS + ["/setup", "/login", "/register"]
-SIGNED_IN_GETS = ["/", "/api/v1/me", "/api/v1/auth/tokens", "/api/v1/conversations/1/messages"]
+SIGNED_IN_GETS = ["/app", "/api/v1/me", "/api/v1/auth/tokens", "/api/v1/conversations/1/messages"]
 
 
 # ———— CSRF ————
@@ -92,7 +92,9 @@ def test_signed_out_posts_get_a_json_401(app, admin, url):
     assert resp.status_code == 401 and resp.get_json() == SIGNED_OUT
 
 
-@pytest.mark.parametrize("path, next_", [("/", "/"), ("/?filter=done&view=list", "/?filter=done&view=list")])
+@pytest.mark.parametrize(
+    "path, next_", [("/app", "/app"), ("/app?filter=done&view=list", "/app?filter=done&view=list")]
+)
 def test_signed_out_pages_go_to_sign_in_and_come_back(app, admin, path, next_):
     resp = app.test_client().get(path)
     assert resp.status_code == 302
@@ -112,7 +114,7 @@ def test_a_session_for_an_unknown_id_is_signed_out(app, admin):
     for bad in ("abc", "1", "1.wrongstamp", "999.abc"):
         with stranger.session_transaction() as session:
             session["_user_id"] = bad
-        assert stranger.get("/").status_code == 302, bad
+        assert stranger.get("/app").status_code == 302, bad
 
 
 # ———— admin required ————
@@ -230,7 +232,7 @@ def test_error_pages(signed_in, url, code, title, text):
     html = page.data.decode()
     assert f"<title>{title} — Flaq</title>" in html
     assert f'<p class="error-code">{code}</p>' in html and f'<p class="error-text">{text}</p>' in html
-    assert '<a class="btn btn--primary btn--block" href="/">Back to Flaq</a>' in html
+    assert '<a class="btn btn--primary btn--block" href="/app">Back to Flaq</a>' in html
 
 
 def test_an_error_without_its_own_text_shows_the_description(signed_in):

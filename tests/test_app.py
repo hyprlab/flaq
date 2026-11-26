@@ -10,7 +10,7 @@ from .conftest import auth_for
 
 
 def test_fresh_install_steers_to_setup(client):
-    resp = client.get("/")
+    resp = client.get("/app")
     assert resp.status_code == 302
     assert resp.headers["Location"].endswith("/setup")
 
@@ -22,7 +22,7 @@ def test_health_answers_before_setup(client):
 
 
 def test_setup_runs_once(app, client, csrf, admin):
-    assert client.get("/").status_code == 200
+    assert client.get("/app").status_code == 200
     body = {"username": "x@example.com", "auth": auth_for(app, "x@example.com")}
     assert client.post("/setup", json=body, headers={"X-CSRF": csrf}).status_code == 409
 
@@ -106,7 +106,7 @@ def test_login_next_cannot_leave_the_site(app, client, csrf, admin):
     body = {"username": admin["username"], "auth": auth_for(app, admin["username"])}
     for bad in ("https://example.net/", "//example.net/", "/\\example.net"):
         resp = client.post(f"/login?next={bad}", json=body, headers={"X-CSRF": csrf})
-        assert resp.get_json()["redirect"] == "/", bad
+        assert resp.get_json()["redirect"] == "/app", bad
         client.post("/logout", headers={"X-CSRF": csrf})
 
 
@@ -140,19 +140,19 @@ def test_security_headers(client):
 def test_changelog_renders_in_the_about_tab(client, csrf, admin):
     from flaq import __version__
 
-    body = client.get("/").data.decode()
+    body = client.get("/app").data.decode()
     assert "Changelog" in body and __version__ in body
 
 
-def test_admin_tab_shows_instance_counts(ada):
+def test_the_admin_overview_shows_instance_counts(ada):
     """A dict key named like a dict method ("items") renders as the method in
     Jinja; the stats must come out as numbers."""
     ada.send(general(ada.call.client), "One")
-    body = ada.call.client.get("/").data.decode()
+    body = ada.call.client.get("/admin").data.decode()
     assert '<dd data-stat="people">1</dd>' in body and '<dd data-stat="messages">1</dd>' in body
     assert "built-in method" not in body
 
 
 def test_a_client_that_accepts_anything_is_sent_to_sign_in(app, admin):
-    resp = app.test_client().get("/", headers={"Accept": "*/*"})
+    resp = app.test_client().get("/app", headers={"Accept": "*/*"})
     assert resp.status_code == 302 and "/login" in resp.headers["Location"]

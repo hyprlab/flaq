@@ -1,4 +1,4 @@
-"""Every admin action, from Settings > Admin."""
+"""Every admin action, from the console at /admin."""
 
 import re
 
@@ -7,11 +7,11 @@ from playwright.sync_api import expect
 from .conftest import Api, message
 
 
-def admin_section(page):
-    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
-    page.locator('.settings-navitem[data-section="admin"]').click()
-    expect(page.locator('.settings-pane[data-pane="admin"]')).to_be_visible()
-    expect(page.locator("#admin-people .person").first).to_be_visible()
+def console(page, where):
+    """A page of the admin console; on People, once the list has loaded."""
+    page.goto("/admin" if where == "overview" else f"/admin/{where}")
+    if where == "people":
+        expect(page.locator("#admin-people .person").first).to_be_visible()
 
 
 def row(page, username):
@@ -19,7 +19,7 @@ def row(page, username):
 
 
 def test_registration(page, api, server):
-    admin_section(page)
+    console(page, "settings")
     page.locator("#reg-open").uncheck()
     expect(page.locator("#toast")).to_have_text("Registration is closed")
     assert "Create an account" not in Api(server).http.get(server.url + "/login").text
@@ -28,7 +28,7 @@ def test_registration(page, api, server):
 
 
 def test_instance_settings(page, api):
-    admin_section(page)
+    console(page, "settings")
     page.fill("#inst-worker", "30")
     page.locator("#inst-worker").press("Tab")
     expect(page.locator("#toast")).to_have_text("Background interval saved")
@@ -45,13 +45,11 @@ def test_instance_settings(page, api):
 
 
 def test_the_instance_numbers(page, api):
-    admin_section(page)
+    console(page, "overview")
     expect(page.locator('[data-stat="messages"]')).to_have_text("0")
     api.message("One")
     api.register("grace@example.com", "Grace Hopper")
-    # Fetched afresh each time the section comes into view.
-    page.locator('.settings-navitem[data-section="profile"]').click()
-    page.locator('.settings-navitem[data-section="admin"]').click()
+    page.reload()
     expect(page.locator('[data-stat="messages"]')).to_have_text("1")
     expect(page.locator('[data-stat="people"]')).to_have_text("2")
     expect(page.locator('[data-stat="channels"]')).to_have_text("2")
@@ -59,7 +57,7 @@ def test_the_instance_numbers(page, api):
 
 def test_the_people_list_and_its_search(page, api):
     api.register("grace@example.com", "Grace Hopper").message("Hello")
-    admin_section(page)
+    console(page, "people")
     grace = row(page, "grace@example.com")
     expect(grace.locator(".manage-title")).to_have_text("Grace Hopper")
     expect(grace.locator(".manage-sub")).to_have_text(
@@ -76,7 +74,7 @@ def test_the_people_list_and_its_search(page, api):
 
 
 def test_adding_a_person(page, api, server):
-    admin_section(page)
+    console(page, "people")
     form = page.locator("#admin-adduser")
     expect(form).to_be_hidden()
     page.get_by_role("button", name="Add a person").click()
@@ -105,7 +103,7 @@ def add_bob(api, name="Bob"):
 
 def test_resetting_a_password(page, api, server):
     add_bob(api)
-    admin_section(page)
+    console(page, "people")
     bob = row(page, "bob@example.com")
     bob.get_by_role("button", name="Reset password").click()
     field = bob.get_by_role("textbox", name="New password for bob@example.com")
@@ -129,28 +127,29 @@ def test_resetting_a_password(page, api, server):
     bob.get_by_role("button", name="Reset password").click()
     page.keyboard.press("Escape")
     expect(bob.locator(".person-reset")).to_have_count(0)
-    expect(page.locator("#settings-modal")).to_be_visible()
+    expect(page).to_have_url(re.compile(r"/admin/people$"))
 
 
 def test_after_a_reset_their_history_opens_while_a_member_is_online(new_page, page, api, server):
-    """The admin's page stays open, so Ada's app shares keys with Grace's new identity."""
+    """The admin's chat page stays open, so Ada's app shares keys with Grace's new identity."""
     grace = api.register("grace@example.com", "Grace Hopper")
     api.share_keys()
     grace.message("Written before the reset")
-    admin_section(page)
-    who = row(page, "grace@example.com")
+    admin = new_page(api)
+    console(admin, "people")
+    who = row(admin, "grace@example.com")
     who.get_by_role("button", name="Reset password").click()
     who.get_by_role("textbox", name="New password for grace@example.com").fill("password9")
     who.get_by_role("button", name="Set password", exact=True).click()
-    expect(page.locator("#toast")).to_have_text("Password reset for grace@example.com")
+    expect(admin.locator("#toast")).to_have_text("Password reset for grace@example.com")
     graces = new_page(Api(server)._as("grace@example.com", "password9"))
-    graces.goto("/")
+    graces.goto("/app")
     expect(message(graces, "Written before the reset")).to_be_visible(timeout=15000)
 
 
 def test_toggling_admin(page, api):
     add_bob(api)
-    admin_section(page)
+    console(page, "people")
     me = row(page, "admin@example.com")
     expect(me.get_by_role("button", name=re.compile("admin"))).to_have_count(0)
     expect(me.get_by_role("button", name="Deactivate")).to_have_count(0)
@@ -164,7 +163,7 @@ def test_toggling_admin(page, api):
 
 def test_deactivating_with_undo(page, api, server):
     add_bob(api)
-    admin_section(page)
+    console(page, "people")
     bob = row(page, "bob@example.com")
     bob.get_by_role("button", name="Deactivate").click()
     expect(page.locator("#toast")).to_contain_text("Deactivated Bob")
@@ -184,7 +183,7 @@ def test_a_plain_account_has_no_admin_sections(new_page, api, server):
     add_bob(api, name="")
     bob = Api(server).login("bob@example.com", "password1")
     page = new_page(bob)
-    page.goto("/")
+    page.goto("/app")
     page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
     # Server holds only Emoji, which everyone may add to; no admin sections.
     expect(page.locator(".settings-nav-label")).to_have_text(["Personal", "Server"])
@@ -193,3 +192,18 @@ def test_a_plain_account_has_no_admin_sections(new_page, api, server):
     expect(page.locator("#reg-open")).to_have_count(0)
     expect(page.locator("#ts-form")).to_have_count(0)
     assert bob.http.get(server.url + "/admin/users", headers={"X-CSRF": bob.token}).status_code == 403
+    page.keyboard.press("Escape")
+    page.click("#me-button")
+    expect(page.locator(".memenu .menuopt", has_text="Server admin")).to_have_count(0)
+    assert page.goto("/admin").status == 403
+
+
+def test_the_console_is_a_menu_away_and_leads_back(page):
+    page.click("#me-button")
+    page.locator(".memenu .menuopt", has_text="Server admin").click()
+    expect(page).to_have_url(re.compile(r"/admin$"))
+    expect(page.locator(".admin-title")).to_have_text("Overview")
+    page.locator(".admin-nav").get_by_role("link", name="People").click()
+    expect(page.locator("#admin-people .person").first).to_be_visible()
+    page.locator(".admin-rail-foot").get_by_role("link", name="Open Flaq").click()
+    expect(page.locator("#conv-title")).to_contain_text("general")

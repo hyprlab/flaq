@@ -26,7 +26,7 @@ FAKE_NOTIFICATION = """
 def ada_page(new_page, api):
     page = new_page(api)
     page.add_init_script(FAKE_NOTIFICATION)
-    page.goto("/")
+    page.goto("/app")
     page.wait_for_selector("#conv-title .conv-title-text")
     return page
 

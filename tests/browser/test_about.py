@@ -54,7 +54,7 @@ def test_the_changelog_renders(page):
 
 def test_the_hero_animates_only_with_motion(new_page, api):
     page = new_page(api)
-    page.goto("/")
+    page.goto("/app")
     pane = about(page)
     assert pane.locator(".about-hero-bg").evaluate("c => c.width") == 200
     page.wait_for_function(
@@ -62,7 +62,7 @@ def test_the_hero_animates_only_with_motion(new_page, api):
         ".getImageData(100, 60, 1, 1).data[3] === 255"
     )
     still = new_page(api, reduced_motion="reduce")
-    still.goto("/")
+    still.goto("/app")
     about(still)
     still.wait_for_timeout(300)
     assert still.locator(".about-hero-bg").evaluate("c => c.width") == 300

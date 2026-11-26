@@ -44,8 +44,10 @@ works in any modern browser; desktop and phone apps are planned on the same
   codes for anyone to manage; history stays readable after a password reset,
   and a safety code to compare when it matters
   ([ENCRYPTION.md](docs/ENCRYPTION.md))
-- **Admin**: people, deactivation, registration, upload limits; a first-run
-  wizard; light and dark themes
+- **An admin console** at `/admin`: people, deactivation, password resets,
+  registration, upload limits, Turnstile; a first-run wizard; light and dark
+  themes
+- **A public page** at `/` for the server, with the web app at `/app`
 
 ## Install with Docker Compose
 
@@ -54,7 +56,9 @@ curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/docker-compose.yml
 docker compose up -d
 ```
 
-Then open http://localhost:8105. The first visit opens the setup wizard.
+Then open http://localhost:8105. The first visit opens the setup wizard;
+after it, `/` is the server's public page, `/app` the web app and `/admin`
+the admin console.
 Serve Flaq over HTTPS before anyone uses it, as
 [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) describes.
 

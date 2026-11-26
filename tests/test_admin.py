@@ -73,15 +73,15 @@ def test_a_valid_setting_before_an_invalid_one_is_still_saved(app, post, admin):
     assert setting(app, "worker_minutes") == "30" and setting(app, "max_upload_mb") is None
 
 
-def test_the_admin_section_shows_the_saved_values(client, post, admin):
+def test_the_settings_page_shows_the_saved_values(client, post, admin):
     post("/admin/instance", {"worker_minutes": 45, "max_upload_mb": 60})
-    html = client.get("/").data.decode()
+    html = client.get("/admin/settings").data.decode()
     assert 'id="inst-worker" min="0" max="1440" step="1" value="45"' in html
     assert 'id="inst-upload" min="1" max="4096" step="1" value="60"' in html
 
 
-def test_the_admin_section_defaults(client, admin):
-    html = client.get("/").data.decode()
+def test_the_settings_page_defaults(client, admin):
+    html = client.get("/admin/settings").data.decode()
     # The wizard stored worker_minutes 0; nothing stored an upload limit.
     assert 'id="inst-worker" min="0" max="1440" step="1" value="0"' in html
     assert 'id="inst-upload" min="1" max="4096" step="1" value="1024"' in html
@@ -89,7 +89,7 @@ def test_the_admin_section_defaults(client, admin):
 
 def test_the_new_upload_limit_is_what_uploads_get(app, client, post, admin):
     post("/admin/instance", {"max_upload_mb": 5})
-    assert '"upload_mb": 5' in client.get("/").data.decode()
+    assert '"upload_mb": 5' in client.get("/app").data.decode()
 
 
 def stats(client) -> dict:
@@ -113,8 +113,8 @@ def test_the_instance_numbers(app, client, ada, people, post):
     assert stats(client)["people"] == 1
 
 
-def test_the_numbers_render_in_the_section(client, admin):
-    html = client.get("/").data.decode()
+def test_the_numbers_render_on_the_overview(client, admin):
+    html = client.get("/admin").data.decode()
     assert '<dt>People</dt><dd data-stat="people">1</dd>' in html
     assert '<dd data-stat="storage">0 MB</dd>' in html
     assert "built-in method" not in html
@@ -144,7 +144,7 @@ def test_file_sizes(size, shown):
 def test_registration(app, client, post, admin, body, is_open):
     assert post("/admin/registration", body).get_json() == {"ok": True, "open": is_open}
     assert setting(app, "registration_open") == ("1" if is_open else "0")
-    assert ('id="reg-open" checked' in client.get("/").data.decode()) is is_open
+    assert ('id="reg-open" checked' in client.get("/admin/settings").data.decode()) is is_open
 
 
 def test_registration_falls_back_to_the_environment(app, client, csrf, admin):

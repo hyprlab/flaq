@@ -265,7 +265,7 @@ def sign_in(page, api) -> None:
 def page(new_page, api):
     """The admin's browser, on the desktop, at the app."""
     page = new_page(api)
-    page.goto("/")
+    page.goto("/app")
     page.wait_for_selector("#conv-title .conv-title-text")
     return page
 

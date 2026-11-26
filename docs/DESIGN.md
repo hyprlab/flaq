@@ -117,9 +117,11 @@ Long-form text uses `.prose` at 16.5px and 1.72.
   dialog is kept for what can't be undone: deleting an account.
 - **Optimistic, then honest.** A toggle updates at once and rolls back with an
   error toast if the server refuses.
-- **Every screen has a URL.** A conversation is `/c/<id>`, its thread
-  `/c/<id>/t/<thread>`, a message jumped to `/c/<id>/m/<message>`, and every
-  view has its own path; switching screens doesn't reload the page.
+- **Every screen has a URL.** The web app lives under `/app`: a conversation
+  is `/app/c/<id>`, its thread `/app/c/<id>/t/<thread>`, a message jumped to
+  `/app/c/<id>/m/<message>`, and every view has its own path; switching
+  screens doesn't reload the page. `/` is the server's public page and
+  `/admin` the admin console, each a page of its own.
 - **A reload keeps your place.** Refreshing brings back the dialog that was
   open, as it was: the settings section and its scroll, the search query.
   A half-written message is a draft kept per conversation and thread. Every `<dialog>` gets this by default (one with nothing to

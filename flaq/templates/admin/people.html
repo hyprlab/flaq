@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% block page %}
+    <div class="people-head">
+      <p class="admin-lede">Everyone with an account on this server.</p>
+      <button type="button" class="btn btn--ghost btn--xs" id="admin-add-toggle" aria-expanded="false" aria-controls="admin-adduser">
+        {{ icon("plus") }}<span>Add a person</span>
+      </button>
+    </div>
+    <form class="adduser" id="admin-adduser" hidden>
+      <label class="field"><span class="field-label">Full name</span>
+        <input type="text" id="au-name" autocomplete="off" maxlength="120"></label>
+      <label class="field"><span class="field-label">Email</span>
+        <input type="email" id="au-email" autocomplete="off" spellcheck="false" maxlength="80" required></label>
+      <label class="field"><span class="field-label">Temporary password</span>
+        <input type="text" id="au-password" autocomplete="off" spellcheck="false" minlength="8" required></label>
+      <label class="check adduser-admin"><input type="checkbox" id="au-admin"><span>Make them an admin</span></label>
+      <p class="hint adduser-hint">Give them the email and password; they can change the password in Settings once they're in.</p>
+      <p class="form-error" id="au-error" hidden></p>
+      <div class="adduser-actions">
+        <button class="btn btn--ghost" type="button" id="au-cancel">Cancel</button>
+        <button class="btn btn--primary" type="submit">
+          <span class="btn-label">Create account</span>
+          <span class="btn-busy" hidden><span class="btn-busy-text">Creating…</span></span>
+        </button>
+      </div>
+    </form>
+    <label class="people-search">
+      {{ icon("search") }}
+      <input type="search" id="admin-search" placeholder="Search by name or email" aria-label="Search people" autocomplete="off" spellcheck="false">
+    </label>
+    <ul class="manage-list" id="admin-people" aria-busy="true" data-me="{{ current_user.id }}"></ul>
+    <p class="hint people-empty" id="admin-people-empty" hidden>No one matches that search.</p>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "admin/base.html" %}
+{% block lede %}<p class="admin-lede">Changes save as you make them.</p>{% endblock %}
+{% block page %}
+    <p class="setting-label">Sign-up</p>
+    <label class="check pref-row">
+      <input type="checkbox" id="reg-open" {{ 'checked' if allow_registration }}>
+      <span><b>Open registration</b> Anyone who can reach this server can create an account at
+        <code>{{ url_for('auth.register', _external=True) }}</code>.</span>
+    </label>
+    <p class="setting-label setting-label--spaced">Limits</p>
+    <div class="inst-grid">
+      <label class="field">
+        <span class="field-label">Largest upload (MB)</span>
+        <input type="number" id="inst-upload" min="1" max="4096" step="1" value="{{ inst_upload }}">
+      </label>
+      <label class="field">
+        <span class="field-label">Background work every (minutes)</span>
+        <input type="number" id="inst-worker" min="0" max="1440" step="1" value="{{ inst_worker }}">
+      </label>
+    </div>
+    <p class="hint">Background work clears statuses whose time is up and removes files that were
+      uploaded but never sent. 0 pauses it; a change takes effect after the current wait.</p>
+{% endblock %}

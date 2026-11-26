@@ -72,7 +72,7 @@ def test_the_wizard_page_loads_its_own_module(client):
 
 
 def test_stylesheets_and_images_are_versioned(client, csrf, admin):
-    html = client.get("/").data.decode()
+    html = client.get("/app").data.decode()
     for url in re.findall(r'(?:href|src)="(/static/[^"]+)"', html):
         assert re.search(r"\?v=\d+$", url), url
 
@@ -95,5 +95,5 @@ def test_a_missing_module_does_not_break_the_page(app, client, csrf, admin, monk
 
     monkeypatch.setattr(templating, "IMPORT_RE", WithAGhost())
     templating._js_assets.cache_clear()
-    assert client.get("/").status_code == 200
+    assert client.get("/app").status_code == 200
     templating._js_assets.cache_clear()

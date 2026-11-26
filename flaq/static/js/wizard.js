@@ -94,5 +94,5 @@ document.getElementById("wiz-copy").addEventListener("click", function () {
 });
 
 document.getElementById("wiz-finish").addEventListener("click", function () {
-  location.href = "/";
+  location.href = "/app";
 });

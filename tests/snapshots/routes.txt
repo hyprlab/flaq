@@ -2,11 +2,14 @@
 # against this file. The URL and methods of a route an install or a bookmark
 # depends on never change; an endpoint name may, together with every
 # url_for() that names it. A new route is a new line here.
-/ GET main.index
-/<any(threads,activity,saved,channels,people,search):view> GET main.view
+/ GET site.index
 /account/password POST account.change_password
+/admin GET admin_pages.overview
 /admin/instance POST admin.instance
+/admin/people GET admin_pages.people
 /admin/registration POST admin.registration
+/admin/security GET admin_pages.security
+/admin/settings GET admin_pages.settings
 /admin/turnstile POST turnstile.enable
 /admin/turnstile/disable POST turnstile.disable
 /admin/users GET admin.people
@@ -79,9 +82,11 @@
 /api/v1/users/<int:user_id>/avatar GET people.avatar
 /api/v1/users/<int:user_id>/keys GET keys.history
 /api/v1/ws GET __flask_sock.socket
-/c/<int:conv_id> GET main.conversation
-/c/<int:conv_id>/m/<int:message_id> GET main.conversation
-/c/<int:conv_id>/t/<int:thread_id> GET main.conversation
+/app GET main.index
+/app/<any(threads,activity,saved,channels,people,search):view> GET main.view
+/app/c/<int:conv_id> GET main.conversation
+/app/c/<int:conv_id>/m/<int:message_id> GET main.conversation
+/app/c/<int:conv_id>/t/<int:thread_id> GET main.conversation
 /emoji/<name> GET emoji.image
 /files/<int:file_id> GET files.download
 /healthz GET health.healthz

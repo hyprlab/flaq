@@ -49,7 +49,7 @@ def test_both_people_see_the_same_code(page, new_page, api):
         "If they match, your messages can only be read by the two of you."
     )
     graces = new_page(grace)
-    graces.goto("/")
+    graces.goto("/app")
     assert open_code(graces, "Hello from Ada") == expected
 
 
@@ -72,7 +72,7 @@ def test_a_password_reset_leaves_a_quiet_notice_and_lapses_verification(page, ap
     grace = api.register("grace@example.com", "Grace Hopper")
     dm = direct(api, grace)
     grace.message("Before the reset", conv=dm)
-    page.goto(f"/c/{dm}")
+    page.goto(f"/app/c/{dm}")
     open_code(page, "Before the reset")
     page.get_by_role("button", name="Mark as verified").click()
     expect(page.locator("#safety-state")).to_be_visible()
@@ -103,7 +103,7 @@ def test_known_keys_that_change_bring_a_warning_until_compared(page, api):
     grace = api.register("grace@example.com", "Grace Hopper")
     dm = direct(api, grace)
     grace.message("Pinned now", conv=dm)
-    page.goto(f"/c/{dm}")
+    page.goto(f"/app/c/{dm}")
     expect(message(page, "Pinned now")).to_be_visible()
     # What a substituted key looks like from here: a version already seen, now different.
     page.evaluate(PIN_GRACE_V1, grace.person.id)

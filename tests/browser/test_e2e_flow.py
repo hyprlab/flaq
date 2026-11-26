@@ -27,7 +27,7 @@ def test_a_newcomers_history_opens_while_a_member_is_online(new_page, page, api)
     api.message("Said before Alan came")
     alan = api.register("alan@example.com", "Alan Turing")
     alans = new_page(alan)
-    alans.goto("/")
+    alans.goto("/app")
     # Ada's page is open: her app shares the keys, and Alan's view opens by itself.
     expect(message(alans, "Said before Alan came")).to_be_visible(timeout=15000)
     assert page.url  # Ada's page stayed open throughout
@@ -37,7 +37,7 @@ def test_without_a_member_online_history_waits_and_says_so(new_page, api):
     api.message("Only Ada holds this key")
     alan = api.register("alan@example.com", "Alan Turing")
     alans = new_page(alan)
-    alans.goto("/")
+    alans.goto("/app")
     expect(alans.locator(".msg-body.is-locked").first).to_contain_text("member's app is online")
     api.share_keys()  # Ada's app comes online
     expect(message(alans, "Only Ada holds this key")).to_be_visible(timeout=15000)
@@ -61,7 +61,7 @@ def test_a_browser_that_lost_its_keys_asks_for_the_password_once(page, api):
 def test_a_direct_message_between_two_browsers(new_page, page, api):
     grace = api.register("grace@example.com", "Grace Hopper")
     graces = new_page(grace)
-    graces.goto("/")
+    graces.goto("/app")
     page.locator("#sb-dms").get_by_role("button", name="New message").click()
     page.keyboard.type("Grace")
     page.keyboard.press("Enter")

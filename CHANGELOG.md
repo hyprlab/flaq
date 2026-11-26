@@ -6,7 +6,12 @@ All notable changes to Flaq are documented here. The format follows
 
 ## Unreleased
 
+### Added
+- A public page for the server at `/`, with sign in, sign up when it is open, and the way into the app or the admin console
+- An admin console at `/admin` with an overview of the server (its numbers, database, live updates, sign-up and Turnstile), People, Server settings and Security; admins reach it from their menu in the app
+
 ### Changed
+- The web app moved to `/app`; chat Settings now holds only personal sections and custom emoji
 - Flaq has its own icon, in the browser tab, on home screens, in notifications and across the app, and a new violet accent, with white text on its buttons in both themes
 - The wording is about private, encrypted conversation rather than teams and work: new tagline, sign-in and setup text, everyday status presets, and a Server group in Settings where Workspace was
 

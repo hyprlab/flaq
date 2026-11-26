@@ -148,7 +148,7 @@ def test_mention_notifies_with_title_and_body(app, people, sent):
     payload = sent[0][1]
     assert payload["title"] == "#general"
     assert payload["body"] == "Ada: New message"  # the server can't read it
-    assert payload["url"] == f"/c/{general}"
+    assert payload["url"] == f"/app/c/{general}"
     assert payload["tag"] == f"conversation-{general}"
     assert (payload["conversation_id"], payload["sender_id"]) == (general, ada.id)
 
@@ -229,7 +229,7 @@ def test_thread_replies_reach_followers(app, people, sent):
     ada.say(general, "an answer", thread_id=root["id"])
     assert pushed_to(sent) == ["Grace"]  # she started the thread; Alan doesn't follow it
     assert sent[0][1]["title"] == "Thread in #general"
-    assert sent[0][1]["url"] == f"/c/{general}/t/{root['id']}"
+    assert sent[0][1]["url"] == f"/app/c/{general}/t/{root['id']}"
 
 
 def test_people_online_get_no_push(app, people, sent):

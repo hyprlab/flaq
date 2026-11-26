@@ -1,5 +1,5 @@
 {% macro viewlink(name, label, icon_name) %}
-        <a class="navitem" href="/{{ name }}" data-nav data-view="{{ name }}">
+        <a class="navitem" href="/app/{{ name }}" data-nav data-view="{{ name }}">
           {{ icon(icon_name) }}
           <span>{{ label }}</span>
           {{ caller() if caller else "" }}
@@ -7,7 +7,7 @@
 {% endmacro %}
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-head">
-      <a class="brand" href="/" data-nav>
+      <a class="brand" href="{{ url_for('main.index') }}" data-nav>
         {% include "partials/mark.html" %}
         <span class="wordmark">{{ app_name }}</span>
       </a>

@@ -5,9 +5,9 @@
    Inter everywhere; the accent is spent only on the
    brand mark, new-item markers and active states.
 
-   The stylesheets load in this order, and the order
-   matters: tokens, base, layout, records, overlays,
-   settings, pages (templates/base.html).
+   The stylesheets load in the order templates/base.html
+   lists them, and the order matters: each may override
+   the ones before it.
 
    Rebranding: change the accent tokens (--accent,
    --accent-fill, --accent-ink, --accent-glow, and --wash, which is
