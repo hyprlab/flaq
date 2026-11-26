@@ -86,9 +86,9 @@ def manifest():
         start_url="/",
         display="standalone",
         background_color="#F6F6F6",
-        theme_color="#6B4EFF",
+        theme_color="#6D51E6",
         icons=[
-            {"src": static_url("img/logo.svg"), "sizes": "any", "type": "image/svg+xml"},
-            {"src": static_url("img/apple-touch-icon.png"), "sizes": "180x180", "type": "image/png"},
+            {"src": static_url(f"img/icon-{size}.png"), "sizes": f"{size}x{size}", "type": "image/png"}
+            for size in (192, 512)
         ],
     )

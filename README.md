@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="flaq/static/img/logo.svg" width="72" alt="Flaq logo">
+  <img src="flaq/static/img/icon-128.png" width="80" alt="Flaq logo">
 </p>
 
 <h1 align="center">Flaq</h1>

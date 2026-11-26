@@ -6,6 +6,9 @@ All notable changes to Flaq are documented here. The format follows
 
 ## Unreleased
 
+### Changed
+- Flaq has its own icon, in the browser tab, on home screens, in notifications and across the app, and the accent color now matches it
+
 ## [0.1.0] — 2026-11-25
 
 ### Added

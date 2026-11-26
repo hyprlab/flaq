@@ -161,7 +161,7 @@ def test_before_setup_everything_goes_to_the_wizard(client, method, url):
 
 
 def test_before_setup_static_files_and_health_are_served(client):
-    assert client.get("/static/img/logo.svg").status_code == 200
+    assert client.get("/static/img/icon-64.png").status_code == 200
     assert client.get("/healthz").status_code == 200
     assert client.get("/setup").status_code == 200
 

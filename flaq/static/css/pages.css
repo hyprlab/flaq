@@ -21,7 +21,7 @@
   padding: clamp(26px, 5vw, 40px);
 }
 .auth-mark { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 26px; text-align: center; }
-.auth-mark .mark { width: 42px; height: 42px; margin-bottom: 4px; }
+.auth-mark .mark { width: 52px; height: 52px; margin: -5px -5px -1px; }
 .auth-mark .wordmark { font-size: 26px; }
 .auth-tag { font-size: 14px; color: var(--muted); }
 .auth-form { display: flex; flex-direction: column; gap: 15px; }

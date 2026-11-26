@@ -214,7 +214,7 @@
 html[data-theme="dark"] .about-hero-bg { opacity: .2; filter: saturate(.55); }
 .about-hero > :not(.about-hero-bg) { position: relative; z-index: 1; min-width: 0; }
 .about-brand { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
-.mark--about { width: 42px; height: 42px; margin-bottom: 8px; }
+.mark--about { width: 52px; height: 52px; margin: -5px -5px 3px; }
 .about-name { font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
 .about-version { font-size: 12.5px; font-weight: 550; color: var(--muted); }
 .about-tagline { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin-top: 8px; }

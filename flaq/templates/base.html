@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="{{ static_url('img/logo.svg') }}" type="image/svg+xml">
+  <link rel="icon" href="{{ static_url('img/icon-64.png') }}" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ static_url('img/apple-touch-icon.png') }}">
   {# In this order: each file's rules may override the ones before it. #}
   {% for sheet in ("tokens", "base", "layout", "chat", "composer", "overlays", "settings", "pages", "panels", "emoji", "media", "search", "notify") %}

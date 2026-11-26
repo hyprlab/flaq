@@ -2,7 +2,7 @@
 
 The interface comes from Hyprfeed's "electric editorial" design: Inter
 everywhere, true neutral greys, and one accent color spent sparingly; Flaq's
-accent is violet. It is hand-written in the stylesheets in `static/css/`,
+accent is the violet of its icon, `#6D51E6`. It is hand-written in the stylesheets in `static/css/`,
 linked in a fixed order: `tokens` (the fonts and every token), `base` (the
 reset, type, icons and controls), `layout` (the shell), `chat` (the
 conversation, messages, threads), `composer` (writing, autocomplete, the
@@ -59,7 +59,10 @@ Set on `:root` and per theme on `html[data-theme="light"|"dark"]`.
 To rebrand, change the accent tokens in `tokens.css`, in both themes (the dark
 theme uses a slightly different accent for contrast): `--accent`,
 `--accent-ink`, `--accent-glow`, and `--wash`, which is the accent at low
-opacity. Then redraw the mark.
+opacity. Then replace the icon files in `static/img/` (`icon-64.png` for the
+tab, `icon-128.png` for the mark in the page, `icon-192.png` and
+`icon-512.png` for installing, and `apple-touch-icon.png`, the tile alone on
+white for home screens and notifications), all made from one artwork.
 
 ## Type
 

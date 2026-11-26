@@ -33,7 +33,8 @@ def test_the_service_worker_is_served_for_the_whole_app(client, admin):
 def test_the_manifest_names_the_app(client, admin):
     data = client.get("/manifest.webmanifest").get_json()
     assert data["name"] == "Flaq" and data["display"] == "standalone"
-    assert data["icons"][0]["src"].startswith("/static/img/logo.svg")
+    assert [i["sizes"] for i in data["icons"]] == ["192x192", "512x512"]
+    assert data["icons"][0]["src"].startswith("/static/img/icon-192.png")
 
 
 def test_the_database_is_reachable(app):

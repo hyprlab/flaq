@@ -27,7 +27,9 @@ img { max-width: 100%; }
 
 /* ————— Icons & brand ————— */
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.mark { fill: var(--accent); stroke: none; width: 22px; height: 22px; filter: drop-shadow(0 1px 6px var(--accent-glow)); }
+/* The icon carries a margin for its own shadow, so it is drawn a little larger
+   than the tile it shows. */
+.mark { width: 28px; height: 28px; flex: none; margin: -3px; }
 .mark--xl { width: 56px; height: 56px; }
 .wordmark { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
 .brand { display: inline-flex; align-items: center; gap: 9px; }

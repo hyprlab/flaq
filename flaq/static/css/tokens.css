@@ -12,7 +12,7 @@
    Rebranding: change the accent tokens (--accent,
    --accent-ink, --accent-glow, and --wash, which is
    the accent at low opacity) in both themes, and the
-   mark in templates/partials/mark.html.
+   icon files named in templates/partials/mark.html.
    ———————————————————————————————————————————— */
 
 @font-face {
@@ -31,9 +31,9 @@
 }
 
 :root {
-  --accent: #6B4EFF;
+  --accent: #6D51E6;          /* the purple of the app icon */
   --accent-ink: #FFFFFF;        /* text on the accent */
-  --accent-glow: rgb(107 78 255 / .35);
+  --accent-glow: rgb(109 81 230 / .35);
   --online: #1FA463;            /* the presence dot */
   --danger: #AC362E;
   --font: "Inter", system-ui, -apple-system, sans-serif;
@@ -58,7 +58,7 @@ html[data-theme="light"] {
   --faint: #616161;
   --line: #E4E4E4;
   --line-strong: #D4D4D4;
-  --wash: rgb(107 78 255 / .10);
+  --wash: rgb(109 81 230 / .10);
   --highlight: rgb(255 196 0 / .16);   /* a message jumped to, or mentioning you */
   /* The chosen row (sidebar, settings, search) and a row under the pointer:
      grey a step darker than the panel, the accent bar alone marking it. */
@@ -71,9 +71,9 @@ html[data-theme="light"] {
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --accent: #9D8BFF;
+  --accent: #9E8BEE;          /* the icon's hue, lightened */
   --accent-ink: #120B33;
-  --accent-glow: rgb(157 139 255 / .30);
+  --accent-glow: rgb(158 139 238 / .30);
   --online: #3DD68C;
   --highlight: rgb(255 196 0 / .10);
   /* Charcoal rather than black: lifted enough to read comfortably, with
@@ -88,7 +88,7 @@ html[data-theme="dark"] {
   --danger: #EC7A70;
   --line: #373737;
   --line-strong: #474747;
-  --wash: rgb(157 139 255 / .12);
+  --wash: rgb(158 139 238 / .12);
   --selected: var(--wash);
   --hover: var(--wash);
   --scrim: rgb(0 0 0 / .55);
