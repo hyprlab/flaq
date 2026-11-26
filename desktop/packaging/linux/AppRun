@@ -1,5 +1,4 @@
 #!/bin/sh
-# The AppImage's entry: the bundled keyboard libraries first, then the app.
+# The AppImage's entry point.
 HERE="$(dirname "$(readlink -f "$0")")"
-export LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$HERE/usr/bin/flaq" "$@"

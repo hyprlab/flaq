@@ -1,15 +1,14 @@
 #!/bin/sh
-# Inside the build container: the release binary, laid out as an AppDir
-# with the libraries it links that a desktop may lack, then the AppImage.
+# Inside the build container: the release binary, laid out as an AppDir,
+# then the AppImage. The libraries it links (xcb, xkbcommon) are on every
+# Linux desktop; bundling Ubuntu 22.04's xkbcommon broke compose keys on
+# newer systems, whose keyboard data it is too old to read.
 set -eu
 cargo build --release --locked -p flaq-desktop
 APPDIR=/tmp/Flaq.AppDir
 rm -rf "$APPDIR"
-mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/lib" "$APPDIR/usr/share/metainfo" "$APPDIR/usr/share/applications"
+mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/metainfo" "$APPDIR/usr/share/applications"
 cp /target/release/flaq "$APPDIR/usr/bin/flaq"
-for lib in libxkbcommon.so.0 libxkbcommon-x11.so.0 libxcb-xkb.so.1; do
-  cp -L "$(ldconfig -p | awk -v l="$lib" '$1 == l && /x86-64/ { print $NF; exit }')" "$APPDIR/usr/lib/$lib"
-done
 P=/src/packaging/linux
 cp "$P/AppRun" "$APPDIR/AppRun"
 cp "$P/org.hyprlab.Flaq.desktop" "$APPDIR/"

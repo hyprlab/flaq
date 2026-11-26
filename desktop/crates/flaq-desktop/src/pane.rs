@@ -6,7 +6,7 @@ use gpui_kit::{Context, Div, FontWeight, div, list, px};
 use crate::messages::render_row;
 use crate::palette::palette;
 use crate::sidebar::iconbtn;
-use crate::ui::icon;
+use crate::ui::{icon, window_bar};
 use crate::workspace::Workspace;
 
 impl Workspace {
@@ -33,22 +33,21 @@ impl Workspace {
                 .child(icon("people", 17., p.muted))
                 .child(n.to_string())
         });
-        div()
-            .flex_none()
+        let content = div()
             .flex()
+            .flex_1()
             .items_center()
             .gap(px(12.))
-            .h(px(59.))
-            .px(px(36.))
-            .bg(p.bg)
-            .border_b_1()
-            .border_color(p.line)
+            .h_full()
+            .pl(px(36.))
+            .pr(px(12.))
             .child(div().flex().flex_1().min_w_0().items_center().gap(px(6.)).children(glyph).child(
                 div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).truncate().child(title),
             ))
             .children(members)
             .child(iconbtn(&p, "pins", "bookmark", 20.))
-            .child(iconbtn(&p, "search", "search", 20.))
+            .child(iconbtn(&p, "search", "search", 20.));
+        div().flex_none().border_b_1().border_color(p.line).child(window_bar(58.).bg(p.bg).pr(px(8.)).child(content))
     }
 
     pub fn render_pane(&self, cx: &mut Context<Self>) -> Div {

@@ -63,9 +63,11 @@ desktop/packaging/linux/build-appimage.sh   # dist/Flaq-<version>-x86_64.AppImag
 ```
 
 The AppImage is built in an Ubuntu 22.04 container (podman or docker), so it
-runs on any distribution with glibc 2.35 or newer. It bundles the xkbcommon
-libraries; GPUI loads Wayland or X11, Vulkan and the fonts it needs at run
-time.
+runs on any distribution with glibc 2.35 or newer. It links only xcb and
+xkbcommon, which every Linux desktop has, and loads Wayland or X11, Vulkan
+and the fonts it needs at run time. The app draws its own title bar and
+window controls on desktops that leave that to apps (GNOME on Wayland), in
+the conversation's top bar, as Zed does.
 
 ## Testing against the reference
 

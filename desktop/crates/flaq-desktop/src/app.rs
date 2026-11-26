@@ -7,6 +7,7 @@ use gpui_kit::{Context, Entity, FontWeight, Window, div, px};
 
 use crate::palette::palette;
 use crate::sign_in::{SignIn, SignedIn};
+use crate::ui::window_bar;
 use crate::workspace::{SignedOut, Workspace, start};
 
 enum Screen {
@@ -88,6 +89,17 @@ impl Render for FlaqApp {
                 .child("Opening your messages…")
                 .into_any_element(),
         };
-        div().size_full().font_family("Inter").text_color(p.ink).bg(p.bg).child(body)
+        // Before the workspace there is no top bar to hold the window
+        // controls, so a bare one lies over the top of the screen.
+        let framed = !matches!(self.screen, Screen::Main(_));
+        let bar = window_bar(46.).bg(gpui_kit::transparent_black()).pr(px(8.));
+        div()
+            .relative()
+            .size_full()
+            .font_family("Inter")
+            .text_color(p.ink)
+            .bg(p.bg)
+            .child(body)
+            .when(framed, |d| d.child(div().absolute().top_0().left_0().right_0().child(bar)))
     }
 }

@@ -6,7 +6,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, Stateful, div, px, relative};
 
 use crate::palette::{Palette, palette};
-use crate::ui::{avatar, icon, label, mark, presence};
+use crate::ui::{avatar, drag_region, icon, label, mark, owns_press, presence};
 use crate::workspace::Workspace;
 
 const VIEWS: [(&str, &str); 5] = [
@@ -54,8 +54,7 @@ fn badge(p: &Palette, n: i64) -> Div {
 
 pub fn iconbtn(p: &Palette, id: &'static str, name: &str, size: f32) -> Stateful<Div> {
     let hover = p.hover;
-    div()
-        .id(id)
+    owns_press(div().id(id))
         .size(px(34.))
         .flex()
         .items_center()
@@ -71,7 +70,7 @@ impl Workspace {
         let p = palette(cx);
         let (channels, dms) = self.sidebar_order();
         let head =
-            div()
+            drag_region(div())
                 .flex()
                 .items_center()
                 .justify_between()

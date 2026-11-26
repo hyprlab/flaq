@@ -18,18 +18,22 @@ mod timeline;
 mod ui;
 mod workspace;
 
-use gpui_kit::{AppContext, Bounds, TitlebarOptions, WindowBounds, WindowOptions, px, size};
+use gpui_kit::component::TitleBar;
+use gpui_kit::{AppContext, Bounds, TitlebarOptions, WindowBounds, WindowDecorations, WindowOptions, px, size};
 
 fn main() {
     gpui_kit::application().with_assets(assets::Assets).run(|cx| {
         gpui_kit::init(cx);
         assets::load_fonts(cx);
+        // The app draws its own title bar and window controls (ui::window_bar),
+        // as GNOME and other Wayland desktops expect of an app.
         let options = WindowOptions {
-            titlebar: Some(TitlebarOptions { title: Some("Flaq".into()), ..Default::default() }),
+            titlebar: Some(TitlebarOptions { title: Some("Flaq".into()), ..TitleBar::title_bar_options() }),
+            window_decorations: Some(WindowDecorations::Client),
             window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(1280.), px(800.)), cx))),
             window_min_size: Some(size(px(720.), px(480.))),
             app_id: Some("org.hyprlab.Flaq".into()),
-            ..Default::default()
+            ..TitleBar::window_options()
         };
         gpui_kit::open_window(options, cx, |window, cx| {
             palette::apply(window, cx);
