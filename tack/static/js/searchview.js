@@ -1,12 +1,14 @@
 /* The search view, /search?q=...: a box with the query, filter chips, and
  * the results a page at a time. The query lives in the URL, so a reload or
  * the back button brings the same search back. */
-import { get } from "./api.js";
+import { api } from "./api.js";
 import { provide } from "./hooks.js";
 import { icon } from "./icons.js";
 import { el } from "./names.js";
 import { drawFilters } from "./searchfilters.js";
-import { asksForSomething } from "./searchmods.js";
+import { prepare, warm } from "./searchhash.js";
+import { asksForSomething, mods, words } from "./searchmods.js";
+import { publicChannels } from "./searchplaces.js";
 import { messageCards, messagesSection, others } from "./searchresults.js";
 import { setSidebar } from "./sidebar.js";
 import { toastError } from "./toast.js";
@@ -85,14 +87,26 @@ function moreButton(q) {
   return b;
 }
 
+// A page of messages: the words hashed here, then asked for. Null when a newer
+// search has started meanwhile.
 function fetchPage(q, page) {
   var asked = generation;
-  var url = "/api/v1/search?q=" + encodeURIComponent(q) + "&page=" + page + "&tz=" + encodeURIComponent(TZ);
-  return get(url).then(function (data) { return asked === generation ? data : null; });
+  return prepare(q, page, TZ).then(function (ready) {
+    return asked !== generation ? null : api("/api/v1/search", ready.body).then(function (data) {
+      data.terms = ready.terms;
+      return asked === generation ? data : null;
+    });
+  });
 }
 
-function drawResults(q, data) {
-  var nodes = others(data, q), cards = messageCards(data);
+// The channels and people that match go with the first page of a search
+// without modifiers; the public channels are the browser's own list.
+function placesFor(q) {
+  return Object.keys(mods(q)).length ? Promise.resolve(null) : publicChannels();
+}
+
+function drawResults(q, data, browsable) {
+  var nodes = browsable ? others(words(q).join(" "), browsable) : [], cards = messageCards(data);
   if (cards.length) {
     var messages = messagesSection(cards);
     if (data.more) messages.appendChild(moreButton(q));
@@ -123,11 +137,11 @@ function run(q, push) {
   if (!asksForSomething(q)) { view.body.replaceChildren(idle(q)); return; }
   view.body.setAttribute("aria-busy", "true");
   view.body.classList.add("is-loading");
-  fetchPage(q, 0).then(function (data) {
-    if (!data) return;
+  Promise.all([fetchPage(q, 0), placesFor(q)]).then(function (got) {
+    if (!got[0]) return;
     view.body.classList.remove("is-loading");
     view.body.removeAttribute("aria-busy");
-    drawResults(q, data);
+    drawResults(q, got[0], got[1]);
     view.scroller.scrollTop = 0;
   }, function (err) {
     view.body.classList.remove("is-loading");
@@ -147,6 +161,7 @@ function draw(root) {
   root.replaceChildren(wrap);
   view = { input: top.input, filters: filters, body: body, scroller: scroller, page: 0 };
   var q = urlQuery();
+  warm();
   run(q, false);
   if (!q) top.input.focus();
 }

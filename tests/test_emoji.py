@@ -7,8 +7,6 @@ import json
 import pytest
 from PIL import Image
 
-from .conftest import token_for
-
 
 def png(size=(300, 200), color=(200, 40, 90, 255)) -> bytes:
     out = io.BytesIO()
@@ -24,14 +22,9 @@ def gif(frames=3, size=(200, 200)) -> bytes:
 
 
 @pytest.fixture()
-def grace(app, admin):
+def grace(second_user):
     """A second, non-admin account, signed in on its own client."""
-    other = app.test_client()
-    token = token_for(other)
-    form = {"_csrf": token, "name": "Grace", "username": "grace@example.com"}
-    resp = other.post("/register", data={**form, "password": "password1", "confirm": "password1"})
-    assert resp.status_code == 302
-    return other, token
+    return second_user
 
 
 @pytest.fixture()

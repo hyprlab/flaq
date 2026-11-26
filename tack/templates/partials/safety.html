@@ -1,0 +1,24 @@
+{% from "partials/buttons.html" import close_button %}
+{# The security code two people compare to be sure their messages reach only
+   each other (docs/ENCRYPTION.md#trusting-keys). e2e-safety.js fills it in
+   for the person whose profile it was opened from. #}
+<dialog class="modal safety" id="safety-modal" data-restore="off" aria-labelledby="safety-title">
+  <div class="modal-head">
+    <h3 id="safety-title">Security code</h3>
+    {{ close_button() }}
+  </div>
+  <div class="modal-body safety-body">
+    <div class="safety-pair" aria-hidden="true"></div>
+    <div class="safety-alert" id="safety-alert" role="alert" hidden>
+      {{ icon("alert") }}<p></p>
+    </div>
+    <p class="safety-note" id="safety-note" hidden></p>
+    <ol class="safety-code" id="safety-code" aria-label="Security code"></ol>
+    <p class="safety-text" id="safety-text"></p>
+    <div class="safety-foot">
+      <p class="safety-state" id="safety-state" hidden>{{ icon("shield-check") }}<span>Verified</span></p>
+      <button type="button" class="btn btn--primary" id="safety-verify">Mark as verified</button>
+      <button type="button" class="btn btn--ghost" id="safety-unverify" hidden>Clear verification</button>
+    </div>
+  </div>
+</dialog>

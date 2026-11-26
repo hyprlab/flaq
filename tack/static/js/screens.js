@@ -12,14 +12,21 @@ var convPane = document.getElementById("conv-pane");
 var viewPane = document.getElementById("view");
 var lastConv = "tack-last-conversation";
 
+// Where someone new to this browser lands: the conversation of theirs with
+// the latest message, #general when nothing has been said yet.
+function liveliest() {
+  var mine = Array.from(state.convs.values()).filter(function (c) { return c.membership && !c.archived; });
+  mine.sort(function (a, b) {
+    return (b.last_message_id || 0) - (a.last_message_id || 0) || (a.name === "general" ? -1 : 1);
+  });
+  return mine.length ? mine[0].id : null;
+}
+
 function home() {
   var saved = null;
   try { saved = Number(localStorage.getItem(lastConv)); } catch (_) {}
   var target = conv(saved) && conv(saved).membership ? saved : null;
-  if (!target) {
-    var general = Array.from(state.convs.values()).find(function (c) { return c.is_default && c.membership; });
-    target = general ? general.id : (state.convs.size ? state.convs.keys().next().value : null);
-  }
+  if (!target) target = liveliest();
   if (target) go(convPath(target), true);
   else go("/channels", true);
 }

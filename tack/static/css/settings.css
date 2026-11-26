@@ -178,7 +178,8 @@
   background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-sm);
 }
 .person-reset input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--wash); }
-.person-reset .form-error { width: 100%; }
+.person-reset .form-error, .person-reset-note { width: 100%; }
+.person-reset-note { font-size: 12.5px; line-height: 1.45; }
 .people-empty { padding: 18px 0; text-align: center; }
 @media (max-width: 700px) {
   /* Phones: fields stack, the numbers wrap, a person's actions go under them. */

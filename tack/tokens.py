@@ -11,9 +11,12 @@ import secrets
 from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 
+from . import passwords
 from .auth import DEACTIVATED, THROTTLED, bearer_token
+from .keys import identity_json
 from .models import ApiToken, User, db
 from .models.base import iso
+from .passwords import clean_auth
 from .serialize import me_json
 from .validation import json_body, refuse
 
@@ -29,7 +32,7 @@ def create():
     if throttle.too_many(key):
         refuse(THROTTLED, 429)
     user = User.find(email) if email else None
-    if user is None or not user.check_password(str(data.get("password") or "")):
+    if user is None or not user.check_password(clean_auth(data.get("auth"))):
         throttle.record(key)
         refuse("Wrong email or password.", 401)
     if not user.is_active:
@@ -40,7 +43,14 @@ def create():
         ApiToken(user_id=user.id, token_hash=ApiToken.digest(token), name=str(data.get("device") or "")[:120])
     )
     db.session.commit()
-    return jsonify(token=token, user=me_json(user)), 201
+    return jsonify(token=token, user=me_json(user), identity=identity_json(user)), 201
+
+
+@bp.get("/prelogin")
+def prelogin():
+    """The salt and cost to derive the sign-in secret with (docs/ENCRYPTION.md).
+    Open to anyone: an address without an account gets a stable made-up salt."""
+    return jsonify(passwords.prelogin(str(request.args.get("email") or "")))
 
 
 @bp.delete("/token")

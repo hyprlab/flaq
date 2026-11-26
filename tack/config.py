@@ -44,20 +44,6 @@ def _secret_key(data_dir: Path) -> str:
     return write_once(keyfile, secrets.token_hex(32).encode()).decode().strip()
 
 
-def _key_file(data_dir: Path, env_name: str, filename: str) -> bytes:
-    """A 32-byte key: from the environment (base64), otherwise generated once
-    and kept in the data directory with the database it protects."""
-    import base64
-
-    env = os.environ.get(env_name)
-    if env:
-        return base64.urlsafe_b64decode(env.encode() + b"==")
-    keyfile = data_dir / filename
-    if not keyfile.exists():
-        write_once(keyfile, base64.urlsafe_b64encode(secrets.token_bytes(32)))
-    return base64.urlsafe_b64decode(keyfile.read_text().strip().encode() + b"==")
-
-
 def _flag(name: str, default: str) -> bool:
     return os.environ.get(name, default).strip().lower() not in ("0", "false", "no", "")
 
@@ -131,6 +117,7 @@ def from_environment() -> type:
         WORKER_MINUTES = _int("WORKER_MINUTES", 1)
         # The largest upload, in megabytes.
         MAX_UPLOAD_MB = _int("MAX_UPLOAD_MB", 1024)
+
         # The largest request Flask will read: the upload limit's ceiling.
         MAX_CONTENT_LENGTH = 4096 * 1024 * 1024
 
@@ -145,9 +132,9 @@ def _runtime(data_dir: Path) -> dict:
         "DATA_DIR": data_dir,
         # Uploaded files, encrypted, under the data volume.
         "FILES_DIR": data_dir / "files",
-        # The key everything at rest is encrypted with. Losing it loses every
-        # message and file: back it up apart from the database (docs/ENCRYPTION.md).
-        "MASTER_KEY": _key_file(data_dir, "TACK_MASTER_KEY", ".master_key"),
+        # PBKDF2 rounds for new accounts (docs/ENCRYPTION.md). Stored per
+        # account: raising it applies to accounts made afterwards.
+        "KDF_ITERATIONS": _int("KDF_ITERATIONS", 600000),
         # Redis fans events out between web workers and keeps presence. Unset,
         # everything stays in one process, which then must be the only one.
         "REDIS_URL": os.environ.get("REDIS_URL", ""),

@@ -1,46 +1,68 @@
 /* The image viewer. A click on a message's image opens it at full size;
  * the arrow keys, the side buttons or a swipe step through the other
  * images loaded in the same list, and a swipe down closes it on a phone.
- * The preview shows at once and the original replaces it when it arrives. */
+ * The preview the message carries shows at once; the full image is fetched
+ * and opened (fileopen.js) and replaces it, and its neighbors are opened
+ * ahead so stepping is quick. */
 import { isPicture, previewSrc, shown } from "./attachments.js";
 import { closeDialog } from "./dialogs.js";
-import { downloadUrl, formatSize, showsInline } from "./filekind.js";
+import { formatSize, showsInline } from "./filekind.js";
+import { busyWhile, opened, openedUrl, openInTab, save } from "./fileopen.js";
 import { avatar } from "./names.js";
 import { user } from "./store.js";
 import { full } from "./timefmt.js";
 
+var AHEAD_MAX = 10 * 1024 * 1024;   // neighbors opened ahead only up to this size
 var box = document.getElementById("lightbox");
 var img = box && box.querySelector(".lb-img");
-var items = [], index = 0, loading = null;
+var items = [], index = 0;
 
-function fullSrc(f) { return showsInline(f) ? f.url : previewSrc(f); }
-
-function preload(i) {
-  var it = items[i];
-  if (it) new Image().src = fullSrc(it.file);
+function ahead(i) {
+  var it = items[(i + items.length) % items.length];
+  if (it && showsInline(it.file) && it.file.size <= AHEAD_MAX) opened(it.file).catch(function () {});
 }
 
-function show(i) {
-  index = (i + items.length) % items.length;
-  var it = items[index], f = it.file, who = user(it.msg.user_id);
+function waiting(on, error) {
+  box.querySelector(".lb-spin").hidden = !on;
+  var note = box.querySelector(".lb-error");
+  note.hidden = !error;
+  note.textContent = error || "";
+}
+
+function load(it) {
+  var f = it.file;
+  var src = previewSrc(f);
+  if (src) img.src = src; else img.removeAttribute("src");
+  waiting(false, null);
+  if (!showsInline(f) || openedUrl(f)) return;
+  waiting(true, null);
+  opened(f).then(function (got) {
+    if (items[index] !== it) return;
+    img.src = got.url;
+    waiting(false, null);
+  }, function (err) {
+    if (items[index] === it) waiting(false, err.message);
+  });
+}
+
+function header(it) {
+  var f = it.file, who = user(it.msg.user_id);
   box.querySelector(".lb-face").replaceChildren(avatar(it.msg.user_id, 32));
   box.querySelector(".lb-name").textContent = f.name;
   box.querySelector(".lb-meta").textContent = who.display_name + " · " + full(it.msg.created_at) + " · " + formatSize(f.size);
   box.querySelector(".lb-count").textContent = items.length > 1 ? (index + 1) + " of " + items.length : "";
-  box.querySelector(".lb-download").href = downloadUrl(f);
-  box.querySelector(".lb-download").setAttribute("download", f.name);
-  box.querySelector(".lb-open").href = f.url;
+  box.querySelector(".lb-open").hidden = !showsInline(f);
+}
+
+function show(i) {
+  index = (i + items.length) % items.length;
+  var it = items[index];
+  header(it);
   box.classList.toggle("is-single", items.length < 2);
-  img.alt = f.name;
-  img.src = previewSrc(f);
-  var want = fullSrc(f);
-  if (want !== previewSrc(f)) {
-    loading = new Image();
-    loading.onload = function () { if (items[index] === it) img.src = want; };
-    loading.src = want;
-  }
-  preload(index + 1);
-  preload(index - 1);
+  img.alt = it.file.name;
+  load(it);
+  ahead(index + 1);
+  ahead(index - 1);
 }
 
 // records: [{file, msg}], in the order to step through.
@@ -80,16 +102,26 @@ function watchSwipe(stage) {
   stage.addEventListener("pointercancel", function () { x0 = null; });
 }
 
+function act(sel, label, fn) {
+  var btn = box.querySelector(sel);
+  btn.addEventListener("click", function () {
+    var f = items[index] && items[index].file;
+    if (f) busyWhile(btn, label, function (p) { return fn(f, p); });
+  });
+}
+
 if (box) {
   var stage = box.querySelector(".lb-stage");
   box.querySelector(".lb-prev").addEventListener("click", function () { step(-1); });
   box.querySelector(".lb-next").addEventListener("click", function () { step(1); });
+  act(".lb-download", "Downloading", save);
+  act(".lb-open", "Opening", openInTab);
   stage.addEventListener("click", function (e) { if (e.target === stage) closeDialog(box); });
   box.addEventListener("keydown", function (e) {
     if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
     if (e.key === "ArrowRight") { e.preventDefault(); step(1); }
   });
-  box.addEventListener("close", function () { img.removeAttribute("src"); items = []; });
+  box.addEventListener("close", function () { img.removeAttribute("src"); items = []; waiting(false, null); });
   watchSwipe(stage);
   document.addEventListener("click", function (e) {
     var tile = e.target.closest(".att-img");

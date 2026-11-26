@@ -8,6 +8,10 @@ import pytest
 
 from tack import turnstile
 
+from .conftest import auth_for
+
+CHALLENGE_FAILED = "The check that you're a person didn't go through. Try again."
+
 GOOD_TOKEN = "passes"
 
 
@@ -58,20 +62,24 @@ def test_a_wrong_secret_is_refused_in_words(client, csrf, admin):
     assert resp.get_json()["error"] == "Cloudflare doesn't recognize that secret key."
 
 
+def stranger_with_token(app, path="/login"):
+    from tests.conftest import CSRF_RE
+
+    stranger = app.test_client()
+    page = stranger.get(path)
+    return stranger, page, CSRF_RE.search(page.data).group(1).decode()
+
+
 def test_turned_on_the_sign_in_page_needs_the_challenge(client, csrf, admin, app):
     resp = turn_on(client, csrf)
     assert resp.status_code == 200 and resp.get_json()["status"]["on"] is True
 
-    stranger = app.test_client()
-    page = stranger.get("/login")
+    stranger, page, token = stranger_with_token(app)
     assert b'data-sitekey="site-123"' in page.data
-    from tests.conftest import CSRF_RE
-
-    token = CSRF_RE.search(page.data).group(1).decode()
-    creds = {"_csrf": token, "username": admin["username"], "password": admin["password"]}
-    assert stranger.post("/login", data=creds).status_code == 400
+    creds = {"username": admin["username"], "auth": auth_for(app, admin["username"])}
+    assert stranger.post("/login", json=creds, headers={"X-CSRF": token}).status_code == 400
     creds["cf-turnstile-response"] = GOOD_TOKEN
-    assert stranger.post("/login", data=creds).status_code == 302
+    assert stranger.post("/login", json=creds, headers={"X-CSRF": token}).status_code == 200
 
 
 def test_the_secret_never_reaches_the_page(client, csrf, admin):
@@ -249,37 +257,25 @@ def test_the_environment_alone_turns_it_on(client, csrf, admin, app):
 
 def test_sign_up_needs_the_challenge_when_on(client, csrf, admin, app):
     turn_on(client, csrf)
-    stranger = app.test_client()
-    page = stranger.get("/register")
+    stranger, page, token = stranger_with_token(app, "/register")
     assert b'data-sitekey="site-123"' in page.data
-    from tests.conftest import CSRF_RE
-
-    token = CSRF_RE.search(page.data).group(1).decode()
-    form = {"_csrf": token, "name": "N", "username": "n@example.com", "password": "password1"}
-    form["confirm"] = form["password"]
-    resp = stranger.post("/register", data=form)
-    assert resp.status_code == 400 and b"Verification failed. Please try again." in resp.data
+    form = {"name": "N", "username": "n@example.com", "auth": auth_for(app, "n@example.com")}
+    resp = stranger.post("/register", json=form, headers={"X-CSRF": token})
+    assert resp.status_code == 400 and resp.get_json() == {"error": CHALLENGE_FAILED}
     form["cf-turnstile-response"] = GOOD_TOKEN
-    assert stranger.post("/register", data=form).status_code == 302
+    assert stranger.post("/register", json=form, headers={"X-CSRF": token}).status_code == 200
 
 
 def test_a_failed_challenge_on_sign_in_says_so(client, csrf, admin, app):
     turn_on(client, csrf)
-    stranger = app.test_client()
-    from tests.conftest import token_for
-
-    token = token_for(stranger)
-    resp = stranger.post(
-        "/login",
-        data={
-            "_csrf": token,
-            "username": "admin@example.com",
-            "password": "password1",
-            "cf-turnstile-response": "bad",
-        },
-    )
-    assert resp.status_code == 400
-    assert b'<div class="flash flash--error">Verification failed. Please try again.</div>' in resp.data
+    stranger, _, token = stranger_with_token(app)
+    body = {
+        "username": "admin@example.com",
+        "auth": auth_for(app, "admin@example.com"),
+        "cf-turnstile-response": "bad",
+    }
+    resp = stranger.post("/login", json=body, headers={"X-CSRF": token})
+    assert resp.status_code == 400 and resp.get_json() == {"error": CHALLENGE_FAILED}
 
 
 def test_cli_status_names_the_source(client, csrf, admin, app):

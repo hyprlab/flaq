@@ -4,7 +4,7 @@ import re
 
 from playwright.sync_api import expect
 
-from .conftest import Api
+from .conftest import Api, message
 
 
 def admin_section(page):
@@ -75,7 +75,7 @@ def test_the_people_list_and_its_search(page, api):
     expect(page.locator("#admin-people .person")).to_have_count(2)
 
 
-def test_adding_a_person(page, api):
+def test_adding_a_person(page, api, server):
     admin_section(page)
     form = page.locator("#admin-adduser")
     expect(form).to_be_hidden()
@@ -90,25 +90,40 @@ def test_adding_a_person(page, api):
     form.get_by_role("button", name="Create account").click()
     expect(page.locator("#toast")).to_have_text("Account created for grace@example.com")
     expect(form).to_be_hidden()
+    # The password chosen here signs Grace in, and her first sign-in makes her keys.
+    assert Api(server).login("grace@example.com", "password1").person.version == 1
     grace = row(page, "grace@example.com")
     expect(grace.locator(".manage-sub")).to_have_text(re.compile(r"^Admin · "))
     assert any(u["email"] == "grace@example.com" for u in api.get("/admin/users")["users"])
 
 
+def add_bob(api, name="Bob"):
+    """An account made as the admin's page makes it: the secret derived for its address."""
+    body = {"username": "bob@example.com", "auth": api.auth_for("bob@example.com"), "name": name}
+    return api.post("/admin/users", body)
+
+
 def test_resetting_a_password(page, api, server):
-    api.post("/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob"})
+    add_bob(api)
     admin_section(page)
     bob = row(page, "bob@example.com")
     bob.get_by_role("button", name="Reset password").click()
     field = bob.get_by_role("textbox", name="New password for bob@example.com")
     expect(field).to_be_focused()
+    expect(bob.locator(".person-reset-note")).to_contain_text("signs Bob out everywhere")
+    expect(bob.locator(".person-reset-note")).to_contain_text(
+        "unlock again as soon as a teammate's app is online"
+    )
     field.fill("short")
     bob.get_by_role("button", name="Set password", exact=True).click()
     expect(bob.locator(".form-error")).to_have_text("Passwords need at least 8 characters.")
+    sent = []
+    page.on("request", lambda r: sent.append(r.post_data or "") if r.method == "POST" else None)
     field.fill("password9")
     bob.get_by_role("button", name="Set password", exact=True).click()
     expect(page.locator("#toast")).to_have_text("Password reset for bob@example.com")
     expect(field).to_have_count(0)
+    assert sent and not any("password9" in body for body in sent)  # the password never left the page
     Api(server).login("bob@example.com", "password9")
     # Escape closes the form and leaves the window open.
     bob.get_by_role("button", name="Reset password").click()
@@ -117,8 +132,24 @@ def test_resetting_a_password(page, api, server):
     expect(page.locator("#settings-modal")).to_be_visible()
 
 
+def test_after_a_reset_their_history_opens_while_a_teammate_is_online(new_page, page, api, server):
+    """The admin's page stays open, so Ada's app shares keys with Grace's new identity."""
+    grace = api.register("grace@example.com", "Grace Hopper")
+    api.share_keys()
+    grace.message("Written before the reset")
+    admin_section(page)
+    who = row(page, "grace@example.com")
+    who.get_by_role("button", name="Reset password").click()
+    who.get_by_role("textbox", name="New password for grace@example.com").fill("password9")
+    who.get_by_role("button", name="Set password", exact=True).click()
+    expect(page.locator("#toast")).to_have_text("Password reset for grace@example.com")
+    graces = new_page(Api(server)._as("grace@example.com", "password9"))
+    graces.goto("/")
+    expect(message(graces, "Written before the reset")).to_be_visible(timeout=15000)
+
+
 def test_toggling_admin(page, api):
-    api.post("/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob"})
+    add_bob(api)
     admin_section(page)
     me = row(page, "admin@example.com")
     expect(me.get_by_role("button", name=re.compile("admin"))).to_have_count(0)
@@ -132,7 +163,7 @@ def test_toggling_admin(page, api):
 
 
 def test_deactivating_with_undo(page, api, server):
-    api.post("/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob"})
+    add_bob(api)
     admin_section(page)
     bob = row(page, "bob@example.com")
     bob.get_by_role("button", name="Deactivate").click()
@@ -140,11 +171,9 @@ def test_deactivating_with_undo(page, api, server):
     expect(bob).to_have_class(re.compile(r"\bis-deactivated\b"))
     expect(bob.locator(".manage-title")).to_contain_text("deactivated")
     stranger = Api(server)
-    refused = stranger.http.post(
-        server.url + "/login",
-        data={"_csrf": stranger.token, "username": "bob@example.com", "password": "password1"},
-    )
-    assert "This account has been deactivated." in refused.text
+    body = {"username": "bob@example.com", "auth": stranger.auth_for("bob@example.com")}
+    refused = stranger.http.post(server.url + "/login", json=body, headers={"X-CSRF": stranger.token})
+    assert "This account has been deactivated." in refused.json()["error"]
     page.locator("#toast").get_by_role("button", name="Undo").click()
     expect(bob).not_to_have_class(re.compile(r"\bis-deactivated\b"))
     expect(bob.get_by_role("button", name="Deactivate")).to_be_visible()
@@ -152,7 +181,7 @@ def test_deactivating_with_undo(page, api, server):
 
 
 def test_a_plain_account_has_no_admin_sections(new_page, api, server):
-    api.post("/admin/users", {"username": "bob@example.com", "password": "password1"})
+    add_bob(api, name="")
     bob = Api(server).login("bob@example.com", "password1")
     page = new_page(bob)
     page.goto("/")

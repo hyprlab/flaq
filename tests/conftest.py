@@ -31,6 +31,8 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.setenv("WORKER_MINUTES", "0")
     monkeypatch.setenv("SECRET_KEY", "test-key")
+    # Few rounds: the tests derive hundreds of sign-in secrets.
+    monkeypatch.setenv("KDF_ITERATIONS", "1000")
 
     # Config is read from the environment at import; rebuild it from the
     # variables above, for this test only.
@@ -76,14 +78,23 @@ def post(client, csrf):
     return send
 
 
+def auth_for(app, email: str, password: str = "password1") -> str:
+    """The sign-in secret an app derives from this password (docs/ENCRYPTION.md)."""
+    from tack import passwords
+
+    with app.app_context():
+        pre = passwords.prelogin(email)
+        return passwords.auth_secret(password, pre["salt"], pre["iterations"])
+
+
 @pytest.fixture()
-def admin(client, csrf):
+def admin(app, client, csrf):
     """A signed-in admin, created through the setup wizard."""
     resp = client.post(
         "/setup",
         json={
             "username": "admin@example.com",
-            "password": "password1",
+            "auth": auth_for(app, "admin@example.com"),
             "name": "Ada",
             "registration_open": True,
             "worker_minutes": 0,
@@ -96,18 +107,32 @@ def admin(client, csrf):
 
 @pytest.fixture()
 def second_user(app, admin):
-    """A second, non-admin account, signed in on its own client."""
+    """A second, non-admin account, signed in on its own client, keys and all."""
     other = app.test_client()
     token = token_for(other)
-    resp = other.post(
-        "/register",
-        data={
-            "_csrf": token,
-            "name": "Grace Hopper",
-            "username": "other@example.com",
-            "password": "password1",
-            "confirm": "password1",
-        },
-    )
-    assert resp.status_code == 302
+    person(app, "other@example.com", client=other, csrf=token).register("Grace Hopper")
     return other, token
+
+
+def person(app, email: str, password: str = "password1", client=None, csrf=None):
+    """A Python client with end-to-end keys (tests/e2e_client.py), not yet signed in."""
+    from .e2e_client import FlaskTransport, Person
+
+    client = client or app.test_client()
+    return Person(FlaskTransport(client, csrf or token_for(client)), email, password)
+
+
+@pytest.fixture()
+def ada(app, admin):
+    """The admin, signed in through a client that holds keys."""
+    return person(app, "admin@example.com").login()
+
+
+@pytest.fixture()
+def people(app, admin):
+    """make(email, name): another person, registered and holding keys."""
+
+    def make(email: str, name: str = ""):
+        return person(app, email).register(name)
+
+    return make

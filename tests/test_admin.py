@@ -5,7 +5,7 @@ import pytest
 
 from tack.models import User, get_setting
 
-from .conftest import token_for
+from .conftest import auth_for, token_for
 
 
 def setting(app, key):
@@ -19,12 +19,10 @@ def user(app, username) -> User | None:
 
 
 def signs_in(app, username, password) -> bool:
+    """Whether the sign-in a page would make with this password goes through."""
     other = app.test_client()
-    token = token_for(other)
-    return (
-        other.post("/login", data={"_csrf": token, "username": username, "password": password}).status_code
-        == 302
-    )
+    body = {"username": username, "auth": auth_for(app, username, password)}
+    return other.post("/login", json=body, headers={"X-CSRF": token_for(other)}).status_code == 200
 
 
 # ———— instance ————
@@ -98,25 +96,16 @@ def stats(client) -> dict:
     return client.get("/admin/users", headers={"Accept": "application/json"}).get_json()["stats"]
 
 
-def test_the_instance_numbers(app, client, csrf, post, second_user):
+def test_the_instance_numbers(app, client, ada, people, post):
     from tack.models import File, db
 
-    general = client.get("/api/v1/conversations").get_json()["conversations"][0]["id"]
+    people("other@example.com", "Grace Hopper")
+    general = ada.ok("GET", "/api/v1/conversations")["conversations"][0]["id"]
     for text in ("one", "two"):
-        client.post(
-            f"/api/v1/conversations/{general}/messages", json={"text": text}, headers={"X-CSRF": csrf}
-        )
+        ada.send(general, text)
     with app.app_context():
         db.session.add(
-            File(
-                user_id=1,
-                conversation_id=general,
-                name="a.bin",
-                mime="application/octet-stream",
-                kind="file",
-                size=3 * 1048576 // 2,
-                storage_key="k" * 32,
-            )
+            File(user_id=1, conversation_id=general, kind="file", size=3 * 1048576 // 2, storage_key="k" * 32)
         )
         db.session.commit()
     assert stats(client) == {"people": 2, "channels": 2, "messages": 2, "storage": "1.5 MB", "sockets": 0}

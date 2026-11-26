@@ -3,12 +3,14 @@
 from tack.auth import MAX_FAILURES
 from tack.models import ApiToken, User, db
 
+from .conftest import auth_for
 from .core_support import PASSWORD, query, team
 
 
 def sign_in(app, email: str, password: str = PASSWORD, device: str = "Phone"):
-    """POST /api/v1/auth/token from a client with no session, as an app does."""
-    body = {"email": email, "password": password, "device": device}
+    """POST /api/v1/auth/token from a client with no session, as an app does:
+    with the sign-in secret derived from the password, never the password."""
+    body = {"email": email, "auth": auth_for(app, email, password), "device": device}
     return app.test_client().post("/api/v1/auth/token", json=body)
 
 
@@ -29,17 +31,17 @@ def test_create_and_use_without_csrf(app):
     assert resp.status_code == 201
     data = resp.get_json()
     assert data["token"].startswith("tack_") and data["user"]["id"] == ada.id
+    assert data["identity"]["public_key"] == ada.keys.identity.public_key  # the app opens its backup
     (row,) = query(app, ApiToken, user_id=ada.id)
     assert row.name == "Phone" and row.token_hash == ApiToken.digest(data["token"])
     assert data["token"] not in row.token_hash
     assert bearer(app, data["token"], "GET", "/api/v1/me").get_json()["user"]["id"] == ada.id
     general = ada.channel("general")["id"]
-    sent = bearer(
-        app, data["token"], "POST", f"/api/v1/conversations/{general}/messages", {"text": "from phone"}
-    )
+    body = ada.sealed(general, "from phone")
+    sent = bearer(app, data["token"], "POST", f"/api/v1/conversations/{general}/messages", body)
     assert sent.status_code == 201
     # The same post on a cookie session without the CSRF header is refused.
-    assert ada.client.post(f"/api/v1/conversations/{general}/messages", json={"text": "x"}).status_code == 400
+    assert ada.client.post(f"/api/v1/conversations/{general}/messages", json=body).status_code == 400
     (row,) = query(app, ApiToken, user_id=ada.id)
     assert row.last_used_at is not None
 
@@ -49,6 +51,9 @@ def test_wrong_password_and_throttle(app):
     assert sign_in(app, ada.email, "wrong-password").get_json()["error"] == "Wrong email or password."
     assert sign_in(app, "nobody@example.com").status_code == 401
     assert app.test_client().post("/api/v1/auth/token", json={}).status_code == 401
+    # A password sent as it is (an outdated app) is refused, and never hashed.
+    plain = {"email": ada.email, "auth": PASSWORD}
+    assert "out of date" in app.test_client().post("/api/v1/auth/token", json=plain).get_json()["error"]
     for _ in range(MAX_FAILURES - 1):
         assert sign_in(app, ada.email, "wrong-password").status_code == 401
     assert sign_in(app, ada.email).status_code == 429  # even with the right password now

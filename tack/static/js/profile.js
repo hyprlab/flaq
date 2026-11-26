@@ -5,7 +5,7 @@
 import { closeDialog, openDialog } from "./dialogs.js";
 import { openDialogElement } from "./dom.js";
 import { render } from "./format.js";
-import { provide } from "./hooks.js";
+import { provide, run } from "./hooks.js";
 import { icon } from "./icons.js";
 import { avatar, el, isMe, presenceDot } from "./names.js";
 import { messagePeople } from "./newdm.js";
@@ -116,6 +116,7 @@ export function profileBlock(userId, withActions) {
   var status = statusLine(u);
   if (status) box.appendChild(status);
   box.appendChild(facts(u));
+  run("profile:extra", box, u);
   if (withActions && u.is_active !== false) box.appendChild(actions(u));
   return box;
 }

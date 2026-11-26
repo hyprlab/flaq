@@ -3,6 +3,8 @@
 import { addPerson, loadPeople } from "./admin-people.js";
 import { api } from "./api.js";
 import { formError } from "./dom.js";
+import { newPasswordProblem, working } from "./e2e-form.js";
+import { derive } from "./e2e-identity.js";
 import { toast, toastError } from "./toast.js";
 
 var regOpen = document.getElementById("reg-open");
@@ -47,18 +49,32 @@ function showAddForm(show) {
   else addForm.reset();
 }
 
-function createAccount(e) {
+// The admin's browser turns the password they chose into the new account's
+// sign-in secret (docs/ENCRYPTION.md): the password itself is never sent.
+async function createAccount(e) {
   e.preventDefault();
-  api("/admin/users", {
-    name: document.getElementById("au-name").value.trim(),
-    username: document.getElementById("au-email").value.trim(),
-    password: document.getElementById("au-password").value,
-    is_admin: document.getElementById("au-admin").checked
-  }).then(function (data) {
+  var email = document.getElementById("au-email").value.trim();
+  var password = document.getElementById("au-password").value;
+  var error = document.getElementById("au-error"), btn = addForm.querySelector('[type="submit"]');
+  formError(error, newPasswordProblem(password));
+  if (!error.hidden || btn.disabled) return;
+  working(btn, "Creating…");
+  try {
+    var keys = await derive(email, password);
+    var data = await api("/admin/users", {
+      name: document.getElementById("au-name").value.trim(),
+      username: email,
+      auth: keys.auth,
+      is_admin: document.getElementById("au-admin").checked
+    });
     addPerson(data.user);
     toast("Account created for " + data.user.email);
     showAddForm(false);
-  }).catch(function (err) { formError(document.getElementById("au-error"), err.message); });
+  } catch (err) {
+    formError(error, err.message);
+  } finally {
+    working(btn, null);
+  }
 }
 
 if (addForm) {

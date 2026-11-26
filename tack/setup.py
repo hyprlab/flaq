@@ -10,7 +10,9 @@ no seeded account and no default password.
 from flask import Blueprint, Flask, current_app, jsonify, redirect, render_template, request, url_for
 from flask_login import login_user
 
+from .keys import identity_json
 from .models import User, db, set_setting
+from .passwords import clean_auth
 from .validation import (
     bounded_int,
     check,
@@ -18,14 +20,13 @@ from .validation import (
     clean_name,
     email_problem,
     json_body,
-    password_problem,
     refuse,
 )
 
 bp = Blueprint("setup", __name__)
 
 # What a fresh install may still reach: the wizard, its files, the health check.
-OPEN_BEFORE_SETUP = ("setup.wizard", "setup.submit", "static", "health.healthz")
+OPEN_BEFORE_SETUP = ("setup.wizard", "setup.submit", "static", "health.healthz", "tokens.prelogin")
 
 
 def init_app(app: Flask) -> None:
@@ -70,9 +71,8 @@ def submit():
         refuse("This instance is already set up.", 409)
     data = json_body()
     username = clean_email(data.get("username"))
-    password = data.get("password") or ""
     check(email_problem(username))
-    check(password_problem(password))
+    auth = clean_auth(data.get("auth"))  # derived from the password by the page
     worker = bounded_int(
         data.get("worker_minutes", current_app.config["WORKER_MINUTES"]),
         0,
@@ -84,7 +84,7 @@ def submit():
     if upload is not None:
         upload = bounded_int(upload, 1, 4096, "The largest upload", " MB")
 
-    admin = User.create(username, password, name=clean_name(data.get("name")), is_admin=True)
+    admin = User.create(username, auth, name=clean_name(data.get("name")), is_admin=True)
     login_user(admin, remember=True)
     first_channels()
     set_setting("registration_open", "1" if data.get("registration_open", True) else "0")
@@ -93,7 +93,7 @@ def submit():
         set_setting("max_upload_mb", str(upload))
 
     current_app.extensions["setup_done"] = True
-    return jsonify(ok=True)
+    return jsonify(ok=True, user_id=admin.id, identity=identity_json(admin))
 
 
 def first_channels() -> None:

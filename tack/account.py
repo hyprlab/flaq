@@ -11,7 +11,8 @@ from flask_login import current_user, login_required, login_user
 
 from . import people_status
 from .models import HANDLE_RE, User, db
-from .validation import check, clean_name, json_body, password_problem, refuse
+from .passwords import clean_auth
+from .validation import clean_name, json_body, refuse
 
 bp = Blueprint("account", __name__)
 
@@ -85,12 +86,17 @@ def settings():
 @bp.post("/account/password")
 @login_required
 def change_password():
+    """{current, new, key_backup}: both secrets derived by the page, and the
+    key backup sealed again under the new password, all or nothing."""
     data = json_body()
-    if not current_user.check_password(data.get("current", "")):
-        refuse("Current password is wrong.", 403)
-    new = data.get("new", "")
-    check(password_problem(new, "New passwords"))
+    if not current_user.check_password(clean_auth(data.get("current"))):
+        refuse("Your current password isn't right.", 403)
+    new = clean_auth(data.get("new"))
     user = current_user._get_current_object()
+    if user.public_key is not None:
+        from .keys import clean_backup
+
+        user.key_backup = clean_backup(data.get("key_backup"))
     user.set_password(new)
     db.session.commit()
     # Every other session of this account ends with the old password; this

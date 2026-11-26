@@ -2,9 +2,11 @@
 
 People are made through the API, the way the client makes them: the first
 through the setup wizard (an admin), the rest through the sign-up form. Each
-is a ``Person`` with a test client of their own and its CSRF token. What the
-server publishes to someone is read off a ``Connection`` registered in the
-app's hub, as a socket would receive it.
+is a ``Person`` with a test client of their own, its CSRF token and the
+end-to-end keys of a real app (tests/e2e_client.py): what they say is sealed,
+and what they read is opened, so tests compare plain text. What the server
+publishes to someone is read off a ``Connection`` registered in the app's
+hub, as a socket would receive it.
 """
 
 import json
@@ -13,17 +15,20 @@ import queue
 from tack.hub import Connection
 
 from .conftest import token_for
+from .e2e_client import FlaskTransport
+from .e2e_client import Person as App
 
 PASSWORD = "password1"
 
 
 class Person:
-    """A signed-in account with its own session."""
+    """A signed-in account with its own session and keys."""
 
     def __init__(self, app, email: str, name: str):
         self.app, self.email, self.name = app, email, name
         self.client = app.test_client()
         self.csrf = token_for(self.client)
+        self.keys = App(FlaskTransport(self.client, self.csrf), email, PASSWORD)
         self.id = 0
 
     def call(self, method: str, url: str, body=None, **kwargs):
@@ -33,12 +38,13 @@ class Person:
         return self.client.open(url, method=method, headers=headers, **kwargs)
 
     def ok(self, method: str, url: str, body=None, status: int | None = None) -> dict:
+        """The answer, with every message in it opened."""
         resp = self.call(method, url, {} if body is None and method != "GET" else body)
         if status is None:
             assert resp.status_code in (200, 201), (url, resp.status_code, resp.get_data(as_text=True))
         else:
             assert resp.status_code == status, (url, resp.status_code, resp.get_data(as_text=True))
-        return resp.get_json()
+        return self.keys.opened(resp.get_json())
 
     def refused(self, method: str, url: str, body=None, status: int = 400) -> str:
         """The error text of a request that must be turned down with status."""
@@ -48,9 +54,18 @@ class Person:
 
     # Shortcuts for what most tests do.
     def say(self, conv_id: int, text: str, **extra) -> dict:
-        return self.ok("POST", f"/api/v1/conversations/{conv_id}/messages", {"text": text, **extra})[
-            "message"
-        ]
+        """A sealed message, as the web client sends it, opened again."""
+        return self.keys.opened(self.keys.send(conv_id, text, **extra))
+
+    def sealed(self, conv_id: int, text: str, **extra) -> dict:
+        """The body of a sealed message, to send or tamper with by hand."""
+        return self.keys.sealed(conv_id, text, **extra)
+
+    def edit(self, msg: dict, text: str, **extra) -> dict:
+        return self.keys.opened(self.keys.edit(msg, text, **extra))
+
+    def command(self, conv_id: int, name: str, args: str = "", thread_id=None) -> dict:
+        return self.keys.command(conv_id, name, args, thread_id)
 
     def history(self, conv_id: int, query: str = "") -> dict:
         return self.ok("GET", f"/api/v1/conversations/{conv_id}/messages{query}")
@@ -64,24 +79,11 @@ class Person:
 
 
 def _setup(person: Person) -> None:
-    resp = person.client.post(
-        "/setup",
-        json={
-            "username": person.email,
-            "password": PASSWORD,
-            "name": person.name,
-            "registration_open": True,
-            "worker_minutes": 0,
-        },
-        headers={"X-CSRF": person.csrf},
-    )
-    assert resp.status_code == 200, resp.get_data(as_text=True)
+    person.keys.setup(person.name, registration_open=True)
 
 
 def register(person: Person) -> None:
-    form = {"_csrf": person.csrf, "username": person.email, "name": person.name}
-    resp = person.client.post("/register", data={**form, "password": PASSWORD, "confirm": PASSWORD})
-    assert resp.status_code == 302, resp.get_data(as_text=True)
+    person.keys.register(person.name)
 
 
 NAMES = ["Ada", "Grace", "Alan", "Linus", "Margaret", "Edsger"]
@@ -93,7 +95,7 @@ def team(app, count: int = 2) -> list[Person]:
     for n, name in enumerate(NAMES[:count]):
         person = Person(app, f"{name.lower()}@example.com", name)
         (register if n else _setup)(person)
-        person.id = person.ok("GET", "/api/v1/me")["user"]["id"]
+        person.id = person.keys.id
         people.append(person)
     return people
 
@@ -130,12 +132,10 @@ def query(app, model, **where) -> list:
         return rows
 
 
-def upload(person: Person, name: str = "notes.txt", data: bytes = b"some notes") -> dict:
-    import io
-
-    resp = person.call("POST", "/api/v1/files", data={"file": (io.BytesIO(data), name)})
-    assert resp.status_code == 201, resp.get_data(as_text=True)
-    return resp.get_json()["file"]
+def upload(person: Person, name: str = "notes.txt", data: bytes = b"some notes", **kw) -> dict:
+    """A file sealed and uploaded: its entry for a message's payload, with the
+    server's id."""
+    return person.keys.upload(data, name, **kw)
 
 
 class Gunicorn:
@@ -157,6 +157,7 @@ class Gunicorn:
             "DATA_DIR": str(data_dir),
             "SECRET_KEY": "socket-tests",
             "WORKER_MINUTES": "0",
+            "KDF_ITERATIONS": "1000",  # the tests derive sign-in secrets often
         }
         self.env.update(env)
 

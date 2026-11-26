@@ -10,7 +10,7 @@ import re
 
 from flask_login import current_user
 
-from . import events, messaging
+from . import epochs, events, messaging
 from .models import Conversation, Membership, User, db, utcnow
 from .serialize import conversation_json
 from .validation import refuse
@@ -88,6 +88,8 @@ def add_members(conv: Conversation, ids: list[int], announce: bool = True) -> li
     if added:
         conversation_event(conv, added, "conversation.added")
         conversation_event(conv, list(present))
+        # The members' apps share the conversation's keys with the newcomers.
+        epochs.needed([conv.id], present)
         if announce:
             for uid in added:
                 messaging.post_system(conv, uid, "joined")
@@ -101,6 +103,7 @@ def remove_member(conv: Conversation, user_id: int, by_self: bool = True) -> Non
     if conv.is_default and by_self:
         refuse(f"Everyone is in #{conv.name}. It can't be left.")
     db.session.delete(mine)
+    conv.needs_rotation = True  # what follows must be sealed under a key they don't hold
     db.session.commit()
     events.to_user(user_id, {"type": "conversation.removed", "conversation_id": conv.id})
     messaging.post_system(conv, user_id, "left" if by_self else "was removed")

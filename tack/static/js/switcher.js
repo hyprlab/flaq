@@ -2,8 +2,9 @@
  * conversation by typing part of its name. Empty, it lists where you've been
  * lately. Typing ranks the channels and direct messages you're in first,
  * then people (opening a direct message with them) and the public channels
- * you haven't joined; the last row searches messages for what was typed. */
-import { api, get } from "./api.js";
+ * you haven't joined; the last row searches messages for what was typed.
+ * All of it is matched here, in the browser. */
+import { api } from "./api.js";
 import { closeDialog, openDialog } from "./dialogs.js";
 import { icon } from "./icons.js";
 import { isMac } from "./keys.js";
@@ -11,6 +12,8 @@ import { fold, marked, score } from "./match.js";
 import { avatar, convIcon, convTitle, el } from "./names.js";
 import { remember } from "./restore.js";
 import { convPath, go } from "./router.js";
+import { warm } from "./searchhash.js";
+import { publicChannels } from "./searchplaces.js";
 import { on, state, upsertConv, user } from "./store.js";
 import { toastError } from "./toast.js";
 
@@ -179,11 +182,14 @@ function onKey(e) {
   }
 }
 
+// The public channels, from the list kept for search; typing never reaches
+// the server.
 function loadChannels() {
-  get("/api/v1/channels").then(function (d) {
-    browsable = d.channels || [];
-    if (dialog.open && input.value.trim()) draw();
-  }, function () {});
+  publicChannels().then(function (list) {
+    var fresh = list !== browsable;
+    browsable = list;
+    if (fresh && dialog.open && input.value.trim()) draw();
+  });
 }
 
 export function openSwitcher(text) {
@@ -194,6 +200,7 @@ export function openSwitcher(text) {
   openDialog("switcher");
   input.focus();
   loadChannels();
+  warm();
 }
 
 if (dialog) {

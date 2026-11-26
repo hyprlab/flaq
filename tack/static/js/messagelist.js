@@ -40,7 +40,11 @@ function lastMessageEl(list) {
 
 // Append one message after the last, keeping grouping and day dividers.
 export function append(list, m, prev, opts) {
-  if (!prev || dayKey(prev.created_at) !== dayKey(m.created_at)) list.appendChild(divider(m.created_at));
+  var days = list.querySelectorAll(".day-divider"), lastDay = days.length && days[days.length - 1].getAttribute("data-day");
+  // The day's divider may be there already, drawn for the copy shown while sending.
+  if ((!prev || dayKey(prev.created_at) !== dayKey(m.created_at)) && lastDay !== dayKey(m.created_at)) {
+    list.appendChild(divider(m.created_at));
+  }
   var node = renderMessage(m, { continued: continues(prev, m), inThread: opts && opts.inThread });
   list.appendChild(node);
   return node;

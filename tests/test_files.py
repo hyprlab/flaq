@@ -1,90 +1,140 @@
-"""Files: uploading, the size limit, serving with Range and the right
-headers, who may read what, previews, pruning, and encryption at rest."""
+"""Files: the server's side of them. The app seals a file before it uploads
+it (docs/ENCRYPTION.md#files), so the server stores an opaque blob with its
+size and the kind the app declared, serves it back (byte ranges included) to
+whoever may read it, and forgets it with its message or when it is never
+sent. Names, types and keys travel in the sealed message only."""
 
 import io
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
-from PIL import Image
 
 from tack.models import File, db
 
-from .core_support import team, upload
+from .e2e_client import tc
+
+FIELDS = {"id", "size", "kind", "user_id", "conversation_id", "message_id", "url", "created_at"}
 
 
-def png(width=64, height=48, color=(200, 40, 80)) -> bytes:
-    out = io.BytesIO()
-    Image.new("RGB", (width, height), color).save(out, "PNG")
-    return out.getvalue()
+def general(person) -> int:
+    convs = person.ok("GET", "/api/v1/conversations")["conversations"]
+    return next(c["id"] for c in convs if c["name"] == "general")
 
 
-def send(person, conv_id, f, text="here"):
-    return person.say(conv_id, text, file_ids=[f["id"]])
+def put_blob(person, blob: bytes, kind=None, filename="sealed"):
+    form = {"file": (io.BytesIO(blob), filename)}
+    if kind is not None:
+        form["kind"] = kind
+    return person.call("POST", "/api/v1/files", None, form)
 
 
-def stored(app, file_id, suffix="") -> Path:
+def stored(app, file_id) -> Path:
     from tack import storage
 
     with app.app_context():
-        return storage._path(db.session.get(File, file_id).storage_key, suffix)
+        return storage._path(db.session.get(File, file_id).storage_key)
+
+
+def fetch(person, file_id, **headers):
+    return person.call.client.get(f"/files/{file_id}", headers=headers)
 
 
 @pytest.fixture()
-def pair(app):
-    return team(app, 2)
+def grace(people):
+    return people("grace@example.com", "Grace")
 
 
-def test_upload_returns_an_unsent_file_that_attaches(app, pair):
-    ada, _ = pair
-    f = upload(ada, "report.pdf", b"%PDF-1.4 hello")
-    assert f["name"] == "report.pdf" and f["mime"] == "application/pdf" and f["kind"] == "file"
-    assert f["size"] == 14 and f["message_id"] is None and f["conversation_id"] is None
-    general = ada.channel("general")["id"]
-    msg = send(ada, general, f)
-    assert [x["id"] for x in msg["files"]] == [f["id"]]
-    listed = ada.ok("GET", f"/api/v1/conversations/{general}/files")
-    assert [x["id"] for x in listed["files"]] == [f["id"]] and listed["more"] is False
+def test_an_upload_is_a_blob_with_a_size_and_the_declared_kind(app, ada):
+    sealed = tc.seal_file(b"\x89PNG not really", tc.new_secret())
+    status, data, _ = put_blob(ada, sealed, kind="image")
+    assert status == 201
+    made = data["file"]
+    assert set(made) == FIELDS
+    assert made["kind"] == "image" and made["size"] == len(sealed)
+    assert made["message_id"] is None and made["conversation_id"] is None
+    assert made["url"] == f"/files/{made['id']}"
+    assert stored(app, made["id"]).read_bytes() == sealed
+    for kind in ("video", "audio", "file"):
+        assert put_blob(ada, sealed, kind=kind)[1]["file"]["kind"] == kind
+    assert put_blob(ada, sealed, kind="script")[1]["file"]["kind"] == "file"
+    assert put_blob(ada, sealed)[1]["file"]["kind"] == "file"
 
 
-def test_the_admin_upload_limit_refuses_larger_files(app, pair):
-    ada, _ = pair
+def test_a_sent_file_reaches_the_other_member_sealed(app, ada, grace):
+    gen = general(ada)
+    data = b"quarterly numbers " * 9000  # three chunks
+    entry = ada.upload(data, "q3.csv", "text/csv")
+    msg = ada.send(gen, "the numbers", files=[entry])
+    assert [f["id"] for f in msg["files"]] == [entry["id"]]
+    assert msg["files"][0]["conversation_id"] == gen and msg["files"][0]["message_id"] == msg["id"]
+    grace.share_keys(), ada.share_keys()
+    opened = grace.read(msg)["files"][0]
+    assert opened["name"] == "q3.csv" and opened["mime"] == "text/csv" and opened["size"] == len(data)
+    assert grace.download(opened) == data
+
+
+def test_nothing_about_a_name_reaches_the_server(app, ada):
+    gen = general(ada)
+    entry = ada.upload(b"plans", "merger-plans.pdf", "application/pdf")
+    # Even a multipart filename the app might send is not kept.
+    status, data, _ = put_blob(ada, tc.seal_file(b"x", tc.new_secret()), "file", "merger-memo.pdf")
+    assert status == 201 and "merger" not in str(data)
+    msg = ada.send(gen, "", files=[entry])
+    assert "merger" not in str(msg) and "pdf" not in str(msg["files"])
+    assert set(File.__table__.columns.keys()) == {
+        "id",
+        "user_id",
+        "conversation_id",
+        "message_id",
+        "size",
+        "kind",
+        "storage_key",
+        "created_at",
+    }
+    files_dir = Path(app.config["FILES_DIR"])
+    assert not any("merger" in p.name for p in files_dir.rglob("*"))
+    resp = fetch(ada, entry["id"])
+    assert "merger" not in str(resp.headers) and b"plans" not in resp.data
+
+
+def test_the_size_limit_allows_for_the_sealing(app, ada):
     ada.ok("POST", "/admin/instance", {"max_upload_mb": 1})
-    big = b"x" * (1024 * 1024 + 1)
-    resp = ada.call("POST", "/api/v1/files", data={"file": (io.BytesIO(big), "big.bin")})
-    assert resp.status_code == 413
-    assert resp.get_json()["error"] == "Files are limited to 1 MB on this server."
+    exactly = tc.seal_file(b"x" * (1024 * 1024), tc.new_secret())
+    assert len(exactly) > 1024 * 1024  # 16 bytes a chunk, and a header
+    assert put_blob(ada, exactly)[0] == 201
+    over = tc.seal_file(b"x" * (1024 * 1024 + 64 * 1024), tc.new_secret())
+    status, data, _ = put_blob(ada, over)
+    assert status == 413 and data["error"] == "Files are limited to 1 MB on this server."
     with app.app_context():
-        assert File.query.count() == 0
-        assert not any(p.is_file() for p in Path(app.config["FILES_DIR"]).rglob("*"))
-    assert upload(ada, "fits.bin", b"x" * (1024 * 1024))["size"] == 1024 * 1024
+        assert File.query.count() == 1
+    assert len([p for p in Path(app.config["FILES_DIR"]).rglob("*") if p.is_file()]) == 1
 
 
-def test_no_file_is_refused(app, pair):
-    ada, _ = pair
-    assert ada.refused("POST", "/api/v1/files", status=400) == "Choose a file to upload."
+def test_no_file_is_refused(ada):
+    status, data, _ = ada.call("POST", "/api/v1/files", None, {"kind": "image"})
+    assert status == 400 and data["error"] == "Choose a file to upload."
 
 
-def test_range_requests(app, pair):
-    ada, _ = pair
-    data = bytes(range(256)) * 1024  # 256 KiB: several storage chunks
-    f = upload(ada, "data.bin", data)
-    whole = ada.client.get(f["url"])
-    assert whole.status_code == 200 and whole.data == data and whole.headers["Accept-Ranges"] == "bytes"
+def test_range_requests(app, ada):
+    blob = bytes(range(256)) * 1024  # what the server holds is opaque to it
+    made = put_blob(ada, blob)[1]["file"]
+    whole = fetch(ada, made["id"])
+    assert whole.status_code == 200 and whole.data == blob and whole.headers["Accept-Ranges"] == "bytes"
 
     def ranged(spec):
-        return ada.client.get(f["url"], headers={"Range": spec})
+        return fetch(ada, made["id"], Range=spec)
 
-    part = ranged("bytes=65530-65545")  # across a chunk boundary
-    assert part.status_code == 206 and part.data == data[65530:65546]
-    assert part.headers["Content-Range"] == f"bytes 65530-65545/{len(data)}"
+    part = ranged("bytes=65530-65545")  # across a storage block
+    assert part.status_code == 206 and part.data == blob[65530:65546]
+    assert part.headers["Content-Range"] == f"bytes 65530-65545/{len(blob)}"
     assert part.headers["Content-Length"] == "16"
-    assert ranged("bytes=-100").data == data[-100:]
-    assert ranged("bytes=-999999999").data == data
-    assert ranged("bytes=200000-").data == data[200000:]
-    assert ranged(f"bytes=10-{len(data) * 2}").data == data[10:]
-    past = ranged(f"bytes={len(data)}-")
-    assert past.status_code == 416 and past.headers["Content-Range"] == f"bytes */{len(data)}"
+    assert ranged("bytes=-100").data == blob[-100:]
+    assert ranged("bytes=-999999999").data == blob
+    assert ranged("bytes=200000-").data == blob[200000:]
+    assert ranged(f"bytes=10-{len(blob) * 2}").data == blob[10:]
+    past = ranged(f"bytes={len(blob)}-")
+    assert past.status_code == 416 and past.headers["Content-Range"] == f"bytes */{len(blob)}"
     assert ranged("bytes=-0").status_code == 416
     assert ranged("bytes=5-2").status_code == 416
     # What isn't one simple byte range gets the whole file.
@@ -92,74 +142,75 @@ def test_range_requests(app, pair):
     assert ranged("bytes=-").status_code == 200
 
 
-def test_a_private_channels_file_is_for_its_members(app, pair):
-    ada, grace = pair
+def test_the_blob_is_served_as_opaque_bytes(ada):
+    made = put_blob(ada, b"<html><script>alert(1)</script>", kind="image")[1]["file"]
+    resp = fetch(ada, made["id"])
+    assert resp.mimetype == "application/octet-stream"
+    assert resp.headers["Content-Disposition"] == "attachment"
+    assert "sandbox" in resp.headers["Content-Security-Policy"]
+    assert "default-src 'none'" in resp.headers["Content-Security-Policy"]
+    assert resp.headers["X-Content-Type-Options"] == "nosniff"
+    assert resp.headers["Cache-Control"].startswith("private")
+
+
+def test_files_need_a_signed_in_member(app, ada, grace):
     secret = ada.ok("POST", "/api/v1/channels", {"name": "secret", "private": True})["conversation"]["id"]
-    f = upload(ada, "plan.txt", b"the plan")
-    # Unsent: only the uploader can read it.
-    assert ada.client.get(f["url"]).data == b"the plan"
-    assert grace.client.get(f["url"]).status_code == 404
-    send(ada, secret, f)
-    assert grace.client.get(f["url"]).status_code == 404
-    assert grace.call("GET", f"/api/v1/conversations/{secret}/files").status_code == 404
+    entry = ada.upload(b"the plan", "plan.txt")
+    # Unsent: only the uploader can fetch it.
+    assert ada.download(entry) == b"the plan"
+    assert fetch(grace, entry["id"]).status_code == 404
+    ada.send(secret, "", files=[entry])
+    # Sent to a private channel: not for someone outside it.
+    assert fetch(grace, entry["id"]).status_code == 404
+    assert grace.call("GET", f"/api/v1/conversations/{secret}/files")[0] == 404
+    assert app.test_client().get(f"/files/{entry['id']}").status_code in (302, 401)
     ada.ok("POST", f"/api/v1/conversations/{secret}/members", {"user_ids": [grace.id]})
-    assert grace.client.get(f["url"]).data == b"the plan"
+    ada.share_keys()
+    assert grace.download(entry) == b"the plan"
+    assert fetch(grace, 999999).status_code == 404
 
 
-def test_someone_elses_upload_cannot_be_attached_or_discarded(app, pair):
-    ada, grace = pair
-    f = upload(grace, "hers.txt", b"hers")
-    general = ada.channel("general")["id"]
-    error = ada.refused(
-        "POST", f"/api/v1/conversations/{general}/messages", {"text": "x", "file_ids": [f["id"]]}
+def test_someone_elses_upload_cannot_be_attached_or_discarded(ada, grace):
+    hers = grace.upload(b"hers", "hers.txt")
+    status, data, _ = ada.call(
+        "POST",
+        f"/api/v1/conversations/{general(ada)}/messages",
+        {**ada.sealed(general(ada), "x"), "file_ids": [hers["id"]]},
     )
-    assert "gone" in error
-    assert ada.refused("DELETE", f"/api/v1/files/{f['id']}", status=404) == "That file is gone."
+    assert status == 400 and "gone" in data["error"]
+    status, data, _ = ada.call("DELETE", f"/api/v1/files/{hers['id']}")
+    assert status == 404 and data["error"] == "That file is gone."
 
 
-def test_an_unsent_upload_can_be_discarded_but_a_sent_one_cannot(app, pair):
-    ada, _ = pair
-    f = upload(ada)
-    path = stored(app, f["id"])
-    ada.ok("DELETE", f"/api/v1/files/{f['id']}")
-    assert not path.exists() and ada.client.get(f["url"]).status_code == 404
-    sent = upload(ada)
-    send(ada, ada.channel("general")["id"], sent)
-    assert "Delete the message" in ada.refused("DELETE", f"/api/v1/files/{sent['id']}", status=409)
+def test_an_unsent_upload_can_be_discarded_but_a_sent_one_cannot(app, ada):
+    entry = ada.upload(b"draft", "draft.txt")
+    path = stored(app, entry["id"])
+    ada.ok("DELETE", f"/api/v1/files/{entry['id']}")
+    assert not path.exists() and fetch(ada, entry["id"]).status_code == 404
+    sent = ada.upload(b"final", "final.txt")
+    ada.send(general(ada), "", files=[sent])
+    status, data, _ = ada.call("DELETE", f"/api/v1/files/{sent['id']}")
+    assert status == 409 and "Delete the message" in data["error"]
 
 
-def test_images_get_their_size_and_a_preview(app, pair):
-    ada, _ = pair
-    f = upload(ada, "photo.png", png(1600, 900))
-    assert f["kind"] == "image" and (f["width"], f["height"]) == (1600, 900)
-    thumb = ada.client.get(f["thumb_url"])
-    assert thumb.status_code == 200 and thumb.mimetype == "image/webp"
-    preview = Image.open(io.BytesIO(thumb.data))
-    assert max(preview.size) == 720 and preview.size[0] > preview.size[1]
+def test_deleting_a_message_deletes_its_files(app, ada):
+    entries = [ada.upload(b"one", "1.txt"), ada.upload(b"two", "2.txt")]
+    paths = [stored(app, e["id"]) for e in entries]
+    msg = ada.send(general(ada), "two files", files=entries)
+    assert all(p.exists() for p in paths)
+    ada.ok("DELETE", f"/api/v1/messages/{msg['id']}")
+    assert not any(p.exists() for p in paths)
+    assert all(fetch(ada, e["id"]).status_code == 404 for e in entries)
+    with app.app_context():
+        assert File.query.count() == 0
 
 
-def test_an_animated_gif_keeps_no_preview(app, pair):
-    ada, _ = pair
-    frames = [Image.new("RGB", (40, 30), (n * 40, 0, 0)) for n in range(3)]
-    out = io.BytesIO()
-    frames[0].save(out, "GIF", save_all=True, append_images=frames[1:], duration=50, loop=0)
-    f = upload(ada, "moving.gif", out.getvalue())
-    assert f["kind"] == "image" and f["thumb_url"] is None and (f["width"], f["height"]) == (40, 30)
-
-
-def test_something_named_like_an_image_that_isnt_is_a_plain_file(app, pair):
-    ada, _ = pair
-    f = upload(ada, "fake.png", b"<html><script>alert(1)</script>")
-    assert f["kind"] == "file" and f["thumb_url"] is None
-
-
-def test_unsent_uploads_are_pruned_after_a_day(app, pair):
+def test_unsent_uploads_are_pruned_after_a_day(app, ada):
     from tack import worker
     from tack.models import utcnow
 
-    ada, _ = pair
-    old, fresh, sent = upload(ada, "old.txt"), upload(ada, "fresh.txt"), upload(ada, "sent.txt")
-    send(ada, ada.channel("general")["id"], sent)
+    old, fresh, sent = (ada.upload(b"x", n) for n in ("old.txt", "fresh.txt", "sent.txt"))
+    ada.send(general(ada), "", files=[sent])
     old_path = stored(app, old["id"])
     with app.app_context():
         for row in File.query.filter(File.id.in_([old["id"], sent["id"]])):
@@ -171,95 +222,15 @@ def test_unsent_uploads_are_pruned_after_a_day(app, pair):
     assert not old_path.exists()
 
 
-def test_deleting_a_message_deletes_its_files_from_disk(app, pair):
-    ada, _ = pair
-    f = upload(ada, "photo.png", png())
-    paths = [stored(app, f["id"]), stored(app, f["id"], ".thumb")]
-    assert all(p.exists() for p in paths)
-    msg = send(ada, ada.channel("general")["id"], f)
-    ada.ok("DELETE", f"/api/v1/messages/{msg['id']}")
-    assert not any(p.exists() for p in paths)
-    assert ada.client.get(f["url"]).status_code == 404
-
-
-@pytest.mark.parametrize(
-    "raw, clean",
-    [
-        ("../../etc/passwd", "passwd"),
-        ("C:\\Users\\ada\\report.pdf", "report.pdf"),
-        ("bad\x00name\n.txt", "bad_name_.txt"),
-        ("gnp\u202eexe.png", "gnp_exe.png"),
-        ("..", "file"),
-        ("  ", "file"),
-        ("", "file"),
-        ("a" * 300 + ".txt", "a" * 196 + ".txt"),
-    ],
-)
-def test_filenames_are_cleaned(raw, clean):
-    from tack.files import clean_filename
-
-    assert clean_filename(raw) == clean
-
-
-def test_disposition_and_the_sandbox_policy(app, pair):
-    ada, _ = pair
-    image = upload(ada, "photo.png", png())
-    page = upload(ada, "page.html", b"<h1>hi</h1>")
-    shown = ada.client.get(image["url"])
-    assert shown.headers["Content-Disposition"] == "inline; filename*=UTF-8''photo.png"
-    saved = ada.client.get(image["url"] + "?download=1")
-    assert saved.headers["Content-Disposition"].startswith("attachment;")
-    html = ada.client.get(page["url"])
-    assert html.headers["Content-Disposition"] == "attachment; filename*=UTF-8''page.html"
-    for resp in (shown, html):
-        assert "sandbox" in resp.headers["Content-Security-Policy"]
-        assert "default-src 'none'" in resp.headers["Content-Security-Policy"]
-        assert resp.headers["X-Content-Type-Options"] == "nosniff"
-    spaced = upload(ada, "my report €.txt", b"x")
-    disposition = ada.client.get(spaced["url"]).headers["Content-Disposition"]
-    assert disposition == "inline; filename*=UTF-8''my%20report%20%E2%82%AC.txt"
-
-
-def test_bytes_on_disk_are_ciphertext_and_tampering_is_caught(app, pair):
-    from cryptography.exceptions import InvalidTag
-
-    from tack import storage
-
-    ada, _ = pair
-    data = b"top secret contents " * 5000  # two chunks
-    f = upload(ada, "secret.txt", data)
-    path = stored(app, f["id"])
-    raw = path.read_bytes()
-    assert raw.startswith(storage.MAGIC) and b"top secret" not in raw
-    flipped = bytearray(raw)
-    flipped[storage.HEADER + 10] ^= 1
-    path.write_bytes(bytes(flipped))
-    with app.app_context():
-        key = db.session.get(File, f["id"]).storage_key
-        with pytest.raises(InvalidTag):
-            storage.read_all(key, len(data))
-
-
-def test_a_cut_short_file_fails_to_decrypt(app):
-    from cryptography.exceptions import InvalidTag
-
-    from tack import storage
-
-    data = b"y" * (storage.CHUNK * 2 + 10)
-    with app.app_context():
-        storage.write_bytes(data, "ab" * 16)
-        assert storage.read_all("ab" * 16, len(data)) == data
-        path = storage._path("ab" * 16)
-        path.write_bytes(path.read_bytes()[: storage.HEADER + 2 * (storage.CHUNK + storage.TAG)])
-        with pytest.raises(InvalidTag):
-            storage.read_all("ab" * 16, storage.CHUNK * 2)
-
-
-def test_the_files_list_pages_back(app, pair):
-    ada, _ = pair
-    general = ada.channel("general")["id"]
-    ids = [send(ada, general, upload(ada, f"{n}.txt"))["files"][0]["id"] for n in range(3)]
-    first = ada.ok("GET", f"/api/v1/conversations/{general}/files?limit=2")
-    assert [f["id"] for f in first["files"]] == ids[:0:-1] and first["more"] is True
-    rest = ada.ok("GET", f"/api/v1/conversations/{general}/files?limit=2&before={ids[1]}")
-    assert [f["id"] for f in rest["files"]] == [ids[0]] and rest["more"] is False
+def test_the_files_list_is_the_messages_that_carry_files(ada):
+    gen = general(ada)
+    ada.send(gen, "no files here")
+    sent = [ada.send(gen, f"file {n}", files=[ada.upload(b"x", f"{n}.txt")]) for n in range(3)]
+    first = ada.ok("GET", f"/api/v1/conversations/{gen}/files?limit=2")
+    assert [m["id"] for m in first["messages"]] == [sent[2]["id"], sent[1]["id"]] and first["more"] is True
+    assert ada.read(first["messages"][0])["files"][0]["name"] == "2.txt"
+    rest = ada.ok("GET", f"/api/v1/conversations/{gen}/files?limit=2&before={sent[1]['id']}")
+    assert [m["id"] for m in rest["messages"]] == [sent[0]["id"]] and rest["more"] is False
+    ada.ok("DELETE", f"/api/v1/messages/{sent[2]['id']}")
+    left = ada.ok("GET", f"/api/v1/conversations/{gen}/files")["messages"]
+    assert [m["id"] for m in left] == [sent[1]["id"], sent[0]["id"]]

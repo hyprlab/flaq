@@ -7,8 +7,11 @@ from tack.models import User, utcnow
 from .core_support import query, team
 
 
-def run(person, conv_id: int, text: str, **extra):
-    return person.call("POST", f"/api/v1/conversations/{conv_id}/messages", {"text": text, **extra})
+def run(person, conv_id: int, text: str, thread_id=None):
+    """A "/name args" line as the app sends it: the name and the arguments."""
+    name, _, args = text.lstrip("/").partition(" ")
+    body = {"name": name, "args": args, "thread_id": thread_id}
+    return person.call("POST", f"/api/v1/conversations/{conv_id}/commands", body)
 
 
 def ok(person, conv_id: int, text: str, **extra) -> dict:
@@ -34,27 +37,26 @@ def test_listing(app):
     assert names[:3] == ["me", "shrug", "topic"] and "dnd" in names
 
 
-def test_me_and_shrug_post_messages(app):
+def test_me_and_shrug_are_the_apps_to_carry_out(app):
     (ada,) = team(app, 1)
     general = ada.channel("general")["id"]
-    msg = ok(ada, general, "/me waves")["message"]
-    assert (msg["kind"], msg["text"]) == ("me", "waves")
-    assert ok(ada, general, "/shrug oh well")["message"]["text"] == r"oh well ¯\_(ツ)_/¯"
-    assert ok(ada, general, "/shrug")["message"]["text"] == r"¯\_(ツ)_/¯"
+    for name in ("me", "shrug", "/Me"):
+        assert "isn't a command" in error(ada, general, f"/{name} waves")
     root = ada.say(general, "root")
-    reply = ok(ada, general, "/me nods", thread_id=root["id"])["message"]
-    assert reply["thread_id"] == root["id"] and reply["kind"] == "me"
+    reply = ada.say(general, "nods", kind="me", thread_id=root["id"])
+    assert (reply["thread_id"], reply["kind"], reply["text"]) == (root["id"], "me", "nods")
+    assert ada.ok("GET", f"/api/v1/messages/{reply['id']}")["message"]["kind"] == "me"
 
 
-def test_unknown_commands_and_the_escape(app):
+def test_unknown_commands(app):
     (ada,) = team(app, 1)
     general = ada.channel("general")["id"]
     assert error(ada, general, "/frobnicate now") == (
         "/frobnicate isn't a command. To send it as a message, start it with a space."
     )
-    assert ok(ada, general, " /frobnicate now")["message"]["text"] == "/frobnicate now"
-    assert ok(ada, general, "/usr/bin/env is a path")["message"]["text"] == "/usr/bin/env is a path"
-    assert ok(ada, general, "/Shrug")["message"]["text"] == "/Shrug"
+    for body in ({"name": None}, {"name": 5, "args": ["x"]}, {}):
+        assert "isn't a command" in ada.refused("POST", f"/api/v1/conversations/{general}/commands", body)
+    assert ok(ada, general, "/MUTE")["command"] == "mute"
 
 
 def test_topic_and_purpose(app):

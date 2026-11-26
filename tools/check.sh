@@ -81,7 +81,8 @@ postgres() {
     fi
     local status=0
     TEST_DATABASE_URL="$url" "$py" -m pytest -q -p no:cacheprovider tests/test_core_*.py tests/test_channels.py \
-        tests/test_conversations.py tests/test_search.py tests/test_files.py tests/test_push.py \
+        tests/test_conversations.py tests/test_search.py tests/test_files.py tests/test_push.py tests/test_e2e.py \
+        tests/test_push_payload.py \
         tests/test_emoji.py tests/test_settings_profile.py tests/test_admin_people.py || status=$?
     [ -z "$started" ] || docker stop tack-check-pg >/dev/null
     return $status

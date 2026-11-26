@@ -2,6 +2,7 @@
  * paging back on scroll, and moving the read position as it is read. */
 import { api, get } from "./api.js";
 import { append, atBottom, drawAll, highlight, remove, replace, toBottom } from "./messagelist.js";
+import { el } from "./names.js";
 import { bucket, conv, emit, on, putMessages, state } from "./store.js";
 import { toastError } from "./toast.js";
 
@@ -36,8 +37,21 @@ function prevOf(b, m) {
   return i > 0 ? b.list[i - 1] : null;
 }
 
+// A channel previewed before joining: its messages open only for members, so
+// rather than a wall of locked ones, one plain note says so.
+function previewNote(c) {
+  var note = el("div", "panel-empty preview-note");
+  note.append(el("div", "panel-empty-title", "Join #" + c.name + " to read its messages"),
+    el("p", null, "Only members can read what's said here. Once you join, the history appears in a moment."));
+  return note;
+}
+
 function draw(b) {
-  drawAll(list, b.list, { newAfter: newAfter, me: state.me.id });
+  var c = conv(current), preview = !!(c && !c.membership);
+  var shown = preview ? b.list.filter(function (m) { return !m.locked; }) : b.list;
+  drawAll(list, shown, { newAfter: newAfter, me: state.me.id });
+  if (shown.length < b.list.length) list.appendChild(previewNote(c));
+  list.classList.toggle("is-preview", preview);
   jump.hidden = !b.moreAfter;
 }
 
@@ -152,4 +166,8 @@ if (scroller) {
   });
   on("message", onMessage);
   on("resync", function () { if (current) open(current); });
+  // Joined while previewing: draw it all, each message opening as its key arrives.
+  on("convs", function (c) {
+    if (c && c.id === current && c.membership && list.classList.contains("is-preview")) draw(bucket(current));
+  });
 }

@@ -41,11 +41,14 @@
         <label class="field"><span class="field-label">Temporary password</span>
           <input type="text" id="au-password" autocomplete="off" spellcheck="false" minlength="8" required></label>
         <label class="check adduser-admin"><input type="checkbox" id="au-admin"><span>Make them an admin</span></label>
-        <p class="hint adduser-hint">Give them the email and password; they can change the password in Settings.</p>
+        <p class="hint adduser-hint">Give them the email and password; they can change the password in Settings once they're in.</p>
         <p class="form-error" id="au-error" hidden></p>
         <div class="adduser-actions">
           <button class="btn btn--ghost" type="button" id="au-cancel">Cancel</button>
-          <button class="btn btn--primary" type="submit">Create account</button>
+          <button class="btn btn--primary" type="submit">
+            <span class="btn-label">Create account</span>
+            <span class="btn-busy" hidden><span class="btn-busy-text">Creating…</span></span>
+          </button>
         </div>
       </form>
       <label class="people-search">

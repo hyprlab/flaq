@@ -104,15 +104,23 @@ def test_signing_in_and_out(new_page, server):
     page.fill('input[name="username"]', ADMIN["username"])
     page.fill('input[name="password"]', "wrong-password")
     page.get_by_role("button", name="Sign in").click()
-    expect(page.locator(".flash--error")).to_have_text("Wrong email or password.")
+    expect(page.locator(".auth-form .form-error")).to_have_text("Wrong email or password.")
     expect(page.locator('input[name="username"]')).to_have_value(ADMIN["username"])
+    expect(page.locator('input[name="password"]')).to_be_focused()  # selected, ready to type again
+    page.locator('input[name="password"]').press_sequentially("x")
+    expect(page.locator(".auth-form .form-error")).to_be_hidden()
 
     page.fill('input[name="password"]', ADMIN["password"])
     page.get_by_role("button", name="Sign in").click()
     expect(page.locator("#conv-title")).to_contain_text("general")
+    expect(page.locator("#unlock-modal")).to_be_hidden()
 
     page.get_by_role("button", name="Sign out").click()
     expect(page).to_have_url(server.url + "/login")
+    # Signing out forgets this browser's keys.
+    assert page.evaluate("""() => new Promise(r => { const q = indexedDB.open('tack-e2e');
+        q.onsuccess = () => { const g = q.result.transaction('identity').objectStore('identity').get('me');
+        g.onsuccess = () => r(g.result === undefined); }; })""")
     page.goto("/saved")
     expect(page).to_have_url(server.url + "/login?next=/saved")
     page.fill('input[name="username"]', ADMIN["username"])
@@ -121,8 +129,60 @@ def test_signing_in_and_out(new_page, server):
     expect(page).to_have_url(server.url + "/saved")
 
 
+def test_the_button_says_what_it_is_doing_while_the_password_is_worked_on(new_page, server):
+    Api(server).setup()
+    page = new_page()
+    page.goto("/login")
+    # Hold the sign-in itself, so the busy state stays long enough to see.
+    held = []
+    page.route("**/login", lambda route: held.append(route))
+    page.fill('input[name="username"]', ADMIN["username"])
+    page.fill('input[name="password"]', ADMIN["password"])
+    button = page.locator(".auth-form [type=submit]")
+    button.click()
+    expect(button).to_be_disabled()
+    expect(button.locator(".btn-busy")).to_have_text("Signing in…")
+    button.click(force=True)  # a second press while busy sends nothing more
+    page.wait_for_timeout(100)
+    assert len(held) == 1
+    held[0].continue_()
+    expect(page.locator("#conv-title")).to_contain_text("general")
+
+
+def test_without_its_script_the_page_says_javascript_is_needed(new_page, server):
+    Api(server).setup()
+    page = new_page(java_script_enabled=False)
+    page.goto("/login")
+    page.fill('input[name="username"]', ADMIN["username"])
+    page.fill('input[name="password"]', ADMIN["password"])
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.locator(".flash--error")).to_contain_text(
+        "Tack needs JavaScript to keep your messages encrypted."
+    )
+
+
+def test_a_failing_app_module_doesnt_stop_signing_in(browser, server):
+    """The sign-in page loads its own script, apart from app.js and everything it imports."""
+    Api(server).setup()
+    context = browser.new_context(base_url=server.url)
+    page = context.new_page()
+    broken = 'import { nothing } from "./store.js";'
+    page.route(
+        "**/static/js/app.js*", lambda route: route.fulfill(content_type="text/javascript", body=broken)
+    )
+    page.goto("/login")
+    page.fill('input[name="username"]', ADMIN["username"])
+    page.fill('input[name="password"]', ADMIN["password"])
+    page.get_by_role("button", name="Sign in").click()
+    page.wait_for_url(server.url + "/")
+    context.close()
+
+
 def test_a_deactivated_account_is_told_so(new_page, api, server):
-    api.post("/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob"})
+    api.post(
+        "/admin/users",
+        {"username": "bob@example.com", "auth": api.auth_for("bob@example.com"), "name": "Bob"},
+    )
     bob = next(u for u in api.get("/admin/users")["users"] if u["name"] == "Bob")
     api.post(f"/admin/users/{bob['id']}/active", {"active": False})
     page = new_page()
@@ -130,7 +190,7 @@ def test_a_deactivated_account_is_told_so(new_page, api, server):
     page.fill('input[name="username"]', "bob@example.com")
     page.fill('input[name="password"]', "password1")
     page.get_by_role("button", name="Sign in").click()
-    expect(page.locator(".flash--error")).to_have_text(
+    expect(page.locator(".auth-form .form-error")).to_have_text(
         "This account has been deactivated. Ask an admin of this server to reactivate it."
     )
 
@@ -147,7 +207,7 @@ def test_registration_open(new_page, server):
     page.fill('input[name="password"]', "password1")
     page.fill('input[name="confirm"]', "password2")
     page.get_by_role("button", name="Create account").click()
-    expect(page.locator(".flash--error")).to_have_text("Passwords don't match.")
+    expect(page.locator(".auth-form .form-error")).to_have_text("Passwords don't match.")
     expect(page.locator('input[name="name"]')).to_have_value("Grace")
     page.fill('input[name="password"]', "password1")
     page.fill('input[name="confirm"]', "password1")

@@ -4,11 +4,13 @@ import pytest
 
 from tack.models import User, get_setting
 
-GOOD = {"username": "admin@example.com", "password": "password1"}
+from .conftest import auth_for
 
 
 def submit(client, csrf, **fields):
-    return client.post("/setup", json={**GOOD, **fields}, headers={"X-CSRF": csrf})
+    """The wizard's post: the page derives the sign-in secret, never sending the password."""
+    good = {"username": "admin@example.com", "auth": auth_for(client.application, "admin@example.com")}
+    return client.post("/setup", json={**good, **fields}, headers={"X-CSRF": csrf})
 
 
 def test_the_wizard_page(client):
@@ -23,8 +25,8 @@ def test_the_wizard_page(client):
         ({"username": "nope"}, "Enter a valid email address."),
         ({"username": None}, "Enter a valid email address."),
         ({"username": "x" * 75 + "@e.com"}, "Enter a valid email address."),
-        ({"password": "short"}, "Passwords need at least 8 characters."),
-        ({"password": None}, "Passwords need at least 8 characters."),
+        ({"auth": "password1"}, "This app is out of date. Reload the page."),
+        ({"auth": None}, "This app is out of date. Reload the page."),
         ({"worker_minutes": "x"}, "The background interval must be a number."),
         ({"worker_minutes": None}, "The background interval must be a number."),
         ({"worker_minutes": -1}, "The background interval must be between 0 and 1440 minutes."),
@@ -48,12 +50,21 @@ def test_setting_up(app, client, csrf):
         registration_open=False,
         worker_minutes="30",
     )
-    assert resp.status_code == 200 and resp.get_json() == {"ok": True}
+    data = resp.get_json()
+    assert resp.status_code == 200 and data["ok"] is True and data["user_id"] == 1
+    # No keys yet: the page makes them and uploads their backup next.
+    assert data["identity"] == {
+        "public_key": None,
+        "signing_key": None,
+        "key_backup": None,
+        "keys_version": 0,
+    }
     assert client.get_cookie("remember_token") is not None
     assert client.get("/").status_code == 200
     with app.app_context():
         admin = User.query.one()
         assert (admin.username, admin.name, admin.is_admin) == ("admin@example.com", "Ada", True)
+        assert admin.check_password(auth_for(app, "admin@example.com"))
         assert get_setting("registration_open") == "0" and get_setting("worker_minutes") == "30"
 
 
@@ -105,3 +116,19 @@ def test_setup_makes_the_first_channels_with_the_admin_in_them(client, csrf):
     convs = client.get("/api/v1/conversations").get_json()["conversations"]
     assert sorted(c["name"] for c in convs) == ["general", "random"]
     assert all(c["membership"] is not None for c in convs)
+
+
+def test_the_prelogin_answer_is_open_before_setup(client):
+    """The wizard derives the admin's secret before any account exists."""
+    resp = client.get("/api/v1/auth/prelogin?email=admin@example.com")
+    assert resp.status_code == 200 and set(resp.get_json()) == {"salt", "iterations"}
+
+
+def test_the_admin_made_by_setup_holds_keys_once_the_page_has_run(app, client, csrf):
+    from .conftest import person
+
+    submit(client, csrf)
+    ada = person(app, "admin@example.com").login()
+    general = ada.ok("GET", "/api/v1/conversations")["conversations"][0]["id"]
+    ada.send(general, "First words")
+    assert ada.history(general)[-1] == "First words"

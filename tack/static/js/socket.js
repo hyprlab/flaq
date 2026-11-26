@@ -2,7 +2,10 @@
  * answers pings, and hands every event to whoever listens with
  * on("ws:<type>", fn). After a reconnect, "ws:reconnected" lets views catch up
  * over HTTP on whatever they missed. */
+import { first, has } from "./hooks.js";
 import { emit } from "./store.js";
+
+var arrivals = Promise.resolve();
 
 var ws = null, attempts = 0, everOpened = false, closedOnPurpose = false, retry = null;
 
@@ -14,7 +17,11 @@ function onMessage(e) {
   var data;
   try { data = JSON.parse(e.data); } catch (_) { return; }
   if (data.type === "ping") { send({ type: "ping" }); return; }
-  emit("ws:" + data.type, data);
+  // In order, each opened before it is told (e2e-open.js): a message must
+  // never overtake the edit that follows it while one waits for its key.
+  arrivals = arrivals.then(function () {
+    return has("e2e:open") ? first("e2e:open", data) : data;
+  }).then(function () { emit("ws:" + data.type, data); }, function () { emit("ws:" + data.type, data); });
 }
 
 function connect() {

@@ -4,6 +4,7 @@ The thread is checked in a separate Python process, because it starts at most
 once per process and these tests need to see it start.
 """
 
+import io
 import json
 import os
 import subprocess
@@ -60,10 +61,10 @@ def upload(app, days_old: float, sent: bool = False) -> str:
     from tack.models import File, Message, db, utcnow
 
     key = storage.new_key()
-    storage.write_bytes(b"bytes", key)
+    storage.write(io.BytesIO(b"TACKE1 sealed bytes"), key)
     message_id = None
     if sent:
-        message = Message(conversation_id=1, user_id=1, text="with a file")
+        message = Message(conversation_id=1, user_id=1, cipher="{}")
         db.session.add(message)
         db.session.flush()
         message_id = message.id
@@ -72,8 +73,6 @@ def upload(app, days_old: float, sent: bool = False) -> str:
             user_id=1,
             conversation_id=1,
             message_id=message_id,
-            name="a.txt",
-            mime="text/plain",
             kind="file",
             size=5,
             storage_key=key,

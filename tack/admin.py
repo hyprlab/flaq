@@ -6,9 +6,10 @@ from flask import Blueprint, current_app, jsonify
 from flask_login import current_user
 from sqlalchemy import func
 
-from . import events, people_status, turnstile
-from .models import ApiToken, Conversation, File, Message, User, db, int_setting, set_setting
+from . import epochs, events, people_status, turnstile
+from .models import ApiToken, Conversation, File, Membership, Message, User, db, int_setting, set_setting
 from .models.base import iso
+from .passwords import clean_auth
 from .security import admin_required
 from .serialize import user_json
 from .validation import (
@@ -18,7 +19,6 @@ from .validation import (
     clean_name,
     email_problem,
     json_body,
-    password_problem,
     refuse,
 )
 
@@ -108,14 +108,11 @@ def registration():
 def create_user():
     data = json_body()
     username = clean_email(data.get("username"))
-    password = data.get("password") or ""
     check(email_problem(username))
-    check(password_problem(password))
+    auth = clean_auth(data.get("auth"))  # the admin's page derived it from the password they chose
     if User.find(username):
         refuse("An account with that email already exists.", 409)
-    user = User.create(
-        username, password, name=clean_name(data.get("name")), is_admin=bool(data.get("is_admin"))
-    )
+    user = User.create(username, auth, name=clean_name(data.get("name")), is_admin=bool(data.get("is_admin")))
     people_status.publish_user(user)
     return jsonify(ok=True, id=user.id, user=person_json(user))
 
@@ -131,13 +128,15 @@ def _someone_else(user_id: int, refusal: str) -> User:
 @admin_required
 def reset_password(user_id):
     """A new password ends the account's sessions and signs out its apps,
-    so a reset also locks out whoever had the old one."""
+    so a reset also locks out whoever had the old one. Nobody can open the
+    old key backup without the old password, so the identity goes too: the
+    next sign-in makes a new one, and teammates' apps share keys with it."""
     user = db.get_or_404(User, user_id)
-    new = json_body().get("new", "")
-    check(password_problem(new))
-    user.set_password(new)
+    user.set_password(clean_auth(json_body().get("auth")))
+    user.forget_identity()
     ApiToken.query.filter_by(user_id=user.id).delete()
     db.session.commit()
+    people_status.publish_user(user)
     return jsonify(ok=True)
 
 
@@ -165,4 +164,8 @@ def set_active(user_id):
     if not user.is_active:
         # Its open windows, on every worker, sign out now rather than at their next request.
         events.to_user(user.id, {"type": "session.ended"})
+        # And what is said after this is sealed under keys its devices don't hold.
+        epochs.needs_rotation(
+            cid for (cid,) in db.session.query(Membership.conversation_id).filter_by(user_id=user.id)
+        )
     return jsonify(ok=True, active=user.is_active)

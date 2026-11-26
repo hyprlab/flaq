@@ -1,125 +1,156 @@
-"""Search: words through the blind index, the modifiers, who sees what,
-and the channels and people that come with the first page."""
+"""Search over the blind index: the app hashes each word under every epoch
+it holds and sends only the hashes and the modifiers (docs/ENCRYPTION.md#search).
+These tests search as the web client does, through tests/e2e_client.py."""
 
-import io
 from datetime import datetime, timedelta
-from urllib.parse import urlencode
 
-from PIL import Image
+import pytest
 
 from tack.models import Message, db, utcnow
 
-from .core_support import team, upload
+MODS = ("from", "in", "has", "before", "after", "on")
 
 
-def find(person, q: str, **params) -> dict:
-    return person.ok("GET", "/api/v1/search?" + urlencode({"q": q, **params}))
+def hold_all(person) -> None:
+    """Every key the person has been given, as the web client loads them at start."""
+    for k in person.ok("GET", "/api/v1/keys")["keys"]:
+        slot = (k["conversation_id"], k["epoch"])
+        person.secrets[slot] = person._open(*slot, k["envelope"])
 
 
-def texts(person, q: str, **params) -> list[str]:
-    return [m["text"] for m in find(person, q, **params)["messages"]]
+def body(person, typed: str, **extra) -> dict:
+    """The request the app makes for what was typed: modifiers as text,
+    words and left-out words as hashes, has:link as the hashes of http and www."""
+    parts = typed.split()
+    mods = [p for p in parts if p.partition(":")[0].lower() in MODS and p.partition(":")[2]]
+    plain = [p for p in parts if p not in mods and not p.startswith("-")]
+    minus = [p[1:] for p in parts if p not in mods and p.startswith("-")]
+    link = person.search_hashes("http www") if "has:link" in mods else []
+    return {
+        "q": " ".join(mods),
+        "words": person.search_hashes(" ".join(plain)),
+        "exclude": person.search_hashes(" ".join(minus)),
+        "link": [h for group in link for h in group],
+        **extra,
+    }
 
 
-def channel(person, name: str, private: bool = False) -> int:
-    return person.ok("POST", "/api/v1/channels", {"name": name, "private": private})["conversation"]["id"]
+def find(person, typed: str, **extra) -> dict:
+    hold_all(person)
+    return person.ok("POST", "/api/v1/search", body(person, typed, **extra))
 
 
-def png() -> bytes:
-    out = io.BytesIO()
-    Image.new("RGB", (40, 30), (20, 120, 200)).save(out, "PNG")
-    return out.getvalue()
+def texts(person, typed: str, **extra) -> list[str]:
+    return [person.text(m) for m in find(person, typed, **extra)["messages"]]
 
 
-def test_words_and_word_beginnings(app):
-    (ada,) = team(app, 1)
-    general = ada.channel("general")["id"]
-    ada.say(general, "Deploying the server tonight")
-    ada.say(general, "Lunch plans?")
+def conv_id(person, name: str = "general") -> int:
+    convs = person.ok("GET", "/api/v1/conversations")["conversations"]
+    return next(c["id"] for c in convs if c["name"] == name)
+
+
+def channel(person, name: str, private: bool = False, members=()) -> int:
+    made = person.ok(
+        "POST", "/api/v1/channels", {"name": name, "private": private, "member_ids": list(members)}
+    )
+    return made["conversation"]["id"]
+
+
+def dm(person, *others) -> int:
+    return person.ok("POST", "/api/v1/dms", {"user_ids": [o.id for o in others]})["conversation"]["id"]
+
+
+def refused(person, data: dict) -> str:
+    status, answer, _ = person.call("POST", "/api/v1/search", data)
+    assert status == 400, status
+    return answer["error"]
+
+
+def test_words_and_word_beginnings(ada):
+    gen = conv_id(ada)
+    ada.send(gen, "Deploying the server tonight")
+    ada.send(gen, "Lunch plans?")
     assert texts(ada, "deploy") == ["Deploying the server tonight"]
     assert texts(ada, "SERV") == ["Deploying the server tonight"]
     assert texts(ada, "ploy") == []  # the middle of a word is not a match
     assert texts(ada, "lunch") == ["Lunch plans?"]
     assert texts(ada, "x") == []  # one letter asks for nothing
-    assert find(ada, "")["messages"] == []
+    assert texts(ada, "") == []
 
 
-def test_every_word_must_match(app):
-    (ada,) = team(app, 1)
-    general = ada.channel("general")["id"]
-    ada.say(general, "the blue door")
-    ada.say(general, "the red door")
+def test_every_word_must_match_and_minus_leaves_out(ada):
+    gen = conv_id(ada)
+    ada.send(gen, "the blue door")
+    ada.send(gen, "the red door")
     assert sorted(texts(ada, "door")) == ["the blue door", "the red door"]
     assert texts(ada, "blue door") == ["the blue door"]
     assert texts(ada, "blue red") == []
     assert texts(ada, "door -red") == ["the blue door"]
+    assert texts(ada, "door -blu") == ["the red door"]  # word beginnings leave out too
 
 
-def test_accents_and_case_fold(app):
-    (ada,) = team(app, 1)
-    general = ada.channel("general")["id"]
-    ada.say(general, "Café crème at the Straße")
-    assert texts(ada, "cafe CREME") == ["Café crème at the Straße"]
-    assert texts(ada, "CAFÉ") == ["Café crème at the Straße"]
-    assert texts(ada, "strasse") == ["Café crème at the Straße"]
+def test_accents_and_case_fold(ada):
+    ada.send(conv_id(ada), "Café crème at noon")
+    assert texts(ada, "cafe CREME") == ["Café crème at noon"]
+    assert texts(ada, "CAFÉ") == ["Café crème at noon"]
 
 
-def test_from(app):
-    ada, grace = team(app)
-    general = ada.channel("general")["id"]
-    ada.say(general, "report from ada")
-    grace.say(general, "report from grace")
-    assert texts(ada, "report from:@grace") == ["report from grace"]
-    assert texts(ada, "report from:grace") == ["report from grace"]
+def test_from(ada, people):
+    grace = people("grace@example.com", "Grace")
+    gen = conv_id(ada)
+    ada.send(gen, "report from ada")
+    grace.send(gen, "report from grace")
+    handle = ada.user(grace.id)["handle"]
+    assert texts(ada, f"report from:@{handle}") == ["report from grace"]
+    assert texts(ada, f"report from:{handle}") == ["report from grace"]
     assert texts(ada, "report from:me") == ["report from ada"]
     assert texts(ada, f"report from:<@{grace.id}>") == ["report from grace"]
-    assert sorted(texts(ada, "report from:@ada from:@grace")) == ["report from ada", "report from grace"]
+    assert len(texts(ada, f"report from:me from:@{handle}")) == 2
     assert texts(ada, "report from:@nobody") == []
-    # A modifier alone lists everything it allows.
-    assert texts(ada, "from:@grace") == ["report from grace"]
+    assert texts(ada, f"from:@{handle}") == ["report from grace"]  # a modifier alone lists all it allows
 
 
-def test_in(app):
-    ada, grace, alan = team(app, 3)
-    general, random = ada.channel("general")["id"], ada.channel("random")["id"]
-    dm = ada.dm(grace)["id"]
-    group = ada.dm(grace, alan)["id"]
-    for conv, where in ((general, "general"), (random, "random"), (dm, "dm"), (group, "group")):
-        ada.say(conv, f"notes in {where}")
+def test_in(ada, people):
+    grace, alan = people("grace@example.com", "Grace"), people("alan@example.com", "Alan")
+    handles = ada.user(grace.id)["handle"], ada.user(alan.id)["handle"]
+    places = {
+        "general": conv_id(ada),
+        "random": conv_id(ada, "random"),
+        "dm": dm(ada, grace),
+        "group": dm(ada, grace, alan),
+    }
+    for where, conv in places.items():
+        ada.send(conv, f"notes in {where}")
     assert texts(ada, "notes in:#random") == ["notes in random"]
     assert texts(ada, "notes in:random") == ["notes in random"]
     assert texts(ada, "notes in:#RANDOM") == ["notes in random"]
-    assert texts(ada, "notes in:@grace") == ["notes in dm"]
-    assert texts(grace, "notes in:@ada") == ["notes in dm"]
-    assert texts(ada, "notes in:@grace,@alan") == ["notes in group"]
+    assert texts(ada, f"notes in:@{handles[0]}") == ["notes in dm"]
+    assert texts(ada, f"notes in:@{handles[0]},@{handles[1]}") == ["notes in group"]
     assert sorted(texts(ada, "notes in:#general in:#random")) == ["notes in general", "notes in random"]
     assert texts(ada, "notes in:#nowhere") == []
+    assert texts(grace, f"notes in:@{grace.user(ada.id)['handle']}") == ["notes in dm"]
 
 
-def test_has(app):
-    (ada,) = team(app, 1)
-    general = ada.channel("general")["id"]
-    doc = upload(ada, "budget.xlsx")
-    picture = upload(ada, "photo.png", png())
-    ada.say(general, "plan with a file", file_ids=[doc["id"]])
-    ada.say(general, "plan with a picture", file_ids=[picture["id"]])
-    ada.say(general, "plan with a link https://example.com/plan")
-    pinned = ada.say(general, "plan to pin")
+def test_has(ada):
+    gen = conv_id(ada)
+    doc = ada.upload(b"some numbers", "budget.xlsx")
+    picture = ada.upload(b"not really a png", "photo.png", "image/png", kind="image")
+    ada.send(gen, "plan with a file", files=[doc])
+    ada.send(gen, "plan with a picture", files=[picture])
+    ada.send(gen, "plan with a link https://example.com/plan")
+    ada.send(gen, "plan with www.example.com")
+    pinned = ada.send(gen, "plan to pin")
     ada.ok("POST", f"/api/v1/messages/{pinned['id']}/pin")
     assert sorted(texts(ada, "plan has:file")) == ["plan with a file", "plan with a picture"]
     assert texts(ada, "plan has:image") == ["plan with a picture"]
-    assert texts(ada, "plan has:link") == ["plan with a link https://example.com/plan"]
+    assert sorted(texts(ada, "plan has:link")) == [
+        "plan with a link https://example.com/plan",
+        "plan with www.example.com",
+    ]
     assert texts(ada, "plan has:pin") == ["plan to pin"]
     assert texts(ada, "plan has:pins") == ["plan to pin"]
     assert texts(ada, "plan has:file has:image") == ["plan with a picture"]
-
-
-def test_file_names_are_searchable(app):
-    (ada,) = team(app, 1)
-    general = ada.channel("general")["id"]
-    doc = upload(ada, "quarterly-forecast.pdf")
-    ada.say(general, "", file_ids=[doc["id"]])
-    found = find(ada, "forecast")["messages"]
-    assert [m["files"][0]["name"] for m in found] == ["quarterly-forecast.pdf"]
+    assert texts(ada, "budget") == ["plan with a file"]  # file names are in the index too
 
 
 def _backdate(app, message_id: int, when: datetime) -> None:
@@ -128,92 +159,104 @@ def _backdate(app, message_id: int, when: datetime) -> None:
         db.session.commit()
 
 
-def test_dates(app):
-    (ada,) = team(app, 1)
-    general = ada.channel("general")["id"]
+def test_dates_are_the_searchers_own(app, ada):
+    gen = conv_id(ada)
     for text, day in (("memo one", 1), ("memo two", 2), ("memo three", 3)):
-        _backdate(app, ada.say(general, text)["id"], datetime(2026, 3, day, 12, 0))
+        _backdate(app, ada.send(gen, text)["id"], datetime(2026, 3, day, 12, 0))
     assert texts(ada, "memo on:2026-03-02") == ["memo two"]
     assert texts(ada, "memo before:2026-03-02") == ["memo one"]
     assert texts(ada, "memo after:2026-03-02") == ["memo three"]
     assert texts(ada, "memo after:2026-03-01 before:2026-03-03") == ["memo two"]
     assert len(texts(ada, "memo before:not-a-date")) == 3
-
-
-def test_days_are_the_searchers_own(app):
-    (ada,) = team(app, 1)
-    general = ada.channel("general")["id"]
-    # 03:00 UTC on the 2nd is still the 1st in New York.
-    _backdate(app, ada.say(general, "late memo")["id"], datetime(2026, 3, 2, 3, 0))
-    assert texts(ada, "memo on:2026-03-02") == ["late memo"]
-    assert texts(ada, "memo on:2026-03-01", tz="America/New_York") == ["late memo"]
-    assert texts(ada, "memo on:2026-03-02", tz="America/New_York") == []
-    yesterday = utcnow() - timedelta(days=1)
-    _backdate(app, ada.say(general, "older memo")["id"], yesterday.replace(hour=12))
+    # 03:00 UTC on the 4th is still the 3rd in New York.
+    _backdate(app, ada.send(gen, "late memo")["id"], datetime(2026, 3, 4, 3, 0))
+    assert texts(ada, "late on:2026-03-03", tz="America/New_York") == ["late memo"]
+    assert texts(ada, "late on:2026-03-04", tz="America/New_York") == []
+    _backdate(app, ada.send(gen, "older memo")["id"], (utcnow() - timedelta(days=1)).replace(hour=12))
     assert texts(ada, "memo on:yesterday") == ["older memo"]
 
 
-def test_only_what_the_person_may_read(app):
-    ada, grace, alan = team(app, 3)
-    secret = channel(ada, "secret", private=True)
-    open_channel = channel(ada, "open-plans")
-    ada.say(secret, "launch codes secret")
-    ada.say(open_channel, "launch codes public")
-    ada.say(ada.dm(grace)["id"], "launch codes private")
-    assert sorted(texts(ada, "launch")) == [
-        "launch codes private",
-        "launch codes public",
-        "launch codes secret",
-    ]
-    # Alan is in neither the private channel nor the direct message; the
-    # public channel he hasn't joined is still his to search.
-    assert texts(alan, "launch") == ["launch codes public"]
-    assert texts(alan, "launch in:#secret") == []
-    assert texts(alan, "launch in:@grace") == []
-    result = find(alan, "launch")
-    assert [c["membership"] for c in result["conversations"]] == [None]
-    assert texts(grace, "launch") == ["launch codes private", "launch codes public"]
+def test_only_what_the_person_may_read_whatever_hashes_are_sent(ada, people):
+    grace, alan = people("grace@example.com", "Grace"), people("alan@example.com", "Alan")
+    secret = channel(ada, "secret", private=True, members=[grace.id])
+    public = channel(ada, "open-plans")
+    ada.send(secret, "launch codes secret")
+    ada.send(public, "launch codes public")
+    ada.send(dm(ada, grace), "launch codes private")
+    assert len(texts(ada, "launch")) == 3
+    assert sorted(texts(grace, "launch")) == ["launch codes private", "launch codes secret"]
+    # Alan holds none of these keys; Ada's hashes, sent as his, find only
+    # the public channel he may read without joining.
+    hold_all(ada)
+    stolen = body(ada, "launch")
+    found = alan.ok("POST", "/api/v1/search", stolen)
+    assert [m["conversation_id"] for m in found["messages"]] == [public]
+    assert [c["membership"] for c in found["conversations"]] == [None]
+    assert alan.ok("POST", "/api/v1/search", dict(stolen, q="in:#secret"))["messages"] == []
+    assert texts(alan, "launch") == []  # with his own keys, nothing
+    listed = alan.ok("POST", "/api/v1/search", {"q": f"from:<@{ada.id}>"})["messages"]
+    assert {m["conversation_id"] for m in listed} == {public}  # locked to him, but his to see
 
 
-def test_deleted_messages_are_gone_and_edits_reindexed(app):
-    (ada,) = team(app, 1)
-    general = ada.channel("general")["id"]
-    gone = ada.say(general, "temporary walrus")
-    ada.call("DELETE", f"/api/v1/messages/{gone['id']}")
+def test_a_newcomer_finds_history_once_a_member_shares_keys(ada, people):
+    gen = conv_id(ada)
+    ada.send(gen, "the archive password policy")
+    linus = people("linus@example.com", "Linus")
+    assert texts(linus, "archive") == []  # no keys yet: nothing to hash under
+    assert ada.share_keys() >= 1
+    assert texts(linus, "archive") == ["the archive password policy"]
+
+
+def test_deleted_messages_are_gone_and_edits_reindexed(ada):
+    gen = conv_id(ada)
+    gone = ada.send(gen, "temporary walrus")
+    ada.ok("DELETE", f"/api/v1/messages/{gone['id']}")
     assert texts(ada, "walrus") == []
-    kept = ada.say(general, "first draft penguin")
-    ada.ok("PATCH", f"/api/v1/messages/{kept['id']}", {"text": "final version albatross"})
+    kept = ada.send(gen, "first draft penguin")
+    ada.edit(kept, "final version albatross")
     assert texts(ada, "penguin") == []
     assert texts(ada, "albatross") == ["final version albatross"]
 
 
-def test_paging(app):
-    (ada,) = team(app, 1)
-    general = ada.channel("general")["id"]
+def test_paging(ada):
+    gen = conv_id(ada)
     for n in range(35):
-        ada.say(general, f"update {n}")
+        ada.send(gen, f"update {n}")
     first = find(ada, "update")
     assert len(first["messages"]) == 30 and first["more"]
-    assert first["messages"][0]["text"] == "update 34"  # newest first
+    assert ada.text(first["messages"][0]) == "update 34"  # newest first
     second = find(ada, "update", page=1)
     assert len(second["messages"]) == 5 and not second["more"]
     assert not {m["id"] for m in first["messages"]} & {m["id"] for m in second["messages"]}
 
 
-def test_channels_and_people_come_with_the_first_page(app):
-    ada, grace = team(app)
-    channel(ada, "design-team")
-    channel(ada, "hidden-design", private=True)
-    result = find(grace, "design")
-    assert [c["name"] for c in result["channels"]] == ["design-team"]
-    assert [u["handle"] for u in find(ada, "gra")["users"]] == ["grace"]
-    assert [c["name"] for c in find(ada, "design")["channels"]] == ["design-team", "hidden-design"]
-    assert find(ada, "design", page=1)["channels"] == []
-    assert find(ada, "design from:@ada")["channels"] == []
-    # Wildcards typed are plain characters.
-    assert find(ada, "%")["channels"] == [] and find(ada, "_")["users"] == []
+def test_a_word_with_no_hashes_matches_nothing(ada):
+    ada.send(conv_id(ada), "anything at all")
+    assert ada.ok("POST", "/api/v1/search", {"q": "from:me", "words": [[]]})["messages"] == []
+    assert ada.ok("POST", "/api/v1/search", {"q": "has:link", "link": []})["messages"] == []
+    assert len(ada.ok("POST", "/api/v1/search", {"q": "from:me", "exclude": [[]]})["messages"]) == 1
 
 
-def test_terms_say_what_was_matched(app):
-    (ada,) = team(app, 1)
-    assert find(ada, "Café from:@ada plans")["terms"] == ["cafe", "plans"]
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"words": "walrus"},
+        {"words": ["0123456789abcdef"]},
+        {"words": [["walrus"]]},
+        {"words": [["0123456789ABCDEF"]]},
+        {"exclude": [[1]]},
+        {"link": "http"},
+        {"words": [["0" * 16]] * 11},
+        {"words": [[f"{n:016x}" for n in range(5001)]]},
+        {"words": [[f"{n:016x}" for n in range(5000)]] * 7},
+    ],
+)
+def test_malformed_searches_are_refused(ada, data):
+    assert refused(ada, data)
+
+
+def test_words_sent_as_text_are_not_read(ada):
+    """The server reads only modifiers from q; a word there is ignored, not searched."""
+    ada.send(conv_id(ada), "the zeppelin lands")
+    assert ada.ok("POST", "/api/v1/search", {"q": "zeppelin"})["messages"] == []
+    assert len(ada.ok("POST", "/api/v1/search", {"q": "zeppelin from:me"})["messages"]) == 1

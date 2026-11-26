@@ -1,33 +1,42 @@
-"""/api/v1/search: messages, channels and people.
+"""/api/v1/search: messages, by hashes the server can't reverse.
 
-Message text is encrypted, so words are matched through the blind index
-(``crypto.Keyring.index_tokens``): each word typed must match a word, or the
-start of a word, in the message or its files' names. Modifiers narrow it, as
-in Slack (``searchquery.py`` reads them). Results are only ever from
-conversations the person may read: the ones they are in, and public channels.
+Messages are end-to-end encrypted (docs/ENCRYPTION.md#search), so the app
+does the reading: for each word typed it sends that word's hash under every
+epoch the person holds, and a message matches when it has one hash from
+every word's group. The server never sees the words. Modifiers (from:, in:,
+has:, dates) are about what the server knows anyway and arrive as text
+(``searchquery.py`` reads them). Channels and people are matched by the app,
+which has them. Results are only ever from conversations the person may read,
+whatever hashes are sent.
 
-Each word is one join on the index's (token, message_id) index, so the
+Each word group is one join on the index's (token, message_id) index, so the
 database starts from the rarest word and checks the others by lookup, and
-newest-first paging walks the same index backwards. Nothing about the
-person's conversations is loaded into Python first.
+newest-first paging walks the same index backwards. The page is found as
+message ids first, then loaded, so the joins never compare whole rows.
 """
 
-from flask import Blueprint, jsonify, request
+import re
+
+from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
-from sqlalchemy import and_, case, exists, func, or_, select
+from sqlalchemy import and_, exists, false, or_, select
 from sqlalchemy.orm import aliased
 
 from . import events
-from .crypto import keyring, words
-from .models import Conversation, File, Membership, Message, SearchToken, User
+from .models import Conversation, File, Membership, Message, SearchToken, db
 from .searchquery import Query, conversation_id, parse, time_range, user_id
-from .serialize import conversation_json, message_json, user_json
+from .serialize import conversation_json, message_json
+from .validation import json_body, refuse
 
 bp = Blueprint("search", __name__, url_prefix="/api/v1")
 
+TOKEN_RE = re.compile(r"^[0-9a-f]{16}$")
+MAX_GROUPS = 10
+MAX_GROUP = 5000
+MAX_HASHES = 30000  # every group together, so one search stays one query
 PER_PAGE = 30
 MAX_PAGE = 100
-OTHERS = 8
+MALFORMED = "That search is malformed. Reload the page."
 
 
 def _mine():
@@ -50,86 +59,86 @@ def _has_file(kind: str | None = None) -> exists:
 
 
 HAS = {
-    "file": lambda: _has_file(),
-    "image": lambda: _has_file("image"),
-    "pin": lambda: Message.pinned_at.isnot(None),
-    "link": lambda: _has_token(keyring().query_tokens("http www")),
+    "file": lambda hashes: _has_file(),
+    "image": lambda hashes: _has_file("image"),
+    "pin": lambda hashes: Message.pinned_at.isnot(None),
+    # The app hashes "http" and "www" for has:link, like any word; with no
+    # hashes (no keys held) nothing can match.
+    "link": lambda hashes: _has_token(hashes["link"]) if hashes["link"] else false(),
 }
 
 
-def _match_words(query, text: str):
-    for token in keyring().query_tokens(text):
+def clean_group(group) -> list[str]:
+    """One word's hashes, as the app computed them, each once."""
+    if not isinstance(group, list) or len(group) > MAX_GROUP:
+        refuse(MALFORMED)
+    if not all(isinstance(t, str) and TOKEN_RE.match(t) for t in group):
+        refuse(MALFORMED)
+    return sorted(set(group))
+
+
+def clean_groups(raw) -> list[list[str]]:
+    """Lists of hashes, one list a word."""
+    if raw is None:
+        return []
+    if not isinstance(raw, list):
+        refuse(MALFORMED)
+    if len(raw) > MAX_GROUPS:
+        refuse("Search for at most ten words at a time.")
+    return [clean_group(g) for g in raw]
+
+
+def read_hashes(data: dict) -> dict:
+    """{words, exclude, link} from the request. A word with no hashes (the
+    person holds no keys it could be under) still counts: nothing matches it."""
+    hashes = {
+        "words": clean_groups(data.get("words")),
+        "exclude": [g for g in clean_groups(data.get("exclude")) if g],
+        "link": clean_group(data.get("link") if data.get("link") is not None else []),
+    }
+    if sum(map(len, hashes["words"] + hashes["exclude"])) + len(hashes["link"]) > MAX_HASHES:
+        refuse("That search is too long. Search for fewer words.")
+    return hashes
+
+
+def _match_words(query, groups: list[list[str]]):
+    for group in groups:
         index = aliased(SearchToken)
-        query = query.join(index, and_(index.message_id == Message.id, index.token == token))
+        query = query.join(index, and_(index.message_id == Message.id, index.token.in_(group)))
     return query
 
 
-def _narrow(query, q: Query, tz: str | None):
+def _narrow(query, q: Query, tz: str | None, hashes: dict):
     mods = q.mods
     if "from" in mods:
-        query = query.filter(Message.user_id.in_([user_id(v) for v in mods["from"]]))
+        query = query.where(Message.user_id.in_([user_id(v) for v in mods["from"]]))
     if "in" in mods:
-        query = query.filter(Message.conversation_id.in_([conversation_id(v) for v in mods["in"]]))
-    for has in {v.lower() for v in mods.get("has", [])}:
-        if has.rstrip("s") in HAS:
-            query = query.filter(HAS[has.rstrip("s")]())
+        query = query.where(Message.conversation_id.in_([conversation_id(v) for v in mods["in"]]))
+    for has in {v.lower().rstrip("s") for v in mods.get("has", [])}:
+        if has in HAS:
+            query = query.where(HAS[has](hashes))
     start, end = time_range(mods, tz)
     if start:
-        query = query.filter(Message.created_at >= start)
+        query = query.where(Message.created_at >= start)
     if end:
-        query = query.filter(Message.created_at < end)
-    if keyring().query_tokens(q.exclude):
-        query = query.filter(~_has_token(keyring().query_tokens(q.exclude)))
+        query = query.where(Message.created_at < end)
+    for group in hashes["exclude"]:
+        query = query.where(~_has_token(group))
     return query
 
 
-def searchable(q: Query) -> bool:
-    """Whether the query asks for anything: a word long enough to match, or a modifier."""
-    return bool(keyring().query_tokens(q.text)) or (q.narrowed and not words(q.text))
-
-
-def messages(q: Query, page: int, tz: str | None = None) -> tuple[list[Message], bool]:
+def messages(q: Query, hashes: dict, page: int, tz: str | None = None) -> tuple[list[Message], bool]:
     """A page of matching messages, newest first, and whether there are more."""
-    if not searchable(q):
+    words = hashes["words"]
+    if (not words and not q.narrowed) or not all(words):
         return [], False
-    query = Message.query.filter(_readable(), Message.deleted_at.is_(None), Message.kind != "system")
-    query = _narrow(_match_words(query, q.text), q, tz)
-    rows = query.order_by(Message.id.desc()).offset(page * PER_PAGE).limit(PER_PAGE + 1).all()
-    return rows[:PER_PAGE], len(rows) > PER_PAGE
-
-
-def _like(text: str) -> str:
-    term = text.strip().lower().lstrip("#@")
-    return "%" + term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-
-
-def _channels(text: str) -> list[Conversation]:
-    """Public channels, and private ones the person is in, whose name has the text."""
-    like, starts = _like(text), _like(text)[1:]
-    visible = or_(
-        Conversation.kind == "channel", and_(Conversation.kind == "private", Conversation.id.in_(_mine()))
-    )
-    return (
-        Conversation.query.filter(visible, Conversation.name.like(like, escape="\\"))
-        .order_by(
-            Conversation.archived_at.isnot(None),
-            case((Conversation.name.like(starts, escape="\\"), 0), else_=1),
-        )
-        .order_by(Conversation.name)
-        .limit(OTHERS)
-        .all()
-    )
-
-
-def _people(text: str) -> list[User]:
-    like = _like(text)
-    return (
-        User.query.filter(User.is_active.is_(True))
-        .filter(or_(func.lower(User.name).like(like, escape="\\"), User.handle.like(like, escape="\\")))
-        .order_by(func.lower(func.coalesce(User.name, User.handle)))
-        .limit(OTHERS)
-        .all()
-    )
+    ids = select(Message.id).where(_readable(), Message.deleted_at.is_(None), Message.kind != "system")
+    ids = _narrow(_match_words(ids, words), q, tz, hashes).distinct()
+    found = db.session.scalars(
+        ids.order_by(Message.id.desc()).offset(page * PER_PAGE).limit(PER_PAGE + 1)
+    ).all()
+    rows = Message.query.filter(Message.id.in_(found[:PER_PAGE])).order_by(Message.id.desc()).all()
+    return rows, len(found) > PER_PAGE
 
 
 def _json(convs) -> list[dict]:
@@ -147,22 +156,16 @@ def _json(convs) -> list[dict]:
     ]
 
 
-@bp.get("/search")
+@bp.post("/search")
 @login_required
 def search():
-    q = parse((request.args.get("q") or "").strip())
-    page = min(MAX_PAGE, max(0, request.args.get("page", 0, type=int)))
-    rows, more = messages(q, page, request.args.get("tz"))
-    show_others = page == 0 and not q.narrowed and bool(words(q.text))
-    chans = _channels(q.text) if show_others else []
-    return jsonify(
-        messages=[message_json(m) for m in rows],
-        more=more,
-        page=page,
-        terms=words(q.text),
-        conversations=_json(
-            Conversation.query.filter(Conversation.id.in_({m.conversation_id for m in rows}))
-        ),
-        channels=_json(chans),
-        users=[user_json(u) for u in (_people(q.text) if show_others else [])],
-    )
+    """{q: the modifiers, words: [[hashes of a word], ...], exclude: [[...]],
+    link: [hashes of "http" and "www"], page, tz}."""
+    data = json_body()
+    q = parse(data.get("q") if isinstance(data.get("q"), str) else "")
+    hashes = read_hashes(data)
+    page = data.get("page") if isinstance(data.get("page"), int) else 0
+    page = min(MAX_PAGE, max(0, page))
+    rows, more = messages(q, hashes, page, data.get("tz") if isinstance(data.get("tz"), str) else None)
+    convs = Conversation.query.filter(Conversation.id.in_({m.conversation_id for m in rows}))
+    return jsonify(messages=[message_json(m) for m in rows], more=more, page=page, conversations=_json(convs))

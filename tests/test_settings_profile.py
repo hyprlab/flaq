@@ -8,6 +8,8 @@ import pytest
 from tack import events
 from tack.models import ApiToken, User
 
+from .conftest import auth_for
+
 
 @pytest.fixture()
 def published(monkeypatch):
@@ -141,7 +143,8 @@ def test_an_upload_with_no_file_is_refused(client, csrf, admin):
 
 
 def sign_in_app(client, device: str, email="admin@example.com") -> str:
-    resp = client.post("/api/v1/auth/token", json={"email": email, "password": "password1", "device": device})
+    auth = auth_for(client.application, email)
+    resp = client.post("/api/v1/auth/token", json={"email": email, "auth": auth, "device": device})
     assert resp.status_code == 201
     return resp.get_json()["token"]
 

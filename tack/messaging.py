@@ -6,10 +6,12 @@ commit, and then publish. Who may act in the conversation at all is
 ``access.py``'s to decide, before these are called.
 """
 
+import json
+import re
+
 from flask_login import current_user
 
-from . import events, notify, storage, textparse
-from .crypto import keyring
+from . import events, notify, storage
 from .models import (
     Conversation,
     File,
@@ -27,13 +29,36 @@ from .validation import refuse
 MAX_FILES = 10
 
 
-def _text(raw, allow_empty: bool = False) -> str:
-    text = textparse.normalize(raw if isinstance(raw, str) else "")
-    if len(text) > textparse.MAX_TEXT:
-        refuse(f"Messages are limited to {textparse.MAX_TEXT:,} characters.")
-    if not text and not allow_empty:
-        refuse("Write something first.")
-    return text
+MAX_CT = 1_400_000  # base64url: 40,000 characters of text and file entries with previews
+MAX_TOKENS = 3000
+TOKEN_RE = re.compile(r"^[0-9a-f]{16}$")
+
+
+def clean_cipher(raw, conv: Conversation) -> str:
+    """The sealed message, checked for shape and for the conversation's
+    current key. The server can't read it, so that is all it can check."""
+    if conv.needs_rotation or conv.current_epoch == 0:
+        refuse("This conversation needs a new key first.", 409)
+    # Whole numbers only: true == 1 in Python, but "true" in a label opens nothing.
+    numbers = isinstance(raw, dict) and all(type(raw.get(f)) is int for f in ("v", "epoch", "kv"))
+    if not numbers or raw["v"] != 1:
+        refuse("That message isn't sealed the way this server expects. Reload the page.")
+    if raw.get("epoch") != conv.current_epoch:
+        refuse("This conversation's key changed. Sending again.", 409)
+    if raw.get("kv") != current_user.keys_version:
+        refuse("Your keys changed. Reload the page.", 409)
+    shape = {"iv": 24, "ct": MAX_CT, "sig": 100}
+    if any(not isinstance(raw.get(f), str) or not 0 < len(raw[f]) <= n for f, n in shape.items()):
+        refuse("That message is malformed, or too long.")
+    fields = {"v": 1, "epoch": raw["epoch"], "kv": raw["kv"], **{f: raw[f] for f in shape}}
+    return json.dumps(fields, separators=(",", ":"))
+
+
+def clean_tokens(raw) -> list[str]:
+    tokens = raw if isinstance(raw, list) else []
+    if len(tokens) > MAX_TOKENS or not all(isinstance(t, str) and TOKEN_RE.match(t) for t in tokens):
+        refuse("That message's search index is malformed.")
+    return sorted(set(tokens))
 
 
 def _ids(raw: list, problem: str, status: int = 400) -> list[int]:
@@ -68,25 +93,27 @@ def _attach(msg: Message, conv: Conversation, file_ids) -> list[File]:
     return files
 
 
-def index(msg: Message, files=()) -> None:
-    """Replace the message's blind-index entries with ones for its text now."""
+def index(msg: Message, tokens: list[str]) -> None:
+    """Replace the message's blind-index entries with the ones its app sent."""
     SearchToken.query.filter_by(message_id=msg.id).delete()
-    text = " ".join([msg.text or ""] + [f.name for f in files])
-    for token in keyring().index_tokens(text):
+    for token in tokens:
         db.session.add(SearchToken(message_id=msg.id, conversation_id=msg.conversation_id, token=token))
 
 
-def _mentions(msg: Message, conv: Conversation) -> set[int]:
-    """Record who the message calls on. Direct messages call on everyone in
-    them by being sent, so they need no rows."""
-    if conv.is_direct or msg.kind == "system":
+def _mentions(msg: Message, conv: Conversation, named_raw, mention_all) -> set[int]:
+    """Record who the message calls on, as its app declared (the server can't
+    read the text). Direct messages call on everyone in them by being sent."""
+    msg.mention_all = mention_all if mention_all in ("here", "channel") else None
+    if conv.is_direct:
         return set()
     members = set(events.member_ids(conv.id))
-    named = textparse.mentioned_users(msg.text) & members
-    calls = textparse.specials(msg.text)
-    if "channel" in calls:
+    named = set(_ids(named_raw if isinstance(named_raw, list) else [], "Mentions must be people.")) & members
+    # Those named in the text, apart from everyone @channel adds: a muted
+    # conversation still notifies them (notify.recipients).
+    msg.named_ids = named - {msg.user_id}
+    if msg.mention_all == "channel":
         named |= members
-    elif "here" in calls:
+    elif msg.mention_all == "here":
         from .realtime import presence_map
 
         named |= members & set(presence_map()["active"])
@@ -124,30 +151,31 @@ def _touch_conversation(conv: Conversation, msg: Message, author: Membership) ->
         Membership.query.filter_by(conversation_id=conv.id, hidden=True).update({"hidden": False})
 
 
-def post(conv: Conversation, author: Membership, raw_text, thread_id=None, **opts) -> Message:
-    """A new message from author. opts: broadcast, file_ids, kind, local_id."""
-    files_wanted = opts.get("file_ids") or []
-    text = _text(raw_text, allow_empty=bool(files_wanted))
-    root = _thread_root(conv, thread_id)
+def post(conv: Conversation, author: Membership, data: dict) -> Message:
+    """A new message from author. data, as the app sent it: cipher, thread_id,
+    broadcast, file_ids, mentions, mention_all, tokens, local_id."""
+    cipher = clean_cipher(data.get("cipher"), conv)
+    tokens = clean_tokens(data.get("tokens"))
+    root = _thread_root(conv, data.get("thread_id"))
     msg = Message(
         conversation_id=conv.id,
         user_id=author.user_id,
         thread_id=root.id if root else None,
-        broadcast=bool(root and opts.get("broadcast")),
-        kind=opts.get("kind", "text"),
-        text=text,
+        broadcast=bool(root and data.get("broadcast")),
+        cipher=cipher,
         created_at=utcnow(),
     )
     db.session.add(msg)
     db.session.flush()
-    files = _attach(msg, conv, files_wanted)
-    mentioned = _mentions(msg, conv)
+    files = data.get("file_ids")
+    _attach(msg, conv, files if isinstance(files, list) else [])
+    mentioned = _mentions(msg, conv, data.get("mentions"), data.get("mention_all"))
     if root is not None:
         _after_reply(msg, root, mentioned)
     _touch_conversation(conv, msg, author)
-    index(msg, files)
+    index(msg, tokens)
     db.session.commit()
-    _publish_new(msg, root, opts.get("local_id"))
+    _publish_new(msg, root, data.get("local_id"))
     notify.message_posted(msg, conv, mentioned)
     return msg
 
@@ -176,15 +204,15 @@ def updated(msg: Message) -> None:
     events.to_conversation(msg.conversation_id, {"type": "message.updated", "message": message_json(msg)})
 
 
-def edit(msg: Message, conv: Conversation, raw_text) -> Message:
+def edit(msg: Message, conv: Conversation, data: dict) -> Message:
     if msg.user_id != current_user.id or msg.kind == "system":
         refuse("You can only edit your own messages.", 403)
     if msg.deleted_at is not None:
         refuse("That message was deleted.", 404)
-    msg.text = _text(raw_text, allow_empty=bool(msg.files))
+    msg.cipher = clean_cipher(data.get("cipher"), conv)
     msg.edited_at = utcnow()
-    _mentions(msg, conv)
-    index(msg, msg.files)
+    _mentions(msg, conv, data.get("mentions"), data.get("mention_all"))
+    index(msg, clean_tokens(data.get("tokens")))
     db.session.commit()
     updated(msg)
     return msg
@@ -201,7 +229,7 @@ def delete(msg: Message, conv: Conversation) -> None:
         storage.delete(f.storage_key)
         db.session.delete(f)
     msg.reactions.clear()
-    msg.text, msg.deleted_at, msg.pinned_at = "", utcnow(), None
+    msg.cipher, msg.deleted_at, msg.pinned_at = None, utcnow(), None
     Mention.query.filter_by(message_id=msg.id).delete()
     SearchToken.query.filter_by(message_id=msg.id).delete()
     root = db.session.get(Message, msg.thread_id) if msg.thread_id else None

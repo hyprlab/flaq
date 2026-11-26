@@ -143,13 +143,14 @@ def test_mention_notifies_with_title_and_body(app, people, sent):
     general = ada.channel("general")["id"]
     ada.say(general, "plain words")
     assert sent == []  # everyone is at "mentions" by default
-    ada.say(general, "lunch? @grace")
+    ada.say(general, f"lunch? <@{grace.id}>")
     assert pushed_to(sent) == ["Grace"]
     payload = sent[0][1]
     assert payload["title"] == "#general"
-    assert payload["body"] == "Ada: lunch? @Grace"
+    assert payload["body"] == "Ada: New message"  # the server can't read it
     assert payload["url"] == f"/c/{general}"
     assert payload["tag"] == f"conversation-{general}"
+    assert (payload["conversation_id"], payload["sender_id"]) == (general, ada.id)
 
 
 def test_levels(app, people, sent):
@@ -162,7 +163,7 @@ def test_levels(app, people, sent):
     assert sorted(pushed_to(sent)) == ["Alan", "Grace"]
     sent.clear()
     grace.ok("PATCH", f"/api/v1/conversations/{general}/membership", {"notify": "none"})
-    ada.say(general, "more news @grace")
+    ada.say(general, f"more news <@{grace.id}>")
     assert pushed_to(sent) == ["Alan"]
 
 
@@ -170,11 +171,21 @@ def test_muted_conversation_only_for_direct_mentions(app, people, sent):
     ada, grace, alan = people
     general = ada.channel("general")["id"]
     grace.ok("PATCH", f"/api/v1/conversations/{general}/membership", {"muted": True, "notify": "all"})
-    ada.say(general, "@channel heads up")
+    ada.say(general, "<!channel> heads up")
     assert sorted(pushed_to(sent)) == ["Alan"]
     sent.clear()
-    ada.say(general, "@grace you specifically")
+    ada.say(general, f"<@{grace.id}> you specifically")
     assert pushed_to(sent) == ["Grace"]
+
+
+def test_mentions_are_what_the_app_declared(app, people, sent):
+    ada, grace, alan = people
+    general = ada.channel("general")["id"]
+    ada.say(general, "no tokens in here", mentions=[alan.id])
+    assert pushed_to(sent) == ["Alan"]
+    sent.clear()
+    ada.say(general, f"<@{grace.id}> named in the text only", mentions=[])
+    assert sent == []
 
 
 def test_paused_notifications(app, people, sent):
@@ -203,10 +214,10 @@ def test_direct_and_group_messages_count_as_mentions(app, people, sent):
 def test_channel_and_here(app, people, sent):
     ada, grace, alan = people
     general = ada.channel("general")["id"]
-    ada.say(general, "@channel standup")
+    ada.say(general, "<!channel> standup")
     assert sorted(pushed_to(sent)) == ["Alan", "Grace"]
     sent.clear()
-    ada.say(general, "@here anyone?")  # nobody without a socket is "here"
+    ada.say(general, "<!here> anyone?")  # nobody without a socket is "here"
     assert sent == []
 
 
@@ -224,7 +235,7 @@ def test_thread_replies_reach_followers(app, people, sent):
 def test_people_online_get_no_push(app, people, sent):
     ada, grace, alan = people
     app.extensions["broker"].touch([grace.id])
-    ada.say(ada.channel("general")["id"], "@channel hello")
+    ada.say(ada.channel("general")["id"], "<!channel> hello")
     assert pushed_to(sent) == ["Alan"]
 
 

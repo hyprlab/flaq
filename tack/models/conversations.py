@@ -1,5 +1,5 @@
-"""Conversations (channels, private channels, direct and group messages) and
-who is in them."""
+"""Conversations (channels, private channels, direct and group messages), who
+is in them, and the keys their messages are sealed with."""
 
 from .base import db, utcnow
 
@@ -27,6 +27,11 @@ class Conversation(db.Model):
     archived_at = db.Column(db.DateTime)
     last_message_id = db.Column(db.Integer, default=0, nullable=False)
     last_message_at = db.Column(db.DateTime)
+    # The key epoch messages are sealed under now (docs/ENCRYPTION.md); 0 until
+    # the first app makes one. needs_rotation: someone left, so the next app
+    # to send makes a new epoch they don't hold.
+    current_epoch = db.Column(db.Integer, default=0, nullable=False)
+    needs_rotation = db.Column(db.Boolean, default=False, nullable=False)
 
     memberships = db.relationship("Membership", backref="conversation", cascade="all, delete-orphan")
 
@@ -62,3 +67,22 @@ class Membership(db.Model):
     hidden = db.Column(db.Boolean, default=False, nullable=False)
 
     user = db.relationship("User")
+
+
+class ConversationKey(db.Model):
+    """An epoch's secret, wrapped for one person's identity by a member's
+    app. The server can't open it; it stores and hands it out."""
+
+    __tablename__ = "conversation_keys"
+    __table_args__ = (db.UniqueConstraint("conversation_id", "epoch", "user_id", name="uq_conversation_key"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    conversation_id = db.Column(
+        db.Integer, db.ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    epoch = db.Column(db.Integer, nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    # The identity it was wrapped for: one made after a reset can't open it.
+    keys_version = db.Column(db.Integer, nullable=False)
+    envelope = db.Column(db.Text, nullable=False)  # JSON, as the wrapping app sent it
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)

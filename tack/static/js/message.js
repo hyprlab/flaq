@@ -12,8 +12,11 @@ import { avatar, el, statusEmoji } from "./names.js";
 import { state, user } from "./store.js";
 import { ago, clock, full } from "./timefmt.js";
 
+// Whether a message calls on you: by the mentions its sender's app declared
+// (known even while its text waits for a key), or by its text.
 export function mentionsMe(m) {
-  return m.text.indexOf("<@" + state.me.id + ">") !== -1 || /<!(channel|here)>/.test(m.text);
+  if ((m.mentions || []).indexOf(state.me.id) !== -1 || m.mention_all) return true;
+  return (m.text || "").indexOf("<@" + state.me.id + ">") !== -1;
 }
 
 function time(m, cls) {
@@ -40,11 +43,24 @@ function head(m) {
   return h;
 }
 
+// What stands in for text the app can't show: deleted, still waiting for its
+// key (it opens by itself when a teammate's app shares it), or not verified.
+var STAND_INS = [
+  ["deleted", "is-deleted", "This message was deleted."],
+  ["waiting", "is-locked", "Enter your password to read this message."],
+  ["locked", "is-locked", "This message will appear when a teammate's app is online to share its key."],
+  ["broken", "is-deleted", "This message couldn't be verified, so it isn't shown."]
+];
+
+function standIn(m) {
+  return STAND_INS.find(function (s) { return m[s[0]]; });
+}
+
 function body(m) {
-  var b = el("div", "msg-body");
-  if (m.deleted) {
-    b.classList.add("is-deleted");
-    b.textContent = "This message was deleted.";
+  var b = el("div", "msg-body"), stand = standIn(m);
+  if (stand) {
+    b.classList.add(stand[1]);
+    b.textContent = stand[2];
     return b;
   }
   var text = m.kind === "me" ? "_" + m.text + "_" : m.text;
@@ -92,6 +108,7 @@ function gutter(m, continued) {
 }
 
 function extras(main, m, opts) {
+  if (m.deleted || m.broken) return;
   run("message:attachments", m).forEach(function (node) { if (node) main.appendChild(node); });
   var reactions = first("message:reactions", m);
   if (reactions) main.appendChild(reactions);
@@ -119,7 +136,7 @@ export function renderMessage(m, opts) {
   var main = el("div", "msg-main");
   if (!opts.continued) main.appendChild(head(m));
   main.appendChild(body(m));
-  if (!m.deleted) extras(main, m, opts);
+  extras(main, m, opts);
   row.appendChild(main);
   return row;
 }

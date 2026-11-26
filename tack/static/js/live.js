@@ -5,6 +5,7 @@
  */
 import { get } from "./api.js";
 import { run } from "./hooks.js";
+import { mentionsMe } from "./message.js";
 import {
   bucket, conv, emit, findMessage, on, putMessages, removeConv, replaceMessage, state, upsertConv, upsertUser
 } from "./store.js";
@@ -15,18 +16,20 @@ function countUnread(m, c) {
   if (!c.membership || m.user_id === state.me.id || m.kind === "system") return;
   if (!inChannelView(m) || m.id <= c.membership.last_read_id) return;
   c.unread += 1;
-  var named = m.text.indexOf("<@" + state.me.id + ">") !== -1 || /<!(channel|here)>/.test(m.text);
+  var named = mentionsMe(m);
   if (c.kind === "dm" || c.kind === "group" || named) c.mentions += 1;
 }
 
 function addToThread(m) {
   var t = state.threads.get(m.thread_id);
   if (t && t.loaded && !t.replies.some(function (x) { return x.id === m.id; })) t.replies.push(m);
-  if (m.user_id !== state.me.id && t && t.following !== false) {
-    var named = m.text.indexOf("<@" + state.me.id + ">") !== -1;
-    if (t.following || named) state.threadUnreads.set(m.thread_id, (state.threadUnreads.get(m.thread_id) || 0) + 1);
-    emit("threads", {});
-  }
+  if (m.user_id !== state.me.id && t && t.following !== false) countThreadUnread(t, m);
+}
+
+function countThreadUnread(t, m) {
+  var named = (m.mentions || []).indexOf(state.me.id) !== -1;
+  if (t.following || named) state.threadUnreads.set(m.thread_id, (state.threadUnreads.get(m.thread_id) || 0) + 1);
+  emit("threads", {});
 }
 
 function intoChannel(m, c) {

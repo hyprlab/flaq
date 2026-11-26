@@ -3,6 +3,8 @@
  * view; every action updates its row in place. */
 import { api, get } from "./api.js";
 import { formError } from "./dom.js";
+import { newPasswordProblem, working } from "./e2e-form.js";
+import { derive } from "./e2e-identity.js";
 import { icon } from "./icons.js";
 import { avatar, el } from "./names.js";
 import { state, upsertUser } from "./store.js";
@@ -104,27 +106,54 @@ function setActive(u, active, quiet) {
   }).catch(toastError);
 }
 
-function resetForm(u, li) {
-  var form = el("form", "person-reset");
+function passwordInput(u) {
   var field = el("input");
   field.type = "text";
   field.autocomplete = "off";
   field.spellcheck = false;
   field.setAttribute("aria-label", "New password for " + u.email);
   field.placeholder = "New password for " + u.display_name;
+  return field;
+}
+
+function submitButton() {
+  var b = el("button", "btn btn--primary btn--xs");
+  b.type = "submit";
+  b.append(el("span", "btn-label", "Set password"), el("span", "btn-busy"));
+  b.lastChild.append(el("span", "btn-busy-text", "Setting…"));
+  b.lastChild.hidden = true;
+  return b;
+}
+
+// The admin's browser derives the sign-in secret for the person's address;
+// the password itself is never sent (docs/ENCRYPTION.md).
+async function reset(u, form, field, err) {
+  var btn = form.querySelector('[type="submit"]');
+  formError(err, newPasswordProblem(field.value));
+  if (!err.hidden || btn.disabled) return;
+  working(btn, "Setting…");
+  try {
+    var keys = await derive(u.email, field.value);
+    await api("/admin/users/" + u.id + "/password", { auth: keys.auth });
+    form.remove();
+    toast("Password reset for " + u.email);
+  } catch (x) {
+    formError(err, x.message);
+    working(btn, null);
+  }
+}
+
+function resetForm(u, li) {
+  var form = el("form", "person-reset"), field = passwordInput(u);
   var err = el("p", "form-error");
   err.hidden = true;
   var cancel = el("button", "btn btn--ghost btn--xs", "Cancel");
   cancel.type = "button";
   cancel.addEventListener("click", function () { form.remove(); });
-  form.append(field, cancel, el("button", "btn btn--primary btn--xs", "Set password"), err);
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    api("/admin/users/" + u.id + "/password", { new: field.value }).then(function () {
-      form.remove();
-      toast("Password reset for " + u.email);
-    }).catch(function (x) { formError(err, x.message); });
-  });
+  var note = el("p", "hint person-reset-note", "This signs " + u.display_name + " out everywhere. " +
+    "When they sign in with the new password, their messages unlock again as soon as a teammate's app is online.");
+  form.append(field, cancel, submitButton(), err, note);
+  form.addEventListener("submit", function (e) { e.preventDefault(); reset(u, form, field, err); });
   li.appendChild(form);
   return field;
 }

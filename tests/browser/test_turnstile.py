@@ -157,7 +157,10 @@ def test_a_refused_challenge_blocks_sign_in(page, new_page, server):
     stranger.fill('input[name="password"]', "password1")
     stranger.fill('input[name="confirm"]', "password1")
     stranger.get_by_role("button", name="Create account").click()
-    expect(stranger.locator(".flash--error")).to_have_text("Verification failed. Please try again.")
+    error = stranger.locator(".auth-form .form-error")
+    expect(error).to_have_text("The check that you're a person didn't go through. Try again.")
+    # Its answer is spent: the widget is asked for a new one.
+    assert any(call[0] == "reset" for call in stranger.evaluate("window.__turnstileCalls"))
 
 
 def test_with_the_challenge_off_the_script_is_not_loaded(new_page, server):

@@ -11,10 +11,16 @@ import logging
 
 from flask import current_app, url_for
 
-from . import push, textparse
+from . import push
 from .models import Membership, PushSubscription, ThreadFollow, User, db, utcnow
 
 log = logging.getLogger(__name__)
+
+# Push services take about 4 KB of payload: a message sealed longer than this
+# shows "New message", and the JSON is kept under MAX_PAYLOAD, which leaves
+# room for the encryption the browser's push service adds (RFC 8291).
+MAX_PUSH_CIPHER = 2800
+MAX_PAYLOAD = 3800
 
 
 def level(person: str, conversation: str | None) -> str:
@@ -46,7 +52,7 @@ def message_posted(message, conversation, mentioned: set[int]) -> None:
     try:
         people = recipients(message, conversation, mentioned)
         if people:
-            _send(message, conversation, people)
+            _send(message, conversation, people, mentioned)
     except Exception:  # a notification is never worth failing the post over
         log.exception("could not prepare push notifications")
 
@@ -68,7 +74,7 @@ def recipients(message, conversation, mentioned: set[int]) -> list[tuple[User, M
         .all()
     )
     following = _followers(message.thread_id)
-    named = textparse.mentioned_users(message.text)
+    named = getattr(message, "named_ids", set() if message.mention_all else mentioned)
     now = utcnow()
     return [
         (user, mine)
@@ -101,16 +107,31 @@ def _title(conversation, author: User, recipient: User, names: dict[int, str]) -
     return ", ".join(sorted(n for uid, n in names.items() if uid != recipient.id))
 
 
-def _send(message, conversation, people) -> None:
-    members = db.session.query(User.id, User.name, User.handle, User.username).join(
-        Membership, Membership.user_id == User.id
-    )
-    names = {
-        uid: name or handle or username
-        for uid, name, handle, username in members.filter(Membership.conversation_id == conversation.id)
-    }
-    author = db.session.get(User, message.user_id)
-    text = textparse.preview(message.text, names) or ("shared a file" if message.files else "")
+def _member_names(conversation) -> dict[int, str]:
+    rows = db.session.query(User).join(Membership, Membership.user_id == User.id)
+    return {u.id: u.display_name for u in rows.filter(Membership.conversation_id == conversation.id)}
+
+
+def names_for(members: dict[int, str], author_id: int, mentioned: set[int], room: int) -> dict[str, str]:
+    """The display names the sealed text may need, for the service worker to
+    draw mention tokens with: the author's, then the people mentioned, then
+    the other members', as many as fit in room bytes of JSON."""
+    order = [author_id, *sorted(mentioned - {author_id}), *sorted(set(members) - mentioned - {author_id})]
+    names, used = {}, 2
+    for uid in order:
+        if uid not in members:
+            continue
+        cost = len(json.dumps({str(uid): members[uid]}))
+        if used + cost <= room:
+            names[str(uid)], used = members[uid], used + cost
+    return names
+
+
+def _base(message, conversation, author: User) -> dict:
+    """What every recipient's payload has in common. The text is sealed for
+    the members' apps; a browser's service worker opens the cipher with the
+    keys it holds (static/sw.js), and shows the body when it can't."""
+    text = "Shared a file" if message.files else "New message"
     path = f"/c/{conversation.id}" + (f"/t/{message.thread_id}" if message.thread_id else "")
     icon = (
         url_for("people.avatar", user_id=author.id, v=author.avatar_version)
@@ -123,11 +144,29 @@ def _send(message, conversation, people) -> None:
         "tag": f"conversation-{conversation.id}",
         "icon": icon,
         "message_id": message.id,
+        "conversation_id": conversation.id,
+        "sender_id": author.id,
     }
+    if message.cipher and len(message.cipher) <= MAX_PUSH_CIPHER:
+        base["cipher"] = json.loads(message.cipher)
+    return base
+
+
+def _send(message, conversation, people, mentioned: set[int]) -> None:
+    members = _member_names(conversation)
+    author = db.session.get(User, message.user_id)
+    base = _base(message, conversation, author)
+    titles = {}
+    for user, _ in people:
+        title = _title(conversation, author, user, members)
+        titles[user.id] = f"Thread in {title}" if message.thread_id else title
+    if "cipher" in base:
+        longest = max(len(json.dumps(t)) for t in titles.values())
+        room = MAX_PAYLOAD - len(json.dumps(base)) - longest - len(', "title": , "names": ')
+        base["names"] = names_for(members, author.id, mentioned, room)
     deliveries = []
     for user, _ in people:
-        title = _title(conversation, author, user, names)
-        payload = json.dumps({**base, "title": f"Thread in {title}" if message.thread_id else title})
+        payload = json.dumps({**base, "title": titles[user.id]})
         for sub in PushSubscription.query.filter_by(user_id=user.id):
             deliveries.append((sub.id, push.subscription_info(sub), payload))
     push.deliver(deliveries)

@@ -1,17 +1,17 @@
 {% extends "auth/form.html" %}
 {% block title %}Create account — {{ app_name }}{% endblock %}
 {% set lede = "Create an account to join your team." %}
+{% set e2e_form = "register" %}
 {% block fields %}
       <label class="field">
         <span class="field-label">Full name</span>
         <input name="name" type="text" required autofocus autocomplete="name" maxlength="120"
-               placeholder="Ada Lovelace" value="{{ request.form.get('name', '') }}">
+               placeholder="Ada Lovelace">
       </label>
       <label class="field">
         <span class="field-label">Email</span>
         <input name="username" type="email" required autocomplete="email"
-               spellcheck="false" maxlength="80" placeholder="you@example.com"
-               value="{{ request.form.get('username', '') }}">
+               spellcheck="false" maxlength="80" placeholder="you@example.com">
       </label>
       <label class="field">
         <span class="field-label">Password</span>
@@ -25,5 +25,5 @@
 {% endblock %}
 {% block submit %}Create account{% endblock %}
 {% block alt %}
-    <p class="auth-alt">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+    <p class="auth-alt">Already have an account? <a href="{{ url_for('auth.login', next=request.args.get('next')) }}">Sign in</a></p>
 {% endblock %}

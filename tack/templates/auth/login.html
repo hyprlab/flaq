@@ -6,7 +6,7 @@
         <span class="field-label">Email</span>
         {# type=text on purpose: accounts made before the email rule still sign in #}
         <input name="username" required autofocus autocomplete="username" spellcheck="false"
-               inputmode="email" placeholder="you@example.com" value="{{ request.form.get('username', '') }}">
+               inputmode="email" placeholder="you@example.com" value="{{ request.args.get('email', '') }}">
       </label>
       <label class="field">
         <span class="field-label">Password</span>
@@ -20,6 +20,6 @@
 {% block submit %}Sign in{% endblock %}
 {% block alt %}
     {% if allow_registration %}
-      <p class="auth-alt">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+      <p class="auth-alt">New here? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create an account</a></p>
     {% endif %}
 {% endblock %}

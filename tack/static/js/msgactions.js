@@ -44,10 +44,10 @@ function remove(m) {
     .then(function (yes) { if (yes) del("/api/v1/messages/" + m.id).catch(toastError); });
 }
 
-function menuItems(m, inThread) {
+function menuItems(m, inThread, within) {
   var mine = m.user_id === state.me.id;
   return [
-    mine && ["edit", "Edit message", function () { startEdit(m); }],
+    mine && !m.locked && ["edit", "Edit message", function () { startEdit(m, within); }],
     ["link", "Copy link", function () { copyLink(m); }],
     [m.pinned ? "unpin" : "pin", m.pinned ? "Unpin from conversation" : "Pin to conversation", function () {
       (m.pinned ? del : api)("/api/v1/messages/" + m.id + "/pin").catch(toastError);
@@ -61,7 +61,7 @@ function openMenu(m, anchor, inThread) {
   closeMenu();
   menu = el("div", "menupop msgmenu");
   menu.setAttribute("role", "menu");
-  menuItems(m, inThread).forEach(function (item) {
+  menuItems(m, inThread, anchor.closest(".msglist")).forEach(function (item) {
     var opt = el("button", "menuopt" + (item[3] ? " menuopt--danger" : ""));
     opt.type = "button";
     opt.appendChild(icon(item[0]));
@@ -116,8 +116,8 @@ function hide() {
 // The newest message of yours in this conversation or thread, for the up arrow.
 export function editLast(convId, threadId) {
   var pool = threadId ? (state.threads.get(threadId) || { replies: [] }).replies : bucket(convId).list;
-  var mine = pool.filter(function (m) { return m.user_id === state.me.id && !m.deleted && m.kind !== "system"; });
-  if (mine.length) startEdit(mine[mine.length - 1]);
+  var mine = pool.filter(function (m) { return m.user_id === state.me.id && !m.deleted && !m.locked && m.kind !== "system"; });
+  if (mine.length) startEdit(mine[mine.length - 1], document.getElementById(threadId ? "thread-list" : "message-list"));
 }
 
 document.addEventListener("mouseover", function (e) {

@@ -8,6 +8,13 @@
  * a dialog that was open before a reload.
  */
 import "./boot.js";
+import "./e2e-store.js";
+import "./e2e-open.js";
+import "./e2e-unlock.js";
+import "./e2e-trust.js";
+import "./e2e-safety.js";
+import "./e2e-notice.js";
+import "./e2e-auth.js";
 import "./theme.js";
 import "./sidebar.js";
 import "./dialogs.js";

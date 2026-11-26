@@ -11,7 +11,7 @@ from contextlib import closing
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import DESKTOP, PHONE, Api, Server
+from .conftest import DESKTOP, PHONE, Api, Server, sign_in
 from .visual import compare
 
 # Between the breakpoints: 1000px is past 1180 (the thread pane overlays)
@@ -42,19 +42,20 @@ CHAT = [
     ("admin", "Morning all. The *deploy* went out at nine and everything looks _green_."),
     ("bob", "Nice. I'm looking at the queue latency next, graph at https://example.com/dash"),
     ("bob", "> latency is up 12% since Tuesday\nI think it's the new retry policy."),
-    ("admin", "Thanks @bob, can you write up what you find in #random?"),
+    ("admin", "Thanks <@{bob}>, can you write up what you find in <#{random}>?"),  # tokens, as apps send them
     ("bob", "Will do."),
 ]
 
 
 def _seed(admin: Api, bob: Api) -> None:
+    ids = {"bob": bob.person.id, "random": admin.conversation("random")["id"]}
     for who, text in CHAT:
-        (admin if who == "admin" else bob).message(text)
+        (admin if who == "admin" else bob).message(text.format(**ids))
     root = admin.message("Who can review the release notes today?")
     bob.message("I can, after lunch.", thread_id=root["id"])
     admin.message("Thank you!", thread_id=root["id"])
     dm = admin.post("/api/v1/dms", {"user_ids": [bob.get("/api/v1/me")["user"]["id"]]})["conversation"]
-    bob.post(f"/api/v1/conversations/{dm['id']}/messages", {"text": "Got a minute for the release notes?"})
+    bob.message("Got a minute for the release notes?", dm["id"])
     admin.post("/api/v1/channels", {"name": "design", "purpose": "Mockups, reviews and the style guide."})
 
 
@@ -63,11 +64,11 @@ def shots_server(tmp_path_factory):
     """One instance with fixed data for every shot in this module."""
     with Server(tmp_path_factory.mktemp("visual")) as server:
         admin = Api(server).setup(worker_minutes=15)
-        admin.post(
-            "/admin/users", {"username": "bob@example.com", "password": "password1", "name": "Bob Ortiz"}
-        )
+        bob_auth = admin.auth_for("bob@example.com")
+        admin.post("/admin/users", {"username": "bob@example.com", "auth": bob_auth, "name": "Bob Ortiz"})
         bob = Api(server).login("bob@example.com", "password1")
         _seed(admin, bob)
+        admin.share_keys(), bob.share_keys()
         with closing(sqlite3.connect(server.data_dir / "tack.db")) as db:
             db.execute("UPDATE users SET created_at = '2024-01-15 09:00:00.000000'")
             db.execute(
@@ -282,10 +283,10 @@ def test_looks_unchanged(browser, shots_server, fresh_server, name, theme):
     context.set_default_timeout(5000)
     errors = []
     try:
-        if user:
-            context.add_cookies(sessions[user].cookies())
         page = context.new_page()
         page.on("pageerror", lambda err: errors.append(str(err)))
+        if user:
+            sign_in(page, sessions[user])  # through the form, so the browser holds the keys
         scene(page)
         page.wait_for_load_state("networkidle")
         page.evaluate("document.fonts.ready")

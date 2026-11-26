@@ -18,6 +18,9 @@ from pathlib import Path
 import pytest
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import tackcrypto as tc  # noqa: E402
+
 from .serve import GOOD_TOKEN
 
 playwright_api = pytest.importorskip("playwright.sync_api")
@@ -50,7 +53,13 @@ class Server:
         self.data_dir = data_dir
         self.port = free_port()
         self.url = f"http://127.0.0.1:{self.port}"
-        self.env = {"DATA_DIR": str(data_dir), "SECRET_KEY": "browser-tests", "WORKER_MINUTES": "0", **env}
+        self.env = {
+            "DATA_DIR": str(data_dir),
+            "SECRET_KEY": "browser-tests",
+            "WORKER_MINUTES": "0",
+            "KDF_ITERATIONS": "1000",  # the browser derives as many times as tests sign in
+            **env,
+        }
 
     def __enter__(self):
         import os
@@ -86,40 +95,52 @@ class _ServerRef:
 
 
 class Api:
-    """An HTTP client with its own session, for arranging data."""
+    """An HTTP client with its own session and end-to-end keys, for arranging
+    data: it seals what it sends as the web client does (tests/e2e_client.py)."""
 
     def __init__(self, server: Server):
+        from tests.e2e_client import Person, RequestsTransport
+
         self.base = server.url
         self.http = requests.Session()
         self.token = CSRF_RE.search(self.http.get(self.base + "/login").text).group(1)
+        self.person = Person(RequestsTransport(self.http, self.base, self.token), "")
+        self.email = self.password = None
 
     def post(self, path: str, body: dict | None = None) -> dict:
-        resp = self.http.post(self.base + path, json=body or {}, headers={"X-CSRF": self.token})
-        assert resp.ok, f"{path}: {resp.status_code} {resp.text[:200]}"
-        return resp.json()
+        return self.send("POST", path, body)
 
     def get(self, path: str) -> dict:
         resp = self.http.get(self.base + path, headers={"X-CSRF": self.token})
         assert resp.ok, f"{path}: {resp.status_code}"
         return resp.json()
 
-    def setup(self, **fields) -> "Api":
-        self.post("/setup", {**ADMIN, "registration_open": True, "worker_minutes": 15, **fields})
-        return self
-
-    def login(self, username: str, password: str) -> "Api":
-        resp = self.http.post(
-            self.base + "/login",
-            data={"_csrf": self.token, "username": username, "password": password},
-            allow_redirects=False,
-        )
-        assert resp.status_code == 302, resp.status_code
-        return self
-
     def send(self, method: str, path: str, body: dict | None = None) -> dict:
         resp = self.http.request(method, self.base + path, json=body or {}, headers={"X-CSRF": self.token})
         assert resp.ok, f"{method} {path}: {resp.status_code} {resp.text[:200]}"
         return resp.json()
+
+    def _as(self, email: str, password: str) -> "Api":
+        self.email, self.password = email, password
+        self.person.email, self.person.password = email, password
+        return self
+
+    def auth_for(self, email: str, password: str = "password1") -> str:
+        """The sign-in secret for an account an admin makes or resets."""
+        pre = self.get(f"/api/v1/auth/prelogin?email={email}")
+        return tc.derive(password, tc.b64d(pre["salt"]), pre["iterations"])[0]
+
+    def setup(self, **fields) -> "Api":
+        self._as(ADMIN["username"], ADMIN["password"])
+        auth, backupk = self.person.auth()
+        body = {"username": ADMIN["username"], "name": ADMIN["name"], "auth": auth}
+        made = self.post("/setup", {**body, "registration_open": True, "worker_minutes": 15, **fields})
+        self.person._unlock(made, backupk)
+        return self
+
+    def login(self, username: str, password: str) -> "Api":
+        self._as(username, password).person.login()
+        return self
 
     def conversation(self, name: str = "general") -> dict:
         """A conversation of the signed-in person's, by channel name."""
@@ -127,27 +148,23 @@ class Api:
         return next(c for c in convs if c["name"] == name)
 
     def message(self, text: str, conv: str = "general", **extra) -> dict:
-        conv_id = self.conversation(conv)["id"]
-        return self.post(f"/api/v1/conversations/{conv_id}/messages", {"text": text, **extra})["message"]
+        """A message sealed as the web client seals it."""
+        conv_id = self.conversation(conv)["id"] if isinstance(conv, str) else conv
+        return self.person.send(conv_id, text, **extra)
 
     def messages(self, count: int, prefix: str = "Message", conv: str = "general") -> list[dict]:
         return [self.message(f"{prefix} {n:03d}", conv) for n in range(count)]
 
+    def share_keys(self) -> int:
+        """What a member's open app does in the background: share keys with
+        members who lack them."""
+        return self.person.share_keys()
+
     def register(self, email: str, name: str = "", password: str = "password1") -> "Api":
-        """Another account, signed in on a session of its own."""
-        other = Api(_ServerRef(self.base))
-        other.http.post(
-            self.base + "/register",
-            data={
-                "_csrf": other.token,
-                "username": email,
-                "password": password,
-                "confirm": password,
-                # Sign-up asks for a full name; without one, the email's first part.
-                "name": name or email.split("@")[0].title(),
-            },
-            allow_redirects=False,
-        )
+        """Another account, signed in on a session of its own, keys made."""
+        other = Api(_ServerRef(self.base))._as(email, password)
+        # Sign-up asks for a full name; without one, the email's first part.
+        other.person.register(name or email.split("@")[0].title())
         return other
 
     def cookies(self) -> list[dict]:
@@ -218,9 +235,9 @@ def new_page(browser, server, css_usage):
                     body=FAKE_TURNSTILE.replace("GOOD_TOKEN", GOOD_TOKEN),
                 ),
             )
-        if api is not None:
-            context.add_cookies(api.cookies())
         page = context.new_page()
+        if api is not None:
+            sign_in(page, api)
         page.on("pageerror", lambda err: errors.append(f"{page.url}: {err}"))
         watched.append(css_usage.watch(page))
         contexts.append(context)
@@ -232,6 +249,16 @@ def new_page(browser, server, css_usage):
     for context in contexts:
         context.close()
     assert not errors, "JavaScript errors:\n" + "\n".join(errors)
+
+
+def sign_in(page, api) -> None:
+    """Sign in through the page, as a person does, so the browser holds the
+    account's keys (a copied cookie would leave it locked)."""
+    page.goto("/login")
+    page.fill('input[name="username"]', api.email)
+    page.fill('input[name="password"]', api.password)
+    page.get_by_role("button", name="Sign in").click()
+    page.wait_for_url(lambda url: "/login" not in url)
 
 
 @pytest.fixture()

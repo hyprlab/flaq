@@ -28,7 +28,17 @@ class User(UserMixin, db.Model):
     handle = db.Column(db.String(40), unique=True, nullable=False, index=True)  # what @mentions name
     name = db.Column(db.String(120))  # the full name
     title = db.Column(db.String(120), default="", nullable=False)
+    # A slow hash of the sign-in secret the app derives from the password
+    # (docs/ENCRYPTION.md); the password itself never reaches the server.
     password_hash = db.Column(db.String(256), nullable=False)
+    kdf_salt = db.Column(db.String(32), nullable=False, default="")
+    kdf_iterations = db.Column(db.Integer, nullable=False, default=600000)
+    # The identity: public keys, and the private ones sealed by the password.
+    # keys_version counts identities; a reset makes the next one.
+    public_key = db.Column(db.Text)
+    signing_key = db.Column(db.Text)
+    key_backup = db.Column(db.Text)
+    keys_version = db.Column(db.Integer, nullable=False, default=0)
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)  # False: deactivated
     avatar = db.Column(db.LargeBinary)  # a 256px WebP, or none for initials
@@ -65,9 +75,14 @@ class User(UserMixin, db.Model):
         return candidate
 
     @classmethod
-    def create(cls, username: str, password: str, name: str | None = None, is_admin: bool = False) -> "User":
+    def create(cls, username: str, auth: str, name: str | None = None, is_admin: bool = False) -> "User":
+        """An account, with the sign-in secret its app derived from the
+        password and the salt passwords.salt_for() gives for this address."""
+        from ..passwords import iterations, salt_for
+
         user = cls(username=username, name=name, is_admin=is_admin, handle=cls.free_handle(username))
-        user.set_password(password)
+        user.kdf_salt, user.kdf_iterations = salt_for(username), iterations()
+        user.set_password(auth)
         db.session.add(user)
         db.session.commit()
         from ..channels import join_default_channels
@@ -91,6 +106,18 @@ class User(UserMixin, db.Model):
 
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
+
+    @classmethod
+    def create_with_password(cls, username: str, password: str, **kwargs) -> "User":
+        """For the command line and the tests, which hold the password itself."""
+        from ..passwords import auth_secret, iterations, salt_for
+
+        return cls.create(username, auth_secret(password, salt_for(username), iterations()), **kwargs)
+
+    def forget_identity(self) -> None:
+        """After a reset nobody can open the old backup: the next sign-in
+        makes a new identity, and teammates share keys with it again."""
+        self.public_key = self.signing_key = self.key_backup = None
 
     def check_password(self, password: str) -> bool:
         return check_password_hash(self.password_hash, password)
@@ -138,4 +165,19 @@ class CustomEmoji(db.Model):
     image = db.Column(db.LargeBinary, nullable=False)
     mime = db.Column(db.String(40), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class UserKey(db.Model):
+    """Every identity a person has had, so what they signed before a reset
+    still checks out after it (docs/ENCRYPTION.md)."""
+
+    __tablename__ = "user_keys"
+    __table_args__ = (db.UniqueConstraint("user_id", "version", name="uq_user_key"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    version = db.Column(db.Integer, nullable=False)
+    public_key = db.Column(db.Text, nullable=False)
+    signing_key = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)

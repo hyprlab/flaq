@@ -1,11 +1,8 @@
 """Configuration from the environment, and the small pieces around it: the
 database URL, the keys, the service worker and the app manifest."""
 
-import base64
-
 from tack import config
 from tack.models import Message, db
-from tack.models.types import Encrypted
 
 
 def test_a_bare_postgres_url_gets_the_cooperative_driver(monkeypatch, tmp_path):
@@ -20,23 +17,6 @@ def test_sqlite_is_the_default(monkeypatch, tmp_path):
     monkeypatch.delenv("DATABASE_URL", raising=False)
     assert config._database_url(tmp_path) == f"sqlite:///{tmp_path / 'tack.db'}"
     assert config._engine_options() == {"pool_pre_ping": True}
-
-
-def test_the_master_key_comes_from_the_environment_or_is_made_once(monkeypatch, tmp_path):
-    key = bytes(range(32))
-    monkeypatch.setenv("TACK_MASTER_KEY", base64.urlsafe_b64encode(key).decode().rstrip("="))
-    assert config._key_file(tmp_path, "TACK_MASTER_KEY", ".master_key") == key
-    monkeypatch.delenv("TACK_MASTER_KEY")
-    made = config._key_file(tmp_path, "TACK_MASTER_KEY", ".master_key")
-    assert len(made) == 32 and config._key_file(tmp_path, "TACK_MASTER_KEY", ".master_key") == made
-    assert oct((tmp_path / ".master_key").stat().st_mode)[-3:] == "600"
-
-
-def test_an_unset_encrypted_value_stays_unset(app):
-    column = Encrypted()
-    with app.app_context():
-        assert column.process_bind_param(None, None) is None
-        assert column.process_result_value(None, None) is None
 
 
 def test_a_damaged_list_of_repliers_reads_as_none():

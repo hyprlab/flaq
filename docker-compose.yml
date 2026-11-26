@@ -16,9 +16,6 @@ services:
       - APP_TAGLINE=${APP_TAGLINE:-Self-hosted team messaging, encrypted.}
       # Session signing key. If unset, one is generated and kept in the volume.
       - SECRET_KEY=${SECRET_KEY:-}
-      # The key every message and file is encrypted with. If unset, one is
-      # generated and kept in the volume: back it up (docs/ENCRYPTION.md).
-      - TACK_MASTER_KEY=${TACK_MASTER_KEY:-}
       - DATABASE_URL=postgresql://tack:${POSTGRES_PASSWORD:-tack}@tack-db:5432/tack
       - REDIS_URL=redis://tack-redis:6379/0
       # Web processes. Each holds thousands of open sockets.

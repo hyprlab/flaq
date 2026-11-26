@@ -10,26 +10,28 @@ import requests
 from simple_websocket import Client, ConnectionClosed
 
 from .core_support import NAMES, Gunicorn
+from .e2e_client import Person as App
+from .e2e_client import RequestsTransport
 
 pytestmark = pytest.mark.slow
 
 
 class Peer:
     """An account on the running server: an HTTP session with its CSRF
-    token, and a bearer token for the sockets that use one."""
+    token and end-to-end keys (tests/e2e_client.py), and a bearer token for
+    the sockets that use one."""
 
     def __init__(self, base: str, email: str, name: str):
         self.base, self.email, self.http = base, email, requests.Session()
         page = self.http.get(base + "/login").text
         self.csrf = re.search(r'name="csrf" content="([^"]+)"', page).group(1)
-        account = {"username": email, "password": "password1", "name": name}
+        self.keys = App(RequestsTransport(self.http, base, self.csrf), email)
         if name == "Ada":
-            self.post("/setup", {**account, "registration_open": True, "worker_minutes": 0})
+            self.keys.setup(name, registration_open=True)
         else:
-            form = {**account, "_csrf": self.csrf, "confirm": "password1"}
-            assert self.http.post(base + "/register", data=form, allow_redirects=False).status_code == 302
-        self.id = self.http.get(base + "/api/v1/me").json()["user"]["id"]
-        resp = requests.post(base + "/api/v1/auth/token", json={"email": email, "password": "password1"})
+            self.keys.register(name)
+        self.id = self.keys.id
+        resp = requests.post(base + "/api/v1/auth/token", json={"email": email, "auth": self.keys.auth()[0]})
         self.token = resp.json()["token"]
 
     def post(self, path: str, body: dict) -> dict:
@@ -100,10 +102,18 @@ def test_hello_and_a_message_arriving(world):
         assert hello["user_id"] == ada.id and ada.id in hello["presence"]["active"]
         assert receive(g, "hello")["user_id"] == grace.id
         general = ada.channel("general")
-        sent = grace.post(f"/api/v1/conversations/{general}/messages", {"text": "over the wire"})
+        sent = grace.keys.send(general, "over the wire")  # makes the first epoch, then sends
+        keys = receive(a, "keys.added")
+        assert (keys["conversation_id"], keys["epoch"], keys["envelope"]["by"]) == (general, 1, grace.id)
+        assert receive(a, "conversation.epoch") == {
+            "type": "conversation.epoch",
+            "conversation_id": general,
+            "epoch": 1,
+        }
         event = receive(a, "message.new")
-        assert event["message"] == sent["message"]
-        assert receive(g, "message.new")["message"]["id"] == sent["message"]["id"]
+        assert event["message"] == sent and "over" not in json.dumps(event)
+        assert ada.keys.text(event["message"]) == "over the wire"
+        assert receive(g, "message.new")["message"]["id"] == sent["id"]
         a.send(json.dumps({"type": "ping"}))
         receive(a, "pong")
     finally:

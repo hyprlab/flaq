@@ -4,7 +4,6 @@ follows, and the blind search index."""
 import json
 
 from .base import db, utcnow
-from .types import Encrypted
 
 
 class Message(db.Model):
@@ -20,8 +19,13 @@ class Message(db.Model):
     thread_id = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), index=True)
     # A reply also sent to the channel shows in both places.
     broadcast = db.Column(db.Boolean, default=False, nullable=False)
-    kind = db.Column(db.String(10), default="text", nullable=False)  # text|me|system
-    text = db.Column(Encrypted, nullable=False, default="")
+    kind = db.Column(db.String(10), default="text", nullable=False)  # text|system
+    # A person's message is ciphertext the server can't read (docs/ENCRYPTION.md):
+    # JSON {v, epoch, iv, ct, sig}. Only system lines ("joined") have text.
+    cipher = db.Column(db.Text)
+    text = db.Column(db.String(400), nullable=False, default="")
+    # Who it calls on, as the sender's app declared: "here", "channel", or none.
+    mention_all = db.Column(db.String(10))
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
     edited_at = db.Column(db.DateTime)
     deleted_at = db.Column(db.DateTime)
@@ -33,6 +37,9 @@ class Message(db.Model):
     pinned_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
 
     reactions = db.relationship("Reaction", backref="message", cascade="all, delete-orphan", lazy="selectin")
+    # Who the message calls on, as its app declared: what badges count while
+    # the text is still waiting for its key.
+    mention_rows = db.relationship("Mention", lazy="selectin", viewonly=True)
     files = db.relationship("File", backref="message", lazy="selectin", order_by="File.id")
 
     @property

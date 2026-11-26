@@ -1,8 +1,10 @@
 """Slash commands typed into the composer.
 
-``run`` answers None for ordinary text. A command answers a dict for the
-client: ``{"message": ...}`` when it posted something, ``{"ok": true,
-"command": ..., "notice": ...}`` otherwise. The list is what ``GET
+The app sends a command's name and its arguments; the arguments of these
+are things the server sees anyway (a topic, a status). /me and /shrug change
+a message's text, which the server never sees, so apps carry them out
+themselves and seal the result as an ordinary message. A command answers
+``{"ok": true, "command": ..., "notice": ...}``. The list is what ``GET
 /api/v1/commands`` gives the composer's autocomplete.
 """
 
@@ -11,15 +13,14 @@ import re
 from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 
-from . import channels, messaging, people_status
+from . import channels, people_status
 from .models import Conversation, User, db
-from .serialize import message_json
 from .validation import refuse
 
 bp = Blueprint("commands", __name__, url_prefix="/api/v1")
 
-COMMAND_RE = re.compile(r"^/([a-z]+)(?:\s+(.*))?$", re.S)
-SHRUG = r"¯\_(ツ)_/¯"
+# Carried out by the apps: the server never sees message text.
+IN_APP = ("me", "shrug")
 
 COMMANDS = [
     ("me", "[text]", "Say something in the third person"),
@@ -41,10 +42,6 @@ COMMANDS = [
 @login_required
 def listing():
     return jsonify(commands=[{"name": n, "usage": u, "description": d} for n, u, d in COMMANDS])
-
-
-def _post(conv, mine, text, thread_id, kind="text"):
-    return {"message": message_json(messaging.post(conv, mine, text, thread_id, kind=kind))}
 
 
 def _ids(rest: str, pattern: str) -> list[int]:
@@ -110,8 +107,6 @@ def _rename(conv, mine, rest, _thread):
 
 
 HANDLERS = {
-    "me": lambda c, m, rest, t: _post(c, m, rest, t, kind="me"),
-    "shrug": lambda c, m, rest, t: _post(c, m, f"{rest} {SHRUG}".strip(), t),
     "topic": _channel_only(_text_field("topic")),
     "purpose": _channel_only(_text_field("purpose")),
     "rename": _channel_only(_rename),
@@ -125,15 +120,11 @@ HANDLERS = {
 }
 
 
-def run(conv, mine, text: str, thread_id):
-    if not text.startswith("/"):
-        return None
-    match = COMMAND_RE.match(text.rstrip())
-    if not match or "/" in text.split()[0][1:]:
-        return None
-    name, rest = match.group(1), (match.group(2) or "").strip()
+def run(conv, mine, name, args, thread_id):
+    name = name.strip().lstrip("/").lower() if isinstance(name, str) else ""
+    rest = args.strip() if isinstance(args, str) else ""
     handler = HANDLERS.get(name)
-    if handler is None:
+    if name in IN_APP or handler is None:
         refuse(f"/{name} isn't a command. To send it as a message, start it with a space.")
     if thread_id and name in ("topic", "purpose", "rename"):
         refuse(f"/{name} works in the channel, not in a thread.")

@@ -1,12 +1,14 @@
 /* Editing a message where it stands: its text becomes a box, Enter saves,
  * Escape puts it back. */
-import { patch } from "./api.js";
 import { toEditable } from "./format.js";
+import { edit } from "./outgoing.js";
 import { el } from "./names.js";
 import { toastError } from "./toast.js";
 
-export function startEdit(m) {
-  var row = document.querySelector('.msg[data-id="' + m.id + '"]');
+// within: the list it's edited in (a reply sent to the channel too is drawn
+// in both the channel and the thread pane).
+export function startEdit(m, within) {
+  var row = (within || document).querySelector('.msg[data-id="' + m.id + '"]');
   var body = row && row.querySelector(".msg-body");
   if (!body || row.classList.contains("is-editing")) return;
   row.classList.add("is-editing");
@@ -31,7 +33,7 @@ export function startEdit(m) {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
       if (input.value.trim() === toEditable(m.text).trim()) { finish(); return; }
-      patch("/api/v1/messages/" + m.id, { text: input.value }).then(finish, toastError);
+      edit(m, input.value).then(finish, toastError);
     }
   });
   input.addEventListener("input", function () {

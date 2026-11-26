@@ -1,5 +1,6 @@
 {# The image viewer: a message's image at full size, stepping through the
-   images loaded around it (lightbox.js). #}
+   images loaded around it (lightbox.js). The preview shows while the full
+   image is fetched and opened. #}
 <dialog class="lightbox" id="lightbox" data-restore="off" tabindex="-1" aria-label="Image viewer">
   <header class="lb-bar">
     <div class="lb-who">
@@ -11,13 +12,15 @@
     </div>
     <span class="lb-count" aria-live="polite"></span>
     <div class="lb-actions">
-      <a class="iconbtn lb-download" download aria-label="Download" title="Download">{{ icon("download") }}</a>
-      <a class="iconbtn lb-open" target="_blank" rel="noopener" aria-label="Open original in a new tab" title="Open original">{{ icon("external") }}</a>
+      <button type="button" class="iconbtn lb-download" aria-label="Download" title="Download">{{ icon("download") }}</button>
+      <button type="button" class="iconbtn lb-open" aria-label="Open original in a new tab" title="Open original">{{ icon("external") }}</button>
       <button type="button" class="iconbtn" data-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
     </div>
   </header>
   <div class="lb-stage">
     <img class="lb-img" alt="">
+    <span class="lb-spin" hidden>{{ icon("loading") }}</span>
+    <p class="lb-error" role="alert" hidden></p>
     <button type="button" class="lb-nav lb-prev" aria-label="Previous image" title="Previous (Left arrow)">{{ icon("back") }}</button>
     <button type="button" class="lb-nav lb-next" aria-label="Next image" title="Next (Right arrow)">{{ icon("next") }}</button>
   </div>

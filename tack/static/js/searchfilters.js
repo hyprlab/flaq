@@ -6,6 +6,7 @@ import { fold, score } from "./match.js";
 import { avatar, convIcon, convLabel, el } from "./names.js";
 import { closePopover, openPopover } from "./popover.js";
 import { hasOn, mods, toggleHas, withMod } from "./searchmods.js";
+import { conversationNamed, inValue, personByHandle } from "./searchplaces.js";
 import { state } from "./store.js";
 
 var HAS = [["file", "Files"], ["image", "Images"], ["link", "Links"], ["pin", "Pinned"]];
@@ -25,20 +26,6 @@ function menuChip(label, on, onClick) {
   b.setAttribute("aria-haspopup", "true");
   b.appendChild(icon("chevron-down", "sf-chev"));
   return b;
-}
-
-function personByHandle(value) {
-  var handle = value.replace(/^[<@]+|>$/g, "").toLowerCase();
-  if (handle === "me") return state.me;
-  return Array.from(state.users.values()).find(function (u) { return u.handle === handle; });
-}
-
-// The conversation as the in: modifier names it: #name, @handle, or @a,@b.
-function inValue(c) {
-  if (c.kind === "channel" || c.kind === "private") return "#" + c.name;
-  var others = (c.member_ids || []).filter(function (id) { return id !== state.me.id; });
-  if (!others.length) return "@me";
-  return others.map(function (id) { return "@" + (state.users.get(id) || {}).handle; }).join(",");
 }
 
 function option(face, label, onPick) {
@@ -99,9 +86,7 @@ function fromChip(q, change) {
 }
 
 function inChip(q, change) {
-  var value = (mods(q).in || [])[0], c = value && Array.from(state.convs.values()).find(function (x) {
-    return x.membership && inValue(x).toLowerCase() === value.toLowerCase();
-  });
+  var value = (mods(q).in || [])[0], c = value && conversationNamed(value);
   var label = value ? "In: " + (c ? convLabel(c) : value) : "In";
   return menuChip(label, !!value, function (b) {
     picker(b, "Find a conversation", "Anywhere", conversations(), function (v) { change(withMod(q, "in", v ? [v] : [])); });

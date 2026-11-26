@@ -1,12 +1,13 @@
-"""Reading a search query: its words, and the modifiers that narrow it.
+"""Reading a search's modifiers, which narrow it by what the server knows.
 
-Modifiers are Slack's: ``from:@ana`` (or ``from:me``), ``in:#general``,
-``in:@ana`` (the direct message with Ana), ``in:@ana,@bo`` (the group
-message with both), ``has:file|image|link|pin``, and ``before:``,
-``after:``, ``on:`` with a ``YYYY-MM-DD`` date, ``today`` or ``yesterday``.
-Days are the searcher's own, in their time zone. A word written ``-word``
-leaves out messages that have it. Modifiers of the same kind are alternatives
-(``from:@a from:@b`` is either); different kinds all apply.
+The words of a search never arrive here: the app sends their hashes instead
+(search.py). What arrives as text are Slack's modifiers: ``from:@ana`` (or
+``from:me``), ``in:#general``, ``in:@ana`` (the direct message with Ana),
+``in:@ana,@bo`` (the group message with both), ``has:file|image|link|pin``,
+and ``before:``, ``after:``, ``on:`` with a ``YYYY-MM-DD`` date, ``today`` or
+``yesterday``. Days are the searcher's own, in their time zone. Modifiers of
+the same kind are alternatives (``from:@a from:@b`` is either); different
+kinds all apply. Anything else in the text is ignored.
 """
 
 from dataclasses import dataclass, field
@@ -18,14 +19,11 @@ from flask_login import current_user
 from .models import Conversation, User, db
 
 NAMES = ("from", "in", "has", "before", "after", "on")
-HAS = ("file", "image", "link", "pin")
-MAX_WORDS = 12
+MAX_MODS = 20
 
 
 @dataclass
 class Query:
-    text: str = ""  # the words to find
-    exclude: str = ""  # the words to leave out
     mods: dict = field(default_factory=dict)
 
     @property
@@ -34,19 +32,14 @@ class Query:
 
 
 def parse(q: str) -> Query:
-    """Split what was typed into words, words to leave out, and modifiers."""
-    plain, minus, mods = [], [], {}
-    for part in q.split():
+    """The modifiers in q, by name, at most twenty of them."""
+    mods: dict[str, list[str]] = {}
+    for part in q[:2000].split()[:MAX_MODS]:
         name, sep, value = part.partition(":")
         name = name.lower()
-        if sep and name in NAMES:
-            if value.strip("@#<>,"):
-                mods.setdefault(name, []).append(value)
-        elif part.startswith("-") and len(part) > 1:
-            minus.append(part[1:])
-        else:
-            plain.append(part)
-    return Query(" ".join(plain[:MAX_WORDS]), " ".join(minus[:MAX_WORDS]), mods)
+        if sep and name in NAMES and value.strip("@#<>,"):
+            mods.setdefault(name, []).append(value)
+    return Query(mods)
 
 
 def _handle(value: str) -> str:

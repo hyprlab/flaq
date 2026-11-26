@@ -5,6 +5,10 @@ import pytest
 
 from tack.models import User
 
+from .conftest import auth_for, person, token_for
+from .e2e_client import tc
+from .test_admin import signs_in as signs_in_as
+
 
 def me(app) -> User:
     with app.app_context():
@@ -83,53 +87,86 @@ def test_preferences_render_in_their_section(client, post, admin):
 
 
 # ———— password ————
+# The page derives both secrets from the passwords and seals the same key
+# backup under the new one (docs/ENCRYPTION.md); change() does what it does.
+
+OUTDATED = "This app is out of date. Reload the page."
+WRONG = "Your current password isn't right."
 
 
-def sign_in(app, username, password) -> int:
-    from .conftest import token_for
-
-    other = app.test_client()
-    token = token_for(other)
-    return other.post("/login", data={"_csrf": token, "username": username, "password": password}).status_code
-
-
-@pytest.mark.parametrize("body", [{"current": "wrong", "new": "password2"}, {"new": "password2"}])
-def test_the_current_password_must_be_right(post, admin, body):
-    resp = post("/account/password", body)
-    assert resp.status_code == 403
-    assert resp.get_json() == {"error": "Current password is wrong."}
+def change(p, old_password: str, new_password: str, **override):
+    """Change a Person's password as Settings > Account does."""
+    old_auth, old_key = p.auth(old_password)
+    new_auth, new_key = p.auth(new_password)
+    backup = p.ok("GET", "/api/v1/keys/identity")["key_backup"]
+    sealed = tc.Identity.from_backup(backup, old_key, p.id).backup(new_key, p.id) if backup else None
+    body = {"current": old_auth, "new": new_auth, "key_backup": sealed, **override}
+    status, data, _ = p.call("POST", "/account/password", body)
+    return status, data
 
 
-@pytest.mark.parametrize("new", ["", "short", "1234567"])
-def test_a_new_password_needs_eight_characters(post, admin, new):
-    resp = post("/account/password", {"current": "password1", "new": new})
-    assert resp.status_code == 400
-    assert resp.get_json() == {"error": "New passwords need at least 8 characters."}
+def signs_in(app, password: str) -> bool:
+    return signs_in_as(app, "admin@example.com", password)
 
 
-def test_a_missing_new_password_is_too_short(post, admin):
-    resp = post("/account/password", {"current": "password1"})
-    assert resp.status_code == 400
+@pytest.mark.parametrize("current", ["wrong-password", "password2"])
+def test_the_current_password_must_be_right(app, ada, current):
+    assert change(ada, "password1", "password3", current=auth_for(app, "admin@example.com", current)) == (
+        403,
+        {"error": WRONG},
+    )
+    assert signs_in(app, "password1")
 
 
-def test_changing_the_password(app, post, admin):
-    assert post("/account/password", {"current": "password1", "new": "password2"}).get_json() == {"ok": True}
-    assert sign_in(app, "admin@example.com", "password1") == 401
-    assert sign_in(app, "admin@example.com", "password2") == 302
+@pytest.mark.parametrize("field", ["current", "new"])
+@pytest.mark.parametrize("sent", ["", None, "password2", "x" * 43 + "!"])
+def test_only_derived_secrets_are_taken(app, ada, field, sent):
+    """A page that sends a password itself is out of date: refused, nothing changed."""
+    assert change(ada, "password1", "password2", **{field: sent}) == (400, {"error": OUTDATED})
+    assert signs_in(app, "password1")
+
+
+@pytest.mark.parametrize("backup", [None, "", "short", 7])
+def test_an_account_with_keys_must_send_its_backup(app, ada, backup):
+    """All or nothing: a password whose backup didn't come along would lock the keys away."""
+    status, data = change(ada, "password1", "password2", key_backup=backup)
+    assert status == 400 and data == {"error": "That key backup is malformed."}
+    assert signs_in(app, "password1") and not signs_in(app, "password2")
+
+
+def test_changing_the_password_keeps_the_keys_and_the_history(app, ada):
+    general = ada.ok("GET", "/api/v1/conversations")["conversations"][0]["id"]
+    ada.send(general, "Written under the old password")
+    assert change(ada, "password1", "password2") == (200, {"ok": True})
+    assert not signs_in(app, "password1") and signs_in(app, "password2")
+    again = person(app, "admin@example.com", "password2").login()
+    # The same identity, opened with the new password: nothing to share again.
+    assert (again.version, again.identity.public_key) == (ada.version, ada.identity.public_key)
+    assert again.history(general)[-1] == "Written under the old password"
+    with app.app_context():
+        assert me(app).keys_version == 1
+
+
+def test_an_account_without_keys_yet_changes_the_password_alone(app, post, admin):
+    old, new = auth_for(app, "admin@example.com"), auth_for(app, "admin@example.com", "password2")
+    assert post("/account/password", {"current": old, "new": new}).get_json() == {"ok": True}
+    assert signs_in(app, "password2") and me(app).key_backup is None
+
+
+def password_body(app, current="password1", new="password2"):
+    return {
+        "current": auth_for(app, "admin@example.com", current),
+        "new": auth_for(app, "admin@example.com", new),
+    }
 
 
 def test_a_remembered_session_stays_remembered(app, csrf):
-    from .conftest import token_for
-
     client = app.test_client()
     token = token_for(client)
-    client.post(
-        "/setup", json={"username": "admin@example.com", "password": "password1"}, headers={"X-CSRF": token}
-    )
+    body = {"username": "admin@example.com", "auth": auth_for(app, "admin@example.com")}
+    client.post("/setup", json=body, headers={"X-CSRF": token})
     assert client.get_cookie("remember_token") is not None
-    resp = client.post(
-        "/account/password", json={"current": "password1", "new": "password2"}, headers={"X-CSRF": token}
-    )
+    resp = client.post("/account/password", json=password_body(app), headers={"X-CSRF": token})
     assert resp.status_code == 200
     client.delete_cookie("session")
     # The new remember-me cookie alone signs the browser back in.
@@ -138,11 +175,9 @@ def test_a_remembered_session_stays_remembered(app, csrf):
 
 def test_a_session_without_remember_me_gets_no_cookie(app, client, csrf, admin):
     client.post("/logout", headers={"X-CSRF": csrf})
-    token = csrf
-    client.post("/login", data={"_csrf": token, "username": "admin@example.com", "password": "password1"})
+    body = {"username": "admin@example.com", "auth": auth_for(app, "admin@example.com")}
+    client.post("/login", json=body, headers={"X-CSRF": csrf})
     client.delete_cookie("remember_token")
-    resp = client.post(
-        "/account/password", json={"current": "password1", "new": "password2"}, headers={"X-CSRF": token}
-    )
+    resp = client.post("/account/password", json=password_body(app), headers={"X-CSRF": csrf})
     assert resp.status_code == 200
     assert client.get_cookie("remember_token") is None

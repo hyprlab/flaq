@@ -17,7 +17,7 @@ def boot_of(html: str) -> dict:
 def test_bootstrap_contents(app):
     ada, grace = team(app)
     general = ada.channel("general")["id"]
-    root = grace.say(general, "hello @ada")
+    root = grace.say(general, f"hello <@{ada.id}>")
     ada.say(general, "reply", thread_id=root["id"])
     grace.say(general, "again", thread_id=root["id"])
     ada.ok("POST", f"/api/v1/messages/{root['id']}/save")

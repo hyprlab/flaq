@@ -3,7 +3,7 @@ and a new password ends the account's other sessions."""
 
 from tack.models import Setting, db
 
-from .conftest import token_for
+from .conftest import auth_for, token_for
 
 
 def test_a_savepoint_rolls_back_with_its_transaction(app):
@@ -27,23 +27,20 @@ def test_a_savepoint_rolls_back_with_its_transaction(app):
 
 def test_a_new_password_ends_the_other_sessions(app, client, csrf, admin):
     other = app.test_client()
-    tok = token_for(other)
-    other.post(
-        "/login",
-        data={"_csrf": tok, "username": "admin@example.com", "password": "password1", "remember": "on"},
-    )
+    body = {"username": "admin@example.com", "auth": auth_for(app, "admin@example.com"), "remember": True}
+    other.post("/login", json=body, headers={"X-CSRF": token_for(other)})
     json = {"Accept": "application/json"}
     assert other.get("/api/v1/me", headers=json).status_code == 200
-    resp = client.post(
-        "/account/password", json={"current": "password1", "new": "password2"}, headers={"X-CSRF": csrf}
-    )
-    assert resp.status_code == 200
+
+    def change(current, new):
+        secrets = {
+            "current": auth_for(app, "admin@example.com", current),
+            "new": auth_for(app, "admin@example.com", new),
+        }
+        return client.post("/account/password", json=secrets, headers={"X-CSRF": csrf}).status_code
+
+    assert change("password1", "password2") == 200
     assert client.get("/api/v1/me", headers=json).status_code == 200  # this session stays
     assert other.get("/api/v1/me", headers=json).status_code == 401  # that one ends, cookie and all
     # CSRF survives the fresh sign-in.
-    assert (
-        client.post(
-            "/account/password", json={"current": "password2", "new": "password3"}, headers={"X-CSRF": csrf}
-        ).status_code
-        == 200
-    )
+    assert change("password2", "password3") == 200

@@ -7,7 +7,7 @@ import pytest
 from flask import abort
 from werkzeug.exceptions import Forbidden, MethodNotAllowed
 
-from .conftest import token_for
+from .conftest import auth_for, token_for
 
 SESSION_EXPIRED = {"error": "Your session expired. Reload the page and try again."}
 SIGNED_OUT = {"error": "You are signed out. Reload the page to sign in again."}
@@ -167,7 +167,8 @@ def test_before_setup_static_files_and_health_are_served(client):
 
 
 def test_the_wizard_post_needs_the_token(client):
-    resp = client.post("/setup", json={"username": "a@example.com", "password": "password1"})
+    body = {"username": "a@example.com", "auth": auth_for(client.application, "a@example.com")}
+    resp = client.post("/setup", json=body)
     assert resp.status_code == 400 and resp.get_json() == SESSION_EXPIRED
 
 
@@ -192,9 +193,8 @@ def failing_app(app):
 def signed_in(failing_app):
     client = failing_app.test_client()
     token = token_for(client)
-    client.post(
-        "/setup", json={"username": "a@example.com", "password": "password1"}, headers={"X-CSRF": token}
-    )
+    body = {"username": "a@example.com", "auth": auth_for(failing_app, "a@example.com")}
+    client.post("/setup", json=body, headers={"X-CSRF": token})
     return client, token
 
 

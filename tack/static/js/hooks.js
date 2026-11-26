@@ -9,7 +9,7 @@
  *   message:toolbar (bar, msg)                 reactions: the quick-reaction drawer
  *   format:text (box)                          emoji: :shortcodes: (rewrites box.html)
  *   composer:tools (composer)                  files, emoji: buttons in the toolbar
- *   composer:files (composer) -> [ids]         files: what to send with the text
+ *   composer:files (composer) -> [entries]     files: sealed uploads to send, {id, key, name, ...}
  *   composer:sent (composer)                   files: clear the tray
  *   composer:drop (composer, files)            files: dropped or pasted files
  *   composer:target (composer)                 files: moved to another conversation or thread
@@ -17,6 +17,7 @@
  *   composer:unsent (composer, fileIds)        files: the send failed, put the files back
  *   conversation:files (convId, root)          files: the details dialog's list of files
  *   profile:open (userId, anchor)              people: the profile card (profile.js)
+ *   profile:extra (box, user)                  e2e-safety: "Security code" on a profile
  *   conversation:details (convId, tab)         channels: the details dialog (details.js)
  *   picker:open (anchor, onPick)               emoji: the emoji picker
  *   message:new (msg, conv)                    notify: a notification, a sound

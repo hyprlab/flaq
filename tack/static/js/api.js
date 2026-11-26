@@ -1,6 +1,11 @@
 /* Talking to the server. Every call goes through here, so the CSRF header and
  * the {"error": "..."} convention live in exactly one place. */
+import { first, has } from "./hooks.js";
+
 var CSRF = (document.querySelector('meta[name="csrf"]') || {}).content || "";
+
+// Every answer's messages are opened before anyone reads them (e2e-open.js).
+function opened(data) { return has("e2e:open") ? first("e2e:open", data) : Promise.resolve(data); }
 
 function send(method, url, body) {
   return request(url, {
@@ -46,8 +51,12 @@ export function upload(url, form, onProgress, signal) {
 function request(url, opts) {
   return fetch(url, opts).then(function (resp) {
     return resp.json().catch(function () { return {}; }).then(function (data) {
-      if (!resp.ok) throw new Error(data.error || "Something went wrong.");
-      return data;
+      if (!resp.ok) {
+        var err = new Error(data.error || "Something went wrong.");
+        err.status = resp.status;
+        throw err;
+      }
+      return opened(data);
     });
   }, function () {
     throw new Error("Can't reach the server.");

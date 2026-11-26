@@ -84,7 +84,8 @@ function onBackdropClick(dialog, close) {
 }
 
 document.querySelectorAll("dialog").forEach(function (dialog) {
-  onBackdropClick(dialog, function () { closeDialog(dialog); });
+  // The unlock dialog stays until the keys are open.
+  if (dialog.id !== "unlock-modal") onBackdropClick(dialog, function () { closeDialog(dialog); });
   dialog.querySelectorAll("[data-close]").forEach(function (btn) {
     btn.addEventListener("click", function () { closeDialog(dialog); });
   });

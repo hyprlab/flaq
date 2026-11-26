@@ -77,7 +77,8 @@ def verify_form() -> bool:
     keys = config()
     if keys is None:
         return True
-    ok, _ = siteverify(keys["secret_key"], request.form.get("cf-turnstile-response", ""))
+    sent = (request.get_json(silent=True) or {}) if request.is_json else request.form
+    ok, _ = siteverify(keys["secret_key"], str(sent.get("cf-turnstile-response") or ""))
     return ok
 
 

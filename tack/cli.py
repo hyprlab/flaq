@@ -24,6 +24,7 @@ from flask.cli import with_appcontext
 
 from . import turnstile as turnstile_feature
 from .models import User, db, set_setting
+from .passwords import auth_secret
 from .validation import EMAIL_RE, password_problem
 
 
@@ -55,7 +56,7 @@ def create_user(username, name, admin):
         raise click.ClickException("The username must be an email address.")
     if User.find(username):
         raise click.ClickException(f"{username} already exists.")
-    User.create(username, _ask_password(), name=name, is_admin=admin)
+    User.create_with_password(username, _ask_password(), name=name, is_admin=admin)
     click.echo(f"Created {username}{' (admin)' if admin else ''}.")
 
 
@@ -63,13 +64,18 @@ def create_user(username, name, admin):
 @with_appcontext
 @click.argument("username")
 def reset_password(username):
-    """Set a new password for an account."""
+    """Set a new password for an account. Its messages stay readable once a
+    teammate's app shares the keys again with the new identity."""
     user = User.find(username)
     if not user:
         raise click.ClickException(f"No account called {username}.")
-    user.set_password(_ask_password())
+    user.set_password(auth_secret(_ask_password(), user.kdf_salt, user.kdf_iterations))
+    user.forget_identity()
     db.session.commit()
-    click.echo(f"Password updated for {user.username}.")
+    click.echo(
+        f"Password updated for {user.username}. When they sign in with it, their messages unlock "
+        "again as soon as a teammate's app is online."
+    )
 
 
 @click.command("backup")
@@ -102,7 +108,7 @@ def backup(destination: Path):
         src.close()
     click.echo(f"Backed up to {destination} ({destination.stat().st_size // 1024} KB).")
     click.echo(
-        "Message text in it is encrypted: keep the master key with it. "
+        "Messages in it are end-to-end encrypted, so only your team's apps can read them. "
         f"Uploaded files are not in it; they are in {current_app.config['FILES_DIR']}."
     )
 

@@ -1,8 +1,10 @@
 /* Settings > Preferences and Account: compact messages, which key sends,
  * and the password. The theme is theme.js's. A preference applies at once
  * and rolls back with an error if the server refuses it. */
-import { api, patch } from "./api.js";
+import { api, get, patch } from "./api.js";
 import { formError } from "./dom.js";
+import { newPasswordProblem, working } from "./e2e-form.js";
+import { derive, reseal } from "./e2e-identity.js";
 import { state, upsertUser } from "./store.js";
 import { toast, toastError } from "./toast.js";
 
@@ -43,18 +45,39 @@ document.querySelectorAll('input[name="enter_sends"]').forEach(function (radio) 
   });
 });
 
+var WRONG_CURRENT = "Your current password isn't right.";
+
+// The same keys under the new password: the backup is opened with the
+// current one and sealed with the new one here, and the server only ever
+// sees both sign-in secrets and the sealed backup (docs/ENCRYPTION.md).
+async function changePassword(current, next) {
+  var email = state.me.email, old = await derive(email, current), fresh = await derive(email, next);
+  var backup = (await get("/api/v1/keys/identity")).key_backup, sealed = null;
+  if (backup) {
+    try { sealed = await reseal(backup, old.backupKey, fresh.backupKey, state.me.id); } catch (_) {
+      throw new Error(WRONG_CURRENT);
+    }
+  }
+  await api("/account/password", { current: old.auth, new: fresh.auth, key_backup: sealed });
+}
+
+function passwordProblem() {
+  return newPasswordProblem(document.getElementById("pw-new").value, document.getElementById("pw-confirm").value);
+}
+
 var passwordForm = document.getElementById("password-form");
 if (passwordForm) {
   passwordForm.addEventListener("submit", function (e) {
     e.preventDefault();
-    var errEl = document.getElementById("pw-error");
-    errEl.hidden = true;
-    api("/account/password", {
-      current: document.getElementById("pw-current").value,
-      new: document.getElementById("pw-new").value
-    }).then(function () {
-      passwordForm.reset();
-      toast("Password updated");
-    }).catch(function (err) { formError(errEl, err.message); });
+    var errEl = document.getElementById("pw-error"), btn = passwordForm.querySelector('[type="submit"]');
+    formError(errEl, passwordProblem());
+    if (!errEl.hidden || btn.disabled) return;
+    working(btn, "Updating…");
+    changePassword(document.getElementById("pw-current").value, document.getElementById("pw-new").value)
+      .then(function () {
+        passwordForm.reset();
+        toast("Password updated");
+      }, function (err) { formError(errEl, err.message); })
+      .finally(function () { working(btn, null); });
   });
 }

@@ -60,3 +60,26 @@ def test_documentation_check_passes():
         [sys.executable, str(ROOT / "tools" / "check-docs.py")], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.slow
+def test_the_load_tool_delivers_ciphertext_that_opens(tmp_path):
+    """tools/loadtest.py against the app under gunicorn: every message reaches
+    every other socket, and each receiver opens it with its own key."""
+    import json
+
+    from .core_support import Gunicorn
+
+    with Gunicorn(tmp_path) as server:
+        args = [server.url, "--clients", "4", "--duration", "2", "--rate", "4", "--sample", "1", "--json"]
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "loadtest.py"), *args],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    assert report["keys_opened"] == report["sockets_open"] == 4 and report["errors"] == {}
+    assert report["deliveries_missed"] == 0
+    assert report["deliveries_opened"] == report["deliveries_expected"] == 3 * report["messages_posted"]

@@ -1,5 +1,5 @@
 """Load test: many clients on sockets, some of them posting, and how long a
-message takes to reach everyone.
+message takes to reach everyone, end-to-end encrypted as real apps are.
 
     .venv/bin/python tools/loadtest.py http://127.0.0.1:8000 --clients 300 \\
         --duration 30 --rate 10
@@ -9,19 +9,29 @@ What it does, against a running Tack server:
 1. Makes (or reuses) N accounts, loadtest-0001@example.com and on, with
    --password. A fresh install is set up first, with the --admin account. New
    accounts are made with the admin's token through /admin/users, so
-   registration may be closed; every account then gets a bearer token.
-2. Opens N sockets on /api/v1/ws with those tokens and waits for each hello
+   registration may be closed. Every account signs in for a bearer token with
+   the secret derived from the password, and makes its keys the first time
+   (tools/loadtest_accounts.py).
+2. Starts a fresh epoch of #general's key, wrapped for every member, and has
+   each account open its own envelope.
+3. Opens N sockets on /api/v1/ws with those tokens and waits for each hello
    (the connect time).
-3. For --duration seconds posts --rate messages a second into #general,
-   spread over --senders of the clients (a share, default 0.1).
-4. Times each message from just before its POST to its message.new on every
+4. For --duration seconds posts --rate messages a second into #general,
+   spread over --senders of the clients (a share, default 0.1), each sealed
+   with tools/tackcrypto.py: the server only ever sees ciphertext.
+5. Times each message from just before its POST to its message.new on every
    other socket, and reports p50/p95/p99 of those deliveries, of the time
    until the last socket had it, and of the POST itself; plus connect times,
-   deliveries missed, and errors. --json prints the same as one JSON object.
+   deliveries missed, and errors. A --sample share of deliveries is opened by
+   the receiving account with its own key, signature checked, to prove real
+   ciphertext arrived. --json prints the same as one JSON object.
 
 Everything runs in one process under gevent (a greenlet per socket), so it
 needs only the project's .venv. Raise the open-file limit for big runs
-(``ulimit -n 4096``). The accounts stay; a second run reuses them.
+(``ulimit -n 4096``). Signing in derives each account's key from its password
+at the server's cost (KDF_ITERATIONS), which takes a while for hundreds of
+accounts; a test server may set it lower. The accounts stay; a second run
+reuses them.
 """
 
 from gevent import monkey
@@ -31,13 +41,16 @@ monkey.patch_all()
 import argparse  # noqa: E402
 import contextlib  # noqa: E402
 import json  # noqa: E402
+import random  # noqa: E402
 import statistics  # noqa: E402
 import time  # noqa: E402
 from collections import defaultdict  # noqa: E402
 
 import gevent  # noqa: E402
 import requests  # noqa: E402
+import tackcrypto as tc  # noqa: E402
 from gevent.pool import Pool  # noqa: E402
+from loadtest_accounts import Account, Server, accounts, new_epoch, open_keys  # noqa: E402
 from simple_websocket import Client, ConnectionClosed  # noqa: E402
 
 GRACE = 10.0  # seconds to wait for stragglers after the last post
@@ -45,13 +58,15 @@ GRACE = 10.0  # seconds to wait for stragglers after the last post
 
 class Stats:
     def __init__(self):
-        self.sent: dict[str, float] = {}  # marker -> monotonic time before the POST
+        self.sent: dict[str, float] = {}  # a message's nonce -> monotonic time before the POST
+        self.texts: dict[str, str] = {}  # a message's nonce -> what it says
         self.post_ms: list[float] = []
         self.delivery_ms: list[float] = []
         self.received: dict[str, int] = defaultdict(int)
         self.last_ms: dict[str, float] = {}
         self.expected: dict[str, int] = {}
         self.connect_ms: list[float] = []
+        self.opened = 0
         self.errors: dict[str, int] = defaultdict(int)
 
     def error(self, kind: str) -> None:
@@ -71,72 +86,24 @@ def percentiles(values: list[float]) -> dict:
     }
 
 
-class Server:
-    def __init__(self, base: str, password: str):
-        self.base, self.password = base.rstrip("/"), password
+class Room:
+    """#general as the run uses it: its id, the epoch, and the signing keys
+    receivers check senders against."""
 
-    def token(self, email: str, password: str | None = None) -> str | None:
-        body = {"email": email, "password": password or self.password, "device": "loadtest"}
-        resp = requests.post(self.base + "/api/v1/auth/token", json=body, timeout=60)
-        return resp.json()["token"] if resp.status_code == 201 else None
-
-    def set_up(self, admin: str, password: str) -> None:
-        """Run the setup wizard if this is a fresh install."""
-        http = requests.Session()
-        page = http.get(self.base + "/login", timeout=30)
-        if "/setup" not in page.url:
-            return
-        csrf = page.text.split('name="csrf" content="', 1)[1].split('"', 1)[0]
-        body = {"username": admin, "password": password, "name": "Load Admin", "worker_minutes": 0}
-        http.post(self.base + "/setup", json=body, headers={"X-CSRF": csrf}, timeout=60).raise_for_status()
-
-    def create(self, admin_token: str, email: str, name: str) -> None:
-        body = {"username": email, "password": self.password, "name": name}
-        headers = {"Authorization": f"Bearer {admin_token}"}
-        resp = requests.post(self.base + "/admin/users", json=body, headers=headers, timeout=60)
-        if resp.status_code not in (200, 409):
-            raise RuntimeError(f"could not make {email}: {resp.status_code} {resp.text[:200]}")
-
-    def general(self, token: str) -> int:
-        headers = {"Authorization": f"Bearer {token}"}
-        convs = requests.get(self.base + "/api/v1/conversations", headers=headers, timeout=60).json()
-        return next(c["id"] for c in convs["conversations"] if c["name"] == "general")
-
-
-def accounts(server: Server, args) -> list[str]:
-    """A bearer token for each of the N accounts, making those missing."""
-    admin_email, _, admin_password = args.admin.partition(":")
-    server.set_up(admin_email, admin_password)
-    admin_token = None
-
-    def one(n: int) -> str:
-        nonlocal admin_token
-        email = f"loadtest-{n:04d}@example.com"
-        token = server.token(email)
-        if token is None:
-            admin_token = admin_token or server.token(admin_email, admin_password)
-            if admin_token is None:
-                raise SystemExit(
-                    f"Could not sign in as the admin {admin_email}; pass --admin EMAIL:PASSWORD."
-                )
-            server.create(admin_token, email, f"Load Test {n}")
-            token = server.token(email)
-        return token
-
-    return list(Pool(args.concurrency).imap(one, range(1, args.clients + 1)))
+    def __init__(self, conv_id: int, epoch: int, signers: dict, sample: float):
+        self.id, self.epoch, self.signers, self.sample = conv_id, epoch, signers, sample
 
 
 class Socket:
-    def __init__(self, server: Server, token: str, stats: Stats):
-        self.server, self.token, self.stats = server, token, stats
+    def __init__(self, server: Server, account: Account, room: Room, stats: Stats):
+        self.server, self.account, self.room, self.stats = server, account, room, stats
         self.ws = None
-        self.user_id = 0
 
     def open(self) -> bool:
         url = self.server.base.replace("http", "ws", 1) + "/api/v1/ws?client=loadtest"
         start = time.monotonic()
         try:
-            self.ws = Client.connect(url, headers={"Authorization": f"Bearer {self.token}"})
+            self.ws = Client.connect(url, headers=self.account.headers)
             hello = json.loads(self.ws.receive(timeout=60) or "{}")
         except Exception:
             self.stats.error("connect")
@@ -144,7 +111,6 @@ class Socket:
         if hello.get("type") != "hello":
             self.stats.error("no hello")
             return False
-        self.user_id = hello["user_id"]
         self.stats.connect_ms.append((time.monotonic() - start) * 1000)
         return True
 
@@ -159,24 +125,55 @@ class Socket:
                 self.arrived(json.loads(raw)["message"])
 
     def arrived(self, message: dict) -> None:
-        marker = message["text"].rsplit(" ", 1)[-1]
-        start = self.stats.sent.get(marker)
-        if start is None or message["user_id"] == self.user_id:
+        nonce = (message.get("cipher") or {}).get("iv")
+        start = self.stats.sent.get(nonce)
+        if start is None or message["user_id"] == self.account.id:
             return
         ms = (time.monotonic() - start) * 1000
         self.stats.delivery_ms.append(ms)
-        self.stats.received[marker] += 1
-        self.stats.last_ms[marker] = ms
+        self.stats.received[nonce] += 1
+        self.stats.last_ms[nonce] = ms
+        if random.random() < self.room.sample:
+            self.check(message, self.stats.texts[nonce])
+
+    def check(self, message: dict, text: str) -> None:
+        """Open the message with this account's own key, as its app would."""
+        cipher = message["cipher"]
+        try:
+            signer = self.room.signers[(message["user_id"], cipher["kv"])]
+            payload = tc.open_message(cipher, self.account.secret, self.room.id, message["user_id"], signer)
+        except (KeyError, tc.Refused):
+            self.stats.error("did not open")
+            return
+        if payload.get("text") == text:
+            self.stats.opened += 1
+        else:
+            self.stats.error("opened to the wrong text")
 
 
-def post(server: Server, sender: Socket, conv_id: int, seq: int, live: int, stats: Stats) -> None:
-    marker = f"lt{seq}"
-    stats.expected[marker] = live - 1
-    stats.sent[marker] = start = time.monotonic()
-    url = f"{server.base}/api/v1/conversations/{conv_id}/messages"
-    headers = {"Authorization": f"Bearer {sender.token}"}
+def sealed(sender: Account, room: Room, text: str) -> dict:
+    """A message's body as the web client sends it (static/js/outgoing.js)."""
+    payload = {"text": text, "kind": "text", "files": []}
+    search = tc.keys_for(sender.secret, room.id, room.epoch)[1]
+    return {
+        "cipher": tc.seal(
+            payload, sender.secret, room.id, room.epoch, sender.id, sender.identity, sender.version
+        ),
+        "tokens": tc.index_tokens(text, search),
+        "mentions": [],
+        "mention_all": None,
+    }
+
+
+def post(server: Server, sender: Account, room: Room, seq: int, live: int, stats: Stats) -> None:
+    text = f"Load test message lt{seq}"
+    body = sealed(sender, room, text)
+    nonce = body["cipher"]["iv"]
+    stats.expected[nonce], stats.texts[nonce] = live - 1, text
+    stats.sent[nonce] = start = time.monotonic()
+    url = f"{server.base}/api/v1/conversations/{room.id}/messages"
     try:
-        resp = requests.post(url, json={"text": f"Load test message {marker}"}, headers=headers, timeout=60)
+        resp = requests.post(url, json=body, headers=sender.headers, timeout=60)
         ok = resp.status_code == 201
     except requests.RequestException:
         ok = False
@@ -184,27 +181,27 @@ def post(server: Server, sender: Socket, conv_id: int, seq: int, live: int, stat
         stats.post_ms.append((time.monotonic() - start) * 1000)
     else:
         stats.error("post")
-        stats.expected.pop(marker, None)
+        stats.expected.pop(nonce, None)
 
 
-def run_posts(server: Server, senders: list[Socket], live: int, args, stats: Stats) -> int:
+def run_posts(server: Server, senders: list[Account], room: Room, live: int, args, stats: Stats) -> int:
     """Post at the rate for the duration; each POST in its own greenlet."""
-    conv_id = server.general(senders[0].token)
     gap, seq, posts = 1.0 / args.rate, 0, []
     start = time.monotonic()
     while time.monotonic() - start < args.duration:
         sender = senders[seq % len(senders)]
-        posts.append(gevent.spawn(post, server, sender, conv_id, seq, live, stats))
+        posts.append(gevent.spawn(post, server, sender, room, seq, live, stats))
         seq += 1
         gevent.sleep(max(0.0, start + seq * gap - time.monotonic()))
     gevent.joinall(posts, timeout=60)
     return seq
 
 
-def report(stats: Stats, args, opened: int, posted: int) -> dict:
+def report(stats: Stats, args, opened: int, posted: int, keyed: int) -> dict:
     expected = sum(stats.expected.values())
     return {
         "clients": args.clients,
+        "keys_opened": keyed,
         "sockets_open": opened,
         "messages_posted": posted,
         "rate_per_s": args.rate,
@@ -214,6 +211,7 @@ def report(stats: Stats, args, opened: int, posted: int) -> dict:
         "everyone_had_it_ms": percentiles([stats.last_ms[m] for m in stats.expected if m in stats.last_ms]),
         "deliveries_expected": expected,
         "deliveries_missed": expected - sum(stats.received[m] for m in stats.expected),
+        "deliveries_opened": stats.opened,
         "errors": dict(stats.errors),
     }
 
@@ -227,33 +225,48 @@ def show(result: dict) -> None:
             print(f"{key:>20}: {value}")
 
 
-def main() -> None:
+def options() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("base_url")
     parser.add_argument("--clients", type=int, default=300)
     parser.add_argument("--duration", type=float, default=30, help="seconds of posting")
     parser.add_argument("--rate", type=float, default=10, help="messages a second, in total")
     parser.add_argument("--senders", type=float, default=0.1, help="share of clients that post")
+    parser.add_argument("--sample", type=float, default=0.02, help="share of deliveries opened and checked")
     parser.add_argument("--password", default="loadtest-password")
     parser.add_argument("--admin", default="loadtest-admin@example.com:loadtest-password")
     parser.add_argument("--concurrency", type=int, default=50, help="sign-ins and connects at once")
     parser.add_argument("--json", action="store_true")
-    args = parser.parse_args()
+    return parser.parse_args()
 
+
+def keyed_room(server: Server, people: list[Account], args) -> tuple[Room, int]:
+    """#general with a fresh epoch every account has opened its envelope of."""
+    conv_id = server.general(people[0])
+    epoch = new_epoch(server, people[0], conv_id)
+    signers = server.signers(people[0])
+    return Room(conv_id, epoch, signers, args.sample), open_keys(
+        server, people, conv_id, epoch, signers, args
+    )
+
+
+def main() -> None:
+    args = options()
     server, stats = Server(args.base_url, args.password), Stats()
-    tokens = accounts(server, args)
-    sockets = [Socket(server, token, stats) for token in tokens]
+    people = accounts(server, args)
+    room, keyed = keyed_room(server, people, args)
+    sockets = [Socket(server, account, room, stats) for account in people if account.secret]
     opened = [
         s for s, ok in zip(sockets, Pool(args.concurrency).imap(Socket.open, sockets), strict=True) if ok
     ]
     listeners = [gevent.spawn(s.listen) for s in opened]
     gevent.sleep(2)  # let the presence announcements of the connect settle
-    senders = opened[: max(1, int(len(opened) * args.senders))]
-    posted = run_posts(server, senders, len(opened), args, stats) if opened else 0
+    senders = [s.account for s in opened[: max(1, int(len(opened) * args.senders))]]
+    posted = run_posts(server, senders, room, len(opened), args, stats) if opened else 0
     deadline = time.monotonic() + GRACE
     while time.monotonic() < deadline and sum(stats.received.values()) < sum(stats.expected.values()):
         gevent.sleep(0.1)
-    result = report(stats, args, len(opened), posted)
+    result = report(stats, args, len(opened), posted, keyed)
     gevent.killall(listeners)
     for s in opened:
         with contextlib.suppress(Exception):

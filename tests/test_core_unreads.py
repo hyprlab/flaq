@@ -23,8 +23,8 @@ def test_unread_and_mentions_per_conversation(app):
     ada, grace, alan = team(app, 3)
     general, random = ada.channel("general")["id"], ada.channel("random")["id"]
     ada.say(general, "one")
-    ada.say(general, "two @grace")
-    ada.say(random, "@channel three")
+    ada.say(general, f"two <@{grace.id}>")
+    ada.say(random, "<!channel> three")
     grace.say(general, "my own")
     assert counts(app, grace) == {random: (1, 1)}  # her post read the channel
     assert counts(app, alan) == {general: (3, 0), random: (1, 1)}
@@ -44,7 +44,7 @@ def test_deleted_system_and_thread_messages_are_not_unread(app):
     ada, grace = team(app)
     general = ada.channel("general")["id"]
     root = grace.say(general, "root")
-    ada.say(general, "reply @grace", thread_id=root["id"])
+    ada.say(general, f"reply <@{grace.id}>", thread_id=root["id"])
     gone = ada.say(general, "gone")
     ada.ok("DELETE", f"/api/v1/messages/{gone['id']}")
     ada.ok("POST", "/api/v1/channels", {"name": "team", "member_ids": [grace.id]})
@@ -57,7 +57,7 @@ def test_a_mention_in_a_thread_is_the_threads_not_the_channels(app):
     ada, grace = team(app)
     general = ada.channel("general")["id"]
     root = ada.say(general, "root")
-    ada.say(general, "@grace look", thread_id=root["id"])
+    ada.say(general, f"<@{grace.id}> look", thread_id=root["id"])
     ada.say(general, "plain top-level")
     assert counts(app, grace) == {general: (2, 0)}
     assert thread_counts(app, grace) == {root["id"]: 1}

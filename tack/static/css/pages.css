@@ -1,4 +1,15 @@
-/* The card pages: sign-in, sign-up, the setup wizard and errors. */
+/* The card pages (sign-in, sign-up, the setup wizard and errors), busy
+   buttons, and the dialog that unlocks a browser's keys. */
+
+/* ————— A button at work: a spinner beside what is happening ————— */
+.btn-busy { display: inline-flex; align-items: center; gap: 9px; }
+.btn-busy::before {
+  content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: spin .75s linear infinite;
+}
+.btn[disabled]:has(.btn-busy:not([hidden])) { opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .btn-busy::before { animation-duration: 2s; } }
 
 /* ————— Auth, setup and error pages ————— */
 .auth-body { display: grid; place-items: center; min-height: 100dvh; padding: 24px; }
@@ -56,3 +67,71 @@
 .wiz-invite .btn { flex: none; }
 .wizard .pref-row { margin-bottom: 2px; }
 .auth-lede { text-align: center; font-size: 14.5px; color: var(--muted); margin: -14px 0 22px; }
+
+@media (max-width: 480px) {
+  .auth-body { padding: 16px; place-items: start center; }
+  .auth-card { border-radius: 18px; padding: 26px 20px 24px; margin-top: 4vh; }
+  .auth-mark { margin-bottom: 20px; }
+  .auth-card .field input, .unlock .field input { font-size: 16px; }  /* phones zoom into smaller text */
+}
+
+/* ————— Unlocking a browser's keys ————— */
+.unlock { width: min(400px, calc(100vw - 32px)); }
+.unlock-body { align-items: stretch; gap: 14px; padding: 28px 26px 22px; text-align: center; }
+.unlock-icon {
+  align-self: center; display: grid; place-items: center; width: 48px; height: 48px;
+  border-radius: 50%; background: var(--wash); color: var(--accent);
+}
+.unlock-icon svg { width: 22px; height: 22px; }
+.unlock-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+.unlock-text { font-size: 14px; line-height: 1.5; color: var(--muted); margin-top: -6px; }
+.unlock .field { text-align: left; }
+.unlock-alt { line-height: 1.6; }
+
+/* ————— Trusting keys: the security code, its profile entry, the notice ————— */
+.profile-safety {
+  display: flex; align-items: center; gap: 9px; align-self: flex-start;
+  font-size: 13.5px; color: var(--muted); border-radius: 6px;
+}
+.profile-safety:hover { color: var(--ink); }
+.profile-safety svg { width: 16px; height: 16px; color: var(--faint); }
+.profile-safety .chip { margin-left: 2px; }
+.safety { width: min(470px, calc(100vw - 32px)); }
+.safety-body { gap: 14px; }
+.safety-pair { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 4px 0 2px; }
+.safety-link {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--wash); color: var(--accent);
+}
+.safety-link svg { width: 15px; height: 15px; }
+.safety-code {
+  list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px;
+  padding: 16px 12px; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius);
+  font-family: var(--mono); font-size: 17px; letter-spacing: .05em; font-variant-numeric: tabular-nums;
+  text-align: center; color: var(--ink);
+}
+.safety-code:empty { display: none; }
+.safety-text { font-size: 14px; line-height: 1.5; color: var(--muted); }
+.safety-note { font-size: 13.5px; line-height: 1.45; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--wash); }
+.safety-alert { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 550; line-height: 1.45; }
+.safety-alert svg { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+.safety-foot { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.safety-state { margin-right: auto; display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 650; color: var(--online); }
+.safety-state svg { width: 18px; height: 18px; }
+.trust-notice {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 8px 8px 8px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel);
+  font-size: 13.5px; color: var(--muted);
+}
+.safety-alert, .trust-notice--warn {
+  background: rgb(220 70 60 / .1); border: 1px solid rgb(220 70 60 / .3); color: var(--danger);
+}
+.trust-notice > svg { flex: none; width: 17px; height: 17px; }
+.trust-notice-text { flex: 1; min-width: 0; line-height: 1.4; }
+.trust-notice--warn .trust-notice-text { font-weight: 550; }
+.trust-notice .btn { flex: none; }
+@media (max-width: 480px) {
+  .safety-code { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 16px; }
+  .trust-notice { flex-wrap: wrap; }
+  .trust-notice-text { flex-basis: calc(100% - 60px); }
+}

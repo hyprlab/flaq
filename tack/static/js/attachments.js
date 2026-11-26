@@ -1,30 +1,66 @@
 /* A message's files, drawn under its text ("message:attachments"): images
  * as previews (one at its own shape, several in a grid), video and audio
- * with the browser's player, and anything else as a card to download. Each
- * preview reserves its box from the image's size before it loads, so the
- * list doesn't move as they arrive. A preview opens the lightbox. */
-import { describe, downloadButton, downloadUrl, showsInline, swatch } from "./filekind.js";
+ * behind a play button (players.js), and anything else as a card to
+ * download. Files are sealed (docs/ENCRYPTION.md#files): an image shows the
+ * small preview its message carries at once, in a box sized from the
+ * image's dimensions so the list doesn't move, and the full image is
+ * fetched and opened only when the preview is too coarse for the box, or
+ * to let a GIF play. A preview opens the lightbox. */
+import { card } from "./filecard.js";
+import { showsInline } from "./filekind.js";
+import { opened, openedUrl } from "./fileopen.js";
 import { provide } from "./hooks.js";
 import { el } from "./names.js";
+import { audio, video } from "./players.js";
 
 var ONE_W = 360, ONE_H = 300;   // the largest a single image is drawn
+var INLINE_MAX = 10 * 1024 * 1024, GIF_MAX = 20 * 1024 * 1024;
 
 // The lightbox reads which file and message a preview shows from here.
 export var shown = new WeakMap();
 
 export function isPicture(f) {
-  return f.kind === "image" && !!(f.thumb_url || showsInline(f));
+  return f.kind === "image" && !!(f.thumb || showsInline(f));
 }
 
-export function previewSrc(f) { return f.thumb_url || f.url; }
+// What to draw before the full image is open: it, if it already is.
+export function previewSrc(f) { return openedUrl(f) || f.thumb || ""; }
+
+// Whether the box needs the full image: no preview, a GIF (to play), or a
+// preview coarser than the box on this screen.
+function wantsFull(f, img) {
+  if (!showsInline(f) || openedUrl(f)) return false;
+  if (!f.thumb || f.mime === "image/gif") return f.size <= GIF_MAX;
+  if (f.size > INLINE_MAX || !f.width || !f.height) return false;
+  var box = img.getBoundingClientRect(), have = img.naturalWidth / f.width;
+  var need = Math.max(box.width / f.width, box.height / f.height) * (window.devicePixelRatio || 1);
+  return have < 1 && need > have * 1.25;
+}
+
+function sharpen(img) {
+  var f = shown.get(img.parentNode).file;
+  if (!wantsFull(f, img)) return;
+  opened(f).then(function (got) { img.src = got.url; }, function () {});
+}
+
+var watcher = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+  entries.forEach(function (e) {
+    if (!e.target.isConnected) watcher.unobserve(e.target);   // redrawn: let it go
+    if (!e.isIntersecting) return;
+    watcher.unobserve(e.target);
+    var img = e.target;
+    (img.src ? img.decode() : Promise.resolve()).catch(function () {}).then(function () { sharpen(img); });
+  });
+}, { rootMargin: "300px" }) : null;
 
 function picture(f, cls) {
   var img = el("img", cls);
-  img.src = previewSrc(f);
+  var src = previewSrc(f);
+  if (src) img.src = src;
   img.alt = f.name;
-  img.loading = "lazy";
   img.decoding = "async";
   img.draggable = false;
+  if (watcher && !openedUrl(f)) watcher.observe(img);
   return img;
 }
 
@@ -33,8 +69,9 @@ function tile(f, m, cls) {
   btn.type = "button";
   btn.setAttribute("aria-label", "Open " + f.name);
   btn.setAttribute("data-file-id", f.id);
-  btn.appendChild(picture(f));
   shown.set(btn, { file: f, msg: m });
+  btn.appendChild(picture(f));
+  if (f.mime === "image/gif") btn.appendChild(el("span", "att-badge", "GIF"));
   return btn;
 }
 
@@ -58,48 +95,6 @@ function gallery(images, m) {
   return grid;
 }
 
-function nameLink(f, cls) {
-  var a = el("a", cls, f.name);
-  var opens = /^(application\/pdf|text\/plain)$/.test(f.mime);
-  a.href = opens ? f.url : downloadUrl(f);
-  if (opens) { a.target = "_blank"; a.rel = "noopener"; } else a.setAttribute("download", f.name);
-  return a;
-}
-
-function card(f, cls) {
-  var box = el("div", "att-file " + (cls || ""));
-  box.appendChild(swatch(f));
-  var text = el("div", "att-file-text");
-  text.append(nameLink(f, "att-file-name"), el("span", "att-file-meta", describe(f)));
-  box.append(text, downloadButton(f, "att-file-dl"));
-  return box;
-}
-
-function video(f) {
-  var box = el("figure", "att-video");
-  var player = el("video");
-  player.controls = true;
-  player.preload = "metadata";
-  player.playsInline = true;
-  player.src = f.url;
-  player.setAttribute("aria-label", f.name);
-  var cap = el("figcaption", "att-cap");
-  cap.append(nameLink(f, "att-cap-name"), el("span", "att-cap-meta", describe(f)), downloadButton(f));
-  box.append(player, cap);
-  return box;
-}
-
-function audio(f) {
-  var box = card(f, "att-audio");
-  var player = el("audio");
-  player.controls = true;
-  player.preload = "metadata";
-  player.src = f.url;
-  player.setAttribute("aria-label", f.name);
-  box.appendChild(player);
-  return box;
-}
-
 function other(f) {
   if (f.kind === "video") return video(f);
   if (f.kind === "audio") return audio(f);
@@ -107,7 +102,7 @@ function other(f) {
 }
 
 export function attachments(m) {
-  if (!m.files || !m.files.length) return null;
+  if (m.locked || m.broken || !m.files || !m.files.length) return null;
   var box = el("div", "att");
   var images = m.files.filter(isPicture);
   if (images.length) box.appendChild(gallery(images, m));

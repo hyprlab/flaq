@@ -45,11 +45,9 @@ def test_every_import_is_a_relative_path_to_a_module_here():
 
 
 @pytest.mark.parametrize("path", ["/setup", "/login"])
-def test_every_module_is_mapped_to_its_versioned_url(client, csrf, path):
+def test_every_module_is_mapped_to_its_versioned_url(request, client, csrf, path):
     if path == "/login":
-        client.post(
-            "/setup", json={"username": "a@example.com", "password": "password1"}, headers={"X-CSRF": csrf}
-        )
+        request.getfixturevalue("admin")
         client.post("/logout", headers={"X-CSRF": csrf})
     mapping, _, _ = page(client, path)
     assert mapping == {f"/static/js/{m.name}": versioned(m.name) for m in JS.glob("*.js")}

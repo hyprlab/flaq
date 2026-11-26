@@ -1,6 +1,7 @@
 """The JSON shape of everything, as the web client and the native apps read
 it (docs/API.md). Times are ISO 8601 UTC with a Z; ids are integers."""
 
+import json
 from collections import defaultdict
 
 from flask import url_for
@@ -28,6 +29,11 @@ def user_json(u: User) -> dict:
         "away": u.away,
         "dnd_until": iso(u.dnd_until) if u.dnd_until and u.dnd_until > utcnow() else None,
         "timezone": u.timezone or "",
+        # The identity apps wrap keys for and check signatures with; null
+        # until the person's first sign-in (docs/ENCRYPTION.md).
+        "public_key": u.public_key,
+        "signing_key": u.signing_key,
+        "keys_version": u.keys_version,
     }
 
 
@@ -71,6 +77,8 @@ def conversation_json(c: Conversation, mine: Membership | None, member_ids=None,
         "created_at": iso(c.created_at),
         "last_message_id": c.last_message_id,
         "last_message_at": iso(c.last_message_at),
+        "current_epoch": c.current_epoch,
+        "needs_rotation": c.needs_rotation,
         "membership": membership_json(mine),
         "unread": unread,
         "mentions": mentions,
@@ -82,19 +90,16 @@ def conversation_json(c: Conversation, mine: Membership | None, member_ids=None,
 
 
 def file_json(f: File) -> dict:
+    """What the server knows of a file. Its name, type and key are in the
+    encrypted message that carries it, under the same id."""
     return {
         "id": f.id,
-        "name": f.name,
-        "mime": f.mime,
         "size": f.size,
         "kind": f.kind,
-        "width": f.width,
-        "height": f.height,
         "user_id": f.user_id,
         "conversation_id": f.conversation_id,
         "message_id": f.message_id,
-        "url": url_for("files.download", file_id=f.id, name=f.name),
-        "thumb_url": url_for("files.thumbnail", file_id=f.id) if f.has_thumb else None,
+        "url": url_for("files.download", file_id=f.id),
         "created_at": iso(f.created_at),
     }
 
@@ -116,7 +121,11 @@ def message_json(m: Message) -> dict:
         "thread_id": m.thread_id,
         "broadcast": m.broadcast,
         "kind": m.kind,
+        # A person's message is ciphertext; only system lines have text.
+        "cipher": None if deleted or not m.cipher else json.loads(m.cipher),
         "text": "" if deleted else m.text,
+        "mention_all": m.mention_all,
+        "mentions": [] if deleted else sorted(r.user_id for r in m.mention_rows),
         "created_at": iso(m.created_at),
         "edited_at": iso(m.edited_at),
         "deleted": deleted,

@@ -6,6 +6,8 @@ guard, and the error shapes the client depends on. Add to them rather than
 replacing them.
 """
 
+from .conftest import auth_for
+
 
 def test_fresh_install_steers_to_setup(client):
     resp = client.get("/")
@@ -19,12 +21,10 @@ def test_health_answers_before_setup(client):
     assert resp.get_json()["ok"] is True
 
 
-def test_setup_runs_once(client, csrf, admin):
+def test_setup_runs_once(app, client, csrf, admin):
     assert client.get("/").status_code == 200
-    again = client.post(
-        "/setup", json={"username": "x@example.com", "password": "password1"}, headers={"X-CSRF": csrf}
-    )
-    assert again.status_code == 409
+    body = {"username": "x@example.com", "auth": auth_for(app, "x@example.com")}
+    assert client.post("/setup", json=body, headers={"X-CSRF": csrf}).status_code == 409
 
 
 def test_post_without_csrf_is_refused(client, csrf, admin):
@@ -45,39 +45,31 @@ def test_setup_makes_general_and_random(client, admin):
     assert names == {"general": True, "random": True}
 
 
-def test_message_round_trip(client, csrf, admin):
-    h = {"X-CSRF": csrf}
-    conv = general(client)
-    sent = client.post(f"/api/v1/conversations/{conv}/messages", json={"text": "Write it down"}, headers=h)
-    message = sent.get_json()["message"]
-    assert client.get(f"/api/v1/messages/{message['id']}").get_json()["message"]["text"] == "Write it down"
-    edited = client.patch(f"/api/v1/messages/{message['id']}", json={"text": "Changed"}, headers=h)
-    assert edited.get_json()["message"]["text"] == "Changed"
-    assert client.delete(f"/api/v1/messages/{message['id']}", headers=h).status_code == 200
-    assert client.get(f"/api/v1/messages/{message['id']}").get_json()["message"]["deleted"] is True
+def test_message_round_trip(ada):
+    conv = general(ada.call.client)
+    message = ada.send(conv, "Write it down")
+    assert ada.text(ada.ok("GET", f"/api/v1/messages/{message['id']}")["message"]) == "Write it down"
+    assert ada.text(ada.edit(message, "Changed")) == "Changed"
+    ada.ok("DELETE", f"/api/v1/messages/{message['id']}")
+    gone = ada.ok("GET", f"/api/v1/messages/{message['id']}")["message"]
+    assert gone["deleted"] is True and gone["cipher"] is None
 
 
-def test_a_message_needs_text(client, csrf, admin):
+def test_a_message_must_be_sealed(client, csrf, admin):
     resp = client.post(
         f"/api/v1/conversations/{general(client)}/messages", json={"text": "  "}, headers={"X-CSRF": csrf}
     )
-    assert resp.status_code == 400 and resp.get_json()["error"]
+    assert resp.status_code in (400, 409) and resp.get_json()["error"]
 
 
-def test_messages_belong_to_their_author(client, csrf, admin, second_user):
-    conv = general(client)
-    mine = client.post(
-        f"/api/v1/conversations/{conv}/messages", json={"text": "Mine"}, headers={"X-CSRF": csrf}
-    )
-    msg_id = mine.get_json()["message"]["id"]
-    other, token = second_user
-    h = {"X-CSRF": token}
-    assert other.patch(f"/api/v1/messages/{msg_id}", json={"text": "Stolen"}, headers=h).status_code in (
-        403,
-        404,
-    )
-    assert other.delete(f"/api/v1/messages/{msg_id}", headers=h).status_code in (403, 404)
-    assert client.get(f"/api/v1/messages/{msg_id}").get_json()["message"]["text"] == "Mine"
+def test_messages_belong_to_their_author(ada, people):
+    conv = general(ada.call.client)
+    msg = ada.send(conv, "Mine")
+    grace = people("grace@example.com", "Grace")
+    body = grace.sealed(conv, "Stolen")
+    assert grace.call("PATCH", f"/api/v1/messages/{msg['id']}", body)[0] in (403, 404)
+    assert grace.call("DELETE", f"/api/v1/messages/{msg['id']}")[0] in (403, 404)
+    assert ada.text(ada.ok("GET", f"/api/v1/messages/{msg['id']}")["message"]) == "Mine"
 
 
 def test_admin_routes_refuse_a_plain_account(second_user):
@@ -87,14 +79,10 @@ def test_admin_routes_refuse_a_plain_account(second_user):
     )
 
 
-def test_admin_cannot_deactivate_or_demote_itself(client, csrf, admin):
+def test_admin_cannot_deactivate_or_demote_itself(app, client, csrf, admin):
     h = {"X-CSRF": csrf}
-    assert (
-        client.post(
-            "/admin/users", json={"username": "b@example.com", "password": "password1"}, headers=h
-        ).status_code
-        == 200
-    )
+    body = {"username": "b@example.com", "auth": auth_for(app, "b@example.com")}
+    assert client.post("/admin/users", json=body, headers=h).status_code == 200
     assert client.post("/admin/users/1/active", json={"active": False}, headers=h).status_code == 400
     assert client.post("/admin/users/1/toggle-admin", headers=h).status_code == 400
 
@@ -113,25 +101,19 @@ def test_registration_can_be_closed(client, csrf, admin, app):
     assert resp.status_code == 302 and resp.headers["Location"].endswith("/login")
 
 
-def test_login_next_cannot_leave_the_site(client, csrf, admin):
+def test_login_next_cannot_leave_the_site(app, client, csrf, admin):
     client.post("/logout", headers={"X-CSRF": csrf})
+    body = {"username": admin["username"], "auth": auth_for(app, admin["username"])}
     for bad in ("https://example.net/", "//example.net/", "/\\example.net"):
-        resp = client.post(
-            f"/login?next={bad}",
-            data={
-                "_csrf": csrf,
-                "username": admin["username"],
-                "password": admin["password"],
-            },
-        )
-        assert resp.headers["Location"] in ("/", "http://localhost/"), bad
+        resp = client.post(f"/login?next={bad}", json=body, headers={"X-CSRF": csrf})
+        assert resp.get_json()["redirect"] == "/", bad
         client.post("/logout", headers={"X-CSRF": csrf})
 
 
-def test_failed_sign_ins_are_throttled(client, csrf, admin):
+def test_failed_sign_ins_are_throttled(app, client, csrf, admin):
     client.post("/logout", headers={"X-CSRF": csrf})
-    data = {"_csrf": csrf, "username": admin["username"], "password": "wrong-password"}
-    codes = [client.post("/login", data=data).status_code for _ in range(9)]
+    data = {"username": admin["username"], "auth": auth_for(app, admin["username"], "wrong-password")}
+    codes = [client.post("/login", json=data, headers={"X-CSRF": csrf}).status_code for _ in range(9)]
     assert codes[:8] == [401] * 8 and codes[8] == 429
 
 
@@ -162,13 +144,11 @@ def test_changelog_renders_in_the_about_tab(client, csrf, admin):
     assert "Changelog" in body and __version__ in body
 
 
-def test_admin_tab_shows_instance_counts(client, csrf, admin):
+def test_admin_tab_shows_instance_counts(ada):
     """A dict key named like a dict method ("items") renders as the method in
     Jinja; the stats must come out as numbers."""
-    client.post(
-        f"/api/v1/conversations/{general(client)}/messages", json={"text": "One"}, headers={"X-CSRF": csrf}
-    )
-    body = client.get("/").data.decode()
+    ada.send(general(ada.call.client), "One")
+    body = ada.call.client.get("/").data.decode()
     assert '<dd data-stat="people">1</dd>' in body and '<dd data-stat="messages">1</dd>' in body
     assert "built-in method" not in body
 

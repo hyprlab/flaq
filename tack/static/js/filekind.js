@@ -1,7 +1,7 @@
 /* What a file is, as the interface shows it: its size in words, a short
- * type label, the icon and swatch of its family, and whether a browser can
- * show it as an image. Shared by the composer's tray, messages, the
- * lightbox and the files list. */
+ * type label, the icon and swatch of its family, the kind the server is
+ * told, and whether a browser can show it as an image. Shared by the
+ * composer's tray, messages, the lightbox and the files list. */
 import { icon } from "./icons.js";
 import { el } from "./names.js";
 
@@ -27,6 +27,12 @@ var FAMILIES = [
   ["doc", /^(docx?|odt|rtf|pages|txt|md)$/, "file"],
   ["code", /^(js|ts|py|rb|go|rs|java|c|h|cpp|cs|sh|json|ya?ml|toml|html|css|sql|xml)$/, "code"]
 ];
+
+// The kind the server keeps for search filters: image, video, audio or file.
+export function kindOf(mime) {
+  var top = (mime || "").split("/")[0];
+  return ["image", "video", "audio"].indexOf(top) !== -1 ? top : "file";
+}
 
 // {name, icon}: the family colors the swatch (media.css .ftype--<name>).
 export function family(f) {
@@ -58,15 +64,10 @@ export function showsInline(f) {
   return /^image\/(png|jpeg|gif|webp|avif|bmp)$/.test(f.mime);
 }
 
-export function downloadUrl(f) { return f.url + "?download=1"; }
-
-// A link that saves the file, as an icon button.
-export function downloadButton(f, cls) {
-  var a = el("a", "iconbtn iconbtn--sm " + (cls || ""));
-  a.href = downloadUrl(f);
-  a.setAttribute("download", f.name);
-  a.setAttribute("aria-label", "Download " + f.name);
-  a.title = "Download";
-  a.appendChild(icon("download"));
-  return a;
+// Types a browser may show in a tab of its own: never HTML, SVG or XML,
+// which would run as part of the app.
+export function safeType(f) {
+  var mime = (f.mime || "").toLowerCase();
+  var plays = /^(video|audio)\/[\w.+-]+$/.test(mime) && !/xml/.test(mime);
+  return showsInline({ mime: mime }) || plays || /^(application\/pdf|text\/plain)$/.test(mime) ? mime : "application/octet-stream";
 }

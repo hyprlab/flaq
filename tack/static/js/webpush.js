@@ -54,6 +54,26 @@ export function sync() {
   return desktopOn() ? subscribe() : unsubscribe();
 }
 
+// A signed-out browser stops receiving the account's notifications.
+// e2e-store.js holds the same form back to clear the keys. This listener, on
+// the window, runs before it and keeps the first submit to itself; once the
+// subscription is gone it submits again, the keys are cleared, and the form
+// leaves once. A slow network doesn't keep anyone from signing out.
+function onSignOut(e) {
+  var form = e.target;
+  if (!form.matches || !form.matches('form[action$="/logout"]') || form.dataset.unsubscribed === "done") return;
+  if (!available()) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (form.dataset.unsubscribed) return;  // a second click while it runs
+  form.dataset.unsubscribed = "pending";
+  var gone = Promise.race([unsubscribe(), new Promise(function (r) { setTimeout(r, 3000); })]);
+  gone.then(function () {
+    form.dataset.unsubscribed = "done";
+    form.requestSubmit ? form.requestSubmit() : form.submit();
+  });
+}
+
 if (hasWorker && document.getElementById("boot")) {
   navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
   navigator.serviceWorker.addEventListener("message", function (e) {
@@ -61,14 +81,5 @@ if (hasWorker && document.getElementById("boot")) {
   });
   sync();
   on("notify:desktop", sync);
-  // A signed-out browser stops receiving the account's notifications.
-  var signOut = document.querySelector('form[action$="/logout"]');
-  if (signOut) signOut.addEventListener("submit", function (e) {
-    if (signOut.dataset.unsubscribed) return;
-    e.preventDefault();
-    unsubscribe().then(function () {
-      signOut.dataset.unsubscribed = "1";
-      signOut.submit();
-    });
-  });
+  window.addEventListener("submit", onSignOut, true);
 }

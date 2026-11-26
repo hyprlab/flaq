@@ -1,13 +1,18 @@
 /* Files attached in the composer: the attach button, the tray above the
- * text, and the uploads behind it. Each file uploads the moment it is
- * added, with its progress in the tray; it can be cancelled or removed, and
- * a failure shows the server's reason. The tray belongs to the
- * conversation or thread it was filled in, like the draft. Sending waits for
- * uploads still running ("composer:busy"), and a send that fails puts its
+ * text, and the uploads behind it. Each file is sealed in the browser and
+ * uploads the moment it is added (docs/ENCRYPTION.md#files), with its
+ * progress in the tray; it can be cancelled or removed, and a failure shows
+ * the server's reason. The tray belongs to the conversation or thread it was
+ * filled in, like the draft. Sending waits for uploads still running
+ * ("composer:busy") and carries each file's entry, name and key included,
+ * inside the sealed message ("composer:files"); a send that fails puts its
  * files back ("composer:unsent"). Dropped and pasted files arrive through
  * "composer:drop" (dropzone.js). */
 import { del, upload } from "./api.js";
-import { describe, formatSize, swatch } from "./filekind.js";
+import { sealFile } from "./e2e-seal.js";
+import { describe, formatSize, showsInline, swatch } from "./filekind.js";
+import { remember } from "./fileopen.js";
+import { describeFile } from "./fileprep.js";
 import { provide } from "./hooks.js";
 import { icon } from "./icons.js";
 import { el } from "./names.js";
@@ -42,25 +47,46 @@ function refusal(c, files) {
 
 function add(c, files) {
   refusal(c, Array.prototype.slice.call(files || [])).forEach(function (file) {
-    var it = { key: c.key(), file: file, status: "uploading", progress: 0, composer: c };
-    if (/^image\//.test(file.type)) it.preview = URL.createObjectURL(file);
+    var it = { key: c.key(), file: file, status: "preparing", progress: 0, composer: c };
+    if (showsInline({ mime: file.type })) it.preview = URL.createObjectURL(file);
     trayOf(c).items.push(it);
     start(it);
   });
   draw(c);
 }
 
-function start(it) {
-  var form = new FormData();
-  form.append("file", it.file, it.file.name);
-  it.ctrl = new AbortController();
+function aborted() { return new DOMException("The upload was canceled.", "AbortError"); }
+
+// Describe, seal, upload: the entry the message will carry.
+async function sealAndUpload(it) {
+  var file = it.file, signal = it.ctrl.signal;
+  var facts = await describeFile(file);
+  var sealed = await sealFile(await file.arrayBuffer());
+  if (signal.aborted) throw aborted();
   it.status = "uploading";
+  paint(it);
+  var form = new FormData();
+  form.append("file", sealed.blob, "sealed");
+  form.append("kind", facts.kind);
+  var made = (await upload("/api/v1/files", form, function (p) { it.progress = p; paint(it); }, signal)).file;
+  if (signal.aborted) { del("/api/v1/files/" + made.id).catch(function () {}); throw aborted(); }
+  var entry = { id: made.id, key: sealed.key, name: file.name, mime: facts.mime, size: file.size };
+  return Object.assign(entry, { width: facts.width, height: facts.height, thumb: facts.thumb });
+}
+
+function start(it) {
+  it.ctrl = new AbortController();
+  it.status = "preparing";
   it.progress = 0;
-  it.done = upload("/api/v1/files", form, function (p) { it.progress = p; paint(it); }, it.ctrl.signal)
-    .then(function (d) { it.data = d.file; it.status = "done"; }, function (err) {
+  it.done = sealAndUpload(it)
+    .then(function (entry) {
+      it.entry = entry;
+      it.status = "done";
+      remember(entry, it.file);
+    }, function (err) {
       if (err.name === "AbortError") return;
       it.status = "failed";
-      it.error = err.message;
+      it.error = err.message || "The file couldn't be read.";
     })
     .then(function () { paint(it); });
 }
@@ -72,8 +98,8 @@ function forget(it) {
 function remove(it) {
   var t = trayOf(it.composer);
   t.items = t.items.filter(function (x) { return x !== it; });
-  if (it.status === "uploading") it.ctrl.abort();
-  if (it.status === "done") del("/api/v1/files/" + it.data.id).catch(function () {});
+  if (it.status === "done") del("/api/v1/files/" + it.entry.id).catch(function () {});
+  else it.ctrl.abort();
   forget(it);
   draw(it.composer);
   it.composer.focus();
@@ -81,6 +107,7 @@ function remove(it) {
 
 function meta(it) {
   if (it.status === "failed") return it.error;
+  if (it.status === "preparing") return "Preparing…";
   if (it.status === "uploading") return "Uploading… " + Math.round(it.progress * 100) + "%";
   return describe({ name: it.file.name, size: it.file.size, kind: "" });
 }
@@ -111,17 +138,18 @@ function build(it) {
   return node;
 }
 
+function running(it) { return it.status === "preparing" || it.status === "uploading"; }
+
 function paint(it) {
   var node = it.node || (it.node = build(it));
   node.classList.toggle("upl--tile", !!it.preview && it.status !== "failed");
-  node.classList.toggle("is-uploading", it.status === "uploading");
+  node.classList.toggle("is-uploading", running(it));
   node.classList.toggle("is-failed", it.status === "failed");
   node.querySelector(".upl-meta").textContent = meta(it);
   node.querySelector(".upl-bar i").style.width = Math.round(it.progress * 100) + "%";
   var x = node.querySelector(".upl-remove");
-  var label = (it.status === "uploading" ? "Cancel upload of " : "Remove ") + it.file.name;
-  x.setAttribute("aria-label", label);
-  x.title = it.status === "uploading" ? "Cancel" : "Remove";
+  x.setAttribute("aria-label", (running(it) ? "Cancel upload of " : "Remove ") + it.file.name);
+  x.title = running(it) ? "Cancel" : "Remove";
 }
 
 function draw(c) {
@@ -140,10 +168,10 @@ function busy(c) {
     toastError(new Error("A file didn't upload. Remove it, then send again."));
     return Promise.resolve(false);
   }
-  var running = items.filter(function (it) { return it.status === "uploading"; });
-  if (!running.length) return null;
+  var going = items.filter(running);
+  if (!going.length) return null;
   c.form.classList.add("is-waiting");
-  return Promise.all(running.map(function (it) { return it.done; })).then(function () {
+  return Promise.all(going.map(function (it) { return it.done; })).then(function () {
     c.form.classList.remove("is-waiting");
     return true;
   });
@@ -161,7 +189,7 @@ function sent(c) {
 
 function unsent(c, ids) {
   var t = trayOf(c);
-  var back = t.stash.filter(function (it) { return it.data && ids.indexOf(it.data.id) !== -1; });
+  var back = t.stash.filter(function (it) { return it.entry && ids.indexOf(it.entry.id) !== -1; });
   t.stash = t.stash.filter(function (it) { return back.indexOf(it) === -1; });
   t.items = t.items.concat(back);
   draw(c);
@@ -188,7 +216,7 @@ provide("composer:drop", add);
 provide("composer:target", draw);
 provide("composer:busy", busy);
 provide("composer:files", function (c) {
-  return current(c).filter(function (it) { return it.status === "done"; }).map(function (it) { return it.data.id; });
+  return current(c).filter(function (it) { return it.status === "done"; }).map(function (it) { return it.entry; });
 });
 provide("composer:sent", sent);
 provide("composer:unsent", unsent);

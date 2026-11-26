@@ -1,15 +1,15 @@
 """Database models, one module per concern, all importable from here.
 
 Schema changes go through ``migrate()`` in ``migrations.py``: guarded steps,
-no migration framework. Message text and file names are encrypted at rest by
-the ``Encrypted`` column type (``crypto.py``); everything else is stored as is.
+no migration framework. Messages and files arrive end-to-end encrypted by the
+apps and are stored as the ciphertext they are (docs/ENCRYPTION.md).
 """
 
 from .base import Setting, db, get_setting, int_setting, set_setting, utcnow
-from .conversations import KINDS, NOTIFY_LEVELS, Conversation, Membership
+from .conversations import KINDS, NOTIFY_LEVELS, Conversation, ConversationKey, Membership
 from .files import File
 from .messages import Mention, Message, Reaction, SavedItem, SearchToken, ThreadFollow
-from .users import HANDLE_RE, ApiToken, CustomEmoji, PushSubscription, User
+from .users import HANDLE_RE, ApiToken, CustomEmoji, PushSubscription, User, UserKey
 
 __all__ = [
     "KINDS",
@@ -17,6 +17,7 @@ __all__ = [
     "HANDLE_RE",
     "ApiToken",
     "Conversation",
+    "ConversationKey",
     "CustomEmoji",
     "File",
     "Membership",
@@ -29,6 +30,7 @@ __all__ = [
     "Setting",
     "ThreadFollow",
     "User",
+    "UserKey",
     "db",
     "get_setting",
     "int_setting",

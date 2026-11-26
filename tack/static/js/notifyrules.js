@@ -28,15 +28,16 @@ function follows(threadId) {
 }
 
 // What the message is to me: named, called (@channel, @here while active),
-// direct, a reply in its thread only, a reply in a thread I follow.
+// direct, a reply in its thread only, a reply in a thread I follow. A
+// message still locked has no text yet; @channel and @here travel beside it.
 export function relation(m, c) {
   var text = m.text || "", me = state.me.id;
-  var reply = !!m.thread_id && !m.broadcast;
+  var all = m.mention_all || (/<!(channel|here)>/.exec(text) || [])[1];
   return {
     named: text.indexOf("<@" + me + ">") !== -1,
-    called: text.indexOf("<!channel>") !== -1 || (text.indexOf("<!here>") !== -1 && state.presence.has(me)),
+    called: all === "channel" || (all === "here" && state.presence.has(me)),
     direct: c.kind === "dm" || c.kind === "group",
-    reply: reply,
+    reply: !!m.thread_id && !m.broadcast,
     following: !!m.thread_id && follows(m.thread_id)
   };
 }
@@ -48,9 +49,14 @@ export function decide(lvl, muted, r) {
   return lvl === "all" && !r.reply;
 }
 
-export function wants(m, c) {
+function relevant(m, c) {
   if (!c || !c.membership || !state.me) return false;
-  if (m.user_id === state.me.id || m.kind === "system" || m.deleted) return false;
-  if (pausedUntil(state.me)) return false;
-  return decide(level(c), !!c.membership.muted, relation(m, c));
+  if (m.user_id === state.me.id || m.kind === "system" || m.deleted || m.broken) return false;
+  return !pausedUntil(state.me);
+}
+
+// assume: what to take as given about the message, such as {named: true}
+// for one that can't be read yet.
+export function wants(m, c, assume) {
+  return relevant(m, c) && decide(level(c), !!c.membership.muted, Object.assign(relation(m, c), assume));
 }

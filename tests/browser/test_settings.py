@@ -6,7 +6,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import PHONE, SHORT, scroll_partway
+from .conftest import PHONE, SHORT, Api, message, scroll_partway
 
 # What an admin sees, in order. Other features add their own rows.
 SECTIONS = [
@@ -135,8 +135,12 @@ def test_changing_the_password(page, api):
     expect(page.locator(".account-meta")).to_contain_text("Signed in as admin@example.com")
     page.fill("#pw-current", "wrong-password")
     page.fill("#pw-new", "password2")
+    page.fill("#pw-confirm", "password3")
     page.get_by_role("button", name="Update password").click()
-    expect(page.locator("#pw-error")).to_have_text("Current password is wrong.")
+    expect(page.locator("#pw-error")).to_have_text("Passwords don't match.")
+    page.fill("#pw-confirm", "password2")
+    page.get_by_role("button", name="Update password").click()
+    expect(page.locator("#pw-error")).to_have_text("Your current password isn't right.")
     page.fill("#pw-current", "password1")
     page.get_by_role("button", name="Update password").click()
     expect(page.locator("#toast")).to_have_text("Password updated")
@@ -145,10 +149,25 @@ def test_changing_the_password(page, api):
     expect(page.locator("#pw-new")).to_have_value("")
     page.reload()
     expect(page.locator("#conv-title")).to_contain_text("general")  # still signed in
+    expect(page.locator("#unlock-modal")).to_be_hidden()  # and the keys still open
     # The link in the hint goes to Devices.
     open_at(page, "account")
     page.locator("#settings-account").get_by_role("button", name="Devices").click()
     expect(page.locator("#settings-section-title")).to_have_text("Devices")
+
+
+def test_after_a_password_change_another_browser_opens_the_same_messages(page, new_page, api, server):
+    api.message("Sealed before the change")
+    open_at(page, "account")
+    page.fill("#pw-current", "password1")
+    page.fill("#pw-new", "password2")
+    page.fill("#pw-confirm", "password2")
+    page.get_by_role("button", name="Update password").click()
+    expect(page.locator("#toast")).to_have_text("Password updated")
+    elsewhere = new_page(Api(server)._as("admin@example.com", "password2"))
+    elsewhere.goto("/")
+    expect(message(elsewhere, "Sealed before the change")).to_be_visible()
+    expect(elsewhere.locator("#unlock-modal")).to_be_hidden()
 
 
 def phone_settings(new_page, api):

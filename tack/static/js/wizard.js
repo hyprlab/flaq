@@ -1,12 +1,14 @@
 /* The first-run wizard on /setup: four steps, the admin account, #general
  * and #random created on the third. Loaded only by setup.html. */
-import { setBusy } from "./api.js";
+import { api } from "./api.js";
 import { formError } from "./dom.js";
+import { NO_STORAGE, newPasswordProblem, storageWorks, working } from "./e2e-form.js";
+import { derive, establish } from "./e2e-identity.js";
 
-var CSRF = document.querySelector('meta[name="csrf"]').content;
 var steps = Array.prototype.slice.call(document.querySelectorAll(".wiz-step"));
 var dots = Array.prototype.slice.call(document.querySelectorAll(".wiz-dot"));
 var current = 0;
+var made = null;  // the server's answer once the workspace exists
 
 function show(n) {
   current = n;
@@ -20,21 +22,6 @@ function err(step, message) {
   formError(document.getElementById("wiz-error-" + step), message);
 }
 
-// Not api.js's request(): that one words a lost connection and a reply
-// that isn't JSON differently, which would change what the wizard says.
-function post(url, body) {
-  return fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-CSRF": CSRF },
-    body: JSON.stringify(body)
-  }).then(function (resp) {
-    return resp.json().then(function (data) {
-      if (!resp.ok) throw new Error(data.error || "Something went wrong.");
-      return data;
-    });
-  });
-}
-
 document.querySelectorAll("[data-back]").forEach(function (btn) {
   btn.addEventListener("click", function () { show(current - 1); });
 });
@@ -43,7 +30,7 @@ document.querySelectorAll("[data-next]").forEach(function (btn) {
   btn.addEventListener("click", function () {
     if (current === 0) { show(1); return; }
     if (current === 1) { accountStep(); return; }
-    if (current === 2) createWorkspace(btn);
+    if (current === 2 && !btn.disabled) createWorkspace(btn);
   });
 });
 
@@ -52,9 +39,7 @@ function value(id) { return document.getElementById(id).value; }
 function accountProblem() {
   if (!value("wiz-name").trim()) return "Enter your full name.";
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value("wiz-email").trim())) return "Enter a valid email address.";
-  if (value("wiz-password").length < 8) return "Passwords need at least 8 characters.";
-  if (value("wiz-password") !== value("wiz-confirm")) return "Passwords don't match.";
-  return null;
+  return newPasswordProblem(value("wiz-password"), value("wiz-confirm"));
 }
 
 function accountStep() {
@@ -63,25 +48,40 @@ function accountStep() {
   if (!problem) show(2);
 }
 
-function createWorkspace(btn) {
-  var open = document.getElementById("wiz-registration").checked;
-  err(2, null);
-  setBusy(btn, true);
-  post("/setup", {
+// The password never leaves the page: it becomes the sign-in secret, and the
+// admin's keys are made and sealed with it (docs/ENCRYPTION.md).
+async function createAdmin(open, btn) {
+  if (!(await storageWorks())) throw new Error(NO_STORAGE);
+  var keys = await derive(value("wiz-email").trim(), value("wiz-password"));
+  made = await api("/setup", {
     name: value("wiz-name").trim(),
     username: value("wiz-email").trim(),
-    password: value("wiz-password"),
+    auth: keys.auth,
     registration_open: open,
     max_upload_mb: parseInt(value("wiz-upload"), 10),
     worker_minutes: parseInt(value("wiz-worker"), 10)
-  }).then(function () {
-    document.getElementById("wiz-invite").hidden = !open;
-    document.getElementById("wiz-invite-open").hidden = !open;
-    document.getElementById("wiz-invite-closed").hidden = open;
-    show(3);
-  }).catch(function (e) {
+  });
+  working(btn, "Securing your account…");
+  // Should this fail, the workspace is made all the same, and the app asks
+  // for the password once to finish.
+  await establish(made.user_id, made.identity, keys.backupKey).catch(function () {});
+}
+
+function finish(open) {
+  document.getElementById("wiz-invite").hidden = !open;
+  document.getElementById("wiz-invite-open").hidden = !open;
+  document.getElementById("wiz-invite-closed").hidden = open;
+  show(3);
+}
+
+function createWorkspace(btn) {
+  var open = document.getElementById("wiz-registration").checked;
+  err(2, null);
+  if (made) { finish(open); return; }
+  working(btn, "Setting up…");
+  createAdmin(open, btn).then(function () { finish(open); }, function (e) {
     err(2, e.message);
-  }).finally(function () { setBusy(btn, false); });
+  }).finally(function () { working(btn, null); });
 }
 
 document.getElementById("wiz-copy").addEventListener("click", function () {

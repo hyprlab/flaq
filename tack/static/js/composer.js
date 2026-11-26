@@ -4,6 +4,7 @@
  * see you typing. Tools (attach, emoji) come from the "composer:tools" hook.
  */
 import { api } from "./api.js";
+import { command, send } from "./outgoing.js";
 import { first, run } from "./hooks.js";
 import { send as wsSend } from "./socket.js";
 import { state } from "./store.js";
@@ -107,7 +108,8 @@ Composer.prototype.bind = function () {
   });
 };
 
-Composer.prototype.fileIds = function () {
+// What the file tray holds, sealed and uploaded: [{id, key, name, mime, size, ...}].
+Composer.prototype.fileEntries = function () {
   return [].concat.apply([], run("composer:files", this).filter(Boolean));
 };
 
@@ -123,30 +125,48 @@ Composer.prototype.submit = function () {
   // Uploads still running: send once they finish, if still on this conversation.
   var self = this, key = this.key(), busy = first("composer:busy", this);
   if (busy) { busy.then(function (ok) { if (ok && self.key() === key) self.submit(); }); return; }
-  var text = this.input.value, files = this.fileIds();
+  var text = this.input.value, files = this.fileEntries();
   if (!text.trim() && !files.length) return;
-  var body = { text: text, thread_id: this.threadId, file_ids: files, local_id: "local-" + Date.now() + "-" + (++counter) };
-  if (this.broadcast && this.broadcast.checked) body.broadcast = true;
-  var isCommand = /^\/[a-z]+(\s|$)/.test(text);
-  if (!isCommand && this.opts.onPending) this.opts.onPending(this.pending(text, body.local_id));
+  var cmd = command(text) || { local: { kind: "text", text: text } };
+  if (cmd.unknown) { toastError(new Error("/" + cmd.unknown + " isn't a command. To send it as a message, start it with a space.")); return; }
+  var broadcast = this.broadcast && this.broadcast.checked;
+  this.clear();
+  if (cmd.server) { this.runCommand(cmd.server, text); return; }
+  var extra = { thread_id: this.threadId, local_id: "local-" + Date.now() + "-" + (++counter) };
+  if (broadcast) extra.broadcast = true;
+  if (this.opts.onPending) this.opts.onPending(this.pending(text, extra.local_id));
+  this.post(cmd.local, files, extra, text);
+};
+
+Composer.prototype.clear = function () {
   this.input.value = "";
+  if (this.broadcast) this.broadcast.checked = false;  // each reply asks again, as in Slack
   saveDraft(this.key(), "");
   this.resize();
   run("composer:sent", this);
-  this.post(body, text);
 };
 
-Composer.prototype.post = function (body, text) {
+Composer.prototype.restore = function (text) {
+  if (!this.input.value) { this.input.value = text; this.resize(); }
+};
+
+Composer.prototype.post = function (what, files, extra, typed) {
   var self = this;
-  api("/api/v1/conversations/" + this.convId + "/messages", body).then(function (d) {
-    if (d.notice) toast(d.notice);
-    if (d.command === "join" && self.opts.onJoined) self.opts.onJoined(d.conversation_id);
-  }, function (err) {
-    if (self.opts.onFailed) self.opts.onFailed(body.local_id);
-    run("composer:unsent", self, body.file_ids);
-    if (!self.input.value) { self.input.value = text; self.resize(); }
+  send(this.convId, what.text, files, what.kind, extra).catch(function (err) {
+    if (self.opts.onFailed) self.opts.onFailed(extra.local_id);
+    run("composer:unsent", self, files.map(function (f) { return f.id; }));
+    self.restore(typed);
     toastError(err);
   });
+};
+
+Composer.prototype.runCommand = function (cmd, typed) {
+  var self = this;
+  api("/api/v1/conversations/" + this.convId + "/commands", { name: cmd.name, args: cmd.args, thread_id: this.threadId })
+    .then(function (d) {
+      if (d.notice) toast(d.notice);
+      if (d.command === "join" && self.opts.onJoined) self.opts.onJoined(d.conversation_id);
+    }, function (err) { self.restore(typed); toastError(err); });
 };
 
 export function placeholderFor(c, threadId) {

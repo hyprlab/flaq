@@ -122,7 +122,7 @@ def test_ctrl_enter_sends_when_chosen(page, api):
 
 def test_devices_are_listed_and_signed_out(page, api, server):
     for device in ("Pixel 9", "Work laptop"):
-        body = {"email": "admin@example.com", "password": "password1", "device": device}
+        body = {"email": "admin@example.com", "auth": api.auth_for("admin@example.com"), "device": device}
         assert requests.post(server.url + "/api/v1/auth/token", json=body).status_code == 201
     page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
     page.locator('.settings-navitem[data-section="devices"]').click()

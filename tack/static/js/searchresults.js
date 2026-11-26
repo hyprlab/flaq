@@ -1,17 +1,22 @@
 /* Search results, drawn: the channels and people that match (first page
- * only), then the messages, each with where and when it was said and the
- * words searched for marked. A click on a message opens it in its
- * conversation (or its thread, for a reply), highlighted. */
+ * only, matched here in the browser), then the messages, each with where and
+ * when it was said and the words searched for marked. A click on a message
+ * opens it in its conversation (or its thread, for a reply), highlighted.
+ * A result whose key hasn't reached this browser shows as locked, and opens
+ * itself where it lies when the key arrives. */
+import { openAll } from "./e2e-open.js";
 import { markWords, marked } from "./match.js";
 import { renderMessage } from "./message.js";
 import { highlight } from "./messagelist.js";
 import { avatar, convIcon, convLabel, el } from "./names.js";
 import { convPath, go } from "./router.js";
-import { conv, upsertConv } from "./store.js";
+import { matchChannels, matchPeople } from "./searchplaces.js";
+import { conv, on, upsertConv } from "./store.js";
 import { openDirect } from "./switcher.js";
 import { dayLabel } from "./timefmt.js";
 
 var known = new Map();   // conversations named by results, for their labels
+var waiting = [];        // [message, card, terms] of locked results on screen
 
 function remember(list) {
   (list || []).forEach(function (c) { known.set(c.id, c); });
@@ -96,20 +101,35 @@ function messageCard(m, terms) {
   card.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && e.target === card) openResult(m);
   });
+  if (m.locked) waiting.push([m, card, terms]);
   return card;
 }
 
 export function messageCards(data) {
   remember(data.conversations);
+  waiting = waiting.filter(function (w) { return w[1].isConnected; });
   return data.messages.map(function (m) { return messageCard(m, data.terms || []); });
 }
 
-// The channels and people sections, for the first page.
-export function others(data, query) {
-  remember(data.channels);
-  var out = [];
-  if (data.channels.length) out.push(section("Channels", data.channels.map(function (c) { return channelRow(c, query); })));
-  if (data.users.length) out.push(section("People", data.users.map(function (u) { return personRow(u, query); })));
+// Keys arrived: open the locked results still on screen, and redraw them.
+on("keys", function () {
+  var now = waiting.filter(function (w) { return w[1].isConnected; });
+  waiting = [];
+  now.forEach(function (w) {
+    openAll(w[0]).then(function () {
+      if (w[0].locked) waiting.push(w);
+      else if (w[1].isConnected) w[1].replaceWith(messageCard(w[0], w[2]));
+    });
+  });
+});
+
+// The channels and people sections, for the first page: text is the words
+// searched for, browsable the public channels.
+export function others(text, browsable) {
+  var channels = matchChannels(text, browsable), people = matchPeople(text), out = [];
+  remember(channels);
+  if (channels.length) out.push(section("Channels", channels.map(function (c) { return channelRow(c, text); })));
+  if (people.length) out.push(section("People", people.map(function (u) { return personRow(u, text); })));
   return out;
 }
 

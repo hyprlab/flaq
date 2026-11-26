@@ -172,4 +172,5 @@ html[data-theme="light"] .msg-thread-count { color: #4B33D6; }
   .conv-topic, .conv-members { display: none; }
 }
 /* A status emoji beside a name is text-sized, even though it is only emoji. */
-.msg-status .emoji-jumbo, .sideitem-status .emoji-jumbo { font-size: inherit; line-height: inherit; }
+.msg-status .emoji-jumbo, .sideitem-status .emoji-jumbo, #me-status .emoji-jumbo { font-size: inherit; line-height: inherit; }
+.msg-body.is-locked { color: var(--faint); font-style: italic; }

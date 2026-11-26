@@ -63,22 +63,20 @@ def history(conv_id):
 @bp.post("/conversations/<int:conv_id>/messages")
 @login_required
 def send(conv_id):
+    """A sealed message (docs/ENCRYPTION.md#messages): cipher, mentions,
+    mention_all, tokens, thread_id, broadcast, file_ids, local_id."""
+    conv, mine = access.writable_conversation(conv_id)
+    msg = messaging.post(conv, mine, json_body())
+    return jsonify(message=message_json(msg)), 201
+
+
+@bp.post("/conversations/<int:conv_id>/commands")
+@login_required
+def command(conv_id):
+    """A slash command other than /me and /shrug, which apps seal as messages."""
     conv, mine = access.writable_conversation(conv_id)
     data = json_body()
-    text = data.get("text") if isinstance(data.get("text"), str) else ""
-    handled = commands.run(conv, mine, text, data.get("thread_id"))
-    if handled is not None:
-        return jsonify(handled)
-    msg = messaging.post(
-        conv,
-        mine,
-        text,
-        data.get("thread_id"),
-        broadcast=data.get("broadcast"),
-        file_ids=data.get("file_ids") if isinstance(data.get("file_ids"), list) else [],
-        local_id=data.get("local_id"),
-    )
-    return jsonify(message=message_json(msg)), 201
+    return jsonify(commands.run(conv, mine, data.get("name"), data.get("args"), data.get("thread_id")))
 
 
 @bp.get("/conversations/<int:conv_id>/pins")
@@ -101,7 +99,7 @@ def detail(msg_id):
 def edit(msg_id):
     msg, conv, _mine = access.visible_message(msg_id)
     access.writable_conversation(conv.id)
-    return jsonify(message=message_json(messaging.edit(msg, conv, json_body().get("text"))))
+    return jsonify(message=message_json(messaging.edit(msg, conv, json_body())))
 
 
 @bp.delete("/messages/<int:msg_id>")
