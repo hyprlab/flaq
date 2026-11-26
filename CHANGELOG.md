@@ -7,7 +7,8 @@ All notable changes to Flaq are documented here. The format follows
 ## Unreleased
 
 ### Changed
-- Flaq has its own icon, in the browser tab, on home screens, in notifications and across the app, and the accent color now matches it
+- Flaq has its own icon, in the browser tab, on home screens, in notifications and across the app, and a new violet accent, with white text on its buttons in both themes
+- The wording is about private, encrypted conversation rather than teams and work: new tagline, sign-in and setup text, everyday status presets, and a Server group in Settings where Workspace was
 
 ## [0.1.0] — 2026-11-25
 
@@ -22,6 +23,6 @@ All notable changes to Flaq are documented here. The format follows
 - Presence, status with an emoji, and typing indicators
 - Search with filters, a quick switcher and keyboard shortcuts
 - Saved items, Activity, editing, deleting and marking unread
-- End-to-end encryption of messages, files and search, unlocked by your password alone, with history shared to newcomers by teammates' apps
-- A security code to compare with a teammate from their profile, and a notice in your direct message when their keys change
+- End-to-end encryption of messages, files and search, unlocked by your password alone, with history shared to newcomers by other members' apps
+- A security code to compare with someone from their profile, and a notice in your direct message when their keys change
 - An API with bearer tokens for desktop and phone apps

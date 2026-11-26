@@ -65,7 +65,7 @@ def create_user(username, name, admin):
 @click.argument("username")
 def reset_password(username):
     """Set a new password for an account. Its messages stay readable once a
-    teammate's app shares the keys again with the new identity."""
+    another member's app shares the keys again with the new identity."""
     user = User.find(username)
     if not user:
         raise click.ClickException(f"No account called {username}.")
@@ -74,7 +74,7 @@ def reset_password(username):
     db.session.commit()
     click.echo(
         f"Password updated for {user.username}. When they sign in with it, their messages unlock "
-        "again as soon as a teammate's app is online."
+        "again as soon as another member's app is online."
     )
 
 
@@ -108,7 +108,7 @@ def backup(destination: Path):
         src.close()
     click.echo(f"Backed up to {destination} ({destination.stat().st_size // 1024} KB).")
     click.echo(
-        "Messages in it are end-to-end encrypted, so only your team's apps can read them. "
+        "Messages in it are end-to-end encrypted, so only the apps of the people in each conversation can read them. "
         f"Uploaded files are not in it; they are in {current_app.config['FILES_DIR']}."
     )
 

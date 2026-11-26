@@ -151,7 +151,7 @@ function resetForm(u, li) {
   cancel.type = "button";
   cancel.addEventListener("click", function () { form.remove(); });
   var note = el("p", "hint person-reset-note", "This signs " + u.display_name + " out everywhere. " +
-    "When they sign in with the new password, their messages unlock again as soon as a teammate's app is online.");
+    "When they sign in with the new password, their messages unlock again as soon as another member's app is online.");
   form.append(field, cancel, submitButton(), err, note);
   form.addEventListener("submit", function (e) { e.preventDefault(); reset(u, form, field, err); });
   li.appendChild(form);

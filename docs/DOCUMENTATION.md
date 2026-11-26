@@ -43,7 +43,7 @@ all), then `docker compose up -d` to apply.
 | --- | --- | --- |
 | `IMAGE_TAG` | `latest` | The image to run: `latest` for stable, `beta`, or a version to pin |
 | `APP_NAME` | `Flaq` | What the app calls itself |
-| `APP_TAGLINE` | `Self-hosted team messaging, encrypted.` | The line under the name on the sign-in page and in About |
+| `APP_TAGLINE` | `Private messaging on your own server, end-to-end encrypted.` | The line under the name on the sign-in page and in About |
 | `POSTGRES_PASSWORD` | `flaq` | The database password, used by both containers |
 | `SECRET_KEY` | generated | Signs sessions. If unset, one is generated and kept in the volume |
 | `KDF_ITERATIONS` | `600000` | PBKDF2 rounds for accounts made from now on ([ENCRYPTION.md](ENCRYPTION.md)) |
@@ -247,7 +247,7 @@ without Redis: each only hears its own events. Set `REDIS_URL`, or
 **No notifications.** Browsers allow them only on HTTPS (or localhost), and
 only after the person turns them on in Settings > Notifications.
 
-**"This message will appear when a teammate's app is online."** The person is
+**"This message will appear when another member's app is online."** The person is
 new to the conversation, or their password was reset, and no member's app
 has been open since to share the keys. It opens by itself once one is. If
 every member of a conversation has lost their keys (all reset), its history

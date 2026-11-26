@@ -52,7 +52,7 @@ def open_at(page, section):
 def test_every_section_on_the_desktop(page):
     open_settings(page)
     modal = page.locator("#settings-modal")
-    expect(modal.locator(".settings-nav-label")).to_have_text(["Personal", "Workspace"])
+    expect(modal.locator(".settings-nav-label")).to_have_text(["Personal", "Server"])
     expect(modal.locator(".settings-navitem")).to_have_text([label for _, label in SECTIONS])
     expect(modal.locator(".settings-nav-foot .settings-navitem")).to_have_text("About")
     expect(modal.locator(".settings-nav-version")).to_have_text(re.compile(r"^Flaq \d+\.\d+\.\d+"))

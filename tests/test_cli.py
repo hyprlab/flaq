@@ -24,7 +24,7 @@ def test_create_user_and_reset_password(app):
     assert again.version == 2
 
 
-def test_after_a_reset_history_opens_once_a_teammate_shares(app, ada, people):
+def test_after_a_reset_history_opens_once_a_member_shares(app, ada, people):
     grace = people("grace@example.com", "Grace Hopper")
     general = ada.ok("GET", "/api/v1/conversations")["conversations"][0]["id"]
     ada.send(general, "Before the reset")
@@ -93,7 +93,7 @@ def test_reset_password_refusals_and_output(app):
     result = runner.invoke(args=["reset-password", "a@example.com"], input="password2\npassword2\n")
     assert result.output.endswith(
         "Password updated for a@example.com. When they sign in with it, their messages unlock "
-        "again as soon as a teammate's app is online.\n"
+        "again as soon as another member's app is online.\n"
     )
 
 
@@ -122,7 +122,7 @@ def test_backup_reports_the_size(app, tmp_path):
     result = app.test_cli_runner().invoke(args=["backup", str(dest)])
     assert result.output == (
         f"Backed up to {dest} ({dest.stat().st_size // 1024} KB).\n"
-        "Messages in it are end-to-end encrypted, so only your team's apps can read them. "
+        "Messages in it are end-to-end encrypted, so only the apps of the people in each conversation can read them. "
         f"Uploaded files are not in it; they are in {app.config['FILES_DIR']}.\n"
     )
 

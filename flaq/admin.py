@@ -130,7 +130,7 @@ def reset_password(user_id):
     """A new password ends the account's sessions and signs out its apps,
     so a reset also locks out whoever had the old one. Nobody can open the
     old key backup without the old password, so the identity goes too: the
-    next sign-in makes a new one, and teammates' apps share keys with it."""
+    next sign-in makes a new one, and other members' apps share keys with it."""
     user = db.get_or_404(User, user_id)
     user.set_password(clean_auth(json_body().get("auth")))
     user.forget_identity()

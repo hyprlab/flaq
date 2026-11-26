@@ -282,7 +282,7 @@ a ping of your own or ignore it.
 | `presence` | `user_id`, `presence` (`active` or `away`) |
 | `user.updated` | `user` |
 | `emoji.changed` | Custom emoji were added or removed: fetch them again |
-| `keys.added` | `conversation_id`, `epoch`, `envelope`: a key for you, from a rotation or a teammate sharing |
+| `keys.added` | `conversation_id`, `epoch`, `envelope`: a key for you, from a rotation or another member sharing |
 | `keys.needed` | Someone lacks keys your app may hold: ask `GET /api/v1/keys/requests` |
 | `conversation.epoch` | `conversation_id`, `epoch`: messages are now sealed under this epoch |
 | `conversation.rotate` | `conversation_id`: someone can no longer be trusted with what follows; the next sender makes a new epoch |

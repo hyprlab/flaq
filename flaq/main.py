@@ -86,7 +86,7 @@ def manifest():
         start_url="/",
         display="standalone",
         background_color="#F6F6F6",
-        theme_color="#6D51E6",
+        theme_color="#5F35F3",
         icons=[
             {"src": static_url(f"img/icon-{size}.png"), "sizes": f"{size}x{size}", "type": "image/png"}
             for size in (192, 512)

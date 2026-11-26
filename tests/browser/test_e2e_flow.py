@@ -1,5 +1,5 @@
 """End-to-end encryption as people meet it: nobody sees a key. Signing in
-unlocks everything; a newcomer's history opens by itself once a teammate's
+unlocks everything; a newcomer's history opens by itself once a member's
 app is online; a browser that lost its keys asks for the password once."""
 
 from playwright.sync_api import expect
@@ -23,7 +23,7 @@ def test_a_message_sealed_elsewhere_opens_in_the_browser(page, api):
     expect(message(page, "Sealed by another app")).to_be_visible()
 
 
-def test_a_newcomers_history_opens_while_a_teammate_is_online(new_page, page, api):
+def test_a_newcomers_history_opens_while_a_member_is_online(new_page, page, api):
     api.message("Said before Alan came")
     alan = api.register("alan@example.com", "Alan Turing")
     alans = new_page(alan)
@@ -33,12 +33,12 @@ def test_a_newcomers_history_opens_while_a_teammate_is_online(new_page, page, ap
     assert page.url  # Ada's page stayed open throughout
 
 
-def test_without_a_teammate_online_history_waits_and_says_so(new_page, api):
+def test_without_a_member_online_history_waits_and_says_so(new_page, api):
     api.message("Only Ada holds this key")
     alan = api.register("alan@example.com", "Alan Turing")
     alans = new_page(alan)
     alans.goto("/")
-    expect(alans.locator(".msg-body.is-locked").first).to_contain_text("teammate's app is online")
+    expect(alans.locator(".msg-body.is-locked").first).to_contain_text("member's app is online")
     api.share_keys()  # Ada's app comes online
     expect(message(alans, "Only Ada holds this key")).to_be_visible(timeout=15000)
 
@@ -74,7 +74,7 @@ def test_a_direct_message_between_two_browsers(new_page, page, api):
     expect(message(graces, "Just between us")).to_be_visible()
 
 
-def test_a_message_after_a_teammate_is_deactivated_goes_through(page, api):
+def test_a_message_after_a_member_is_deactivated_goes_through(page, api):
     alan = api.register("alan@example.com", "Alan Turing")
     page.locator("#composer .composer-input").fill("Before Alan leaves")
     page.keyboard.press("Enter")

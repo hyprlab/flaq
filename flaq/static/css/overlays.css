@@ -133,7 +133,7 @@ dialog.is-restoring, dialog.is-restoring::backdrop { animation: none !important;
   text-wrap: balance; margin-bottom: 12px;
 }
 .sheet-meta { font-size: 13px; color: var(--faint); font-weight: 550; margin-bottom: 22px; }
-#sheet-pin.is-pinned, #sheet-done.is-done { color: var(--accent-ink); background: var(--accent); }
+#sheet-pin.is-pinned, #sheet-done.is-done { color: var(--accent-ink); background: var(--accent-fill); }
 #sheet-pin.is-pinned svg { fill: currentColor; }
 #sheet-copy { position: relative; }
 #sheet-copy.show-tip::after {
@@ -201,7 +201,7 @@ html { overscroll-behavior-y: contain; }  /* keep the browser's own pull-to-refr
 /* Hidden at rest: parked above the viewport, its shadow would still show. */
 .ptr:not(.is-dragging):not(.is-refreshing) { visibility: hidden; }
 .ptr.is-dragging { transition: none; }
-.ptr.is-armed { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.ptr.is-armed { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-ink); }
 .ptr.is-refreshing svg { animation: spin .8s linear infinite; }
 
 /* ————— Toast ————— */

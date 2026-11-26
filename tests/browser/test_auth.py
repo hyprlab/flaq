@@ -39,12 +39,12 @@ def wizard_instance(page):
     page.uncheck("#wiz-registration")
     page.fill("#wiz-upload", "50")
     page.fill("#wiz-worker", "99999")
-    step.get_by_role("button", name="Create the workspace").click()
+    step.get_by_role("button", name="Create the server").click()
     expect(page.locator("#wiz-error-2")).to_have_text(
         "The background interval must be between 0 and 1440 minutes."
     )
     page.fill("#wiz-worker", "0")
-    step.get_by_role("button", name="Create the workspace").click()
+    step.get_by_role("button", name="Create the server").click()
 
 
 def wizard_ready(page):
@@ -91,7 +91,7 @@ def test_the_invite_link_when_sign_up_is_open(new_page, server):
         page.fill(field, value)
     page.fill("#wiz-confirm", "password1")
     page.locator('.wiz-step[data-step="1"]').get_by_role("button", name="Continue").click()
-    page.get_by_role("button", name="Create the workspace").click()
+    page.get_by_role("button", name="Create the server").click()
     expect(page.locator("#wiz-invite-url")).to_have_text(server.url + "/register")
 
 
@@ -215,8 +215,8 @@ def test_registration_open(new_page, server):
     expect(page.locator("#user-name")).to_have_text("Grace")
     expect(page.locator("#sidebar .sideitem", has_text="general")).to_have_count(1)
     page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
-    # Workspace holds only Emoji, which everyone may add to; no admin sections.
-    expect(page.locator(".settings-nav-label")).to_have_text(["Personal", "Workspace"])
+    # Server holds only Emoji, which everyone may add to; no admin sections.
+    expect(page.locator(".settings-nav-label")).to_have_text(["Personal", "Server"])
     expect(page.locator('.settings-navitem[data-section="security"]')).to_have_count(0)
 
 

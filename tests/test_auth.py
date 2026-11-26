@@ -158,7 +158,7 @@ def test_the_sign_up_page(stranger):
     assert "<title>Create account — Flaq</title>" in html
     assert 'name="confirm" type="password" required minlength="8"' in html
     assert '<span class="field-label">Full name</span>' in html and 'name="name" type="text" required' in html
-    assert '<p class="auth-lede">Create an account to join your team.</p>' in html
+    assert '<p class="auth-lede">Create an account to join the conversation.</p>' in html
     assert 'data-e2e="register"' in html
 
 

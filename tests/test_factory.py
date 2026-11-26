@@ -57,7 +57,7 @@ def test_the_globals_every_template_reads(app):
             "{{ app_changelog()[0].version }}"
         )
     assert out == (
-        f"Flaq|Self-hosted team messaging, encrypted.|{flaq.__version__}|flaq|"
+        f"Flaq|Private messaging on your own server, end-to-end encrypted.|{flaq.__version__}|flaq|"
         f"https://github.com/hyprlab/flaq|True||32|{flaq.__version__}"
     )
 
@@ -120,7 +120,10 @@ def test_flags(config, raw, on):
 def test_defaults(config, tmp_path):
     module = config()
     cfg = module.Config
-    assert (cfg.APP_NAME, cfg.APP_TAGLINE) == ("Flaq", "Self-hosted team messaging, encrypted.")
+    assert (cfg.APP_NAME, cfg.APP_TAGLINE) == (
+        "Flaq",
+        "Private messaging on your own server, end-to-end encrypted.",
+    )
     assert cfg.SOURCE_URL == "https://github.com/hyprlab/flaq"
     assert (cfg.TRUST_PROXY, cfg.WORKER_MINUTES, cfg.MAX_UPLOAD_MB) == (0, 1, 1024)
     assert cfg.ALLOW_REGISTRATION is True and cfg.SESSION_COOKIE_SECURE is False

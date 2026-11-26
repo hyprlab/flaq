@@ -116,7 +116,7 @@ class User(UserMixin, db.Model):
 
     def forget_identity(self) -> None:
         """After a reset nobody can open the old backup: the next sign-in
-        makes a new identity, and teammates share keys with it again."""
+        makes a new identity, and other members share keys with it again."""
         self.public_key = self.signing_key = self.key_backup = None
 
     def check_password(self, password: str) -> bool:

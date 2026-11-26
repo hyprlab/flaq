@@ -38,7 +38,7 @@ Only the latest stable release receives security fixes.
 
 - The app sends no email, so there is no self-service password reset; an
   admin resets passwords in Settings, or with `flask reset-password`. A reset
-  makes the person new keys, and their history reopens once a teammate's app
+  makes the person new keys, and their history reopens once another member's app
   shares it.
 - There is no two-factor authentication yet.
 - TLS is the reverse proxy's job.

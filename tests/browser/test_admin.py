@@ -112,7 +112,7 @@ def test_resetting_a_password(page, api, server):
     expect(field).to_be_focused()
     expect(bob.locator(".person-reset-note")).to_contain_text("signs Bob out everywhere")
     expect(bob.locator(".person-reset-note")).to_contain_text(
-        "unlock again as soon as a teammate's app is online"
+        "unlock again as soon as another member's app is online"
     )
     field.fill("short")
     bob.get_by_role("button", name="Set password", exact=True).click()
@@ -132,7 +132,7 @@ def test_resetting_a_password(page, api, server):
     expect(page.locator("#settings-modal")).to_be_visible()
 
 
-def test_after_a_reset_their_history_opens_while_a_teammate_is_online(new_page, page, api, server):
+def test_after_a_reset_their_history_opens_while_a_member_is_online(new_page, page, api, server):
     """The admin's page stays open, so Ada's app shares keys with Grace's new identity."""
     grace = api.register("grace@example.com", "Grace Hopper")
     api.share_keys()
@@ -186,8 +186,8 @@ def test_a_plain_account_has_no_admin_sections(new_page, api, server):
     page = new_page(bob)
     page.goto("/")
     page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
-    # Workspace holds only Emoji, which everyone may add to; no admin sections.
-    expect(page.locator(".settings-nav-label")).to_have_text(["Personal", "Workspace"])
+    # Server holds only Emoji, which everyone may add to; no admin sections.
+    expect(page.locator(".settings-nav-label")).to_have_text(["Personal", "Server"])
     expect(page.locator('.settings-navitem[data-section="security"]')).to_have_count(0)
     expect(page.locator('.settings-navitem[data-section="admin"]')).to_have_count(0)
     expect(page.locator("#reg-open")).to_have_count(0)

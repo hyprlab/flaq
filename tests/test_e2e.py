@@ -92,7 +92,7 @@ def test_a_new_password_keeps_the_same_keys(app, ada):
     assert again.history(gen)[-1] == "kept"
 
 
-def test_after_a_reset_teammates_share_the_history_again(app, ada, people):
+def test_after_a_reset_members_share_the_history_again(app, ada, people):
     grace = people("grace@example.com")
     gen = general(ada)
     grace.send(gen, "said before the reset")

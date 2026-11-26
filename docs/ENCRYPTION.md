@@ -5,7 +5,7 @@ the sender's app and decrypted in the recipients' apps, and the server only
 ever holds ciphertext and the keys to it wrapped for each person. Nobody with
 the server, its database or its backups can read them, the people who run it
 included. People never see a key: their password unlocks everything, on any
-device, and their teammates' apps share what a newcomer needs without anyone
+device, and other members' apps share what a newcomer needs without anyone
 doing anything.
 
 This page is the specification. The web client (`static/js/e2e/`), the
@@ -75,7 +75,7 @@ the same backup under the new `backupk`.
 
 **A reset** by an admin can't recover the backup, which only the old password
 opens. It discards the identity: the person's next sign-in makes a new one,
-their `keys_version` goes up, and their teammates' apps share the
+their `keys_version` goes up, and other members' apps share the
 conversations' keys again to the new identity. History survives as long as
 one other member of each conversation still has its keys.
 
@@ -147,7 +147,7 @@ also sends, beside the cipher, who the message mentions (`mentions`,
 replaces the cipher, under the current epoch.
 
 A message whose key the app doesn't have yet shows that it will unlock when a
-teammate's app is online, and unlocks itself when the key arrives.
+member's app is online, and unlocks itself when the key arrives.
 
 ## Files
 

@@ -2,7 +2,7 @@
 
 The interface comes from Hyprfeed's "electric editorial" design: Inter
 everywhere, true neutral greys, and one accent color spent sparingly; Flaq's
-accent is the violet of its icon, `#6D51E6`. It is hand-written in the stylesheets in `static/css/`,
+accent is violet, `#5F35F3`. It is hand-written in the stylesheets in `static/css/`,
 linked in a fixed order: `tokens` (the fonts and every token), `base` (the
 reset, type, icons and controls), `layout` (the shell), `chat` (the
 conversation, messages, threads), `composer` (writing, autocomplete, the
@@ -41,7 +41,8 @@ Set on `:root` and per theme on `html[data-theme="light"|"dark"]`.
 
 | Token | Use |
 | --- | --- |
-| `--accent`, `--accent-ink`, `--accent-glow` | The brand color, text on it, and its glow. The only brand values in the file. |
+| `--accent`, `--accent-glow` | The brand color as text, lines and markers, and its glow. In the dark theme it is lightened to read on dark surfaces |
+| `--accent-fill`, `--accent-ink` | The brand color behind text (primary buttons, badges, the send button), the same `#5F35F3` in both themes, and the white text on it |
 | `--bg`, `--panel`, `--surface`, `--field` | The four surface levels |
 | `--ink`, `--muted`, `--faint` | Text: primary, secondary, tertiary. Each reads at 4.5:1 or better (WCAG AA) on every surface in both themes; a new shade must too |
 | `--line`, `--line-strong` | Rules and borders |
@@ -58,7 +59,7 @@ Set on `:root` and per theme on `html[data-theme="light"|"dark"]`.
 
 To rebrand, change the accent tokens in `tokens.css`, in both themes (the dark
 theme uses a slightly different accent for contrast): `--accent`,
-`--accent-ink`, `--accent-glow`, and `--wash`, which is the accent at low
+`--accent-fill`, `--accent-ink`, `--accent-glow`, and `--wash`, which is the accent at low
 opacity. Then replace the icon files in `static/img/` (`icon-64.png` for the
 tab, `icon-128.png` for the mark in the page, `icon-192.png` and
 `icon-512.png` for installing, and `apple-touch-icon.png`, the tile alone on
@@ -135,7 +136,7 @@ Long-form text uses `.prose` at 16.5px and 1.72.
   (Escape goes back too), and the formatting buttons fold away.
 - **Encryption is invisible.** No screen mentions keys, epochs or envelopes.
   A person signs in with a password and reads their messages; the rare
-  moments encryption shows (a message waiting for a teammate's app, a
+  moments encryption shows (a message waiting for another member's app, a
   colleague's security code changing) say what is happening in everyday
   words and what, if anything, to do.
 - **Sending feels instant.** A message is drawn the moment it is sent, marked

@@ -22,7 +22,9 @@ def test_the_about_section(page):
     pane = about(page)
     expect(pane.locator(".about-name")).to_have_text("Flaq")
     expect(pane.locator(".about-version")).to_have_text(f"Version {__version__}")
-    expect(pane.locator(".about-tagline")).to_have_text("Self-hosted team messaging, encrypted.")
+    expect(pane.locator(".about-tagline")).to_have_text(
+        "Private messaging on your own server, end-to-end encrypted."
+    )
     expect(pane.get_by_role("link", name="Source")).to_have_attribute(
         "href", "https://github.com/hyprlab/flaq"
     )

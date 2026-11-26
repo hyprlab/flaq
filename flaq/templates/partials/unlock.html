@@ -5,7 +5,7 @@
   <form class="modal-body unlock-body" id="unlock-form">
     <span class="unlock-icon">{{ icon("lock") }}</span>
     <h3 class="unlock-title" id="unlock-title">Unlock your messages</h3>
-    <p class="unlock-text" id="unlock-text">Your messages are encrypted so only your team can read them.
+    <p class="unlock-text" id="unlock-text">Your messages are end-to-end encrypted, so only the people in each conversation can read them.
       Enter the password for <strong>{{ current_user.username }}</strong> to open them in this browser.</p>
     <input type="text" name="username" autocomplete="username" value="{{ current_user.username }}" hidden>
     <label class="field">

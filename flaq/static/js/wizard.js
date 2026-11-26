@@ -8,7 +8,7 @@ import { derive, establish } from "./e2e-identity.js";
 var steps = Array.prototype.slice.call(document.querySelectorAll(".wiz-step"));
 var dots = Array.prototype.slice.call(document.querySelectorAll(".wiz-dot"));
 var current = 0;
-var made = null;  // the server's answer once the workspace exists
+var made = null;  // the server's answer once the server is set up
 
 function show(n) {
   current = n;
@@ -30,7 +30,7 @@ document.querySelectorAll("[data-next]").forEach(function (btn) {
   btn.addEventListener("click", function () {
     if (current === 0) { show(1); return; }
     if (current === 1) { accountStep(); return; }
-    if (current === 2 && !btn.disabled) createWorkspace(btn);
+    if (current === 2 && !btn.disabled) createServer(btn);
   });
 });
 
@@ -62,7 +62,7 @@ async function createAdmin(open, btn) {
     worker_minutes: parseInt(value("wiz-worker"), 10)
   });
   working(btn, "Securing your account…");
-  // Should this fail, the workspace is made all the same, and the app asks
+  // Should this fail, the server is set up all the same, and the app asks
   // for the password once to finish.
   await establish(made.user_id, made.identity, keys.backupKey).catch(function () {});
 }
@@ -74,7 +74,7 @@ function finish(open) {
   show(3);
 }
 
-function createWorkspace(btn) {
+function createServer(btn) {
   var open = document.getElementById("wiz-registration").checked;
   err(2, null);
   if (made) { finish(open); return; }

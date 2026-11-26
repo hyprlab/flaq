@@ -12,8 +12,8 @@
     <!-- Step 1 · Welcome -->
     <section class="wiz-step is-active" data-step="0">
       <h2 class="wiz-title">Welcome to {{ app_name }}</h2>
-      <p class="wiz-text">A place for your team's conversations, on your own server. Setting it up
-        takes about a minute.</p>
+      <p class="wiz-text">A private place to talk, on your own server. Messages and files are
+        end-to-end encrypted, so even the server can't read them. Setup takes about a minute.</p>
       <ul class="wiz-list">
         <li>Create your account, the first admin</li>
         <li>Decide who can join and how big uploads can be</li>
@@ -79,7 +79,7 @@
       <div class="wiz-nav">
         <button class="btn btn--ghost" data-back>Back</button>
         <button class="btn btn--primary" data-next>
-          <span class="btn-label">Create the workspace</span>
+          <span class="btn-label">Create the server</span>
           <span class="btn-busy" hidden><span class="btn-busy-text">Setting up…</span></span>
         </button>
       </div>
@@ -88,8 +88,8 @@
     <!-- Step 4 · Ready -->
     <section class="wiz-step" data-step="3">
       <h2 class="wiz-title">You're all set</h2>
-      <p class="wiz-text">Your first channels are ready: #general for the whole team, and #random
-        for everything else. Now bring your team in.</p>
+      <p class="wiz-text">Your first channels are ready: #general for everyone, and #random for
+        whatever doesn't fit there. Now invite people.</p>
       <div class="wiz-invite" id="wiz-invite">
         <code id="wiz-invite-url">{{ url_for('auth.register', _external=True) }}</code>
         <button class="btn btn--ghost btn--xs" type="button" id="wiz-copy">Copy</button>

@@ -13,7 +13,7 @@ services:
     environment:
       # What the app calls itself.
       - APP_NAME=${APP_NAME:-Flaq}
-      - APP_TAGLINE=${APP_TAGLINE:-Self-hosted team messaging, encrypted.}
+      - APP_TAGLINE=${APP_TAGLINE:-Private messaging on your own server, end-to-end encrypted.}
       # Session signing key. If unset, one is generated and kept in the volume.
       - SECRET_KEY=${SECRET_KEY:-}
       - DATABASE_URL=postgresql://flaq:${POSTGRES_PASSWORD:-flaq}@flaq-db:5432/flaq

@@ -4,17 +4,17 @@
 
 <h1 align="center">Flaq</h1>
 
-<p align="center"><strong>Self-hosted team messaging, encrypted.</strong></p>
+<p align="center"><strong>Private messaging on your own server, end-to-end encrypted.</strong></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0 license"></a>
 </p>
 
-Flaq is team chat you run yourself: channels, direct messages, threads,
-reactions and files, delivered live to everyone, and end-to-end encrypted, so
-not even the server it runs on can read them. Nobody handles keys: a password
-unlocks everything on any device, and teammates' apps quietly share what a
-newcomer needs to read the history. It runs in Docker with PostgreSQL and
+Flaq is private messaging you run yourself, for friends, family, a club or
+any group: channels, direct messages, threads, reactions and files, delivered
+live, and end-to-end encrypted, so not even the server it runs on can read
+them. Nobody handles keys: a password unlocks everything on any device, and
+other members' apps quietly share what a newcomer needs to read the history. It runs in Docker with PostgreSQL and
 Redis beside it, and holds hundreds of people connected at once. The web app
 works in any modern browser; desktop and phone apps are planned on the same
 [API](docs/API.md).

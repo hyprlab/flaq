@@ -101,6 +101,6 @@ def first_channels() -> None:
     from .channels import create_channel, join_default_channels
 
     create_channel("general", "Announcements and conversation for everyone.", default=True)
-    create_channel("random", "Anything that isn't work.", default=True)
+    create_channel("random", "Anything that doesn't fit elsewhere.", default=True)
     for user in User.query.all():
         join_default_channels(user)

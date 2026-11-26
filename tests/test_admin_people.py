@@ -136,7 +136,7 @@ def test_a_reset_takes_only_a_derived_secret(post, second_user, body):
     assert resp.status_code == 400 and resp.get_json() == {"error": OUTDATED}
 
 
-def test_after_a_reset_history_opens_once_a_teammate_is_online(app, post, ada, people):
+def test_after_a_reset_history_opens_once_a_member_is_online(app, post, ada, people):
     grace = people("grace@example.com", "Grace Hopper")
     general = ada.ok("GET", "/api/v1/conversations")["conversations"][0]["id"]
     dm = ada.ok("POST", "/api/v1/dms", {"user_ids": [grace.id]})["conversation"]["id"]

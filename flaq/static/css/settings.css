@@ -97,7 +97,7 @@
   font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
   transition: background .15s, color .15s;
 }
-.seg input:checked + span { background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow-1); }
+.seg input:checked + span { background: var(--accent-fill); color: var(--accent-ink); box-shadow: var(--shadow-1); }
 
 /* Profile */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

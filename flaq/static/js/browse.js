@@ -67,7 +67,7 @@ function row(c) {
 }
 
 function nothing() {
-  if (!view.q) return emptyState("There are no channels yet.", "Make the first one for a team, a project or a topic.");
+  if (!view.q) return emptyState("There are no channels yet.", "Make the first one for a group, an interest or any topic.");
   var name = channelName(view.q);
   return emptyState("No channels match “" + view.q + "”.", view.archived ? "" : "Archived channels are hidden. Show them to search those too.",
     button("Create #" + name, "btn--primary", function () { openDialog("channel-modal", name); }));

@@ -44,11 +44,11 @@ function head(m) {
 }
 
 // What stands in for text the app can't show: deleted, still waiting for its
-// key (it opens by itself when a teammate's app shares it), or not verified.
+// key (it opens by itself when another member's app shares it), or not verified.
 var STAND_INS = [
   ["deleted", "is-deleted", "This message was deleted."],
   ["waiting", "is-locked", "Enter your password to read this message."],
-  ["locked", "is-locked", "This message will appear when a teammate's app is online to share its key."],
+  ["locked", "is-locked", "This message will appear when another member's app is online to share its key."],
   ["broken", "is-deleted", "This message couldn't be verified, so it isn't shown."]
 ];
 

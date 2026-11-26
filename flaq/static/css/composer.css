@@ -21,7 +21,7 @@
 .composer-broadcast { margin-left: auto; font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
 .composer-send {
   display: grid; place-items: center; width: 34px; height: 32px; margin-left: auto;
-  border-radius: 9px; background: var(--accent); color: var(--accent-ink); transition: transform .12s, opacity .12s;
+  border-radius: 9px; background: var(--accent-fill); color: var(--accent-ink); transition: transform .12s, opacity .12s;
 }
 .composer-broadcast + .composer-send { margin-left: 8px; }
 .composer-send svg { width: 17px; height: 17px; }

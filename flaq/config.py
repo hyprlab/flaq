@@ -12,6 +12,7 @@ import secrets
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+TAGLINE = "Private messaging on your own server, end-to-end encrypted."
 
 
 def write_once(path: Path, data: bytes) -> bytes:
@@ -85,7 +86,7 @@ def from_environment() -> type:
 
     class Config:
         APP_NAME = os.environ.get("APP_NAME", "Flaq")
-        APP_TAGLINE = os.environ.get("APP_TAGLINE", "Self-hosted team messaging, encrypted.")
+        APP_TAGLINE = os.environ.get("APP_TAGLINE", TAGLINE)
         # Where the About section's Source link points. Empty hides the link.
         SOURCE_URL = os.environ.get("SOURCE_URL", "https://github.com/hyprlab/flaq")
 

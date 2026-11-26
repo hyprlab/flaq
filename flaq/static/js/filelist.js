@@ -75,7 +75,7 @@ function draw(root, convId) {
       found.forEach(function (r) { list.appendChild(row(r, opener(r))); });
       status.hidden = shown.length > 0 && !locked;
       status.classList.remove("form-error");
-      status.textContent = locked ? "Some files will appear when a teammate's app is online." : "No files have been shared here yet.";
+      status.textContent = locked ? "Some files will appear when another member's app is online." : "No files have been shared here yet.";
       more.hidden = !d.more;
     }, function (err) {
       status.hidden = false;

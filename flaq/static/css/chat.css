@@ -63,7 +63,7 @@
 .msglist { display: flex; flex-direction: column; }
 .jump-recent {
   position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 5;
-  padding: 8px 16px; border-radius: 99px; background: var(--accent); color: var(--accent-ink);
+  padding: 8px 16px; border-radius: 99px; background: var(--accent-fill); color: var(--accent-ink);
   font-size: 13px; font-weight: 700; box-shadow: var(--shadow-2);
 }
 .content { position: relative; }
