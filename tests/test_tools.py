@@ -48,6 +48,7 @@ def test_commit_messages_accepted(tmp_path, message):
         "fix: thing\n\nClaude-Session: abc",
         "fix: thing — with a dash",
         "fix: thing\n\n" + "word " * 101,
+        "fix: thing\nA body with no blank line before it.",
         "Merge branch 'x'\n\nCo-Authored-By: Claude <noreply@anthropic.com>",
     ],
 )
