@@ -1,5 +1,6 @@
-"""The repository tooling: the commit-msg hook and the documentation check.
-These rules are what keep the history clean, so they are tested like code."""
+"""The repository tooling: the commit-msg hook, the documentation check, the
+load tool and the desktop app's encryption vectors. These keep the history
+clean and the clients in step, so they are tested like code."""
 
 import subprocess
 import sys
@@ -84,3 +85,24 @@ def test_the_load_tool_delivers_ciphertext_that_opens(tmp_path):
     assert report["keys_opened"] == report["sockets_open"] == 4 and report["errors"] == {}
     assert report["deliveries_missed"] == 0
     assert report["deliveries_opened"] == report["deliveries_expected"] == 3 * report["messages_posted"]
+
+
+def _vectors(*args) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "crypto-vectors.py"), *args], capture_output=True, text=True
+    )
+
+
+def test_the_desktop_vectors_still_open_with_the_reference():
+    """The desktop core's tests open these; if the reference changes a format,
+    this fails until they are written again (docs/DESKTOP.md)."""
+    vectors = ROOT / "desktop" / "crates" / "flaq-core" / "tests" / "vectors.json"
+    result = _vectors("check", str(vectors))
+    assert result.returncode == 0, result.stderr
+
+
+def test_fresh_vectors_round_trip(tmp_path):
+    out = tmp_path / "vectors.json"
+    assert _vectors("write", str(out)).returncode == 0
+    result = _vectors("check", str(out))
+    assert result.returncode == 0, result.stderr

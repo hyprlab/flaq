@@ -1,0 +1,250 @@
+//! The signed-in app: everything the server told us at start-up, kept
+//! current by the socket, and the conversation on screen.
+
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+use flaq_core::api::Client;
+use flaq_core::conversation::{self, open_all};
+use flaq_core::keyring::Keyring;
+use flaq_core::models::{Bootstrap, Conversation, User};
+use flaq_core::session::Session;
+use flaq_core::socket;
+use gpui_kit::{App, AppContext, Context, Entity, EventEmitter, Task, Window};
+
+use crate::composer::{Composer, Submit};
+use crate::io::io;
+use crate::timeline::{Row, Timeline};
+
+/// Asks the app to show the sign-in screen again.
+pub struct SignedOut;
+
+pub struct Workspace {
+    pub client: Client,
+    pub keyring: Arc<Keyring>,
+    pub me: User,
+    pub users: HashMap<i64, User>,
+    pub convs: HashMap<i64, Conversation>,
+    pub presence: HashSet<i64>,
+    pub active: Option<i64>,
+    pub timelines: HashMap<i64, Timeline>,
+    pub composer: Entity<Composer>,
+    pub connected: bool,
+    pub error: Option<String>,
+    _tasks: Vec<Task<()>>,
+}
+
+impl EventEmitter<SignedOut> for Workspace {}
+
+impl Workspace {
+    pub fn new(session: Session, boot: Bootstrap, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let composer = cx.new(|cx| Composer::new(window, cx));
+        let submit = cx.subscribe(&composer, |this: &mut Self, _, ev: &Submit, cx| this.send(ev.0.clone(), cx));
+        let mut this = Self {
+            client: session.client,
+            keyring: session.keyring,
+            me: boot.me.clone(),
+            users: HashMap::new(),
+            convs: HashMap::new(),
+            presence: boot.presence.active.iter().copied().collect(),
+            active: None,
+            timelines: HashMap::new(),
+            composer,
+            connected: false,
+            error: None,
+            _tasks: Vec::new(),
+        };
+        submit.detach();
+        crate::palette::set_preference(boot.me.theme.as_deref().unwrap_or("system"), window, cx);
+        this.take_bootstrap(boot);
+        let listening = this.listen(cx);
+        this._tasks.push(listening);
+        let first = this.sidebar_order().0.first().map(|c| c.id);
+        let mut defaults: Vec<&Conversation> = this.convs.values().filter(|c| c.is_default).collect();
+        defaults.sort_by_key(|c| (c.name != "general", c.id));
+        let general = defaults.first().map(|c| c.id).or(first);
+        if let Some(id) = general {
+            this.open(id, window, cx);
+        }
+        this
+    }
+
+    pub fn take_bootstrap(&mut self, boot: Bootstrap) {
+        self.users = boot.users.into_iter().map(|u| (u.id, u)).collect();
+        self.users.insert(boot.me.id, boot.me.clone());
+        self.me = boot.me;
+        self.convs.clear();
+        for c in boot.conversations {
+            self.take_conversation(c);
+        }
+        self.presence = boot.presence.active.into_iter().collect();
+    }
+
+    pub fn take_conversation(&mut self, c: Conversation) {
+        self.keyring.note_conversation(c.id, c.current_epoch, c.needs_rotation);
+        self.convs.insert(c.id, c);
+    }
+
+    /// (channels, direct messages) as the sidebar lists them.
+    pub fn sidebar_order(&self) -> (Vec<&Conversation>, Vec<&Conversation>) {
+        let visible = |c: &&Conversation| c.membership.as_ref().is_some_and(|m| !m.hidden) && !c.archived;
+        let mut channels: Vec<_> = self.convs.values().filter(|c| c.is_channel()).filter(visible).collect();
+        channels.sort_by(|a, b| a.name.cmp(&b.name));
+        let mut dms: Vec<_> = self.convs.values().filter(|c| !c.is_channel()).filter(visible).collect();
+        dms.sort_by(|a, b| b.last_message_at.cmp(&a.last_message_at));
+        (channels, dms)
+    }
+
+    /// A conversation's name as people read it: #channel, or the others in a DM.
+    pub fn title(&self, c: &Conversation) -> String {
+        if c.is_channel() {
+            return c.name.clone();
+        }
+        let others: Vec<&str> = c
+            .member_ids
+            .iter()
+            .flatten()
+            .filter(|id| **id != self.me.id)
+            .filter_map(|id| self.users.get(id).map(|u| u.display_name.as_str()))
+            .collect();
+        if others.is_empty() { format!("{} (you)", self.me.display_name) } else { others.join(", ") }
+    }
+
+    pub fn open(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
+        self.active = Some(conv_id);
+        let placeholder = self.convs.get(&conv_id).map(|c| {
+            if c.is_channel() { format!("Message #{}", c.name) } else { format!("Message {}", self.title(c)) }
+        });
+        self.composer.update(cx, |composer, cx| {
+            composer.set_placeholder(placeholder.unwrap_or_default(), cx);
+            composer.focus(window, cx);
+        });
+        if !self.timelines.contains_key(&conv_id) {
+            self.reload(conv_id, cx);
+        }
+        self.mark_read(conv_id, cx);
+        cx.notify();
+    }
+
+    pub fn reload(&mut self, conv_id: i64, cx: &mut Context<Self>) {
+        self.timelines.insert(conv_id, Timeline::new());
+        let (client, keyring) = (self.client.clone(), self.keyring.clone());
+        cx.spawn(async move |this, cx| {
+            let fetched = io(async move {
+                let page = conversation::latest(&client, conv_id).await?;
+                let bodies = open_all(&keyring, &page.messages).await;
+                Ok::<_, flaq_core::api::ApiError>((page, bodies))
+            })
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                match fetched {
+                    Ok((page, bodies)) => {
+                        let rows = page.messages.into_iter().zip(bodies).map(|(m, b)| Row::new(m, b)).collect();
+                        if let Some(t) = this.timelines.get_mut(&conv_id) {
+                            t.replace(rows, page.more_before);
+                        }
+                    }
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn mark_read(&mut self, conv_id: i64, cx: &mut Context<Self>) {
+        let Some(c) = self.convs.get_mut(&conv_id) else { return };
+        let Some(last) = c.last_message_id else { return };
+        if c.unread == 0 && c.mentions == 0 {
+            return;
+        }
+        (c.unread, c.mentions) = (0, 0);
+        let client = self.client.clone();
+        let body = serde_json::json!({"message_id": last});
+        cx.background_spawn(io(async move {
+            let path = format!("/api/v1/conversations/{conv_id}/read");
+            let _ = client.act(flaq_core::api::Method::POST, &path, Some(&body)).await;
+        }))
+        .detach();
+    }
+
+    fn send(&mut self, text: String, cx: &mut Context<Self>) {
+        let Some(conv_id) = self.active else { return };
+        let handles: HashMap<String, i64> = self.users.values().map(|u| (u.handle.clone(), u.id)).collect();
+        let channels: HashMap<String, i64> =
+            self.convs.values().filter(|c| c.is_channel()).map(|c| (c.name.clone(), c.id)).collect();
+        let (client, keyring) = (self.client.clone(), self.keyring.clone());
+        cx.spawn(async move |this, cx| {
+            let sent = io(async move {
+                let names = flaq_core::outgoing::Names { handles: &handles, channels: &channels };
+                conversation::send(&client, &keyring, conv_id, &text, &names, &local_id()).await
+            })
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                if let Err(err) = sent {
+                    this.error = Some(err.message);
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    fn listen(&mut self, cx: &mut Context<Self>) -> Task<()> {
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        let client = self.client.clone();
+        cx.background_spawn(io(socket::run(client, tx))).detach();
+        cx.spawn(async move |this, cx| {
+            while let Some(live) = rx.recv().await {
+                if this.update(cx, |this, cx| this.on_live(live, cx)).is_err() {
+                    return;
+                }
+            }
+        })
+    }
+
+    /// The sidebar's sun and moon: the other theme, kept on the account.
+    pub fn toggle_theme(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let theme = if crate::palette::palette(cx).dark { "light" } else { "dark" };
+        crate::palette::set_preference(theme, window, cx);
+        self.me.theme = Some(theme.to_owned());
+        let client = self.client.clone();
+        let body = serde_json::json!({"theme": theme});
+        cx.background_spawn(io(async move {
+            let _ = client.act(flaq_core::api::Method::PATCH, "/api/v1/me", Some(&body)).await;
+        }))
+        .detach();
+    }
+
+    pub fn sign_out(&mut self, cx: &mut Context<Self>) {
+        let client = self.client.clone();
+        cx.background_spawn(io(async move {
+            let _ = flaq_core::session::sign_out(&client).await;
+        }))
+        .detach();
+        cx.emit(SignedOut);
+    }
+
+    pub fn user(&self, id: i64) -> Option<&User> {
+        self.users.get(&id)
+    }
+}
+
+fn local_id() -> String {
+    format!("desktop-{}", chrono::Local::now().timestamp_nanos_opt().unwrap_or_default())
+}
+
+/// The workspace for a session that has just signed in or was restored.
+pub fn start(session: Session, window: &mut Window, cx: &mut App) -> Task<anyhow::Result<Entity<Workspace>>> {
+    let (client, keyring) = (session.client.clone(), session.keyring.clone());
+    let boot = io(async move {
+        let boot: Bootstrap = client.get("/api/v1/bootstrap").await?;
+        let _ = keyring.load_envelopes().await;
+        Ok::<_, flaq_core::api::ApiError>(boot)
+    });
+    window.spawn(cx, async move |cx| {
+        let boot = boot.await?;
+        let ws = cx.update(|window, cx| cx.new(|cx| Workspace::new(session, boot, window, cx)))?;
+        Ok(ws)
+    })
+}

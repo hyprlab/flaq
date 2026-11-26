@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.hyprlab.Flaq</id>
+  <name>Flaq</name>
+  <summary>Private messaging on your own server, end-to-end encrypted</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-or-later</project_license>
+  <developer id="org.hyprlab">
+    <name>Hyprlab</name>
+  </developer>
+  <description>
+    <p>
+      Flaq is self-hosted messaging for any group: channels, direct messages
+      and threads on a server you run. Messages and files are end-to-end
+      encrypted, so even the server's admin can't read them.
+    </p>
+  </description>
+  <launchable type="desktop-id">org.hyprlab.Flaq.desktop</launchable>
+  <url type="homepage">https://github.com/hyprlab/flaq</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-11-26"/>
+  </releases>
+</component>

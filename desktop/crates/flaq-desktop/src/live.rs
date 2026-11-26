@@ -1,0 +1,187 @@
+//! The socket's events, applied to the workspace (docs/API.md#events), as
+//! the web client's live.js and e2e-keyring.js do.
+
+use std::time::Duration;
+
+use flaq_core::conversation::{open_all, open_body};
+use flaq_core::keyring::envelope_of;
+use flaq_core::models::{Conversation, Message, User};
+use flaq_core::socket::Live;
+use gpui_kit::{AppContext, Context};
+use serde_json::Value;
+
+use crate::io::io;
+use crate::timeline::Row;
+use crate::workspace::{SignedOut, Workspace};
+
+fn parse<T: serde::de::DeserializeOwned>(v: &Value) -> Option<T> {
+    serde_json::from_value(v.clone()).ok()
+}
+
+impl Workspace {
+    pub fn on_live(&mut self, live: Live, cx: &mut Context<Self>) {
+        match live {
+            Live::Connected { again } => {
+                self.connected = true;
+                if again {
+                    self.catch_up(cx);
+                }
+                self.share_soon(cx);
+            }
+            Live::Disconnected => self.connected = false,
+            Live::SignedOut => cx.emit(SignedOut),
+            Live::Event(event) => self.on_event(&event, cx),
+        }
+        cx.notify();
+    }
+
+    fn on_event(&mut self, e: &Value, cx: &mut Context<Self>) {
+        let id = |key: &str| e[key].as_i64().unwrap_or_default();
+        match e["type"].as_str().unwrap_or_default() {
+            "message.new" | "message.updated" => {
+                if let Some(m) = parse::<Message>(&e["message"]) {
+                    self.take_message(m, e["type"] == "message.new", cx);
+                }
+            }
+            "conversation.added" | "conversation.updated" => {
+                if let Some(c) = parse::<Conversation>(&e["conversation"]) {
+                    self.take_conversation(c);
+                }
+            }
+            "conversation.removed" => {
+                self.convs.remove(&id("conversation_id"));
+            }
+            "conversation.read" => {
+                if let Some(c) = self.convs.get_mut(&id("conversation_id")) {
+                    (c.unread, c.mentions) = (0, 0);
+                }
+            }
+            "presence" => {
+                if e["presence"] == "active" {
+                    self.presence.insert(id("user_id"));
+                } else {
+                    self.presence.remove(&id("user_id"));
+                }
+            }
+            "user.updated" => {
+                if let Some(u) = parse::<User>(&e["user"]) {
+                    self.keyring.forget_person(u.id);
+                    if u.id == self.me.id {
+                        self.me = u.clone();
+                    }
+                    self.users.insert(u.id, u);
+                }
+            }
+            "keys.added" => {
+                if let Some((conv, epoch, env)) = envelope_of(e) {
+                    self.keyring.add_envelope(conv, epoch, env);
+                    self.reopen_locked(conv, cx);
+                }
+            }
+            "keys.needed" => self.share_soon(cx),
+            "conversation.epoch" => self.keyring.note_epoch(id("conversation_id"), id("epoch")),
+            "conversation.rotate" => self.keyring.note_rotate(id("conversation_id")),
+            _ => {}
+        }
+    }
+
+    /// A new or changed message: opened, then put in its place.
+    fn take_message(&mut self, m: Message, new: bool, cx: &mut Context<Self>) {
+        if m.thread_id.is_some() && !m.broadcast {
+            return; // replies live in their thread
+        }
+        if new {
+            self.count_new(&m);
+        }
+        let keyring = self.keyring.clone();
+        cx.spawn(async move |this, cx| {
+            let body = io(async move {
+                let body = open_body(&keyring, &m).await;
+                (m, body)
+            })
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                let conv = body.0.conversation_id;
+                if let Some(t) = this.timelines.get_mut(&conv) {
+                    t.upsert(Row::new(body.0, body.1));
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn count_new(&mut self, m: &Message) {
+        let (me, active) = (self.me.id, self.active);
+        let Some(c) = self.convs.get_mut(&m.conversation_id) else { return };
+        c.last_message_id = Some(m.id);
+        c.last_message_at = Some(m.created_at.clone());
+        if m.user_id == Some(me) || active == Some(m.conversation_id) {
+            return;
+        }
+        c.unread += 1;
+        if m.mentions.contains(&me) || !c.is_channel() {
+            c.mentions += 1;
+        }
+    }
+
+    /// Keys arrived: open what was waiting for them.
+    fn reopen_locked(&mut self, conv_id: i64, cx: &mut Context<Self>) {
+        let Some(t) = self.timelines.get(&conv_id) else { return };
+        let locked = t.locked_messages();
+        if locked.is_empty() {
+            return;
+        }
+        let keyring = self.keyring.clone();
+        cx.spawn(async move |this, cx| {
+            let opened = io(async move {
+                let bodies = open_all(&keyring, &locked).await;
+                locked.into_iter().zip(bodies).collect::<Vec<_>>()
+            })
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                if let Some(t) = this.timelines.get_mut(&conv_id) {
+                    for (m, body) in opened {
+                        t.upsert(Row::new(m, body));
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// Many apps hear the same nudge: a random pause spreads their answers.
+    fn share_soon(&mut self, cx: &mut Context<Self>) {
+        let keyring = self.keyring.clone();
+        let pause = Duration::from_millis(800 + u64::from(chrono::Local::now().timestamp_subsec_millis() % 2500));
+        cx.background_spawn(io(async move {
+            tokio::time::sleep(pause).await;
+            let _ = keyring.share_all().await;
+        }))
+        .detach();
+    }
+
+    /// After a reconnect: what may have changed while away.
+    fn catch_up(&mut self, cx: &mut Context<Self>) {
+        let (client, keyring) = (self.client.clone(), self.keyring.clone());
+        cx.spawn(async move |this, cx| {
+            let got = io(async move {
+                let _ = keyring.load_envelopes().await;
+                client.get::<flaq_core::models::Bootstrap>("/api/v1/bootstrap").await
+            })
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                if let Ok(boot) = got {
+                    this.take_bootstrap(boot);
+                }
+                this.timelines.clear();
+                if let Some(id) = this.active {
+                    this.reload(id, cx);
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}

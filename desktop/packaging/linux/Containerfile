@@ -1,0 +1,17 @@
+# The Linux build environment: Ubuntu 22.04's glibc (2.35), so the
+# AppImage runs on every distribution at least that new.
+FROM docker.io/library/ubuntu:22.04
+
+ARG APPIMAGETOOL=1.9.1
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential ca-certificates curl file pkg-config \
+      libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev \
+      libvulkan-dev libfontconfig-dev libfreetype-dev \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+ENV PATH=/root/.cargo/bin:$PATH
+RUN curl -sSfL -o /usr/local/bin/appimagetool \
+      "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL}/appimagetool-x86_64.AppImage" \
+    && chmod +x /usr/local/bin/appimagetool
+WORKDIR /src

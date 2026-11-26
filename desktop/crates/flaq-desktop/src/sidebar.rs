@@ -1,0 +1,209 @@
+//! The sidebar (templates/partials/sidebar.html, layout.css): the brand,
+//! the views, channels and direct messages, and the account row.
+
+use flaq_core::models::Conversation;
+use gpui_kit::prelude::*;
+use gpui_kit::{Context, Div, FontWeight, Stateful, div, px, relative};
+
+use crate::palette::{Palette, palette};
+use crate::ui::{avatar, icon, label, mark, presence};
+use crate::workspace::Workspace;
+
+const VIEWS: [(&str, &str); 5] = [
+    ("Threads", "thread"),
+    ("Activity", "activity"),
+    ("Saved", "bookmark"),
+    ("Channels", "hash"),
+    ("People", "people"),
+];
+
+/// The short accent bar touching a chosen row's left edge from outside.
+fn active_bar(p: &Palette) -> Div {
+    div().absolute().left(px(-3.)).top(relative(0.2)).bottom(relative(0.2)).w(px(3.)).rounded_full().bg(p.accent)
+}
+
+fn row(p: &Palette, id: impl Into<gpui_kit::ElementId>, active: bool) -> Stateful<Div> {
+    let base = div()
+        .id(id)
+        .relative()
+        .flex()
+        .items_center()
+        .rounded(px(10.))
+        .text_color(if active { p.ink } else { p.muted })
+        .cursor_pointer();
+    let hover = p.hover;
+    let base = base.hover(move |s| s.bg(hover));
+    if active { base.bg(p.selected).child(active_bar(p)) } else { base }
+}
+
+fn badge(p: &Palette, n: i64) -> Div {
+    div()
+        .ml_auto()
+        .min_w(px(20.))
+        .px(px(6.))
+        .py(px(1.))
+        .rounded_full()
+        .bg(p.accent_fill)
+        .text_color(p.accent_ink)
+        .text_size(px(11.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .flex()
+        .justify_center()
+        .child(n.to_string())
+}
+
+pub fn iconbtn(p: &Palette, id: &'static str, name: &str, size: f32) -> Stateful<Div> {
+    let hover = p.hover;
+    div()
+        .id(id)
+        .size(px(34.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(10.))
+        .cursor_pointer()
+        .hover(move |s| s.bg(hover))
+        .child(icon(name, size, p.muted))
+}
+
+impl Workspace {
+    pub fn render_sidebar(&self, cx: &mut Context<Self>) -> Div {
+        let p = palette(cx);
+        let (channels, dms) = self.sidebar_order();
+        let head =
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .px(px(8.))
+                .pb(px(16.))
+                .child(div().flex().items_center().gap(px(9.)).child(mark(28.)).child(
+                    div().text_size(px(19.)).font_weight(FontWeight::EXTRA_BOLD).text_color(p.ink).child("Flaq"),
+                ))
+                .child(iconbtn(&p, "new-message", "edit", 20.));
+        let views = VIEWS.iter().map(|(name, icon_name)| {
+            row(&p, *name, false)
+                .gap(px(11.))
+                .px(px(10.))
+                .py(px(8.))
+                .text_size(px(14.))
+                .font_weight(FontWeight::MEDIUM)
+                .child(icon(icon_name, 18., p.muted))
+                .child(*name)
+        });
+        let section = |title: &'static str, id: &'static str| {
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .mt(px(22.))
+                .mb(px(6.))
+                .px(px(10.))
+                .child(label(&p, title))
+                .child(iconbtn(&p, id, "plus", 17.).size(px(26.)))
+        };
+        let scroll = div()
+            .id("sidebar-scroll")
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
+            .mx(px(-10.))
+            .px(px(10.))
+            .child(div().flex().flex_col().gap(px(2.)).children(views))
+            .child(section("Channels", "new-channel"))
+            .children(channels.into_iter().map(|c| self.conversation_row(c, cx)))
+            .child(section("Direct messages", "new-dm"))
+            .children(dms.into_iter().map(|c| self.conversation_row(c, cx)));
+        div()
+            .w(px(276.))
+            .flex_none()
+            .h_full()
+            .flex()
+            .flex_col()
+            .bg(p.panel)
+            .border_r_1()
+            .border_color(p.line)
+            .pt(px(18.))
+            .px(px(14.))
+            .pb(px(14.))
+            .child(head)
+            .child(scroll)
+            .child(self.account_row(cx))
+    }
+
+    fn conversation_row(&self, c: &Conversation, cx: &mut Context<Self>) -> Stateful<Div> {
+        let p = palette(cx);
+        let active = self.active == Some(c.id);
+        let unread = c.unread > 0 && !active;
+        let id = c.id;
+        let face = if c.is_channel() {
+            div().w(px(20.)).flex().justify_center().child(icon(
+                if c.kind == "private" { "lock" } else { "hash" },
+                16.,
+                p.muted,
+            ))
+        } else {
+            let other = c.member_ids.iter().flatten().copied().find(|u| *u != self.me.id).unwrap_or(self.me.id);
+            avatar(self.user(other), other, 20.).relative().child(presence(
+                &p,
+                self.presence.contains(&other),
+                p.panel,
+                px(9.),
+            ))
+        };
+        let weight = if active {
+            FontWeight::SEMIBOLD
+        } else if unread {
+            FontWeight::BOLD
+        } else {
+            FontWeight::NORMAL
+        };
+        let mentions = if active { 0 } else { c.mentions };
+        row(&p, ("conv", c.id as u64), active)
+            .gap(px(10.))
+            .px(px(10.))
+            .py(px(7.))
+            .mt(px(2.))
+            .text_size(px(13.5))
+            .font_weight(weight)
+            .when(unread, |d| d.text_color(p.ink))
+            .on_click(cx.listener(move |this, _, window, cx| this.open(id, window, cx)))
+            .child(face)
+            .child(div().flex_1().min_w_0().truncate().child(self.title(c)))
+            .when(mentions > 0, |d| d.child(badge(&p, mentions)))
+    }
+
+    fn account_row(&self, cx: &mut Context<Self>) -> Div {
+        let p = palette(cx);
+        let me = &self.me;
+        let face = avatar(Some(me), me.id, 36.).relative().child(presence(&p, self.connected, p.panel, px(11.)));
+        let meta = div()
+            .flex()
+            .flex_col()
+            .min_w_0()
+            .child(
+                div()
+                    .text_size(px(13.5))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(p.ink)
+                    .truncate()
+                    .child(me.display_name.clone()),
+            )
+            .child(div().text_size(px(11.5)).text_color(p.faint).truncate().child(format!("@{}", me.handle)));
+        div()
+            .flex()
+            .items_center()
+            .gap(px(4.))
+            .pt(px(12.))
+            .px(px(6.))
+            .border_t_1()
+            .border_color(p.line)
+            .child(div().flex().flex_1().min_w_0().items_center().gap(px(9.)).child(face).child(meta))
+            .child(
+                iconbtn(&p, "theme", if p.dark { "sun" } else { "moon" }, 20.)
+                    .on_click(cx.listener(|this, _, window, cx| this.toggle_theme(window, cx))),
+            )
+            .child(iconbtn(&p, "settings", "settings", 20.))
+            .child(iconbtn(&p, "sign-out", "sign-out", 20.).on_click(cx.listener(|this, _, _, cx| this.sign_out(cx))))
+    }
+}

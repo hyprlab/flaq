@@ -1,0 +1,143 @@
+//! The HTTP side of docs/API.md: JSON in and out, a bearer token, and
+//! refusals as the server words them.
+
+pub use reqwest::Method;
+use reqwest::StatusCode;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
+use serde_json::Value;
+
+/// A request that didn't succeed: the server's own words when it gave them
+/// (`{"error": "..."}`, written for a person), or what went wrong on the way.
+#[derive(Clone, Debug, thiserror::Error)]
+#[error("{message}")]
+pub struct ApiError {
+    pub status: Option<u16>,
+    pub message: String,
+}
+
+impl ApiError {
+    pub fn new(message: impl Into<String>) -> Self {
+        Self { status: None, message: message.into() }
+    }
+
+    pub fn is(&self, status: u16) -> bool {
+        self.status == Some(status)
+    }
+}
+
+impl From<reqwest::Error> for ApiError {
+    fn from(err: reqwest::Error) -> Self {
+        let message = if err.is_connect() || err.is_timeout() {
+            "Can't reach the server. Check the address and your connection.".to_owned()
+        } else if err.is_decode() {
+            "The server's answer didn't make sense. Is this a Flaq server?".to_owned()
+        } else {
+            format!("Something went wrong talking to the server: {err}")
+        };
+        Self { status: err.status().map(|s| s.as_u16()), message }
+    }
+}
+
+impl From<crate::Refused> for ApiError {
+    fn from(err: crate::Refused) -> Self {
+        Self::new(err.to_string())
+    }
+}
+
+pub type ApiResult<T> = Result<T, ApiError>;
+
+#[derive(Clone)]
+pub struct Client {
+    base: String,
+    token: Option<String>,
+    http: reqwest::Client,
+}
+
+/// The address someone typed, as a base URL: https:// unless they said
+/// otherwise, with no trailing slash.
+pub fn normalize_server(input: &str) -> String {
+    let trimmed = input.trim().trim_end_matches('/');
+    if trimmed.contains("://") { trimmed.to_owned() } else { format!("https://{trimmed}") }
+}
+
+impl Client {
+    pub fn new(server: &str, token: Option<String>) -> Self {
+        let http = reqwest::Client::builder()
+            .user_agent(concat!("Flaq-Desktop/", env!("CARGO_PKG_VERSION")))
+            .connect_timeout(std::time::Duration::from_secs(10))
+            .build()
+            .expect("the HTTP client builds");
+        Self { base: normalize_server(server), token, http }
+    }
+
+    pub fn server(&self) -> &str {
+        &self.base
+    }
+
+    pub fn token(&self) -> Option<&str> {
+        self.token.as_deref()
+    }
+
+    pub fn with_token(&self, token: String) -> Self {
+        Self { token: Some(token), ..self.clone() }
+    }
+
+    pub fn url(&self, path: &str) -> String {
+        format!("{}{}", self.base, path)
+    }
+
+    async fn send(&self, method: Method, path: &str, body: Option<&Value>) -> ApiResult<reqwest::Response> {
+        let mut req = self.http.request(method, self.url(path)).header("Accept", "application/json");
+        if let Some(token) = &self.token {
+            req = req.bearer_auth(token);
+        }
+        if let Some(body) = body {
+            req = req.json(body);
+        }
+        let resp = req.send().await?;
+        if resp.status().is_success() {
+            return Ok(resp);
+        }
+        Err(refusal(resp).await)
+    }
+
+    pub async fn call<T: DeserializeOwned>(&self, method: Method, path: &str, body: Option<&Value>) -> ApiResult<T> {
+        Ok(self.send(method, path, body).await?.json().await?)
+    }
+
+    pub async fn get<T: DeserializeOwned>(&self, path: &str) -> ApiResult<T> {
+        self.call(Method::GET, path, None).await
+    }
+
+    pub async fn post<T: DeserializeOwned>(&self, path: &str, body: &impl Serialize) -> ApiResult<T> {
+        let body = serde_json::to_value(body).map_err(|e| ApiError::new(e.to_string()))?;
+        self.call(Method::POST, path, Some(&body)).await
+    }
+
+    pub async fn put<T: DeserializeOwned>(&self, path: &str, body: &impl Serialize) -> ApiResult<T> {
+        let body = serde_json::to_value(body).map_err(|e| ApiError::new(e.to_string()))?;
+        self.call(Method::PUT, path, Some(&body)).await
+    }
+
+    /// A request whose answer doesn't matter beyond succeeding.
+    pub async fn act(&self, method: Method, path: &str, body: Option<&Value>) -> ApiResult<()> {
+        self.send(method, path, body).await.map(|_| ())
+    }
+
+    pub async fn bytes(&self, path: &str) -> ApiResult<Vec<u8>> {
+        Ok(self.send(Method::GET, path, None).await?.bytes().await?.to_vec())
+    }
+}
+
+async fn refusal(resp: reqwest::Response) -> ApiError {
+    let status = resp.status();
+    let said = resp.json::<Value>().await.ok().and_then(|v| v["error"].as_str().map(str::to_owned));
+    let message = said.unwrap_or_else(|| match status {
+        StatusCode::UNAUTHORIZED => "You've been signed out. Sign in again.".to_owned(),
+        StatusCode::NOT_FOUND => "That isn't there, or this isn't a Flaq server.".to_owned(),
+        StatusCode::TOO_MANY_REQUESTS => "Too many attempts. Wait a minute and try again.".to_owned(),
+        s => format!("The server answered {s}."),
+    });
+    ApiError { status: Some(status.as_u16()), message }
+}

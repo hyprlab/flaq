@@ -1,0 +1,58 @@
+//! Seals the shared inputs with flaq-core, for the reference to open:
+//! `cargo run --example seal-vectors > out.json`, then
+//! `tools/crypto-vectors.py check out.json`.
+
+use flaq_core::codec::b64e;
+use flaq_core::envelope::{Recipient, Wrapper, new_secret, wrap};
+use flaq_core::file::seal_file;
+use flaq_core::identity::{Identity, derive};
+use flaq_core::message::{Sender, keys_for, seal};
+use flaq_core::safety::{Person, safety_code};
+use flaq_core::search::{index_tokens, query_token, query_words};
+use serde_json::json;
+
+const TEXT: &str = "Café <@7> déjà-vu, naïve RÉSUMÉ 2026 ok a";
+const CONV: i64 = 3;
+const EPOCH: i64 = 2;
+const ALICE: i64 = 1;
+const BOB: i64 = 2;
+
+fn main() {
+    let salt: Vec<u8> = (0u8..16).collect();
+    let (auth, backupk) = derive("correct horse battery staple", &salt, 1000);
+    let (alice, bob) = (Identity::generate(), Identity::generate());
+    let secret = new_secret();
+    let keys = keys_for(&secret, CONV, EPOCH);
+    let to = Recipient { id: BOB, version: 1, public_key: &bob.public_key() };
+    let envelope = wrap(&secret, CONV, EPOCH, &to, &Wrapper { id: ALICE, version: 1, identity: &alice }).unwrap();
+    let me = Sender { id: ALICE, version: 1, identity: &alice };
+    let cipher = seal(&json!({"text": TEXT, "kind": "text", "files": []}), &keys, CONV, EPOCH, &me);
+    let file_key = new_secret();
+    let files: serde_json::Map<_, _> = [0usize, 10, 65536, 70000]
+        .iter()
+        .map(|&n| {
+            let data: Vec<u8> = (0..n).map(|i| (i % 251) as u8).collect();
+            (n.to_string(), json!(b64e(&seal_file(&data, &file_key))))
+        })
+        .collect();
+    let (apk, ask, bpk, bsk) = (alice.public_key(), alice.signing_key(), bob.public_key(), bob.signing_key());
+    let safety = safety_code(
+        &Person { id: ALICE, public_key: &apk, signing_key: &ask },
+        &Person { id: BOB, public_key: &bpk, signing_key: &bsk },
+    )
+    .unwrap();
+    let out = json!({
+        "auth": auth,
+        "alice": {"public_key": apk, "signing_key": ask},
+        "bob": {"public_key": bpk, "signing_key": bsk},
+        "bob_backup": bob.backup(&backupk, BOB),
+        "envelope": envelope,
+        "cipher": cipher,
+        "tokens": index_tokens(TEXT, &keys.search),
+        "query": query_words("cafe resu").iter().map(|w| query_token(w, &keys.search)).collect::<Vec<_>>(),
+        "file_key": b64e(&file_key),
+        "files": files,
+        "safety": safety,
+    });
+    println!("{}", serde_json::to_string_pretty(&out).unwrap());
+}

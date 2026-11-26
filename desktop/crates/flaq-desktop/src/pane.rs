@@ -1,0 +1,107 @@
+//! The conversation pane: its title bar, the messages and the composer.
+
+use gpui_kit::prelude::*;
+use gpui_kit::{Context, Div, FontWeight, div, list, px};
+
+use crate::messages::render_row;
+use crate::palette::palette;
+use crate::sidebar::iconbtn;
+use crate::ui::icon;
+use crate::workspace::Workspace;
+
+impl Workspace {
+    fn topbar(&self, cx: &mut Context<Self>) -> Div {
+        let p = palette(cx);
+        let conv = self.active.and_then(|id| self.convs.get(&id));
+        let title = conv.map(|c| self.title(c)).unwrap_or_default();
+        let glyph = conv
+            .filter(|c| c.is_channel())
+            .map(|c| icon(if c.kind == "private" { "lock" } else { "hash" }, 19., p.muted));
+        let members = conv.and_then(|c| c.member_count).map(|n| {
+            div()
+                .flex()
+                .items_center()
+                .gap(px(6.))
+                .h(px(34.))
+                .px(px(10.))
+                .border_1()
+                .border_color(p.line)
+                .rounded(px(10.))
+                .text_size(px(13.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(p.muted)
+                .child(icon("people", 17., p.muted))
+                .child(n.to_string())
+        });
+        div()
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap(px(12.))
+            .h(px(59.))
+            .px(px(36.))
+            .bg(p.bg)
+            .border_b_1()
+            .border_color(p.line)
+            .child(div().flex().flex_1().min_w_0().items_center().gap(px(6.)).children(glyph).child(
+                div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).truncate().child(title),
+            ))
+            .children(members)
+            .child(iconbtn(&p, "pins", "bookmark", 20.))
+            .child(iconbtn(&p, "search", "search", 20.))
+    }
+
+    pub fn render_pane(&self, cx: &mut Context<Self>) -> Div {
+        let p = palette(cx);
+        let messages = match self.active.and_then(|id| self.timelines.get(&id).map(|t| (id, t))) {
+            Some((conv_id, t)) => {
+                let weak = cx.entity().downgrade();
+                list(t.list.clone(), move |ix, _, cx| match weak.upgrade() {
+                    Some(ws) => render_row(ws.read(cx), conv_id, ix, cx),
+                    None => div().into_any_element(),
+                })
+                .flex_1()
+                .size_full()
+                .into_any_element()
+            }
+            None => div().flex_1().into_any_element(),
+        };
+        let banner = self.error.clone().map(|e| {
+            div()
+                .id("error")
+                .mx(px(20.))
+                .mb(px(8.))
+                .px(px(14.))
+                .py(px(8.))
+                .rounded(px(10.))
+                .bg(p.surface)
+                .border_1()
+                .border_color(p.danger)
+                .text_color(p.danger)
+                .text_size(px(13.5))
+                .cursor_pointer()
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.error = None;
+                    cx.notify();
+                }))
+                .child(e)
+        });
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .bg(p.chat)
+            .child(self.topbar(cx))
+            .child(div().flex().flex_col().flex_1().min_h_0().child(messages))
+            .children(banner)
+            .child(div().flex_none().px(px(20.)).pb(px(16.)).child(self.composer.clone()))
+    }
+}
+
+impl Render for Workspace {
+    fn render(&mut self, _: &mut gpui_kit::Window, cx: &mut Context<Self>) -> impl IntoElement {
+        div().flex().size_full().child(self.render_sidebar(cx)).child(self.render_pane(cx))
+    }
+}

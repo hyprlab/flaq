@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Flaq
+GenericName=Messaging
+Comment=Private messaging on your own server, end-to-end encrypted.
+Exec=flaq %U
+Icon=org.hyprlab.Flaq
+Terminal=false
+Categories=Network;InstantMessaging;Chat;
+Keywords=chat;messages;encrypted;
+StartupWMClass=org.hyprlab.Flaq

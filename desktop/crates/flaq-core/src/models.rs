@@ -1,0 +1,158 @@
+//! The API's shapes (docs/API.md#shapes). Every field has a default, so a
+//! newer server that adds fields, or leaves one out, still reads.
+
+use std::collections::HashMap;
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::message::Cipher;
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Status {
+    pub emoji: String,
+    pub text: String,
+    pub expires_at: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct User {
+    pub id: i64,
+    pub handle: String,
+    pub name: String,
+    pub display_name: String,
+    pub title: String,
+    pub is_admin: bool,
+    pub is_active: bool,
+    pub avatar_url: Option<String>,
+    pub status: Status,
+    pub away: bool,
+    pub dnd_until: Option<String>,
+    pub timezone: String,
+    pub public_key: Option<String>,
+    pub signing_key: Option<String>,
+    pub keys_version: Option<i64>,
+    // Me only.
+    pub email: Option<String>,
+    pub theme: Option<String>,
+    pub enter_sends: Option<bool>,
+    pub compact: Option<bool>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Membership {
+    pub role: String,
+    pub last_read_id: Option<i64>,
+    pub notify: String,
+    pub muted: bool,
+    pub starred: bool,
+    pub hidden: bool,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Conversation {
+    pub id: i64,
+    pub kind: String,
+    pub name: String,
+    pub topic: Option<String>,
+    pub purpose: Option<String>,
+    pub is_default: bool,
+    pub archived: bool,
+    pub created_by: Option<i64>,
+    pub last_message_id: Option<i64>,
+    pub last_message_at: Option<String>,
+    pub member_count: Option<i64>,
+    pub member_ids: Option<Vec<i64>>,
+    pub unread: i64,
+    pub mentions: i64,
+    pub membership: Option<Membership>,
+    pub current_epoch: i64,
+    pub needs_rotation: bool,
+}
+
+impl Conversation {
+    pub fn is_channel(&self) -> bool {
+        self.kind == "channel" || self.kind == "private"
+    }
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Reaction {
+    pub emoji: String,
+    pub count: i64,
+    pub user_ids: Vec<i64>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct FileInfo {
+    pub id: i64,
+    pub size: i64,
+    pub kind: String,
+    pub url: String,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Message {
+    pub id: i64,
+    pub conversation_id: i64,
+    pub user_id: Option<i64>,
+    pub thread_id: Option<i64>,
+    pub broadcast: bool,
+    pub kind: String,
+    pub cipher: Option<Cipher>,
+    pub text: String,
+    pub mention_all: Option<String>,
+    pub mentions: Vec<i64>,
+    pub created_at: String,
+    pub edited_at: Option<String>,
+    pub deleted: bool,
+    pub reply_count: i64,
+    pub last_reply_at: Option<String>,
+    pub reply_user_ids: Vec<i64>,
+    pub pinned: bool,
+    pub reactions: Vec<Reaction>,
+    pub files: Vec<FileInfo>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Presence {
+    pub active: Vec<i64>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Bootstrap {
+    pub me: User,
+    pub users: Vec<User>,
+    pub conversations: Vec<Conversation>,
+    pub presence: Presence,
+    pub saved_ids: Vec<i64>,
+    pub thread_unreads: HashMap<String, i64>,
+    pub limits: Value,
+}
+
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct MessagePage {
+    pub messages: Vec<Message>,
+    pub more_before: bool,
+    pub more_after: bool,
+}
+
+/// Your identity as the server holds it (docs/API.md#signing-in).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct IdentityInfo {
+    pub public_key: Option<String>,
+    pub signing_key: Option<String>,
+    pub key_backup: Option<String>,
+    pub keys_version: Option<i64>,
+}

@@ -1,0 +1,86 @@
+# The desktop app
+
+Flaq's desktop app draws the web client's interface natively with
+[GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed, instead
+of shipping a browser inside it. It talks to any Flaq server over the same
+[API](API.md) and does the same [encryption](ENCRYPTION.md), held to the
+reference implementation byte for byte. Linux comes first, as an AppImage;
+Flatpak, RPM, macOS and Windows follow from the same code.
+
+## What it does so far
+
+- Signs in to any Flaq server with an email and password; the password is
+  turned into the sign-in secret on the computer and never sent. The token
+  and the opened keys are kept between runs, in a file only you can read
+  (`~/.config/flaq/session.json` on Linux).
+- The sidebar: channels, direct messages, unread and mention counts,
+  presence, and the light, dark or system theme kept on your account.
+- Conversations: messages opened end to end, with the web client's
+  formatting, mentions, quotes, code, links, day dividers and thread
+  summaries; messages whose key hasn't arrived yet open by themselves when it
+  does.
+- Sending, sealed as the web client seals it, with `@name` and `#channel`
+  turned into mentions.
+- Live updates over the socket, reconnecting with a backoff; keys shared
+  with members who lack them, in the background, as every member's app does.
+
+Threads, reactions, files, search, settings, the views (Threads, Activity,
+Saved, Channels, People), notifications and the security code are next.
+
+## Layout
+
+```
+desktop/
+  Cargo.toml            the workspace
+  crates/flaq-core/     no UI: the API client, the socket, the encryption,
+                        the keyring, message markup and outgoing mentions
+  crates/flaq-desktop/  the GPUI app; assets/ holds Inter (static weights made
+                        from the web client's variable font), the web client's
+                        icons as SVG, and the app icon
+  packaging/linux/      the build container, the AppImage's layout, the
+                        desktop entry and the AppStream metadata
+  dev/                  a seeded throwaway server, a script that sends a
+                        message as someone else, and a headless runner
+```
+
+`flaq-core` mirrors the web client's modules where it does the same work:
+`keyring.rs` is `e2e-keyring.js`, `conversation.rs` is `e2e-open.js` and
+`outgoing.js`, `markup.rs` is `format.js`. The app's views mirror the web
+client's stylesheets: `sidebar.rs` is the sidebar in `layout.css`,
+`messages.rs` and `rich.rs` are `chat.css`, `composer.rs` is `composer.css`,
+and `palette.rs` holds the tokens from `tokens.css`.
+
+## Building
+
+Rust (stable) and, on Linux, the development packages for xkbcommon, xcb,
+Wayland, Vulkan, fontconfig and freetype.
+
+```
+cd desktop
+cargo run -p flaq-desktop             # the app
+cargo test -p flaq-core               # the core, interop included
+desktop/packaging/linux/build-appimage.sh   # dist/Flaq-<version>-x86_64.AppImage
+```
+
+The AppImage is built in an Ubuntu 22.04 container (podman or docker), so it
+runs on any distribution with glibc 2.35 or newer. It bundles the xkbcommon
+libraries; GPUI loads Wayland or X11, Vulkan and the fonts it needs at run
+time.
+
+## Testing against the reference
+
+`tests/vectors.json` in `flaq-core` is sealed by `tools/flaqcrypto.py`
+(`tools/crypto-vectors.py write`); the core's tests open all of it and must
+derive the same sign-in secret, search hashes and security code. The other
+way, `cargo run --example seal-vectors` seals the same inputs with the core,
+and `tools/crypto-vectors.py check` opens them with the reference. A change
+to any format changes the specification, the reference, the web client and
+the core together.
+
+To try the app against a server with data in it:
+
+```
+.venv/bin/python desktop/dev/demo_server.py      # prints its address
+cargo run -p flaq-desktop                         # sign in as admin@example.com, password1
+.venv/bin/python desktop/dev/say.py URL bob@example.com "Hello"   # arrives live
+```

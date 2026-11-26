@@ -45,16 +45,23 @@ def _seed(admin: Api, bob: Api) -> None:
     admin.post("/api/v1/channels", {"name": "design", "purpose": "Mockups, reviews and the style guide."})
 
 
+def populate(server: Server) -> tuple[Api, Api]:
+    """Ada (the admin) and Bob, and the conversation the shots show, with
+    every key shared. desktop/dev/demo_server.py serves the same."""
+    admin = Api(server).setup(worker_minutes=15)
+    bob_auth = admin.auth_for("bob@example.com")
+    admin.post("/admin/users", {"username": "bob@example.com", "auth": bob_auth, "name": "Bob Ortiz"})
+    bob = Api(server).login("bob@example.com", "password1")
+    _seed(admin, bob)
+    admin.share_keys(), bob.share_keys()
+    return admin, bob
+
+
 @pytest.fixture(scope="module")
 def shots_server(tmp_path_factory):
     """One instance with fixed data for every shot in this module."""
     with Server(tmp_path_factory.mktemp("visual")) as server:
-        admin = Api(server).setup(worker_minutes=15)
-        bob_auth = admin.auth_for("bob@example.com")
-        admin.post("/admin/users", {"username": "bob@example.com", "auth": bob_auth, "name": "Bob Ortiz"})
-        bob = Api(server).login("bob@example.com", "password1")
-        _seed(admin, bob)
-        admin.share_keys(), bob.share_keys()
+        admin, bob = populate(server)
         with closing(sqlite3.connect(server.data_dir / "flaq.db")) as db:
             db.execute("UPDATE users SET created_at = '2024-01-15 09:00:00.000000'")
             db.execute(

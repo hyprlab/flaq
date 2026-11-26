@@ -49,6 +49,8 @@ gunicorn.conf.py   gevent workers; how many depends on Redis
 tools/             release and repository tooling, the checks, the load test, and
                    flaqcrypto.py, the reference implementation of the encryption
 tests/             pytest; tests/browser drives the app in Chromium
+desktop/           the desktop app in Rust: flaq-core (API, socket, encryption) and
+                   flaq-desktop (the GPUI interface); see DESKTOP.md
 ```
 
 ## The shape of a running instance
@@ -116,12 +118,22 @@ notify them.
 **A reference implementation in Python.** `tools/flaqcrypto.py` follows the
 specification line by line. The tests use it to act as real clients, a
 browser test holds the web client's WebCrypto code to it byte for byte, and
-the desktop and phone apps will be held to it the same way.
+the desktop app's core is held to it the same way, in both directions
+(`tools/crypto-vectors.py`), and the phone apps will be.
 
 **Mentions are tokens.** A message holds `<@7>`, `<#3>`, `<!here>`, as
 Slack does, so renaming a person or a channel never breaks an old message.
 Apps draw the tokens with today's names, and turn what was typed into tokens
 before sealing.
+
+**A native desktop app, not a browser in a box.** The desktop app draws
+the web client's interface with GPUI, Zed's GPU-accelerated framework, rather
+than Electron: one Rust binary of a few tens of megabytes that starts at once
+and idles in little memory. Everything without a screen lives in
+`flaq-core`, so the Linux, macOS and Windows builds share it, and its network
+calls run on a Tokio runtime of their own that the views await. A native app
+also closes the gap a web client can't: its code doesn't come from the
+server it talks to.
 
 **One API for every client.** The web client uses exactly the `/api/v1`
 routes the desktop and phone apps will use ([API.md](API.md)). The web client
@@ -176,6 +188,7 @@ makes #general and #random.
 | Periodic work | `_work()` in `worker.py` |
 | A command | `cli.py` |
 | A test | `tests/test_<concern>.py`; behavior in the browser in `tests/browser/` |
+| A desktop feature | Its network and encryption side in `desktop/crates/flaq-core`, its view in `desktop/crates/flaq-desktop`, named after the web client's module or stylesheet it mirrors ([DESKTOP.md](DESKTOP.md#layout)) |
 
 The sizes are enforced, not hoped for: no file over 300 lines of Python,
 JavaScript or CSS or 200 of a template, no function over 50 lines or
