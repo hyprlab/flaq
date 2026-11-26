@@ -32,7 +32,7 @@ def test_every_admin_page_renders_for_an_admin(client, admin, path):
     assert resp.status_code == 200 and resp.mimetype == "text/html"
     html = resp.data.decode()
     assert f'class="navitem is-active" href="{path}" aria-current="page"' in html
-    assert 'href="/app"><svg' in html  # the way back to the app
+    assert 'class="btn btn--ghost admin-back" href="/app">' in html and "Back to Flaq" in html
 
 
 @pytest.mark.parametrize("path", ADMIN_PAGES)
@@ -48,6 +48,12 @@ def test_the_overview_says_how_the_server_runs(client, admin):
     assert "<dt>Database</dt><dd>SQLite</dd>" in html
     assert "<dt>Live updates</dt><dd>Within one process</dd>" in html
     assert "<dt>Turnstile</dt><dd>Off</dd>" in html
+
+
+def test_the_sidebar_leads_admins_to_the_console(client, admin, second_user):
+    assert 'class="iconbtn" href="/admin" aria-label="Server admin"' in client.get("/app").data.decode()
+    other, _ = second_user
+    assert 'aria-label="Server admin"' not in other.get("/app").data.decode()
 
 
 def test_chat_settings_keep_only_personal_sections(client, admin):

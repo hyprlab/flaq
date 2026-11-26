@@ -195,15 +195,21 @@ def test_a_plain_account_has_no_admin_sections(new_page, api, server):
     page.keyboard.press("Escape")
     page.click("#me-button")
     expect(page.locator(".memenu .menuopt", has_text="Server admin")).to_have_count(0)
+    expect(page.locator(".sidebar-foot").get_by_role("link", name="Server admin")).to_have_count(0)
     assert page.goto("/admin").status == 403
 
 
-def test_the_console_is_a_menu_away_and_leads_back(page):
-    page.click("#me-button")
-    page.locator(".memenu .menuopt", has_text="Server admin").click()
+def test_the_console_is_one_click_away_and_leads_back(page):
+    page.locator(".sidebar-foot").get_by_role("link", name="Server admin").click()
     expect(page).to_have_url(re.compile(r"/admin$"))
     expect(page.locator(".admin-title")).to_have_text("Overview")
     page.locator(".admin-nav").get_by_role("link", name="People").click()
     expect(page.locator("#admin-people .person").first).to_be_visible()
-    page.locator(".admin-rail-foot").get_by_role("link", name="Open Flaq").click()
+    page.get_by_role("link", name="Back to Flaq").click()
     expect(page.locator("#conv-title")).to_contain_text("general")
+
+
+def test_the_user_menu_also_leads_to_the_console(page):
+    page.click("#me-button")
+    page.locator(".memenu .menuopt", has_text="Server admin").click()
+    expect(page).to_have_url(re.compile(r"/admin$"))

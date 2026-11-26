@@ -7,11 +7,16 @@
 {{ sprite() }}
 <div class="admin-shell">
   <nav class="admin-rail" aria-label="Server admin">
-    <a class="brand admin-brand" href="{{ url_for('admin_pages.overview') }}">
-      {% include "partials/mark.html" %}
-      <span class="wordmark">{{ app_name }}</span>
-      <span class="chip chip--muted">Admin</span>
-    </a>
+    <div class="admin-rail-head">
+      <a class="brand admin-brand" href="{{ url_for('admin_pages.overview') }}">
+        {% include "partials/mark.html" %}
+        <span class="wordmark">{{ app_name }}</span>
+        <span class="chip chip--muted">Admin</span>
+      </a>
+      <a class="btn btn--ghost admin-back" href="{{ url_for('main.index') }}">
+        {{ icon("back") }}<span>Back to {{ app_name }}</span>
+      </a>
+    </div>
     <div class="nav-primary admin-nav">
       {% for href, name, label, icon_name in nav %}
       <a class="navitem {{ 'is-active' if name == section }}" href="{{ href }}"
@@ -21,7 +26,6 @@
       {% endfor %}
     </div>
     <div class="admin-rail-foot">
-      <a class="navitem" href="{{ url_for('main.index') }}">{{ icon("message") }}<span>Open {{ app_name }}</span></a>
       <a class="navitem" href="{{ url_for('site.index') }}">{{ icon("external") }}<span>Public page</span></a>
     </div>
   </nav>

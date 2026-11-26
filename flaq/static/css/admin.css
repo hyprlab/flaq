@@ -9,7 +9,12 @@
   background: var(--panel); border-right: 1px solid var(--line);
   padding: 18px 14px 14px;
 }
+.admin-rail-head { display: flex; flex-direction: column; gap: 14px; }
 .admin-brand { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+/* The way back to the app: a full button at the top of the rail, so it is
+   never further than one glance away, on a phone too. */
+.admin-back { justify-content: flex-start; padding: 8px 12px; color: var(--ink); }
+.admin-back svg { width: 18px; height: 18px; }
 .admin-brand .chip { margin-left: 2px; }
 .admin-nav { flex: 1; }
 .admin-rail-foot { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -33,7 +38,9 @@
     position: static; height: auto; gap: 10px; padding: 12px 16px;
     border-right: 0; border-bottom: 1px solid var(--line);
   }
+  .admin-rail-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
   .admin-brand { padding: 0; }
+  .admin-back { padding: 6px 10px; font-size: 13px; }
   .admin-nav { flex: none; flex-direction: row; align-items: center; overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
   .admin-nav .navitem { flex: none; }
   .admin-nav .navitem.is-active::before { display: none; }
