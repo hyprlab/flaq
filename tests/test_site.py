@@ -50,10 +50,12 @@ def test_the_overview_says_how_the_server_runs(client, admin):
     assert "<dt>Turnstile</dt><dd>Off</dd>" in html
 
 
-def test_the_sidebar_leads_admins_to_the_console(client, admin, second_user):
-    assert 'class="iconbtn" href="/admin" aria-label="Server admin"' in client.get("/app").data.decode()
+def test_settings_lead_admins_to_the_console(client, admin, second_user):
+    html = client.get("/app").data.decode()
+    assert '<a class="navitem settings-navlink" href="/admin">' in html
+    assert 'aria-label="Server admin"' not in html
     other, _ = second_user
-    assert 'aria-label="Server admin"' not in other.get("/app").data.decode()
+    assert "settings-navlink" not in other.get("/app").data.decode()
 
 
 def test_chat_settings_keep_only_personal_sections(client, admin):

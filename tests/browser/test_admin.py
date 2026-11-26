@@ -189,18 +189,19 @@ def test_a_plain_account_has_no_admin_sections(new_page, api, server):
     expect(page.locator(".settings-nav-label")).to_have_text(["Personal", "Server"])
     expect(page.locator('.settings-navitem[data-section="security"]')).to_have_count(0)
     expect(page.locator('.settings-navitem[data-section="admin"]')).to_have_count(0)
+    expect(page.locator(".settings-nav").get_by_role("link", name="Server admin")).to_have_count(0)
     expect(page.locator("#reg-open")).to_have_count(0)
     expect(page.locator("#ts-form")).to_have_count(0)
     assert bob.http.get(server.url + "/admin/users", headers={"X-CSRF": bob.token}).status_code == 403
     page.keyboard.press("Escape")
     page.click("#me-button")
     expect(page.locator(".memenu .menuopt", has_text="Server admin")).to_have_count(0)
-    expect(page.locator(".sidebar-foot").get_by_role("link", name="Server admin")).to_have_count(0)
     assert page.goto("/admin").status == 403
 
 
-def test_the_console_is_one_click_away_and_leads_back(page):
-    page.locator(".sidebar-foot").get_by_role("link", name="Server admin").click()
+def test_settings_lead_to_the_console_and_it_leads_back(page):
+    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
+    page.locator(".settings-nav").get_by_role("link", name="Server admin").click()
     expect(page).to_have_url(re.compile(r"/admin$"))
     expect(page.locator(".admin-title")).to_have_text("Overview")
     page.locator(".admin-nav").get_by_role("link", name="People").click()

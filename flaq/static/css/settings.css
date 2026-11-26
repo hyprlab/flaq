@@ -29,6 +29,8 @@
 .settings-navitem { width: 100%; text-align: left; }
 .settings-navitem span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .settings-navitem-chev { display: none; }
+.settings-navlink span { flex: 1; min-width: 0; }
+.settings-navlink .settings-navlink-out { width: 14px; height: 14px; color: var(--faint); }
 .settings-nav-foot { flex: none; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .settings-nav-version { padding: 8px 10px 0; font-size: 11.5px; font-weight: 550; color: var(--faint); }
 
@@ -60,7 +62,7 @@
   .settings { grid-template-columns: minmax(0, 1fr); }
   .settings-nav { border-right: 0; padding: 14px 12px 12px; }
   .settings-nav-close, .settings-back { display: inline-flex; }
-  .settings-navitem { padding: 12px 10px; color: var(--ink); }
+  .settings-navitem, .settings-navlink { padding: 12px 10px; color: var(--ink); }
   .settings-navitem-chev { display: block; width: 16px; height: 16px; color: var(--faint); }
   .settings-navitem.is-active { background: none; font-weight: 500; }
   .settings-navitem.is-active::before { display: none; }

@@ -35,6 +35,12 @@
             {% if group != ns.group %}<p class="settings-nav-label">{{ group }}</p>{% set ns.group = group %}{% endif %}
             {{ settings_navitem(id, label, icon_name, loop.first) }}
           {% endfor %}
+          {# Not a tab: the console is its own set of pages, so this leaves the app. #}
+          {% if current_user.is_admin %}
+          <a class="navitem settings-navlink" href="{{ url_for('admin_pages.overview') }}">
+            {{ icon("admin") }}<span>Server admin</span>{{ icon("external", "settings-navlink-out") }}
+          </a>
+          {% endif %}
         </div>
         {# Pinned like the main sidebar's foot: About is always one click away. #}
         <div class="settings-nav-foot">

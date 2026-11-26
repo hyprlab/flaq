@@ -69,11 +69,6 @@
       <button class="iconbtn" data-open="settings-modal" aria-label="Settings" title="Settings">
         {{ icon("settings") }}
       </button>
-      {% if current_user.is_admin %}
-      <a class="iconbtn" href="{{ url_for('admin_pages.overview') }}" aria-label="Server admin" title="Server admin">
-        {{ icon("admin") }}
-      </a>
-      {% endif %}
       <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
         <button class="iconbtn" aria-label="Sign out" title="Sign out">

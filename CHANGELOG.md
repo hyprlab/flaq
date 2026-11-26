@@ -8,7 +8,7 @@ All notable changes to Flaq are documented here. The format follows
 
 ### Added
 - A public page for the server at `/`, with sign in, sign up when it is open, and the way into the app or the admin console
-- An admin console at `/admin` with an overview of the server (its numbers, database, live updates, sign-up and Turnstile), People, Server settings and Security; admins reach it from a button in the sidebar footer or their menu, and "Back to Flaq" at the top of every console page returns to the app
+- An admin console at `/admin` with an overview of the server (its numbers, database, live updates, sign-up and Turnstile), People, Server settings and Security; admins reach it from Settings or their menu, and "Back to Flaq" at the top of every console page returns to the app
 
 ### Changed
 - About lists what Flaq runs on: PostgreSQL and Redis instead of SQLite and Cloudflare
