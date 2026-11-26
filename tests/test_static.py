@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-JS = Path(__file__).resolve().parent.parent / "tack" / "static" / "js"
+JS = Path(__file__).resolve().parent.parent / "flaq" / "static" / "js"
 # The specifier of every import "x", import ... from "x", export ... from "x",
 # and dynamic import("x").
 SPECIFIER = re.compile(
@@ -85,7 +85,7 @@ def test_static_files_are_revalidated_on_every_use(client, query):
 
 
 def test_a_missing_module_does_not_break_the_page(app, client, csrf, admin, monkeypatch):
-    from tack import templating
+    from flaq import templating
 
     real = templating.IMPORT_RE
 

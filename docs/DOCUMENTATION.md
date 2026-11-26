@@ -1,15 +1,15 @@
 # Documentation
 
-Installing, configuring and running Tack.
+Installing, configuring and running Flaq.
 
 ## Installing
 
-Tack runs as three containers: the app, PostgreSQL for its data, and Redis
+Flaq runs as three containers: the app, PostgreSQL for its data, and Redis
 for carrying events between the app's workers.
 
 ```sh
-mkdir tack && cd tack
-curl -O https://raw.githubusercontent.com/hyprlab/tack/main/docker-compose.yml
+mkdir flaq && cd flaq
+curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/docker-compose.yml
 docker compose up -d
 ```
 
@@ -17,7 +17,7 @@ Open `http://<host>:8105`. The first visit opens the setup wizard, which
 creates the admin account and the #general and #random channels. There is no
 default account or password. Serve it over HTTPS before anyone uses it for
 real ([Behind a reverse proxy](#behind-a-reverse-proxy)): browsers only allow
-notifications, and Tack only keeps sessions safe, on a secure origin.
+notifications, and Flaq only keeps sessions safe, on a secure origin.
 
 Before the first start, set your own database password in a `.env` file next
 to `docker-compose.yml`:
@@ -42,9 +42,9 @@ all), then `docker compose up -d` to apply.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `IMAGE_TAG` | `latest` | The image to run: `latest` for stable, `beta`, or a version to pin |
-| `APP_NAME` | `Tack` | What the app calls itself |
+| `APP_NAME` | `Flaq` | What the app calls itself |
 | `APP_TAGLINE` | `Self-hosted team messaging, encrypted.` | The line under the name on the sign-in page and in About |
-| `POSTGRES_PASSWORD` | `tack` | The database password, used by both containers |
+| `POSTGRES_PASSWORD` | `flaq` | The database password, used by both containers |
 | `SECRET_KEY` | generated | Signs sessions. If unset, one is generated and kept in the volume |
 | `KDF_ITERATIONS` | `600000` | PBKDF2 rounds for accounts made from now on ([ENCRYPTION.md](ENCRYPTION.md)) |
 | `WEB_WORKERS` | `2` | Web processes. Each holds thousands of open connections; add one per CPU core you want to use |
@@ -64,8 +64,8 @@ Security), what is saved there wins.
 
 ### A small install without PostgreSQL
 
-For a handful of people, Tack also runs as a single container on SQLite: drop
-the `tack-db` and `tack-redis` services and the `DATABASE_URL`, `REDIS_URL`
+For a handful of people, Flaq also runs as a single container on SQLite: drop
+the `flaq-db` and `flaq-redis` services and the `DATABASE_URL`, `REDIS_URL`
 and `depends_on` lines from the compose file. It then runs one web process,
 which still holds hundreds of connections.
 
@@ -92,7 +92,7 @@ If sign-in becomes impossible anyway (the widget's hostname list was changed,
 or Cloudflare is unreachable), turn it off from the server:
 
 ```sh
-docker exec tack flask turnstile off
+docker exec flaq flask turnstile off
 ```
 
 The `TURNSTILE_*` variables still work, as a fresh-install default: with both
@@ -161,9 +161,9 @@ existing install needs something done by hand; the changelog says what.
 
 An instance is two things, and a backup needs both:
 
-1. **The database.** `docker exec tack-db pg_dump -U tack -Fc tack > tack-$(date +%F).dump`
+1. **The database.** `docker exec flaq-db pg_dump -U flaq -Fc flaq > flaq-$(date +%F).dump`
    while it runs. Restore into an empty database with `pg_restore`.
-2. **The data volume** (`tack-data`): the uploaded files, sealed by the
+2. **The data volume** (`flaq-data`): the uploaded files, sealed by the
    apps, and the generated session and push keys. Copy it with the app
    stopped, or with any tool that snapshots volumes.
 
@@ -171,7 +171,7 @@ Both hold only ciphertext for messages and files, so a backup is as safe to
 store as the server itself. Nobody, the admin included, can read messages
 from a backup without a member's password.
 
-On SQLite, `docker exec tack flask backup /data/backup-$(date +%F).db` writes
+On SQLite, `docker exec flaq flask backup /data/backup-$(date +%F).db` writes
 a consistent copy of the database while the app runs.
 
 ## Commands
@@ -186,7 +186,7 @@ Run inside the container:
 | `flask turnstile status`, `flask turnstile off` | Show whether Turnstile is on; turn it off when nobody can sign in |
 
 ```sh
-docker exec -it tack flask reset-password you@example.com
+docker exec -it flaq flask reset-password you@example.com
 ```
 
 ## Health
@@ -259,9 +259,9 @@ again; nothing is lost.
 
 **The challenge on the sign-in page fails for everyone.** The Turnstile
 widget no longer lists the hostname the app is reached on. Run
-`docker exec tack flask turnstile off`, fix the hostname list in the
+`docker exec flaq flask turnstile off`, fix the hostname list in the
 Cloudflare dashboard, then turn it back on in Settings > Security.
 
-**The container stays unhealthy.** `docker compose logs tack` shows why. The
+**The container stays unhealthy.** `docker compose logs flaq` shows why. The
 usual causes are a volume the container user (uid 1000) can't write to, or a
 `POSTGRES_PASSWORD` changed after the database was created.

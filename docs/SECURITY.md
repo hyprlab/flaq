@@ -3,7 +3,7 @@
 ## Reporting a problem
 
 Report security problems privately, through GitHub's
-[private vulnerability reporting](https://github.com/hyprlab/tack/security/advisories/new)
+[private vulnerability reporting](https://github.com/hyprlab/flaq/security/advisories/new)
 (Security, then "Report a vulnerability"), or by email to
 hyprlab@proton.me. Please don't open a public issue.
 
@@ -28,7 +28,7 @@ Only the latest stable release receives security fixes.
 | Reading other people's conversations | Every route that takes a conversation, message or file goes through `access.py`, and answers 404, not 403, for what the person may not know exists |
 | Anyone with the server, its database or its backups | Messages and files are end-to-end encrypted: the server holds ciphertext and keys wrapped for each person, and never a password ([ENCRYPTION.md](ENCRYPTION.md)) |
 | A server handing out its own keys | Apps pin each person's keys, show when they change, and offer a safety code to compare |
-| Cross-site WebSocket hijacking | A socket signed in by cookie must come from Tack's own origin |
+| Cross-site WebSocket hijacking | A socket signed in by cookie must come from Flaq's own origin |
 | A stolen app token | Only its hash is stored; it can be signed out from Settings > Devices, and it stops with a deactivated account |
 | A default password | There is none: the first account is created in the setup wizard |
 | Stale pages | HTML is served `no-store` |

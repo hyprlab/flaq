@@ -45,7 +45,7 @@ def test_without_a_teammate_online_history_waits_and_says_so(new_page, api):
 
 def test_a_browser_that_lost_its_keys_asks_for_the_password_once(page, api):
     api.message("Still here")
-    page.evaluate("indexedDB.deleteDatabase('tack-e2e')")
+    page.evaluate("indexedDB.deleteDatabase('flaq-e2e')")
     page.reload()
     dialog = page.locator("#unlock-modal")
     expect(dialog).to_be_visible()

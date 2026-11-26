@@ -1,6 +1,6 @@
 """Editing and deleting messages."""
 
-from tack.models import File, Mention, SearchToken
+from flaq.models import File, Mention, SearchToken
 
 from .core_support import drain, listen, query, team, upload
 

@@ -6,8 +6,8 @@ journeys; these cover the rules."""
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from tack import keys as key_routes
-from tack.models import User, db
+from flaq import keys as key_routes
+from flaq.models import User, db
 
 from .conftest import auth_for, person
 from .core_support import drain, listen, team
@@ -207,7 +207,7 @@ def test_an_identity_is_never_replaced_and_its_keys_must_be_p256(app):
 
 
 def test_unlock_needs_the_password_and_is_throttled(app):
-    from tack.auth import MAX_FAILURES
+    from flaq.auth import MAX_FAILURES
 
     ada, _grace = team(app)
     right, _ = ada.keys.auth()

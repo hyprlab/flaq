@@ -1,6 +1,6 @@
 # Architecture
 
-Tack is a Flask app that keeps a WebSocket open to every client, stores its
+Flaq is a Flask app that keeps a WebSocket open to every client, stores its
 data in PostgreSQL (or SQLite for a small install), and fans events out
 between web workers through Redis. Messages and files are end-to-end
 encrypted: the apps seal and open them, and the server stores and relays
@@ -10,7 +10,7 @@ build step. This page is how the pieces fit and why.
 ## Layout
 
 ```
-tack/
+flaq/
   __init__.py      __version__ and create_app(), which wires the modules below
   config.py        every environment variable, each with a working default
   models/          the tables, one module per concern: users, conversations, messages, files
@@ -43,7 +43,7 @@ tack/
   templates/       the app shell and its partials, auth, setup, error
 gunicorn.conf.py   gevent workers; how many depends on Redis
 tools/             release and repository tooling, the checks, the load test, and
-                   tackcrypto.py, the reference implementation of the encryption
+                   flaqcrypto.py, the reference implementation of the encryption
 tests/             pytest; tests/browser drives the app in Chromium
 ```
 
@@ -109,7 +109,7 @@ does what the server used to do with text it could read: turning `@name` into
 a mention token, and declaring who is mentioned so the server can badge and
 notify them.
 
-**A reference implementation in Python.** `tools/tackcrypto.py` follows the
+**A reference implementation in Python.** `tools/flaqcrypto.py` follows the
 specification line by line. The tests use it to act as real clients, a
 browser test holds the web client's WebCrypto code to it byte for byte, and
 the desktop and phone apps will be held to it the same way.
@@ -156,7 +156,7 @@ makes #general and #random.
 | What a change sets off (events, mentions, counts) | The service module: `messaging.py`, `actions.py`, `channels.py`, `people_status.py` |
 | A socket event | Published with `events.py` after the commit; handled in `static/js/live.js`; listed in [API.md](API.md#events) |
 | A permission rule | `access.py`; who may receive or share a key, `epochs.py` |
-| Anything about the encryption | [ENCRYPTION.md](ENCRYPTION.md) first, then `tools/tackcrypto.py` and the `e2e-*.js` modules together, with `tests/browser/test_e2e_interop.py` holding them to each other |
+| Anything about the encryption | [ENCRYPTION.md](ENCRYPTION.md) first, then `tools/flaqcrypto.py` and the `e2e-*.js` modules together, with `tests/browser/test_e2e_interop.py` holding them to each other |
 | A JSON shape | `serialize.py` |
 | A model or a column | `models/<concern>.py`; a column on an existing table also needs a migration step |
 | A migration step | The end of `migrate()` in `migrations.py`, inside its `fmt: off` fence |
@@ -201,7 +201,7 @@ them on every commit and in CI ([CONTRIBUTING.md](CONTRIBUTING.md#checks)).
 
 | | |
 | --- | --- |
-| PostgreSQL (or `tack.db` in `DATA_DIR`) | Everything durable; messages as ciphertext, keys only as envelopes and password-sealed backups |
+| PostgreSQL (or `flaq.db` in `DATA_DIR`) | Everything durable; messages as ciphertext, keys only as envelopes and password-sealed backups |
 | `DATA_DIR/files/` | Uploaded files, sealed by the apps |
 | `DATA_DIR/.secret_key`, the VAPID key | Generated on first start unless set in the environment |
 | Each browser's IndexedDB | That person's private keys, which can't be exported, and the conversation keys opened so far; emptied at sign-out |

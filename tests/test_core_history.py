@@ -1,6 +1,6 @@
 """History paging: newest, before, after, around."""
 
-from tack.models import Message, db
+from flaq.models import Message, db
 
 from .core_support import team
 

@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from tack.models import User, utcnow
+from flaq.models import User, utcnow
 
 from .core_support import query, team
 

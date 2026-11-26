@@ -1,7 +1,7 @@
 """Reactions, pins and saves."""
 
-from tack.actions import MAX_DISTINCT_REACTIONS
-from tack.models import Reaction, db
+from flaq.actions import MAX_DISTINCT_REACTIONS
+from flaq.models import Reaction, db
 
 from .core_support import drain, listen, query, team
 

@@ -5,9 +5,9 @@ import json
 
 import pytest
 
-from tack import notify
-from tack.models import PushSubscription, User, db
-from tack.models.base import utcnow
+from flaq import notify
+from flaq.models import PushSubscription, User, db
+from flaq.models.base import utcnow
 
 from .core_support import team
 
@@ -21,7 +21,7 @@ def sent(monkeypatch):
     that answer."""
     import pywebpush
 
-    from tack import push
+    from flaq import push
 
     calls = []
 

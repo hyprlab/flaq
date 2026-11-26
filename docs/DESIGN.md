@@ -1,7 +1,7 @@
 # Design system
 
 The interface comes from Hyprfeed's "electric editorial" design: Inter
-everywhere, true neutral greys, and one accent color spent sparingly; Tack's
+everywhere, true neutral greys, and one accent color spent sparingly; Flaq's
 accent is violet. It is hand-written in the stylesheets in `static/css/`,
 linked in a fixed order: `tokens` (the fonts and every token), `base` (the
 reset, type, icons and controls), `layout` (the shell), `chat` (the

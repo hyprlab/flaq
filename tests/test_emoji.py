@@ -136,7 +136,7 @@ def test_signed_out_people_see_nothing(app, add):
 def test_the_standard_set_is_well_formed():
     from pathlib import Path
 
-    path = Path(__file__).resolve().parent.parent / "tack" / "static" / "emoji" / "emoji.json"
+    path = Path(__file__).resolve().parent.parent / "flaq" / "static" / "emoji" / "emoji.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     labels = [g[1] for g in data["groups"]]
     assert labels[0] == "Smileys & People" and labels[-1] == "Flags"

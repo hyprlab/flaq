@@ -8,7 +8,7 @@ Messages and files are end-to-end encrypted, so an app does the cryptography
 in [ENCRYPTION.md](ENCRYPTION.md): it never sends a password, message text, a
 file's name or a search word, and the server never sends them back. This page
 says where each piece travels; ENCRYPTION.md says how each is made, and
-`tools/tackcrypto.py` is the reference implementation to test against.
+`tools/flaqcrypto.py` is the reference implementation to test against.
 
 ## Signing in
 
@@ -20,9 +20,9 @@ platform's secure storage, and sends the token with every request:
 ```
 GET  /api/v1/auth/prelogin?email=ana@example.com   → {"salt": "...", "iterations": 600000}
 POST /api/v1/auth/token   {"email": "...", "auth": "<derived>", "device": "Ana's MacBook"}
-→ 201 {"token": "tack_...", "user": {me}, "identity": {identity}}
+→ 201 {"token": "flaq_...", "user": {me}, "identity": {identity}}
 
-Authorization: Bearer tack_...
+Authorization: Bearer flaq_...
 ```
 
 **Identity**: `public_key`, `signing_key`, `key_backup` (null for an account

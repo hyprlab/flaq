@@ -10,7 +10,7 @@ from playwright.sync_api import expect
 from .conftest import Api, message, tc
 
 PIN_GRACE_V1 = """id => new Promise(done => {
-  const open = indexedDB.open('tack-e2e');
+  const open = indexedDB.open('flaq-e2e');
   open.onsuccess = () => {
     const tx = open.result.transaction('pins', 'readwrite'), store = tx.objectStore('pins');
     const get = store.get(String(id));
@@ -141,7 +141,7 @@ def test_someone_who_never_signed_in_has_no_code_yet(page, api):
 
 
 def test_the_unlock_dialog_stays_until_unlocked_and_offers_a_way_out(page, server):
-    page.evaluate("indexedDB.deleteDatabase('tack-e2e')")
+    page.evaluate("indexedDB.deleteDatabase('flaq-e2e')")
     page.reload()
     dialog = page.locator("#unlock-modal")
     expect(dialog).to_be_visible()

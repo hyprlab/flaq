@@ -1,13 +1,13 @@
 """Configuration from the environment, and the small pieces around it: the
 database URL, the keys, the service worker and the app manifest."""
 
-from tack import config
-from tack.models import Message, db
+from flaq import config
+from flaq.models import Message, db
 
 
 def test_a_bare_postgres_url_gets_the_cooperative_driver(monkeypatch, tmp_path):
-    monkeypatch.setenv("DATABASE_URL", "postgres://tack:pw@db:5432/tack")
-    assert config._database_url(tmp_path) == "postgresql+psycopg2://tack:pw@db:5432/tack"
+    monkeypatch.setenv("DATABASE_URL", "postgres://flaq:pw@db:5432/flaq")
+    assert config._database_url(tmp_path) == "postgresql+psycopg2://flaq:pw@db:5432/flaq"
     assert config._engine_options()["pool_size"] == 10
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg2://x@y/z")
     assert config._database_url(tmp_path) == "postgresql+psycopg2://x@y/z"
@@ -15,7 +15,7 @@ def test_a_bare_postgres_url_gets_the_cooperative_driver(monkeypatch, tmp_path):
 
 def test_sqlite_is_the_default(monkeypatch, tmp_path):
     monkeypatch.delenv("DATABASE_URL", raising=False)
-    assert config._database_url(tmp_path) == f"sqlite:///{tmp_path / 'tack.db'}"
+    assert config._database_url(tmp_path) == f"sqlite:///{tmp_path / 'flaq.db'}"
     assert config._engine_options() == {"pool_pre_ping": True}
 
 
@@ -32,7 +32,7 @@ def test_the_service_worker_is_served_for_the_whole_app(client, admin):
 
 def test_the_manifest_names_the_app(client, admin):
     data = client.get("/manifest.webmanifest").get_json()
-    assert data["name"] == "Tack" and data["display"] == "standalone"
+    assert data["name"] == "Flaq" and data["display"] == "standalone"
     assert data["icons"][0]["src"].startswith("/static/img/logo.svg")
 
 

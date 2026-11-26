@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="tack/static/img/logo.svg" width="72" alt="Tack logo">
+  <img src="flaq/static/img/logo.svg" width="72" alt="Flaq logo">
 </p>
 
-<h1 align="center">Tack</h1>
+<h1 align="center">Flaq</h1>
 
 <p align="center"><strong>Self-hosted team messaging, encrypted.</strong></p>
 
@@ -10,7 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0 license"></a>
 </p>
 
-Tack is team chat you run yourself: channels, direct messages, threads,
+Flaq is team chat you run yourself: channels, direct messages, threads,
 reactions and files, delivered live to everyone, and end-to-end encrypted, so
 not even the server it runs on can read them. Nobody handles keys: a password
 unlocks everything on any device, and teammates' apps quietly share what a
@@ -32,7 +32,7 @@ works in any modern browser; desktop and phone apps are planned on the same
   viewer, video and audio that play in place
 - **Formatting** (bold, italic, strike, code, quotes), @mentions, @here,
   @channel, #channel links, emoji shortcodes, and slash commands
-- **Notifications** in the browser, also when Tack is closed (Web Push), per
+- **Notifications** in the browser, also when Flaq is closed (Web Push), per
   conversation, with Do Not Disturb, sounds and unread badges
 - **Presence and status**: active and away, a status with an emoji that
   clears itself
@@ -50,12 +50,12 @@ works in any modern browser; desktop and phone apps are planned on the same
 ## Install with Docker Compose
 
 ```sh
-curl -O https://raw.githubusercontent.com/hyprlab/tack/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/docker-compose.yml
 docker compose up -d
 ```
 
 Then open http://localhost:8105. The first visit opens the setup wizard.
-Serve Tack over HTTPS before anyone uses it, as
+Serve Flaq over HTTPS before anyone uses it, as
 [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) describes.
 
 ## Documentation
@@ -72,7 +72,7 @@ Serve Tack over HTTPS before anyone uses it, as
 
 ## AI notice
 
-Tack is built by a human maintainer who uses generative AI as a development
+Flaq is built by a human maintainer who uses generative AI as a development
 tool. The maintainer decides what gets built, reviews the results, tests every
 release and signs off on everything that ships. Commits are made under the
 maintainer's name; the tool is declared here once, for the whole repository,
@@ -81,7 +81,7 @@ makes no requests to AI services.
 
 ## License
 
-Tack is free software, licensed under the **GNU Affero General Public License
+Flaq is free software, licensed under the **GNU Affero General Public License
 v3.0 or later** ([AGPL-3.0-or-later](LICENSE)).
 
 © 2026 Hyprlab

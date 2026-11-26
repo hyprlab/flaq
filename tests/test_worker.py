@@ -13,13 +13,13 @@ from pathlib import Path
 
 import pytest
 
-from tack import worker
+from flaq import worker
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_a_pass_commits_and_logs(app, caplog, monkeypatch):
-    from tack.models import Setting, db
+    from flaq.models import Setting, db
 
     def work():
         db.session.add(Setting(key="worked", value="1"))
@@ -34,7 +34,7 @@ def test_a_pass_commits_and_logs(app, caplog, monkeypatch):
 
 
 def test_a_failed_pass_rolls_back_and_raises(app, monkeypatch):
-    from tack.models import Setting, db
+    from flaq.models import Setting, db
 
     def work():
         db.session.add(Setting(key="half-done", value="1"))
@@ -57,11 +57,11 @@ def upload(app, days_old: float, sent: bool = False) -> str:
     """A stored file, uploaded days_old days ago, attached to a message or not."""
     from datetime import timedelta
 
-    from tack import storage
-    from tack.models import File, Message, db, utcnow
+    from flaq import storage
+    from flaq.models import File, Message, db, utcnow
 
     key = storage.new_key()
-    storage.write(io.BytesIO(b"TACKE1 sealed bytes"), key)
+    storage.write(io.BytesIO(b"FLAQE1 sealed bytes"), key)
     message_id = None
     if sent:
         message = Message(conversation_id=1, user_id=1, cipher="{}")
@@ -84,8 +84,8 @@ def upload(app, days_old: float, sent: bool = False) -> str:
 
 
 def test_the_work_prunes_uploads_never_sent(app, admin):
-    from tack import storage
-    from tack.models import File
+    from flaq import storage
+    from flaq.models import File
 
     with app.app_context():
         stale, fresh, sent = upload(app, 2), upload(app, 0.5), upload(app, 2, sent=True)
@@ -97,8 +97,8 @@ def test_the_work_prunes_uploads_never_sent(app, admin):
 def test_the_work_clears_statuses_whose_time_is_up(app, admin, monkeypatch):
     from datetime import timedelta
 
-    from tack import events
-    from tack.models import User, db, utcnow
+    from flaq import events
+    from flaq.models import User, db, utcnow
 
     published = []
     monkeypatch.setattr(events, "publish", lambda ids, event: published.append(event))
@@ -138,7 +138,7 @@ def run(script: str, tmp_path, **env) -> dict:
 
 THREADS = """
 import json, threading
-from tack import config, create_app
+from flaq import config, create_app
 class C(config.Config):
     TESTING = {testing}
     DEBUG = {debug}
@@ -151,11 +151,11 @@ print(json.dumps([t.name for t in threading.enumerate() if t.name.endswith("-wor
 @pytest.mark.parametrize(
     "minutes, testing, debug, run_main, expected",
     [
-        ("5", False, False, None, ["tack-worker"]),  # once, though two apps were made
+        ("5", False, False, None, ["flaq-worker"]),  # once, though two apps were made
         ("0", False, False, None, []),
         ("5", True, False, None, []),
         ("5", False, True, None, []),  # the reloader's parent process
-        ("5", False, True, "true", ["tack-worker"]),  # the reloader's child
+        ("5", False, True, "true", ["flaq-worker"]),  # the reloader's child
     ],
 )
 def test_when_the_thread_starts(tmp_path, minutes, testing, debug, run_main, expected):
@@ -185,15 +185,15 @@ class InlineThread:
         self.args = kwargs.get("args", ())
         self.name = kwargs.get("name")
     def start(self):
-        if self.name != "tack-worker":
+        if self.name != "flaq-worker":
             return
         try:
             self.target(*self.args)
         except Stop:
             pass
 
-from tack import config, create_app, worker
-from tack.models import set_setting
+from flaq import config, create_app, worker
+from flaq.models import set_setting
 logged = []
 class Collect(logging.Handler):
     def emit(self, record):

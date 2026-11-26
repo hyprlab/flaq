@@ -43,7 +43,7 @@ def test_an_attached_image_is_sealed_sent_previewed_and_opens_in_the_viewer(page
     expect(page.locator("#composer")).to_have_class(re.compile(r"\bis-waiting\b"))
     page.wait_for_function("n => n > 0", arg=len(held))
     body = held[0].request.post_data_buffer
-    assert b"harbor" not in body and image[:16] not in body and b"TACKE1" in body
+    assert b"harbor" not in body and image[:16] not in body and b"FLAQE1" in body
     assert b'name="kind"\r\n\r\nimage' in body
     held[0].continue_()
 

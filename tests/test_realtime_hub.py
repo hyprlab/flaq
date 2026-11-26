@@ -8,9 +8,9 @@ import types
 import fakeredis
 import pytest
 
-from tack import broker as broker_mod
-from tack.broker import CHANNEL, STALE, WORKER_ID, LocalBroker, RedisBroker, make_broker
-from tack.hub import QUEUE_LIMIT, Connection, Hub
+from flaq import broker as broker_mod
+from flaq.broker import CHANNEL, STALE, WORKER_ID, LocalBroker, RedisBroker, make_broker
+from flaq.hub import QUEUE_LIMIT, Connection, Hub
 
 from .core_support import drain
 
@@ -134,9 +134,9 @@ def test_redis_worker_lock():
     first, second = fake_redis_broker(server), fake_redis_broker(server)
     assert first.lock("digest", 60) is True
     assert second.lock("digest", 60) is False
-    assert first.redis.get("tack:lock:digest").decode() == WORKER_ID
-    assert 0 < first.redis.ttl("tack:lock:digest") <= 60
-    first.redis.delete("tack:lock:digest")  # as if it expired
+    assert first.redis.get("flaq:lock:digest").decode() == WORKER_ID
+    assert 0 < first.redis.ttl("flaq:lock:digest") <= 60
+    first.redis.delete("flaq:lock:digest")  # as if it expired
     assert second.lock("digest", 60) is True
     assert LocalBroker(Hub()).lock("digest", 60) is True
 

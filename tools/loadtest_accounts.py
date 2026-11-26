@@ -6,13 +6,13 @@ password), makes its identity on its first sign-in and opens its key backup
 on later ones. One of them then starts a fresh epoch of #general for the run,
 with an envelope for every member who has an identity, and every account
 opens its own envelope, so each one seals and opens with a key it really
-received. tools/tackcrypto.py does the cryptography.
+received. tools/flaqcrypto.py does the cryptography.
 """
 
 from dataclasses import dataclass
 
+import flaqcrypto as tc
 import requests
-import tackcrypto as tc
 from gevent.lock import Semaphore
 from gevent.pool import Pool
 

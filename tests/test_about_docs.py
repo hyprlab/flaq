@@ -5,7 +5,7 @@ import textwrap
 
 import pytest
 
-from tack import about_docs
+from flaq import about_docs
 
 CHANGELOG = textwrap.dedent("""\
     # Changelog
@@ -84,6 +84,6 @@ def test_no_changelog_means_no_entries(tmp_path, monkeypatch):
 
 def test_the_real_changelog_parses():
     entries = about_docs.changelog()
-    from tack import __version__
+    from flaq import __version__
 
     assert entries and entries[0].version == __version__ and entries[0].is_latest

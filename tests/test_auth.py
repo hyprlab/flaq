@@ -5,12 +5,12 @@ The pages post JSON with the secret the browser derived from the password
 
 import pytest
 
-from tack.models import User
+from flaq.models import User
 
 from .conftest import auth_for, person, token_for
 
 WRONG = "Wrong email or password."
-NO_SCRIPT = "Tack needs JavaScript to keep your messages encrypted. Turn it on and reload the page."
+NO_SCRIPT = "Flaq needs JavaScript to keep your messages encrypted. Turn it on and reload the page."
 
 
 @pytest.fixture()
@@ -33,7 +33,7 @@ def login(client, token, username="admin@example.com", password="password1", que
 def test_the_sign_in_page(stranger):
     client, _ = stranger
     html = client.get("/login").data.decode()
-    assert "<title>Sign in — Tack</title>" in html
+    assert "<title>Sign in — Flaq</title>" in html
     assert 'name="username" required autofocus' in html and 'type="password"' in html
     assert '<input type="checkbox" name="remember" checked>' in html
     assert "cf-turnstile" not in html and "challenges.cloudflare.com" not in html
@@ -155,7 +155,7 @@ def register(client, token, **fields):
 def test_the_sign_up_page(stranger):
     client, _ = stranger
     html = client.get("/register").data.decode()
-    assert "<title>Create account — Tack</title>" in html
+    assert "<title>Create account — Flaq</title>" in html
     assert 'name="confirm" type="password" required minlength="8"' in html
     assert '<span class="field-label">Full name</span>' in html and 'name="name" type="text" required' in html
     assert '<p class="auth-lede">Create an account to join your team.</p>' in html
@@ -226,7 +226,7 @@ def test_a_closed_sign_up_goes_back_to_sign_in(stranger, post):
 
 
 def test_a_new_account_is_announced(stranger, monkeypatch):
-    from tack import events
+    from flaq import events
 
     seen = []
     monkeypatch.setattr(events, "publish", lambda ids, event: seen.append((ids, event)))

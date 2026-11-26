@@ -89,7 +89,7 @@ def test_a_photo_is_uploaded_and_removed(page):
 def test_a_file_that_isnt_an_image_is_refused(page):
     profile(page)
     page.set_input_files("#profile-photo", {"name": "x.png", "mimeType": "image/png", "buffer": b"nope"})
-    expect(page.locator("#toast")).to_have_text(re.compile("isn't an image Tack can read"))
+    expect(page.locator("#toast")).to_have_text(re.compile("isn't an image Flaq can read"))
     expect(page.locator("#profile-av img")).to_have_count(0)
 
 

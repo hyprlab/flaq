@@ -73,18 +73,18 @@ postgres() {
     step "API tests on PostgreSQL"
     local url="${TEST_DATABASE_URL:-}" started=""
     if [ -z "$url" ]; then
-        docker run -d --rm --name tack-check-pg -p 127.0.0.1:55432:5432 -e POSTGRES_USER=tack \
-            -e POSTGRES_PASSWORD=tack -e POSTGRES_DB=tack postgres:16-alpine >/dev/null
+        docker run -d --rm --name flaq-check-pg -p 127.0.0.1:55432:5432 -e POSTGRES_USER=flaq \
+            -e POSTGRES_PASSWORD=flaq -e POSTGRES_DB=flaq postgres:16-alpine >/dev/null
         started=1
-        url=postgresql://tack:tack@127.0.0.1:55432/tack
-        for _ in $(seq 1 30); do docker exec tack-check-pg pg_isready -U tack -q 2>/dev/null && break; sleep 1; done
+        url=postgresql://flaq:flaq@127.0.0.1:55432/flaq
+        for _ in $(seq 1 30); do docker exec flaq-check-pg pg_isready -U flaq -q 2>/dev/null && break; sleep 1; done
     fi
     local status=0
     TEST_DATABASE_URL="$url" "$py" -m pytest -q -p no:cacheprovider tests/test_core_*.py tests/test_channels.py \
         tests/test_conversations.py tests/test_search.py tests/test_files.py tests/test_push.py tests/test_e2e.py \
         tests/test_push_payload.py \
         tests/test_emoji.py tests/test_settings_profile.py tests/test_admin_people.py || status=$?
-    [ -z "$started" ] || docker stop tack-check-pg >/dev/null
+    [ -z "$started" ] || docker stop flaq-check-pg >/dev/null
     return $status
 }
 

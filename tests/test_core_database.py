@@ -3,7 +3,7 @@ stale snapshot, and savepoints still roll back."""
 
 from sqlalchemy.orm import Session
 
-from tack.models import Setting, db
+from flaq.models import Setting, db
 
 
 def test_a_write_after_someone_elses_commit(app):

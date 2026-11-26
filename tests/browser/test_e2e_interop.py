@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
-import tackcrypto as tc  # noqa: E402
+import flaqcrypto as tc  # noqa: E402
 
 MODULES = """
   const codec = await import("/static/js/e2e-codec.js");
@@ -28,7 +28,7 @@ def test_password_derivation_matches(page):
         page,
         """
         const master = await codec.pbkdf2(arg.password, codec.b64d(arg.salt), 1000);
-        return [codec.b64e(await codec.hkdf(master, "tack/auth")), codec.b64e(await codec.hkdf(master, "tack/backup"))];
+        return [codec.b64e(await codec.hkdf(master, "flaq/auth")), codec.b64e(await codec.hkdf(master, "flaq/backup"))];
         """,
         {"password": "correct horse", "salt": salt},
     )
@@ -39,17 +39,17 @@ def test_a_python_backup_opens_in_the_browser_and_signs(page):
     me = tc.Identity.generate()
     backupk = b"k" * 32
     backup = me.backup(backupk, 7)
-    data = b"tack/check"
+    data = b"flaq/check"
     sig = run(
         page,
         """
         const key = await codec.aesKey(codec.b64d(arg.backupk));
         const raw = codec.b64d(arg.backup);
-        const aad = codec.utf8("tack/backup|7");
+        const aad = codec.utf8("flaq/backup|7");
         const plain = await codec.open(key, raw.subarray(0, 12), raw.subarray(12), aad);
         const keys = JSON.parse(codec.fromUtf8(plain));
         const sign = await codec.signingPrivate(keys.sign);
-        return codec.sign(sign, codec.utf8("tack/check"));
+        return codec.sign(sign, codec.utf8("flaq/check"));
         """,
         {"backupk": tc.b64e(backupk), "backup": backup},
     )

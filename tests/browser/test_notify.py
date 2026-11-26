@@ -150,7 +150,7 @@ navigator.serviceWorker.getRegistration = () => Promise.resolve({ pushManager: {
 """
 
 EPOCHS_HELD = """() => new Promise(resolve => {
-  const req = indexedDB.open("tack-e2e");
+  const req = indexedDB.open("flaq-e2e");
   req.onsuccess = () => {
     const count = req.result.transaction("epochs").objectStore("epochs").count();
     count.onsuccess = () => resolve(count.result);

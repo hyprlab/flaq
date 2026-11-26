@@ -1,8 +1,8 @@
 """End-to-end encryption, from the outside: Python clients built on the
-reference implementation (tools/tackcrypto.py) talk to the server as apps
+reference implementation (tools/flaqcrypto.py) talk to the server as apps
 do, and the server only ever holds what they sealed (docs/ENCRYPTION.md)."""
 
-from tack.models import Message, User, db
+from flaq.models import Message, User, db
 
 
 def general(person) -> int:
@@ -132,7 +132,7 @@ def test_files_are_sealed_before_they_leave_the_app(app, ada, people):
     opened = grace.read(msg)["files"][0]
     assert opened["name"] == "plans.txt" and grace.download(opened) == b"secret plans " * 10000
     with app.app_context():
-        from tack import storage
+        from flaq import storage
 
         key = db.session.get(Message, msg["id"]).files[0].storage_key
         assert b"secret plans" not in b"".join(storage.read(key))

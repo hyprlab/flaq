@@ -1,7 +1,7 @@
 """Posting: what a message may hold, who it calls on, and threads."""
 
-from tack.messaging import MAX_CT, MAX_TOKENS
-from tack.models import Mention, SearchToken, ThreadFollow
+from flaq.messaging import MAX_CT, MAX_TOKENS
+from flaq.models import Mention, SearchToken, ThreadFollow
 
 from .core_support import drain, listen, query, team, upload
 

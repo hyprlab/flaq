@@ -69,7 +69,7 @@ def shots_server(tmp_path_factory):
         bob = Api(server).login("bob@example.com", "password1")
         _seed(admin, bob)
         admin.share_keys(), bob.share_keys()
-        with closing(sqlite3.connect(server.data_dir / "tack.db")) as db:
+        with closing(sqlite3.connect(server.data_dir / "flaq.db")) as db:
             db.execute("UPDATE users SET created_at = '2024-01-15 09:00:00.000000'")
             db.execute(
                 "UPDATE messages SET created_at = datetime('2024-03-01 09:00', '+' || (id * 3) || ' minutes')"

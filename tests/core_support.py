@@ -12,7 +12,7 @@ hub, as a socket would receive it.
 import json
 import queue
 
-from tack.hub import Connection
+from flaq.hub import Connection
 
 from .conftest import token_for
 from .e2e_client import FlaskTransport
@@ -123,7 +123,7 @@ def types(conn: Connection) -> list[str]:
 
 def query(app, model, **where) -> list:
     """Rows of model matching where, read in a fresh app context."""
-    from tack.models import db
+    from flaq.models import db
 
     with app.app_context():
         rows = model.query.filter_by(**where).all()

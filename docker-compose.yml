@@ -1,23 +1,23 @@
 # The project name, fixed so the containers and volumes keep their names
 # whatever the folder is called.
-name: tack
+name: flaq
 
 services:
-  tack:
+  flaq:
     # IMAGE_TAG=beta follows the beta channel; a version (1.4.0) pins one.
-    image: hyprlab/tack:${IMAGE_TAG:-latest}
-    container_name: tack
+    image: hyprlab/flaq:${IMAGE_TAG:-latest}
+    container_name: flaq
     ports:
       # host:container. Change the left side if 8105 is taken on your host.
       - "8105:8000"
     environment:
       # What the app calls itself.
-      - APP_NAME=${APP_NAME:-Tack}
+      - APP_NAME=${APP_NAME:-Flaq}
       - APP_TAGLINE=${APP_TAGLINE:-Self-hosted team messaging, encrypted.}
       # Session signing key. If unset, one is generated and kept in the volume.
       - SECRET_KEY=${SECRET_KEY:-}
-      - DATABASE_URL=postgresql://tack:${POSTGRES_PASSWORD:-tack}@tack-db:5432/tack
-      - REDIS_URL=redis://tack-redis:6379/0
+      - DATABASE_URL=postgresql://flaq:${POSTGRES_PASSWORD:-flaq}@flaq-db:5432/flaq
+      - REDIS_URL=redis://flaq-redis:6379/0
       # Web processes. Each holds thousands of open sockets.
       - WEB_WORKERS=${WEB_WORKERS:-2}
       # Set to 1 when the app is served over HTTPS (it should be).
@@ -33,37 +33,37 @@ services:
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-1}
       - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-1024}
     volumes:
-      - tack-data:/data
+      - flaq-data:/data
     depends_on:
-      tack-db:
+      flaq-db:
         condition: service_healthy
-      tack-redis:
+      flaq-redis:
         condition: service_started
     restart: unless-stopped
 
-  tack-db:
+  flaq-db:
     image: postgres:16-alpine
-    container_name: tack-db
+    container_name: flaq-db
     environment:
-      - POSTGRES_USER=tack
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-tack}
-      - POSTGRES_DB=tack
+      - POSTGRES_USER=flaq
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-flaq}
+      - POSTGRES_DB=flaq
     volumes:
-      - tack-db:/var/lib/postgresql/data
+      - flaq-db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tack -d tack"]
+      test: ["CMD-SHELL", "pg_isready -U flaq -d flaq"]
       interval: 5s
       timeout: 5s
       retries: 10
     restart: unless-stopped
 
-  tack-redis:
+  flaq-redis:
     image: redis:7-alpine
-    container_name: tack-redis
+    container_name: flaq-redis
     # Events and presence only: nothing in Redis needs to survive a restart.
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     restart: unless-stopped
 
 volumes:
-  tack-data:
-  tack-db:
+  flaq-data:
+  flaq-db:

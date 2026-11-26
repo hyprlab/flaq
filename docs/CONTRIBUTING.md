@@ -38,7 +38,7 @@ a stage can be run alone (`tools/check.sh static`).
 The pre-commit hook runs the `static` checks but the commit messages, in
 under a second. Claude Code runs `tools/check-code.py` on every file it edits.
 
-**The budgets** are in `pyproject.toml` under `[tool.tack.checks]`, and
+**The budgets** are in `pyproject.toml` under `[tool.flaq.checks]`, and
 cover every tracked file of the types the checker reads, wherever it is: no
 file over 300 lines of Python, JavaScript, CSS or shell, or 200 of a
 template; no function over 50 lines or complexity 10, including the
@@ -89,7 +89,7 @@ Subjects follow [Conventional Commits](https://www.conventionalcommits.org):
   breaking change. The type is not decoration: `tools/next-version.sh` reads
   it to decide the next version ([RELEASING.md](RELEASING.md)).
 - The area is where the change lives: `auth`, `setup`, `admin`, `settings`,
-  `sidebar`, `search`, `worker`, `db`, `ui`, `docker`, `release`, and Tack's
+  `sidebar`, `search`, `worker`, `db`, `ui`, `docker`, `release`, and Flaq's
   own: `api`, `realtime`, `messages`, `threads`, `channels`, `files`,
   `emoji`, `notify`, `crypto`. Leave it out only when there is no single place.
 - An issue number goes at the end: `fix(auth): keep the next page after sign-in (#12)`.

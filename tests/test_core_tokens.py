@@ -1,7 +1,7 @@
 """Bearer tokens for the desktop and phone apps."""
 
-from tack.auth import MAX_FAILURES
-from tack.models import ApiToken, User, db
+from flaq.auth import MAX_FAILURES
+from flaq.models import ApiToken, User, db
 
 from .conftest import auth_for
 from .core_support import PASSWORD, query, team
@@ -30,7 +30,7 @@ def test_create_and_use_without_csrf(app):
     resp = sign_in(app, "ADA@example.com ")
     assert resp.status_code == 201
     data = resp.get_json()
-    assert data["token"].startswith("tack_") and data["user"]["id"] == ada.id
+    assert data["token"].startswith("flaq_") and data["user"]["id"] == ada.id
     assert data["identity"]["public_key"] == ada.keys.identity.public_key  # the app opens its backup
     (row,) = query(app, ApiToken, user_id=ada.id)
     assert row.name == "Phone" and row.token_hash == ApiToken.digest(data["token"])
@@ -62,7 +62,7 @@ def test_wrong_password_and_throttle(app):
 
 def test_unknown_and_missing_tokens(app):
     team(app, 1)
-    assert bearer(app, "tack_not-a-token", "GET", "/api/v1/me").status_code == 401
+    assert bearer(app, "flaq_not-a-token", "GET", "/api/v1/me").status_code == 401
     assert app.test_client().get("/api/v1/me", headers={"Authorization": "Bearer "}).status_code == 401
 
 

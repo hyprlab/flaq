@@ -1,7 +1,7 @@
-"""A Tack client in Python, end-to-end encryption included, for the tests.
+"""A Flaq client in Python, end-to-end encryption included, for the tests.
 
 It does what the web client does (docs/ENCRYPTION.md) with the reference
-implementation in tools/tackcrypto.py: derives the sign-in secret, makes and
+implementation in tools/flaqcrypto.py: derives the sign-in secret, makes and
 backs up an identity, makes epochs, seals and opens messages, and shares keys
 with members who lack them. It talks to the app through a transport, so unit
 tests drive Flask's test client and browser tests a live server.
@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
-import tackcrypto as tc  # noqa: E402
+import flaqcrypto as tc  # noqa: E402
 
 CODE_RE = re.compile(r"```[\s\S]*?```|`[^`\n]*`")
 

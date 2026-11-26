@@ -5,8 +5,8 @@ import io
 
 import pytest
 
-from tack import events
-from tack.models import ApiToken, User
+from flaq import events
+from flaq.models import ApiToken, User
 
 from .conftest import auth_for
 
@@ -131,7 +131,7 @@ def test_a_file_that_isnt_an_image_is_refused(client, csrf, admin):
         "/api/v1/me/avatar", data={"file": (io.BytesIO(b"not a picture"), "x.png")}, headers={"X-CSRF": csrf}
     )
     assert resp.status_code == 400
-    assert resp.get_json() == {"error": "That isn't an image Tack can read. Try a PNG, JPEG, GIF or WebP."}
+    assert resp.get_json() == {"error": "That isn't an image Flaq can read. Try a PNG, JPEG, GIF or WebP."}
 
 
 def test_an_upload_with_no_file_is_refused(client, csrf, admin):

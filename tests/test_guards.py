@@ -199,7 +199,7 @@ def signed_in(failing_app):
 
 
 def test_a_server_error_is_logged_and_shown(signed_in, caplog, monkeypatch):
-    from tack.models import db
+    from flaq.models import db
 
     rolled_back = []
     monkeypatch.setattr(db.session, "rollback", lambda: rolled_back.append(True))
@@ -207,7 +207,7 @@ def test_a_server_error_is_logged_and_shown(signed_in, caplog, monkeypatch):
     page = client.get("/_boom")
     assert page.status_code == 500 and b'<p class="error-code">500</p>' in page.data
     assert b"Something went wrong on the server. It has been logged." in page.data
-    assert b"<title>Server error \xe2\x80\x94 Tack</title>" in page.data
+    assert b"<title>Server error \xe2\x80\x94 Flaq</title>" in page.data
     api = client.get("/_boom", headers={"X-CSRF": token})
     assert api.status_code == 500
     assert api.get_json() == {"error": "Something went wrong on the server."}
@@ -228,9 +228,9 @@ def test_error_pages(signed_in, url, code, title, text):
     page = client.get(url)
     assert page.status_code == code
     html = page.data.decode()
-    assert f"<title>{title} — Tack</title>" in html
+    assert f"<title>{title} — Flaq</title>" in html
     assert f'<p class="error-code">{code}</p>' in html and f'<p class="error-text">{text}</p>' in html
-    assert '<a class="btn btn--primary btn--block" href="/">Back to Tack</a>' in html
+    assert '<a class="btn btn--primary btn--block" href="/">Back to Flaq</a>' in html
 
 
 def test_an_error_without_its_own_text_shows_the_description(signed_in):

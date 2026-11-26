@@ -165,15 +165,15 @@ def test_cookie_sockets_must_come_from_this_site(world):
     same.close()
     assert refused(grace.connect(use_cookie=True, origin="https://evil.example"))
     # Naming a token in the URL doesn't excuse the cookie from the check.
-    sneaky = grace.connect(use_cookie=True, origin="https://evil.example", query="?token=tack_made-up")
+    sneaky = grace.connect(use_cookie=True, origin="https://evil.example", query="?token=flaq_made-up")
     assert refused(sneaky)
 
 
 def test_tokens_in_the_url_and_strangers(world):
     grace, server = world["grace"], world["server"]
     base = server.url.replace("http://", "ws://") + "/api/v1/ws"
-    ws = Client.connect(f"{base}?token={grace.token}", headers={"Origin": "app://tack"})
+    ws = Client.connect(f"{base}?token={grace.token}", headers={"Origin": "app://flaq"})
     assert receive(ws, "hello")["user_id"] == grace.id
     ws.close()
     assert refused(Client.connect(base))
-    assert refused(Client.connect(f"{base}?token=tack_made-up"))
+    assert refused(Client.connect(f"{base}?token=flaq_made-up"))

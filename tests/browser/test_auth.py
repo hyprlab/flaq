@@ -54,14 +54,14 @@ def wizard_ready(page):
     # Sign-up was turned off, so there is no link to share.
     expect(page.locator("#wiz-invite")).to_be_hidden()
     expect(page.locator("#wiz-invite-closed")).to_be_visible()
-    page.get_by_role("button", name="Open Tack").click()
+    page.get_by_role("button", name="Open Flaq").click()
 
 
 def test_the_setup_wizard(new_page, server):
     page = new_page()
     page.goto("/")
     expect(page).to_have_url(server.url + "/setup")
-    expect(page.locator(".wiz-step.is-active .wiz-title")).to_have_text("Welcome to Tack")
+    expect(page.locator(".wiz-step.is-active .wiz-title")).to_have_text("Welcome to Flaq")
     expect(page.locator(".wiz-step.is-active")).to_contain_text("#general and #random")
     page.get_by_role("button", name="Get started").click()
     wizard_account(page)
@@ -118,7 +118,7 @@ def test_signing_in_and_out(new_page, server):
     page.get_by_role("button", name="Sign out").click()
     expect(page).to_have_url(server.url + "/login")
     # Signing out forgets this browser's keys.
-    assert page.evaluate("""() => new Promise(r => { const q = indexedDB.open('tack-e2e');
+    assert page.evaluate("""() => new Promise(r => { const q = indexedDB.open('flaq-e2e');
         q.onsuccess = () => { const g = q.result.transaction('identity').objectStore('identity').get('me');
         g.onsuccess = () => r(g.result === undefined); }; })""")
     page.goto("/saved")
@@ -157,7 +157,7 @@ def test_without_its_script_the_page_says_javascript_is_needed(new_page, server)
     page.fill('input[name="password"]', ADMIN["password"])
     page.get_by_role("button", name="Sign in").click()
     expect(page.locator(".flash--error")).to_contain_text(
-        "Tack needs JavaScript to keep your messages encrypted."
+        "Flaq needs JavaScript to keep your messages encrypted."
     )
 
 

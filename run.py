@@ -1,9 +1,9 @@
 """Development entrypoint: python run.py
 
-Production runs gunicorn against ``tack:create_app()``; see the Dockerfile.
+Production runs gunicorn against ``flaq:create_app()``; see the Dockerfile.
 """
 
-from tack import create_app
+from flaq import create_app
 
 app = create_app()
 

@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from tack.models import Message, db, utcnow
+from flaq.models import Message, db, utcnow
 
 MODS = ("from", "in", "has", "before", "after", "on")
 

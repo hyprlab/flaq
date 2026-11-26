@@ -5,8 +5,8 @@ from datetime import timedelta
 
 from PIL import Image
 
-from tack import people_status
-from tack.models import User, db, utcnow
+from flaq import people_status
+from flaq.models import User, db, utcnow
 
 from .core_support import Person, drain, listen, query, register, team
 
@@ -72,7 +72,7 @@ def test_avatar_becomes_a_square_webp(app):
 
 def test_bad_avatars_are_refused(app):
     ada, _grace = team(app)
-    readable = "That isn't an image Tack can read. Try a PNG, JPEG, GIF or WebP."
+    readable = "That isn't an image Flaq can read. Try a PNG, JPEG, GIF or WebP."
     for data in (b"not an image", image_bytes("PNG", (800, 800))[:300]):
         resp = send_avatar(ada, data)
         assert resp.status_code == 400 and resp.get_json()["error"] == readable

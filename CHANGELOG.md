@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Tack are documented here. The format follows
+All notable changes to Flaq are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
@@ -15,7 +15,7 @@ All notable changes to Tack are documented here. The format follows
 - Emoji reactions from a hover drawer or the full picker, and custom emoji
 - Photos, video, audio and files of any kind, with previews and a viewer
 - Formatting, mentions, @here and @channel, channel links and slash commands
-- Browser notifications, also while Tack is closed, with per-conversation settings and Do Not Disturb
+- Browser notifications, also while Flaq is closed, with per-conversation settings and Do Not Disturb
 - Presence, status with an emoji, and typing indicators
 - Search with filters, a quick switcher and keyboard shortcuts
 - Saved items, Activity, editing, deleting and marking unread

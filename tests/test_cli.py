@@ -13,7 +13,7 @@ def test_create_user_and_reset_password(app):
     assert first.version == 1  # the first sign-in made the keys
     result = runner.invoke(args=["reset-password", "OPS@example.com"], input="password2\npassword2\n")
     assert result.exit_code == 0, result.output
-    from tack.models import User
+    from flaq.models import User
 
     with app.app_context():
         user = User.query.one()
@@ -54,7 +54,7 @@ def test_backup_writes_a_readable_copy(app, tmp_path):
 
 
 def users(app):
-    from tack.models import User
+    from flaq.models import User
 
     with app.app_context():
         return {u.username: (u.name, u.is_admin) for u in User.query.all()}
@@ -128,7 +128,7 @@ def test_backup_reports_the_size(app, tmp_path):
 
 
 def test_a_backup_holds_the_messages_sealed(app, ada, tmp_path):
-    from tack.models import Message, db
+    from flaq.models import Message, db
 
     general = ada.ok("GET", "/api/v1/conversations")["conversations"][0]["id"]
     ada.send(general, "kept")

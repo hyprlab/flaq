@@ -17,14 +17,14 @@ def about(page):
 
 
 def test_the_about_section(page):
-    from tack import __version__
+    from flaq import __version__
 
     pane = about(page)
-    expect(pane.locator(".about-name")).to_have_text("Tack")
+    expect(pane.locator(".about-name")).to_have_text("Flaq")
     expect(pane.locator(".about-version")).to_have_text(f"Version {__version__}")
     expect(pane.locator(".about-tagline")).to_have_text("Self-hosted team messaging, encrypted.")
     expect(pane.get_by_role("link", name="Source")).to_have_attribute(
-        "href", "https://github.com/hyprlab/tack"
+        "href", "https://github.com/hyprlab/flaq"
     )
     expect(pane.get_by_role("link", name="GNU AGPL-3.0")).to_be_visible()
     expect(pane.locator(".tech-tile")).to_have_count(9)
@@ -34,7 +34,7 @@ def test_the_about_section(page):
 
 
 def test_the_changelog_renders(page):
-    from tack import about_docs
+    from flaq import about_docs
 
     entries = about_docs.changelog()
     pane = about(page)

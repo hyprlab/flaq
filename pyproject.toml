@@ -27,12 +27,12 @@ max-line-length = 120
 
 [tool.ruff.lint.per-file-ignores]
 # SVG path data reads better as one line per icon.
-"tack/icons.py" = ["E501"]
+"flaq/icons.py" = ["E501"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 
-[tool.tack.checks]
+[tool.flaq.checks]
 # What tools/check-code.py enforces, on every commit (tools/git-hooks/pre-commit),
 # in CI, and after each edit Claude Code makes. Raising a budget or adding an
 # exception is an edit here, in the open; never a skip in the code.
@@ -44,19 +44,19 @@ max_complexity = 10
 # counts declarations, one per line.
 duplicate_lines = 6
 
-[tool.tack.checks.max_lines]
+[tool.flaq.checks.max_lines]
 py = 300
 js = 300
 css = 300
 html = 200
 sh = 300
 
-[tool.tack.checks.exceptions]
+[tool.flaq.checks.exceptions]
 # "path" (over its line budget), "path:function" (over a function budget) or
 # "path:duplicates" (left out of the duplicate search) = "why".
 
 [tool.coverage.run]
-source = ["tack"]
+source = ["flaq"]
 # Both sides of every branch, not only every line.
 branch = true
 # Measure the Python processes the tests start too: the worker's thread is
@@ -66,7 +66,7 @@ patch = ["subprocess"]
 [tool.coverage.report]
 # The floor only goes up: when coverage rises, raise this to the new figure,
 # rounded down. Never lower it to let a change in; test the change instead.
-# Tack's first figure (97.8% at 0.1.0); the template's 99 covered far less code.
+# Flaq's first figure (97.8% at 0.1.0); the template's 99 covered far less code.
 fail_under = 97
 show_missing = true
 skip_covered = true

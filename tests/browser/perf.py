@@ -100,7 +100,7 @@ def server_times(api) -> dict:
 
 
 def image_size() -> int:
-    tag = "tack-perf:measure"
+    tag = "flaq-perf:measure"
     subprocess.run(["docker", "build", "-q", "-t", tag, "."], cwd=ROOT, check=True, capture_output=True)
     out = subprocess.run(
         ["docker", "image", "inspect", tag, "--format", "{{.Size}}"],

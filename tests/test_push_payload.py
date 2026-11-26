@@ -5,7 +5,7 @@ import json
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-from tack import notify
+from flaq import notify
 
 from . import test_push
 from .core_support import upload
@@ -25,7 +25,7 @@ def test_the_payload_carries_the_sealed_message_and_names(app, people, sent):
     grace.keys.load_keys(general)
     cipher = payload["cipher"]
     msgkey = tc.keys_for(grace.keys.secrets[(general, cipher["epoch"])], general, cipher["epoch"])[0]
-    aad = f"tack/msg|{general}|{cipher['epoch']}|{payload['sender_id']}|{cipher['kv']}".encode()
+    aad = f"flaq/msg|{general}|{cipher['epoch']}|{payload['sender_id']}|{cipher['kv']}".encode()
     opened = AESGCM(msgkey).decrypt(tc.b64d(cipher["iv"]), tc.b64d(cipher["ct"]), aad)
     assert json.loads(opened)["text"] == f"lunch? <@{grace.id}>"
     assert payload["names"] == {str(ada.id): "Ada", str(grace.id): "Grace", str(alan.id): "Alan"}

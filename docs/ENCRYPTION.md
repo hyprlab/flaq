@@ -1,6 +1,6 @@
 # Encryption
 
-Messages and files in Tack are end-to-end encrypted: they are encrypted in
+Messages and files in Flaq are end-to-end encrypted: they are encrypted in
 the sender's app and decrypted in the recipients' apps, and the server only
 ever holds ciphertext and the keys to it wrapped for each person. Nobody with
 the server, its database or its backups can read them, the people who run it
@@ -9,7 +9,7 @@ device, and their teammates' apps share what a newcomer needs without anyone
 doing anything.
 
 This page is the specification. The web client (`static/js/e2e/`), the
-reference implementation the tests use (`tools/tackcrypto.py`), and the
+reference implementation the tests use (`tools/flaqcrypto.py`), and the
 desktop and phone apps must all follow it byte for byte.
 
 ## What is and isn't encrypted
@@ -52,8 +52,8 @@ made-up salt, so the answer doesn't reveal who has an account).
 
 ```
 master   = PBKDF2-SHA256(password UTF-8, salt, iterations, 32 bytes)
-auth     = HKDF(master, info "tack/auth", 32 bytes)     → base64url, sent as the sign-in secret
-backupk  = HKDF(master, info "tack/backup", 32 bytes)   → AES-256-GCM key, never sent
+auth     = HKDF(master, info "flaq/auth", 32 bytes)     → base64url, sent as the sign-in secret
+backupk  = HKDF(master, info "flaq/backup", 32 bytes)   → AES-256-GCM key, never sent
 ```
 
 The server stores a slow hash of `auth`, so it can check sign-ins without ever
@@ -65,7 +65,7 @@ and an ECDSA key for signing. They are made once, on the first sign-in, and
 uploaded with a backup of the private halves:
 
 ```
-backup = base64url(nonce ‖ AES-256-GCM(backupk, nonce, JSON{"ecdh": pkcs8, "sign": pkcs8}, aad "tack/backup|<user id>"))
+backup = base64url(nonce ‖ AES-256-GCM(backupk, nonce, JSON{"ecdh": pkcs8, "sign": pkcs8}, aad "flaq/backup|<user id>"))
 ```
 
 Signing in on another device fetches the backup and opens it with the
@@ -85,15 +85,15 @@ Every conversation has numbered **epochs**, each with a random 32-byte
 `secret`. From it:
 
 ```
-msgkey    = HKDF(secret, info "tack/msg|<conversation id>|<epoch>", 32 bytes)      AES-256-GCM
-searchkey = HKDF(secret, info "tack/search|<conversation id>|<epoch>", 32 bytes)   HMAC-SHA256
+msgkey    = HKDF(secret, info "flaq/msg|<conversation id>|<epoch>", 32 bytes)      AES-256-GCM
+searchkey = HKDF(secret, info "flaq/search|<conversation id>|<epoch>", 32 bytes)   HMAC-SHA256
 ```
 
 **An envelope** carries an epoch's secret to one person:
 
 ```
 eph       = a fresh ECDH key pair
-label     = "tack/wrap|<conversation id>|<epoch>|<recipient id>|<recipient keys_version>"
+label     = "flaq/wrap|<conversation id>|<epoch>|<recipient id>|<recipient keys_version>"
 kek       = HKDF(ECDH(eph.private, recipient.ecdh_public), info label, 32 bytes)
 ct        = AES-256-GCM(kek, nonce, secret, aad label)
 signer    = "|<wrapper id>|<wrapper keys_version>"
@@ -135,7 +135,7 @@ sign-in.
 
 ```
 payload = JSON {"text": ..., "kind": "text"|"me", "files": [file entries]}
-aad     = "tack/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
+aad     = "flaq/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
 ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
 sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)
 cipher  = {"v": 1, "epoch": epoch, "kv": sender keys_version, "iv": nonce, "ct": ct, "sig": sig}
@@ -158,7 +158,7 @@ Each file gets a random 32-byte key and is sealed before upload in chunks of
 prefix  = 8 random bytes
 nonce_i = prefix ‖ uint32_be(i)
 chunk_i = AES-256-GCM(filekey, nonce_i, plaintext_i, aad uint32_be(i) ‖ (0x01 if last else 0x00))
-blob    = "TACKE1" ‖ prefix ‖ chunk_0 ‖ chunk_1 ‖ ...
+blob    = "FLAQE1" ‖ prefix ‖ chunk_0 ‖ chunk_1 ‖ ...
 ```
 
 The message's payload carries each file's entry:
@@ -204,7 +204,7 @@ current identities, in person or on a call; a substituted key changes it.
 For each of the two, in ascending order of user id:
 
 ```
-digest = SHA-256("tack/safety|<user id>|" ‖ ecdh SPKI ‖ signing SPKI)
+digest = SHA-256("flaq/safety|<user id>|" ‖ ecdh SPKI ‖ signing SPKI)
 groups = for i in 0..5: uint40_be(digest[5i .. 5i+5]) mod 100000, as 5 decimal digits
 ```
 

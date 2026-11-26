@@ -36,18 +36,18 @@ def app(tmp_path, monkeypatch):
 
     # Config is read from the environment at import; rebuild it from the
     # variables above, for this test only.
-    import tack
-    import tack.config
+    import flaq
+    import flaq.config
 
-    monkeypatch.setattr(tack.config, "Config", tack.config.from_environment())
+    monkeypatch.setattr(flaq.config, "Config", flaq.config.from_environment())
 
-    class TestConfig(tack.config.Config):
+    class TestConfig(flaq.config.Config):
         TESTING = True
 
-    app = tack.create_app(TestConfig)
+    app = flaq.create_app(TestConfig)
     yield app
     with app.app_context():
-        from tack.models import db
+        from flaq.models import db
 
         db.engine.dispose()  # close its SQLite connections now, not at exit
 
@@ -80,7 +80,7 @@ def post(client, csrf):
 
 def auth_for(app, email: str, password: str = "password1") -> str:
     """The sign-in secret an app derives from this password (docs/ENCRYPTION.md)."""
-    from tack import passwords
+    from flaq import passwords
 
     with app.app_context():
         pre = passwords.prelogin(email)

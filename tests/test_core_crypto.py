@@ -1,4 +1,4 @@
-"""The reference implementation (tools/tackcrypto.py) the tests and the load
+"""The reference implementation (tools/flaqcrypto.py) the tests and the load
 tool act as apps with, checked against docs/ENCRYPTION.md, and what the
 server's tables hold once apps have used it: ciphertext only."""
 
@@ -7,7 +7,7 @@ import json
 import pytest
 from sqlalchemy import text
 
-from tack.models import Message, db
+from flaq.models import Message, db
 
 from .core_support import team, upload
 from .e2e_client import tc
@@ -84,7 +84,7 @@ def test_files_are_sealed_in_chunks():
     with pytest.raises(tc.Refused):  # a chunk dropped from the end
         tc.open_file(blob[: -(len(data) % tc.CHUNK + 16)], key)
     with pytest.raises(tc.Refused):
-        tc.open_file(b"NOTTACK" + blob[7:], key)
+        tc.open_file(b"NOTFLAQ" + blob[7:], key)
 
 
 def test_index_tokens_cover_words_and_prefixes():

@@ -3,7 +3,7 @@ changing one's own password. The profile fields are test_settings_profile.py."""
 
 import pytest
 
-from tack.models import User
+from flaq.models import User
 
 from .conftest import auth_for, person, token_for
 from .e2e_client import tc

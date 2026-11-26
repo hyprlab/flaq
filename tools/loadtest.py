@@ -4,7 +4,7 @@ message takes to reach everyone, end-to-end encrypted as real apps are.
     .venv/bin/python tools/loadtest.py http://127.0.0.1:8000 --clients 300 \\
         --duration 30 --rate 10
 
-What it does, against a running Tack server:
+What it does, against a running Flaq server:
 
 1. Makes (or reuses) N accounts, loadtest-0001@example.com and on, with
    --password. A fresh install is set up first, with the --admin account. New
@@ -18,7 +18,7 @@ What it does, against a running Tack server:
    (the connect time).
 4. For --duration seconds posts --rate messages a second into #general,
    spread over --senders of the clients (a share, default 0.1), each sealed
-   with tools/tackcrypto.py: the server only ever sees ciphertext.
+   with tools/flaqcrypto.py: the server only ever sees ciphertext.
 5. Times each message from just before its POST to its message.new on every
    other socket, and reports p50/p95/p99 of those deliveries, of the time
    until the last socket had it, and of the POST itself; plus connect times,
@@ -46,9 +46,9 @@ import statistics  # noqa: E402
 import time  # noqa: E402
 from collections import defaultdict  # noqa: E402
 
+import flaqcrypto as tc  # noqa: E402
 import gevent  # noqa: E402
 import requests  # noqa: E402
-import tackcrypto as tc  # noqa: E402
 from gevent.pool import Pool  # noqa: E402
 from loadtest_accounts import Account, Server, accounts, new_epoch, open_keys  # noqa: E402
 from simple_websocket import Client, ConnectionClosed  # noqa: E402

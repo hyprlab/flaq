@@ -55,7 +55,7 @@ def test_every_section_on_the_desktop(page):
     expect(modal.locator(".settings-nav-label")).to_have_text(["Personal", "Workspace"])
     expect(modal.locator(".settings-navitem")).to_have_text([label for _, label in SECTIONS])
     expect(modal.locator(".settings-nav-foot .settings-navitem")).to_have_text("About")
-    expect(modal.locator(".settings-nav-version")).to_have_text(re.compile(r"^Tack \d+\.\d+\.\d+"))
+    expect(modal.locator(".settings-nav-version")).to_have_text(re.compile(r"^Flaq \d+\.\d+\.\d+"))
     expect(page.locator("#settings-section-title")).to_have_text("Profile")
     for section, label in SECTIONS:
         modal.locator(f'.settings-navitem[data-section="{section}"]').click()

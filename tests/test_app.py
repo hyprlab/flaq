@@ -138,7 +138,7 @@ def test_security_headers(client):
 
 
 def test_changelog_renders_in_the_about_tab(client, csrf, admin):
-    from tack import __version__
+    from flaq import __version__
 
     body = client.get("/").data.decode()
     assert "Changelog" in body and __version__ in body

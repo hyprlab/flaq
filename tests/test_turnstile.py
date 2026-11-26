@@ -6,7 +6,7 @@ one known token, so the tests cover the app's decisions, not the network.
 
 import pytest
 
-from tack import turnstile
+from flaq import turnstile
 
 from .conftest import auth_for
 
@@ -181,7 +181,7 @@ def test_the_status_while_on(client, csrf, admin):
     html = client.get("/").data.decode()
     assert 'id="ts-chip">On' in html and "Sign-in and sign-up show a challenge." in html
     assert "Verify and save the keys" in html and 'id="ts-off" hidden' not in html
-    assert "docker exec tack flask turnstile off" in html
+    assert "docker exec flaq flask turnstile off" in html
 
 
 class Answer:

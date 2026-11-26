@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from tack.models import File, db
+from flaq.models import File, db
 
 from .e2e_client import tc
 
@@ -30,7 +30,7 @@ def put_blob(person, blob: bytes, kind=None, filename="sealed"):
 
 
 def stored(app, file_id) -> Path:
-    from tack import storage
+    from flaq import storage
 
     with app.app_context():
         return storage._path(db.session.get(File, file_id).storage_key)
@@ -206,8 +206,8 @@ def test_deleting_a_message_deletes_its_files(app, ada):
 
 
 def test_unsent_uploads_are_pruned_after_a_day(app, ada):
-    from tack import worker
-    from tack.models import utcnow
+    from flaq import worker
+    from flaq.models import utcnow
 
     old, fresh, sent = (ada.upload(b"x", n) for n in ("old.txt", "fresh.txt", "sent.txt"))
     ada.send(general(ada), "", files=[sent])

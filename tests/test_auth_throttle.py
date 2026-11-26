@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-import tack
+import flaq
 
 from .conftest import auth_for, token_for
 from .test_auth import login
@@ -69,11 +69,11 @@ def test_without_trust_proxy_forwarded_addresses_are_ignored(stranger):
 
 
 def test_with_trust_proxy_each_forwarded_address_counts_alone(app, admin):
-    class Proxied(tack.config.Config):
+    class Proxied(flaq.config.Config):
         TESTING = True
         TRUST_PROXY = 1
 
-    proxied = tack.create_app(Proxied)
+    proxied = flaq.create_app(Proxied)
     client = proxied.test_client()
     token = token_for(client)
     for _ in range(8):

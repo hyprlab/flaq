@@ -9,9 +9,9 @@ import pytest
 from flask_login import login_user
 from simple_websocket import ConnectionClosed
 
-from tack import realtime
-from tack.hub import Connection
-from tack.models import User, db
+from flaq import realtime
+from flaq.hub import Connection
+from flaq.models import User, db
 
 from .core_support import drain, listen, team
 

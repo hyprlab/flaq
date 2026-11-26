@@ -3,7 +3,7 @@ people are test_admin_people.py; Turnstile has its own file."""
 
 import pytest
 
-from tack.models import User, get_setting
+from flaq.models import User, get_setting
 
 from .conftest import auth_for, token_for
 
@@ -97,7 +97,7 @@ def stats(client) -> dict:
 
 
 def test_the_instance_numbers(app, client, ada, people, post):
-    from tack.models import File, db
+    from flaq.models import File, db
 
     people("other@example.com", "Grace Hopper")
     general = ada.ok("GET", "/api/v1/conversations")["conversations"][0]["id"]
@@ -124,7 +124,7 @@ def test_the_numbers_render_in_the_section(client, admin):
     "size, shown", [(0, "0 MB"), (1048576, "1 MB"), (1572864, "1.5 MB"), (5 * 1024**3 // 2, "2.5 GB")]
 )
 def test_file_sizes(size, shown):
-    from tack.admin import file_size
+    from flaq.admin import file_size
 
     assert file_size(size) == shown
 
@@ -150,7 +150,7 @@ def test_registration(app, client, post, admin, body, is_open):
 def test_registration_falls_back_to_the_environment(app, client, csrf, admin):
     """The wizard stores a choice, which wins; with nothing stored,
     ALLOW_REGISTRATION decides."""
-    from tack.models import Setting, db
+    from flaq.models import Setting, db
 
     client.post("/logout", headers={"X-CSRF": csrf})
     with app.app_context():

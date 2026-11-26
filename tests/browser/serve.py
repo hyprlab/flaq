@@ -62,7 +62,7 @@ def main(port: str) -> None:
         "/dev/null",
         "--log-level",
         "warning",
-        "tack:create_app()",
+        "flaq:create_app()",
     ]
     run()
 

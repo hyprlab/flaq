@@ -2,7 +2,7 @@
 
 import pytest
 
-from tack.models import User, get_setting
+from flaq.models import User, get_setting
 
 from .conftest import auth_for
 
@@ -15,7 +15,7 @@ def submit(client, csrf, **fields):
 
 def test_the_wizard_page(client):
     html = client.get("/setup").data.decode()
-    assert "<title>Set up Tack</title>" in html
+    assert "<title>Set up Flaq</title>" in html
     assert 'data-step="3"' in html and 'id="wiz-worker" type="number" min="0" max="1440"' in html
 
 

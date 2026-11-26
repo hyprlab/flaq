@@ -1,7 +1,7 @@
 """Transactions and sessions: a savepoint rolls back instead of committing,
 and a new password ends the account's other sessions."""
 
-from tack.models import Setting, db
+from flaq.models import Setting, db
 
 from .conftest import auth_for, token_for
 

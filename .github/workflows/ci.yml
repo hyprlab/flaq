@@ -48,12 +48,12 @@ jobs:
       postgres:
         image: postgres:16-alpine
         env:
-          POSTGRES_USER: tack
-          POSTGRES_PASSWORD: tack
-          POSTGRES_DB: tack
+          POSTGRES_USER: flaq
+          POSTGRES_PASSWORD: flaq
+          POSTGRES_DB: flaq
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U tack" --health-interval 5s --health-timeout 5s --health-retries 10
+          --health-cmd "pg_isready -U flaq" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -65,7 +65,7 @@ jobs:
       - name: The API's tests on PostgreSQL
         run: tools/check.sh postgres
         env:
-          TEST_DATABASE_URL: postgresql://tack:tack@127.0.0.1:5432/tack
+          TEST_DATABASE_URL: postgresql://flaq:flaq@127.0.0.1:5432/flaq
 
   browser:
     needs: static

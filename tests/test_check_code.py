@@ -8,19 +8,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SETTINGS = """
-[tool.tack.checks]
+[tool.flaq.checks]
 paths = ["src"]
 max_function_lines = 10
 max_complexity = 3
 duplicate_lines = 4
 
-[tool.tack.checks.max_lines]
+[tool.flaq.checks.max_lines]
 py = 30
 js = 30
 css = 30
 html = 20
 
-[tool.tack.checks.exceptions]
+[tool.flaq.checks.exceptions]
 {exceptions}
 """
 
@@ -168,7 +168,7 @@ def test_the_budgets_and_the_floor_never_loosen():
     import tomllib
 
     settings = tomllib.loads((ROOT / "pyproject.toml").read_text())
-    checks = settings["tool"]["tack"]["checks"]
+    checks = settings["tool"]["flaq"]["checks"]
     assert checks["max_lines"] == {"py": 300, "js": 300, "css": 300, "html": 200, "sh": 300}
     assert (checks["max_function_lines"], checks["max_complexity"], checks["duplicate_lines"]) == (50, 10, 6)
     assert checks["paths"] == ["."]

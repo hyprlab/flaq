@@ -6,7 +6,7 @@ An admin's page derives the sign-in secret for the password they choose
 
 import pytest
 
-from tack.models import ApiToken
+from flaq.models import ApiToken
 
 from .conftest import auth_for, person
 from .test_admin import signs_in, user
@@ -97,7 +97,7 @@ def test_the_people_list_is_not_rendered_into_every_page(client, second_user):
 
 
 def test_a_created_person_is_announced(app, post, admin, monkeypatch):
-    from tack import events
+    from flaq import events
 
     seen = []
     monkeypatch.setattr(events, "publish", lambda ids, event: seen.append(event))
