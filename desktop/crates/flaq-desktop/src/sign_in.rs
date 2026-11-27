@@ -157,6 +157,6 @@ impl Render for SignIn {
             .child(field(&p, "PASSWORD", &self.password))
             .children(error)
             .child(button);
-        div().size_full().flex().items_center().justify_center().bg(p.bg).child(card)
+        div().size_full().flex().items_center().justify_center().child(card)
     }
 }

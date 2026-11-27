@@ -3,10 +3,11 @@
 
 use flaq_core::models::Conversation;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Stateful, div, px, relative};
+use gpui_kit::{Context, Div, FontWeight, Pixels, Stateful, div, px, relative};
 
+use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
-use crate::ui::{avatar, drag_region, icon, label, mark, owns_press, presence};
+use crate::ui::{avatar, icon, label, mark, presence};
 use crate::workspace::Workspace;
 
 const VIEWS: [(&str, &str); 5] = [
@@ -66,7 +67,7 @@ pub fn iconbtn(p: &Palette, id: &'static str, name: &str, size: f32) -> Stateful
 }
 
 impl Workspace {
-    pub fn render_sidebar(&self, cx: &mut Context<Self>) -> Div {
+    pub fn render_sidebar(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let (channels, dms) = self.sidebar_order();
         let head =
@@ -120,6 +121,8 @@ impl Workspace {
             .flex()
             .flex_col()
             .bg(p.panel)
+            .rounded_tl(corner)
+            .rounded_bl(corner)
             .border_r_1()
             .border_color(p.line)
             .pt(px(18.))

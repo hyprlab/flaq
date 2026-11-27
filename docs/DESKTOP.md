@@ -40,7 +40,8 @@ desktop/
   packaging/linux/      the build container, the AppImage's layout, the
                         desktop entry and the AppStream metadata
   dev/                  a seeded throwaway server, a script that sends a
-                        message as someone else, and a headless runner
+                        message as someone else, and headless runners: Xvfb,
+                        and GNOME Shell for the window's own frame
 ```
 
 `flaq-core` mirrors the web client's modules where it does the same work:
@@ -48,7 +49,8 @@ desktop/
 `outgoing.js`, `markup.rs` is `format.js`. The app's views mirror the web
 client's stylesheets: `sidebar.rs` is the sidebar in `layout.css`,
 `messages.rs` and `rich.rs` are `chat.css`, `composer.rs` is `composer.css`,
-and `palette.rs` holds the tokens from `tokens.css`.
+and `palette.rs` holds the tokens from `tokens.css`. `chrome.rs`, the window's
+frame, follows GNOME's own apps (libadwaita) instead.
 
 ## Building
 
@@ -65,9 +67,15 @@ desktop/packaging/linux/build-appimage.sh   # dist/Flaq-<version>-x86_64.AppImag
 The AppImage is built in an Ubuntu 22.04 container (podman or docker), so it
 runs on any distribution with glibc 2.35 or newer. It links only xcb and
 xkbcommon, which every Linux desktop has, and loads Wayland or X11, Vulkan
-and the fonts it needs at run time. The app draws its own title bar and
-window controls on desktops that leave that to apps (GNOME on Wayland), in
-the conversation's top bar, as Zed does.
+and the fonts it needs at run time.
+
+The app draws its own window frame, as GNOME's apps do: corners rounded to
+12 pixels, square only when the window is maximized or fullscreen; a top bar
+that moves the window, maximizes it on a double click and opens the window
+menu on a right click; and round minimize, maximize and close buttons where
+the desktop's button layout puts them. The round corners are part of the
+design on every desktop, so the macOS and Windows builds keep them; macOS
+keeps its own window buttons.
 
 ## Testing against the reference
 
@@ -85,4 +93,16 @@ To try the app against a server with data in it:
 .venv/bin/python desktop/dev/demo_server.py      # prints its address
 cargo run -p flaq-desktop                         # sign in as admin@example.com, password1
 .venv/bin/python desktop/dev/say.py URL bob@example.com "Hello"   # arrives live
+```
+
+Xvfb (`desktop/dev/headless.sh`) has no compositor, so the desktop draws the
+frame there and the app's own frame never shows. To see the window as a
+GNOME desktop shows it, on a machine with GNOME Shell and no free screen:
+
+```
+XDG_CONFIG_HOME=/tmp/flaq-gnome/config cargo run --example sign-in -- URL admin@example.com password1
+dev/gnome.sh start target/debug/flaq     # a headless GNOME Shell with the app
+dev/gnome.sh input move:-9999,-9999 move:600,300 click
+dev/gnome.sh shot /tmp/flaq.png
+dev/gnome.sh stop
 ```

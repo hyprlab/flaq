@@ -5,9 +5,9 @@ use flaq_core::vault;
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, FontWeight, Window, div, px};
 
+use crate::chrome::{WindowBar, radius};
 use crate::palette::palette;
 use crate::sign_in::{SignIn, SignedIn};
-use crate::ui::window_bar;
 use crate::workspace::{SignedOut, Workspace, start};
 
 enum Screen {
@@ -73,8 +73,9 @@ impl FlaqApp {
 }
 
 impl Render for FlaqApp {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = palette(cx);
+        let corner = radius(window);
         let body = match &self.screen {
             Screen::SignIn(view) => view.clone().into_any_element(),
             Screen::Main(view) => view.clone().into_any_element(),
@@ -92,13 +93,17 @@ impl Render for FlaqApp {
         // Before the workspace there is no top bar to hold the window
         // controls, so a bare one lies over the top of the screen.
         let framed = !matches!(self.screen, Screen::Main(_));
-        let bar = window_bar(46.).bg(gpui_kit::transparent_black()).pr(px(8.));
+        let bar = WindowBar::new().h(px(46.)).pr(px(6.));
+        // The window's surface and outline, round unless the window fills
+        // the screen (chrome.rs); the views round the corners they touch.
         div()
             .relative()
             .size_full()
             .font_family("Inter")
             .text_color(p.ink)
             .bg(p.bg)
+            .rounded(corner)
+            .when(corner > px(0.), |d| d.border_1().border_color(p.line_strong))
             .child(body)
             .when(framed, |d| d.child(div().absolute().top_0().left_0().right_0().child(bar)))
     }

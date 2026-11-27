@@ -1,16 +1,17 @@
 //! The conversation pane: its title bar, the messages and the composer.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, list, px};
+use gpui_kit::{Context, Div, FontWeight, Pixels, div, list, px};
 
+use crate::chrome::{WindowBar, inner_radius};
 use crate::messages::render_row;
 use crate::palette::palette;
 use crate::sidebar::iconbtn;
-use crate::ui::{icon, window_bar};
+use crate::ui::icon;
 use crate::workspace::Workspace;
 
 impl Workspace {
-    fn topbar(&self, cx: &mut Context<Self>) -> Div {
+    fn topbar(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let conv = self.active.and_then(|id| self.convs.get(&id));
         let title = conv.map(|c| self.title(c)).unwrap_or_default();
@@ -47,10 +48,14 @@ impl Workspace {
             .children(members)
             .child(iconbtn(&p, "pins", "bookmark", 20.))
             .child(iconbtn(&p, "search", "search", 20.));
-        div().flex_none().border_b_1().border_color(p.line).child(window_bar(58.).bg(p.bg).pr(px(8.)).child(content))
+        div()
+            .flex_none()
+            .border_b_1()
+            .border_color(p.line)
+            .child(WindowBar::new().h(px(58.)).bg(p.bg).rounded_tr(corner).pr(px(6.)).child(content))
     }
 
-    pub fn render_pane(&self, cx: &mut Context<Self>) -> Div {
+    pub fn render_pane(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let messages = match self.active.and_then(|id| self.timelines.get(&id).map(|t| (id, t))) {
             Some((conv_id, t)) => {
@@ -92,7 +97,9 @@ impl Workspace {
             .min_w_0()
             .h_full()
             .bg(p.chat)
-            .child(self.topbar(cx))
+            .rounded_tr(corner)
+            .rounded_br(corner)
+            .child(self.topbar(corner, cx))
             .child(div().flex().flex_col().flex_1().min_h_0().child(messages))
             .children(banner)
             .child(div().flex_none().px(px(20.)).pb(px(16.)).child(self.composer.clone()))
@@ -100,7 +107,8 @@ impl Workspace {
 }
 
 impl Render for Workspace {
-    fn render(&mut self, _: &mut gpui_kit::Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div().flex().size_full().child(self.render_sidebar(cx)).child(self.render_pane(cx))
+    fn render(&mut self, window: &mut gpui_kit::Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let corner = inner_radius(window);
+        div().flex().size_full().child(self.render_sidebar(corner, cx)).child(self.render_pane(corner, cx))
     }
 }

@@ -124,7 +124,11 @@ pub fn apply(window: &mut Window, cx: &mut App) {
         t.font_family = "Inter".into();
         t.font_size = gpui_kit::px(15.);
         t.radius = gpui_kit::px(10.);
-        t.colors.background = p.chat;
+        // The app draws the window's surface and outline itself (chrome.rs),
+        // so the corners can stay round whenever the window is not maximized.
+        t.window_radius = gpui_kit::px(crate::chrome::RADIUS);
+        t.colors.window_border = gpui_kit::transparent_black();
+        t.colors.background = gpui_kit::transparent_black();
         t.colors.foreground = p.ink;
         t.colors.border = p.line_strong;
         t.colors.input = p.line;

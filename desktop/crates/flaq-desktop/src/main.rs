@@ -4,6 +4,7 @@
 
 mod app;
 mod assets;
+mod chrome;
 mod composer;
 mod io;
 mod live;
@@ -25,7 +26,7 @@ fn main() {
     gpui_kit::application().with_assets(assets::Assets).run(|cx| {
         gpui_kit::init(cx);
         assets::load_fonts(cx);
-        // The app draws its own title bar and window controls (ui::window_bar),
+        // The app draws its own title bar and window controls (chrome.rs),
         // as GNOME and other Wayland desktops expect of an app.
         let options = WindowOptions {
             titlebar: Some(TitlebarOptions { title: Some("Flaq".into()), ..TitleBar::title_bar_options() }),

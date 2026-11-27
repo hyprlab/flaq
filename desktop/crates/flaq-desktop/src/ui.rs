@@ -1,9 +1,8 @@
 //! Small pieces every view draws the same way: icons, avatars, the mark.
 
 use flaq_core::models::User;
-use gpui_kit::component::TitleBar;
 use gpui_kit::prelude::*;
-use gpui_kit::{Div, Hsla, MouseButton, Pixels, SharedString, Stateful, Svg, Window, div, hsla, img, px, svg};
+use gpui_kit::{Div, Hsla, Pixels, SharedString, Svg, div, hsla, img, px, svg};
 
 use crate::palette::Palette;
 
@@ -48,33 +47,6 @@ pub fn avatar(user: Option<&User>, user_id: i64, size: f32) -> Div {
 pub fn presence(p: &Palette, active: bool, ring: Hsla, size: Pixels) -> Div {
     let dot = div().absolute().right(px(-2.)).bottom(px(-2.)).size(size).rounded_full().border_2().border_color(ring);
     if active { dot.bg(p.online) } else { dot.bg(ring).border_color(p.faint) }
-}
-
-/// A bar that moves the window and holds the window controls where the
-/// desktop wants them: the conversation's top bar, or the top of the
-/// sign-in screen. The controls only appear when the app draws its own frame.
-pub fn window_bar(height: f32) -> TitleBar {
-    TitleBar::new().h(px(height)).pl(px(0.)).border_b_0()
-}
-
-/// A region that moves the window when dragged and maximizes it on a double
-/// click, for the parts of the top edge outside the window bar.
-pub fn drag_region(el: Div) -> Div {
-    el.on_mouse_down(MouseButton::Left, |ev, window: &mut Window, _| {
-        if window.default_prevented() {
-            return;
-        }
-        if ev.click_count >= 2 {
-            window.zoom_window();
-        } else {
-            window.start_window_move();
-        }
-    })
-}
-
-/// A press on a control inside a window bar is the control's, not a drag.
-pub fn owns_press(el: Stateful<Div>) -> Stateful<Div> {
-    el.on_mouse_down(MouseButton::Left, |_, window: &mut Window, _| window.prevent_default())
 }
 
 /// The uppercase label above a sidebar list.
