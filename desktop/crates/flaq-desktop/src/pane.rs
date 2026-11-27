@@ -115,6 +115,6 @@ impl Render for Workspace {
             .size_full()
             .child(self.render_sidebar(corner, cx))
             .child(self.render_pane(corner, cx))
-            .children(self.settings.as_ref().map(|(view, _)| view.clone()))
+            .children(self.overlay.as_ref().map(|(view, _)| view.clone()))
     }
 }

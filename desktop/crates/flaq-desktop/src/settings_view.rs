@@ -3,8 +3,9 @@
 
 use flaq_core::models::Device;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, KeyDownEvent, Stateful, Window, div, hsla, px, relative};
+use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div, px, relative};
 
+use crate::dialog::{keep_focus, on_escape, scrim};
 use crate::palette::{Palette, palette};
 use crate::settings::{PERSONAL, Section, Settings};
 use crate::sidebar::iconbtn;
@@ -202,11 +203,7 @@ impl Settings {
 
 impl Render for Settings {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // A click on something that can't take focus leaves none; Escape
-        // still has to reach the dialog.
-        if window.focused(cx).is_none() {
-            self.focus.focus(window, cx);
-        }
+        keep_focus(&self.focus, window, cx);
         let p = palette(cx);
         let error = self.error.clone().map(|e| div().pb(px(12.)).text_size(px(13.5)).text_color(p.danger).child(e));
         let head = div()
@@ -232,12 +229,6 @@ impl Render for Settings {
             .children(error)
             .child(self.pane(&p, cx));
         let card = div()
-            .track_focus(&self.focus)
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
-                if ev.keystroke.key == "escape" {
-                    this.close(cx);
-                }
-            }))
             .w(px(880.))
             .h(px(620.))
             .max_w(relative(0.94))
@@ -251,15 +242,10 @@ impl Render for Settings {
             .border_color(p.line)
             .child(self.rail(&p, cx))
             .child(div().flex().flex_col().flex_1().min_w_0().child(head).child(body));
-        div()
-            .id("settings")
-            .occlude()
-            .absolute()
-            .inset_0()
-            .bg(hsla(0., 0., 0., 0.45))
-            .flex()
-            .items_center()
-            .justify_center()
-            .child(card)
+        let this = cx.entity().downgrade();
+        let close = move |_: &mut Window, cx: &mut gpui_kit::App| {
+            let _ = this.update(cx, |this, cx| this.close(cx));
+        };
+        scrim("settings").child(on_escape(card, &self.focus, close))
     }
 }

@@ -71,7 +71,10 @@ impl Workspace {
                 .child(div().flex().items_center().gap(px(9.)).child(mark(28.)).child(
                     div().text_size(px(19.)).font_weight(FontWeight::EXTRA_BOLD).text_color(p.ink).child("Flaq"),
                 ))
-                .child(unbuilt(iconbtn(&p, "new-message", "edit", 20.)));
+                .child(
+                    clickable(iconbtn(&p, "new-message", "edit", 20.), p.hover)
+                        .on_click(cx.listener(|this, _, window, cx| this.open_new_dm(window, cx))),
+                );
         let views = VIEWS.iter().map(|(name, icon_name)| {
             unbuilt(row(&p, *name, false))
                 .gap(px(11.))
@@ -82,7 +85,12 @@ impl Workspace {
                 .child(icon(icon_name, 18., p.muted))
                 .child(*name)
         });
-        let section = |title: &'static str, id: &'static str| {
+        let section = |title: &'static str, id: &'static str, cx: &mut Context<Self>| {
+            let add = clickable(iconbtn(&p, id, "plus", 17.), p.hover).size(px(26.)).on_click(cx.listener(
+                move |this, _, window, cx| {
+                    if id == "new-channel" { this.open_new_channel(window, cx) } else { this.open_new_dm(window, cx) }
+                },
+            ));
             div()
                 .flex()
                 .items_center()
@@ -91,7 +99,7 @@ impl Workspace {
                 .mb(px(6.))
                 .px(px(10.))
                 .child(label(&p, title))
-                .child(unbuilt(iconbtn(&p, id, "plus", 17.)).size(px(26.)))
+                .child(add)
         };
         let scroll = div()
             .id("sidebar-scroll")
@@ -101,9 +109,9 @@ impl Workspace {
             .mx(px(-10.))
             .px(px(10.))
             .child(div().flex().flex_col().gap(px(2.)).children(views))
-            .child(section("Channels", "new-channel"))
+            .child(section("Channels", "new-channel", cx))
             .children(channels.into_iter().map(|c| self.conversation_row(c, cx)))
-            .child(section("Direct messages", "new-dm"))
+            .child(section("Direct messages", "new-dm", cx))
             .children(dms.into_iter().map(|c| self.conversation_row(c, cx)));
         div()
             .w(px(276.))

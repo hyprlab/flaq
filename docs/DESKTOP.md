@@ -23,6 +23,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   turned into mentions.
 - Live updates over the socket, reconnecting with a backoff; keys shared
   with members who lack them, in the background, as every member's app does.
+- New conversations: a direct or group message (`new_dm.rs`) and a channel,
+  public or private (`new_channel.rs`), in the dialog frame of `dialog.rs`.
 - Settings: profile (name, username, title), the theme, the apps signed in
   to the account (signing one out), and About. Notifications, Account and
   Emoji are listed but not built.

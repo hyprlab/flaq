@@ -10,10 +10,13 @@ use flaq_core::keyring::Keyring;
 use flaq_core::models::{Bootstrap, Conversation, User};
 use flaq_core::session::Session;
 use flaq_core::socket;
-use gpui_kit::{App, AppContext, Context, Entity, EventEmitter, Subscription, Task, Window};
+use gpui_kit::{AnyView, App, AppContext, Context, Entity, EventEmitter, Render, Subscription, Task, Window};
 
 use crate::composer::{Composer, Submit};
 use crate::io::io;
+use crate::dialog::DialogEvent;
+use crate::new_channel::NewChannel;
+use crate::new_dm::NewDm;
 use crate::settings::{Settings, SettingsEvent};
 use crate::timeline::{Row, Timeline};
 
@@ -32,8 +35,8 @@ pub struct Workspace {
     pub composer: Entity<Composer>,
     pub connected: bool,
     pub error: Option<String>,
-    /// Settings, while open, and what it tells the workspace.
-    pub settings: Option<(Entity<Settings>, Subscription)>,
+    /// The dialog over the app, if one is open, and what it tells us.
+    pub overlay: Option<(AnyView, Subscription)>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -55,7 +58,7 @@ impl Workspace {
             composer,
             connected: false,
             error: None,
-            settings: None,
+            overlay: None,
             _tasks: Vec::new(),
         };
         submit.detach();
@@ -229,24 +232,57 @@ impl Workspace {
         cx.emit(SignedOut);
     }
 
+    fn close_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.overlay = None;
+        self.composer.update(cx, |composer, cx| composer.focus(window, cx));
+        cx.notify();
+    }
+
     pub fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (client, me) = (self.client.clone(), self.me.clone());
         let view = cx.new(|cx| Settings::new(client, me, window, cx));
-        let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| {
-            match ev {
-                SettingsEvent::Close => {
-                    this.settings = None;
-                    this.composer.update(cx, |composer, cx| composer.focus(window, cx));
-                }
-                SettingsEvent::Saved(user) => {
-                    this.users.insert(user.id, (**user).clone());
-                    this.me = (**user).clone();
-                }
+        let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| match ev {
+            SettingsEvent::Close => this.close_overlay(window, cx),
+            SettingsEvent::Saved(user) => {
+                this.users.insert(user.id, (**user).clone());
+                this.me = (**user).clone();
+                cx.notify();
             }
-            cx.notify();
         });
-        self.settings = Some((view, sub));
+        self.overlay = Some((view.into(), sub));
         cx.notify();
+    }
+
+    fn show_dialog<T: EventEmitter<DialogEvent> + Render>(
+        &mut self,
+        view: Entity<T>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let sub = cx.subscribe_in(&view, window, |this, _, ev: &DialogEvent, window, cx| match ev {
+            DialogEvent::Close => this.close_overlay(window, cx),
+            DialogEvent::Open(conv) => {
+                let id = conv.id;
+                this.take_conversation((**conv).clone());
+                this.close_overlay(window, cx);
+                this.open(id, window, cx);
+            }
+        });
+        self.overlay = Some((view.into(), sub));
+        cx.notify();
+    }
+
+    pub fn open_new_dm(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (client, me) = (self.client.clone(), self.me.id);
+        let people = self.users.values().filter(|u| u.id != me).cloned().collect();
+        let view = cx.new(|cx| NewDm::new(client, people, window, cx));
+        self.show_dialog(view, window, cx);
+    }
+
+    pub fn open_new_channel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let client = self.client.clone();
+        let view = cx.new(|cx| NewChannel::new(client, window, cx));
+        self.show_dialog(view, window, cx);
     }
 
     pub fn user(&self, id: i64) -> Option<&User> {
