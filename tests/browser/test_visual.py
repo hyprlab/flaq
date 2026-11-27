@@ -24,6 +24,9 @@ MASKS = [
     "p:has(code)",
     "code",
 ]
+# A mask is its element's box, so a version label is stretched to its row:
+# a longer version must not draw a wider mask.
+MASK_STYLE = ".about-version, .admin-version { align-self: stretch; justify-self: stretch; }"
 CHAT = [
     ("admin", "Morning all. The *deploy* went out at nine and everything looks _green_."),
     ("bob", "Nice. I'm looking at the queue latency next, graph at https://example.com/dash"),
@@ -108,7 +111,10 @@ def test_looks_unchanged(browser, shots_server, fresh_server, name, theme):
         page.evaluate("document.fonts.ready")
         page.mouse.move(0, 0)
         png = page.screenshot(
-            animations="disabled", caret="hide", mask=[page.locator(selector) for selector in MASKS]
+            animations="disabled",
+            caret="hide",
+            mask=[page.locator(selector) for selector in MASKS],
+            style=MASK_STYLE,
         )
     finally:
         context.close()
