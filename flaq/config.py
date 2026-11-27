@@ -94,8 +94,7 @@ def from_environment() -> type:
         SQLALCHEMY_DATABASE_URI = _database_url(data_dir)
         SQLALCHEMY_TRACK_MODIFICATIONS = False
         SQLALCHEMY_ENGINE_OPTIONS = _engine_options()
-        # The session cookie. SESSION_COOKIE_SECURE stays off by default because
-        # the app is often reached over plain HTTP on a LAN; turn it on behind TLS.
+        # The session cookie; SESSION_COOKIE_SECURE=1 once it is served over HTTPS.
         SESSION_COOKIE_HTTPONLY = True
         SESSION_COOKIE_SAMESITE = "Lax"
         SESSION_COOKIE_SECURE = _flag("SESSION_COOKIE_SECURE", "0")
@@ -103,10 +102,11 @@ def from_environment() -> type:
         REMEMBER_COOKIE_SAMESITE = "Lax"
         REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
 
-        # How many reverse proxies sit in front of the app (Cloudflare Tunnel,
-        # Caddy, Traefik...). 0 trusts no X-Forwarded-* header at all. Setting it
-        # higher than the real number lets a client spoof its own IP address.
+        # How many reverse proxies sit in front (Cloudflare Tunnel, Caddy...); 0
+        # trusts no X-Forwarded-* header. Too high lets a client spoof its IP.
         TRUST_PROXY = _int("TRUST_PROXY", 0)
+        # https://chat.example.com: plain-HTTP visits are sent there.
+        PUBLIC_URL = os.environ.get("PUBLIC_URL", "").strip().rstrip("/")
 
         # Cloudflare Turnstile. Leave both unset to run without the challenge.
         TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "")

@@ -106,7 +106,9 @@ def create_app(config_class=Config) -> Flask:
         app.register_blueprint(blueprint)
     cli.register(app)
 
-    # In this order: a fresh install goes to the wizard before CSRF is checked.
+    # In this order: plain HTTP goes to the HTTPS address, then a fresh install
+    # goes to the wizard before CSRF is checked.
+    app.before_request(security.to_public_url)
     setup.init_app(app)
     security.init_app(app)
     errors.init_app(app)

@@ -24,6 +24,9 @@ services:
       - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-0}
       # How many reverse proxies sit in front (Cloudflare Tunnel, Caddy...).
       - TRUST_PROXY=${TRUST_PROXY:-0}
+      # The server's https:// address (https://chat.example.com). Plain-HTTP
+      # visits, to the LAN address too, are sent there.
+      - PUBLIC_URL=${PUBLIC_URL:-}
       # Cloudflare Turnstile. Usually set up in Settings > Security instead.
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}

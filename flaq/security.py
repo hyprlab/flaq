@@ -1,10 +1,11 @@
-"""What guards every request: the session CSRF token, the admin check, and
-the response headers."""
+"""What guards every request: HTTPS, the session CSRF token, the admin
+check, and the response headers."""
 
 import secrets
 from functools import wraps
+from urllib.parse import urlsplit
 
-from flask import Flask, abort, current_app, request, session
+from flask import Flask, abort, current_app, redirect, request, session
 from flask_login import current_user, login_required
 
 from .errors import json_error
@@ -16,6 +17,22 @@ def csrf_token() -> str:
     if "_csrf" not in session:
         session["_csrf"] = secrets.token_hex(16)
     return session["_csrf"]
+
+
+def to_public_url():
+    """A plain-HTTP visit goes to PUBLIC_URL when that is an https:// address,
+    path and all: the app can't encrypt on an insecure page. A request already
+    addressed to the public host stays put unless a trusted proxy says how it
+    arrived, so a proxy that hides its scheme can't make a loop. The health
+    check is left alone: Docker asks it over plain HTTP."""
+    public = current_app.config["PUBLIC_URL"]
+    if not public.startswith("https://") or request.scheme != "http" or request.path == "/healthz":
+        return None
+    if request.host == urlsplit(public).netloc and not current_app.config["TRUST_PROXY"]:
+        return None
+    # 307, not a permanent redirect: a mistyped PUBLIC_URL mustn't stick in
+    # browsers. Strict-Transport-Security makes HTTPS stick once it works.
+    return redirect(public + request.full_path.rstrip("?"), 307)
 
 
 # Routes a request with no session may POST to: the native apps' sign-in.

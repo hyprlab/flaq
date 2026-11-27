@@ -51,6 +51,7 @@ all), then `docker compose up -d` to apply.
 | `WEB_WORKERS` | `2` | Web processes. Each holds thousands of open connections; add one per CPU core you want to use |
 | `SESSION_COOKIE_SECURE` | `0` | Set to `1` when the app is served over HTTPS |
 | `TRUST_PROXY` | `0` | How many reverse proxies are in front; see below |
+| `PUBLIC_URL` | empty | The server's address, such as `https://chat.example.com`. When it is `https://`, plain-HTTP visits are sent there; see below |
 | `VAPID_SUBJECT` | `mailto:admin@localhost` | The contact browsers' push services are given; use a real address |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | empty | Cloudflare Turnstile keys; see [Turnstile](#turnstile). Usually set in the app instead |
 | `ALLOW_REGISTRATION` | `1` | Whether anyone can create an account |
@@ -119,7 +120,16 @@ Behind Cloudflare Tunnel, Caddy, Traefik or nginx, set `TRUST_PROXY` to the
 number of proxies in front, usually `1`, so the app takes the client's address
 and scheme from the `X-Forwarded-*` headers. Setting it higher than the real
 number lets a client forge its address. With HTTPS at the proxy, also set
-`SESSION_COOKIE_SECURE=1`.
+`SESSION_COOKIE_SECURE=1`, and set `PUBLIC_URL` to the HTTPS address: anyone
+who opens Flaq over plain HTTP, at its LAN address or port included, is then
+sent there with the same path, and the browser stays on HTTPS from then on.
+A `.env` next to `docker-compose.yml` for this:
+
+```
+TRUST_PROXY=1
+SESSION_COOKIE_SECURE=1
+PUBLIC_URL=https://chat.example.com
+```
 
 The proxy must pass WebSockets through (`/api/v1/ws`) and allow large uploads
 and long-lived connections. Caddy and Cloudflare Tunnel do both by default:
@@ -248,7 +258,8 @@ without Redis: each only hears its own events. Set `REDIS_URL`, or
 **"Flaq can only encrypt on a page opened over HTTPS."** Flaq was opened at
 an `http://` address other than `localhost`, where browsers turn encryption
 off. Serve it over HTTPS ([Behind a reverse proxy](#behind-a-reverse-proxy))
-and open that address.
+and open that address; with `PUBLIC_URL` set, plain-HTTP visits go there by
+themselves.
 
 **No notifications.** Browsers allow them only on HTTPS (or localhost), and
 only after the person turns them on in Settings > Notifications.

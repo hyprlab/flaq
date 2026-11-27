@@ -6,6 +6,9 @@ All notable changes to Flaq are documented here. The format follows
 
 ## Unreleased
 
+### Added
+- `PUBLIC_URL`: set to the server's HTTPS address, it sends anyone who opens Flaq over plain HTTP, at its LAN address too, to that address
+
 ### Fixed
 - Opened over plain HTTP, the setup wizard, sign-in and unlocking say that Flaq needs HTTPS, instead of a browser error after the form is filled in
 
