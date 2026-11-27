@@ -10,10 +10,11 @@ use flaq_core::keyring::Keyring;
 use flaq_core::models::{Bootstrap, Conversation, User};
 use flaq_core::session::Session;
 use flaq_core::socket;
-use gpui_kit::{App, AppContext, Context, Entity, EventEmitter, Task, Window};
+use gpui_kit::{App, AppContext, Context, Entity, EventEmitter, Subscription, Task, Window};
 
 use crate::composer::{Composer, Submit};
 use crate::io::io;
+use crate::settings::{Settings, SettingsEvent};
 use crate::timeline::{Row, Timeline};
 
 /// Asks the app to show the sign-in screen again.
@@ -31,6 +32,8 @@ pub struct Workspace {
     pub composer: Entity<Composer>,
     pub connected: bool,
     pub error: Option<String>,
+    /// Settings, while open, and what it tells the workspace.
+    pub settings: Option<(Entity<Settings>, Subscription)>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -52,6 +55,7 @@ impl Workspace {
             composer,
             connected: false,
             error: None,
+            settings: None,
             _tasks: Vec::new(),
         };
         submit.detach();
@@ -223,6 +227,26 @@ impl Workspace {
         }))
         .detach();
         cx.emit(SignedOut);
+    }
+
+    pub fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (client, me) = (self.client.clone(), self.me.clone());
+        let view = cx.new(|cx| Settings::new(client, me, window, cx));
+        let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| {
+            match ev {
+                SettingsEvent::Close => {
+                    this.settings = None;
+                    this.composer.update(cx, |composer, cx| composer.focus(window, cx));
+                }
+                SettingsEvent::Saved(user) => {
+                    this.users.insert(user.id, (**user).clone());
+                    this.me = (**user).clone();
+                }
+            }
+            cx.notify();
+        });
+        self.settings = Some((view, sub));
+        cx.notify();
     }
 
     pub fn user(&self, id: i64) -> Option<&User> {

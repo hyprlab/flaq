@@ -109,6 +109,12 @@ impl Workspace {
 impl Render for Workspace {
     fn render(&mut self, window: &mut gpui_kit::Window, cx: &mut Context<Self>) -> impl IntoElement {
         let corner = inner_radius(window);
-        div().flex().size_full().child(self.render_sidebar(corner, cx)).child(self.render_pane(corner, cx))
+        div()
+            .relative()
+            .flex()
+            .size_full()
+            .child(self.render_sidebar(corner, cx))
+            .child(self.render_pane(corner, cx))
+            .children(self.settings.as_ref().map(|(view, _)| view.clone()))
     }
 }

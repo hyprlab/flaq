@@ -196,7 +196,10 @@ impl Workspace {
                 clickable(iconbtn(&p, "theme", if p.dark { "sun" } else { "moon" }, 20.), p.hover)
                     .on_click(cx.listener(|this, _, window, cx| this.toggle_theme(window, cx))),
             )
-            .child(unbuilt(iconbtn(&p, "settings", "settings", 20.)))
+            .child(
+                clickable(iconbtn(&p, "settings", "settings", 20.), p.hover)
+                    .on_click(cx.listener(|this, _, window, cx| this.open_settings(window, cx))),
+            )
             .child(
                 clickable(iconbtn(&p, "sign-out", "sign-out", 20.), p.hover)
                     .on_click(cx.listener(|this, _, _, cx| this.sign_out(cx))),

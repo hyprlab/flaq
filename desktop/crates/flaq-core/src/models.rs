@@ -156,3 +156,15 @@ pub struct IdentityInfo {
     pub key_backup: Option<String>,
     pub keys_version: Option<i64>,
 }
+
+/// One of the person's signed-in apps (GET /api/v1/auth/tokens).
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Device {
+    pub id: i64,
+    pub name: String,
+    pub created_at: String,
+    pub last_used_at: Option<String>,
+    /// The app that asked: this one.
+    pub current: bool,
+}

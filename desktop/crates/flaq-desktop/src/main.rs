@@ -12,6 +12,8 @@ mod messages;
 mod palette;
 mod pane;
 mod rich;
+mod settings;
+mod settings_view;
 mod sidebar;
 mod sign_in;
 mod time;

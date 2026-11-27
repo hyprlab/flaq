@@ -1,9 +1,10 @@
 //! Small pieces every view draws the same way: icons, avatars, the mark.
 
 use flaq_core::models::User;
+use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
-use gpui_kit::{Div, Hsla, Pixels, SharedString, Stateful, Svg, div, hsla, img, px, svg};
+use gpui_kit::{Div, Entity, FontWeight, Hsla, Pixels, SharedString, Stateful, Svg, div, hsla, img, px, svg};
 
 use crate::palette::Palette;
 
@@ -64,4 +65,33 @@ pub fn clickable(el: Stateful<Div>, hover: Hsla) -> Stateful<Div> {
 /// place, without `clickable`'s cursor and hover, with a tooltip that says so.
 pub fn unbuilt(el: Stateful<Div>) -> Stateful<Div> {
     el.tooltip(|window, cx| Tooltip::new("Not in the desktop app yet").build(window, cx))
+}
+
+/// A labeled text box (forms.css .field).
+pub fn field(p: &Palette, label: &'static str, input: &Entity<InputState>) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .gap(px(8.))
+        .child(div().text_size(px(11.)).font_weight(FontWeight::BOLD).text_color(p.muted).child(label))
+        .child(Input::new(input).h(px(45.)).bg(p.field).rounded(px(10.)).text_size(px(15.)))
+}
+
+/// The accent button (buttons.css .btn--primary), dimmed while it works.
+pub fn primary_button(p: &Palette, id: &'static str, label: impl Into<SharedString>, busy: bool) -> Stateful<Div> {
+    div()
+        .id(id)
+        .h(px(41.))
+        .px(px(18.))
+        .rounded(px(10.))
+        .bg(p.accent_fill)
+        .when(busy, |d| d.opacity(0.7))
+        .text_color(p.accent_ink)
+        .font_weight(FontWeight::BOLD)
+        .text_size(px(15.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .cursor_pointer()
+        .child(label.into())
 }

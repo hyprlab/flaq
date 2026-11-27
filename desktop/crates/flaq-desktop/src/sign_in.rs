@@ -3,13 +3,13 @@
 //! derived from it does (flaq_core::session).
 
 use flaq_core::session::{Saved, Session, sign_in};
-use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, Entity, EventEmitter, FontWeight, SharedString, Subscription, Window, div, px};
+use gpui_kit::{Context, Entity, EventEmitter, FontWeight, SharedString, Subscription, Window, div, px};
 
 use crate::io::io;
-use crate::palette::{Palette, palette};
-use crate::ui::mark;
+use crate::palette::palette;
+use crate::ui::{field, mark, primary_button};
 
 pub struct SignedIn(pub Session, pub Saved);
 
@@ -95,34 +95,12 @@ impl SignIn {
     }
 }
 
-fn field(p: &Palette, label: &'static str, input: &Entity<InputState>) -> Div {
-    div()
-        .flex()
-        .flex_col()
-        .gap(px(8.))
-        .child(div().text_size(px(11.)).font_weight(FontWeight::BOLD).text_color(p.muted).child(label))
-        .child(Input::new(input).h(px(45.)).bg(p.field).rounded(px(10.)).text_size(px(15.)))
-}
-
 impl Render for SignIn {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = palette(cx);
         let label: SharedString = if self.busy { "Signing in…".into() } else { "Sign in".into() };
-        let button = div()
-            .id("sign-in")
-            .h(px(41.))
-            .rounded(px(10.))
-            .bg(p.accent_fill)
-            .when(self.busy, |d| d.opacity(0.7))
-            .text_color(p.accent_ink)
-            .font_weight(FontWeight::BOLD)
-            .text_size(px(15.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .cursor_pointer()
-            .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)))
-            .child(label);
+        let button = primary_button(&p, "sign-in", label, self.busy)
+            .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
         let error = self.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e));
         let card = div()
             .w(px(400.))
