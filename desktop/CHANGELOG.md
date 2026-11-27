@@ -17,3 +17,4 @@ same [API](../docs/API.md). The format follows
 - Sending messages, with mentions of people and channels
 - Live updates, reconnecting by themselves when the connection drops
 - A window frame like GNOME's own apps: rounded corners, square only when maximized or fullscreen, and round minimize, maximize and close buttons where the desktop puts them
+- Controls the desktop app doesn't have yet, such as the views, settings and search, say so when pointed at instead of looking clickable

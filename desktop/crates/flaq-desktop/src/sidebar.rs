@@ -7,7 +7,7 @@ use gpui_kit::{Context, Div, FontWeight, Pixels, Stateful, div, px, relative};
 
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
-use crate::ui::{avatar, icon, label, mark, presence};
+use crate::ui::{avatar, clickable, icon, label, mark, presence, unbuilt};
 use crate::workspace::Workspace;
 
 const VIEWS: [(&str, &str); 5] = [
@@ -23,17 +23,10 @@ fn active_bar(p: &Palette) -> Div {
     div().absolute().left(px(-3.)).top(relative(0.2)).bottom(relative(0.2)).w(px(3.)).rounded_full().bg(p.accent)
 }
 
+/// A sidebar row's shape; `clickable` or `unbuilt` says whether it works.
 fn row(p: &Palette, id: impl Into<gpui_kit::ElementId>, active: bool) -> Stateful<Div> {
-    let base = div()
-        .id(id)
-        .relative()
-        .flex()
-        .items_center()
-        .rounded(px(10.))
-        .text_color(if active { p.ink } else { p.muted })
-        .cursor_pointer();
-    let hover = p.hover;
-    let base = base.hover(move |s| s.bg(hover));
+    let base =
+        div().id(id).relative().flex().items_center().rounded(px(10.)).text_color(if active { p.ink } else { p.muted });
     if active { base.bg(p.selected).child(active_bar(p)) } else { base }
 }
 
@@ -53,16 +46,14 @@ fn badge(p: &Palette, n: i64) -> Div {
         .child(n.to_string())
 }
 
+/// An icon button's shape; `clickable` or `unbuilt` says whether it works.
 pub fn iconbtn(p: &Palette, id: &'static str, name: &str, size: f32) -> Stateful<Div> {
-    let hover = p.hover;
     owns_press(div().id(id))
         .size(px(34.))
         .flex()
         .items_center()
         .justify_center()
         .rounded(px(10.))
-        .cursor_pointer()
-        .hover(move |s| s.bg(hover))
         .child(icon(name, size, p.muted))
 }
 
@@ -80,9 +71,9 @@ impl Workspace {
                 .child(div().flex().items_center().gap(px(9.)).child(mark(28.)).child(
                     div().text_size(px(19.)).font_weight(FontWeight::EXTRA_BOLD).text_color(p.ink).child("Flaq"),
                 ))
-                .child(iconbtn(&p, "new-message", "edit", 20.));
+                .child(unbuilt(iconbtn(&p, "new-message", "edit", 20.)));
         let views = VIEWS.iter().map(|(name, icon_name)| {
-            row(&p, *name, false)
+            unbuilt(row(&p, *name, false))
                 .gap(px(11.))
                 .px(px(10.))
                 .py(px(8.))
@@ -100,7 +91,7 @@ impl Workspace {
                 .mb(px(6.))
                 .px(px(10.))
                 .child(label(&p, title))
-                .child(iconbtn(&p, id, "plus", 17.).size(px(26.)))
+                .child(unbuilt(iconbtn(&p, id, "plus", 17.)).size(px(26.)))
         };
         let scroll = div()
             .id("sidebar-scroll")
@@ -161,7 +152,7 @@ impl Workspace {
             FontWeight::NORMAL
         };
         let mentions = if active { 0 } else { c.mentions };
-        row(&p, ("conv", c.id as u64), active)
+        clickable(row(&p, ("conv", c.id as u64), active), p.hover)
             .gap(px(10.))
             .px(px(10.))
             .py(px(7.))
@@ -202,10 +193,13 @@ impl Workspace {
             .border_color(p.line)
             .child(div().flex().flex_1().min_w_0().items_center().gap(px(9.)).child(face).child(meta))
             .child(
-                iconbtn(&p, "theme", if p.dark { "sun" } else { "moon" }, 20.)
+                clickable(iconbtn(&p, "theme", if p.dark { "sun" } else { "moon" }, 20.), p.hover)
                     .on_click(cx.listener(|this, _, window, cx| this.toggle_theme(window, cx))),
             )
-            .child(iconbtn(&p, "settings", "settings", 20.))
-            .child(iconbtn(&p, "sign-out", "sign-out", 20.).on_click(cx.listener(|this, _, _, cx| this.sign_out(cx))))
+            .child(unbuilt(iconbtn(&p, "settings", "settings", 20.)))
+            .child(
+                clickable(iconbtn(&p, "sign-out", "sign-out", 20.), p.hover)
+                    .on_click(cx.listener(|this, _, _, cx| this.sign_out(cx))),
+            )
     }
 }

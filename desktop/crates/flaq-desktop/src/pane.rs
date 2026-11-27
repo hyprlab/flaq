@@ -7,7 +7,7 @@ use crate::chrome::{WindowBar, inner_radius};
 use crate::messages::render_row;
 use crate::palette::palette;
 use crate::sidebar::iconbtn;
-use crate::ui::icon;
+use crate::ui::{icon, unbuilt};
 use crate::workspace::Workspace;
 
 impl Workspace {
@@ -19,7 +19,7 @@ impl Workspace {
             .filter(|c| c.is_channel())
             .map(|c| icon(if c.kind == "private" { "lock" } else { "hash" }, 19., p.muted));
         let members = conv.and_then(|c| c.member_count).map(|n| {
-            div()
+            unbuilt(div().id("members"))
                 .flex()
                 .items_center()
                 .gap(px(6.))
@@ -46,8 +46,8 @@ impl Workspace {
                 div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).truncate().child(title),
             ))
             .children(members)
-            .child(iconbtn(&p, "pins", "bookmark", 20.))
-            .child(iconbtn(&p, "search", "search", 20.));
+            .child(unbuilt(iconbtn(&p, "pins", "bookmark", 20.)))
+            .child(unbuilt(iconbtn(&p, "search", "search", 20.)));
         div()
             .flex_none()
             .border_b_1()

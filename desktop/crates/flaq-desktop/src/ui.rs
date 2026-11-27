@@ -1,8 +1,9 @@
 //! Small pieces every view draws the same way: icons, avatars, the mark.
 
 use flaq_core::models::User;
+use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
-use gpui_kit::{Div, Hsla, Pixels, SharedString, Svg, div, hsla, img, px, svg};
+use gpui_kit::{Div, Hsla, Pixels, SharedString, Stateful, Svg, div, hsla, img, px, svg};
 
 use crate::palette::Palette;
 
@@ -52,4 +53,15 @@ pub fn presence(p: &Palette, active: bool, ring: Hsla, size: Pixels) -> Div {
 /// The uppercase label above a sidebar list.
 pub fn label(p: &Palette, text: &'static str) -> Div {
     div().text_size(px(11.)).font_weight(gpui_kit::FontWeight::BOLD).text_color(p.muted).child(text.to_uppercase())
+}
+
+/// A control that works: the hand cursor and the hover background.
+pub fn clickable(el: Stateful<Div>, hover: Hsla) -> Stateful<Div> {
+    el.cursor_pointer().hover(move |s| s.bg(hover))
+}
+
+/// A control the web app has and the desktop app doesn't yet: drawn in its
+/// place, without `clickable`'s cursor and hover, with a tooltip that says so.
+pub fn unbuilt(el: Stateful<Div>) -> Stateful<Div> {
+    el.tooltip(|window, cx| Tooltip::new("Not in the desktop app yet").build(window, cx))
 }

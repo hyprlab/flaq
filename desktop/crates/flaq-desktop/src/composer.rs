@@ -6,7 +6,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, EventEmitter, Focusable, Subscription, Window, div, px};
 
 use crate::palette::palette;
-use crate::ui::icon;
+use crate::ui::{icon, unbuilt};
 
 /// Text the person asked to send.
 pub struct Submit(pub String);
@@ -54,16 +54,12 @@ const FORMAT: [&str; 6] = ["bold", "italic", "strike", "code", "codeblock", "lis
 const TOOLS: [&str; 2] = ["attach", "emoji"];
 
 fn tool(p: &crate::palette::Palette, name: &'static str) -> gpui_kit::Stateful<gpui_kit::Div> {
-    let hover = p.hover;
-    div()
-        .id(name)
+    unbuilt(div().id(name))
         .size(px(28.))
         .flex()
         .items_center()
         .justify_center()
         .rounded(px(8.))
-        .cursor_pointer()
-        .hover(move |s| s.bg(hover))
         .child(icon(name, 16., p.muted))
 }
 
