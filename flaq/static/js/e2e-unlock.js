@@ -4,7 +4,7 @@
  * does the rest. */
 import { api } from "./api.js";
 import { formError } from "./dom.js";
-import { NO_STORAGE, storageWorks, working } from "./e2e-form.js";
+import { canHoldKeys, working } from "./e2e-form.js";
 import { derive, establish } from "./e2e-identity.js";
 import { start } from "./e2e-keyring.js";
 import { on, state } from "./store.js";
@@ -12,7 +12,7 @@ import { on, state } from "./store.js";
 var dialog = document.getElementById("unlock-modal");
 
 async function unlock(password) {
-  if (!(await storageWorks())) throw new Error(NO_STORAGE);
+  await canHoldKeys();
   var keys = await derive(state.me.email, password);
   var identity = await api("/api/v1/keys/unlock", { auth: keys.auth });
   await establish(state.me.id, identity, keys.backupKey);

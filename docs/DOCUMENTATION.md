@@ -13,11 +13,12 @@ curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/docker-compose.yml
 docker compose up -d
 ```
 
-Open `http://<host>:8105`. The first visit opens the setup wizard, which
-creates the admin account and the #general and #random channels. There is no
-default account or password. Serve it over HTTPS before anyone uses it for
-real ([Behind a reverse proxy](#behind-a-reverse-proxy)): browsers only allow
-notifications, and Flaq only keeps sessions safe, on a secure origin.
+Put it behind HTTPS first ([Behind a reverse proxy](#behind-a-reverse-proxy)),
+then open its `https://` address. Browsers only let a page encrypt on a secure
+origin, HTTPS or `localhost`, so opened over plain HTTP from another machine
+not even the setup wizard can create the admin account. The first visit opens
+the setup wizard, which creates the admin account and the #general and #random
+channels. There is no default account or password.
 
 Before the first start, set your own database password in a `.env` file next
 to `docker-compose.yml`:
@@ -243,6 +244,11 @@ WebSockets through; see [Behind a reverse proxy](#behind-a-reverse-proxy).
 **Messages appear for some people only after a reload.** Several web workers
 without Redis: each only hears its own events. Set `REDIS_URL`, or
 `WEB_WORKERS=1`.
+
+**"Flaq can only encrypt on a page opened over HTTPS."** Flaq was opened at
+an `http://` address other than `localhost`, where browsers turn encryption
+off. Serve it over HTTPS ([Behind a reverse proxy](#behind-a-reverse-proxy))
+and open that address.
 
 **No notifications.** Browsers allow them only on HTTPS (or localhost), and
 only after the person turns them on in Settings > Notifications.

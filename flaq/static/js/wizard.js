@@ -2,7 +2,7 @@
  * and #random created on the third. Loaded only by setup.html. */
 import { api } from "./api.js";
 import { formError } from "./dom.js";
-import { NO_STORAGE, newPasswordProblem, storageWorks, working } from "./e2e-form.js";
+import { NOT_SECURE, canHoldKeys, newPasswordProblem, secure, working } from "./e2e-form.js";
 import { derive, establish } from "./e2e-identity.js";
 
 var steps = Array.prototype.slice.call(document.querySelectorAll(".wiz-step"));
@@ -34,6 +34,12 @@ document.querySelectorAll("[data-next]").forEach(function (btn) {
   });
 });
 
+// Over plain HTTP the account can't be made, so say so before it is typed.
+if (!secure()) {
+  err(0, NOT_SECURE);
+  document.querySelector('[data-step="0"] [data-next]').disabled = true;
+}
+
 function value(id) { return document.getElementById(id).value; }
 
 function accountProblem() {
@@ -51,7 +57,7 @@ function accountStep() {
 // The password never leaves the page: it becomes the sign-in secret, and the
 // admin's keys are made and sealed with it (docs/ENCRYPTION.md).
 async function createAdmin(open, btn) {
-  if (!(await storageWorks())) throw new Error(NO_STORAGE);
+  await canHoldKeys();
   var keys = await derive(value("wiz-email").trim(), value("wiz-password"));
   made = await api("/setup", {
     name: value("wiz-name").trim(),

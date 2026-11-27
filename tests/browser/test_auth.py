@@ -227,3 +227,28 @@ def test_registration_closed(new_page, server):
     page.goto("/register")
     expect(page).to_have_url(server.url + "/login")
     expect(page.locator(".flash--error")).to_have_text("Registration is closed on this server.")
+
+
+# What a browser reports on a plain-HTTP page away from localhost, where it
+# offers no encryption. The suite's server is on localhost, so it is pretended.
+PLAIN_HTTP = 'Object.defineProperty(window, "isSecureContext", { get: () => false });'
+NEEDS_HTTPS = "Flaq can only encrypt on a page opened over HTTPS"
+
+
+def test_over_plain_http_the_wizard_says_https_is_needed_first(new_page, server):
+    page = new_page()
+    page.add_init_script(PLAIN_HTTP)
+    page.goto("/setup")
+    expect(page.locator("#wiz-error-0")).to_contain_text(NEEDS_HTTPS)
+    expect(page.get_by_role("button", name="Get started")).to_be_disabled()
+
+
+def test_over_plain_http_signing_in_says_https_is_needed(new_page, server):
+    Api(server).setup()
+    page = new_page()
+    page.add_init_script(PLAIN_HTTP)
+    page.goto("/login")
+    page.fill('input[name="username"]', ADMIN["username"])
+    page.fill('input[name="password"]', ADMIN["password"])
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.get_by_text(NEEDS_HTTPS)).to_be_visible()

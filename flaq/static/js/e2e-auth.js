@@ -7,7 +7,7 @@
  * guess), so the button says what is happening and spins meanwhile. */
 import { api } from "./api.js";
 import { formError } from "./dom.js";
-import { NO_STORAGE, newPasswordProblem, storageWorks, working } from "./e2e-form.js";
+import { canHoldKeys, newPasswordProblem, working } from "./e2e-form.js";
 import { derive, establish } from "./e2e-identity.js";
 
 function field(form, name) {
@@ -41,7 +41,7 @@ function resetChallenge(form) {
 }
 
 async function signIn(form, register, btn) {
-  if (!(await storageWorks())) throw new Error(NO_STORAGE);
+  await canHoldKeys();
   var keys = await derive(field(form, "username"), field(form, "password"));
   var signed = await api((register ? "/register" : "/login") + location.search, body(form, register, keys.auth));
   working(btn, register ? "Setting up your account…" : "Opening your messages…");

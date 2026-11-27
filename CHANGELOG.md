@@ -6,6 +6,9 @@ All notable changes to Flaq are documented here. The format follows
 
 ## Unreleased
 
+### Fixed
+- Opened over plain HTTP, the setup wizard, sign-in and unlocking say that Flaq needs HTTPS, instead of a browser error after the form is filled in
+
 ## [1.0.0] — 2026-11-27
 
 ### Added
