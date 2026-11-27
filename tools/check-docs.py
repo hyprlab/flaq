@@ -9,9 +9,13 @@ does not go out while it fails (docs/RELEASING.md).
      nobody will find.
   3. docs/ holds Markdown only; artwork belongs in data/repo/.
   4. The README stays a front door: at most README_MAX_LINES lines.
-  5. CHANGELOG.md keeps an "## Unreleased" section, its version headings are
-     valid SemVer, newest first, and none repeats.
-  6. The newest CHANGELOG version equals __version__ in the package.
+  5. CHANGELOG.md and desktop/CHANGELOG.md each keep an "## Unreleased"
+     section, their version headings are valid SemVer, newest first, and none
+     repeats.
+  6. The newest CHANGELOG.md version equals __version__ in the package; the
+     newest desktop/CHANGELOG.md version equals the desktop app's version in
+     desktop/Cargo.toml (0.0.0 before its first release) and the newest
+     release in its AppStream metadata.
 
 Markdown that git ignores or excludes (CLAUDE.md is local only) is skipped.
 """
@@ -148,26 +152,26 @@ def sort_key(version: str):
     return core + (0,) + ids
 
 
-def check_changelog() -> str | None:
-    path = ROOT / "CHANGELOG.md"
+def check_changelog(name: str = "CHANGELOG.md") -> str | None:
+    path = ROOT / name
     if not path.exists():
-        fail("CHANGELOG.md is missing")
+        fail(f"{name} is missing")
         return None
     text = path.read_text(encoding="utf-8")
     if not re.search(r"^## Unreleased\s*$", text, re.M):
-        fail("CHANGELOG.md has no '## Unreleased' section")
+        fail(f"{name} has no '## Unreleased' section")
     versions = []
     for heading in re.findall(r"^##\s+\[?([^\]\s]+)\]?", text, re.M):
         if heading == "Unreleased":
             continue
         if not SEMVER.match(heading):
-            fail(f"CHANGELOG.md: '{heading}' is not a SemVer version")
+            fail(f"{name}: '{heading}' is not a SemVer version")
         else:
             versions.append(heading)
     if len(set(versions)) != len(versions):
-        fail("CHANGELOG.md has a version heading more than once")
+        fail(f"{name} has a version heading more than once")
     if versions != sorted(versions, key=sort_key, reverse=True):
-        fail("CHANGELOG.md versions are not newest first")
+        fail(f"{name} versions are not newest first")
     return versions[0] if versions else None
 
 
@@ -183,12 +187,37 @@ def check_version(newest: str | None) -> None:
         fail(f"__version__ is {m.group(1)} but CHANGELOG.md's newest section is {newest}")
 
 
+def check_desktop_version(newest: str | None) -> None:
+    cargo, metainfo = (
+        ROOT / "desktop/Cargo.toml",
+        ROOT / "desktop/packaging/linux/org.hyprlab.Flaq.metainfo.xml",
+    )
+    if not cargo.exists():
+        return
+    m = re.search(
+        r'^\[workspace\.package\][^\[]*?^version = "([^"]+)"', cargo.read_text(encoding="utf-8"), re.M | re.S
+    )
+    version = m.group(1) if m else None
+    if version != (newest or "0.0.0"):
+        fail(
+            f"desktop/Cargo.toml's version is {version} but desktop/CHANGELOG.md's newest section is {newest}"
+        )
+    text = metainfo.read_text(encoding="utf-8") if metainfo.exists() else ""
+    released = re.search(r'<release version="([^"]+)"', text)
+    if (released.group(1) if released else None) != newest:
+        fail(
+            f"the AppStream metadata's newest release is not desktop/CHANGELOG.md's newest section, {newest}"
+        )
+
+
 def main() -> int:
     files = markdown_files()
     check_links(files)
     check_docs_dir()
     check_readme()
     check_version(check_changelog())
+    if (ROOT / "desktop").is_dir():
+        check_desktop_version(check_changelog("desktop/CHANGELOG.md"))
     if problems:
         for problem in problems:
             print(f"check-docs: {problem}", file=sys.stderr)

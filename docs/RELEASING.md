@@ -31,7 +31,9 @@ with no features is a patch, not a minor.
 
 A version never counts backwards, and a released version is never reused. The
 version lives in one place, `__version__` in the package's `__init__.py`, and
-the newest `CHANGELOG.md` section must match it (`tools/check-docs.py`).
+the newest `CHANGELOG.md` section must match it (`tools/check-docs.py`). The
+desktop app has its own version, changelog and tags: see
+[The desktop app](#the-desktop-app).
 
 ## Channels and cadence
 
@@ -41,6 +43,7 @@ the newest `CHANGELOG.md` section must match it (`tools/check-docs.py`).
 | Beta | `beta` | `X.Y.0-beta.K` | `:X.Y.0-beta.K`, `:beta` | prerelease |
 | Stable | `main` | `X.Y.Z` | `:X.Y.Z`, `:X.Y`, `:latest` | release |
 | Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release |
+| Desktop app | `main` | `desktop-vX.Y.Z` | none | release, not marked latest |
 
 1. **Work lands on `main`.** Commits stay local until the maintainer says to
    push or ship. Every user-visible change adds a line under `## Unreleased`.
@@ -123,6 +126,49 @@ body is short lists and a compare link, as in "Release notes" below.
 Then reply to and close every issue the release fixes, and delete the
 superseded releases (below).
 
+## The desktop app
+
+The desktop app is released apart from the server, on its own schedule and
+only when asked ("ship the desktop app"). Any desktop release works with any
+server that has the same [API](API.md), so neither waits for the other.
+
+- **Its version** is `[workspace.package] version` in `desktop/Cargo.toml`:
+  the newest released desktop version, or `0.0.0` before the first.
+  `tools/desktop-version.py set` changes it there, in `Cargo.lock` and in the
+  AppStream metadata together; the release tools call it, nothing else should.
+- **Its changelog** is [desktop/CHANGELOG.md](../desktop/CHANGELOG.md). A
+  change to the desktop app adds its line there, not in `CHANGELOG.md`.
+- **Its tags** are `desktop-vX.Y.Z`. The server's `vX.Y.Z` tags never mean the
+  desktop app.
+- **Its commits** are those that touch `desktop/`. A commit counts toward the
+  server if it touches anything else, unless its scope is `(desktop)`, so a
+  desktop feature that also updates `docs/DESKTOP.md` stays the desktop's. A
+  change to the encryption formats touches both and releases both.
+- **Below 1.0.0** a breaking change is MINOR, as Cargo reads versions.
+- **No beta channel yet**, and no patch branches: a desktop release is cut
+  from main.
+
+```sh
+tools/prepare-release.sh desktop                    # version from next-version.sh desktop
+BUILD_HOST=user@host tools/build-desktop.sh X.Y.Z   # checks, then the AppImage
+git push origin main desktop-vX.Y.Z
+tools/release-notes.sh desktop X.Y.Z > /tmp/notes.md
+gh release create desktop-vX.Y.Z --latest=false --title "desktop-vX.Y.Z" \
+    --notes-file /tmp/notes.md desktop/dist/Flaq-X.Y.Z-x86_64.AppImage
+```
+
+`prepare-release.sh desktop` turns the desktop changelog's `## Unreleased`
+into its section, sets the version, runs `tools/check.sh desktop` if Rust is
+installed, commits `chore(release): desktop X.Y.Z` and tags it.
+`build-desktop.sh` takes the tag, not the working tree, as `publish-image.sh`
+does for the server's image: it runs `tools/check.sh desktop` on it and builds
+the AppImage, here or on `BUILD_HOST` over ssh (a Linux machine with Rust,
+podman or docker, and Python's `cryptography`). It publishes nothing; push only
+once it passes.
+
+`--latest=false` always, so `releases/latest` keeps pointing at the server's
+stable. The title is the tag; the notes follow "Release notes" below.
+
 ## Urgent patches
 
 Only for a crash, data loss, a security hole, or an instance that can't start
@@ -179,7 +225,8 @@ full sentences; the release page does not repeat them.
 
 ## The Releases page
 
-Keep it short: the newest release of each `X.Y` line, plus the current beta.
+Keep it short: the newest release of each `X.Y` line, plus the current beta,
+and the same for the desktop app's releases.
 When a new patch supersedes `X.Y.Z`, or a new beta supersedes the previous one,
 delete the superseded release and its tag, but only after the new one is
 published, `releases/latest` points at it, and its notes were generated (the

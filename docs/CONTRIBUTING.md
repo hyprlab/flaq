@@ -140,7 +140,9 @@ that `docs/` holds Markdown only, the README's length, and the changelog's
 shape and version.
 
 Every release, patches included, gets a `CHANGELOG.md` section. The About section
-renders the changelog, so a skipped section is a gap users see.
+renders the changelog, so a skipped section is a gap users see. The desktop
+app keeps its own, [desktop/CHANGELOG.md](../desktop/CHANGELOG.md): a change
+to it goes there, under its `## Unreleased`.
 
 ## Code
 

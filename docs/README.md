@@ -30,7 +30,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | A convention for anyone editing the repository | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | A change to how releases are made | [RELEASING.md](RELEASING.md) |
 | Credit for somebody's work | `data/CONTRIBUTORS` for the name, [CREDITS.md](CREDITS.md) for the work |
-| What changed in a release | [CHANGELOG.md](../CHANGELOG.md) |
+| What changed in a release | [CHANGELOG.md](../CHANGELOG.md), or [desktop/CHANGELOG.md](../desktop/CHANGELOG.md) for the desktop app |
 | Artwork for the README or the docs | `data/repo/`, never `docs/`, which holds Markdown only |
 
 A new `docs/*.md` must be added to the first table and linked from somewhere

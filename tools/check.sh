@@ -11,6 +11,9 @@
 #   postgres the API's tests against PostgreSQL: TEST_DATABASE_URL, or a
 #            throwaway container on port 55432
 #   image    docker build
+#   desktop  the desktop app: cargo fmt, clippy and the core's tests, and its
+#            encryption opened by the reference; needs Rust, so it is not in
+#            the default run on a machine without it (docs/DESKTOP.md)
 #
 # CI runs each stage in its own job (.github/workflows/ci.yml) by calling this
 # script, so a check is defined here once. CHECK_BASE is the commit the
@@ -93,13 +96,32 @@ image() {
     docker build -q -t "$pkg-check" . >/dev/null && echo "built $pkg-check"
 }
 
+# Formatting, lints with warnings as errors, the core's tests (which open what
+# tools/flaqcrypto.py sealed), then the other way: what the core seals, opened
+# by the reference.
+desktop() {
+    command -v cargo >/dev/null || { echo "The desktop stage needs Rust: see docs/DESKTOP.md" >&2; return 1; }
+    step "cargo fmt --check";       (cd desktop && cargo fmt --all --check)
+    step "cargo clippy";            (cd desktop && cargo clippy --locked --all-targets -- -D warnings)
+    step "cargo test -p flaq-core"; (cd desktop && cargo test --locked -q -p flaq-core)
+    step "what flaq-core seals, opened by the reference"
+    local sealed="${TMPDIR:-/tmp}/check-vectors-$$.json" status=0
+    (cd desktop && cargo run --locked -q -p flaq-core --example seal-vectors) > "$sealed" &&
+        "$py" tools/crypto-vectors.py check "$sealed" || status=$?
+    rm -f "$sealed"
+    return $status
+}
+
 stages=("$@")
-[ ${#stages[@]} -gt 0 ] || stages=(static tests browser postgres image)
+if [ ${#stages[@]} -eq 0 ]; then
+    stages=(static tests browser postgres image)
+    if command -v cargo >/dev/null; then stages+=(desktop); else echo "No Rust here: the desktop stage is left to CI."; fi
+fi
 [ "${stages[0]}" != "--fast" ] || stages=(static tests)
 for stage in "${stages[@]}"; do
     case "$stage" in
-        static|tests|browser|postgres|image) "$stage" ;;
-        *) echo "unknown stage: $stage (static, tests, browser, postgres, image, or --fast)" >&2; exit 2 ;;
+        static|tests|browser|postgres|image|desktop) "$stage" ;;
+        *) echo "unknown stage: $stage (static, tests, browser, postgres, image, desktop, or --fast)" >&2; exit 2 ;;
     esac
 done
 step "all checks passed: ${stages[*]}"

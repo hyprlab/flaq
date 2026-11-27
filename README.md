@@ -74,6 +74,7 @@ Serve Flaq over HTTPS before anyone uses it, as
 | [Contributing](docs/CONTRIBUTING.md) | Commits, prose style, tests |
 | [Releasing](docs/RELEASING.md) | Versions, the beta and stable channels |
 | [Changelog](CHANGELOG.md) | What changed in each release |
+| [Desktop changelog](desktop/CHANGELOG.md) | What changed in each release of the desktop app |
 
 ## AI notice
 

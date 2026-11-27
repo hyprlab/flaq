@@ -77,6 +77,19 @@ the desktop's button layout puts them. The round corners are part of the
 design on every desktop, so the macOS and Windows builds keep them; macOS
 keeps its own window buttons.
 
+## Versions and releases
+
+The desktop app has its own version, `[workspace.package] version` in
+`desktop/Cargo.toml` (0.0.0 until the first release), its own
+[changelog](../desktop/CHANGELOG.md) and its own `desktop-vX.Y.Z` tags, apart
+from the server's. A change to the app adds its line to that changelog.
+[RELEASING.md](RELEASING.md#the-desktop-app) has the steps.
+
+`tools/check.sh desktop` runs everything CI checks here: `cargo fmt`, clippy
+with warnings as errors, the core's tests, and the encryption both ways
+against the reference. CI runs it whenever `desktop/` changes, and skips the
+server's jobs when nothing else did.
+
 ## Testing against the reference
 
 `tests/vectors.json` in `flaq-core` is sealed by `tools/flaqcrypto.py`
