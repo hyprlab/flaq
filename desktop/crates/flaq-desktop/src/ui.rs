@@ -95,3 +95,17 @@ pub fn primary_button(p: &Palette, id: &'static str, label: impl Into<SharedStri
         .cursor_pointer()
         .child(label.into())
 }
+
+/// A small outlined button (buttons.css .btn--ghost .btn--xs).
+pub fn ghost(p: &Palette, id: impl Into<gpui_kit::ElementId>, text: &'static str) -> Stateful<Div> {
+    clickable(div().id(id), p.hover)
+        .px(px(12.))
+        .py(px(6.))
+        .rounded(px(9.))
+        .border_1()
+        .border_color(p.line_strong)
+        .text_size(px(13.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(p.ink)
+        .child(text)
+}

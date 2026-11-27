@@ -10,26 +10,12 @@ use crate::palette::{Palette, palette};
 use crate::settings::{PERSONAL, Section, Settings};
 use crate::sidebar::iconbtn;
 use crate::time;
-use crate::ui::{clickable, field, icon, label, mark, primary_button, unbuilt};
+use crate::ui::{clickable, field, ghost, icon, label, mark, primary_button, unbuilt};
 
 const THEMES: [(&str, &str); 3] = [("light", "Light"), ("dark", "Dark"), ("system", "System")];
 
 fn hint(p: &Palette, text: impl Into<gpui_kit::SharedString>) -> Div {
     div().text_size(px(13.)).text_color(p.muted).child(text.into())
-}
-
-/// A small outlined button (buttons.css .btn--ghost .btn--xs).
-fn ghost(p: &Palette, id: impl Into<gpui_kit::ElementId>, text: &'static str) -> Stateful<Div> {
-    clickable(div().id(id), p.hover)
-        .px(px(12.))
-        .py(px(6.))
-        .rounded(px(9.))
-        .border_1()
-        .border_color(p.line_strong)
-        .text_size(px(13.))
-        .font_weight(FontWeight::SEMIBOLD)
-        .text_color(p.ink)
-        .child(text)
 }
 
 impl Settings {

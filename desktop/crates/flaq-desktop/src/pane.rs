@@ -5,10 +5,20 @@ use gpui_kit::{Context, Div, FontWeight, Pixels, div, list, px};
 
 use crate::chrome::{WindowBar, inner_radius};
 use crate::messages::render_row;
-use crate::palette::palette;
+use crate::palette::{Palette, palette};
 use crate::sidebar::iconbtn;
 use crate::ui::{icon, unbuilt};
 use crate::workspace::Workspace;
+
+/// The bar along the top of the pane: it moves the window and holds its
+/// controls, and `content` (a conversation's title, a view's name).
+pub fn pane_bar(p: &Palette, corner: Pixels, content: Div) -> Div {
+    div()
+        .flex_none()
+        .border_b_1()
+        .border_color(p.line)
+        .child(WindowBar::new().h(px(58.)).bg(p.bg).rounded_tr(corner).pr(px(6.)).child(content))
+}
 
 impl Workspace {
     fn topbar(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
@@ -48,14 +58,13 @@ impl Workspace {
             .children(members)
             .child(unbuilt(iconbtn(&p, "pins", "bookmark", 20.)))
             .child(unbuilt(iconbtn(&p, "search", "search", 20.)));
-        div()
-            .flex_none()
-            .border_b_1()
-            .border_color(p.line)
-            .child(WindowBar::new().h(px(58.)).bg(p.bg).rounded_tr(corner).pr(px(6.)).child(content))
+        pane_bar(&p, corner, content)
     }
 
     pub fn render_pane(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
+        if let Some(view) = self.view {
+            return self.render_view(view, corner, cx);
+        }
         let p = palette(cx);
         let messages = match self.active.and_then(|id| self.timelines.get(&id).map(|t| (id, t))) {
             Some((conv_id, t)) => {

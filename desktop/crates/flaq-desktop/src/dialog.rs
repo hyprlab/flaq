@@ -1,13 +1,13 @@
 //! Dialogs over the app (modal.css): the dimmed backdrop, and the frame a
 //! dialog's form sits in, with its title and close button. Escape closes it.
 
-use flaq_core::api::{Client, Method};
+use flaq_core::api::Client;
+use flaq_core::conversation;
 use flaq_core::models::Conversation;
 use gpui_kit::prelude::*;
 use gpui_kit::{
     App, Context, Div, EventEmitter, FocusHandle, FontWeight, KeyDownEvent, Stateful, Window, div, hsla, px, relative,
 };
-use serde::Deserialize;
 use serde_json::Value;
 
 use crate::io::io;
@@ -102,11 +102,6 @@ pub fn closer<T: EventEmitter<DialogEvent>>(cx: &Context<T>) -> impl Fn(&mut Win
     }
 }
 
-#[derive(Deserialize)]
-struct Created {
-    conversation: Conversation,
-}
-
 /// Posts `body` to `path`, which answers with a conversation, and opens it.
 pub fn create<T: Form>(this: &mut T, client: &Client, path: &'static str, body: Value, cx: &mut Context<T>) {
     let form = this.form();
@@ -117,11 +112,11 @@ pub fn create<T: Form>(this: &mut T, client: &Client, path: &'static str, body: 
     cx.notify();
     let client = client.clone();
     cx.spawn(async move |this, cx| {
-        let reply = io(async move { client.call::<Created>(Method::POST, path, Some(&body)).await }).await;
+        let reply = io(async move { conversation::post(&client, path, &body).await }).await;
         let _ = this.update(cx, |this, cx| {
             this.form().busy = false;
             match reply {
-                Ok(reply) => cx.emit(DialogEvent::Open(Box::new(reply.conversation))),
+                Ok(conv) => cx.emit(DialogEvent::Open(Box::new(conv))),
                 Err(err) => this.form().error = Some(err.message),
             }
             cx.notify();

@@ -6,10 +6,10 @@ use std::sync::Arc;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::api::{ApiResult, Client};
+use crate::api::{ApiResult, Client, Method};
 use crate::keyring::Keyring;
 use crate::message::{Sender, open, seal};
-use crate::models::{Message, MessagePage};
+use crate::models::{Conversation, Message, MessagePage};
 use crate::outgoing::{Names, mentions_of, normalize};
 use crate::search::index_tokens;
 
@@ -108,4 +108,24 @@ pub async fn send(
         }
         other => other,
     }
+}
+
+#[derive(Deserialize)]
+struct Reply {
+    conversation: Conversation,
+}
+
+/// POSTs to a route that answers with a conversation: a new channel or
+/// direct message, or joining one.
+pub async fn post(client: &Client, path: &str, body: &Value) -> ApiResult<Conversation> {
+    Ok(client.call::<Reply>(Method::POST, path, Some(body)).await?.conversation)
+}
+
+/// Every public channel and the private ones you're in, with member counts.
+pub async fn browse(client: &Client) -> ApiResult<Vec<Conversation>> {
+    #[derive(Deserialize)]
+    struct Channels {
+        channels: Vec<Conversation>,
+    }
+    Ok(client.get::<Channels>("/api/v1/channels").await?.channels)
 }

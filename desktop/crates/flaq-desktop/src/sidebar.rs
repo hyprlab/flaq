@@ -8,15 +8,8 @@ use gpui_kit::{Context, Div, FontWeight, Pixels, Stateful, div, px, relative};
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
 use crate::ui::{avatar, clickable, icon, label, mark, presence, unbuilt};
+use crate::views::View;
 use crate::workspace::Workspace;
-
-const VIEWS: [(&str, &str); 5] = [
-    ("Threads", "thread"),
-    ("Activity", "activity"),
-    ("Saved", "bookmark"),
-    ("Channels", "hash"),
-    ("People", "people"),
-];
 
 /// The short accent bar touching a chosen row's left edge from outside.
 fn active_bar(p: &Palette) -> Div {
@@ -75,15 +68,21 @@ impl Workspace {
                     clickable(iconbtn(&p, "new-message", "edit", 20.), p.hover)
                         .on_click(cx.listener(|this, _, window, cx| this.open_new_dm(window, cx))),
                 );
-        let views = VIEWS.iter().map(|(name, icon_name)| {
-            unbuilt(row(&p, *name, false))
-                .gap(px(11.))
+        let views = View::ALL.map(|(view, name, icon_name)| {
+            let shape = row(&p, name, self.view == Some(view));
+            let row = if view.built() {
+                clickable(shape, p.hover)
+                    .on_click(cx.listener(move |this, _, window, cx| this.show_view(view, window, cx)))
+            } else {
+                unbuilt(shape)
+            };
+            row.gap(px(11.))
                 .px(px(10.))
                 .py(px(8.))
                 .text_size(px(14.))
                 .font_weight(FontWeight::MEDIUM)
                 .child(icon(icon_name, 18., p.muted))
-                .child(*name)
+                .child(name)
         });
         let section = |title: &'static str, id: &'static str, cx: &mut Context<Self>| {
             let add = clickable(iconbtn(&p, id, "plus", 17.), p.hover).size(px(26.)).on_click(cx.listener(
@@ -134,7 +133,7 @@ impl Workspace {
 
     fn conversation_row(&self, c: &Conversation, cx: &mut Context<Self>) -> Stateful<Div> {
         let p = palette(cx);
-        let active = self.active == Some(c.id);
+        let active = self.view.is_none() && self.active == Some(c.id);
         let unread = c.unread > 0 && !active;
         let id = c.id;
         let face = if c.is_channel() {

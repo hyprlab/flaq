@@ -10,15 +10,17 @@ use flaq_core::keyring::Keyring;
 use flaq_core::models::{Bootstrap, Conversation, User};
 use flaq_core::session::Session;
 use flaq_core::socket;
+use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{AnyView, App, AppContext, Context, Entity, EventEmitter, Render, Subscription, Task, Window};
 
 use crate::composer::{Composer, Submit};
-use crate::io::io;
 use crate::dialog::DialogEvent;
+use crate::io::io;
 use crate::new_channel::NewChannel;
 use crate::new_dm::NewDm;
 use crate::settings::{Settings, SettingsEvent};
 use crate::timeline::{Row, Timeline};
+use crate::views::View;
 
 /// Asks the app to show the sign-in screen again.
 pub struct SignedOut;
@@ -35,6 +37,11 @@ pub struct Workspace {
     pub composer: Entity<Composer>,
     pub connected: bool,
     pub error: Option<String>,
+    /// The sidebar view shown instead of a conversation, its search box, and
+    /// the channels list it fetched.
+    pub view: Option<View>,
+    pub view_query: Entity<InputState>,
+    pub browse: Option<Vec<Conversation>>,
     /// The dialog over the app, if one is open, and what it tells us.
     pub overlay: Option<(AnyView, Subscription)>,
     _tasks: Vec<Task<()>>,
@@ -46,6 +53,8 @@ impl Workspace {
     pub fn new(session: Session, boot: Bootstrap, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let composer = cx.new(|cx| Composer::new(window, cx));
         let submit = cx.subscribe(&composer, |this: &mut Self, _, ev: &Submit, cx| this.send(ev.0.clone(), cx));
+        let view_query = cx.new(|cx| InputState::new(window, cx));
+        let typed = cx.subscribe(&view_query, |_: &mut Self, _, _: &InputEvent, cx| cx.notify());
         let mut this = Self {
             client: session.client,
             keyring: session.keyring,
@@ -58,10 +67,14 @@ impl Workspace {
             composer,
             connected: false,
             error: None,
+            view: None,
+            view_query,
+            browse: None,
             overlay: None,
             _tasks: Vec::new(),
         };
         submit.detach();
+        typed.detach();
         crate::palette::set_preference(boot.me.theme.as_deref().unwrap_or("system"), window, cx);
         this.take_bootstrap(boot);
         let listening = this.listen(cx);
@@ -119,6 +132,7 @@ impl Workspace {
 
     pub fn open(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
         self.active = Some(conv_id);
+        self.view = None;
         let placeholder = self.convs.get(&conv_id).map(|c| {
             if c.is_channel() { format!("Message #{}", c.name) } else { format!("Message {}", self.title(c)) }
         });

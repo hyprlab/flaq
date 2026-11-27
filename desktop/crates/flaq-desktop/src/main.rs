@@ -22,6 +22,7 @@ mod sign_in;
 mod time;
 mod timeline;
 mod ui;
+mod views;
 mod workspace;
 
 use gpui_kit::component::TitleBar;

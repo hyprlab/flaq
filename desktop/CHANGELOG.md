@@ -19,4 +19,5 @@ same [API](../docs/API.md). The format follows
 - A window frame like GNOME's own apps: rounded corners, square only when maximized or fullscreen, and round minimize, maximize and close buttons where the desktop puts them
 - Settings: your name, username and title, the theme (light, dark or the system's), the apps signed in to your account with a way to sign each out, and the app's version
 - Starting a direct or group message with the pencil or the plus beside Direct messages, and creating a channel, public or private, with the plus beside Channels
-- Controls the desktop app doesn't have yet, such as the views and search, say so when pointed at instead of looking clickable
+- The Channels view, to find, join and open channels, and the People view, to find anyone and message them
+- Controls the desktop app doesn't have yet, such as Threads, Activity, Saved and search, say so when pointed at instead of looking clickable
