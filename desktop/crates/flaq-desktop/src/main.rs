@@ -8,6 +8,7 @@ mod chrome;
 mod composer;
 mod dialog;
 mod io;
+mod lists_view;
 mod live;
 mod messages;
 mod new_channel;

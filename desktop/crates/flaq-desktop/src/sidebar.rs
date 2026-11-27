@@ -7,7 +7,7 @@ use gpui_kit::{Context, Div, FontWeight, Pixels, Stateful, div, px, relative};
 
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
-use crate::ui::{avatar, clickable, icon, label, mark, presence, unbuilt};
+use crate::ui::{avatar, clickable, icon, label, mark, presence};
 use crate::views::View;
 use crate::workspace::Workspace;
 
@@ -16,7 +16,7 @@ fn active_bar(p: &Palette) -> Div {
     div().absolute().left(px(-3.)).top(relative(0.2)).bottom(relative(0.2)).w(px(3.)).rounded_full().bg(p.accent)
 }
 
-/// A sidebar row's shape; `clickable` or `unbuilt` says whether it works.
+/// A sidebar row's shape; `clickable` makes it work.
 fn row(p: &Palette, id: impl Into<gpui_kit::ElementId>, active: bool) -> Stateful<Div> {
     let base =
         div().id(id).relative().flex().items_center().rounded(px(10.)).text_color(if active { p.ink } else { p.muted });
@@ -69,14 +69,9 @@ impl Workspace {
                         .on_click(cx.listener(|this, _, window, cx| this.open_new_dm(window, cx))),
                 );
         let views = View::ALL.map(|(view, name, icon_name)| {
-            let shape = row(&p, name, self.view == Some(view));
-            let row = if view.built() {
-                clickable(shape, p.hover)
-                    .on_click(cx.listener(move |this, _, window, cx| this.show_view(view, window, cx)))
-            } else {
-                unbuilt(shape)
-            };
-            row.gap(px(11.))
+            clickable(row(&p, name, self.view == Some(view)), p.hover)
+                .on_click(cx.listener(move |this, _, window, cx| this.show_view(view, window, cx)))
+                .gap(px(11.))
                 .px(px(10.))
                 .py(px(8.))
                 .text_size(px(14.))

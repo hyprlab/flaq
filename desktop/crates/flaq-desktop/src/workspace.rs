@@ -16,6 +16,7 @@ use gpui_kit::{AnyView, App, AppContext, Context, Entity, EventEmitter, Render, 
 use crate::composer::{Composer, Submit};
 use crate::dialog::DialogEvent;
 use crate::io::io;
+use crate::lists_view::Listed;
 use crate::new_channel::NewChannel;
 use crate::new_dm::NewDm;
 use crate::settings::{Settings, SettingsEvent};
@@ -42,6 +43,7 @@ pub struct Workspace {
     pub view: Option<View>,
     pub view_query: Entity<InputState>,
     pub browse: Option<Vec<Conversation>>,
+    pub listing: Option<Vec<Listed>>,
     /// The dialog over the app, if one is open, and what it tells us.
     pub overlay: Option<(AnyView, Subscription)>,
     _tasks: Vec<Task<()>>,
@@ -70,6 +72,7 @@ impl Workspace {
             view: None,
             view_query,
             browse: None,
+            listing: None,
             overlay: None,
             _tasks: Vec::new(),
         };

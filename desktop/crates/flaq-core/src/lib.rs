@@ -9,6 +9,7 @@ pub mod envelope;
 pub mod file;
 pub mod identity;
 pub mod keyring;
+pub mod lists;
 pub mod markup;
 pub mod message;
 pub mod models;

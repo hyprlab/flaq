@@ -20,4 +20,5 @@ same [API](../docs/API.md). The format follows
 - Settings: your name, username and title, the theme (light, dark or the system's), the apps signed in to your account with a way to sign each out, and the app's version
 - Starting a direct or group message with the pencil or the plus beside Direct messages, and creating a channel, public or private, with the plus beside Channels
 - The Channels view, to find, join and open channels, and the People view, to find anyone and message them
-- Controls the desktop app doesn't have yet, such as Threads, Activity, Saved and search, say so when pointed at instead of looking clickable
+- The Threads, Activity and Saved views: the threads you follow with their latest replies, mentions of you and reactions to your messages, and what you saved, each opening its conversation
+- Controls the desktop app doesn't have yet, such as search, pins and the composer's formatting buttons, say so when pointed at instead of looking clickable

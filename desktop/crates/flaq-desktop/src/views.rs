@@ -1,6 +1,7 @@
 //! The sidebar's views, shown in place of a conversation (viewkit.js):
 //! Channels (browse.js), every public channel and your private ones, to
-//! join or open; and People (directory.js), everyone here, to message.
+//! join or open; People (directory.js), everyone here, to message; and the
+//! lists of Threads, Activity and Saved (lists_view.rs).
 
 use flaq_core::conversation;
 use flaq_core::models::{Conversation, User};
@@ -34,10 +35,6 @@ impl View {
         (View::People, "People", "people"),
     ];
 
-    pub fn built(self) -> bool {
-        matches!(self, View::Channels | View::People)
-    }
-
     fn name(self) -> &'static str {
         View::ALL.iter().find(|(v, _, _)| *v == self).map_or("", |(_, name, _)| name)
     }
@@ -57,7 +54,9 @@ impl Workspace {
             q.set_placeholder(hint, window, cx);
             q.focus(window, cx);
         });
-        if view == View::Channels {
+        if view != View::Channels && view != View::People {
+            self.load_list(view, cx);
+        } else if view == View::Channels {
             let client = self.client.clone();
             cx.spawn(async move |this, cx| {
                 let list = io(async move { conversation::browse(&client).await }).await;
@@ -215,7 +214,8 @@ impl Workspace {
             div().flex().flex_1().items_center().h_full().pl(px(36.)).pr(px(12.)).child(title).children(new_channel);
         let list = match view {
             View::Channels => self.channels(&p, &typed, cx),
-            _ => self.people(&p, &typed, cx),
+            View::People => self.people(&p, &typed, cx),
+            _ => self.render_list(&p, view, &typed, cx),
         };
         div()
             .flex()

@@ -60,7 +60,8 @@ fn thread_summary(ws: &Workspace, row: &Row, p: &Palette) -> Div {
         .children(when.map(|w| div().text_size(px(12.5)).text_color(p.faint).child(w)))
 }
 
-fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
+/// A message's text, or what stands in for it.
+pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
     let p = palette(cx);
     match &row.body {
         Body::Text { me, .. } => {
