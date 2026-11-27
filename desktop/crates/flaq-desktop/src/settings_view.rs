@@ -118,7 +118,8 @@ impl Settings {
             .child(hint(p, "Kept on your account, so your other devices follow it. System follows this computer."))
     }
 
-    fn device(&self, p: &Palette, d: &Device, cx: &mut Context<Self>) -> Div {
+    /// `can_sign_out`: the server marks this app's own row, so it can be left out.
+    fn device(&self, p: &Palette, d: &Device, can_sign_out: bool, cx: &mut Context<Self>) -> Div {
         let when = match d.last_used_at.as_deref().and_then(time::parse) {
             Some(t) => format!("Last used {}", time::ago(&t)),
             None => match time::parse(&d.created_at) {
@@ -144,7 +145,7 @@ impl Settings {
             .border_color(p.line)
             .child(icon("devices", 20., p.muted))
             .child(div().flex().flex_col().flex_1().min_w_0().gap(px(2.)).child(name).child(hint(p, when)))
-            .when(!d.current, |row| {
+            .when(can_sign_out && !d.current, |row| {
                 row.child(
                     ghost(p, ("sign-out-device", id as u64), "Sign out")
                         .on_click(cx.listener(move |this, _, _, cx| this.sign_out_device(id, cx))),
@@ -153,15 +154,26 @@ impl Settings {
     }
 
     fn devices(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        // A server older than 1.1 doesn't say which row is this app, and
+        // signing this app out from here would end the session mid-use.
+        let marked = self.devices.as_ref().is_some_and(|list| list.iter().any(|d| d.current));
         let body = match &self.devices {
             None => div().child(hint(p, "Loading…")),
-            Some(list) => div().flex().flex_col().children(list.iter().map(|d| self.device(p, d, cx))),
+            Some(list) => div().flex().flex_col().children(list.iter().map(|d| self.device(p, d, marked, cx))),
+        };
+        let note = match (&self.devices, marked) {
+            (Some(_), false) => Some(hint(
+                p,
+                "Your server is too old to say which of these is this app, so they can be signed out from the web app only.",
+            )),
+            _ => None,
         };
         div()
             .flex()
             .flex_col()
             .gap(px(8.))
             .child(hint(p, "The apps signed in to your account. Signing one out removes its keys from it."))
+            .children(note)
             .child(body)
     }
 
