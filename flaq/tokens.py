@@ -68,9 +68,17 @@ def revoke_current():
 @login_required
 def listing():
     rows = ApiToken.query.filter_by(user_id=current_user.id).order_by(ApiToken.created_at.desc())
+    token = bearer_token()
+    asking = ApiToken.digest(token) if token else None  # the app asking, so it can mark itself
     return jsonify(
         tokens=[
-            {"id": t.id, "name": t.name, "created_at": iso(t.created_at), "last_used_at": iso(t.last_used_at)}
+            {
+                "id": t.id,
+                "name": t.name,
+                "created_at": iso(t.created_at),
+                "last_used_at": iso(t.last_used_at),
+                "current": t.token_hash == asking,
+            }
             for t in rows
         ]
     )

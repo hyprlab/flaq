@@ -93,6 +93,15 @@ def test_list_and_revoke_by_id(app):
     assert ada.ok("GET", "/api/v1/auth/tokens")["tokens"] == []
 
 
+def test_the_list_marks_the_app_asking(app):
+    (ada,) = team(app, 1)
+    phone, laptop = new_token(app, ada), new_token(app, ada)
+    listed = bearer(app, laptop, "GET", "/api/v1/auth/tokens").get_json()["tokens"]
+    assert [t["current"] for t in listed] == [True, False]  # newest first: the laptop
+    assert not any(t["current"] for t in ada.ok("GET", "/api/v1/auth/tokens")["tokens"])  # a browser
+    assert bearer(app, phone, "GET", "/api/v1/auth/tokens").get_json()["tokens"][1]["current"]
+
+
 def test_deactivated_people_are_refused(app):
     ada, grace, alan = team(app, 3)
     graces, alans = new_token(app, grace), new_token(app, alan)

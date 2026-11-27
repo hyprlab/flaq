@@ -154,7 +154,7 @@ def test_devices_are_listed_and_signed_out(app, client, send, admin):
     sign_in_app(app.test_client(), "Laptop")
     tokens = send("get", "/api/v1/auth/tokens").get_json()["tokens"]
     assert [t["name"] for t in tokens] == ["Laptop", "Pixel 9"]
-    assert set(tokens[0]) == {"id", "name", "created_at", "last_used_at"}
+    assert set(tokens[0]) == {"id", "name", "created_at", "last_used_at", "current"}
 
     pixel = tokens[1]["id"]
     assert send("delete", f"/api/v1/auth/tokens/{pixel}").get_json() == {"ok": True}

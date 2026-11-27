@@ -34,7 +34,7 @@ with `PUT /api/v1/keys/identity`), `keys_version`.
 | `GET /api/v1/auth/prelogin?email=` | The salt and iterations to derive with; the same kind of answer for an address with no account |
 | `POST /api/v1/auth/token` | Sign in with `auth`; the token is shown only in this answer, with the identity to open |
 | `DELETE /api/v1/auth/token` | Sign this app out: the token it sent stops working |
-| `GET /api/v1/auth/tokens` | The person's signed-in apps: `id`, `name`, `created_at`, `last_used_at` |
+| `GET /api/v1/auth/tokens` | The person's signed-in apps: `id`, `name`, `created_at`, `last_used_at`, and `current`, true for the app asking |
 | `DELETE /api/v1/auth/tokens/<id>` | Sign one of them out |
 
 Bearer requests need no CSRF token. The web client instead signs in with
