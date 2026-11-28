@@ -3,10 +3,11 @@
     gnome.py shot FILE
     gnome.py input ACTION...
 
-An action is a key (Escape, Return), a pointer move relative to where the
-pointer is (move:DX,DY; move:-9999,-9999 first puts it in the top-left
-corner), or click, press or release of the left button. One call is one
-input session: a press and its release go in the same call.
+An action is a key (Escape, Return, Tab, Home), text to type (type:hello there),
+a pointer move relative to where the pointer is (move:DX,DY;
+move:-9999,-9999 first puts it in the top-left corner), or click, press or
+release of the left button. One call is one input session: a press and its
+release go in the same call.
 """
 
 import sys
@@ -15,7 +16,7 @@ import time
 from gi.repository import Gio, GLib
 
 BUS = Gio.bus_get_sync(Gio.BusType.SESSION)
-KEYS = {"Escape": 0xFF1B, "Return": 0xFF0D}
+KEYS = {"Escape": 0xFF1B, "Return": 0xFF0D, "Tab": 0xFF09, "Home": 0xFF50}
 BUTTONS = {"click": (True, False), "press": (True,), "release": (False,)}
 LEFT = 0x110
 SESSION = "org.gnome.Mutter.RemoteDesktop.Session"
@@ -49,7 +50,16 @@ def act(session: str, action: str) -> None:
     def notify(method, signature, *values):
         call("org.gnome.Mutter.RemoteDesktop", session, SESSION, method, GLib.Variant(signature, values))
 
-    if action.startswith("move:"):
+    def key(sym):
+        notify("NotifyKeyboardKeysym", "(ub)", sym, True)
+        notify("NotifyKeyboardKeysym", "(ub)", sym, False)
+
+    if action.startswith("type:"):
+        # Latin-1 keysyms are their code points; the rest are 0x1000000 + it.
+        for ch in action[5:]:
+            key(ord(ch) if ord(ch) < 0x100 else 0x1000000 + ord(ch))
+            time.sleep(0.03)
+    elif action.startswith("move:"):
         dx, dy = map(float, action[5:].split(","))
         notify("NotifyPointerMotionRelative", "(dd)", dx, dy)
     elif action in BUTTONS:
@@ -57,8 +67,7 @@ def act(session: str, action: str) -> None:
             notify("NotifyPointerButton", "(ib)", LEFT, down)
             time.sleep(0.1)
     else:
-        notify("NotifyKeyboardKeysym", "(ub)", KEYS[action], True)
-        notify("NotifyKeyboardKeysym", "(ub)", KEYS[action], False)
+        key(KEYS[action])
     time.sleep(0.6)
 
 

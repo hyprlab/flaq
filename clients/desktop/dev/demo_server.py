@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A throwaway Flaq server for working on the desktop app: an empty data
-directory, seeded with the conversation the web client's screenshots show,
-sealed as the web client seals it. Runs until interrupted.
+directory, seeded with a conversation between Ada and Bob,
+sealed as the apps seal it. Runs until interrupted.
 
     .venv/bin/python clients/desktop/dev/demo_server.py [PORT]
 
