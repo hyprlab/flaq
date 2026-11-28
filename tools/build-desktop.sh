@@ -18,10 +18,11 @@ TAG="v$VERSION"
 APPIMAGE="Flaq-$VERSION-x86_64.AppImage"
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "There is no tag $TAG." >&2; exit 1; }
 # The Rust workspace with every member, the encryption reference, the
-# server's __version__ file that check-docs reads, and the emoji list the
-# app's picker embeds.
+# server's __version__ file that check-docs reads, the emoji list the app's
+# picker embeds, and the console look Connect builds in.
 PARTS=(Cargo.toml Cargo.lock rustfmt.toml crates clients/desktop gate connect relay tools
-    server/flaq/__init__.py server/flaq/static/emoji/emoji.json)
+    server/flaq/__init__.py server/flaq/icons.py server/flaq/static/emoji/emoji.json server/flaq/static/css
+    server/flaq/static/fonts server/flaq/static/img server/flaq/static/js)
 OUT=clients/desktop/dist
 # One target directory across releases, so each check builds only what changed.
 BUILD='PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$HOME/.cache/flaq-release-target" tools/check.sh desktop && clients/desktop/packaging/linux/build-appimage.sh'

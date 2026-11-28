@@ -28,6 +28,8 @@ services:
       - CONNECT_OPERATOR=${CONNECT_OPERATOR:-}
       - CONNECT_POLICY_URL=${CONNECT_POLICY_URL:-}
       - CONNECT_DOWNLOAD_URL=${CONNECT_DOWNLOAD_URL:-https://github.com/hyprlab/flaq/releases}
+      # 1 behind a reverse proxy: who is asking comes from its X-Forwarded-For.
+      - CONNECT_TRUST_PROXY=${CONNECT_TRUST_PROXY:-0}
     volumes:
       # The certificate for CONNECT_HOST, readable by uid 1000.
       - ./certs:/certs:ro

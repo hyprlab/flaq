@@ -1,0 +1,15 @@
+{# The centered card for signing in and for making an admin account. #}
+{% extends "frame.html" %}
+{% block bodyclass %}auth-body{% endblock %}
+{% block body %}
+<main class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-mark">
+      <img class="mark" src="/admin/static/img/icon-128.png" alt="" width="128" height="128">
+      <h1 class="wordmark">Flaq Connect</h1>
+      <p class="auth-tag">{{ host }}</p>
+    </div>
+{% block card %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

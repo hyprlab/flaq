@@ -3,10 +3,11 @@
 //! the server's key, so a name belongs to that server and nothing else. One
 //! name per server on each Connect; claiming another releases the first,
 //! and an empty claim releases it. The operator can suspend or release a
-//! name from the command line.
+//! name, in the console or from the command line.
 
 use flaq_proto::names::problem;
 use rusqlite::{OptionalExtension, params};
+use serde::Serialize;
 
 use crate::store::Store;
 
@@ -49,32 +50,60 @@ pub fn lookup(store: &Store, name: &str) -> Option<String> {
     db.query_row("SELECT id FROM names WHERE name = ?1 AND suspended = 0", [name], |r| r.get(0)).optional().ok()?
 }
 
+/// A name as the operator sees it.
+#[derive(Serialize)]
+pub struct Named {
+    pub name: String,
+    pub id: String,
+    pub contact: String,
+    pub claimed_at: String,
+    pub suspended: bool,
+}
+
+pub fn all(store: &Store) -> Vec<Named> {
+    let db = store.db();
+    let Ok(mut query) = db.prepare("SELECT name, id, contact, claimed_at, suspended FROM names ORDER BY name") else {
+        return Vec::new();
+    };
+    let row = |r: &rusqlite::Row| {
+        Ok(Named { name: r.get(0)?, id: r.get(1)?, contact: r.get(2)?, claimed_at: r.get(3)?, suspended: r.get(4)? })
+    };
+    query.query_map([], row).map(|rows| rows.filter_map(Result::ok).collect()).unwrap_or_default()
+}
+
+fn changed(n: rusqlite::Result<usize>, name: &str) -> Result<(), String> {
+    match n {
+        Ok(1) => Ok(()),
+        Ok(_) => Err(format!("No server is listed as {name}.")),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
+/// A suspended name leads nowhere and can't be claimed until restored.
+pub fn suspend(store: &Store, name: &str, suspended: bool) -> Result<(), String> {
+    changed(store.db().execute("UPDATE names SET suspended = ?1 WHERE name = ?2", params![suspended, name]), name)
+}
+
+/// Frees `name` for anyone to claim.
+pub fn release(store: &Store, name: &str) -> Result<(), String> {
+    changed(store.db().execute("DELETE FROM names WHERE name = ?1", [name]), name)
+}
+
 /// `flaq-connect names [suspend|unsuspend|release NAME]`, for the operator.
 pub fn command(store: &Store, args: &[String]) -> anyhow::Result<()> {
-    let db = store.db();
-    match args {
+    let done = match args {
         [] => {
-            let mut rows = db.prepare("SELECT name, id, contact, suspended FROM names ORDER BY name")?;
-            let rows = rows.query_map([], |r| {
-                Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, bool>(3)?))
-            })?;
-            for row in rows {
-                let (name, id, contact, suspended) = row?;
-                println!("{name}\t{id}\t{contact}{}", if suspended { "\tsuspended" } else { "" });
+            for n in all(store) {
+                let off = if n.suspended { "\tsuspended" } else { "" };
+                println!("{}\t{}\t{}{off}", n.name, n.id, n.contact);
             }
+            Ok(())
         }
-        [what, name] if what == "suspend" || what == "unsuspend" => {
-            let changed =
-                db.execute("UPDATE names SET suspended = ?1 WHERE name = ?2", params![what == "suspend", name])?;
-            anyhow::ensure!(changed == 1, "no server is listed as {name}");
-        }
-        [what, name] if what == "release" => {
-            let changed = db.execute("DELETE FROM names WHERE name = ?1", [name])?;
-            anyhow::ensure!(changed == 1, "no server is listed as {name}");
-        }
+        [what, name] if what == "suspend" || what == "unsuspend" => suspend(store, name, what == "suspend"),
+        [what, name] if what == "release" => release(store, name),
         _ => anyhow::bail!("flaq-connect names [suspend NAME | unsuspend NAME | release NAME]"),
-    }
-    Ok(())
+    };
+    done.map_err(anyhow::Error::msg)
 }
 
 #[cfg(test)]

@@ -363,6 +363,21 @@ It is set up by its environment:
 | `CONNECT_OPERATOR`, `CONNECT_POLICY_URL` | Who runs it and its policy, in its `/.well-known/flaq` |
 | `CONNECT_DOWNLOAD_URL` | Where the invite page sends people without the app |
 | `CONNECT_PROBE_PRIVATE` | `1` checks addresses in private networks too: for a test on one machine or in a lab only |
+| `CONNECT_TRUST_PROXY` | `1` behind a reverse proxy: who is asking comes from the last `X-Forwarded-For` address, for the limits on admissions and sign-ins |
+
+### The console
+
+`/admin` is the operator's console: an overview with counts of what
+Connect did by the hour (apps let in or refused, punches), the servers
+listed, online or not, the names, and the settings (`CONNECT_OPERATOR`,
+`CONNECT_POLICY_URL` and `CONNECT_DOWNLOAD_URL` until changed there) and
+admins. It never shows, and Connect never keeps, where a server or an app
+connects from. An admin can remove a listing, which the server's gate sends
+again within minutes, or block a server: its record and names go and its
+gate is turned away. Admins sign in with an email and a password (PBKDF2,
+600,000 rounds); a one-time link makes each admin account, the first one
+written to the log at a start with no admin, the rest from the console or
+`flaq-connect admin link`.
 
 The gate and the apps trust the system's certificate authorities. For a
 development Connect with a certificate of its own, `FLAQ_CONNECT_ROOTS`

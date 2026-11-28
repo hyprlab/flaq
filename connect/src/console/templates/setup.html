@@ -1,0 +1,16 @@
+{# Making an admin account with a one-time link: the token is the link's
+   #fragment, which console.js sends with the form (data-hash). #}
+{% extends "card.html" %}
+{% from "macros.html" import field, submit %}
+{% block card %}
+    <p class="auth-lede">Make an admin account for this Connect.</p>
+    <form class="auth-form" data-post="/admin/setup" data-hash="token" data-then="/admin">
+      {{ field("Your name", "name", autocomplete="name") }}
+      {{ field("Email", "email", type="email", autocomplete="username") }}
+      {{ field("Password", "password", type="password", autocomplete="new-password", hint="At least 10 characters.") }}
+      {{ field("Password again", "confirm", type="password", autocomplete="new-password") }}
+      <p class="form-error" role="alert" hidden></p>
+      {{ submit("Make the account", "Making it…") }}
+    </form>
+    <p class="auth-alt">The link that opened this page works once, for a day.</p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{# Every console page: the Messaging Server's stylesheets with connect.css
+   after them, the theme, and console.js, which runs the forms and buttons. #}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf|default('') }}">
+  <meta name="robots" content="noindex">
+  <title>{{ title }} · Flaq Connect</title>
+  <link rel="icon" href="/admin/static/img/icon-64.png" type="image/png" sizes="64x64">
+  {% for sheet in ["tokens", "base", "pages", "console", "admin", "connect"] %}
+  <link rel="stylesheet" href="/admin/static/css/{{ sheet }}.css">
+  {% endfor %}
+  <script src="/admin/static/js/theme.js"></script>
+  <script type="module" src="/admin/static/js/console.js"></script>
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% block body %}{% endblock %}
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

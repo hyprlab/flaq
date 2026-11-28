@@ -7,6 +7,9 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates/flaq-proto crates/flaq-proto
 COPY connect connect
+# The console's stylesheets, fonts, icons and two scripts are the server's own.
+COPY server/flaq/icons.py server/flaq/icons.py
+COPY server/flaq/static server/flaq/static
 RUN sed -i 's|^members = .*|members = ["crates/flaq-proto", "connect"]|' Cargo.toml
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/src/target \

@@ -1,0 +1,23 @@
+{# What Connect is doing: counts only, never which server or app. #}
+{% extends "shell.html" %}
+{% block page %}
+    <dl class="admin-stats">
+      {% for label, value in tiles %}
+      <div class="admin-stat"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+    </dl>
+
+    <p class="setting-label setting-label--spaced">The last day, and the last week</p>
+    <dl class="admin-facts">
+      {% for label, day, week in activity %}
+      <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ day }} <span class="connect-week">· {{ week }} this week</span></dd></div>
+      {% endfor %}
+    </dl>
+
+    <p class="setting-label setting-label--spaced">This Connect</p>
+    <dl class="admin-facts">
+      {% for label, value in facts %}
+      <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+    </dl>
+{% endblock %}

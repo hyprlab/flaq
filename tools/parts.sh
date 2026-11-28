@@ -14,8 +14,10 @@
 # checked against, so CI checks both when they change (ci-parts.sh).
 PART_DESKTOP='^(clients/desktop/|crates/flaq-(core|proto)/|docs/DESKTOP\.md$|Cargo\.(toml|lock)$|rustfmt\.toml$)'
 PART_CRYPTO='^tools/(flaqcrypto|flaqproto|crypto-vectors|proto-vectors)\.py$'
-# Server files the desktop app builds in: CI checks it when they change.
-PART_DESKTOP_USES='^server/flaq/static/emoji/emoji\.json$'
+# Server files the Rust builds take in: the desktop app's emoji list, and
+# the console look Connect shares (connect/src/console/assets.rs). CI checks
+# the Rust when they change.
+PART_DESKTOP_USES='^server/flaq/(static/(emoji/emoji\.json|css/|fonts/|img/icon-(64|128)\.png|js/(api|toast)\.js)|icons\.py)'
 PART_CONNECT='^connect/'
 PART_RELAY='^relay/'
 # Everything owned by a part other than the server.

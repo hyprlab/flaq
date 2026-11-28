@@ -4,13 +4,45 @@
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
 
-use crate::config::Config;
+use crate::Connect;
+
+/// What the public pages and `/.well-known/flaq` say about this Connect: the
+/// console's settings, or the environment's until one is saved there.
+pub struct Face {
+    pub host: String,
+    pub operator: String,
+    pub policy_url: String,
+    pub download_url: String,
+}
+
+/// The console's setting names.
+pub const OPERATOR: &str = "operator";
+pub const POLICY_URL: &str = "policy_url";
+pub const DOWNLOAD_URL: &str = "download_url";
+
+impl Face {
+    pub fn of(connect: &Connect) -> Self {
+        let (store, config) = (&connect.store, &connect.config);
+        let saved = |key: &str, env: &str| store.setting(key).unwrap_or_else(|| env.to_owned());
+        Self {
+            host: config.host.clone(),
+            operator: saved(OPERATOR, &config.operator),
+            policy_url: saved(POLICY_URL, &config.policy_url),
+            download_url: saved(DOWNLOAD_URL, &config.download_url),
+        }
+    }
+}
+
+/// A web address, as a link may lead to: never `javascript:` or the like.
+pub fn web_address(url: &str) -> bool {
+    url.starts_with("https://") || url.starts_with("http://")
+}
 
 const SHELL: &str = include_str!("page.html");
 const HOME: &str = include_str!("home.html");
 const INVITE: &str = include_str!("invite.html");
 
-fn escape(text: &str) -> String {
+pub fn escape(text: &str) -> String {
     text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
 }
 
@@ -24,12 +56,12 @@ fn page(status: StatusCode, title: &str, body: &str) -> Response {
 }
 
 /// What this Connect is and who runs it, at `/`.
-pub fn home(config: &Config) -> Response {
+pub fn home(config: &Face) -> Response {
     let mut about = String::new();
     if !config.operator.is_empty() {
         about += &format!("<p>Run by {}.</p>", escape(&config.operator));
     }
-    if config.policy_url.starts_with("https://") || config.policy_url.starts_with("http://") {
+    if web_address(&config.policy_url) {
         about += &format!("<p><a href=\"{}\">Its policy</a></p>", escape(&config.policy_url));
     }
     let body = HOME
@@ -40,7 +72,7 @@ pub fn home(config: &Config) -> Response {
 }
 
 /// The page an invite link opens in a browser, for the server `id`.
-pub fn invite(config: &Config, id: &str) -> Response {
+pub fn invite(config: &Face, id: &str) -> Response {
     let body = INVITE
         .replace("{{id}}", &escape(id))
         .replace("{{host}}", &escape(&config.host))
@@ -56,21 +88,13 @@ pub fn not_found(why: &str) -> Response {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 
-    fn config(operator: &str, policy_url: &str) -> Config {
-        Config {
+    fn config(operator: &str, policy_url: &str) -> Face {
+        Face {
             host: "connect.test".into(),
-            certs: vec![CertificateDer::from(Vec::new())],
-            key: PrivateKeyDer::from(PrivatePkcs8KeyDer::from(Vec::new())),
-            https_bind: "127.0.0.1:0".parse().unwrap(),
-            quic_bind: "127.0.0.1:0".parse().unwrap(),
-            quic_port: 443,
-            db: ":memory:".into(),
             operator: operator.into(),
             policy_url: policy_url.into(),
             download_url: "https://example.com/get".into(),
-            probe_private: false,
         }
     }
 

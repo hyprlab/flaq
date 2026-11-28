@@ -75,6 +75,10 @@ async fn introduce(
         send(tx, &Message::Error { error: "That key isn't the server's id.".into() }).await?;
         bail!("a key that isn't its id");
     }
+    if connect.store.blocked(&id) {
+        send(tx, &Message::Error { error: "This server can't be listed on this Connect.".into() }).await?;
+        bail!("a blocked server");
+    }
     let nonce = b64e(&random::<16>());
     send(tx, &Message::Challenge { nonce: nonce.clone() }).await?;
     let Message::Proof { sig } = receive(rx).await? else { bail!("no proof") };
@@ -99,8 +103,7 @@ async fn gate(connect: Arc<Connect>, conn: quinn::Connection) -> anyhow::Result<
             }
         }
     });
-    let seen = SocketAddr::new(from.ip().to_canonical(), from.port());
-    let link = connect.gates.add(&id, key, seen, out);
+    let link = connect.gates.add(&id, key, &conn, out);
     let result = converse(&connect, &id, &link, &mut rx).await;
     connect.gates.remove(&id, link.serial);
     writer.abort();

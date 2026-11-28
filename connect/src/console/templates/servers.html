@@ -1,0 +1,41 @@
+{# Every listed server, with removing a listing and blocking a server. #}
+{% extends "shell.html" %}
+{% from "macros.html" import action, search %}
+{% block page %}
+{% if servers %}{{ search("servers", "Search by id or name") }}{% endif %}
+    <ul class="manage-list" id="servers">
+      {% for s in servers %}
+      <li class="manage-item">
+        <div class="manage-meta">
+          <span class="manage-title"><code>{{ s.id }}</code>
+            {% if s.name %}<span class="chip chip--muted">{{ s.name }}</span>{% endif %}
+            <span class="chip{% if not s.online %} chip--muted{% endif %}">{{ "Online" if s.online else "Offline" }}</span></span>
+          <span class="manage-sub">Its record last refreshed {{ s.refreshed | when }}</span>
+        </div>
+        <div class="person-actions">
+          {{ action("Remove", "/admin/servers/" ~ s.id ~ "/remove", confirm="Remove", done="Listing removed") }}
+          {{ action("Block", "/admin/servers/" ~ s.id ~ "/block", done="Blocked") }}
+        </div>
+      </li>
+      {% else %}
+      <li class="manage-item hint">No server is listed here yet.</li>
+      {% endfor %}
+    </ul>
+    <p class="hint connect-note">Remove forgets a listing; the server lists itself again when its gate next
+      sends its record, within minutes. Block keeps a server off this Connect, and releases its name.</p>
+
+    {% if blocked %}
+    <p class="setting-label setting-label--spaced">Blocked</p>
+    <ul class="manage-list">
+      {% for b in blocked %}
+      <li class="manage-item">
+        <div class="manage-meta">
+          <span class="manage-title"><code>{{ b.id }}</code></span>
+          <span class="manage-sub">Blocked {{ b.blocked_at | when }}</span>
+        </div>
+        <div class="person-actions">{{ action("Unblock", "/admin/servers/" ~ b.id ~ "/unblock", done="Unblocked") }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+{% endblock %}

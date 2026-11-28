@@ -1,0 +1,16 @@
+{# Signing in to the console. With no admin yet, it says where the link that
+   makes the first one is. #}
+{% extends "card.html" %}
+{% from "macros.html" import field, submit %}
+{% block card %}
+    <form class="auth-form" data-post="/admin/login" data-then="/admin">
+      {{ field("Email", "email", type="email", autocomplete="username") }}
+      {{ field("Password", "password", type="password", autocomplete="current-password") }}
+      <p class="form-error" role="alert" hidden></p>
+      {{ submit("Sign in", "Signing in…") }}
+    </form>
+    {% if not has_admins %}
+    <p class="auth-alt">There is no admin yet. Connect wrote a one-time link that makes the first one to its log:
+      <code>docker compose logs connect</code></p>
+    {% endif %}
+{% endblock %}

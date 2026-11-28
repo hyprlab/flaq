@@ -1,0 +1,36 @@
+{# The console's frame: the rail of sections (views.rs NAV) and the page. #}
+{% extends "frame.html" %}
+{% block bodyclass %}admin-body{% endblock %}
+{% block body %}
+<div class="admin-shell">
+  <nav class="admin-rail" aria-label="Connect admin">
+    <div class="admin-rail-head">
+      <a class="brand admin-brand" href="/admin">
+        <img class="mark" src="/admin/static/img/icon-128.png" alt="" width="128" height="128">
+        <span class="wordmark">Connect</span>
+        <span class="chip chip--muted">Admin</span>
+      </a>
+      <button class="btn btn--ghost admin-back" type="button" data-post="/admin/logout" data-then="/admin/login">
+        {{ icon("sign-out") }}<span>Sign out</span>
+      </button>
+    </div>
+    <div class="nav-primary admin-nav">
+      {% for href, name, label, glyph in nav %}
+      <a class="navitem{% if name == section %} is-active{% endif %}" href="{{ href }}"
+         {%- if name == section %} aria-current="page"{% endif %}>{{ icon(glyph) }}<span>{{ label }}</span></a>
+      {% endfor %}
+    </div>
+    <div class="admin-rail-foot">
+      <span class="connect-me">Signed in as {{ me.name }}</span>
+      <a class="navitem" href="/" target="_blank" rel="noopener">{{ icon("external") }}<span>Public page</span></a>
+    </div>
+  </nav>
+  <main class="admin-main">
+    <header class="admin-head">
+      <h1 class="admin-title">{{ title }}</h1>
+      <p class="admin-lede">{{ lede }}</p>
+    </header>
+{% block page %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

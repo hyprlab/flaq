@@ -36,6 +36,12 @@ pub fn spki_of(cert: &[u8]) -> Result<Vec<u8>> {
     Ok(parsed.public_key().raw.to_vec())
 }
 
+/// When a certificate stops being valid, in seconds since 1970.
+pub fn not_after(cert: &[u8]) -> Option<i64> {
+    let (_, parsed) = x509_parser::parse_x509_certificate(cert).ok()?;
+    Some(parsed.validity().not_after.timestamp())
+}
+
 /// Accepts exactly one key, whatever the certificate around it says.
 #[derive(Debug)]
 pub struct Pinned {
@@ -164,6 +170,7 @@ mod tests {
         assert!(pinned.verify_server_cert(&cert, &[], &name, &[], UnixTime::now()).is_ok());
         let (other, _) = certificate(&new_key());
         assert!(pinned.verify_server_cert(&other, &[], &name, &[], UnixTime::now()).is_err());
+        assert!(not_after(&cert).is_some_and(|t| t > 0) && not_after(b"not a certificate").is_none());
     }
 
     /// TLS between a client trusting only `root` and a server sending `chain`.

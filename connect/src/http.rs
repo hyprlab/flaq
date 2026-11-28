@@ -7,8 +7,9 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
-use axum::extract::{DefaultBodyLimit, Path, State};
+use axum::extract::{DefaultBodyLimit, FromRequestParts, Path, State};
 use axum::http::StatusCode;
+use axum::http::request::Parts;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
@@ -23,7 +24,7 @@ use tokio_rustls::TlsAcceptor;
 
 use crate::Connect;
 use crate::gates::Admitted;
-use crate::{names, pages};
+use crate::{names, pages, stats};
 
 /// Admission requests one address may make a minute.
 const MOST_ASKS: u32 = 30;
@@ -33,14 +34,33 @@ type Shared = State<Arc<Connect>>;
 #[derive(Clone, Copy)]
 struct Peer(IpAddr);
 
+/// Who is asking: the connection's address or, behind a reverse proxy the
+/// operator trusts (CONNECT_TRUST_PROXY), the last address it added to
+/// X-Forwarded-For.
+pub struct Client(pub IpAddr);
+
+impl FromRequestParts<Arc<Connect>> for Client {
+    type Rejection = std::convert::Infallible;
+
+    async fn from_request_parts(parts: &mut Parts, connect: &Arc<Connect>) -> Result<Self, Self::Rejection> {
+        let peer = parts.extensions.get::<Peer>().map_or(IpAddr::from([0, 0, 0, 0]), |p| p.0);
+        if !connect.config.trust_proxy {
+            return Ok(Client(peer));
+        }
+        let forwarded = parts.headers.get_all("x-forwarded-for").iter().filter_map(|v| v.to_str().ok());
+        let last = forwarded.flat_map(|v| v.split(',')).filter_map(|a| a.trim().parse::<IpAddr>().ok()).next_back();
+        Ok(Client(last.map_or(peer, |ip| ip.to_canonical())))
+    }
+}
+
 fn error(status: StatusCode, text: &str) -> Response {
     (status, Json(json!({"error": text}))).into_response()
 }
 
 async fn well_known(State(c): Shared) -> Response {
-    let c = &c.config;
-    Json(json!({"kind": "connect", "version": 1, "quic_port": c.quic_port, "operator": c.operator,
-                "policy_url": c.policy_url}))
+    let face = pages::Face::of(&c);
+    Json(json!({"kind": "connect", "version": 1, "quic_port": c.config.quic_port, "operator": face.operator,
+                "policy_url": face.policy_url}))
     .into_response()
 }
 
@@ -62,20 +82,22 @@ fn too_many(ip: IpAddr) -> bool {
     *count > MOST_ASKS
 }
 
-async fn admit(
-    State(c): Shared,
-    Extension(peer): Extension<Peer>,
-    Path(id): Path<String>,
-    body: Json<Request>,
-) -> Response {
+async fn admit(State(c): Shared, Client(ip): Client, Path(id): Path<String>, body: Json<Request>) -> Response {
     let Json(request) = body;
     if request.id != id {
         return error(StatusCode::BAD_REQUEST, "The request is for another server.");
     }
-    if too_many(peer.0) {
+    if too_many(ip) {
         return error(StatusCode::TOO_MANY_REQUESTS, "Too many attempts. Wait a minute and try again.");
     }
-    match c.gates.admit(request).await {
+    let admitted = c.gates.admit(request).await;
+    let kind = match admitted {
+        Admitted::Answer(_) => stats::ADMITTED,
+        Admitted::Refused => stats::REFUSED,
+        Admitted::Offline => stats::OFFLINE,
+    };
+    stats::count(&c.store, kind);
+    match admitted {
         Admitted::Answer(sealed) => Json(sealed).into_response(),
         Admitted::Refused => error(
             StatusCode::FORBIDDEN,
@@ -108,11 +130,11 @@ async fn invite(State(c): Shared, Path(id): Path<String>) -> Response {
     if !looks_like_id(&id) {
         return pages::not_found("That isn't a Flaq invite link.");
     }
-    pages::invite(&c.config, &id)
+    pages::invite(&pages::Face::of(&c), &id)
 }
 
 async fn home(State(c): Shared) -> Response {
-    pages::home(&c.config)
+    pages::home(&pages::Face::of(&c))
 }
 
 pub fn router(connect: Arc<Connect>) -> Router {
@@ -123,6 +145,7 @@ pub fn router(connect: Arc<Connect>) -> Router {
         .route("/v1/servers/{id}/admit", post(admit))
         .route("/v1/names/{name}", get(name))
         .route("/s/{id}", get(invite))
+        .nest("/admin", crate::console::router())
         .route("/{name}", get(named))
         .fallback(|| async { pages::not_found("There is no page at this address.") })
         .layer(DefaultBodyLimit::max(8 * 1024))

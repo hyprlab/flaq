@@ -269,13 +269,36 @@ fill in `.env`:
 | Variable | |
 | --- | --- |
 | `CONNECT_HOST` | Its host name. Invite links name it, and servers prove their keys to it by name, so choose it for good |
-| `CONNECT_OPERATOR`, `CONNECT_POLICY_URL` | Who runs it and its policy, for anyone who asks (optional) |
+| `CONNECT_OPERATOR`, `CONNECT_POLICY_URL` | Who runs it and its policy, for anyone who asks (optional; the console can change them later) |
 | `CONNECT_DOWNLOAD_URL` | Where invite links send people without the app; Flaq's releases page by default |
 
 ```sh
 docker compose up -d
 curl -s https://connect.example.com/.well-known/flaq    # {"kind":"connect",...}
+docker compose logs connect                             # the link that makes the first admin
 ```
+
+### The console
+
+Connect's console is at `https://connect.example.com/admin`. It shows what
+Connect is doing (counts only: it never shows where a server or an app
+connects from), the servers listed and the names they go by, and its
+settings and admins. From it you remove a listing, block a server, and
+suspend or release a name.
+
+Nobody can sign in until the first admin exists. At its first start Connect
+writes a one-time link to its log, good for a day, which makes the first
+admin account: open it from `docker compose logs connect`. A restart before
+it is used writes a new one. More admins get links of their own from
+Settings, and anyone who can reach the server can always make one:
+
+```sh
+docker exec flaq-connect flaq-connect admin link     # a one-time link that makes an admin
+docker exec flaq-connect flaq-connect admin list     # the admins
+```
+
+That is also the way back in after a forgotten password: make a link, make
+a new account, and remove the old one in Settings.
 
 ### Behind a reverse proxy
 
@@ -295,10 +318,11 @@ other sites, it can carry Connect's HTTPS side too:
    again after each renewal: the servers and apps check it on the UDP side,
    where the proxy isn't in between.
 
-Behind a proxy, Connect sees the proxy's address for every HTTPS request, so
-its limit of 30 admission requests a minute from one address is shared by
-everyone. That is plenty for a Connect with a few servers, not for a busy
-one.
+5. Set `CONNECT_TRUST_PROXY=1` in `.env`: Connect then takes who is asking
+   from the `X-Forwarded-For` the proxy adds, instead of the proxy's own
+   address, for its limits on admissions and on sign-in attempts. Set it only
+   when Connect's HTTPS port is reachable through the proxy alone, or anyone
+   could claim any address.
 
 ### Using it
 
@@ -307,8 +331,8 @@ one.
   lead there.
 - **An app** needs nothing to follow an invite link. To find servers by their
   name alone on it, add it in the app's App settings, Flaq Connect.
-- **Names** are first come, first served. As the operator you can list,
-  suspend or release them:
+- **Names** are first come, first served. Suspend or release one in the
+  console's Names, or from the command line:
 
   ```sh
   docker exec flaq-connect flaq-connect names                 # every name, its server, its contact
@@ -316,7 +340,7 @@ one.
   docker exec flaq-connect flaq-connect names release NAME
   ```
 
-- **Back up** the `connect-data` volume for its names. The records in it
+- **Back up** the `connect-data` volume for its names, settings and admins. The records in it
   come back by themselves, since each server sends its own again every few
   minutes.
 
