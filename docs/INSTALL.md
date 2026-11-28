@@ -386,9 +386,19 @@ above again, or `sudo chown 1000 certs/*.pem`.
 
 **A server or an app on the same network as your Connect can't reach it,
 though everyone outside can.** The router doesn't send traffic for its own
-public address back inside (NAT loopback, or hairpinning). Turn that on in
-the router if it can, or have the local DNS answer the Connect's host name
-with the machine's LAN address.
+public address back inside (NAT loopback, or hairpinning). Turn it on in the
+router, for UDP as well as TCP: on pfSense, System, Advanced, Firewall & NAT,
+NAT Reflection mode "Pure NAT" (the proxy mode carries TCP only) with
+"Enable automatic outbound NAT for Reflection" ticked. When Connect's HTTPS
+and UDP are on one machine, the local DNS answering its host name with that
+machine's LAN address works too; behind a reverse proxy on another machine
+it can't, since one name would need two addresses.
+
+A server behind the same router as the Connect still looks to the Connect
+like a private address, so the Connect can't confirm a way in from the
+internet for it or help apps punch through to it. Forward the server's UDP
+4433 (with reflection), or test with the server and the Connect on different
+networks.
 
 **An invite link opens in the browser but the app can't join.** The app
 reached the Connect but not the server: the server is offline (the app says
