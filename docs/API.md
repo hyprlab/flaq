@@ -29,10 +29,15 @@ platform's secure storage, and sends the token with every request:
 ```
 GET  /api/v1/auth/prelogin?email=ana@example.com   → {"salt": "...", "iterations": 600000}
 POST /api/v1/auth/token   {"email": "...", "auth": "<derived>", "device": "Ana's MacBook"}
-→ 201 {"token": "flaq_...", "user": {me}, "identity": {identity}}
+→ 201 {"token": "flaq_...", "user": {me}, "identity": {identity},
+       "device_id": 12, "route_secret": "<32 bytes, base64url>"}
 
 Authorization: Bearer flaq_...
 ```
+
+`device_id` and `route_secret` are what this app proves to reach the server
+through Flaq Connect ([CONNECT.md](CONNECT.md#reaching-a-server-admission));
+an app keeps the secret with its token.
 
 **Identity**: `public_key`, `signing_key`, `key_backup` (null for an account
 that has never signed in, or after a reset: then the app makes the identity

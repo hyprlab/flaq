@@ -60,4 +60,10 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("DROP TABLE push_subscriptions"))
         db.session.commit()
         app.logger.info("migrated: dropped push_subscriptions")
+
+    # 2.0: each app's route secret, for reaching the server through Flaq Connect.
+    if "route_secret" not in columns("api_tokens"):
+        db.session.execute(text("ALTER TABLE api_tokens ADD COLUMN route_secret VARCHAR(64) NOT NULL DEFAULT ''"))
+        db.session.commit()
+        app.logger.info("migrated: added api_tokens.route_secret")
     # fmt: on

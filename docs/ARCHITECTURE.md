@@ -55,6 +55,8 @@ server/flaq/
   tokens.py, emoji.py, instance.py, bootstrap.py
                    the /api/v1 routes, by concern; tokens.py signs apps in and up
   serverkey.py     the server's own key, and the id the apps know it by
+  connect.py       listing on Flaq Connect: the console's settings, the invite secret
+  gate_api.py      what the gate asks on loopback (/internal/gate), behind the gate token
   site.py          the public page at /
   admin_pages.py   the admin console's pages under /admin; admin.py has its JSON routes
   auth.py          who is signed in: apps by token, the console by cookie, its sign-in

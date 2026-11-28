@@ -1,0 +1,138 @@
+"""Listing this server on Flaq Connect (docs/CONNECT.md), from the admin
+console's Connect page: whether it is listed, on which Connects, who may
+learn its address (invite links only, or anyone with its name), and the
+invite secret, which Reset invite link and every deactivation replace.
+
+The gate (gate/) does the listing; it reads these through gate_api.py and
+writes how it is doing to gate-status.json in the data directory, shown on
+the page. Nothing here is sent to a Connect by the server itself.
+"""
+
+import base64
+import json
+import re
+import secrets
+import time
+from pathlib import Path
+
+from flask import Blueprint, current_app, jsonify
+
+from . import serverkey
+from .models import get_setting, int_setting, set_setting
+from .security import admin_required
+from .validation import json_body, refuse
+
+#: Until Flaq's own Connect has its domain, the one a new listing starts with.
+DEFAULT_CONNECT = "connect.flaq.example"
+MOST_CONNECTS = 5
+STATUS_FILE = "gate-status.json"
+#: The gate rewrites its status every half minute; older means it stopped.
+STATUS_STALE = 120
+HOST_RE = re.compile(
+    r"^(?=.{1,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:\d{1,5})?$"
+)
+
+bp = Blueprint("connect", __name__, url_prefix="/admin/connect")
+
+
+def b64e(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def listed() -> bool:
+    return get_setting("connect_on") == "1"
+
+
+def hosts() -> list[str]:
+    raw = get_setting("connect_hosts")
+    return raw.split() if raw is not None else [DEFAULT_CONNECT]
+
+
+def access() -> str:
+    return "public" if get_setting("connect_access") == "public" else "invite"
+
+
+def invite_secret() -> str:
+    """32 random bytes, base64url: made the first time it is asked for."""
+    secret = get_setting("invite_secret")
+    if not secret:
+        secret = b64e(secrets.token_bytes(32))
+        set_setting("invite_secret", secret)
+    return secret
+
+
+def invite_epoch() -> int:
+    return int_setting("invite_epoch", 1)
+
+
+def reset_invite() -> None:
+    """Every invite link given out so far stops working."""
+    set_setting("invite_secret", b64e(secrets.token_bytes(32)))
+    set_setting("invite_epoch", str(invite_epoch() + 1))
+
+
+def invite_link() -> str:
+    return f"https://{hosts()[0]}/s/{serverkey.server_id()}#k={invite_secret()}" if hosts() else ""
+
+
+def gate_status() -> dict | None:
+    """What the gate last said about itself, unless it is too old to trust."""
+    path = Path(current_app.config["DATA_DIR"]) / STATUS_FILE
+    try:
+        if time.time() - path.stat().st_mtime > STATUS_STALE:
+            return None
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def state_json() -> dict:
+    return {
+        "on": listed(),
+        "hosts": hosts(),
+        "access": access(),
+        "invite_link": invite_link(),
+        "id": serverkey.server_id(),
+        "gate": gate_status(),
+    }
+
+
+def _clean_hosts(value) -> list[str]:
+    if not isinstance(value, list | str):
+        refuse("List the Connects as host names.")
+    found = value.split() if isinstance(value, str) else [str(h).strip() for h in value]
+    found = list(dict.fromkeys(h.lower().removeprefix("https://").rstrip("/") for h in found if h))
+    for host in found:
+        if not HOST_RE.match(host):
+            refuse(f"{host} isn't a host name, such as connect.example.com.")
+    if len(found) > MOST_CONNECTS:
+        refuse(f"List this server on at most {MOST_CONNECTS} Connects.")
+    return found
+
+
+@bp.post("")
+@admin_required
+def save():
+    """{on, hosts, access}: any of them; each is saved as it passes."""
+    data = json_body()
+    if "hosts" in data:
+        found = _clean_hosts(data["hosts"])
+        if not found and (data.get("on") or (listed() and "on" not in data)):
+            refuse("Name at least one Connect to list this server on.")
+        set_setting("connect_hosts", " ".join(found))
+    if "access" in data:
+        if data["access"] not in ("invite", "public"):
+            refuse("Choose invite links only or anyone with the name.")
+        set_setting("connect_access", data["access"])
+    if "on" in data:
+        if data["on"] and not hosts():
+            refuse("Name at least one Connect to list this server on.")
+        set_setting("connect_on", "1" if data["on"] else "0")
+    return jsonify(connect=state_json())
+
+
+@bp.post("/invite/reset")
+@admin_required
+def reset():
+    reset_invite()
+    return jsonify(connect=state_json())

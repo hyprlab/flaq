@@ -1,0 +1,57 @@
+{% extends "admin/base.html" %}
+{% block lede %}<p class="admin-lede">For a server without a domain of its own, such as one at home.
+  Changes save as you make them.</p>{% endblock %}
+{% block page %}
+    <label class="check pref-row">
+      <input type="checkbox" id="connect-on" {{ 'checked' if connect.on }}>
+      <span><b>List this server on Flaq Connect</b> People add it in the {{ app_name }} app by an invite
+        link instead of an address. Messages, files and sign-ins go straight between the apps and this
+        server; a Connect only helps them find it, and never stores its address.</span>
+    </label>
+
+    <p class="setting-label setting-label--spaced">Invite link</p>
+    <div class="field invite-row">
+      <input id="connect-invite" readonly value="{{ connect.invite_link }}" spellcheck="false">
+      <button class="btn btn--ghost" type="button" id="connect-copy">{{ icon("link") }}<span>Copy</span></button>
+      <button class="btn btn--ghost" type="button" id="connect-reset">{{ icon("refresh") }}<span>Reset</span></button>
+    </div>
+    <p class="hint">Anyone with this link can reach this server, then create an account if sign-up is open,
+      or sign in. Reset makes every link given out so far stop working; it also changes by itself whenever
+      someone is deactivated. Apps already signed in keep working either way.</p>
+
+    <p class="setting-label setting-label--spaced">Who can find it</p>
+    <label class="check pref-row">
+      <input type="radio" name="connect-access" value="invite" {{ 'checked' if connect.access == 'invite' }}>
+      <span><b>People with an invite link</b> and apps already signed in. Knowing the server's name or id
+        isn't enough to learn its address.</span>
+    </label>
+    <label class="check pref-row">
+      <input type="radio" name="connect-access" value="public" {{ 'checked' if connect.access == 'public' }}>
+      <span><b>Anyone who knows its name or id</b> They can learn this server's internet address,
+        which for a server at home is the home's.</span>
+    </label>
+
+    <p class="setting-label setting-label--spaced">Connects</p>
+    <label class="field">
+      <span class="field-label">Listed on, one per line</span>
+      <textarea id="connect-hosts" rows="3" spellcheck="false">{{ connect.hosts | join("\n") }}</textarea>
+    </label>
+    <p class="hint">More than one keeps the server findable while one is down. A Connect can't change
+      the listing: it is signed with this server's own key, id <code>{{ connect.id }}</code>.</p>
+
+    <p class="setting-label setting-label--spaced">Status</p>
+    {% if connect.gate %}
+    <ul class="gate-status">
+      {% for c in connect.gate.connects %}
+      <li><span class="chip {{ '' if c.state == 'listed' else 'chip--muted' }}">{{ c.state | capitalize }}</span>
+        <span>{{ c.host }}{% if c.error %}: {{ c.error }}{% endif %}</span></li>
+      {% endfor %}
+    </ul>
+    {% set ways = connect.gate.routes | length %}
+    <p class="hint">{{ ways }} way{{ '' if ways == 1 else 's' }} in from the internet checked
+      {%- if ways %}: {{ connect.gate.routes | map(attribute='addr') | join(', ') }}{% endif %}.</p>
+    {% else %}
+    <p class="hint">The gate isn't running, so the server isn't listed anywhere yet. It runs beside the
+      server in the Docker image and needs UDP port 4433 forwarded to it.</p>
+    {% endif %}
+{% endblock %}

@@ -6,7 +6,7 @@ from flask import Blueprint, current_app, jsonify
 from flask_login import current_user
 from sqlalchemy import func
 
-from . import epochs, events, people_status
+from . import connect, epochs, events, people_status
 from .models import ApiToken, Conversation, File, Membership, Message, User, db, set_setting
 from .models.base import iso
 from .passwords import clean_auth
@@ -154,4 +154,6 @@ def set_active(user_id):
         epochs.needs_rotation(
             cid for (cid,) in db.session.query(Membership.conversation_id).filter_by(user_id=user.id)
         )
+        # Invite links they may have kept stop leading to this server.
+        connect.reset_invite()
     return jsonify(ok=True, active=user.is_active)

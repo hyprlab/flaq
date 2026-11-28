@@ -12,6 +12,7 @@ in admin.py and turnstile.py, so apps and scripts can use them too.
 from flask import Blueprint, current_app, render_template, url_for
 
 from . import admin, instance, serverkey, turnstile
+from . import connect as connect_settings
 from .auth import registration_open
 from .models import db, int_setting
 from .security import admin_required
@@ -25,6 +26,7 @@ SECTIONS = (
     ("overview", "Overview", "activity"),
     ("people", "People", "people"),
     ("settings", "Server settings", "sliders"),
+    ("connect", "Flaq Connect", "link"),
     ("security", "Security", "security"),
 )
 
@@ -73,6 +75,12 @@ def settings():
         inst_upload=int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),
         server=instance.server_json(),
     )
+
+
+@bp.get("/connect")
+@admin_required
+def connect():
+    return _page("connect", connect=connect_settings.state_json())
 
 
 @bp.get("/security")

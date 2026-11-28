@@ -20,10 +20,12 @@ from . import (
     bootstrap,
     cli,
     commands,
+    connect,
     conversations,
     emoji,
     errors,
     files,
+    gate_api,
     health,
     instance,
     keys,
@@ -72,6 +74,8 @@ BLUEPRINTS = (
     lists.bp,
     emoji.bp,
     instance.bp,
+    connect.bp,
+    gate_api.bp,
 )
 
 

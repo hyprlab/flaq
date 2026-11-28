@@ -96,3 +96,8 @@
 /setup GET setup.wizard
 /setup POST setup.submit
 /static/<path:filename> GET static
+/admin/connect GET admin_pages.connect
+/admin/connect POST connect.save
+/admin/connect/invite/reset POST connect.reset
+/internal/gate/device/<int:token_id> GET gate_api.device
+/internal/gate/state GET gate_api.state

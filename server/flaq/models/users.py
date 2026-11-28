@@ -133,6 +133,8 @@ class ApiToken(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     token_hash = db.Column(db.String(64), unique=True, nullable=False)
     name = db.Column(db.String(120), default="", nullable=False)  # the device, as the app names it
+    # What the app proves to reach the server through Flaq Connect (docs/CONNECT.md).
+    route_secret = db.Column(db.String(64), default="", nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
     last_used_at = db.Column(db.DateTime)
 

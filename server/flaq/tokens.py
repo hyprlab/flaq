@@ -14,6 +14,7 @@ from flask_login import current_user, login_required
 
 from . import passwords, people_status
 from .auth import DEACTIVATED, THROTTLED, bearer_token, registration_open, sign_up_problem
+from .connect import b64e
 from .keys import identity_json
 from .models import ApiToken, User, db
 from .models.base import iso
@@ -43,13 +44,20 @@ def create():
 
 
 def _issue(user: User, data: dict):
-    """A new token for this app, shown only in this answer."""
+    """A new token for this app, shown only in this answer, with the route
+    secret it reaches the server by through Flaq Connect (docs/CONNECT.md)."""
     token = "flaq_" + secrets.token_urlsafe(32)
-    db.session.add(
-        ApiToken(user_id=user.id, token_hash=ApiToken.digest(token), name=str(data.get("device") or "")[:120])
+    route = b64e(secrets.token_bytes(32))
+    made = ApiToken(
+        user_id=user.id,
+        token_hash=ApiToken.digest(token),
+        name=str(data.get("device") or "")[:120],
+        route_secret=route,
     )
+    db.session.add(made)
     db.session.commit()
-    return jsonify(token=token, user=me_json(user), identity=identity_json(user)), 201
+    body = {"token": token, "user": me_json(user), "identity": identity_json(user)}
+    return jsonify(body | {"device_id": made.id, "route_secret": route}), 201
 
 
 @bp.post("/register")
