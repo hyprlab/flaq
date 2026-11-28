@@ -47,8 +47,9 @@ commit_messages() {
 }
 
 static() {
-    step "ruff check";            "$py" -m ruff check .
-    step "ruff format --check";   "$py" -m ruff format --check .
+    # No cache: a stale one passed a file here that CI, starting clean, refused.
+    step "ruff check";            "$py" -m ruff check --no-cache .
+    step "ruff format --check";   "$py" -m ruff format --check --no-cache .
     step "check-code";            "$py" tools/check-code.py
     step "check-docs";            "$py" tools/check-docs.py
     step "commit messages";       commit_messages

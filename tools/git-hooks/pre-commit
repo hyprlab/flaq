@@ -25,8 +25,8 @@ if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.py$|^pyproject
         echo "pre-commit: ruff is not installed: .venv/bin/pip install -r requirements-dev.txt" >&2
         exit 1
     fi
-    "$ruff" check --quiet . || { echo "pre-commit: ruff check failed; try: $ruff check --fix ." >&2; exit 1; }
-    "$ruff" format --check --quiet . || { echo "pre-commit: not formatted; run: $ruff format ." >&2; exit 1; }
+    "$ruff" check --quiet --no-cache . || { echo "pre-commit: ruff check failed; try: $ruff check --fix ." >&2; exit 1; }
+    "$ruff" format --check --quiet --no-cache . || { echo "pre-commit: not formatted; run: $ruff format ." >&2; exit 1; }
 fi
 
 "$py" tools/check-code.py >/dev/null
