@@ -181,7 +181,7 @@ impl Workspace {
                 cx.notify();
             }));
         let admin = me.is_admin.then(|| {
-            let url = format!("{}/admin", self.client.server());
+            let url = crate::servers::admin_url(self.client.server());
             option(p, "me-admin", "admin", "Server admin".into()).on_click(cx.listener(move |this, _, _, cx| {
                 this.close_me_menu(cx);
                 cx.open_url(&url);

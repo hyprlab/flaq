@@ -21,6 +21,11 @@ pub fn host(server: &str) -> &str {
     server.split("://").nth(1).unwrap_or(server).trim_end_matches('/')
 }
 
+/// The server's admin console, opened in the browser.
+pub fn admin_url(server: &str) -> String {
+    format!("{}/admin", server.trim_end_matches('/'))
+}
+
 /// What to call a server: its own name, or, while it has the default one,
 /// the telling part of its address (flaq.hyprlab.co: Hyprlab).
 pub fn label(info: &ServerInfo, server: &str) -> String {

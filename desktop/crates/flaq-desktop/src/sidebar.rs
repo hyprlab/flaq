@@ -186,7 +186,8 @@ impl Workspace {
     fn account_row(&self, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let me = &self.me;
-        let face = avatar(Some(me), me.id, 36.).relative().child(presence(&p, self.connected && !me.away, p.panel, px(11.)));
+        let face =
+            avatar(Some(me), me.id, 36.).relative().child(presence(&p, self.connected && !me.away, p.panel, px(11.)));
         let meta = div()
             .flex()
             .flex_col()
