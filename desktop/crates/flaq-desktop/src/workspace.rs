@@ -263,19 +263,6 @@ impl Workspace {
         })
     }
 
-    /// The sidebar's sun and moon: the other theme, kept on the account.
-    pub fn toggle_theme(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let theme = if crate::palette::palette(cx).dark { "light" } else { "dark" };
-        crate::palette::set_preference(theme, window, cx);
-        self.me.theme = Some(theme.to_owned());
-        let client = self.client.clone();
-        let body = serde_json::json!({"theme": theme});
-        cx.background_spawn(io(async move {
-            let _ = client.act(flaq_core::api::Method::PATCH, "/api/v1/me", Some(&body)).await;
-        }))
-        .detach();
-    }
-
     pub fn sign_out(&mut self, cx: &mut Context<Self>) {
         let client = self.client.clone();
         cx.background_spawn(io(async move {
@@ -293,7 +280,8 @@ impl Workspace {
 
     pub fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (client, me) = (self.client.clone(), self.me.clone());
-        let view = cx.new(|cx| Settings::new(client, me, window, cx));
+        let name = crate::servers::label(&self.server, self.client.server());
+        let view = cx.new(|cx| Settings::new(client, name, me, window, cx));
         let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| match ev {
             SettingsEvent::Close => this.close_overlay(window, cx),
             SettingsEvent::Saved(user) => {

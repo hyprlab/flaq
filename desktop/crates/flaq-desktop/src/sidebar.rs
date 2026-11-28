@@ -210,10 +210,6 @@ impl Workspace {
             .border_color(p.line)
             .child(div().flex().flex_1().min_w_0().items_center().gap(px(9.)).child(face).child(meta))
             .child(
-                clickable(iconbtn(&p, "theme", if p.dark { "sun" } else { "moon" }, 20.), p.hover)
-                    .on_click(cx.listener(|this, _, window, cx| this.toggle_theme(window, cx))),
-            )
-            .child(
                 clickable(iconbtn(&p, "settings", "settings", 20.), p.hover)
                     .on_click(cx.listener(|this, _, window, cx| this.open_settings(window, cx))),
             )

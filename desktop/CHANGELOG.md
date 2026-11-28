@@ -13,12 +13,13 @@ same [API](../docs/API.md). The format follows
 - A desktop app for Linux, as an AppImage, drawn natively rather than in a browser
 - Signing in to several Flaq servers at once, and staying signed in to them between runs
 - The server rail at the left edge: each server's own icon and name, unread and mention counts on the ones you aren't looking at, and a plus to add a server
-- The sidebar: channels, direct messages, unread and mention counts, presence, and the theme kept on your account
+- The sidebar: channels, direct messages, unread and mention counts, and presence
 - Conversations opened end to end, with the web app's formatting, mentions, quotes, code, links and thread summaries
 - Sending messages, with mentions of people and channels
 - Live updates, reconnecting by themselves when the connection drops
 - A window frame like GNOME's own apps: rounded corners, square only when maximized or fullscreen, and round minimize, maximize and close buttons where the desktop puts them
-- Settings: your name, username and title, the theme (light, dark or the system's), the apps signed in to your account with a way to sign each out, and the app's version
+- App settings, from the gear at the foot of the server rail: the theme (light, dark or the system's) for every server, the servers you're signed in to with a way to sign out of each, and the app's version
+- Each server's settings, from the gear in its sidebar: your name, username and title there, and the apps signed in to your account with a way to sign each out
 - Starting a direct or group message with the pencil or the plus beside Direct messages, and creating a channel, public or private, with the plus beside Channels
 - The Channels view, to find, join and open channels, and the People view, to find anyone and message them
 - The Threads, Activity and Saved views: the threads you follow with their latest replies, mentions of you and reactions to your messages, and what you saved, each opening its conversation

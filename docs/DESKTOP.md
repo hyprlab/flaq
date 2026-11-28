@@ -19,8 +19,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   set them (`GET /api/v1/server`); the one on screen marked; unread dots and
   mention counts on the others, which stay connected; and a plus to sign in
   to one more. Signing out of a server takes it off the rail.
-- The sidebar: channels, direct messages, unread and mention counts,
-  presence, and the light, dark or system theme kept on your account.
+- The sidebar: the server's name and icon, channels, direct messages,
+  unread and mention counts, and presence.
 - Conversations: messages opened end to end, with the web client's
   formatting, mentions, quotes, code, links, day dividers and thread
   summaries; messages whose key hasn't arrived yet open by themselves when it
@@ -34,8 +34,13 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   fetched by flaq-core's `lists`).
 - New conversations: a direct or group message (`new_dm.rs`) and a channel,
   public or private (`new_channel.rs`), in the dialog frame of `dialog.rs`.
-- Settings: profile (name, username, title), the theme, the apps signed in
-  to the account (signing one out), and About. Notifications, Account and
+- Settings in two places, in one frame (`settings_frame.rs`). The gear at
+  the foot of the rail is the app's (`app_settings.rs`): the theme, light,
+  dark or the system's, kept on this computer for every server rather than
+  on any account; the servers signed in to, each with Sign out, and adding
+  one; and About. The gear in a server's sidebar is that server's
+  (`settings.rs`): your profile there (name, username, title) and the apps
+  signed in to your account (signing one out); Notifications, Account and
   Emoji are listed but not built.
 
 The thread pane, reactions, files, search, the rest of settings,

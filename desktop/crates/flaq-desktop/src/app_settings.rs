@@ -1,0 +1,169 @@
+//! The app's own settings, from the gear at the foot of the server rail:
+//! its theme, the servers it's signed in to, and its version. A server's
+//! settings (your profile and devices on it) are behind the gear in its
+//! sidebar instead (settings.rs).
+
+use gpui_kit::prelude::*;
+use gpui_kit::{Context, Div, FontWeight, Window, div, px};
+
+use crate::app::{FlaqApp, State};
+use crate::dialog::keep_focus;
+use crate::palette::{Palette, palette};
+use crate::servers::{face, host};
+use crate::settings_frame::{Pane, card, hint, nav_row, rail};
+use crate::ui::{clickable, ghost, label, mark};
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum AppSection {
+    Appearance,
+    Servers,
+    About,
+}
+
+impl AppSection {
+    fn about(self) -> (&'static str, &'static str) {
+        match self {
+            AppSection::Appearance => ("Appearance", "sliders"),
+            AppSection::Servers => ("Servers", "devices"),
+            AppSection::About => ("About", "about"),
+        }
+    }
+}
+
+const THEMES: [(&str, &str); 3] = [("light", "Light"), ("dark", "Dark"), ("system", "System")];
+
+impl FlaqApp {
+    pub fn open_app_settings(&mut self, section: AppSection, window: &mut Window, cx: &mut Context<Self>) {
+        self.app_settings = Some(section);
+        self.settings_focus.focus(window, cx);
+        cx.notify();
+    }
+
+    fn close_app_settings(&mut self, cx: &mut Context<Self>) {
+        self.app_settings = None;
+        cx.notify();
+    }
+
+    fn set_theme(&mut self, theme: &'static str, window: &mut Window, cx: &mut Context<Self>) {
+        self.vault.theme = theme.to_owned();
+        self.save();
+        crate::palette::set_preference(theme, window, cx);
+        cx.notify();
+    }
+
+    fn nav(&self, p: &Palette, section: AppSection, cx: &mut Context<Self>) -> impl IntoElement {
+        let (text, icon_name) = section.about();
+        clickable(nav_row(p, text, icon_name, self.app_settings == Some(section)), p.hover)
+            .on_click(cx.listener(move |this, _, window, cx| this.open_app_settings(section, window, cx)))
+    }
+
+    fn appearance(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        let current = if self.vault.theme.is_empty() { "system" } else { self.vault.theme.as_str() };
+        let choices = THEMES.map(|(value, text)| {
+            let chosen = current == value;
+            clickable(div().id(value), p.hover)
+                .px(px(16.))
+                .py(px(8.))
+                .rounded(px(9.))
+                .text_size(px(14.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .text_color(if chosen { p.ink } else { p.muted })
+                .when(chosen, |d| d.bg(p.selected))
+                .on_click(cx.listener(move |this, _, window, cx| this.set_theme(value, window, cx)))
+                .child(text)
+        });
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(10.))
+            .child(label(p, "Theme"))
+            .child(div().flex().child(
+                div().flex().gap(px(4.)).p(px(4.)).rounded(px(12.)).border_1().border_color(p.line).children(choices),
+            ))
+            .child(hint(p, "For every server in this app. System follows this computer."))
+    }
+
+    fn server_row(&self, p: &Palette, ix: usize, cx: &mut Context<Self>) -> Div {
+        let account = &self.accounts[ix];
+        let entry = account.entry(cx);
+        let status = match &account.state {
+            State::Ready(_) => "Connected".to_owned(),
+            State::Opening => "Opening…".to_owned(),
+            State::SignIn(_) => "Signed out: sign in again from the rail".to_owned(),
+            State::Failed(err) => err.clone(),
+        };
+        let server = account.server.clone();
+        div()
+            .flex()
+            .items_center()
+            .gap(px(12.))
+            .py(px(12.))
+            .border_b_1()
+            .border_color(p.line)
+            .child(face(&entry.label, &entry.server, entry.icon.clone(), 36., 11.))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(px(2.))
+                    .child(div().text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).child(entry.label))
+                    .child(hint(p, format!("{} · {status}", host(&server)))),
+            )
+            .child(
+                ghost(p, ("sign-out-server", ix as u64), "Sign out")
+                    .on_click(cx.listener(move |this, _, window, cx| this.sign_out_of(&server, window, cx))),
+            )
+    }
+
+    fn servers(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        let rows: Vec<_> = (0..self.accounts.len()).map(|ix| self.server_row(p, ix, cx)).collect();
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .child(hint(p, "The Flaq servers this app is signed in to, in the rail's order."))
+            .child(div().flex().flex_col().children(rows))
+            .child(div().pt(px(8.)).flex().child(ghost(p, "settings-add-server", "Add a server").on_click(
+                cx.listener(|this, _, window, cx| {
+                    this.app_settings = None;
+                    this.start_adding(window, cx);
+                }),
+            )))
+    }
+
+    fn about_app(&self, p: &Palette) -> Div {
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(6.))
+            .child(mark(44.))
+            .child(div().mt(px(8.)).text_size(px(18.)).font_weight(FontWeight::EXTRA_BOLD).child("Flaq for desktop"))
+            .child(hint(p, format!("Version {}", env!("CARGO_PKG_VERSION"))))
+            .child(hint(p, "Free software under the GNU AGPL-3.0. Built by Hyprlab."))
+    }
+
+    /// The app's settings over the whole window, when open.
+    pub fn render_app_settings(&self, window: &mut Window, cx: &mut Context<Self>) -> Option<impl IntoElement> {
+        let section = self.app_settings?;
+        keep_focus(&self.settings_focus, window, cx);
+        let p = palette(cx);
+        let rail = rail(&p, "App settings".into(), Some("For every server".into()))
+            .child(self.nav(&p, AppSection::Appearance, cx))
+            .child(self.nav(&p, AppSection::Servers, cx))
+            .child(div().flex_1())
+            .child(self.nav(&p, AppSection::About, cx));
+        let body = match section {
+            AppSection::Appearance => self.appearance(&p, cx),
+            AppSection::Servers => self.servers(&p, cx),
+            AppSection::About => self.about_app(&p),
+        };
+        let this = cx.entity().downgrade();
+        let close = move |_: &mut Window, cx: &mut gpui_kit::App| {
+            let _ = this.update(cx, |this, cx| this.close_app_settings(cx));
+        };
+        let pane = Pane { title: section.about().0, error: None, body };
+        Some(card(&p, "app-settings", rail, pane, &self.settings_focus, close))
+    }
+}

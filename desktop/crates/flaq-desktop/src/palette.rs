@@ -7,7 +7,6 @@ use gpui_kit::{App, Global, Hsla, Rgba, Window, WindowAppearance, rgb, rgba};
 
 #[derive(Clone, Copy)]
 pub struct Palette {
-    pub dark: bool,
     pub accent: Hsla,
     pub accent_fill: Hsla,
     pub accent_ink: Hsla,
@@ -44,7 +43,6 @@ fn ca(hex: u32) -> Hsla {
 }
 
 pub const LIGHT: fn() -> Palette = || Palette {
-    dark: false,
     accent: c(0x5F35F3),
     accent_fill: c(0x5F35F3),
     accent_ink: c(0xFFFFFF),
@@ -70,7 +68,6 @@ pub const LIGHT: fn() -> Palette = || Palette {
 };
 
 pub const DARK: fn() -> Palette = || Palette {
-    dark: true,
     accent: c(0x9D84F5),
     mention_ink: c(0x9D84F5),
     online: c(0x3DD68C),

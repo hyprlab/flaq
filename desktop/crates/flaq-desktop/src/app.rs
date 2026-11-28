@@ -7,8 +7,9 @@ use flaq_core::models::ServerInfo;
 use flaq_core::session::{Session, restore};
 use flaq_core::vault::{self, Accounts};
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Context, Div, Entity, FontWeight, Window, div, px};
+use gpui_kit::{AnyElement, App, Context, Div, Entity, FocusHandle, FontWeight, Window, div, px};
 
+use crate::app_settings::AppSection;
 use crate::chrome::{WindowBar, inner_radius, radius};
 use crate::palette::{Palette, palette};
 use crate::servers::{Entry, label};
@@ -47,11 +48,14 @@ impl Account {
 }
 
 pub struct FlaqApp {
-    vault: Accounts,
+    pub vault: Accounts,
     pub accounts: Vec<Account>,
     pub active: usize,
     /// Signing in to another server, or the first.
     pub adding: Option<Entity<SignIn>>,
+    /// The app's settings, when open (app_settings.rs).
+    pub app_settings: Option<AppSection>,
+    pub settings_focus: FocusHandle,
 }
 
 fn notice(p: &Palette, text: String) -> Div {
@@ -70,7 +74,12 @@ fn notice(p: &Palette, text: String) -> Div {
 
 impl FlaqApp {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let mut this = Self { vault: vault::load(), accounts: Vec::new(), active: 0, adding: None };
+        let vault = vault::load();
+        let theme = if vault.theme.is_empty() { "system" } else { vault.theme.as_str() };
+        crate::palette::set_preference(theme, window, cx);
+        let settings_focus = cx.focus_handle();
+        let mut this =
+            Self { vault, accounts: Vec::new(), active: 0, adding: None, app_settings: None, settings_focus };
         for saved in this.vault.sessions.clone() {
             this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
             match restore(&saved) {
@@ -83,6 +92,10 @@ impl FlaqApp {
             this.start_adding(window, cx);
         }
         this
+    }
+
+    pub fn save(&self) {
+        let _ = vault::save(&self.vault);
     }
 
     fn index(&self, server: &str) -> Option<usize> {
@@ -124,7 +137,7 @@ impl FlaqApp {
     fn signed_in(&mut self, ev: &SignedIn, window: &mut Window, cx: &mut Context<Self>) {
         let server = ev.1.server.clone();
         self.vault.put(ev.1.clone());
-        let _ = vault::save(&self.vault);
+        self.save();
         if self.index(&server).is_none() {
             self.accounts.push(Account { server: server.clone(), state: State::Opening });
         }
@@ -163,9 +176,6 @@ impl FlaqApp {
                 cx.subscribe_in(&ws, window, move |this, _, _: &SignedOut, window, cx| this.remove(&gone, window, cx))
                     .detach();
                 self.accounts[ix].state = State::Ready(ws);
-                if ix == self.active {
-                    self.show_theme(window, cx);
-                }
             }
             Err(err) if err.to_string().contains("signed out") => {
                 self.ask_again(server, Some("This server signed you out. Sign in again.".into()), window, cx);
@@ -185,35 +195,36 @@ impl FlaqApp {
         }
     }
 
-    pub fn select(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn select(&mut self, ix: usize, cx: &mut Context<Self>) {
         let Some(account) = self.accounts.get(ix) else { return };
         self.vault.active = Some(account.server.clone());
-        let _ = vault::save(&self.vault);
+        self.save();
         (self.active, self.adding) = (ix, None);
-        self.show_theme(window, cx);
         cx.notify();
     }
 
-    /// Each account keeps its own theme; the one on screen sets the window's.
-    fn show_theme(&self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(State::Ready(ws)) = self.accounts.get(self.active).map(|a| &a.state) {
-            let theme = ws.read(cx).me.theme.clone().unwrap_or_else(|| "system".into());
-            crate::palette::set_preference(&theme, window, cx);
+    /// From app settings: signs out the way the server's own sidebar does,
+    /// or, where it never opened, just forgets it.
+    pub fn sign_out_of(&mut self, server: &str, window: &mut Window, cx: &mut Context<Self>) {
+        match self.index(server).map(|ix| &self.accounts[ix].state) {
+            Some(State::Ready(ws)) => ws.clone().update(cx, |ws, cx| ws.sign_out(cx)),
+            Some(_) => self.remove(server, window, cx),
+            None => {}
         }
     }
 
     /// Signed out of `server`: it leaves the rail, and the next one shows.
     fn remove(&mut self, server: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.vault.remove(server);
-        let _ = vault::save(&self.vault);
+        self.save();
         if let Some(ix) = self.index(server) {
             self.accounts.remove(ix);
         }
         self.active = self.vault.active.as_deref().and_then(|s| self.index(s)).unwrap_or(0);
         if self.accounts.is_empty() {
+            self.app_settings = None;
             self.adding = Some(self.sign_in_view(Some(server.to_owned()), None, window, cx));
         }
-        self.show_theme(window, cx);
         cx.notify();
     }
 
@@ -265,5 +276,6 @@ impl Render for FlaqApp {
             .when(corner > px(0.), |d| d.border_1().border_color(p.line_strong))
             .when(!self.accounts.is_empty(), |d| d.child(self.rail(inner_radius(window), cx)))
             .child(main)
+            .children(self.render_app_settings(window, cx))
     }
 }

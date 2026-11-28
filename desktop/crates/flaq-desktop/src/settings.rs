@@ -1,7 +1,8 @@
-//! Settings (partials/settings.html and settings-*.js): the person's
-//! profile, theme and signed-in apps, and this app's version, over the
-//! app. The web app's other sections are listed and say they aren't here
-//! yet. settings_view.rs draws it.
+//! One server's settings (partials/settings.html and settings-*.js), from
+//! the gear in its sidebar: your profile and signed-in apps on it. The web
+//! app's other sections are listed and say they aren't here yet. What is
+//! the app's own, the theme and the servers, is in app_settings.rs.
+//! settings_view.rs draws it.
 
 use flaq_core::api::{ApiError, Client, Method};
 use flaq_core::models::{Device, User};
@@ -21,28 +22,24 @@ pub enum SettingsEvent {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Profile,
-    Preferences,
     Notifications,
     Account,
     Devices,
     Emoji,
-    About,
 }
 
-pub const PERSONAL: [Section; 5] =
-    [Section::Profile, Section::Preferences, Section::Notifications, Section::Account, Section::Devices];
+/// Yours on this server; then the server's own.
+pub const ACCOUNT: [Section; 4] = [Section::Profile, Section::Notifications, Section::Account, Section::Devices];
 
 impl Section {
     /// Its name, icon, and whether the desktop app has it yet.
     pub fn about(self) -> (&'static str, &'static str, bool) {
         match self {
             Section::Profile => ("Profile", "account", true),
-            Section::Preferences => ("Preferences", "sliders", true),
             Section::Notifications => ("Notifications", "bell", false),
             Section::Account => ("Account", "key", false),
             Section::Devices => ("Devices", "devices", true),
             Section::Emoji => ("Emoji", "emoji", false),
-            Section::About => ("About", "about", true),
         }
     }
 }
@@ -59,6 +56,8 @@ struct DevicesReply {
 
 pub struct Settings {
     pub client: Client,
+    /// What the server is called, to head the rail.
+    pub server_label: String,
     pub me: User,
     pub section: Section,
     pub name: Entity<InputState>,
@@ -73,7 +72,7 @@ pub struct Settings {
 impl EventEmitter<SettingsEvent> for Settings {}
 
 impl Settings {
-    pub fn new(client: Client, me: User, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(client: Client, server_label: String, me: User, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mut input = |value: &str, placeholder: &str| {
             let (value, placeholder) = (value.to_owned(), placeholder.to_owned());
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).default_value(value))
@@ -84,6 +83,7 @@ impl Settings {
         focus.focus(window, cx);
         Self {
             client,
+            server_label,
             me,
             section: Section::Profile,
             name,
@@ -113,13 +113,6 @@ impl Settings {
         let text = |input: &Entity<InputState>| input.read(cx).value().trim().to_owned();
         let body = json!({"name": text(&self.name), "handle": text(&self.handle), "title": text(&self.title)});
         self.patch(body, cx);
-    }
-
-    /// Light, dark or system: shown at once, kept on the account.
-    pub fn set_theme(&mut self, theme: &'static str, window: &mut Window, cx: &mut Context<Self>) {
-        crate::palette::set_preference(theme, window, cx);
-        self.me.theme = Some(theme.to_owned());
-        self.patch(json!({"theme": theme}), cx);
     }
 
     fn patch(&mut self, body: Value, cx: &mut Context<Self>) {

@@ -1,5 +1,5 @@
 //! Where the saved sessions live between runs: one for each server signed
-//! in to, and which one was on screen, in accounts.json, a file only this
+//! in to, which one was on screen, and the app's theme, in accounts.json, a file only this
 //! user can read in the platform's config directory. The session.json of
 //! the versions that held one server is taken over the first time.
 
@@ -18,6 +18,9 @@ pub struct Accounts {
     pub active: Option<String>,
     /// In the order the rail lists them.
     pub sessions: Vec<Saved>,
+    /// light, dark or system (or empty: system). The app's own, the same
+    /// whichever server is on screen.
+    pub theme: String,
 }
 
 impl Accounts {

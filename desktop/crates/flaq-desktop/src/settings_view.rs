@@ -1,41 +1,22 @@
-//! How settings are drawn (settings.css): a dialog over the app, the rail of
-//! sections on the left and the chosen one's pane beside it.
+//! How a server's settings are drawn, in the frame of settings_frame.rs,
+//! over that server's part of the window.
 
 use flaq_core::models::Device;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div, px, relative};
+use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div, px};
 
-use crate::dialog::{keep_focus, on_escape, scrim};
+use crate::dialog::keep_focus;
 use crate::palette::{Palette, palette};
-use crate::settings::{PERSONAL, Section, Settings};
-use crate::sidebar::iconbtn;
+use crate::servers::host;
+use crate::settings::{ACCOUNT, Section, Settings};
+use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::time;
-use crate::ui::{clickable, field, ghost, icon, label, mark, primary_button, unbuilt};
-
-const THEMES: [(&str, &str); 3] = [("light", "Light"), ("dark", "Dark"), ("system", "System")];
-
-fn hint(p: &Palette, text: impl Into<gpui_kit::SharedString>) -> Div {
-    div().text_size(px(13.)).text_color(p.muted).child(text.into())
-}
+use crate::ui::{clickable, field, ghost, icon, label, primary_button, unbuilt};
 
 impl Settings {
     fn nav(&self, p: &Palette, section: Section, cx: &mut Context<Self>) -> Stateful<Div> {
         let (text, icon_name, built) = section.about();
-        let active = self.section == section;
-        let row = div()
-            .id(text)
-            .flex()
-            .items_center()
-            .gap(px(10.))
-            .px(px(10.))
-            .py(px(8.))
-            .rounded(px(10.))
-            .text_size(px(14.))
-            .font_weight(FontWeight::MEDIUM)
-            .text_color(if active { p.ink } else { p.muted })
-            .when(active, |d| d.bg(p.selected))
-            .child(icon(icon_name, 18., p.muted))
-            .child(text);
+        let row = nav_row(p, text, icon_name, self.section == section);
         if built {
             clickable(row, p.hover).on_click(cx.listener(move |this, _, _, cx| this.show(section, cx)))
         } else {
@@ -44,25 +25,11 @@ impl Settings {
     }
 
     fn rail(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        div()
-            .w(px(232.))
-            .flex_none()
-            .flex()
-            .flex_col()
-            .gap(px(2.))
-            .p(px(16.))
-            .bg(p.panel)
-            .rounded_tl(px(18.))
-            .rounded_bl(px(18.))
-            .border_r_1()
-            .border_color(p.line)
-            .child(div().px(px(10.)).pb(px(14.)).text_size(px(18.)).font_weight(FontWeight::BOLD).child("Settings"))
-            .child(div().px(px(10.)).pb(px(4.)).child(label(p, "Personal")))
-            .children(PERSONAL.map(|s| self.nav(p, s, cx)))
-            .child(div().px(px(10.)).pt(px(16.)).pb(px(4.)).child(label(p, "Server")))
+        rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()))
+            .child(div().px(px(10.)).pb(px(4.)).child(label(p, "Your account")))
+            .children(ACCOUNT.map(|s| self.nav(p, s, cx)))
+            .child(div().px(px(10.)).pt(px(16.)).pb(px(4.)).child(label(p, "This server")))
             .child(self.nav(p, Section::Emoji, cx))
-            .child(div().flex_1())
-            .child(self.nav(p, Section::About, cx))
     }
 
     fn profile(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
@@ -90,32 +57,6 @@ impl Settings {
                         .on_click(cx.listener(|this, _, _, cx| this.save_profile(cx))),
                 ),
             )
-    }
-
-    fn preferences(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let current = self.me.theme.clone().unwrap_or_else(|| "system".into());
-        let choices = THEMES.map(|(value, text)| {
-            let chosen = current == value;
-            clickable(div().id(value), p.hover)
-                .px(px(16.))
-                .py(px(8.))
-                .rounded(px(9.))
-                .text_size(px(14.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(if chosen { p.ink } else { p.muted })
-                .when(chosen, |d| d.bg(p.selected))
-                .on_click(cx.listener(move |this, _, window, cx| this.set_theme(value, window, cx)))
-                .child(text)
-        });
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(10.))
-            .child(label(p, "Theme"))
-            .child(div().flex().child(
-                div().flex().gap(px(4.)).p(px(4.)).rounded(px(12.)).border_1().border_color(p.line).children(choices),
-            ))
-            .child(hint(p, "Kept on your account, so your other devices follow it. System follows this computer."))
     }
 
     /// `can_sign_out`: the server marks this app's own row, so it can be left out.
@@ -177,24 +118,10 @@ impl Settings {
             .child(body)
     }
 
-    fn about(&self, p: &Palette) -> Div {
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(6.))
-            .child(mark(44.))
-            .child(div().mt(px(8.)).text_size(px(18.)).font_weight(FontWeight::EXTRA_BOLD).child("Flaq for desktop"))
-            .child(hint(p, format!("Version {}", env!("CARGO_PKG_VERSION"))))
-            .child(hint(p, format!("Signed in to {}", self.client.server())))
-            .child(hint(p, "Free software under the GNU AGPL-3.0. Built by Hyprlab."))
-    }
-
     fn pane(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         match self.section {
-            Section::Profile => self.profile(p, cx),
-            Section::Preferences => self.preferences(p, cx),
             Section::Devices => self.devices(p, cx),
-            _ => self.about(p),
+            _ => self.profile(p, cx),
         }
     }
 }
@@ -203,47 +130,12 @@ impl Render for Settings {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         keep_focus(&self.focus, window, cx);
         let p = palette(cx);
-        let error = self.error.clone().map(|e| div().pb(px(12.)).text_size(px(13.5)).text_color(p.danger).child(e));
-        let head = div()
-            .flex()
-            .items_center()
-            .justify_between()
-            .h(px(58.))
-            .px(px(20.))
-            .border_b_1()
-            .border_color(p.line)
-            .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).child(self.section.about().0))
-            .child(
-                clickable(iconbtn(&p, "settings-close", "close", 20.), p.hover)
-                    .on_click(cx.listener(|this, _, _, cx| this.close(cx))),
-            );
-        let body = div()
-            .id("settings-body")
-            .flex_1()
-            .min_h_0()
-            .overflow_y_scroll()
-            .px(px(28.))
-            .py(px(22.))
-            .children(error)
-            .child(self.pane(&p, cx));
-        let card = div()
-            .w(px(880.))
-            .h(px(620.))
-            .max_w(relative(0.94))
-            .max_h(relative(0.92))
-            .flex()
-            .rounded(px(18.))
-            .overflow_hidden()
-            .bg(p.surface)
-            .text_color(p.ink)
-            .border_1()
-            .border_color(p.line)
-            .child(self.rail(&p, cx))
-            .child(div().flex().flex_col().flex_1().min_w_0().child(head).child(body));
         let this = cx.entity().downgrade();
         let close = move |_: &mut Window, cx: &mut gpui_kit::App| {
             let _ = this.update(cx, |this, cx| this.close(cx));
         };
-        scrim("settings").child(on_escape(card, &self.focus, close))
+        let (rail, body) = (self.rail(&p, cx), self.pane(&p, cx));
+        let pane = Pane { title: self.section.about().0, error: self.error.clone(), body };
+        card(&p, "settings", rail, pane, &self.focus, close)
     }
 }

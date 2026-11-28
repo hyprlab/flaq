@@ -3,6 +3,7 @@
 //! docs/ENCRYPTION.md).
 
 mod app;
+mod app_settings;
 mod assets;
 mod chrome;
 mod composer;
@@ -18,6 +19,7 @@ mod pane;
 mod rich;
 mod servers;
 mod settings;
+mod settings_frame;
 mod settings_view;
 mod sidebar;
 mod sign_in;
