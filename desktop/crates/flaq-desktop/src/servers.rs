@@ -156,16 +156,9 @@ impl FlaqApp {
     /// app's settings, what isn't any one server's.
     fn app_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         let on = self.app_settings.is_some();
-        let tile = div()
-            .size(px(44.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .rounded(px(if on { 14. } else { 22. }))
-            .group_hover("app-settings", |s| s.rounded(px(14.)))
-            .bg(if on { p.selected } else { p.hover })
-            .child(mark(30.));
-        slot(p, "app-settings".into(), "Flaq: app settings".into(), on, false, tile).on_click(cx.listener(
+        // The mark alone, with nothing behind it; the pill says it's open.
+        let tile = div().size(px(44.)).flex().items_center().justify_center().child(mark(40.));
+        slot(p, "app-settings".into(), "App settings".into(), on, false, tile).on_click(cx.listener(
             |this, _, window, cx| this.open_app_settings(crate::app_settings::AppSection::Appearance, window, cx),
         ))
     }
