@@ -137,6 +137,13 @@ async fn converse(
             }
             Message::Admitted { reference, answer } => link.answered(reference, Reply::Admitted(answer)),
             Message::Punched { reference, ok } => link.answered(reference, Reply::Punched(ok)),
+            Message::Claim { name, contact } => {
+                let (ok, error) = match crate::names::claim(&connect.store, id, &name, &contact) {
+                    Ok(()) => (true, String::new()),
+                    Err(why) => (false, why),
+                };
+                link.out.send(Message::Claimed { name, ok, error }).await?;
+            }
             _ => {}
         }
     }

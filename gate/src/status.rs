@@ -13,6 +13,14 @@ use crate::server::Gate;
 const FILE: &str = "gate-status.json";
 const EVERY: Duration = Duration::from_secs(10);
 
+/// What a Connect said about the name claimed on it.
+#[derive(Clone, Debug)]
+pub struct NameState {
+    pub name: String,
+    pub ok: bool,
+    pub error: String,
+}
+
 #[derive(Clone, Debug)]
 pub enum ConnectState {
     Connecting,
@@ -26,14 +34,27 @@ fn snapshot(gate: &Gate) -> serde_json::Value {
         .lock()
         .unwrap()
         .iter()
-        .map(|(host, state)| match state {
-            ConnectState::Connecting => json!({"host": host, "state": "connecting"}),
-            ConnectState::Listed => json!({"host": host, "state": "listed"}),
-            ConnectState::Failed { error } => json!({"host": host, "state": "failed", "error": error}),
+        .map(|(host, state)| {
+            let mut row = match state {
+                ConnectState::Connecting => json!({"host": host, "state": "connecting"}),
+                ConnectState::Listed => json!({"host": host, "state": "listed"}),
+                ConnectState::Failed { error } => json!({"host": host, "state": "failed", "error": error}),
+            };
+            if let Some(n) = gate.names.lock().unwrap().get(host) {
+                row["name"] = json!({"name": n.name, "ok": n.ok, "error": n.error});
+            }
+            row
         })
         .collect();
-    let routes: Vec<_> = gate.verified.lock().unwrap().keys().map(|a| json!({"kind": "quic", "addr": a})).collect();
-    json!({"id": gate.id, "connects": connects, "routes": routes})
+    let mut routes: Vec<_> = gate.verified.lock().unwrap().keys().map(|a| json!({"kind": "quic", "addr": a})).collect();
+    let relay = gate.hidden().then(|| {
+        let state = gate.relay.lock().unwrap().clone();
+        json!({"addr": state.addr, "used": state.used, "quota": state.quota, "error": state.error})
+    });
+    if gate.hidden() {
+        routes = gate.relayed().map(|a| json!({"kind": "relay", "addr": a})).into_iter().collect();
+    }
+    json!({"id": gate.id, "connects": connects, "routes": routes, "relay": relay})
 }
 
 pub async fn write(gate: Arc<Gate>) {

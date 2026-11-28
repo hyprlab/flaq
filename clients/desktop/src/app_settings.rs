@@ -1,5 +1,6 @@
 //! The app's own settings, from Flaq's mark at the top of the server rail:
-//! its theme, the servers it's signed in to, and its version. A server's
+//! its theme, the servers it's signed in to, the Flaq Connects it looks
+//! names up on (app_connects.rs), and its version. A server's
 //! settings (your profile and devices on it) are behind the gear in its
 //! sidebar instead (settings.rs).
 
@@ -17,6 +18,7 @@ use crate::ui::{clickable, ghost, label, mark};
 pub enum AppSection {
     Appearance,
     Servers,
+    Connects,
     About,
 }
 
@@ -25,6 +27,7 @@ impl AppSection {
         match self {
             AppSection::Appearance => ("Appearance", "sliders"),
             AppSection::Servers => ("Servers", "devices"),
+            AppSection::Connects => ("Flaq Connect", "link"),
             AppSection::About => ("About", "about"),
         }
     }
@@ -163,11 +166,13 @@ impl FlaqApp {
         let rail = rail(&p, "App settings".into(), Some("For every server".into()))
             .child(self.nav(&p, AppSection::Appearance, cx))
             .child(self.nav(&p, AppSection::Servers, cx))
+            .child(self.nav(&p, AppSection::Connects, cx))
             .child(div().flex_1())
             .child(self.nav(&p, AppSection::About, cx));
         let body = match section {
             AppSection::Appearance => self.appearance(&p, cx),
             AppSection::Servers => self.servers(&p, cx),
+            AppSection::Connects => self.connects(&p, cx),
             AppSection::About => self.about_app(&p),
         };
         let this = cx.entity().downgrade();

@@ -23,6 +23,7 @@ use tokio_rustls::TlsAcceptor;
 
 use crate::Connect;
 use crate::gates::Admitted;
+use crate::names;
 
 /// Admission requests one address may make a minute.
 const MOST_ASKS: u32 = 30;
@@ -94,6 +95,21 @@ fn escape(text: &str) -> String {
     text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
 }
 
+async fn name(State(c): Shared, Path(name): Path<String>) -> Response {
+    match names::lookup(&c.store, &name) {
+        Some(id) => Json(json!({"id": id})).into_response(),
+        None => error(StatusCode::NOT_FOUND, "No server goes by that name here."),
+    }
+}
+
+/// The invite page for a name: `https://connect.example/ana#k=…`.
+async fn named(state: Shared, Path(name): Path<String>) -> Response {
+    let Some(id) = names::lookup(&state.0.store, &name) else {
+        return (StatusCode::NOT_FOUND, Html("No server goes by that name here.")).into_response();
+    };
+    invite(state, Path(id)).await
+}
+
 async fn invite(State(c): Shared, Path(id): Path<String>) -> Response {
     if !looks_like_id(&id) {
         return (StatusCode::NOT_FOUND, Html("Not a Flaq invite link.")).into_response();
@@ -114,7 +130,9 @@ pub fn router(connect: Arc<Connect>) -> Router {
         .route("/.well-known/flaq", get(well_known))
         .route("/v1/servers/{id}", get(record))
         .route("/v1/servers/{id}/admit", post(admit))
+        .route("/v1/names/{name}", get(name))
         .route("/s/{id}", get(invite))
+        .route("/{name}", get(named))
         .layer(DefaultBodyLimit::max(8 * 1024))
         .with_state(connect)
 }

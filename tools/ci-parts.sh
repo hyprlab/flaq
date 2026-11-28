@@ -22,4 +22,4 @@ files=$(git diff --name-only "$base" HEAD)
 any() { grep -qE "$1" <<<"$files" && echo true || echo false; }
 echo "server=$(grep -vE "$PART_NOT_SERVER" <<<"$files" | grep -q . && echo true || echo false)"
 # The Rust job checks every crate: the desktop's, the gate's and Connect's.
-echo "desktop=$(any "$PART_DESKTOP|$PART_CONNECT|^gate/|$PART_CRYPTO|$PART_DESKTOP_USES|^(\.github/workflows/|tools/(check|parts)\.sh$)")"
+echo "desktop=$(any "$PART_DESKTOP|$PART_CONNECT|$PART_RELAY|^gate/|$PART_CRYPTO|$PART_DESKTOP_USES|^(\.github/workflows/|tools/(check|parts)\.sh$)")"

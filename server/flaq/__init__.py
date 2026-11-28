@@ -27,6 +27,7 @@ from . import (
     files,
     gate_api,
     health,
+    hiding,
     instance,
     keys,
     lists,
@@ -77,6 +78,7 @@ BLUEPRINTS = (
     instance.bp,
     connect.bp,
     gate_api.bp,
+    hiding.bp,
 )
 
 

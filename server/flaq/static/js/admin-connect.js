@@ -27,11 +27,39 @@ if (on) {
     });
   });
   hosts.addEventListener("change", function () { save({ hosts: hosts.value }, "Connects saved").catch(toastError); });
+  document.getElementById("connect-name").addEventListener("change", function (e) {
+    save({ name: e.target.value }, e.target.value ? "Name saved" : "Name removed").catch(toastError);
+  });
+  document.getElementById("connect-contact").addEventListener("change", function (e) {
+    save({ contact: e.target.value }, "Contact saved").catch(toastError);
+  });
   document.querySelectorAll('input[name="connect-access"]').forEach(function (radio) {
     radio.addEventListener("change", function () { save({ access: radio.value }, "Saved").catch(toastError); });
   });
   document.getElementById("connect-copy").addEventListener("click", function () {
     navigator.clipboard.writeText(invite.value).then(function () { toast("Invite link copied"); }, toastError);
+  });
+  var relayOn = document.getElementById("relay-on");
+  var relayKey = document.getElementById("relay-key");
+  function relay(body, done) {
+    return api("/admin/connect/relay", body).then(function (d) {
+      relayOn.checked = d.relay.on;
+      if (d.relay.key_hint) relayKey.placeholder = "Saved, ends in " + d.relay.key_hint;
+      toast(done);
+    });
+  }
+  relayOn.addEventListener("change", function () {
+    var on = relayOn.checked;
+    relay({ on: on }, on ? "Sending everything through the relay" : "No longer using the relay").catch(function (err) {
+      relayOn.checked = !on;
+      toastError(err);
+    });
+  });
+  document.getElementById("relay-addr").addEventListener("change", function (e) {
+    relay({ addr: e.target.value }, "Relay address saved").catch(toastError);
+  });
+  relayKey.addEventListener("change", function () {
+    relay({ key: relayKey.value }, "Access key saved").then(function () { relayKey.value = ""; }).catch(toastError);
   });
   document.getElementById("connect-reset").addEventListener("click", function () {
     api("/admin/connect/invite/reset", {}).then(function (d) {

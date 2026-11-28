@@ -15,6 +15,7 @@ mod config;
 mod control;
 mod proxy;
 mod punch;
+mod relay;
 mod routes;
 mod server;
 mod status;
@@ -35,6 +36,7 @@ async fn main() -> anyhow::Result<()> {
     tokio::spawn(proxy::serve(gate.clone()));
     tokio::spawn(control::supervise(gate.clone()));
     tokio::spawn(routes::discover(gate.clone()));
+    tokio::spawn(relay::keep(gate.clone()));
     tokio::spawn(status::write(gate.clone()));
     tokio::signal::ctrl_c().await?;
     gate.endpoint.close(0u32.into(), b"shutting down");

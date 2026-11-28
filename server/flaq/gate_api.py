@@ -18,7 +18,7 @@ from pathlib import Path
 
 from flask import Blueprint, abort, current_app, jsonify, request
 
-from . import connect, serverkey
+from . import connect, hiding, serverkey
 from .config import write_once
 from .instance import server_name
 from .models import ApiToken, db
@@ -82,6 +82,9 @@ def state():
         https=public if public.startswith("https://") else None,
         invite_secret=connect.invite_secret(),
         invite_epoch=connect.invite_epoch(),
+        relay=hiding.setting(),
+        claim=connect.name(),
+        contact=connect.contact(),
     )
 
 

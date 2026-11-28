@@ -19,6 +19,8 @@ All notable changes to Flaq are documented here. The format follows
 - The server's own name and icon, set in the admin console's Server settings, for the apps to tell servers apart
 - The API's list of signed-in apps marks the app asking (`current`), so an app can leave itself out of "sign out"
 - **Flaq Connect**, for a server without a domain of its own: the admin console's Flaq Connect page lists the server on a Connect and gives an invite link, and the gate in the image (UDP 4433) serves the apps directly, through a forwarded port, IPv6, or by punching through both sides' routers when neither has a port open. A Connect never carries messages and keeps no server's address; only people with an invite link, or already signed in, learn it. Resetting the invite link, or deactivating anyone, makes old links stop working
+- A name on each Flaq Connect, set on the Flaq Connect page, for invite links short enough to say aloud, such as `connect.example/anas-place`. Names belong to the server's own key, first come, first served
+- Hide my home address, on the same page: everything goes through a Flaq Relay of your choosing, so apps, and Connect, see only the relay's address. While the relay is down, the server is listed nowhere rather than give its address away
 
 ### Changed
 - Turnstile protects the admin console's sign-in only; the apps can't show it, so their sign-in and sign-up are limited by attempts from each address

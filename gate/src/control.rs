@@ -30,10 +30,13 @@ const LONGEST_WAIT: Duration = Duration::from_secs(5 * 60);
 
 /// Keeps one task per Connect in the listing, starting and stopping them as it changes.
 pub async fn supervise(gate: Arc<Gate>) {
-    let mut changes = gate.listing.subscribe();
+    let (mut changes, mut restarts) = (gate.listing.subscribe(), gate.restart.subscribe());
     let mut running: HashMap<String, JoinHandle<()>> = HashMap::new();
     loop {
-        let want = gate.current().filter(|l| l.on).map(|l| l.hosts).unwrap_or_default();
+        let mut want = gate.current().filter(|l| l.on).map(|l| l.hosts).unwrap_or_default();
+        if !gate.may_show() {
+            want.clear();
+        }
         running.retain(|host, task| {
             let keep = want.contains(host);
             if !keep {
@@ -46,8 +49,15 @@ pub async fn supervise(gate: Arc<Gate>) {
         for host in want {
             running.entry(host.clone()).or_insert_with(|| tokio::spawn(keep_listed(gate.clone(), host)));
         }
-        if changes.changed().await.is_err() {
-            return;
+        tokio::select! {
+            changed = changes.changed() => if changed.is_err() { return },
+            _ = restarts.changed() => {
+                // A new way out: every Connect is reached again over it.
+                for (host, task) in running.drain() {
+                    task.abort();
+                    gate.connects.lock().unwrap().remove(&host);
+                }
+            }
         }
     }
 }
@@ -138,10 +148,8 @@ async fn session(gate: &Arc<Gate>, host: &str) -> anyhow::Result<()> {
     let addr = tokio::net::lookup_host((name, port)).await?.next().context("no address for the Connect")?;
     let crypto = quinn::crypto::rustls::QuicClientConfig::try_from(tls::web_client(&gate.config.extra_roots, ALPN))?;
     let mut config = quinn::ClientConfig::new(Arc::new(crypto));
-    // Often enough that the router keeps the way back open.
-    let mut transport = quinn::TransportConfig::default();
-    transport.keep_alive_interval(Some(Duration::from_secs(15)));
-    config.transport_config(Arc::new(transport));
+    // Small packets, and often enough that the router keeps the way back open.
+    config.transport_config(Arc::new(crate::server::small_packets()));
     let conn = gate.endpoint.connect_with(config, addr, name)?.await.context("reaching the Connect over QUIC")?;
     let (mut tx, mut rx) = conn.open_bi().await?;
     let observed = introduce(gate, name, &mut tx, &mut rx).await?;
@@ -174,6 +182,14 @@ async fn session(gate: &Arc<Gate>, host: &str) -> anyhow::Result<()> {
     result
 }
 
+/// The name the admin chose on this Connect, or none: sent whenever the
+/// listing changes, since claiming the same name again changes nothing.
+async fn claim(gate: &Gate, out: &mpsc::Sender<Message>) -> anyhow::Result<()> {
+    let Some(listing) = gate.current() else { return Ok(()) };
+    out.send(Message::Claim { name: listing.claim, contact: listing.contact }).await?;
+    Ok(())
+}
+
 async fn probe_all(gate: &Gate, out: &mpsc::Sender<Message>) {
     let candidates = gate.candidates.borrow().clone();
     for addr in candidates {
@@ -191,6 +207,7 @@ async fn converse(
     let mut candidates = gate.candidates.subscribe();
     let mut refresh = tokio::time::interval(REFRESH);
     probe_all(gate, out).await;
+    claim(gate, out).await?;
     loop {
         tokio::select! {
             got = inbox.recv() => match got.context("the Connect went away")?? {
@@ -209,11 +226,19 @@ async fn converse(
                     }
                     out.send(Message::Punched { reference, ok }).await?;
                 }
+                Message::Claimed { name, ok, error } => {
+                    gate.names.lock().unwrap().insert(host.to_owned(), crate::status::NameState { name, ok, error });
+                }
                 Message::Error { error } => eprintln!("flaq-gate: {host}: {error}"),
                 _ => {}
             },
             _ = candidates.changed() => probe_all(gate, out).await,
-            _ = listing.changed() => if let Some(r) = record(gate) { out.send(Message::Record { record: r }).await? },
+            _ = listing.changed() => {
+                if let Some(r) = record(gate) {
+                    out.send(Message::Record { record: r }).await?;
+                }
+                claim(gate, out).await?;
+            }
             _ = refresh.tick() => if let Some(r) = record(gate) { out.send(Message::Record { record: r }).await? },
         }
     }

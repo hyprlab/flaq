@@ -26,13 +26,30 @@ RELAY_KEY=lab-relay-key
 ME=$(id -un)
 
 in_ns() { local ns=$1; shift; sudo ip netns exec "$ns" "$@"; }
-# As this user, not root, inside a namespace, in the background, logging.
+# As this user, not root, inside a namespace, in the background, logging
+# to NAME.log: run_bg NAMESPACE NAME COMMAND...
 run_bg() {
-    local ns=$1 log=$2; shift 2
-    sudo ip netns exec "$ns" sudo -u "$ME" env FLAQ_CONNECT_ROOTS="$LAB/ca.pem" "$@" >"$LAB/$log" 2>&1 &
-    echo $! >"$LAB/$log.pid"
+    local ns=$1 name=$2; shift 2
+    sudo ip netns exec "$ns" sudo -u "$ME" env FLAQ_CONNECT_ROOTS="$LAB/ca.pem" "$@" >"$LAB/$name.log" 2>&1 &
+    echo $! >"$LAB/$name.pid"
 }
-stop() { [ -f "$LAB/$1.pid" ] && sudo kill "$(cat "$LAB/$1.pid")" 2>/dev/null; rm -f "$LAB/$1.pid"; }
+# A process and everything under it, by PID: sudo runs what it starts in a
+# session of its own, out of reach of a process-group kill.
+tree() {
+    local pid
+    for pid in "$@"; do
+        echo "$pid"
+        tree $(ps -o pid= --ppid "$pid")
+    done
+}
+stop() {
+    [ -f "$LAB/$1.pid" ] || return 0
+    local pids
+    pids=$(tree "$(cat "$LAB/$1.pid")")
+    # shellcheck disable=SC2086  # one PID per word
+    sudo kill $pids 2>/dev/null || true
+    rm -f "$LAB/$1.pid"
+}
 
 link() { # link NS_A IF_A NS_B IF_B
     sudo ip link add "$2" netns "$1" type veth peer name "$4" netns "$3"
@@ -57,7 +74,7 @@ certs() {
 up() {
     down 2>/dev/null || true
     mkdir -p "$LAB"
-    rm -rf "$LAB/data"
+    rm -rf "$LAB/data" "$LAB"/connect.db*
     certs
     for ns in "${NS[@]}"; do
         sudo ip netns add "$ns"
@@ -94,11 +111,12 @@ up() {
         in_ns "fl-$name" ip link set eth0 up
         in_ns "fl-$name" ip route add default via "10.$n.0.1"
     done
-    run_bg fl-inet connect.log env CONNECT_HOST=connect.lab CONNECT_CERT="$LAB/chain.pem" CONNECT_KEY="$LAB/leaf.key" \
+    run_bg fl-inet connect env CONNECT_HOST=connect.lab CONNECT_CERT="$LAB/chain.pem" CONNECT_KEY="$LAB/leaf.key" \
         CONNECT_HTTPS=203.0.113.10:8443 CONNECT_QUIC=203.0.113.10:8444 CONNECT_DB="$LAB/connect.db" "$BIN/flaq-connect"
     if [ -x "$BIN/flaq-relay" ]; then
-        run_bg fl-relay relay.log env RELAY_BIND=203.0.113.30:7443 RELAY_CERT="$LAB/chain.pem" \
-            RELAY_KEY="$LAB/leaf.key" RELAY_KEYS="$RELAY_KEY 1000000000" "$BIN/flaq-relay"
+        run_bg fl-relay relay env RELAY_BIND=203.0.113.30:7443 RELAY_CERT="$LAB/chain.pem" \
+            RELAY_KEY="$LAB/leaf.key" RELAY_KEYS="$RELAY_KEY 1000000000" RELAY_USAGE="$LAB/relay-usage.json" \
+            "$BIN/flaq-relay"
     fi
 }
 
@@ -150,9 +168,9 @@ gate() {
     stop gate
     stop server
     local relay=()
-    [ "${1:-}" = relay ] && relay=("203.0.113.30:7443" "$RELAY_KEY")
-    run_bg fl-ha server.log python3 "$ROOT/tools/nat-lab/server.py" 8000 "$SECRET" "${relay[@]}"
-    run_bg fl-ha gate.log env DATA_DIR="$LAB/data" FLAQ_UPSTREAM=127.0.0.1:8000 FLAQ_GATE_UPNP=0 "$BIN/flaq-gate"
+    [ "${1:-}" = relay ] && relay=("relay.lab:7443" "$RELAY_KEY")
+    run_bg fl-ha server python3 "$ROOT/tools/nat-lab/server.py" 8000 "$SECRET" "${relay[@]}"
+    run_bg fl-ha gate env DATA_DIR="$LAB/data" FLAQ_UPSTREAM=127.0.0.1:8000 FLAQ_GATE_UPNP=0 "$BIN/flaq-gate"
     for _ in $(seq 60); do
         grep -q '"state":"listed"' "$LAB/data/gate-status.json" 2>/dev/null && { sleep 6; return 0; }
         sleep 1
@@ -164,8 +182,9 @@ gate() {
 
 server_id() { grep -o 'as [a-z2-7]*' "$LAB/gate.log" | tail -1 | cut -c4-; }
 
-# case NAME APP_NAMESPACE ROUTER_A ROUTER_B WANT [relay]. Each case has a
-# lab of its own, so no router remembers a translation from the one before.
+# case NAME APP_NAMESPACE ROUTER_A ROUTER_B WANT [relay|name]. Each case has
+# a lab of its own, so no router remembers a translation from the one before.
+# "name" follows the invite link by the server's name rather than its id.
 case_() {
     local name=$1 app=$2 a=$3 b=$4 want=$5
     up
@@ -174,11 +193,19 @@ case_() {
     rm -f "$LAB/data/gate-status.json"
     gate "${6:-}"
     local link="https://connect.lab:8443/s/$(server_id)#k=$SECRET" got
-    got=$(in_ns "$app" sudo -u "$ME" env FLAQ_CONNECT_ROOTS="$LAB/ca.pem" timeout 60 "$BIN/examples/reach" "$link" || true)
+    [ "${6:-}" = name ] && link="https://connect.lab:8443/lab-server#k=$SECRET"
+    got=$(in_ns "$app" sudo -u "$ME" env FLAQ_DEBUG=1 FLAQ_CONNECT_ROOTS="$LAB/ca.pem" timeout 60 \
+        "$BIN/examples/reach" "$link" 2>"$LAB/app.log" || true)
     if grep -q -- "$want" <<<"$got"; then
         echo "ok    $name: $got"
     else
         echo "FAIL  $name: wanted $want, got: $got"
+        FAILED=1
+    fi
+    privacy "$name"
+    # Behind a relay, nothing the app hears names home A's address.
+    if [ "${6:-}" = relay ] && grep -q '203\.0\.113\.21' "$LAB/app.log"; then
+        echo "FAIL  $name: the app learned home A's address"
         FAILED=1
     fi
 }
@@ -186,11 +213,9 @@ case_() {
 # Nobody keeps or tells what it shouldn't: Connect's database and log never
 # hold home A's address.
 privacy() {
-    if grep -aq '203\.0\.113\.21' "$LAB/connect.db" "$LAB/connect.log" 2>/dev/null; then
-        echo "FAIL  privacy: Connect wrote down home A's address"
+    if grep -aq '203\.0\.113\.21' "$LAB"/connect.db* "$LAB/connect.log" 2>/dev/null; then
+        echo "FAIL  $1: Connect wrote down home A's address"
         FAILED=1
-    else
-        echo "ok    privacy: Connect's database and log hold no server address"
     fi
 }
 
@@ -201,10 +226,11 @@ run() {
     case_ "port forwarded"       fl-hb  forward   nat       "by Direct"
     case_ "both behind NAT"      fl-hb  nat       nat       "by Punch"
     case_ "both symmetric"       fl-hb  symmetric symmetric "Can't reach"
+    case_ "by its name"          fl-hb  forward   nat       "by Direct" name
     if [ -x "$BIN/flaq-relay" ]; then
         case_ "hidden by the relay" fl-hb nat symmetric "by Relay" relay
     fi
-    privacy
+    [ "$FAILED" = 0 ] && echo "ok    privacy: in every case, Connect wrote down no server's address"
     return $FAILED
 }
 

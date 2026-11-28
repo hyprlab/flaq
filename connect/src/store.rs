@@ -1,5 +1,6 @@
-//! The records Connect hands out, in SQLite: a server's id, its record as
-//! signed, and its `seq`. Never an address.
+//! What Connect keeps, in SQLite: each server's record as signed, with its
+//! `seq`, and the names servers are listed under (names.rs). Never an
+//! address.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -23,9 +24,20 @@ impl Store {
                  sig TEXT NOT NULL,
                  seq INTEGER NOT NULL,
                  updated_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS names (
+                 name TEXT PRIMARY KEY,
+                 id TEXT NOT NULL,
+                 contact TEXT NOT NULL DEFAULT '',
+                 claimed_at TEXT NOT NULL,
+                 suspended INTEGER NOT NULL DEFAULT 0
              );",
         )?;
         Ok(Self(Mutex::new(db)))
+    }
+
+    pub fn db(&self) -> std::sync::MutexGuard<'_, Connection> {
+        self.0.lock().unwrap()
     }
 
     pub fn record(&self, id: &str) -> Option<(Record, u64)> {

@@ -9,6 +9,7 @@
 mod config;
 mod gates;
 mod http;
+mod names;
 mod punch;
 mod quic;
 mod store;
@@ -32,6 +33,12 @@ pub struct Connect {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_some_and(|a| a == "names") {
+        // The operator's commands: only the database is needed.
+        let db = std::env::var("CONNECT_DB").unwrap_or_else(|_| "/data/connect.db".into());
+        return names::command(&Store::open(db.as_ref())?, &args[1..]);
+    }
     let config = Config::from_env()?;
     let store = Store::open(&config.db).context("opening the database")?;
     let endpoint = quic::bind(&config).context("starting QUIC")?;

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from flask import Blueprint, current_app, jsonify
 
-from . import serverkey
+from . import hiding, serverkey
 from .models import get_setting, int_setting, set_setting
 from .security import admin_required
 from .validation import json_body, refuse
@@ -28,6 +28,13 @@ MOST_CONNECTS = 5
 STATUS_FILE = "gate-status.json"
 #: The gate rewrites its status every half minute; older means it stopped.
 STATUS_STALE = 120
+# The name rules, as crates/flaq-proto/src/names.rs has them (test_connect holds them together).
+NAME_RE = re.compile(r"^(?!-)(?!.*--)[a-z0-9-]{3,32}(?<!-)$")
+RESERVED = {
+    "about", "abuse", "admin", "api", "app", "apps", "connect", "download", "flaq", "help", "invite", "join",
+    "legal", "privacy", "relay", "security", "server", "servers", "settings", "static", "status", "support",
+    "terms", "v1", "well-known", "www",
+}  # fmt: skip
 HOST_RE = re.compile(
     r"^(?=.{1,253}$)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:\d{1,5})?$"
 )
@@ -71,8 +78,29 @@ def reset_invite() -> None:
     set_setting("invite_epoch", str(invite_epoch() + 1))
 
 
+def name() -> str:
+    return get_setting("connect_name") or ""
+
+
+def contact() -> str:
+    return get_setting("connect_contact") or ""
+
+
+def claimed_on(host: str) -> bool:
+    """Whether the gate says Connect `host` lists the server under its name."""
+    status = gate_status() or {}
+    found = next((c for c in status.get("connects", []) if c.get("host") == host), {})
+    claim = found.get("name") or {}
+    return bool(name()) and claim.get("name") == name() and bool(claim.get("ok"))
+
+
 def invite_link() -> str:
-    return f"https://{hosts()[0]}/s/{serverkey.server_id()}#k={invite_secret()}" if hosts() else ""
+    """By the server's name where the first Connect lists it under one, else by its id."""
+    if not hosts():
+        return ""
+    host = hosts()[0]
+    where = name() if claimed_on(host) else f"s/{serverkey.server_id()}"
+    return f"https://{host}/{where}#k={invite_secret()}"
 
 
 def gate_status() -> dict | None:
@@ -94,6 +122,9 @@ def state_json() -> dict:
         "invite_link": invite_link(),
         "id": serverkey.server_id(),
         "gate": gate_status(),
+        "relay": hiding.state_json(),
+        "name": name(),
+        "contact": contact(),
     }
 
 
@@ -113,7 +144,7 @@ def _clean_hosts(value) -> list[str]:
 @bp.post("")
 @admin_required
 def save():
-    """{on, hosts, access}: any of them; each is saved as it passes."""
+    """{on, hosts, access, name, contact}: any of them; each is saved as it passes."""
     data = json_body()
     if "hosts" in data:
         found = _clean_hosts(data["hosts"])
@@ -124,6 +155,15 @@ def save():
         if data["access"] not in ("invite", "public"):
             refuse("Choose invite links only or anyone with the name.")
         set_setting("connect_access", data["access"])
+    if "name" in data:
+        chosen = str(data["name"] or "").strip().lower()
+        if chosen and (not NAME_RE.match(chosen) or chosen in RESERVED):
+            refuse(
+                "A name has 3 to 32 lower-case letters, digits and single hyphens, and isn't a word Connects keep."
+            )
+        set_setting("connect_name", chosen)
+    if "contact" in data:
+        set_setting("connect_contact", str(data["contact"] or "").strip()[:200])
     if "on" in data:
         if data["on"] and not hosts():
             refuse("Name at least one Connect to list this server on.")

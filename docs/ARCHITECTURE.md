@@ -18,12 +18,18 @@ own version line:
 server/            the Messaging Server (this page): the Python package, its
                    tests, the Dockerfile and the compose files
 clients/desktop/   the desktop app in Rust and GPUI; see DESKTOP.md
-crates/flaq-core/  the desktop app's core (API, socket, encryption), for every
-                   native client
+crates/flaq-core/  the desktop app's core (API, socket, encryption, reaching
+                   servers through Flaq Connect), for every native client
+crates/flaq-proto/ Flaq Connect's protocol and the crypto building blocks,
+                   shared by every Rust program
+gate/              the server's side of Flaq Connect, shipped in its image
+connect/           Flaq Connect, the directory (CONNECT.md), its own image
+relay/             Flaq Relay, for Hide my home address, its own image
 Cargo.toml         the Rust workspace: the crates above
 tools/             release and repository tooling for every part, the checks,
-                   the load test, and flaqcrypto.py, the reference
-                   implementation of the encryption
+                   the load test, the NAT lab (nat-lab.sh), and the reference
+                   implementations: flaqcrypto.py of the encryption,
+                   flaqproto.py of Connect's protocol
 docs/              the documentation, for every part
 ```
 
@@ -202,6 +208,7 @@ makes #general and #random.
 | A command | `cli.py` |
 | A test | `server/tests/test_<concern>.py`; the browser pages in `server/tests/browser/` |
 | A desktop feature | Its network and encryption side in `crates/flaq-core`, its view in `clients/desktop` ([DESKTOP.md](DESKTOP.md#layout)) |
+| Anything about Flaq Connect | [CONNECT.md](CONNECT.md) first; a format change goes into `crates/flaq-proto` and `tools/flaqproto.py` together, with `crates/flaq-proto/tests/vectors.json` (`tools/proto-vectors.py`); `tools/nat-lab.sh` before calling it done |
 
 The sizes are enforced, not hoped for: no file over 300 lines of Python,
 JavaScript or CSS or 200 of a template, no function over 50 lines or

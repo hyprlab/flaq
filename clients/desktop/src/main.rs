@@ -2,6 +2,7 @@
 //! docs/ENCRYPTION.md).
 
 mod app;
+mod app_connects;
 mod app_settings;
 mod assets;
 mod chrome;

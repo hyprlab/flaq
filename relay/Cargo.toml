@@ -1,0 +1,22 @@
+[package]
+name = "flaq-relay"
+description = "Flaq Relay: carries a Flaq server's packets so its home address stays hidden"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "flaq-relay"
+path = "src/main.rs"
+
+[dependencies]
+flaq-proto = { path = "../crates/flaq-proto", features = ["quic"] }
+anyhow = "1"
+bytes = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "signal", "fs"] }

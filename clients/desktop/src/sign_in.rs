@@ -150,7 +150,8 @@ impl SignIn {
         (self.busy, self.error) = (true, None);
         cx.notify();
         cx.spawn(async move |this, cx| {
-            let result = io(async move { find(&typed).await }).await;
+            let connects = flaq_core::reach::connects(&flaq_core::vault::load().connects);
+            let result = io(async move { find(&typed, &connects).await }).await;
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match result {

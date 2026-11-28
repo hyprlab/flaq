@@ -1954,6 +1954,7 @@ name = "flaq-gate"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "bytes",
  "chrono",
  "flaq-proto",
  "if-addrs",
@@ -1988,6 +1989,21 @@ dependencies = [
  "thiserror 2.0.21",
  "webpki-roots",
  "x509-parser",
+]
+
+[[package]]
+name = "flaq-relay"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "bytes",
+ "chrono",
+ "flaq-proto",
+ "quinn",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]

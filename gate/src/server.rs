@@ -37,6 +37,15 @@ pub struct Listing {
     pub https: Option<String>,
     pub invite_secret: String,
     pub invite_epoch: u64,
+    /// Hide my home address: the relay to send everything through.
+    #[serde(default)]
+    pub relay: Option<crate::relay::Setting>,
+    /// The name to be listed under on each Connect, or empty for none.
+    #[serde(default)]
+    pub claim: String,
+    /// How a Connect's operator may reach the admin, if they said.
+    #[serde(default)]
+    pub contact: String,
 }
 
 pub struct Gate {
@@ -58,6 +67,11 @@ pub struct Gate {
     /// Addresses the gate thinks may be public, to have checked.
     pub candidates: watch::Sender<Vec<SocketAddr>>,
     pub connects: Mutex<BTreeMap<String, ConnectState>>,
+    pub relay: Mutex<crate::relay::State>,
+    /// How the name claimed on each Connect went.
+    pub names: Mutex<BTreeMap<String, crate::status::NameState>>,
+    /// Bumped when the gate's way out changes, so the Connects are reached again.
+    pub restart: watch::Sender<u64>,
 }
 
 /// The server makes the key and the token when it starts; the gate may start first.
@@ -73,6 +87,14 @@ async fn wait_for(path: &std::path::Path) -> anyhow::Result<String> {
         waited += 1;
         tokio::time::sleep(Duration::from_secs(1)).await;
     }
+}
+
+/// Packets no larger than QUIC's least size, so they fit a relay's tunnel too.
+pub fn small_packets() -> quinn::TransportConfig {
+    let mut transport = quinn::TransportConfig::default();
+    transport.mtu_discovery_config(None);
+    transport.keep_alive_interval(Some(Duration::from_secs(15)));
+    transport
 }
 
 fn bind(port: u16, server: quinn::ServerConfig) -> anyhow::Result<quinn::Endpoint> {
@@ -98,7 +120,9 @@ impl Gate {
         let (cert, private) = tls::certificate(&key);
         let tls = tls::server(cert, private, &[flaq_proto::control::APP_ALPN]);
         let crypto = quinn::crypto::rustls::QuicServerConfig::try_from(tls).context("QUIC's TLS")?;
-        let endpoint = bind(config.port, quinn::ServerConfig::with_crypto(Arc::new(crypto)))?;
+        let mut server = quinn::ServerConfig::with_crypto(Arc::new(crypto));
+        server.transport_config(Arc::new(small_packets()));
+        let endpoint = bind(config.port, server)?;
         let public = key.public_key();
         Ok(Self {
             id: id_of(&public),
@@ -113,6 +137,9 @@ impl Gate {
             verified: Mutex::default(),
             candidates: watch::Sender::new(Vec::new()),
             connects: Mutex::default(),
+            relay: Mutex::default(),
+            names: Mutex::default(),
+            restart: watch::Sender::new(0),
             config,
         })
     }
@@ -144,15 +171,34 @@ impl Gate {
         self.listing.borrow().clone()
     }
 
+    /// Whether the admin chose to hide the home's address behind a relay.
+    pub fn hidden(&self) -> bool {
+        self.current().is_some_and(|l| l.relay.is_some())
+    }
+
+    /// The relay's public address, while the tunnel is up.
+    pub fn relayed(&self) -> Option<SocketAddr> {
+        self.relay.lock().unwrap().addr
+    }
+
+    /// Whether the gate may show itself to Connects: not while it should be
+    /// hidden and the relay is down, or the home's address would show.
+    pub fn may_show(&self) -> bool {
+        !self.hidden() || self.relayed().is_some()
+    }
+
     /// Whether apps may punch through to the gate: not while a relay hides its address.
     pub fn punchable(&self) -> bool {
-        true
+        !self.hidden()
     }
 
     /// The routes to give an admitted app, in the order to try them: the
     /// checked addresses, IPv6 first since no router is in the way, then
     /// punching through each Connect the gate is listed on now.
     pub fn routes(&self) -> Vec<Route> {
+        if self.hidden() {
+            return self.relayed().map(|addr| Route::Relay { addr: addr.to_string() }).into_iter().collect();
+        }
         let verified = self.verified.lock().unwrap();
         let mut addrs: Vec<&SocketAddr> = verified.keys().collect();
         addrs.sort_by_key(|a| !a.is_ipv6());

@@ -28,6 +28,8 @@ class Handler(BaseHTTPRequestHandler):
                 "invite_secret": SECRET,
                 "invite_epoch": 1,
                 "relay": RELAY,
+                "claim": "lab-server",
+                "contact": "lab@example.com",
             }
         elif self.path.startswith("/internal/gate/device/"):
             return self.send_error(404)

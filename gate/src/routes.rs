@@ -106,16 +106,28 @@ fn announce(gate: &Gate) -> Option<mdns_sd::ServiceDaemon> {
     Some(daemon)
 }
 
+/// The way out changed: nothing found or seen before holds.
+pub fn forget(gate: &Gate) {
+    OBSERVED.lock().unwrap().clear();
+    LOCAL.lock().unwrap().clear();
+    publish(gate);
+}
+
 pub async fn discover(gate: Arc<Gate>) {
     let _mdns = gate.config.mdns.then(|| announce(&gate)).flatten();
+    let mut restarts = gate.restart.subscribe();
     loop {
-        let mut found = ipv6(gate.config.port);
-        if gate.config.upnp && gate.current().is_some_and(|l| l.on) {
+        // Behind a relay, no router port and no IPv6 address may give the home away.
+        let mut found = if gate.hidden() { Vec::new() } else { ipv6(gate.config.port) };
+        if gate.config.upnp && !gate.hidden() && gate.current().is_some_and(|l| l.on) {
             found.extend(upnp(gate.config.port).await);
         }
         *LOCAL.lock().unwrap() = found;
         publish(&gate);
-        tokio::time::sleep(AGAIN).await;
+        tokio::select! {
+            _ = tokio::time::sleep(AGAIN) => {}
+            _ = restarts.changed() => {}
+        }
     }
 }
 

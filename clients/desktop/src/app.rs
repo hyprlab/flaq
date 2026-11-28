@@ -56,6 +56,10 @@ pub struct FlaqApp {
     /// The app's settings, when open (app_settings.rs).
     pub app_settings: Option<AppSection>,
     pub settings_focus: FocusHandle,
+    /// App settings > Flaq Connect: the Connect being added, and what went wrong.
+    pub connect_input: Entity<gpui_kit::component::input::InputState>,
+    pub connect_note: Option<String>,
+    pub connect_busy: bool,
 }
 
 fn notice(p: &Palette, text: String) -> Div {
@@ -78,8 +82,19 @@ impl FlaqApp {
         let theme = if vault.theme.is_empty() { "system" } else { vault.theme.as_str() };
         crate::palette::set_preference(theme, window, cx);
         let settings_focus = cx.focus_handle();
-        let mut this =
-            Self { vault, accounts: Vec::new(), active: 0, adding: None, app_settings: None, settings_focus };
+        let connect_input =
+            cx.new(|cx| gpui_kit::component::input::InputState::new(window, cx).placeholder("connect.example.com"));
+        let mut this = Self {
+            vault,
+            accounts: Vec::new(),
+            active: 0,
+            adding: None,
+            app_settings: None,
+            settings_focus,
+            connect_input,
+            connect_note: None,
+            connect_busy: false,
+        };
         for saved in this.vault.sessions.clone() {
             this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
             match restore(&saved) {

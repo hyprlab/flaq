@@ -35,6 +35,7 @@ same [API](../../docs/API.md). The format follows
 - Security codes: compare one with someone in person or on a call and mark them as verified, from the shield in a direct message or the members list
 - A warning in a direct message when someone's keys change in a way that isn't expected, and a quiet notice when they change after a password reset
 - Joining a server by a Flaq Connect invite link, typed or pasted where a server's address goes: the app finds the server, checks it is the one the link names, and reaches it directly, punching through routers where it has to, without the server needing a domain of its own
+- Typing a server's name alone, such as anas-place, finds it on your Flaq Connects; App settings > Flaq Connect lists them and adds more
 - A server reached through Flaq Connect is also found on your own network, so it opens at home without the internet
 - A server that later answers with another identity than the one it had when you added it is refused, with what to do about it
 - The members list, from the count in a channel's bar: each person's part and security code, adding people to a channel, and, for its owner or an admin, removing someone

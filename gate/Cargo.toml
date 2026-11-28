@@ -13,6 +13,7 @@ path = "src/main.rs"
 [dependencies]
 flaq-proto = { path = "../crates/flaq-proto", features = ["quic"] }
 anyhow = "1"
+bytes = "1"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 if-addrs = "0.15"
 igd-next = { version = "0.18", default-features = false, features = ["aio_tokio"] }

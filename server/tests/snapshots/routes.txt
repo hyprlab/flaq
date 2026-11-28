@@ -101,3 +101,4 @@
 /admin/connect/invite/reset POST connect.reset
 /internal/gate/device/<int:token_id> GET gate_api.device
 /internal/gate/state GET gate_api.state
+/admin/connect/relay POST hiding.save

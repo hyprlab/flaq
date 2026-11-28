@@ -7,6 +7,7 @@ pub mod admit;
 pub mod codec;
 pub mod control;
 pub mod id;
+pub mod names;
 pub mod record;
 pub mod relay;
 #[cfg(feature = "quic")]

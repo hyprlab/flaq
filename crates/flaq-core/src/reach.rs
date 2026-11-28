@@ -25,6 +25,26 @@ use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
+/// Flaq's own Connect, which every app knows. Until its domain is bought,
+/// a placeholder: the one constant to change.
+pub const DEFAULT_CONNECT: &str = "connect.flaq.example";
+
+/// The Connects to look a typed name up on: the built-in one, then the
+/// ones added in the app's settings.
+pub fn connects(added: &[String]) -> Vec<String> {
+    let mut all = vec![DEFAULT_CONNECT.to_owned()];
+    all.extend(added.iter().filter(|c| c.as_str() != DEFAULT_CONNECT).cloned());
+    all
+}
+
+/// Whether `host` is a Flaq Connect, by its `/.well-known/flaq`.
+pub async fn check_connect(host: &str) -> Result<(), String> {
+    let known = web().get(format!("https://{host}/.well-known/flaq")).send().await;
+    let known = known.map_err(|_| format!("Can't reach {host}."))?;
+    let answer: serde_json::Value = known.json().await.map_err(|_| format!("{host} isn't a Flaq Connect."))?;
+    if answer["kind"] == "connect" { Ok(()) } else { Err(format!("{host} isn't a Flaq Connect.")) }
+}
+
 /// How a saved account finds its server.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Via {
@@ -329,6 +349,7 @@ impl Link {
             (None, Some(k)) => Secret::Invite(k),
             (None, None) => Secret::Public,
         };
+        let open_door = matches!(secret, Secret::Public);
         let pending = ask(&via.id, &secret);
         let url = format!("https://{}/v1/servers/{}/admit", via.connect, via.id);
         let sent = self.web.post(&url).json(pending.request()).send().await;
@@ -337,6 +358,8 @@ impl Link {
             let refusal: Refusal = resp.json().await.unwrap_or(Refusal { error: String::new(), offline: false });
             return Err(if refusal.offline {
                 format!("{} is offline.", self.name())
+            } else if open_door {
+                format!("{} takes people by invite only. Ask its admin for an invite link.", self.name())
             } else if refusal.error.is_empty() {
                 format!("{} didn't let this app in.", self.name())
             } else {
@@ -412,16 +435,40 @@ async fn nearby(id: String) -> Vec<SocketAddr> {
     looked.await.unwrap_or_default()
 }
 
-/// What a Connect address names: (the Connect's host, the server id, the
-/// invite secret), from `https://connect.example/s/<id>#k=<secret>`.
-pub fn parse_invite(origin: &str, path: &str, fragment: Option<&str>) -> Option<(String, String, Option<String>)> {
+/// How a Connect address names its server.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Named {
+    /// `/s/<id>`
+    Id(String),
+    /// `/<name>`, listed on that Connect (docs/CONNECT.md#names).
+    Name(String),
+}
+
+/// What a Connect address names: (the Connect's host, the server, the
+/// invite secret), from `https://connect.example/s/<id>#k=<secret>` or
+/// `https://connect.example/<name>#k=<secret>`.
+pub fn parse_invite(origin: &str, path: &str, fragment: Option<&str>) -> Option<(String, Named, Option<String>)> {
     let host = origin.strip_prefix("https://")?.trim_end_matches('/').to_owned();
-    let id = path.trim_matches('/').strip_prefix("s/")?.to_owned();
-    if !flaq_proto::id::looks_like_id(&id) {
-        return None;
-    }
+    let path = path.trim_matches('/');
+    let named = match path.strip_prefix("s/") {
+        Some(id) if flaq_proto::id::looks_like_id(id) => Named::Id(id.to_owned()),
+        None if flaq_proto::names::problem(path).is_none() => Named::Name(path.to_owned()),
+        _ => return None,
+    };
     let secret = fragment.and_then(|f| f.split('&').find_map(|p| p.strip_prefix("k=")).map(str::to_owned));
-    Some((host, id, secret))
+    Some((host, named, secret))
+}
+
+/// The server a Connect lists under `name`.
+async fn named(connect: &str, name: &str) -> Result<String, String> {
+    let found = web().get(format!("https://{connect}/v1/names/{name}")).send().await;
+    let found = found.map_err(|_| format!("Can't reach {connect}."))?;
+    if found.status() == reqwest::StatusCode::NOT_FOUND {
+        return Err(format!("No server goes by {name} on {connect}."));
+    }
+    let answer: serde_json::Value =
+        found.json().await.map_err(|_| format!("{connect} answered with something else."))?;
+    answer["id"].as_str().map(str::to_owned).ok_or_else(|| format!("{connect} answered with something else."))
 }
 
 /// A server's record from a Connect, checked: it must be the id asked for.
@@ -439,8 +486,12 @@ pub async fn record(connect: &str, id: &str) -> Result<flaq_proto::record::Body,
 /// Starts finding the server an invite link names: its checked record and
 /// a bridge to it, admitted with the invite secret.
 pub async fn join(origin: &str, path: &str, fragment: Option<&str>) -> Result<Via, String> {
-    let (connect, id, invite) =
-        parse_invite(origin, path, fragment).ok_or("That isn't an invite link: it should end in /s/ and an id.")?;
+    let (connect, named_as, invite) = parse_invite(origin, path, fragment)
+        .ok_or("That isn't an invite link: it should end in a server's name, or /s/ and its id.")?;
+    let id = match named_as {
+        Named::Id(id) => id,
+        Named::Name(name) => named(&connect, &name).await?,
+    };
     let body = record(&connect, &id).await?;
     let via = Via { connect, id, key: body.key, name: body.name, invite, device: None };
     bridge(&via).map_err(|e| format!("Couldn't open a local connection: {e}"))?;
@@ -450,9 +501,19 @@ pub async fn join(origin: &str, path: &str, fragment: Option<&str>) -> Result<Vi
 /// What an address someone typed leads to: the address the account will be
 /// known by, and the server's name and whether it takes new accounts. A
 /// Connect's invite link is followed to its server, through a bridge.
-pub async fn find(typed: &str) -> crate::api::ApiResult<(String, crate::models::ServerInfo)> {
+/// A bare name, such as `anas-place`, is looked up on `connects` in turn.
+pub async fn find(typed: &str, connects: &[String]) -> crate::api::ApiResult<(String, crate::models::ServerInfo)> {
     use crate::api::{ApiError, Client, probe};
     use crate::models::WellKnown;
+    let bare = typed.trim().to_lowercase();
+    if !bare.contains('.') && !bare.contains("://") && flaq_proto::names::problem(&bare).is_none() {
+        for connect in connects {
+            if named(connect, &bare).await.is_ok() {
+                return Box::pin(find(&format!("https://{connect}/{bare}"), &[])).await;
+            }
+        }
+        return Err(ApiError::new(format!("None of your Flaq Connects lists a server called {bare}.")));
+    }
     let probed = probe(typed).await?;
     let label = match probed.answer {
         WellKnown::Server(info) => return Ok((probed.origin, info)),
@@ -468,14 +529,16 @@ pub async fn find(typed: &str) -> crate::api::ApiResult<(String, crate::models::
 
 #[cfg(test)]
 mod tests {
-    use super::parse_invite;
+    use super::{Named, parse_invite};
 
     #[test]
     fn an_invite_link_names_its_connect_server_and_secret() {
         let id = "q3k7m2abcdefghijklmnopqrst";
         let found = parse_invite("https://connect.example", &format!("/s/{id}"), Some("k=c2VjcmV0")).unwrap();
-        assert_eq!(found, ("connect.example".into(), id.into(), Some("c2VjcmV0".into())));
-        assert!(parse_invite("https://connect.example", "/ana", None).is_none(), "names come later");
+        assert_eq!(found, ("connect.example".into(), Named::Id(id.into()), Some("c2VjcmV0".into())));
+        let by_name = parse_invite("https://connect.example", "/ana", None).unwrap();
+        assert_eq!(by_name, ("connect.example".into(), Named::Name("ana".into()), None));
+        assert!(parse_invite("https://connect.example", "/admin", None).is_none(), "a word the Connect keeps");
         assert!(parse_invite("http://connect.example", &format!("/s/{id}"), None).is_none());
     }
 }

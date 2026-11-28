@@ -19,6 +19,22 @@
       or sign in. Reset makes every link given out so far stop working; it also changes by itself whenever
       someone is deactivated. Apps already signed in keep working either way.</p>
 
+    <p class="setting-label setting-label--spaced">Name</p>
+    <div class="inst-grid">
+      <label class="field">
+        <span class="field-label">Listed as</span>
+        <input id="connect-name" value="{{ connect.name }}" placeholder="anas-place" spellcheck="false" maxlength="32">
+      </label>
+      <label class="field">
+        <span class="field-label">Contact for a Connect's operator (optional)</span>
+        <input id="connect-contact" value="{{ connect.contact }}" placeholder="you@example.com" spellcheck="false" maxlength="200">
+      </label>
+    </div>
+    <p class="hint">A name makes the invite link shorter and easier to say:
+      <code>{{ connect.hosts[0] if connect.hosts else 'connect.example' }}/{{ connect.name or 'anas-place' }}</code>. It is
+      first come, first served on each Connect, and belongs to this server's key. The contact is only for the
+      people who run a Connect, should they need to reach you.</p>
+
     <p class="setting-label setting-label--spaced">Who can find it</p>
     <label class="check pref-row">
       <input type="radio" name="connect-access" value="invite" {{ 'checked' if connect.access == 'invite' }}>
@@ -39,14 +55,41 @@
     <p class="hint">More than one keeps the server findable while one is down. A Connect can't change
       the listing: it is signed with this server's own key, id <code>{{ connect.id }}</code>.</p>
 
+    <p class="setting-label setting-label--spaced">Hide my home address</p>
+    <label class="check pref-row">
+      <input type="checkbox" id="relay-on" {{ 'checked' if connect.relay.on }}>
+      <span><b>Send everything through a relay</b> Apps reach this server at the relay's address,
+        and only the relay's operator learns the home's. Messages stay end-to-end encrypted: the relay
+        can't read them. Relayed traffic costs the operator, who sets how much an access key may carry a month.</span>
+    </label>
+    <div class="inst-grid">
+      <label class="field">
+        <span class="field-label">Relay address</span>
+        <input id="relay-addr" value="{{ connect.relay.addr }}" placeholder="relay.example.com:7443" spellcheck="false">
+      </label>
+      <label class="field">
+        <span class="field-label">Access key</span>
+        <input id="relay-key" type="password" spellcheck="false" maxlength="200"
+               placeholder="{{ 'Saved, ends in ' ~ connect.relay.key_hint if connect.relay.key_hint else 'From the relay\'s operator' }}">
+      </label>
+    </div>
+
     <p class="setting-label setting-label--spaced">Status</p>
     {% if connect.gate %}
     <ul class="gate-status">
       {% for c in connect.gate.connects %}
       <li><span class="chip {{ '' if c.state == 'listed' else 'chip--muted' }}">{{ c.state | capitalize }}</span>
-        <span>{{ c.host }}{% if c.error %}: {{ c.error }}{% endif %}</span></li>
+        <span>{{ c.host }}{% if c.error %}: {{ c.error }}{% endif %}
+          {%- if c.name and c.name.name %}{% if c.name.ok %}, as {{ c.name.name }}{% else %}; {{ c.name.name }}: {{ c.name.error }}{% endif %}{% endif %}</span></li>
       {% endfor %}
     </ul>
+    {% if connect.gate.relay %}
+    <p class="hint">
+      {%- if connect.gate.relay.addr %}Through the relay, at <code>{{ connect.gate.relay.addr }}</code>:
+        {{ (connect.gate.relay.used / 1048576) | round(1) }} MB of {{ (connect.gate.relay.quota / 1048576) | round | int }} MB this month.
+      {%- else %}The relay can't be reached: {{ connect.gate.relay.error or 'not yet' }}. Until it can, the server
+        is listed nowhere, so its address stays hidden.{% endif %}</p>
+    {% endif %}
     {% set ways = connect.gate.routes | length %}
     <p class="hint">{{ ways }} way{{ '' if ways == 1 else 's' }} in from the internet checked
       {%- if ways %}: {{ connect.gate.routes | map(attribute='addr') | join(', ') }}{% endif %}.</p>

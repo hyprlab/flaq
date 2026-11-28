@@ -153,3 +153,69 @@ def test_an_app_through_the_gate_never_reaches_the_gate_api(app, admin):
 def test_the_gate_can_ask_before_the_server_is_set_up(app, client):
     state = gate(app, client, "/internal/gate/state")
     assert state.status_code == 200 and state.get_json()["on"] is False
+
+
+# ———— hide my home address ————
+
+
+def test_the_relay_needs_its_address_and_key_before_it_goes_on(app, client, post, admin):
+    refused = post("/admin/connect/relay", {"on": True})
+    assert refused.status_code == 400 and "address" in refused.get_json()["error"]
+    bad = post("/admin/connect/relay", {"addr": "relay.example.com"})
+    assert bad.status_code == 400 and "host and port" in bad.get_json()["error"]
+    post("/admin/connect/relay", {"addr": "Relay.Example.com:7443", "key": "secret-key-1234"})
+    on = post("/admin/connect/relay", {"on": True}).get_json()["relay"]
+    assert on == {"on": True, "addr": "relay.example.com:7443", "key_hint": "1234"}
+    state = gate(app, client, "/internal/gate/state").get_json()
+    assert state["relay"] == {"addr": "relay.example.com:7443", "key": "secret-key-1234"}
+    post("/admin/connect/relay", {"on": False})
+    assert gate(app, client, "/internal/gate/state").get_json()["relay"] is None
+
+
+def test_the_page_says_how_the_relay_is_doing(app, client, admin):
+    relay = {"addr": "198.51.100.7:40000", "used": 3 * 1048576, "quota": 1024 * 1048576, "error": None}
+    status = {"connects": [], "routes": [{"kind": "relay", "addr": relay["addr"]}], "relay": relay}
+    (Path(app.config["DATA_DIR"]) / "gate-status.json").write_text(json.dumps(status))
+    page = client.get("/admin/connect").data.decode()
+    assert "Through the relay" in page and "3.0 MB of 1024 MB this month" in page
+    relay.update(addr=None, error="no address for the relay")
+    (Path(app.config["DATA_DIR"]) / "gate-status.json").write_text(json.dumps(status))
+    assert (
+        "The relay can't be reached: no address for the relay" in client.get("/admin/connect").data.decode()
+    )
+
+
+# ———— names ————
+
+
+def test_the_name_rules_are_the_ones_connect_has():
+    """connect.py's copy of the rules against crates/flaq-proto's."""
+    import re
+
+    from flaq import connect
+
+    rust = (Path(__file__).resolve().parents[2] / "crates/flaq-proto/src/names.rs").read_text()
+    listed = re.search(r"RESERVED: &\[&str\] = &\[(.*?)\];", rust, re.S).group(1)
+    assert set(re.findall(r'"([^"]+)"', listed)) == connect.RESERVED
+
+
+@pytest.mark.parametrize(
+    "name, ok", [("anas-place", True), ("ab", False), ("Admin", False), ("a--b", False), ("", True)]
+)
+def test_a_name_is_checked_and_reaches_the_gate(app, client, post, admin, name, ok):
+    resp = post("/admin/connect", {"name": name, "contact": "ana@example.com"})
+    assert (resp.status_code == 200) == ok
+    if ok:
+        state = gate(app, client, "/internal/gate/state").get_json()
+        assert (state["claim"], state["contact"]) == (name.lower(), "ana@example.com")
+
+
+def test_the_invite_link_uses_the_name_once_the_connect_lists_it(app, post, admin):
+    post("/admin/connect", {"name": "anas-place"})
+    by_id = post("/admin/connect", {}).get_json()["connect"]["invite_link"]
+    assert "/s/" in by_id
+    status = {"connects": [{"host": "connect.flaq.example", "state": "listed",
+                            "name": {"name": "anas-place", "ok": True, "error": ""}}], "routes": []}  # fmt: skip
+    (Path(app.config["DATA_DIR"]) / "gate-status.json").write_text(json.dumps(status))
+    by_name = post("/admin/connect", {}).get_json()["connect"]["invite_link"]
+    assert by_name.startswith("https://connect.flaq.example/anas-place#k=")

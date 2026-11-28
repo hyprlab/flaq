@@ -55,7 +55,7 @@ The app's address box takes one URL:
 | Typed | What it is |
 | --- | --- |
 | `chat.example.com`, `https://chat.example.com` | A server with its own domain; `https://` is added when no scheme is given |
-| `https://connect.example/ana` | A server listed on a Connect under a name |
+| `https://connect.example/ana#k=<secret>` | A server listed on a Connect under a name, with an invite secret; without one, only a public server lets the app in |
 | `https://connect.example/s/<id>#k=<secret>` | A server listed on a Connect, with an invite secret: an invite link |
 
 The app asks the address's origin `GET /.well-known/flaq`. A Messaging Server
@@ -218,7 +218,36 @@ database or its logs.
 | `GET /.well-known/flaq` | The `connect` answer above |
 | `GET /v1/servers/<id>` | The record, or 404 |
 | `GET /v1/names/<name>` | `{"id"}`, or 404 |
+| `GET /s/<id>`, `GET /<name>` | The invite page an invite link opens in a browser |
 | `POST /v1/servers/<id>/admit` | Forwards a request; answers the sealed answer, 403 when the server refused it, `{"offline": true}` (503), or 404 |
+
+## Names
+
+A server can be listed under a name on each Connect, so its invite link is
+short enough to say aloud: `https://connect.example/anas-place#k=…`. The
+admin picks it on the admin console's Flaq Connect page, and the gate
+claims it with `claim {name, contact}` over its control connection, which
+has already proved it holds the server's key; so a name belongs to a key,
+not to an account, and nobody else can claim it from under the server.
+Connect answers `claimed {name, ok, error}`; the gate claims again whenever
+the listing changes, and an empty name releases it.
+
+- A name is 3 to 32 lower-case letters, digits and single hyphens, not
+  starting or ending with one, and not one of the words a Connect keeps for
+  its own paths (`crates/flaq-proto/src/names.rs`).
+- First come, first served on each Connect, one name per server there;
+  claiming another releases the first. Each Connect is its own namespace.
+- The contact is optional and only for the Connect's operator.
+- An operator lists, suspends and releases names with
+  `flaq-connect names [suspend|unsuspend|release NAME]`. A suspended name
+  stops resolving and can't be claimed by anyone else.
+- A name only leads to an id: the app checks the record against it as for
+  any other, and keeps the id, so a name later pointing elsewhere never
+  moves an account that already joined.
+
+This takes the place of Connect accounts signed in by emailed link: the
+server's key proves who owns a name better than an email address does, and
+a Connect needs no mail server and keeps no accounts.
 
 ## Punching through
 
@@ -258,6 +287,22 @@ relay's address only, and reaches Connect through the relay too, so only the
 relay's operator sees the home's address. A relay's operator gives out access
 keys and sets a traffic quota for each.
 
+**The tunnel** is QUIC (ALPN `flaq-relay/1`, the relay's certificate-authority
+certificate) from a UDP port of the gate's own, apart from the one it serves
+on. On its first stream the gate sends `relay_hello {key}` and the relay
+answers `relay_ready {addr, used, quota}` (again each minute, with the bytes
+used) or `error`. Every packet then crosses as one QUIC datagram: 16 bytes of
+the far end's IPv6 address (IPv4 as `::ffff:a.b.c.d`), 2 of its port, big
+endian, then the packet. The relay sends what the gate gives it from the
+gate's public port, to the address in front, and gives the gate what arrives
+there, with the sender's address in front, so the gate still knows each
+app's real address. The gate moves its own endpoint onto the tunnel and
+keeps every packet within QUIC's least size, 1200 bytes, so each fits a
+datagram.
+
+**While the relay is down** the gate lists the server nowhere and gives out
+no route, rather than fall back to the home's address.
+
 ## Running the gate
 
 The gate (`gate/`) ships in the server's Docker image and starts with it
@@ -277,12 +322,29 @@ ways in a Connect could check.
 | `FLAQ_GATE_PORT` | The UDP port (`4433`) |
 | `FLAQ_GATE_UPNP`, `FLAQ_GATE_MDNS` | `0` turns off asking the router, or announcing on the local network |
 
+## Running a relay
+
+A relay is one program (`relay/`, the `hyprlab/flaq-relay` image) on a
+machine with a public address, a domain and a certificate-authority
+certificate for it:
+
+| Variable | |
+| --- | --- |
+| `RELAY_BIND` | Where gates' tunnels arrive (UDP), `0.0.0.0:7443` by default |
+| `RELAY_PUBLIC` | The machine's public IP address, which the gates' ports are on (by default `RELAY_BIND`'s, if it names one) |
+| `RELAY_PORTS` | The UDP ports given to gates, `40000-40999` by default |
+| `RELAY_CERT`, `RELAY_KEY` | PEM files: the certificate for the relay's host with its chain, and its key |
+| `RELAY_KEYS` or `RELAY_KEYS_FILE` | The access keys, each with the bytes it may carry a month: `key 50000000000, key 1000000000` |
+| `RELAY_USAGE` | Where each key's bytes this month are kept, `/data/relay-usage.json` by default |
+
+The admin of a server enters the relay's `host:port` and their access key on
+the admin console's Flaq Connect page, under Hide my home address.
+
 ## Running a Connect
 
 A Connect is one program (`connect/`, the `hyprlab/flaq-connect` image) with
 a domain and a certificate-authority certificate for it, TCP 443 for its API
-and UDP on `quic_port`. It keeps its records and names in SQLite, or
-PostgreSQL for a large one. Connects never talk to each other: a server
+and UDP on `quic_port`. It keeps its records and names in SQLite. Connects never talk to each other: a server
 registers with several for resilience, and apps ask several. Anyone can run
 one, and an app can use any number (App settings > Connect).
 
