@@ -9,10 +9,16 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 
 ## What it does so far
 
-- Signs in to any Flaq server with an email and password; the password is
-  turned into the sign-in secret on the computer and never sent. The token
-  and the opened keys are kept between runs, in a file only you can read
-  (`~/.config/flaq/session.json` on Linux).
+- Signs in to any number of Flaq servers with an email and password; the
+  password is turned into the sign-in secret on the computer and never sent.
+  Each server's token and opened keys are kept between runs, in a file only
+  you can read (`~/.config/flaq/accounts.json` on Linux; the `session.json`
+  of earlier versions is taken over).
+- The server rail at the window's left edge (`servers.rs`, like Discord's):
+  each server's icon, or its initials on a color of its own, as its admin
+  set them (`GET /api/v1/server`); the one on screen marked; unread dots and
+  mention counts on the others, which stay connected; and a plus to sign in
+  to one more. Signing out of a server takes it off the rail.
 - The sidebar: channels, direct messages, unread and mention counts,
   presence, and the light, dark or system theme kept on your account.
 - Conversations: messages opened end to end, with the web client's
@@ -124,7 +130,7 @@ frame there and the app's own frame never shows. To see the window as a
 GNOME desktop shows it, on a machine with GNOME Shell and no free screen:
 
 ```
-XDG_CONFIG_HOME=/tmp/flaq-gnome/config cargo run --example sign-in -- URL admin@example.com password1
+XDG_CONFIG_HOME=/tmp/flaq-gnome/config cargo run --example sign-in -- URL admin@example.com password1   # once per server for the rail
 dev/gnome.sh start target/debug/flaq     # a headless GNOME Shell with the app
 dev/gnome.sh input move:-9999,-9999 move:600,300 click
 dev/gnome.sh shot /tmp/flaq.png

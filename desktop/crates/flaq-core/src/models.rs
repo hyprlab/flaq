@@ -130,6 +130,7 @@ pub struct Presence {
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Bootstrap {
+    pub server: ServerInfo,
     pub me: User,
     pub users: Vec<User>,
     pub conversations: Vec<Conversation>,
@@ -155,6 +156,15 @@ pub struct IdentityInfo {
     pub signing_key: Option<String>,
     pub key_backup: Option<String>,
     pub keys_version: Option<i64>,
+}
+
+/// The server's own name and icon (GET /api/v1/server), set in its admin
+/// console. A server too old to say has neither.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct ServerInfo {
+    pub name: String,
+    pub icon_url: Option<String>,
 }
 
 /// One of the person's signed-in apps (GET /api/v1/auth/tokens).

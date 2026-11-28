@@ -3,11 +3,12 @@
 
 use flaq_core::models::Conversation;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Pixels, Stateful, div, px, relative};
+use gpui_kit::{Context, Div, FontWeight, Stateful, div, px, relative};
 
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
-use crate::ui::{avatar, clickable, icon, label, mark, presence};
+use crate::servers::{face, label as server_label};
+use crate::ui::{avatar, clickable, icon, label, presence};
 use crate::views::View;
 use crate::workspace::Workspace;
 
@@ -51,23 +52,39 @@ pub fn iconbtn(p: &Palette, id: &'static str, name: &str, size: f32) -> Stateful
 }
 
 impl Workspace {
-    pub fn render_sidebar(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
+    /// Beside the server rail, so its left corners are square.
+    pub fn render_sidebar(&self, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let (channels, dms) = self.sidebar_order();
-        let head =
-            drag_region(div())
-                .flex()
-                .items_center()
-                .justify_between()
-                .px(px(8.))
-                .pb(px(16.))
-                .child(div().flex().items_center().gap(px(9.)).child(mark(28.)).child(
-                    div().text_size(px(19.)).font_weight(FontWeight::EXTRA_BOLD).text_color(p.ink).child("Flaq"),
-                ))
-                .child(
-                    clickable(iconbtn(&p, "new-message", "edit", 20.), p.hover)
-                        .on_click(cx.listener(|this, _, window, cx| this.open_new_dm(window, cx))),
-                );
+        let server = self.client.server();
+        let (name, logo) = (server_label(&self.server, server), self.server_icon.clone());
+        let head = drag_region(div())
+            .flex()
+            .items_center()
+            .justify_between()
+            .px(px(8.))
+            .pb(px(16.))
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .min_w_0()
+                    .items_center()
+                    .gap(px(9.))
+                    .child(face(&name, server, logo, 28., 8.))
+                    .child(
+                        div()
+                            .text_size(px(19.))
+                            .font_weight(FontWeight::EXTRA_BOLD)
+                            .text_color(p.ink)
+                            .truncate()
+                            .child(name.clone()),
+                    ),
+            )
+            .child(
+                clickable(iconbtn(&p, "new-message", "edit", 20.), p.hover)
+                    .on_click(cx.listener(|this, _, window, cx| this.open_new_dm(window, cx))),
+            );
         let views = View::ALL.map(|(view, name, icon_name)| {
             clickable(row(&p, name, self.view == Some(view)), p.hover)
                 .on_click(cx.listener(move |this, _, window, cx| this.show_view(view, window, cx)))
@@ -114,8 +131,6 @@ impl Workspace {
             .flex()
             .flex_col()
             .bg(p.panel)
-            .rounded_tl(corner)
-            .rounded_bl(corner)
             .border_r_1()
             .border_color(p.line)
             .pt(px(18.))

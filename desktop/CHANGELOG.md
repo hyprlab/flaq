@@ -11,7 +11,8 @@ same [API](../docs/API.md). The format follows
 
 ### Added
 - A desktop app for Linux, as an AppImage, drawn natively rather than in a browser
-- Signing in to any Flaq server with an email and password, and staying signed in between runs
+- Signing in to several Flaq servers at once, and staying signed in to them between runs
+- The server rail at the left edge: each server's own icon and name, unread and mention counts on the ones you aren't looking at, and a plus to add a server
 - The sidebar: channels, direct messages, unread and mention counts, presence, and the theme kept on your account
 - Conversations opened end to end, with the web app's formatting, mentions, quotes, code, links and thread summaries
 - Sending messages, with mentions of people and channels

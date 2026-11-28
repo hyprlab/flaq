@@ -1,0 +1,185 @@
+//! The servers you're signed in to, as the rail at the window's left edge
+//! shows them, like Discord's: each one's icon, or its initials on a color
+//! of its own, the one on screen marked, unread and mention counts on the
+//! others, and a plus that signs in to one more.
+
+use std::sync::Arc;
+
+use flaq_core::models::ServerInfo;
+use gpui_kit::component::tooltip::Tooltip;
+use gpui_kit::prelude::*;
+use gpui_kit::{Context, Div, FontWeight, Image, ObjectFit, Pixels, SharedString, Stateful, div, img, px, white};
+
+use crate::app::FlaqApp;
+use crate::chrome::{drag_region, owns_press};
+use crate::palette::{Palette, palette};
+use crate::ui::{hue, icon, initials};
+
+/// The address without its scheme: flaq.example.com.
+pub fn host(server: &str) -> &str {
+    server.split("://").nth(1).unwrap_or(server).trim_end_matches('/')
+}
+
+/// What to call a server: its own name, or, while it has the default one,
+/// the telling part of its address (flaq.hyprlab.co: Hyprlab).
+pub fn label(info: &ServerInfo, server: &str) -> String {
+    let name = info.name.trim();
+    if !name.is_empty() && !name.eq_ignore_ascii_case("flaq") {
+        return name.to_owned();
+    }
+    let host = host(server).split(':').next().unwrap_or_default();
+    if host.parse::<std::net::IpAddr>().is_ok() || !host.contains('.') {
+        return host.to_owned();
+    }
+    let mut parts: Vec<&str> = host.split('.').collect();
+    parts.pop(); // the top-level domain
+    let common = ["www", "chat", "flaq", "app", "im", "messages"];
+    let part = parts.iter().rev().find(|p| !common.contains(p)).or(parts.last()).copied().unwrap_or(host);
+    let mut chars = part.chars();
+    chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default()
+}
+
+/// A color that stays with a server's address.
+fn seed(server: &str) -> i64 {
+    host(server).bytes().fold(0i64, |h, b| h.wrapping_mul(31).wrapping_add(b as i64))
+}
+
+/// A server's face: its icon, or its initials on its color.
+pub fn face(label: &str, server: &str, icon: Option<Arc<Image>>, size: f32, radius: f32) -> Div {
+    let base = div().size(px(size)).flex_none().rounded(px(radius)).overflow_hidden();
+    match icon {
+        // An image isn't clipped to its parent's corners: it rounds its own.
+        Some(image) => base.child(img(image).size_full().rounded(px(radius)).object_fit(ObjectFit::Cover)),
+        None => base
+            .bg(hue(seed(server)))
+            .flex()
+            .items_center()
+            .justify_center()
+            .text_color(white())
+            .text_size(px(size * 0.38))
+            .font_weight(FontWeight::BOLD)
+            .child(initials(label)),
+    }
+}
+
+/// What the rail shows of one server.
+pub struct Entry {
+    pub label: String,
+    pub server: String,
+    pub icon: Option<Arc<Image>>,
+    pub unread: bool,
+    pub mentions: i64,
+}
+
+/// The bar touching the rail's left edge: tall for the server on screen,
+/// a dot for one with unread messages, half height under the pointer.
+fn pill(p: &Palette, group: &SharedString, on_screen: bool, unread: bool) -> Div {
+    let height = if on_screen {
+        36.
+    } else if unread {
+        8.
+    } else {
+        0.
+    };
+    let bar = div().w(px(4.)).h(px(height)).rounded_r(px(4.)).bg(p.ink);
+    let bar = if on_screen { bar } else { bar.group_hover(group.clone(), |s| s.h(px(20.))) };
+    div().absolute().left_0().top_0().bottom_0().flex().items_center().child(bar)
+}
+
+fn badge(p: &Palette, n: i64) -> Div {
+    div()
+        .absolute()
+        .right(px(-4.))
+        .bottom(px(-4.))
+        .min_w(px(20.))
+        .h(px(20.))
+        .px(px(5.))
+        .rounded_full()
+        .border_3()
+        .border_color(p.bg)
+        .bg(p.danger)
+        .text_color(white())
+        .text_size(px(11.))
+        .font_weight(FontWeight::BOLD)
+        .flex()
+        .items_center()
+        .justify_center()
+        .child(if n > 99 { "99+".to_owned() } else { n.to_string() })
+}
+
+/// One place on the rail: the pill, and `inner` with its tooltip.
+fn slot(p: &Palette, id: SharedString, tip: String, on_screen: bool, unread: bool, inner: Div) -> Stateful<Div> {
+    owns_press(div().id(id.clone()))
+        .group(id.clone())
+        .relative()
+        .w_full()
+        .h(px(48.))
+        .flex()
+        .flex_none()
+        .justify_center()
+        .items_center()
+        .cursor_pointer()
+        .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+        .child(pill(p, &id, on_screen, unread))
+        .child(inner)
+}
+
+impl FlaqApp {
+    fn entry_slot(&self, p: &Palette, ix: usize, e: Entry, cx: &mut Context<Self>) -> Stateful<Div> {
+        let on_screen = self.adding.is_none() && ix == self.active;
+        let id: SharedString = format!("server-{ix}").into();
+        let host = host(&e.server).to_owned();
+        let tip = if e.label == host { host } else { format!("{} · {host}", e.label) };
+        let radius = if on_screen { 14. } else { 22. };
+        let shown = face(&e.label, &e.server, e.icon, 44., radius).group_hover(id.clone(), |s| s.rounded(px(14.)));
+        let inner = div().relative().child(shown).when(e.mentions > 0, |d| d.child(badge(p, e.mentions)));
+        slot(p, id, tip, on_screen, e.unread, inner)
+            .on_click(cx.listener(move |this, _, window, cx| this.select(ix, window, cx)))
+    }
+
+    fn add_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
+        let on = self.adding.is_some() && !self.accounts.is_empty();
+        let plus = div()
+            .size(px(44.))
+            .rounded(px(if on { 14. } else { 22. }))
+            .group_hover("server-add", |s| s.rounded(px(14.)))
+            .bg(if on { p.accent_fill } else { p.hover })
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(icon("plus", 22., if on { p.accent_ink } else { p.accent }));
+        slot(p, "server-add".into(), "Add a server".into(), on, false, plus)
+            .on_click(cx.listener(|this, _, window, cx| this.start_adding(window, cx)))
+    }
+
+    /// The rail, at the window's left edge; between its icons it moves the window.
+    pub fn rail(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
+        let p = palette(cx);
+        let entries: Vec<Entry> = self.accounts.iter().map(|a| a.entry(cx)).collect();
+        let slots: Vec<_> = entries.into_iter().enumerate().map(|(ix, e)| self.entry_slot(&p, ix, e, cx)).collect();
+        drag_region(div())
+            .w(px(72.))
+            .h_full()
+            .flex_none()
+            .flex()
+            .flex_col()
+            .bg(p.bg)
+            .rounded_tl(corner)
+            .rounded_bl(corner)
+            .border_r_1()
+            .border_color(p.line)
+            .child(
+                div()
+                    .id("rail")
+                    .flex_1()
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .flex()
+                    .flex_col()
+                    .gap(px(8.))
+                    .py(px(14.))
+                    .children(slots)
+                    .child(self.add_slot(&p, cx)),
+            )
+    }
+}

@@ -7,11 +7,13 @@ use std::sync::Arc;
 use flaq_core::api::Client;
 use flaq_core::conversation::{self, open_all};
 use flaq_core::keyring::Keyring;
-use flaq_core::models::{Bootstrap, Conversation, User};
+use flaq_core::models::{Bootstrap, Conversation, ServerInfo, User};
 use flaq_core::session::Session;
 use flaq_core::socket;
 use gpui_kit::component::input::{InputEvent, InputState};
-use gpui_kit::{AnyView, App, AppContext, Context, Entity, EventEmitter, Render, Subscription, Task, Window};
+use gpui_kit::{
+    AnyView, App, AppContext, Context, Entity, EventEmitter, Image, ImageFormat, Render, Subscription, Task, Window,
+};
 
 use crate::composer::{Composer, Submit};
 use crate::dialog::DialogEvent;
@@ -44,6 +46,9 @@ pub struct Workspace {
     pub view_query: Entity<InputState>,
     pub browse: Option<Vec<Conversation>>,
     pub listing: Option<Vec<Listed>>,
+    /// The server's own name and icon, for the rail and the sidebar.
+    pub server: ServerInfo,
+    pub server_icon: Option<Arc<Image>>,
     /// The dialog over the app, if one is open, and what it tells us.
     pub overlay: Option<(AnyView, Subscription)>,
     _tasks: Vec<Task<()>>,
@@ -74,12 +79,13 @@ impl Workspace {
             browse: None,
             listing: None,
             overlay: None,
+            server: ServerInfo::default(),
+            server_icon: None,
             _tasks: Vec::new(),
         };
         submit.detach();
         typed.detach();
-        crate::palette::set_preference(boot.me.theme.as_deref().unwrap_or("system"), window, cx);
-        this.take_bootstrap(boot);
+        this.take_bootstrap(boot, cx);
         let listening = this.listen(cx);
         this._tasks.push(listening);
         let first = this.sidebar_order().0.first().map(|c| c.id);
@@ -92,7 +98,11 @@ impl Workspace {
         this
     }
 
-    pub fn take_bootstrap(&mut self, boot: Bootstrap) {
+    pub fn take_bootstrap(&mut self, boot: Bootstrap, cx: &mut Context<Self>) {
+        if boot.server.icon_url != self.server.icon_url {
+            self.load_icon(boot.server.icon_url.clone(), cx);
+        }
+        self.server = boot.server;
         self.users = boot.users.into_iter().map(|u| (u.id, u)).collect();
         self.users.insert(boot.me.id, boot.me.clone());
         self.me = boot.me;
@@ -101,6 +111,32 @@ impl Workspace {
             self.take_conversation(c);
         }
         self.presence = boot.presence.active.into_iter().collect();
+    }
+
+    fn load_icon(&mut self, url: Option<String>, cx: &mut Context<Self>) {
+        let Some(url) = url else {
+            self.server_icon = None;
+            return;
+        };
+        let client = self.client.clone();
+        cx.spawn(async move |this, cx| {
+            let Ok(bytes) = io(async move { client.bytes(&url).await }).await else { return };
+            let _ = this.update(cx, |this, cx| {
+                this.server_icon = Some(Arc::new(Image::from_bytes(ImageFormat::Webp, bytes)));
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// For the rail: whether anything unmuted is unread, and how many
+    /// mentions and direct messages wait.
+    pub fn unread(&self) -> (bool, i64) {
+        let (channels, dms) = self.sidebar_order();
+        let unmuted = |c: &&&Conversation| !c.membership.as_ref().is_some_and(|m| m.muted);
+        let unread = channels.iter().chain(&dms).filter(unmuted).any(|c| c.unread > 0);
+        let waiting = channels.iter().map(|c| c.mentions).sum::<i64>() + dms.iter().map(|c| c.unread).sum::<i64>();
+        (unread, waiting)
     }
 
     pub fn take_conversation(&mut self, c: Conversation) {

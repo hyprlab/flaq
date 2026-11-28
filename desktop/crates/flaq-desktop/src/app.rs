@@ -1,74 +1,240 @@
-//! The window's root: signing in, opening, or the signed-in app.
+//! The window's root: the server rail (servers.rs) and the server on
+//! screen. Every server signed in to opens and stays connected on its own,
+//! so the rail can show what's new on the others. With none yet, signing in
+//! fills the window.
 
+use flaq_core::models::ServerInfo;
 use flaq_core::session::{Session, restore};
-use flaq_core::vault;
+use flaq_core::vault::{self, Accounts};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Entity, FontWeight, Window, div, px};
+use gpui_kit::{AnyElement, App, Context, Div, Entity, FontWeight, Window, div, px};
 
-use crate::chrome::{WindowBar, radius};
-use crate::palette::palette;
-use crate::sign_in::{SignIn, SignedIn};
+use crate::chrome::{WindowBar, inner_radius, radius};
+use crate::palette::{Palette, palette};
+use crate::servers::{Entry, label};
+use crate::sign_in::{Cancelled, SignIn, SignedIn};
+use crate::ui::ghost;
 use crate::workspace::{SignedOut, Workspace, start};
 
-enum Screen {
-    SignIn(Entity<SignIn>),
+pub enum State {
     Opening,
-    Main(Entity<Workspace>),
+    Ready(Entity<Workspace>),
+    /// The server signed this app out: sign in again.
+    SignIn(Entity<SignIn>),
+    /// It couldn't be reached, or answered with an error.
+    Failed(String),
+}
+
+pub struct Account {
+    pub server: String,
+    pub state: State,
+}
+
+impl Account {
+    pub fn entry(&self, cx: &App) -> Entry {
+        let server = self.server.clone();
+        match &self.state {
+            State::Ready(ws) => {
+                let ws = ws.read(cx);
+                let (unread, mentions) = ws.unread();
+                Entry { label: label(&ws.server, &server), server, icon: ws.server_icon.clone(), unread, mentions }
+            }
+            _ => {
+                Entry { label: label(&ServerInfo::default(), &server), server, icon: None, unread: false, mentions: 0 }
+            }
+        }
+    }
 }
 
 pub struct FlaqApp {
-    screen: Screen,
+    vault: Accounts,
+    pub accounts: Vec<Account>,
+    pub active: usize,
+    /// Signing in to another server, or the first.
+    pub adding: Option<Entity<SignIn>>,
+}
+
+fn notice(p: &Palette, text: String) -> Div {
+    div()
+        .size_full()
+        .flex()
+        .flex_col()
+        .gap(px(14.))
+        .items_center()
+        .justify_center()
+        .text_size(px(15.))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(p.muted)
+        .child(text)
 }
 
 impl FlaqApp {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let mut this = Self { screen: Screen::Opening };
-        match vault::load().and_then(|saved| restore(&saved).ok()) {
-            Some(session) => this.open(session, window, cx),
-            None => this.ask(None, None, window, cx),
+        let mut this = Self { vault: vault::load(), accounts: Vec::new(), active: 0, adding: None };
+        for saved in this.vault.sessions.clone() {
+            this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
+            match restore(&saved) {
+                Ok(session) => this.open(session, window, cx),
+                Err(err) => this.ask_again(&saved.server, Some(err.message), window, cx),
+            }
+        }
+        this.active = this.vault.active.as_deref().and_then(|s| this.index(s)).unwrap_or(0);
+        if this.accounts.is_empty() {
+            this.start_adding(window, cx);
         }
         this
     }
 
-    fn ask(&mut self, server: Option<String>, error: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
-        let _ = error;
-        let view = cx.new(|cx| SignIn::new(server, window, cx));
-        cx.subscribe_in(&view, window, |this, _, ev: &SignedIn, window, cx| {
-            let _ = vault::save(&ev.1);
-            let session = Session { client: ev.0.client.clone(), user_id: ev.0.user_id, keyring: ev.0.keyring.clone() };
-            this.open(session, window, cx);
+    fn index(&self, server: &str) -> Option<usize> {
+        self.accounts.iter().position(|a| a.server == server)
+    }
+
+    fn sign_in_view(
+        &mut self,
+        server: Option<String>,
+        error: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Entity<SignIn> {
+        let adding = server.is_none() && !self.accounts.is_empty();
+        let view = cx.new(|cx| SignIn::new(server, error, adding, window, cx));
+        cx.subscribe_in(&view, window, |this, _, ev: &SignedIn, window, cx| this.signed_in(ev, window, cx)).detach();
+        cx.subscribe_in(&view, window, |this, _, _: &Cancelled, _, cx| {
+            this.adding = None;
+            cx.notify();
         })
         .detach();
-        self.screen = Screen::SignIn(view);
+        view
+    }
+
+    /// The rail's plus: the sign-in form in place of the server on screen.
+    pub fn start_adding(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.adding = Some(self.sign_in_view(None, None, window, cx));
         cx.notify();
     }
 
+    fn ask_again(&mut self, server: &str, error: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
+        let view = self.sign_in_view(Some(server.to_owned()), error, window, cx);
+        if let Some(ix) = self.index(server) {
+            self.accounts[ix].state = State::SignIn(view);
+        }
+        cx.notify();
+    }
+
+    fn signed_in(&mut self, ev: &SignedIn, window: &mut Window, cx: &mut Context<Self>) {
+        let server = ev.1.server.clone();
+        self.vault.put(ev.1.clone());
+        let _ = vault::save(&self.vault);
+        if self.index(&server).is_none() {
+            self.accounts.push(Account { server: server.clone(), state: State::Opening });
+        }
+        self.active = self.index(&server).unwrap_or(0);
+        self.adding = None;
+        let session = Session { client: ev.0.client.clone(), user_id: ev.0.user_id, keyring: ev.0.keyring.clone() };
+        self.open(session, window, cx);
+    }
+
     fn open(&mut self, session: Session, window: &mut Window, cx: &mut Context<Self>) {
-        self.screen = Screen::Opening;
         let server = session.client.server().to_owned();
+        if let Some(ix) = self.index(&server) {
+            self.accounts[ix].state = State::Opening;
+        }
         let task = start(session, window, cx);
         cx.spawn_in(window, async move |this, cx| {
             let result = task.await;
-            let _ = this.update_in(cx, |this, window, cx| match result {
-                Ok(ws) => {
-                    cx.subscribe_in(&ws, window, move |this, ws, _: &SignedOut, window, cx| {
-                        let server = ws.read(cx).client.server().to_owned();
-                        vault::clear();
-                        this.ask(Some(server), None, window, cx);
-                    })
-                    .detach();
-                    this.screen = Screen::Main(ws);
-                    cx.notify();
-                }
-                Err(err) => {
-                    if err.to_string().contains("signed out") {
-                        vault::clear();
-                    }
-                    this.ask(Some(server), Some(err.to_string()), window, cx);
-                }
-            });
+            let _ = this.update_in(cx, |this, window, cx| this.opened(&server, result, window, cx));
         })
         .detach();
+        cx.notify();
+    }
+
+    fn opened(
+        &mut self,
+        server: &str,
+        result: anyhow::Result<Entity<Workspace>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(ix) = self.index(server) else { return }; // signed out of meanwhile
+        match result {
+            Ok(ws) => {
+                cx.observe(&ws, |_, _, cx| cx.notify()).detach();
+                let gone = server.to_owned();
+                cx.subscribe_in(&ws, window, move |this, _, _: &SignedOut, window, cx| this.remove(&gone, window, cx))
+                    .detach();
+                self.accounts[ix].state = State::Ready(ws);
+                if ix == self.active {
+                    self.show_theme(window, cx);
+                }
+            }
+            Err(err) if err.to_string().contains("signed out") => {
+                self.ask_again(server, Some("This server signed you out. Sign in again.".into()), window, cx);
+            }
+            Err(err) => self.accounts[ix].state = State::Failed(err.to_string()),
+        }
+        cx.notify();
+    }
+
+    fn retry(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let server = self.accounts[ix].server.clone();
+        let saved = self.vault.sessions.iter().find(|s| s.server == server).cloned();
+        match saved.map(|s| restore(&s)) {
+            Some(Ok(session)) => self.open(session, window, cx),
+            Some(Err(err)) => self.ask_again(&server, Some(err.message), window, cx),
+            None => self.ask_again(&server, None, window, cx),
+        }
+    }
+
+    pub fn select(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(account) = self.accounts.get(ix) else { return };
+        self.vault.active = Some(account.server.clone());
+        let _ = vault::save(&self.vault);
+        (self.active, self.adding) = (ix, None);
+        self.show_theme(window, cx);
+        cx.notify();
+    }
+
+    /// Each account keeps its own theme; the one on screen sets the window's.
+    fn show_theme(&self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(State::Ready(ws)) = self.accounts.get(self.active).map(|a| &a.state) {
+            let theme = ws.read(cx).me.theme.clone().unwrap_or_else(|| "system".into());
+            crate::palette::set_preference(&theme, window, cx);
+        }
+    }
+
+    /// Signed out of `server`: it leaves the rail, and the next one shows.
+    fn remove(&mut self, server: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.vault.remove(server);
+        let _ = vault::save(&self.vault);
+        if let Some(ix) = self.index(server) {
+            self.accounts.remove(ix);
+        }
+        self.active = self.vault.active.as_deref().and_then(|s| self.index(s)).unwrap_or(0);
+        if self.accounts.is_empty() {
+            self.adding = Some(self.sign_in_view(Some(server.to_owned()), None, window, cx));
+        }
+        self.show_theme(window, cx);
+        cx.notify();
+    }
+
+    /// What fills the window beside the rail, and whether it needs a bar of
+    /// its own to move the window and hold its controls.
+    fn main(&self, p: &Palette, cx: &mut Context<Self>) -> (AnyElement, bool) {
+        if let Some(view) = &self.adding {
+            return (view.clone().into_any_element(), true);
+        }
+        let Some(account) = self.accounts.get(self.active) else { return (div().into_any_element(), true) };
+        match &account.state {
+            State::Ready(ws) => (ws.clone().into_any_element(), false),
+            State::SignIn(view) => (view.clone().into_any_element(), true),
+            State::Opening => (notice(p, "Opening your messages…".into()).into_any_element(), true),
+            State::Failed(err) => {
+                let ix = self.active;
+                let retry = ghost(p, "retry", "Try again")
+                    .on_click(cx.listener(move |this, _, window, cx| this.retry(ix, window, cx)));
+                (notice(p, format!("Couldn't open {}: {err}", account.server)).child(retry).into_any_element(), true)
+            }
+        }
     }
 }
 
@@ -76,35 +242,28 @@ impl Render for FlaqApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = palette(cx);
         let corner = radius(window);
-        let body = match &self.screen {
-            Screen::SignIn(view) => view.clone().into_any_element(),
-            Screen::Main(view) => view.clone().into_any_element(),
-            Screen::Opening => div()
-                .size_full()
-                .flex()
-                .items_center()
-                .justify_center()
-                .text_size(px(15.))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(p.muted)
-                .child("Opening your messages…")
-                .into_any_element(),
-        };
-        // Before the workspace there is no top bar to hold the window
-        // controls, so a bare one lies over the top of the screen.
-        let framed = !matches!(self.screen, Screen::Main(_));
+        let (main, framed) = self.main(&p, cx);
         let bar = WindowBar::new().h(px(46.)).pr(px(6.));
+        let main = div()
+            .relative()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .child(main)
+            .when(framed, |d| d.child(div().absolute().top_0().left_0().right_0().child(bar)));
         // The window's surface and outline, round unless the window fills
-        // the screen (chrome.rs); the views round the corners they touch.
+        // the screen (chrome.rs); the rail and the views round the corners
+        // they touch.
         div()
             .relative()
+            .flex()
             .size_full()
             .font_family("Inter")
             .text_color(p.ink)
             .bg(p.bg)
             .rounded(corner)
             .when(corner > px(0.), |d| d.border_1().border_color(p.line_strong))
-            .child(body)
-            .when(framed, |d| d.child(div().absolute().top_0().left_0().right_0().child(bar)))
+            .when(!self.accounts.is_empty(), |d| d.child(self.rail(inner_radius(window), cx)))
+            .child(main)
     }
 }

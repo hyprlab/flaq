@@ -9,9 +9,12 @@ use gpui_kit::{Context, Entity, EventEmitter, FontWeight, SharedString, Subscrip
 
 use crate::io::io;
 use crate::palette::palette;
-use crate::ui::{field, mark, primary_button};
+use crate::ui::{field, ghost, mark, primary_button};
 
 pub struct SignedIn(pub Session, pub Saved);
+
+/// Adding a server, the person changed their mind.
+pub struct Cancelled;
 
 pub struct SignIn {
     server: Entity<InputState>,
@@ -19,10 +22,13 @@ pub struct SignIn {
     password: Entity<InputState>,
     busy: bool,
     error: Option<String>,
+    /// Adding a server beside others: it can be canceled.
+    adding: bool,
     _subs: Vec<Subscription>,
 }
 
 impl EventEmitter<SignedIn> for SignIn {}
+impl EventEmitter<Cancelled> for SignIn {}
 
 fn device_name() -> String {
     let host = std::fs::read_to_string("/etc/hostname").ok().map(|h| h.trim().to_owned()).filter(|h| !h.is_empty());
@@ -30,7 +36,15 @@ fn device_name() -> String {
 }
 
 impl SignIn {
-    pub fn new(server: Option<String>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// `server` fills the address in; `error` says why signing in is asked
+    /// for again; `adding` offers Cancel.
+    pub fn new(
+        server: Option<String>,
+        error: Option<String>,
+        adding: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let server_input = cx.new(|cx| {
             let state = InputState::new(window, cx).placeholder("chat.example.com");
             match server {
@@ -49,7 +63,7 @@ impl SignIn {
                 })
             })
             .into();
-        Self { server: server_input, email, password, busy: false, error: None, _subs: subs }
+        Self { server: server_input, email, password, busy: false, error, adding, _subs: subs }
     }
 
     fn value(input: &Entity<InputState>, cx: &Context<Self>) -> String {
@@ -102,39 +116,42 @@ impl Render for SignIn {
         let button = primary_button(&p, "sign-in", label, self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
         let error = self.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e));
-        let card = div()
-            .w(px(400.))
-            .flex()
-            .flex_col()
-            .gap(px(16.))
-            .p(px(40.))
-            .rounded(px(22.))
-            .bg(p.surface)
-            .border_1()
-            .border_color(p.line)
-            .child(div().flex().justify_center().child(mark(44.)))
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .text_size(px(26.))
-                    .font_weight(FontWeight::EXTRA_BOLD)
-                    .text_color(p.ink)
-                    .child("Flaq"),
-            )
-            .child(
-                div()
-                    .flex()
-                    .justify_center()
-                    .text_size(px(15.))
-                    .text_color(p.muted)
-                    .child("Sign in to your conversations."),
-            )
-            .child(field(&p, "SERVER", &self.server))
-            .child(field(&p, "EMAIL", &self.email))
-            .child(field(&p, "PASSWORD", &self.password))
-            .children(error)
-            .child(button);
+        let card =
+            div()
+                .w(px(400.))
+                .flex()
+                .flex_col()
+                .gap(px(16.))
+                .p(px(40.))
+                .rounded(px(22.))
+                .bg(p.surface)
+                .border_1()
+                .border_color(p.line)
+                .child(div().flex().justify_center().child(mark(44.)))
+                .child(
+                    div()
+                        .flex()
+                        .justify_center()
+                        .text_size(px(26.))
+                        .font_weight(FontWeight::EXTRA_BOLD)
+                        .text_color(p.ink)
+                        .child("Flaq"),
+                )
+                .child(div().flex().justify_center().text_size(px(15.)).text_color(p.muted).child(if self.adding {
+                    "Sign in to another server."
+                } else {
+                    "Sign in to your conversations."
+                }))
+                .child(field(&p, "SERVER", &self.server))
+                .child(field(&p, "EMAIL", &self.email))
+                .child(field(&p, "PASSWORD", &self.password))
+                .children(error)
+                .child(button)
+                .when(self.adding, |card| {
+                    card.child(div().flex().justify_center().child(
+                        ghost(&p, "cancel-add", "Cancel").on_click(cx.listener(|_, _, _, cx| cx.emit(Cancelled))),
+                    ))
+                });
         div().size_full().flex().items_center().justify_center().child(card)
     }
 }

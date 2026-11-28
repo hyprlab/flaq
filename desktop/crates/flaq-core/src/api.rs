@@ -30,6 +30,8 @@ impl From<reqwest::Error> for ApiError {
     fn from(err: reqwest::Error) -> Self {
         let message = if err.is_connect() || err.is_timeout() {
             "Can't reach the server. Check the address and your connection.".to_owned()
+        } else if err.is_builder() {
+            "That isn't a server address. It looks like chat.example.com.".to_owned()
         } else if err.is_decode() {
             "The server's answer didn't make sense. Is this a Flaq server?".to_owned()
         } else {

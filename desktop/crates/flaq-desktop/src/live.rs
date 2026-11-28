@@ -173,7 +173,7 @@ impl Workspace {
             .await;
             let _ = this.update(cx, |this, cx| {
                 if let Ok(boot) = got {
-                    this.take_bootstrap(boot);
+                    this.take_bootstrap(boot, cx);
                 }
                 this.timelines.clear();
                 if let Some(id) = this.active {

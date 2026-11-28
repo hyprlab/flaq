@@ -16,6 +16,7 @@ mod new_dm;
 mod palette;
 mod pane;
 mod rich;
+mod servers;
 mod settings;
 mod settings_view;
 mod sidebar;

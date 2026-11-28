@@ -122,7 +122,7 @@ impl Render for Workspace {
             .relative()
             .flex()
             .size_full()
-            .child(self.render_sidebar(corner, cx))
+            .child(self.render_sidebar(cx))
             .child(self.render_pane(corner, cx))
             .children(self.overlay.as_ref().map(|(view, _)| view.clone()))
     }

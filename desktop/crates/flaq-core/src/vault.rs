@@ -1,36 +1,71 @@
-//! Where the saved session lives between runs: a file only this user can
-//! read, in the platform's config directory.
+//! Where the saved sessions live between runs: one for each server signed
+//! in to, and which one was on screen, in accounts.json, a file only this
+//! user can read in the platform's config directory. The session.json of
+//! the versions that held one server is taken over the first time.
 
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
 
+use serde::{Deserialize, Serialize};
+
 use crate::session::Saved;
 
-fn path() -> Option<PathBuf> {
-    let dirs = directories::ProjectDirs::from("org", "Hyprlab", "Flaq")?;
-    Some(dirs.config_dir().join("session.json"))
+#[derive(Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Accounts {
+    /// The server shown when the app opens.
+    pub active: Option<String>,
+    /// In the order the rail lists them.
+    pub sessions: Vec<Saved>,
 }
 
-pub fn load() -> Option<Saved> {
-    serde_json::from_slice(&fs::read(path()?).ok()?).ok()
-}
-
-pub fn save(saved: &Saved) -> std::io::Result<()> {
-    let path = path().ok_or_else(|| std::io::Error::other("no config directory"))?;
-    if let Some(dir) = path.parent() {
-        fs::create_dir_all(dir)?;
+impl Accounts {
+    /// Keeps `saved`, in place of an earlier session on its server, and
+    /// makes it the one shown.
+    pub fn put(&mut self, saved: Saved) {
+        self.active = Some(saved.server.clone());
+        match self.sessions.iter_mut().find(|s| s.server == saved.server) {
+            Some(old) => *old = saved,
+            None => self.sessions.push(saved),
+        }
     }
+
+    pub fn remove(&mut self, server: &str) {
+        self.sessions.retain(|s| s.server != server);
+        if self.active.as_deref() == Some(server) {
+            self.active = self.sessions.first().map(|s| s.server.clone());
+        }
+    }
+}
+
+fn dir() -> Option<PathBuf> {
+    Some(directories::ProjectDirs::from("org", "Hyprlab", "Flaq")?.config_dir().to_path_buf())
+}
+
+pub fn load() -> Accounts {
+    let Some(dir) = dir() else { return Accounts::default() };
+    if let Some(accounts) = fs::read(dir.join("accounts.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()) {
+        return accounts;
+    }
+    let old: Option<Saved> = fs::read(dir.join("session.json")).ok().and_then(|b| serde_json::from_slice(&b).ok());
+    let mut accounts = Accounts::default();
+    if let Some(old) = old {
+        accounts.put(old);
+        if save(&accounts).is_ok() {
+            let _ = fs::remove_file(dir.join("session.json"));
+        }
+    }
+    accounts
+}
+
+pub fn save(accounts: &Accounts) -> std::io::Result<()> {
+    let dir = dir().ok_or_else(|| std::io::Error::other("no config directory"))?;
+    fs::create_dir_all(&dir)?;
     let mut options = fs::OpenOptions::new();
     options.write(true).create(true).truncate(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    let mut file = options.open(&path)?;
-    file.write_all(&serde_json::to_vec(saved).expect("the session serializes"))
-}
-
-pub fn clear() {
-    if let Some(path) = path() {
-        let _ = fs::remove_file(path);
-    }
+    let mut file = options.open(dir.join("accounts.json"))?;
+    file.write_all(&serde_json::to_vec(accounts).expect("the accounts serialize"))
 }

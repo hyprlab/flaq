@@ -27,15 +27,19 @@ pub fn initials(name: &str) -> String {
     first.to_uppercase().chain(last.into_iter().flat_map(char::to_uppercase)).collect()
 }
 
+/// One of the avatar palette's colors, picked by `seed` (hsl(hue 52% 52%)).
+pub fn hue(seed: i64) -> Hsla {
+    hsla(HUES[seed.rem_euclid(HUES.len() as i64) as usize] / 360., 0.52, 0.52, 1.)
+}
+
 /// A rounded square with initials: hsl(hue 52% 52%) as in chat.css.
 pub fn avatar(user: Option<&User>, user_id: i64, size: f32) -> Div {
     let name = user.map_or("?", |u| u.display_name.as_str());
-    let hue = HUES[user_id.rem_euclid(HUES.len() as i64) as usize] / 360.;
     div()
         .size(px(size))
         .flex_none()
         .rounded(px(size * 0.26))
-        .bg(hsla(hue, 0.52, 0.52, 1.))
+        .bg(hue(user_id))
         .flex()
         .items_center()
         .justify_center()
