@@ -1,11 +1,12 @@
-# Every Rust crate in the repository: the shared core, the desktop app, and
-# (as they arrive) Flaq Connect, the gate and the relay. Each product keeps its
-# own version in its own Cargo.toml, since each is released on its own line.
+# Every Rust crate in the repository: the shared crates, the desktop app, the
+# gate, Flaq Connect and Flaq Relay. Flaq is released as one, so they share
+# the workspace's version, which tools/version.py keeps equal to the server's.
 [workspace]
 resolver = "3"
 members = ["crates/flaq-proto", "crates/flaq-core", "clients/desktop", "gate", "connect", "relay"]
 
 [workspace.package]
+version = "0.0.0"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 publish = false

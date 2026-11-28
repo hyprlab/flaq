@@ -1,7 +1,7 @@
 [package]
 name = "flaq-core"
 description = "Flaq's API client and end-to-end encryption, without UI"
-version = "0.0.0"
+version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true

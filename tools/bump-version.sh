@@ -1,23 +1,20 @@
 #!/usr/bin/env bash
 # Set the version and turn the changelog's Unreleased section into its section.
 #
-#   tools/bump-version.sh 1.3.0            # a stable of the server
-#   tools/bump-version.sh 1.4.0-beta.1     # a beta of it
-#   tools/bump-version.sh desktop 0.2.0    # the desktop app (desktop/CHANGELOG.md)
+#   tools/bump-version.sh 1.3.0            # a stable
+#   tools/bump-version.sh 1.4.0-beta.1     # a beta
 #
-# It edits the version (tools/release-target.sh says where) and the changelog
-# and runs check-docs. It does not commit, tag or push: docs/RELEASING.md is
+# It edits the version (tools/version.py says where) and the changelog and
+# runs check-docs. It does not commit, tag or push: docs/RELEASING.md is
 # the procedure around it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-TARGET=server
-if [ "${1:-}" = desktop ]; then TARGET=desktop; shift; fi
-. tools/release-target.sh "$TARGET"
-CURRENT=$(current_version)
+CHANGELOG=CHANGELOG.md
+CURRENT=$(python3 tools/version.py get)
 VERSION="${1:-}"
 if [ -z "$VERSION" ]; then
-    echo "usage: tools/bump-version.sh [desktop] X.Y.Z[-beta.N]   (current: $CURRENT)" >&2
+    echo "usage: tools/bump-version.sh X.Y.Z[-beta.N]   (current: $CURRENT)" >&2
     exit 1
 fi
 
@@ -46,6 +43,6 @@ new = f"## Unreleased\n\n## [{version}] — {today}\n\n{m.group(1).strip()}\n\n"
 path.write_text(text[:m.start()] + new + text[m.end():], encoding="utf-8")
 PY
 
-set_version "$VERSION"
-echo "$CURRENT -> $VERSION ($VERSION_FILES, $CHANGELOG)"
+python3 tools/version.py set "$VERSION"
+echo "$CURRENT -> $VERSION (the server, the Cargo workspace, $CHANGELOG)"
 python3 tools/check-docs.py

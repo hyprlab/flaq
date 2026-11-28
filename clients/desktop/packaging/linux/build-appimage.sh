@@ -10,7 +10,8 @@ DESKTOP="$(cd "$HERE/../.." && pwd)"
 REPO="$(cd "$DESKTOP/../.." && pwd)"
 ENGINE="$(command -v podman || command -v docker)"
 IMAGE=flaq-desktop-build:ubuntu22.04
-VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$DESKTOP/Cargo.toml" | head -1)"
+# Flaq's version: the workspace's, which every crate takes (tools/version.py).
+VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' "$REPO/Cargo.toml")"
 
 "$ENGINE" build -q -t "$IMAGE" -f "$HERE/Containerfile" "$HERE" >/dev/null
 mkdir -p "$DESKTOP/dist"

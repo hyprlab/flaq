@@ -9,17 +9,16 @@ does not go out while it fails (docs/RELEASING.md).
      nobody will find.
   3. docs/ holds Markdown only; artwork belongs in data/repo/.
   4. The README stays a front door: at most README_MAX_LINES lines.
-  5. CHANGELOG.md and clients/desktop/CHANGELOG.md each keep an "## Unreleased"
-     section, their version headings are valid SemVer, newest first, and none
-     repeats.
-  6. The newest CHANGELOG.md version equals __version__ in the package; the
-     newest clients/desktop/CHANGELOG.md version equals the desktop app's version in
-     clients/desktop/Cargo.toml (0.0.0 before its first release) and the newest
-     release in its AppStream metadata.
+  5. CHANGELOG.md keeps an "## Unreleased" section, its version headings are
+     valid SemVer, newest first, and none repeats.
+  6. Its newest version is Flaq's (0.0.0 before the first release): the
+     server's __version__, the Cargo workspace's version, and the newest
+     release in the desktop app's AppStream metadata (tools/version.py).
 
 Markdown that git ignores or excludes (CLAUDE.md is local only) is skipped.
 """
 
+import importlib.util
 import re
 import subprocess
 import sys
@@ -152,7 +151,8 @@ def sort_key(version: str):
     return core + (0,) + ids
 
 
-def check_changelog(name: str = "CHANGELOG.md") -> str | None:
+def check_changelog() -> str | None:
+    name = "CHANGELOG.md"
     path = ROOT / name
     if not path.exists():
         fail(f"{name} is missing")
@@ -176,34 +176,20 @@ def check_changelog(name: str = "CHANGELOG.md") -> str | None:
 
 
 def check_version(newest: str | None) -> None:
-    init = ROOT / "server" / "flaq" / "__init__.py"
-    if not init.exists():
-        fail("server/flaq/__init__.py is missing")
-        return
-    m = re.search(r'^__version__\s*=\s*"([^"]+)"', init.read_text(), re.M)
-    if not m:
-        fail("server/flaq/__init__.py has no __version__")
-    elif newest and m.group(1) != newest:
-        fail(f"__version__ is {m.group(1)} but CHANGELOG.md's newest section is {newest}")
-
-
-def check_desktop_version(newest: str | None) -> None:
-    cargo, metainfo = (
-        ROOT / "clients/desktop/Cargo.toml",
-        ROOT / "clients/desktop/packaging/linux/org.hyprlab.Flaq.metainfo.xml",
-    )
-    if not cargo.exists():
-        return
-    m = re.search(r'^\[package\][^\[]*?^version = "([^"]+)"', cargo.read_text(encoding="utf-8"), re.M | re.S)
-    version = m.group(1) if m else None
-    if version != (newest or "0.0.0"):
-        fail(
-            f"clients/desktop/Cargo.toml's version is {version} but its CHANGELOG.md's newest section is {newest}"
-        )
-    text = metainfo.read_text(encoding="utf-8") if metainfo.exists() else ""
-    released = re.search(r'<release version="([^"]+)"', text)
+    spec = importlib.util.spec_from_file_location("version", ROOT / "tools" / "version.py")
+    version = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(version)
+    want = newest or "0.0.0"
+    for where, found in (
+        ("server/flaq/__init__.py's __version__", version.get(ROOT)),
+        ("Cargo.toml's [workspace.package] version", version.cargo(ROOT)),
+    ):
+        if found != want:
+            fail(f"{where} is {found} but CHANGELOG.md's newest section is {want}")
+    metainfo = (ROOT / version.METAINFO).read_text(encoding="utf-8")
+    released = re.search(r'<release version="([^"]+)"', metainfo)
     if (released.group(1) if released else None) != newest:
-        fail(f"the AppStream metadata's newest release is not the desktop CHANGELOG.md's newest, {newest}")
+        fail(f"the AppStream metadata's newest release is not CHANGELOG.md's newest, {newest}")
 
 
 def main() -> int:
@@ -212,8 +198,6 @@ def main() -> int:
     check_docs_dir()
     check_readme()
     check_version(check_changelog())
-    if (ROOT / "clients/desktop").is_dir():
-        check_desktop_version(check_changelog("clients/desktop/CHANGELOG.md"))
     if problems:
         for problem in problems:
             print(f"check-docs: {problem}", file=sys.stderr)

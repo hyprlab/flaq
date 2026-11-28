@@ -1,11 +1,11 @@
-# Which part of the repository a path belongs to, for the release tools and
-# CI to source. Each part is released on its own version line, so a commit
-# counts toward the parts whose paths it touches:
+# Which part of the repository a path belongs to, for CI to source
+# (ci-parts.sh), so a change is checked by the jobs for the parts it touches.
+# Every part is released together, on one version (docs/RELEASING.md).
 #
 #   desktop  clients/desktop/, the crates it is built on (flaq-core,
 #            flaq-proto), docs/DESKTOP.md, and the Cargo workspace's own files
-#   connect  connect/, Flaq Connect, on its own connect-vX.Y.Z line
-#   relay    relay/, Flaq Relay, on its own relay-vX.Y.Z line
+#   connect  connect/, Flaq Connect
+#   relay    relay/, Flaq Relay
 #   server   server/, the gate shipped in its image (gate/), and everything
 #            not owned by another part (docs, tools)
 #

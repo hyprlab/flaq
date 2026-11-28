@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
-# Check and build the desktop app's AppImage from its release tag, not the
-# working tree, so the file attached to the release is exactly what was
-# tagged and what passed tools/check.sh desktop.
+# Check the release's Rust (the desktop app, the gate, Connect, the relay)
+# and build the desktop app's AppImage from the release tag, not the working
+# tree, so the file attached to the release is exactly what was tagged and
+# what passed tools/check.sh desktop.
 #
-#   tools/build-desktop.sh 0.2.0                          # here: podman or docker
-#   BUILD_HOST=user@host tools/build-desktop.sh 0.2.0     # on a Linux machine, over ssh
+#   tools/build-desktop.sh 1.2.0                          # here: podman or docker
+#   BUILD_HOST=user@host tools/build-desktop.sh 1.2.0     # on a Linux machine, over ssh
 #
 # The machine needs Rust, podman or docker, and python3 with cryptography for
-# the reference. It leaves clients/desktop/dist/Flaq-0.2.0-x86_64.AppImage and
+# the reference. It leaves clients/desktop/dist/Flaq-1.2.0-x86_64.AppImage and
 # publishes nothing, so run it before pushing the tag.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 VERSION="${1:?usage: tools/build-desktop.sh X.Y.Z}"
-TAG="desktop-v$VERSION"
+TAG="v$VERSION"
 APPIMAGE="Flaq-$VERSION-x86_64.AppImage"
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "There is no tag $TAG." >&2; exit 1; }
 # The Rust workspace with every member, the encryption reference, the

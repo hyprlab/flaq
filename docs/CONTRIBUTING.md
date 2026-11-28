@@ -142,8 +142,8 @@ shape and version.
 
 Every release, patches included, gets a `CHANGELOG.md` section. The About section
 renders the changelog, so a skipped section is a gap users see. The desktop
-app keeps its own, [clients/desktop/CHANGELOG.md](../clients/desktop/CHANGELOG.md): a change
-to it goes there, under its `## Unreleased`.
+app, Connect and the relay share it, since they are released together: a
+change to one says which in its line, as "Desktop app: ...".
 
 ## Code
 

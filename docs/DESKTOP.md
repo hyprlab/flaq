@@ -175,10 +175,10 @@ keeps its own window buttons.
 
 ## Versions and releases
 
-The desktop app has its own version, the `version` in
-`clients/desktop/Cargo.toml` (0.0.0 until the first release), its own
-[changelog](../clients/desktop/CHANGELOG.md) and its own `desktop-vX.Y.Z` tags, apart
-from the server's. A change to the app adds its line to that changelog.
+The desktop app is released with the rest of Flaq, on the same version
+(the Cargo workspace's, kept equal to the server's by `tools/version.py`),
+and its AppImage is attached to each release. A change to the app adds its
+line to [CHANGELOG.md](../CHANGELOG.md), starting "Desktop app:".
 [RELEASING.md](RELEASING.md#the-desktop-app) has the steps.
 
 `tools/check.sh desktop` runs everything CI checks here: `cargo fmt`, clippy

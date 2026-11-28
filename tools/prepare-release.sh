@@ -3,7 +3,10 @@
 #
 #   tools/prepare-release.sh beta [VERSION]     # on main: merges main into beta
 #   tools/prepare-release.sh stable [VERSION]   # on main, or on stable-X.Y for a patch
-#   tools/prepare-release.sh desktop [VERSION]  # the desktop app, on main
+#
+# A release is all of Flaq at one version: the server's image, Connect's and
+# the relay's, and the desktop app, whose checks and AppImage come after
+# (tools/build-desktop.sh, on a machine with Rust).
 #
 # VERSION defaults to what tools/next-version.sh says SemVer calls for. If one
 # is given and it disagrees, the script stops and says why: the version is the
@@ -14,11 +17,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CHANNEL="${1:?usage: tools/prepare-release.sh beta|stable|desktop [VERSION]}"
+CHANNEL="${1:?usage: tools/prepare-release.sh beta|stable [VERSION]}"
 WANT="${2:-}"
-TARGET=server
-[ "$CHANNEL" != desktop ] || TARGET=desktop
-. tools/release-target.sh "$TARGET"
 
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "The working tree has uncommitted changes." >&2; exit 1; }
 [ "$(git config core.hooksPath)" = "tools/git-hooks" ] || { echo "Run: git config core.hooksPath tools/git-hooks" >&2; exit 1; }
@@ -29,9 +29,7 @@ case "$CHANNEL" in
             SUGGESTED=$(tools/next-version.sh beta) ;;
     stable) [[ "$branch" = main || "$branch" == stable-* ]] || { echo "A stable ships from main or stable-X.Y." >&2; exit 1; }
             SUGGESTED=$(tools/next-version.sh stable) ;;
-    desktop) [ "$branch" = main ] || { echo "The desktop app ships from main (you are on $branch)." >&2; exit 1; }
-            SUGGESTED=$(tools/next-version.sh desktop) ;;
-    *) echo "beta, stable or desktop" >&2; exit 1 ;;
+    *) echo "beta or stable" >&2; exit 1 ;;
 esac
 
 VERSION="${WANT:-$SUGGESTED}"
@@ -41,7 +39,7 @@ if [ "${VERSION%-beta.*}" != "${SUGGESTED%-beta.*}" ] && [ "${FORCE_VERSION:-0}"
     echo "Rerun with FORCE_VERSION=1 if $VERSION is deliberate." >&2
     exit 1
 fi
-TAG="$TAG_PREFIX$VERSION"
+TAG="v$VERSION"
 if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
     echo "$TAG already exists." >&2
     exit 1
@@ -75,10 +73,8 @@ if not m or not m.group(1).strip():
 section = f"## Unreleased\n\n## [{version}] — {today}\n\n{m.group(1).strip()}\n\n"
 p.write_text(t[:m.start()] + section + t[m.end():], encoding="utf-8")
 PY
-    set_version "$VERSION"
+    python3 tools/version.py set "$VERSION"
     python3 tools/check-docs.py
-elif [ "$TARGET" = desktop ]; then
-    tools/bump-version.sh desktop "$VERSION"
 else
     tools/bump-version.sh "$VERSION"
 fi
@@ -87,21 +83,17 @@ fi
 # is rendered in the About window, which main's Unreleased one never is.
 echo "==> tests, on the release as it will ship"
 if [ -x .venv/bin/python ]; then py=.venv/bin/python; else py=python3; fi
-if [ "$TARGET" = desktop ] && ! command -v cargo >/dev/null; then
-    echo "No Rust here: tools/build-desktop.sh runs the desktop checks on the build machine."
-elif ! if [ "$TARGET" = desktop ]; then tools/check.sh desktop; else "$py" -m pytest -q; fi; then
+if ! "$py" -m pytest -q; then
     echo "Tests failed on $TAG as it would ship; nothing is committed." >&2
     echo "Back out with: git checkout -- . && git checkout $branch" >&2
     exit 1
 fi
 
-NAME="$VERSION"
-[ "$TARGET" = server ] || NAME="desktop $VERSION"
-# shellcheck disable=SC2086
-git add "$CHANGELOG" $VERSION_FILES
-git commit -q -m "chore(release): $NAME"
-git tag -a "$TAG" -m "$NAME"
+git add CHANGELOG.md server/flaq/__init__.py Cargo.toml Cargo.lock \
+    clients/desktop/packaging/linux/org.hyprlab.Flaq.metainfo.xml
+git commit -q -m "chore(release): $VERSION"
+git tag -a "$TAG" -m "$VERSION"
 echo
 echo "==> $TAG committed and tagged on $(git symbolic-ref --short HEAD). Nothing is pushed."
-echo "    Review: git show --stat HEAD && tools/release-notes.sh $NAME"
-echo "    Then follow docs/RELEASING.md from \"Ship it to beta\", \"Ship it to stable\" or \"The desktop app\"."
+echo "    Review: git show --stat HEAD && tools/release-notes.sh $VERSION"
+echo "    Next: tools/build-desktop.sh $VERSION, then docs/RELEASING.md from \"Ship it to beta\" or \"Ship it to stable\"."

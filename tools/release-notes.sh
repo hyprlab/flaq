@@ -2,7 +2,6 @@
 # Print the GitHub release body for one version.
 #
 #   tools/release-notes.sh 1.3.0 > /tmp/notes.md
-#   tools/release-notes.sh desktop 0.2.0 > /tmp/notes.md    # desktop/CHANGELOG.md
 #
 # The body is that version's CHANGELOG section, its Keep a Changelog headings
 # renamed (Added becomes "New features:", Changed "Changes:", Fixed "Fixes:").
@@ -13,8 +12,8 @@
 #
 # With the tag pushed, it appends a "Full changelog" compare link against the
 # previous tag OF THE SAME KIND (a beta against the previous beta, a stable
-# against the previous stable, a desktop release against the previous one).
-# The first release of either links to its changelog instead. No commit
+# against the previous stable). The first of either links to the changelog
+# instead. No commit
 # list: the compare link has it.
 #
 # GitHub keeps every line break in a release body, so paragraphs and list items
@@ -24,11 +23,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-TARGET=server
-if [ "${1:-}" = desktop ]; then TARGET=desktop; shift; fi
-. tools/release-target.sh "$TARGET"
-VERSION="${1:?usage: tools/release-notes.sh [desktop] X.Y.Z[-beta.N]}"
-TAG="$TAG_PREFIX$VERSION"
+CHANGELOG=CHANGELOG.md
+VERSION="${1:?usage: tools/release-notes.sh X.Y.Z[-beta.N]}"
+TAG="v$VERSION"
 
 {
 python3 - "$VERSION" "$CHANGELOG" <<'PY'
@@ -61,9 +58,9 @@ PY
 
 if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
     if [[ "$VERSION" == *-* ]]; then
-        prev=$(git tag -l "$TAG_PREFIX*-*" --sort=-v:refname | grep -vx "$TAG" | head -1 || true)
+        prev=$(git tag -l "v*-*" --sort=-v:refname | grep -vx "$TAG" | head -1 || true)
     else
-        prev=$(git tag -l "$TAG_PREFIX*" --sort=-v:refname | grep -v -- "^$TAG_PREFIX.*-" | grep -vx "$TAG" | head -1 || true)
+        prev=$(git tag -l "v*" --sort=-v:refname | grep -v -- "^v.*-" | grep -vx "$TAG" | head -1 || true)
     fi
     repo=$(git remote get-url origin 2>/dev/null | sed -E 's#^(git@[^:]+:|ssh://git@[^/]+/|https://github\.com/)##; s#\.git$##' || true)
     if [ -n "$repo" ]; then

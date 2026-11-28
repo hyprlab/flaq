@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Build the Docker image for a tagged version and push it to Docker Hub.
+# Build a tagged version's Docker images and push them to Docker Hub: the
+# Messaging Server (hyprlab/flaq, the gate inside), Flaq Connect
+# (hyprlab/flaq-connect) and Flaq Relay (hyprlab/flaq-relay), all at the
+# release's one version.
 #
 #   tools/publish-image.sh 1.3.0          # pushes :1.3.0, :1.3 and :latest
 #   tools/publish-image.sh 1.4.0-beta.1   # pushes :1.4.0-beta.1 and :beta
@@ -13,32 +16,31 @@ cd "$(dirname "$0")/.."
 
 VERSION="${1:?usage: tools/publish-image.sh X.Y.Z[-beta.N]}"
 TAG="v$VERSION"
-IMAGE="${IMAGE:-hyprlab/flaq}"
+OWNER="${OWNER:-hyprlab}"
 PLATFORMS="${PLATFORMS:-linux/amd64}"
+# Each image and its Dockerfile, all built from the repository root.
+IMAGES=("flaq server/Dockerfile" "flaq-connect connect/Dockerfile" "flaq-relay relay/Dockerfile")
 
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "no tag $TAG" >&2; exit 1; }
-# The server moved into server/ for 2.0; a 1.x patch is still tagged on the
-# old layout, with the package and Dockerfile at the root.
-if git cat-file -e "$TAG:server/Dockerfile" 2>/dev/null; then dir=server/; else dir=; fi
-tagged=$(git show "$TAG:${dir}flaq/__init__.py" | sed -n 's/^__version__ = "\(.*\)"/\1/p')
-[ "$tagged" = "$VERSION" ] || { echo "$TAG carries __version__ $tagged, not $VERSION" >&2; exit 1; }
-
-if [[ "$VERSION" == *-* ]]; then
-    tags=(-t "$IMAGE:$VERSION" -t "$IMAGE:beta")
-else
-    minor="${VERSION%.*}"
-    tags=(-t "$IMAGE:$VERSION" -t "$IMAGE:$minor" -t "$IMAGE:latest")
-fi
-
 src=$(mktemp -d)
 trap 'rm -rf "$src"' EXIT
 git archive "$TAG" | tar -x -C "$src"
+tagged=$(python3 tools/version.py --dir "$src" get)
+[ "$tagged" = "$VERSION" ] || { echo "$TAG carries version $tagged, not $VERSION" >&2; exit 1; }
 
-echo "Building $IMAGE for $VERSION ($PLATFORMS) from $TAG"
-docker buildx build --platform "$PLATFORMS" \
-    --label "org.opencontainers.image.version=$VERSION" \
-    --label "org.opencontainers.image.revision=$(git rev-parse "$TAG^{commit}")" \
-    --label "org.opencontainers.image.source=https://github.com/$IMAGE" \
-    -f "$src/${dir}Dockerfile" "${tags[@]}" --push "$src"
-
-echo "Pushed: ${tags[*]//-t /}"
+for entry in "${IMAGES[@]}"; do
+    read -r name dockerfile <<<"$entry"
+    image="$OWNER/$name"
+    if [[ "$VERSION" == *-* ]]; then
+        tags=(-t "$image:$VERSION" -t "$image:beta")
+    else
+        tags=(-t "$image:$VERSION" -t "$image:${VERSION%.*}" -t "$image:latest")
+    fi
+    echo "Building $image for $VERSION ($PLATFORMS) from $TAG"
+    docker buildx build --platform "$PLATFORMS" \
+        --label "org.opencontainers.image.version=$VERSION" \
+        --label "org.opencontainers.image.revision=$(git rev-parse "$TAG^{commit}")" \
+        --label "org.opencontainers.image.source=https://github.com/$OWNER/flaq" \
+        -f "$src/$dockerfile" "${tags[@]}" --push "$src"
+    echo "Pushed: ${tags[*]//-t /}"
+done

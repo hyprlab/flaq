@@ -1,7 +1,7 @@
 [package]
 name = "flaq-relay"
 description = "Flaq Relay: carries a Flaq server's packets so its home address stays hidden"
-version = "0.0.0"
+version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true

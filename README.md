@@ -88,8 +88,7 @@ from that page ([CONNECT.md](docs/CONNECT.md)).
 | [Desktop app](docs/DESKTOP.md) | What it does, building and packaging it |
 | [Contributing](docs/CONTRIBUTING.md) | Commits, prose style, tests |
 | [Releasing](docs/RELEASING.md) | Versions, the beta and stable channels |
-| [Changelog](CHANGELOG.md) | What changed in each release |
-| [Desktop changelog](clients/desktop/CHANGELOG.md) | What changed in each release of the desktop app |
+| [Changelog](CHANGELOG.md) | What changed in each release, of every part |
 
 ## AI notice
 

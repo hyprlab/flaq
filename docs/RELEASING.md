@@ -30,20 +30,27 @@ maintainer decides; a mismatch has to be a decision, not an accident. A week
 with no features is a patch, not a minor.
 
 A version never counts backwards, and a released version is never reused. The
-version lives in one place, `__version__` in the package's `__init__.py`, and
-the newest `CHANGELOG.md` section must match it (`tools/check-docs.py`). The
-desktop app has its own version, changelog and tags: see
-[The desktop app](#the-desktop-app).
+first release is 1.0.0. **Flaq is released as one:** the Messaging Server, the
+desktop app, Flaq Connect and Flaq Relay share each version, each tag
+`vX.Y.Z` and one `CHANGELOG.md`. The version is `__version__` in
+`server/flaq/__init__.py` and the Cargo workspace's `[workspace.package]
+version`, which every crate takes; `tools/version.py` sets both (and
+`Cargo.lock` and the desktop app's AppStream metadata) and the release tools
+call it, nothing else. The newest `CHANGELOG.md` section must match it
+(`tools/check-docs.py`).
 
 ## Channels and cadence
 
 | | Branch | Version | Docker tags | GitHub release |
 | --- | --- | --- | --- | --- |
 | Development | `main` | the last stable, plus `## Unreleased` in the changelog | none | none |
-| Beta | `beta` | `X.Y.0-beta.K` | `:X.Y.0-beta.K`, `:beta` | prerelease |
-| Stable | `main` | `X.Y.Z` | `:X.Y.Z`, `:X.Y`, `:latest` | release |
-| Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release |
-| Desktop app | `main` | `desktop-vX.Y.Z` | none | release, not marked latest |
+| Beta | `beta` | `X.Y.0-beta.K` | `:X.Y.0-beta.K`, `:beta` | prerelease, with the AppImage |
+| Stable | `main` | `X.Y.Z` | `:X.Y.Z`, `:X.Y`, `:latest` | release, with the AppImage |
+| Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release, with the AppImage |
+
+Every release pushes the same tags to three images: `hyprlab/flaq` (the
+Messaging Server, the gate inside), `hyprlab/flaq-connect` and
+`hyprlab/flaq-relay`.
 
 1. **Work lands on `main`.** Commits stay local until the maintainer says to
    push or ship. Every user-visible change adds a line under `## Unreleased`.
@@ -84,13 +91,16 @@ tools/prepare-release.sh beta          # version from next-version.sh
 
 That checks out `beta` (creating it the first time), merges `main` with
 `-X theirs`, rewrites the changelog so one `## [X.Y.0-beta.K]` section holds
-everything main has unreleased, sets `__version__`, runs the checks, commits
-`chore(release): X.Y.0-beta.K`, tags it, and stops. Then publish:
+everything main has unreleased, sets the version, runs the checks, commits
+`chore(release): X.Y.0-beta.K`, tags it, and stops. Then build the desktop
+app from the tag ([The desktop app](#the-desktop-app)) and publish:
 
 ```sh
+BUILD_HOST=user@host tools/build-desktop.sh X.Y.0-beta.K
 git push origin main beta vX.Y.0-beta.K
 tools/release-notes.sh X.Y.0-beta.K > /tmp/notes.md
-gh release create vX.Y.0-beta.K --prerelease --title "vX.Y.0-beta.K" --notes-file /tmp/notes.md
+gh release create vX.Y.0-beta.K --prerelease --title "vX.Y.0-beta.K" --notes-file /tmp/notes.md \
+    clients/desktop/dist/Flaq-X.Y.0-beta.K-x86_64.AppImage
 tools/publish-image.sh X.Y.0-beta.K
 git checkout main
 ```
@@ -109,13 +119,16 @@ On `main`, with the changelog's `## Unreleased` section written:
 tools/prepare-release.sh stable        # version from next-version.sh
 ```
 
-That turns `## Unreleased` into `## [X.Y.Z] — date`, sets `__version__`, runs
-the checks, commits `chore(release): X.Y.Z`, tags it, and stops. Then publish:
+That turns `## Unreleased` into `## [X.Y.Z] — date`, sets the version, runs
+the checks, commits `chore(release): X.Y.Z`, tags it, and stops. Then build
+the desktop app from the tag and publish:
 
 ```sh
+BUILD_HOST=user@host tools/build-desktop.sh X.Y.Z
 git push origin main vX.Y.Z
 tools/release-notes.sh X.Y.Z > /tmp/notes.md
-gh release create vX.Y.Z --title "vX.Y.Z" --notes-file /tmp/notes.md
+gh release create vX.Y.Z --title "vX.Y.Z" --notes-file /tmp/notes.md \
+    clients/desktop/dist/Flaq-X.Y.Z-x86_64.AppImage
 tools/publish-image.sh X.Y.Z
 docker compose pull && docker compose up -d     # the maintainer's own instance
 ```
@@ -128,47 +141,17 @@ superseded releases (below).
 
 ## The desktop app
 
-The desktop app is released apart from the server, on its own schedule and
-only when asked ("ship the desktop app"). Any desktop release works with any
-server that has the same [API](API.md), so neither waits for the other.
+The desktop app ships in every release, beta and stable, at the release's
+version: its AppImage is attached to the GitHub release. A change to it adds
+its line to `CHANGELOG.md`, starting "Desktop app:".
 
-- **Its version** is the `version` in `clients/desktop/Cargo.toml`:
-  the newest released desktop version, or `0.0.0` before the first.
-  `tools/desktop-version.py set` changes it there, in `Cargo.lock` and in the
-  AppStream metadata together; the release tools call it, nothing else should.
-- **Its changelog** is [clients/desktop/CHANGELOG.md](../clients/desktop/CHANGELOG.md). A
-  change to the desktop app adds its line there, not in `CHANGELOG.md`.
-- **Its tags** are `desktop-vX.Y.Z`. The server's `vX.Y.Z` tags never mean the
-  desktop app.
-- **Its commits** are those that touch `clients/desktop/`, `crates/flaq-core/`
-  or the Cargo workspace's files (`tools/parts.sh`). A commit counts toward the
-  server if it touches anything else, unless its scope is `(desktop)`, so a
-  desktop feature that also updates `docs/DESKTOP.md` stays the desktop's. A
-  change to the encryption formats touches both and releases both.
-- **Below 1.0.0** a breaking change is MINOR, as Cargo reads versions.
-- **No beta channel yet**, and no patch branches: a desktop release is cut
-  from main.
-
-```sh
-tools/prepare-release.sh desktop                    # version from next-version.sh desktop
-BUILD_HOST=user@host tools/build-desktop.sh X.Y.Z   # checks, then the AppImage
-git push origin main desktop-vX.Y.Z
-tools/release-notes.sh desktop X.Y.Z > /tmp/notes.md
-gh release create desktop-vX.Y.Z --latest=false --title "desktop-vX.Y.Z" \
-    --notes-file /tmp/notes.md clients/desktop/dist/Flaq-X.Y.Z-x86_64.AppImage
-```
-
-`prepare-release.sh desktop` turns the desktop changelog's `## Unreleased`
-into its section, sets the version, runs `tools/check.sh desktop` if Rust is
-installed, commits `chore(release): desktop X.Y.Z` and tags it.
-`build-desktop.sh` takes the tag, not the working tree, as `publish-image.sh`
-does for the server's image: it runs `tools/check.sh desktop` on it and builds
-the AppImage, here or on `BUILD_HOST` over ssh (a Linux machine with Rust,
-podman or docker, and Python's `cryptography`). It publishes nothing; push only
-once it passes.
-
-`--latest=false` always, so `releases/latest` keeps pointing at the server's
-stable. The title is the tag; the notes follow "Release notes" below.
+`tools/build-desktop.sh` takes the tag, not the working tree, as
+`publish-image.sh` does for the images: it runs `tools/check.sh desktop` on it
+(every Rust crate: the app, the gate, Connect and the relay) and builds the
+AppImage, here or on `BUILD_HOST` over ssh (a Linux machine with Rust, podman
+or docker, and Python's `cryptography`). It publishes nothing; push only once
+it passes. If it fails, fix on main, then delete the tag, drop the release
+commit and prepare again.
 
 ## Urgent patches
 
@@ -226,8 +209,7 @@ full sentences; the release page does not repeat them.
 
 ## The Releases page
 
-Keep it short: the newest release of each `X.Y` line, plus the current beta,
-and the same for the desktop app's releases.
+Keep it short: the newest release of each `X.Y` line, plus the current beta.
 When a new patch supersedes `X.Y.Z`, or a new beta supersedes the previous one,
 delete the superseded release and its tag, but only after the new one is
 published, `releases/latest` points at it, and its notes were generated (the
@@ -237,8 +219,9 @@ first time this comes up in a project.
 
 ## Docker images
 
-`tools/publish-image.sh` builds from the tag with `git archive`, not from the
-working tree, so the image is exactly what was released. It pushes
+`tools/publish-image.sh` builds the three images from the tag with `git
+archive`, not from the working tree, so each image is exactly what was
+released. It pushes
 `linux/amd64` only; set `PLATFORMS=linux/amd64,linux/arm64` once the host's
 buildx has an arm64 builder. Users pick a channel with `IMAGE_TAG` in their
 `.env`: `latest` (default), `beta`, or a version to pin.
