@@ -384,6 +384,12 @@ operator raises it.
 certificate files are missing, or uid 1000 can't read them: run the hook
 above again, or `sudo chown 1000 certs/*.pem`.
 
+**A server or an app on the same network as your Connect can't reach it,
+though everyone outside can.** The router doesn't send traffic for its own
+public address back inside (NAT loopback, or hairpinning). Turn that on in
+the router if it can, or have the local DNS answer the Connect's host name
+with the machine's LAN address.
+
 **An invite link opens in the browser but the app can't join.** The app
 reached the Connect but not the server: the server is offline (the app says
 so), or no way in works from where the app is. See the two entries above.
