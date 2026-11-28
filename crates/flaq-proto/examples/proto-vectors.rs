@@ -20,6 +20,7 @@ fn main() {
     let answer = Answer {
         routes: vec![Route::Quic { addr: "203.0.113.5:4433".into() }, Route::Punch { via: "connect.example".into() }],
         invite_epoch: 3,
+        ticket: None,
     };
     let nonce = b64e(&(16..32).collect::<Vec<u8>>());
     let vectors = json!({

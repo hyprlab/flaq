@@ -22,7 +22,8 @@ thiserror = "2"
 rcgen = { version = "0.14", optional = true, default-features = false, features = ["aws_lc_rs", "pem"] }
 rustls = { version = "0.23", optional = true, default-features = false, features = ["aws_lc_rs", "std"] }
 webpki-roots = { version = "1", optional = true }
+quinn = { version = "0.11", optional = true, default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 x509-parser = { version = "0.18", optional = true }
 
 [features]
-quic = ["dep:rcgen", "dep:rustls", "dep:webpki-roots", "dep:x509-parser"]
+quic = ["dep:quinn", "dep:rcgen", "dep:rustls", "dep:webpki-roots", "dep:x509-parser"]

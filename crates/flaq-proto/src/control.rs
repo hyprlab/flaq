@@ -16,6 +16,10 @@ use crate::{Refused, Result};
 pub const ALPN: &[u8] = b"flaq-connect/1";
 /// ALPN of an app's connection to a server.
 pub const APP_ALPN: &[u8] = b"flaq/1";
+/// ALPN of an app's short connection to a Connect, to punch through.
+pub const PUNCH_ALPN: &[u8] = b"flaq-punch/1";
+/// ALPN of a gate's tunnel to its relay.
+pub const RELAY_ALPN: &[u8] = b"flaq-relay/1";
 /// The largest message either side sends.
 pub const MOST_BYTES: usize = 64 * 1024;
 
@@ -48,12 +52,33 @@ pub enum Message {
         reference: u64,
         answer: Option<Sealed>,
     },
-    /// Connect: an admitted app at `addr` is about to punch through.
+    /// Connect: an app at `addr`, holding `ticket`, wants to punch through.
     Punch {
         #[serde(rename = "ref")]
         reference: u64,
         addr: String,
+        ticket: String,
     },
+    /// Gate: whether the ticket is one it gave out; if so it is sending to the app.
+    Punched {
+        #[serde(rename = "ref")]
+        reference: u64,
+        ok: bool,
+    },
+    /// App, on its own connection to a Connect: let me punch through to server `id`.
+    PunchAsk { id: String, ticket: String },
+    /// Connect: the server's outside address; send to it now.
+    PunchGo { addr: String },
+    /// Gate: list the server under `name` (empty: under none), with a
+    /// way for the Connect's operator to reach its admin.
+    Claim { name: String, contact: String },
+    /// Connect: how that went.
+    Claimed { name: String, ok: bool, error: String },
+    /// Gate, to its relay: admit me with this access key.
+    RelayHello { key: String },
+    /// Relay: the public address apps reach the gate at, through the relay,
+    /// and the bytes carried for this key this month.
+    RelayReady { addr: String, used: u64, quota: u64 },
     /// Either side: what went wrong, for a person to read in a log.
     Error { error: String },
 }

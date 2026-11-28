@@ -9,6 +9,7 @@
 mod config;
 mod gates;
 mod http;
+mod punch;
 mod quic;
 mod store;
 

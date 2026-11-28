@@ -14,6 +14,7 @@ mod admission;
 mod config;
 mod control;
 mod proxy;
+mod punch;
 mod routes;
 mod server;
 mod status;

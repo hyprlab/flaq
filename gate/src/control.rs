@@ -11,14 +11,15 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, bail};
-use flaq_proto::control::{ALPN, Message, frame, frame_len, parse, prove};
+use flaq_proto::control::{ALPN, Message, prove};
 use flaq_proto::record::{Draft, Record, make};
-use flaq_proto::tls;
+use flaq_proto::{tls, wire};
 use serde::Deserialize;
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
 
 use crate::admission;
+use crate::punch;
 use crate::routes;
 use crate::server::Gate;
 use crate::status::ConnectState;
@@ -107,15 +108,11 @@ fn record(gate: &Gate) -> Option<Record> {
 }
 
 async fn send(stream: &mut quinn::SendStream, message: &Message) -> anyhow::Result<()> {
-    stream.write_all(&frame(message)).await.context("writing to the Connect")
+    wire::send(stream, message).await.context("writing to the Connect")
 }
 
 async fn receive(stream: &mut quinn::RecvStream) -> anyhow::Result<Message> {
-    let mut head = [0u8; 4];
-    stream.read_exact(&mut head).await.context("the Connect closed the connection")?;
-    let mut body = vec![0u8; frame_len(head)?];
-    stream.read_exact(&mut body).await.context("reading from the Connect")?;
-    Ok(parse(&body)?)
+    wire::receive(stream).await.context("the Connect closed the connection")
 }
 
 /// Says who the gate is and proves it; the address the Connect sees it from.
@@ -140,7 +137,11 @@ async fn session(gate: &Arc<Gate>, host: &str) -> anyhow::Result<()> {
     let port = quic_port(gate, host).await.with_context(|| format!("asking {host} for its QUIC port"))?;
     let addr = tokio::net::lookup_host((name, port)).await?.next().context("no address for the Connect")?;
     let crypto = quinn::crypto::rustls::QuicClientConfig::try_from(tls::web_client(&gate.config.extra_roots, ALPN))?;
-    let config = quinn::ClientConfig::new(Arc::new(crypto));
+    let mut config = quinn::ClientConfig::new(Arc::new(crypto));
+    // Often enough that the router keeps the way back open.
+    let mut transport = quinn::TransportConfig::default();
+    transport.keep_alive_interval(Some(Duration::from_secs(15)));
+    config.transport_config(Arc::new(transport));
     let conn = gate.endpoint.connect_with(config, addr, name)?.await.context("reaching the Connect over QUIC")?;
     let (mut tx, mut rx) = conn.open_bi().await?;
     let observed = introduce(gate, name, &mut tx, &mut rx).await?;
@@ -201,6 +202,13 @@ async fn converse(
                     });
                 }
                 Message::ProbeResult { addr, ok } => routes::checked(gate, host, &addr, ok),
+                Message::Punch { reference, addr, ticket } => {
+                    let ok = punch::valid(&ticket) && gate.punchable();
+                    if let (true, Ok(to)) = (ok, addr.parse()) {
+                        punch::open_to(gate.clone(), to);
+                    }
+                    out.send(Message::Punched { reference, ok }).await?;
+                }
                 Message::Error { error } => eprintln!("flaq-gate: {host}: {error}"),
                 _ => {}
             },

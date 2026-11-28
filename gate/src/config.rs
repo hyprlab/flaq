@@ -24,13 +24,6 @@ fn flag(name: &str) -> bool {
     !matches!(std::env::var(name).as_deref(), Ok("0" | "false" | "no" | "off"))
 }
 
-fn roots(path: Option<String>) -> anyhow::Result<Vec<CertificateDer<'static>>> {
-    let Some(path) = path.filter(|p| !p.is_empty()) else { return Ok(Vec::new()) };
-    let pem = std::fs::read(&path).with_context(|| format!("reading {path}"))?;
-    use rustls::pki_types::pem::PemObject;
-    Ok(CertificateDer::pem_slice_iter(&pem).filter_map(Result::ok).collect())
-}
-
 impl Config {
     pub fn from_env() -> anyhow::Result<Self> {
         let var = |name: &str| std::env::var(name).ok();
@@ -38,7 +31,7 @@ impl Config {
             data_dir: PathBuf::from(var("DATA_DIR").unwrap_or_else(|| "/data".into())),
             upstream: var("FLAQ_UPSTREAM").unwrap_or_else(|| "127.0.0.1:8000".into()),
             port: var("FLAQ_GATE_PORT").map(|p| p.parse()).transpose().context("FLAQ_GATE_PORT")?.unwrap_or(4433),
-            extra_roots: roots(var("FLAQ_CONNECT_ROOTS"))?,
+            extra_roots: flaq_proto::tls::extra_roots(),
             upnp: flag("FLAQ_GATE_UPNP"),
             mdns: flag("FLAQ_GATE_MDNS"),
         })

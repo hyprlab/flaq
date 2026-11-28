@@ -54,6 +54,10 @@ pub struct Answer {
     pub routes: Vec<Route>,
     /// Changes whenever the invite link is reset.
     pub invite_epoch: u64,
+    /// What the app shows a Connect to punch through to the server: it
+    /// proves this app was admitted, so only such an app learns where to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ticket: Option<String>,
 }
 
 /// The answer as it crosses the Connect.
@@ -152,7 +156,7 @@ mod tests {
     use crate::id::id_of;
 
     fn answer() -> Answer {
-        Answer { routes: vec![Route::Quic { addr: "203.0.113.5:4433".into() }], invite_epoch: 3 }
+        Answer { routes: vec![Route::Quic { addr: "203.0.113.5:4433".into() }], invite_epoch: 3, ticket: None }
     }
 
     #[test]

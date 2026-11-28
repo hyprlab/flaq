@@ -92,7 +92,14 @@ fn announce(gate: &Gate) -> Option<mdns_sd::ServiceDaemon> {
     let daemon = mdns_sd::ServiceDaemon::new().ok()?;
     let host = format!("flaq-{}.local.", &gate.id[..8]);
     let txt = [("id", gate.id.as_str())];
-    let info = mdns_sd::ServiceInfo::new("_flaq._udp.local.", &gate.id, &host, "", gate.config.port, &txt[..])
+    // The addresses it has now, so it answers at once; later changes follow by themselves.
+    let own: Vec<IpAddr> = if_addrs::get_if_addrs()
+        .unwrap_or_default()
+        .into_iter()
+        .map(|i| i.ip())
+        .filter(|ip| ip.is_ipv4() && !ip.is_loopback())
+        .collect();
+    let info = mdns_sd::ServiceInfo::new("_flaq._udp.local.", &gate.id, &host, &own[..], gate.config.port, &txt[..])
         .ok()?
         .enable_addr_auto();
     daemon.register(info).ok()?;

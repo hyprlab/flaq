@@ -144,12 +144,25 @@ impl Gate {
         self.listing.borrow().clone()
     }
 
-    /// The routes to give an admitted app, in the order to try them.
+    /// Whether apps may punch through to the gate: not while a relay hides its address.
+    pub fn punchable(&self) -> bool {
+        true
+    }
+
+    /// The routes to give an admitted app, in the order to try them: the
+    /// checked addresses, IPv6 first since no router is in the way, then
+    /// punching through each Connect the gate is listed on now.
     pub fn routes(&self) -> Vec<Route> {
         let verified = self.verified.lock().unwrap();
         let mut addrs: Vec<&SocketAddr> = verified.keys().collect();
-        addrs.sort_by_key(|a| !a.is_ipv6()); // IPv6 first: no router in the way
-        addrs.into_iter().map(|a| Route::Quic { addr: a.to_string() }).collect()
+        addrs.sort_by_key(|a| !a.is_ipv6());
+        let mut routes: Vec<Route> = addrs.into_iter().map(|a| Route::Quic { addr: a.to_string() }).collect();
+        if self.punchable() {
+            let connects = self.connects.lock().unwrap();
+            let listed = connects.iter().filter(|(_, s)| matches!(s, ConnectState::Listed));
+            routes.extend(listed.map(|(host, _)| Route::Punch { via: host.clone() }));
+        }
+        routes
     }
 
     /// The token the gate marks the apps' requests with, as it forwards them.

@@ -1978,6 +1978,7 @@ dependencies = [
  "hkdf",
  "hmac",
  "p256",
+ "quinn",
  "rand_core 0.6.4",
  "rcgen",
  "rustls",

@@ -37,6 +37,7 @@ fn the_reference_vectors_check_out() {
     let want = Answer {
         routes: vec![Route::Quic { addr: "203.0.113.5:4433".into() }, Route::Punch { via: "connect.example".into() }],
         invite_epoch: 3,
+        ticket: None,
     };
     assert_eq!(answer, want);
 

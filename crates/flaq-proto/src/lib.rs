@@ -8,8 +8,11 @@ pub mod codec;
 pub mod control;
 pub mod id;
 pub mod record;
+pub mod relay;
 #[cfg(feature = "quic")]
 pub mod tls;
+#[cfg(feature = "quic")]
+pub mod wire;
 
 /// A signature or a ciphertext that doesn't check out, or a malformed value.
 #[derive(Debug, thiserror::Error)]

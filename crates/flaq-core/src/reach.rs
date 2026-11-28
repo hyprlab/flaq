@@ -18,9 +18,9 @@ use std::time::Duration;
 
 use flaq_proto::admit::{Answer, Route, Sealed, Secret, ask};
 use flaq_proto::codec::b64d;
-use flaq_proto::control::APP_ALPN;
+use flaq_proto::control::{APP_ALPN, Message, PUNCH_ALPN};
 use flaq_proto::record::{Expect, Record, open};
-use flaq_proto::tls;
+use flaq_proto::{tls, wire};
 use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -46,7 +46,9 @@ pub struct Via {
 
 const STAGGER: Duration = Duration::from_millis(250);
 /// How long to listen for the server on this network.
-const LOOK_NEARBY: Duration = Duration::from_millis(1200);
+const LOOK_NEARBY: Duration = Duration::from_secs(5);
+/// The head start direct routes get before punching through begins.
+const PUNCH_AFTER: Duration = Duration::from_secs(1);
 const DIAL_WITHIN: Duration = Duration::from_secs(8);
 
 /// Bridges run on a runtime of their own, so they live as long as the app.
@@ -91,7 +93,26 @@ fn web() -> reqwest::Client {
         .expect("the HTTP client builds")
 }
 
+/// Which way the connection to a server went.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Won {
+    /// Found on this network by mDNS.
+    Lan,
+    /// A public address the server's Connect checked.
+    Direct,
+    /// Punched through both routers.
+    Punch,
+    /// Through the server's relay.
+    Relay,
+}
+
+/// How the bridge for the account known as `label` last reached its server.
+pub fn won(label: &str) -> Option<Won> {
+    *by_label(label)?.1.won.lock().unwrap()
+}
+
 struct Link {
+    won: Mutex<Option<Won>>,
     via: Mutex<Via>,
     conn: tokio::sync::Mutex<Option<quinn::Connection>>,
     endpoint: quinn::Endpoint,
@@ -115,7 +136,13 @@ pub fn bridge(via: &Via) -> std::io::Result<String> {
     let _guard = RUNTIME.enter();
     let endpoint = quinn::Endpoint::client((std::net::Ipv6Addr::UNSPECIFIED, 0).into())
         .or_else(|_| quinn::Endpoint::client((std::net::Ipv4Addr::UNSPECIFIED, 0).into()))?;
-    let link = Arc::new(Link { via: Mutex::new(via.clone()), conn: Default::default(), endpoint, web: web() });
+    let link = Arc::new(Link {
+        won: Mutex::default(),
+        via: Mutex::new(via.clone()),
+        conn: Default::default(),
+        endpoint,
+        web: web(),
+    });
     let listener = TcpListener::from_std(listener)?;
     RUNTIME.spawn(accept(listener, link.clone()));
     bridges.insert(via.id.clone(), (url.clone(), link));
@@ -195,21 +222,101 @@ impl Link {
     }
 
     async fn reach(&self) -> Result<quinn::Connection, String> {
+        let config = self.dial_config().ok_or("The server's key is malformed.")?;
+        let mut dials = tokio::task::JoinSet::new();
+        // On this network the server answers mDNS, Connect or no Connect;
+        // what it finds is dialed the moment it is found.
+        let (id, endpoint, lan_config) = (self.via.lock().unwrap().id.clone(), self.endpoint.clone(), config.clone());
+        dials.spawn(async move {
+            let found = nearby(id).await;
+            note(format!("nearby: {found:?}"));
+            let addr = *found.first()?;
+            dial(endpoint, lan_config, addr, Won::Lan, Duration::ZERO).await
+        });
+        let admitted = self.admitted().await;
+        note(format!("admitted: {:?}", admitted.as_ref().map(|a| &a.routes)));
+        let routes = admitted.as_ref().map(|a| a.routes.clone()).unwrap_or_default();
+        let direct = routes.iter().filter_map(|r| match r {
+            Route::Quic { addr } => Some((addr.parse().ok()?, Won::Direct)),
+            Route::Relay { addr } => Some((addr.parse().ok()?, Won::Relay)),
+            Route::Punch { .. } => None,
+        });
+        for (n, (addr, won)) in direct.enumerate() {
+            dials.spawn(dial(self.endpoint.clone(), config.clone(), addr, won, STAGGER * n as u32));
+        }
+        let direct_too = !dials.is_empty();
+        let dialed = async {
+            while let Some(done) = dials.join_next().await {
+                if let Ok(Some(found)) = done {
+                    return Some(found);
+                }
+            }
+            None
+        };
+        // Punching starts a moment later, unless there is nothing else to try.
+        let ticket = admitted.as_ref().ok().and_then(|a| a.ticket.clone()).unwrap_or_default();
+        let punched = async {
+            if direct_too {
+                tokio::time::sleep(PUNCH_AFTER).await;
+            }
+            for via in routes.iter().filter_map(|r| if let Route::Punch { via } = r { Some(via) } else { None }) {
+                if let Some(conn) = self.punch(via, &ticket).await {
+                    return Some((conn, Won::Punch));
+                }
+            }
+            None
+        };
+        if let Some((conn, won)) = first_of(dialed, punched).await {
+            *self.won.lock().unwrap() = Some(won);
+            return Ok(conn);
+        }
+        Err(admitted.err().unwrap_or_else(|| format!("Can't reach {} from this network.", self.name())))
+    }
+
+    /// For the server's own key, and nothing else.
+    fn dial_config(&self) -> Option<quinn::ClientConfig> {
+        let spki = b64d(&self.via.lock().unwrap().key).ok()?;
+        let crypto = quinn::crypto::rustls::QuicClientConfig::try_from(tls::pinned_client(spki, APP_ALPN)).ok()?;
+        let mut config = quinn::ClientConfig::new(Arc::new(crypto));
+        let mut transport = quinn::TransportConfig::default();
+        transport.keep_alive_interval(Some(Duration::from_secs(15)));
+        config.transport_config(Arc::new(transport));
+        Some(config)
+    }
+
+    /// Asks Connect `via`, from the socket the server is reached from, to
+    /// tell the server's gate to send this way, then dials the address it
+    /// gives: both routers let the other side's packets in.
+    async fn punch(&self, via: &str, ticket: &str) -> Option<quinn::Connection> {
+        let go = self.punch_ask(via, ticket).await;
+        note(format!("punch through {via}: {go:?}"));
+        dial(self.endpoint.clone(), self.dial_config()?, go.ok()?, Won::Punch, Duration::ZERO).await.map(|(c, _)| c)
+    }
+
+    /// The server's outside address, from Connect `via`, which has told the
+    /// gate to send toward the address this app reaches it from.
+    async fn punch_ask(&self, via: &str, ticket: &str) -> Result<SocketAddr, String> {
         let id = self.via.lock().unwrap().id.clone();
-        let (mut addrs, admitted) = tokio::join!(nearby(id), self.admitted());
-        match admitted {
-            Ok(answer) => addrs.extend(answer.routes.iter().filter_map(|r| match r {
-                Route::Quic { addr } | Route::Relay { addr } => addr.parse::<SocketAddr>().ok(),
-                Route::Punch { .. } => None,
-            })),
-            // On the same network the server is reached without the Connect.
-            Err(why) if addrs.is_empty() => return Err(why),
-            Err(_) => {}
+        let known = self.web.get(format!("https://{via}/.well-known/flaq")).send().await;
+        let known = known.map_err(|e| e.to_string())?.json::<serde_json::Value>().await.map_err(|e| e.to_string())?;
+        let port = known["quic_port"].as_u64().and_then(|p| u16::try_from(p).ok()).ok_or("no QUIC port")?;
+        let name = via.rsplit_once(':').filter(|(_, p)| p.parse::<u16>().is_ok()).map_or(via, |(n, _)| n);
+        let at = tokio::net::lookup_host((name, port)).await.ok().and_then(|mut a| a.next()).ok_or("no address")?;
+        let crypto = tls::web_client(&tls::extra_roots(), PUNCH_ALPN);
+        let crypto = quinn::crypto::rustls::QuicClientConfig::try_from(crypto).map_err(|e| e.to_string())?;
+        let connecting = self.endpoint.connect_with(quinn::ClientConfig::new(Arc::new(crypto)), at, name);
+        let connecting = connecting.map_err(|e| e.to_string())?;
+        let conn = tokio::time::timeout(DIAL_WITHIN, connecting).await.map_err(|_| "timed out")?;
+        let conn = conn.map_err(|e| e.to_string())?;
+        let (mut tx, mut rx) = conn.open_bi().await.map_err(|e| e.to_string())?;
+        wire::send(&mut tx, &Message::PunchAsk { id, ticket: ticket.to_owned() }).await.map_err(|e| e.to_string())?;
+        let reply = tokio::time::timeout(DIAL_WITHIN, wire::receive(&mut rx)).await.map_err(|_| "no answer")?;
+        conn.close(0u32.into(), b"thanks");
+        match reply.map_err(|e| e.to_string())? {
+            Message::PunchGo { addr } => addr.parse().map_err(|_| "a malformed address".into()),
+            Message::Error { error } => Err(error),
+            _ => Err("an answer out of turn".into()),
         }
-        if addrs.is_empty() {
-            return Err(format!("Can't reach {} from this network.", self.name()));
-        }
-        self.race(&addrs).await.ok_or_else(|| format!("Can't reach {} from this network.", self.name()))
     }
 
     /// Asks the Connect to carry an admission request, and opens the answer.
@@ -239,31 +346,38 @@ impl Link {
         let sealed: Sealed = resp.json().await.map_err(|_| "The Connect's answer was malformed.".to_owned())?;
         pending.open(&via.key, &sealed).map_err(|_| "The answer didn't come from the server.".to_owned())
     }
+}
 
-    /// The first route to complete a handshake with the pinned key, trying
-    /// them a moment apart.
-    async fn race(&self, addrs: &[SocketAddr]) -> Option<quinn::Connection> {
-        let spki = b64d(&self.via.lock().unwrap().key).ok()?;
-        let crypto = quinn::crypto::rustls::QuicClientConfig::try_from(tls::pinned_client(spki, APP_ALPN)).ok()?;
-        let mut config = quinn::ClientConfig::new(Arc::new(crypto));
-        let mut transport = quinn::TransportConfig::default();
-        transport.keep_alive_interval(Some(Duration::from_secs(15)));
-        config.transport_config(Arc::new(transport));
-        let mut tries = tokio::task::JoinSet::new();
-        for (n, addr) in addrs.iter().enumerate() {
-            let (endpoint, config, addr) = (self.endpoint.clone(), config.clone(), *addr);
-            tries.spawn(async move {
-                tokio::time::sleep(STAGGER * n as u32).await;
-                let connecting = endpoint.connect_with(config, addr, "flaq").ok()?;
-                tokio::time::timeout(DIAL_WITHIN, connecting).await.ok()?.ok()
-            });
+/// The first of two searches to find something, or none when neither does.
+async fn first_of<T>(a: impl Future<Output = Option<T>>, b: impl Future<Output = Option<T>>) -> Option<T> {
+    tokio::pin!(a, b);
+    let (mut a_done, mut b_done) = (false, false);
+    while !(a_done && b_done) {
+        tokio::select! {
+            found = &mut a, if !a_done => match found { Some(t) => return Some(t), None => a_done = true },
+            found = &mut b, if !b_done => match found { Some(t) => return Some(t), None => b_done = true },
         }
-        while let Some(done) = tries.join_next().await {
-            if let Ok(Some(conn)) = done {
-                return Some(conn);
-            }
-        }
-        None
+    }
+    None
+}
+
+/// A handshake with the server at `addr`, after `wait`.
+async fn dial(
+    endpoint: quinn::Endpoint,
+    config: quinn::ClientConfig,
+    addr: SocketAddr,
+    won: Won,
+    wait: Duration,
+) -> Option<(quinn::Connection, Won)> {
+    tokio::time::sleep(wait).await;
+    let connecting = endpoint.connect_with(config, addr, "flaq").ok()?;
+    Some((tokio::time::timeout(DIAL_WITHIN, connecting).await.ok()?.ok()?, won))
+}
+
+/// With FLAQ_DEBUG set, says on standard error how a server is being reached.
+fn note(what: String) {
+    if std::env::var_os("FLAQ_DEBUG").is_some() {
+        eprintln!("flaq-core: {what}");
     }
 }
 
@@ -283,9 +397,12 @@ async fn nearby(id: String) -> Vec<SocketAddr> {
                 {
                     let ips = s.get_addresses().iter().map(|ip| ip.to_ip_addr());
                     found.extend(ips.filter(|ip| ip.is_ipv4()).map(|ip| SocketAddr::new(ip, s.get_port())));
-                    break;
+                    // An answer over IPv6 may name only a link-local address: wait for one over IPv4.
+                    if !found.is_empty() {
+                        break;
+                    }
                 }
-                Ok(_) => {}
+                Ok(other) => note(format!("mdns: {other:?}")),
                 Err(_) => break,
             }
         }

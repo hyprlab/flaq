@@ -13,6 +13,7 @@ use flaq_proto::admit::{Answer, By, Request, Sealed, proven, seal};
 use flaq_proto::codec::b64d;
 use flaq_proto::record::Access;
 
+use crate::punch;
 use crate::server::Gate;
 
 const ANSWER_AFTER: Duration = Duration::from_millis(400);
@@ -52,7 +53,7 @@ async fn decide(gate: &Gate, request: &Request) -> Option<Sealed> {
     if !proven(request, secret.as_deref()) {
         return None;
     }
-    let answer = Answer { routes: gate.routes(), invite_epoch: listing.invite_epoch };
+    let answer = Answer { routes: gate.routes(), invite_epoch: listing.invite_epoch, ticket: Some(punch::issue()) };
     seal(&gate.key, request, &answer).ok()
 }
 

@@ -125,7 +125,7 @@ proof  = HMAC-SHA256(S, "flaq/admit|" ‖ id ‖ eph SPKI ‖ nonce)
 answer (server → Connect → app):
   {"iv": "<12 bytes>", "ct": "<...>"}
   k      = HKDF(ECDH(server key, eph), info "flaq/admit|<id>|<nonce as base64url>", 32 bytes)
-  ct     = AES-256-GCM(k, iv, JSON{"routes": [...], "invite_epoch": 7}, aad "flaq/admit")
+  ct     = AES-256-GCM(k, iv, JSON{"routes": [...], "invite_epoch": 7, "ticket": "<16 bytes>"}, aad "flaq/admit")
 ```
 
 - **The invite secret** is 32 random bytes the server keeps, carried in the
@@ -175,15 +175,17 @@ that `/.well-known/flaq` answers.
 
 ## The app's order
 
-1. At once, a few hundred milliseconds apart: the route that worked last time
-   on this network, the server found by mDNS, the cached routes from the last
-   admission, and the record's `https`.
-2. In parallel: fetch the record and ask for admission from the record's
-   `connect` list and the Connects the app knows, keeping the valid record
-   with the highest `seq`. New routes join the race.
-3. If only `punch` is left, punch through that Connect.
-4. Otherwise say why: "Ana's server is offline" when Connect says so, or
+1. At once: look for the server on this network by mDNS, for up to five
+   seconds, and ask for admission. Whatever either finds is dialed the
+   moment it is found, a quarter of a second apart; the first handshake to
+   complete with the pinned key wins.
+2. A second later, or at once if admission named no other route, punch
+   through each Connect in the answer's `punch` routes in turn.
+3. Otherwise say why: "Ana's server is offline" when Connect says so, or
    "Can't reach Ana's server from this network" when it is online.
+
+`FLAQ_DEBUG` set in an app's environment has flaq-core say each step on
+standard error.
 
 ## The gate and Connect
 
@@ -202,7 +204,8 @@ stream the gate opens, each message is JSON with a `type` (`hello`,
 | `probe {addr}` → `probe_result {ok}` | Connect tries a QUIC handshake to an address the gate thinks is public (from UPnP, NAT-PMP or IPv6); the gate offers a `quic` route only once one passed |
 | `record {record}` | A new record to store |
 | `admit {ref, request}` → `admitted {ref, answer}` | An app's admission request, and the sealed answer, or `null` when the app may not reach the server |
-| `punch {ref, addr}` | An admitted app at `addr` is about to punch |
+| `punch {ref, addr, ticket}` → `punched {ref, ok}` | An app at `addr` shows `ticket` to punch through; the gate says whether the ticket is one it gave out, and if so starts sending to `addr` |
+| `claim {name, contact}` → `claimed {name, ok, error}` | The server's name on this Connect, below; an empty name releases it |
 
 While the connection is open the server is online. Connect keeps the gate's
 address in memory for the connection's life and never writes it to its
@@ -216,19 +219,32 @@ database or its logs.
 | `GET /v1/servers/<id>` | The record, or 404 |
 | `GET /v1/names/<name>` | `{"id"}`, or 404 |
 | `POST /v1/servers/<id>/admit` | Forwards a request; answers the sealed answer, 403 when the server refused it, `{"offline": true}` (503), or 404 |
-| `POST /v1/servers/<id>/punch` | After admission: `{"addr"}` of the server, and tells the server the app's |
 
 ## Punching through
 
 When neither side is reachable, both are behind routers that allow a
-connection out but not in. After admission, the app opens a short QUIC
-connection to Connect from the UDP socket it will use, so Connect sees the
-app's outside address, and asks `punch`. Connect gives each side the other's
-outside address. Both send at once; each router then lets the other's
-packets in, and the app's QUIC handshake to the server goes through. Connect
-carries only these few small messages. Routers that give every destination a
-different outside port (symmetric NAT) on both sides can't be punched
-through; the app then says it can't reach the server.
+connection out but not in. Every admission answer carries a `ticket`, 16
+random bytes the gate remembers for two minutes, and a `punch` route for
+each Connect the gate is listed on now. The app opens a short QUIC
+connection to that Connect (ALPN `flaq-punch/1`, with the Connect's
+certificate-authority certificate) from the UDP socket it reaches servers
+from, so Connect sees its outside address, and sends `punch_ask {id,
+ticket}` in the same framing as the gate's messages. Connect asks the gate
+`punch {ref, addr, ticket}`; only if the gate answers `punched {ok: true}`
+does Connect answer the app `punch_go {addr}` with the gate's outside
+address (otherwise `error`). The gate meanwhile starts a handshake toward
+the app's address that it never means to finish: its packets open the
+gate's router to the app, and the app's handshake to the gate opens the
+app's router, so it goes through. Without a ticket from a real admission
+nobody learns the gate's address this way. Routers that give every
+destination a different outside port (symmetric NAT) on both sides can't
+be punched through; the app then says it can't reach the server.
+
+`tools/nat-lab.sh` checks all of this on one Linux machine, with routers
+in network namespaces: an app on the server's own network, a forwarded
+port, both sides behind routers (punched), both behind symmetric routers
+(refused plainly), the relay, and that Connect writes down no server's
+address.
 
 ## The relay
 

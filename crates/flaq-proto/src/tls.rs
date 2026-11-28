@@ -107,6 +107,16 @@ pub fn pinned_client(spki: Vec<u8>, alpn: &[u8]) -> rustls::ClientConfig {
     client(Pinned::new(spki), alpn)
 }
 
+/// Roots to trust besides the web's: the PEM file FLAQ_CONNECT_ROOTS names,
+/// for a development Connect with a certificate of its own.
+pub fn extra_roots() -> Vec<CertificateDer<'static>> {
+    use rustls::pki_types::pem::PemObject;
+    let Some(pem) = std::env::var("FLAQ_CONNECT_ROOTS").ok().and_then(|p| std::fs::read(p).ok()) else {
+        return Vec::new();
+    };
+    CertificateDer::pem_slice_iter(&pem).filter_map(std::result::Result::ok).collect()
+}
+
 /// For reaching a Connect: the web's certificate authorities, and any
 /// extra roots (a development Connect's own).
 pub fn web_client(extra_roots: &[CertificateDer<'static>], alpn: &[u8]) -> rustls::ClientConfig {

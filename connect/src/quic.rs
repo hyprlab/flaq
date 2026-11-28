@@ -10,16 +10,16 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, bail};
+use anyhow::bail;
 use flaq_proto::codec::{b64d, b64e, random};
-use flaq_proto::control::{ALPN, APP_ALPN, Message, check, frame, frame_len, parse};
+use flaq_proto::control::{ALPN, APP_ALPN, Message, PUNCH_ALPN, check};
 use flaq_proto::id::id_for;
 use flaq_proto::record::{Expect, open};
-use flaq_proto::tls;
+use flaq_proto::{tls, wire};
 use tokio::sync::mpsc;
 
 use crate::Connect;
-use crate::gates::Link;
+use crate::gates::{Link, Reply};
 
 const HANDSHAKE_WITHIN: Duration = Duration::from_secs(10);
 const PROBE_WITHIN: Duration = Duration::from_secs(5);
@@ -27,7 +27,7 @@ const PROBE_WITHIN: Duration = Duration::from_secs(5);
 const MOST_PROBES: usize = 16;
 
 pub fn bind(config: &crate::config::Config) -> anyhow::Result<quinn::Endpoint> {
-    let tls = tls::server(config.certs[0].clone(), config.key.clone_key(), &[ALPN]);
+    let tls = tls::server(config.certs[0].clone(), config.key.clone_key(), &[ALPN, PUNCH_ALPN]);
     let crypto = quinn::crypto::rustls::QuicServerConfig::try_from(tls)?;
     let mut server = quinn::ServerConfig::with_crypto(Arc::new(crypto));
     let mut transport = quinn::TransportConfig::default();
@@ -40,7 +40,14 @@ pub async fn serve(connect: Arc<Connect>) {
     while let Some(incoming) = connect.endpoint.accept().await {
         let connect = connect.clone();
         tokio::spawn(async move {
-            if let Err(err) = gate(connect, incoming).await {
+            let Ok(conn) = incoming.await else { return };
+            let alpn = conn
+                .handshake_data()
+                .and_then(|d| d.downcast::<quinn::crypto::rustls::HandshakeData>().ok())
+                .and_then(|d| d.protocol);
+            if alpn.as_deref() == Some(PUNCH_ALPN) {
+                crate::punch::app(connect, conn).await;
+            } else if let Err(err) = gate(connect, conn).await {
                 // The reason only: never the gate's address.
                 eprintln!("flaq-connect: a gate's connection ended: {err:#}");
             }
@@ -48,16 +55,12 @@ pub async fn serve(connect: Arc<Connect>) {
     }
 }
 
-async fn send(stream: &mut quinn::SendStream, message: &Message) -> anyhow::Result<()> {
-    Ok(stream.write_all(&frame(message)).await?)
+pub async fn send(stream: &mut quinn::SendStream, message: &Message) -> anyhow::Result<()> {
+    Ok(wire::send(stream, message).await?)
 }
 
-async fn receive(stream: &mut quinn::RecvStream) -> anyhow::Result<Message> {
-    let mut head = [0u8; 4];
-    stream.read_exact(&mut head).await.context("closed")?;
-    let mut body = vec![0u8; frame_len(head)?];
-    stream.read_exact(&mut body).await.context("closed")?;
-    Ok(parse(&body)?)
+pub async fn receive(stream: &mut quinn::RecvStream) -> anyhow::Result<Message> {
+    Ok(wire::receive(stream).await?)
 }
 
 /// Who the gate is, once it has proved it: (id, key).
@@ -84,8 +87,7 @@ async fn introduce(
     Ok((id, key))
 }
 
-async fn gate(connect: Arc<Connect>, incoming: quinn::Incoming) -> anyhow::Result<()> {
-    let conn = incoming.await?;
+async fn gate(connect: Arc<Connect>, conn: quinn::Connection) -> anyhow::Result<()> {
     let from = conn.remote_address();
     let (mut tx, mut rx) = tokio::time::timeout(HANDSHAKE_WITHIN, conn.accept_bi()).await??;
     let (id, key) = tokio::time::timeout(HANDSHAKE_WITHIN, introduce(&connect, from, &mut tx, &mut rx)).await??;
@@ -97,7 +99,8 @@ async fn gate(connect: Arc<Connect>, incoming: quinn::Incoming) -> anyhow::Resul
             }
         }
     });
-    let link = connect.gates.add(&id, key, out);
+    let seen = SocketAddr::new(from.ip().to_canonical(), from.port());
+    let link = connect.gates.add(&id, key, seen, out);
     let result = converse(&connect, &id, &link, &mut rx).await;
     connect.gates.remove(&id, link.serial);
     writer.abort();
@@ -132,7 +135,8 @@ async fn converse(
                     let _ = link.out.send(Message::ProbeResult { addr, ok }).await;
                 });
             }
-            Message::Admitted { reference, answer } => link.answered(reference, answer),
+            Message::Admitted { reference, answer } => link.answered(reference, Reply::Admitted(answer)),
+            Message::Punched { reference, ok } => link.answered(reference, Reply::Punched(ok)),
             _ => {}
         }
     }
