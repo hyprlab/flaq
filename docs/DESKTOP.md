@@ -58,18 +58,17 @@ in the desktop app yet (`ui::unbuilt`); a working control goes through
 ## Layout
 
 ```
-desktop/
-  Cargo.toml            the workspace
-  crates/flaq-core/     no UI: the API client, the socket, the encryption,
-                        the keyring, message markup and outgoing mentions
-  crates/flaq-desktop/  the GPUI app; assets/ holds Inter (static weights made
-                        from the web client's variable font), the web client's
-                        icons as SVG, and the app icon
-  packaging/linux/      the build container, the AppImage's layout, the
-                        desktop entry and the AppStream metadata
-  dev/                  a seeded throwaway server, a script that sends a
-                        message as someone else, and headless runners: Xvfb,
-                        and GNOME Shell for the window's own frame
+Cargo.toml                the repository's Rust workspace
+crates/flaq-core/         no UI: the API client, the socket, the encryption,
+                          the keyring, message markup and outgoing mentions
+clients/desktop/          the GPUI app; assets/ holds Inter (static weights made
+                          from the web client's variable font), the web client's
+                          icons as SVG, and the app icon
+  packaging/linux/        the build container, the AppImage's layout, the
+                          desktop entry and the AppStream metadata
+  dev/                    a seeded throwaway server, a script that sends a
+                          message as someone else, and headless runners: Xvfb,
+                          and GNOME Shell for the window's own frame
 ```
 
 `flaq-core` mirrors the web client's modules where it does the same work:
@@ -85,11 +84,12 @@ frame, follows GNOME's own apps (libadwaita) instead.
 Rust (stable) and, on Linux, the development packages for xkbcommon, xcb,
 Wayland, Vulkan, fontconfig and freetype.
 
+From the repository's root:
+
 ```
-cd desktop
 cargo run -p flaq-desktop             # the app
 cargo test -p flaq-core               # the core, interop included
-desktop/packaging/linux/build-appimage.sh   # dist/Flaq-<version>-x86_64.AppImage
+clients/desktop/packaging/linux/build-appimage.sh   # clients/desktop/dist/Flaq-<version>-x86_64.AppImage
 ```
 
 The AppImage is built in an Ubuntu 22.04 container (podman or docker), so it
@@ -107,20 +107,20 @@ keeps its own window buttons.
 
 ## Versions and releases
 
-The desktop app has its own version, `[workspace.package] version` in
-`desktop/Cargo.toml` (0.0.0 until the first release), its own
-[changelog](../desktop/CHANGELOG.md) and its own `desktop-vX.Y.Z` tags, apart
+The desktop app has its own version, the `version` in
+`clients/desktop/Cargo.toml` (0.0.0 until the first release), its own
+[changelog](../clients/desktop/CHANGELOG.md) and its own `desktop-vX.Y.Z` tags, apart
 from the server's. A change to the app adds its line to that changelog.
 [RELEASING.md](RELEASING.md#the-desktop-app) has the steps.
 
 `tools/check.sh desktop` runs everything CI checks here: `cargo fmt`, clippy
 with warnings as errors, the core's tests, and the encryption both ways
-against the reference. CI runs it whenever `desktop/` changes, and skips the
+against the reference. CI runs it whenever `clients/desktop/` or `crates/flaq-core/` changes, and skips the
 server's jobs when nothing else did.
 
 ## Testing against the reference
 
-`tests/vectors.json` in `flaq-core` is sealed by `tools/flaqcrypto.py`
+`tests/vectors.json` in `crates/flaq-core` is sealed by `tools/flaqcrypto.py`
 (`tools/crypto-vectors.py write`); the core's tests open all of it and must
 derive the same sign-in secret, search hashes and security code. The other
 way, `cargo run --example seal-vectors` seals the same inputs with the core,
@@ -131,19 +131,19 @@ the core together.
 To try the app against a server with data in it:
 
 ```
-.venv/bin/python desktop/dev/demo_server.py      # prints its address
+.venv/bin/python clients/desktop/dev/demo_server.py      # prints its address
 cargo run -p flaq-desktop                         # sign in as admin@example.com, password1
-.venv/bin/python desktop/dev/say.py URL bob@example.com "Hello"   # arrives live
+.venv/bin/python clients/desktop/dev/say.py URL bob@example.com "Hello"   # arrives live
 ```
 
-Xvfb (`desktop/dev/headless.sh`) has no compositor, so the desktop draws the
+Xvfb (`clients/desktop/dev/headless.sh`) has no compositor, so the desktop draws the
 frame there and the app's own frame never shows. To see the window as a
 GNOME desktop shows it, on a machine with GNOME Shell and no free screen:
 
 ```
 XDG_CONFIG_HOME=/tmp/flaq-gnome/config cargo run --example sign-in -- URL admin@example.com password1   # once per server for the rail
-dev/gnome.sh start target/debug/flaq     # a headless GNOME Shell with the app
-dev/gnome.sh input move:-9999,-9999 move:600,300 click
-dev/gnome.sh shot /tmp/flaq.png
-dev/gnome.sh stop
+clients/desktop/dev/gnome.sh start target/debug/flaq     # a headless GNOME Shell with the app
+clients/desktop/dev/gnome.sh input move:-9999,-9999 move:600,300 click
+clients/desktop/dev/gnome.sh shot /tmp/flaq.png
+clients/desktop/dev/gnome.sh stop
 ```

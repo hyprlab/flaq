@@ -11,6 +11,9 @@ All notable changes to Flaq are documented here. The format follows
 - The server's own name and icon, set in the admin console's Server settings, for the apps to tell servers apart
 - The API's list of signed-in apps marks the app asking (`current`), so an app can leave itself out of "sign out"
 
+### Changed
+- The compose files are in the repository's `server/` directory: download `server/docker-compose.yml`. An install's own copy keeps working as it is
+
 ### Fixed
 - Opened over plain HTTP, the setup wizard, sign-in and unlocking say that Flaq needs HTTPS, instead of a browser error after the form is filled in
 

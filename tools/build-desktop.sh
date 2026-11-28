@@ -7,7 +7,7 @@
 #   BUILD_HOST=user@host tools/build-desktop.sh 0.2.0     # on a Linux machine, over ssh
 #
 # The machine needs Rust, podman or docker, and python3 with cryptography for
-# the reference. It leaves desktop/dist/Flaq-0.2.0-x86_64.AppImage and
+# the reference. It leaves clients/desktop/dist/Flaq-0.2.0-x86_64.AppImage and
 # publishes nothing, so run it before pushing the tag.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -16,22 +16,25 @@ VERSION="${1:?usage: tools/build-desktop.sh X.Y.Z}"
 TAG="desktop-v$VERSION"
 APPIMAGE="Flaq-$VERSION-x86_64.AppImage"
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "There is no tag $TAG." >&2; exit 1; }
-INIT=$(git ls-tree --name-only "$TAG" -- */__init__.py | grep -vE '^(tests|tools)/' | head -1)
+# The Rust workspace, the encryption reference, and the server's __version__
+# file that check-docs reads.
+PARTS=(Cargo.toml Cargo.lock rustfmt.toml crates clients/desktop tools server/flaq/__init__.py)
+OUT=clients/desktop/dist
 # One target directory across releases, so each check builds only what changed.
-BUILD='PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$HOME/.cache/flaq-release-target" tools/check.sh desktop && desktop/packaging/linux/build-appimage.sh'
-mkdir -p desktop/dist
+BUILD='PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$HOME/.cache/flaq-release-target" tools/check.sh desktop && clients/desktop/packaging/linux/build-appimage.sh'
+mkdir -p $OUT
 
 if [ -n "${BUILD_HOST:-}" ]; then
     dir="flaq-release/$TAG"
-    git archive "$TAG" desktop tools "$INIT" | ssh "$BUILD_HOST" \
+    git archive "$TAG" "${PARTS[@]}" | ssh "$BUILD_HOST" \
         "rm -rf ~/$dir && mkdir -p ~/$dir && tar -x -C ~/$dir && cd ~/$dir && $BUILD"
-    scp -q "$BUILD_HOST:$dir/desktop/dist/$APPIMAGE" desktop/dist/
+    scp -q "$BUILD_HOST:$dir/$OUT/$APPIMAGE" $OUT/
     ssh "$BUILD_HOST" "rm -rf ~/$dir"
 else
     work=$(mktemp -d)
     trap 'rm -rf "$work"' EXIT
-    git archive "$TAG" desktop tools "$INIT" | tar -x -C "$work"
+    git archive "$TAG" "${PARTS[@]}" | tar -x -C "$work"
     (cd "$work" && sh -c "$BUILD")
-    cp "$work/desktop/dist/$APPIMAGE" desktop/dist/
+    cp "$work/$OUT/$APPIMAGE" $OUT/
 fi
-echo "desktop/dist/$APPIMAGE"
+echo "$OUT/$APPIMAGE"

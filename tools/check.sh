@@ -10,7 +10,7 @@
 #   browser  the Playwright suite, visual comparison included
 #   postgres the API's tests against PostgreSQL: TEST_DATABASE_URL, or a
 #            throwaway container on port 55432
-#   image    docker build
+#   image    docker build of the server's image
 #   desktop  the desktop app: cargo fmt, clippy and the core's tests, and its
 #            encryption opened by the reference; needs Rust, so it is not in
 #            the default run on a machine without it (docs/DESKTOP.md)
@@ -24,7 +24,6 @@ cd "$(dirname "$0")/.."
 
 # PYTHON picks the interpreter; otherwise the project's venv, else python3.
 if [ -n "${PYTHON:-}" ]; then py=$PYTHON; elif [ -x .venv/bin/python ]; then py=.venv/bin/python; else py=python3; fi
-pkg=$(ls */__init__.py | grep -vE '^(tests|tools)/' | head -1 | cut -d/ -f1)
 
 step() { printf '\n==> %s\n' "$*"; }
 
@@ -64,7 +63,7 @@ browser() {
     step "browser suite, with the visual comparison"
     # The suite skips itself without Playwright; here that is a failure.
     "$py" -c "import playwright.sync_api" 2>/dev/null || {
-        echo "Playwright is not installed: pip install -r requirements-dev.txt," >&2
+        echo "Playwright is not installed: pip install -r server/requirements-dev.txt," >&2
         echo "then $py -m playwright install chromium" >&2
         return 1
     }
@@ -84,17 +83,18 @@ postgres() {
         for _ in $(seq 1 30); do docker exec flaq-check-pg pg_isready -U flaq -q 2>/dev/null && break; sleep 1; done
     fi
     local status=0
-    TEST_DATABASE_URL="$url" "$py" -m pytest -q -p no:cacheprovider tests/test_core_*.py tests/test_channels.py \
-        tests/test_conversations.py tests/test_search.py tests/test_files.py tests/test_push.py tests/test_e2e.py \
-        tests/test_push_payload.py \
-        tests/test_emoji.py tests/test_settings_profile.py tests/test_admin_people.py || status=$?
+    local t=server/tests
+    TEST_DATABASE_URL="$url" "$py" -m pytest -q -p no:cacheprovider $t/test_core_*.py $t/test_channels.py \
+        $t/test_conversations.py $t/test_search.py $t/test_files.py $t/test_push.py $t/test_e2e.py \
+        $t/test_push_payload.py \
+        $t/test_emoji.py $t/test_settings_profile.py $t/test_admin_people.py || status=$?
     [ -z "$started" ] || docker stop flaq-check-pg >/dev/null
     return $status
 }
 
 image() {
     step "docker build"
-    docker build -q -t "$pkg-check" . >/dev/null && echo "built $pkg-check"
+    docker build -q -f server/Dockerfile -t flaq-check . >/dev/null && echo "built flaq-check"
 }
 
 # Formatting, lints with warnings as errors, the core's tests (which open what
@@ -102,12 +102,12 @@ image() {
 # by the reference.
 desktop() {
     command -v cargo >/dev/null || { echo "The desktop stage needs Rust: see docs/DESKTOP.md" >&2; return 1; }
-    step "cargo fmt --check";       (cd desktop && cargo fmt --all --check)
-    step "cargo clippy";            (cd desktop && cargo clippy --locked --all-targets -- -D warnings)
-    step "cargo test -p flaq-core"; (cd desktop && cargo test --locked -q -p flaq-core)
+    step "cargo fmt --check";       cargo fmt --all --check
+    step "cargo clippy";            cargo clippy --locked --all-targets -- -D warnings
+    step "cargo test -p flaq-core"; cargo test --locked -q -p flaq-core
     step "what flaq-core seals, opened by the reference"
     local sealed="${TMPDIR:-/tmp}/check-vectors-$$.json" status=0
-    (cd desktop && cargo run --locked -q -p flaq-core --example seal-vectors) > "$sealed" &&
+    cargo run --locked -q -p flaq-core --example seal-vectors > "$sealed" &&
         "$py" tools/crypto-vectors.py check "$sealed" || status=$?
     rm -f "$sealed"
     return $status

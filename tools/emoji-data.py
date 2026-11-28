@@ -1,4 +1,4 @@
-"""Build flaq/static/emoji/emoji.json, the emoji the picker offers and the
+"""Build server/flaq/static/emoji/emoji.json, the emoji the picker offers and the
 :shortcodes: messages may use. A development tool, run by hand when the data
 should move to a newer Unicode release; its output is checked in.
 
@@ -7,7 +7,7 @@ should move to a newer Unicode release; its output is checked in.
 Sources:
 - Unicode's emoji-test.txt: every emoji in keyboard order, with its group
   and name. Fetched from unicode.org, or read from --test-file.
-- The `emoji` package (requirements-dev.txt): GitHub and Slack style
+- The `emoji` package (server/requirements-dev.txt): GitHub and Slack style
   shortcodes (thumbsup, +1, tada, white_check_mark).
 - CLDR's English annotations: search keywords ("happy", "lol"). Optional:
   without them, the words of each emoji's Unicode subgroup are used.
@@ -33,7 +33,7 @@ import emoji
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "flaq" / "static" / "emoji" / "emoji.json"
+OUT = ROOT / "server" / "flaq" / "static" / "emoji" / "emoji.json"
 TEST_URL = "https://unicode.org/Public/emoji/latest/emoji-test.txt"
 CLDR_URL = (
     "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/"

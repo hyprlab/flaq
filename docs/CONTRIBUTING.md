@@ -7,11 +7,11 @@ often as useful as a patch.
 ## Setting up
 
 ```sh
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+python3 -m venv .venv && .venv/bin/pip install -r server/requirements-dev.txt
 .venv/bin/python -m playwright install chromium   # for the browser tests
 git config core.hooksPath tools/git-hooks         # once per clone or worktree
 tools/check.sh                                    # everything CI checks
-.venv/bin/python run.py                           # http://localhost:8000
+.venv/bin/python server/run.py                    # http://localhost:8000
 ```
 
 The hooks enforce the commit rules below and run the quick checks before
@@ -31,7 +31,7 @@ a stage can be run alone (`tools/check.sh static`).
 | --- | --- |
 | `static` | `ruff check`, `ruff format --check`, `tools/check-code.py`, `tools/check-docs.py`, and the commit message hook over the commits not yet on `main` |
 | `tests` | `pytest` without the browser, with the coverage floor |
-| `browser` | The Playwright suite in `tests/browser`, the visual comparison included |
+| `browser` | The Playwright suite in `server/tests/browser`, the visual comparison included |
 | `postgres` | The API's tests against PostgreSQL: `TEST_DATABASE_URL`, or a throwaway container on port 55432 |
 | `image` | `docker build` |
 
@@ -46,7 +46,7 @@ functions in a template's inline scripts; no block of 6 lines repeated in two
 places; every JavaScript import names something its module exports. A file
 near its budget is split by concern, not by line number. An exception is an
 entry in that table with its reason, and the checker refuses one without.
-Raising a budget also means changing `tests/test_check_code.py`, which pins
+Raising a budget also means changing `server/tests/test_check_code.py`, which pins
 them, so it can't happen in passing.
 
 **The coverage floor** is `fail_under` in `pyproject.toml`, measured over
@@ -55,17 +55,17 @@ floor to the new figure, rounded down; when a change would lower it, test the
 change instead. The same test pins it.
 
 **The migration steps** that have shipped are pinned in
-`tests/snapshots/migrations.txt`; a new step goes at the end of `migrate()`
+`server/tests/snapshots/migrations.txt`; a new step goes at the end of `migrate()`
 and joins the snapshot when it ships.
 
 **The visual comparison** checks screenshots of every page and settings
-section, at four widths in both themes, against `tests/browser/baselines/`.
+section, at four widths in both themes, against `server/tests/browser/baselines/`.
 When a change is meant to change the look, run
-`UPDATE_BASELINES=1 .venv/bin/python -m pytest tests/browser/test_visual.py`,
+`UPDATE_BASELINES=1 .venv/bin/python -m pytest server/tests/browser/test_visual.py`,
 look at the new screenshots, and commit them with the change. A change of
 more than 8 levels in any color, over more than 0.01% of a screenshot, fails.
 A failure writes the new screenshot and a diff to
-`tests/browser/visual-diffs/`, which CI uploads.
+`server/tests/browser/visual-diffs/`, which CI uploads.
 
 ## Commits
 
@@ -141,7 +141,7 @@ shape and version.
 
 Every release, patches included, gets a `CHANGELOG.md` section. The About section
 renders the changelog, so a skipped section is a gap users see. The desktop
-app keeps its own, [desktop/CHANGELOG.md](../desktop/CHANGELOG.md): a change
+app keeps its own, [clients/desktop/CHANGELOG.md](../clients/desktop/CHANGELOG.md): a change
 to it goes there, under its `## Unreleased`.
 
 ## Code

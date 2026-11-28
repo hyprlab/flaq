@@ -5,7 +5,7 @@
 #
 #   tools/redeploy.sh
 set -euo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/../server"
 
 docker compose up -d --build
 # The service that publishes the app's port (the others are its database and Redis).

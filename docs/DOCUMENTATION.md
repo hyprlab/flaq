@@ -9,7 +9,7 @@ for carrying events between the app's workers.
 
 ```sh
 mkdir flaq && cd flaq
-curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/server/docker-compose.yml
 docker compose up -d
 ```
 

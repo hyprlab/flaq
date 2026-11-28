@@ -13,12 +13,14 @@ cd "$(dirname "$0")/.."
 
 VERSION="${1:?usage: tools/publish-image.sh X.Y.Z[-beta.N]}"
 TAG="v$VERSION"
-PKG=$(ls */__init__.py | grep -vE '^(tests|tools)/' | head -1 | cut -d/ -f1)
-IMAGE="${IMAGE:-hyprlab/$PKG}"
+IMAGE="${IMAGE:-hyprlab/flaq}"
 PLATFORMS="${PLATFORMS:-linux/amd64}"
 
 git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "no tag $TAG" >&2; exit 1; }
-tagged=$(git show "$TAG:$PKG/__init__.py" | sed -n 's/^__version__ = "\(.*\)"/\1/p')
+# The server moved into server/ for 2.0; a 1.x patch is still tagged on the
+# old layout, with the package and Dockerfile at the root.
+if git cat-file -e "$TAG:server/Dockerfile" 2>/dev/null; then dir=server/; else dir=; fi
+tagged=$(git show "$TAG:${dir}flaq/__init__.py" | sed -n 's/^__version__ = "\(.*\)"/\1/p')
 [ "$tagged" = "$VERSION" ] || { echo "$TAG carries __version__ $tagged, not $VERSION" >&2; exit 1; }
 
 if [[ "$VERSION" == *-* ]]; then
@@ -37,6 +39,6 @@ docker buildx build --platform "$PLATFORMS" \
     --label "org.opencontainers.image.version=$VERSION" \
     --label "org.opencontainers.image.revision=$(git rev-parse "$TAG^{commit}")" \
     --label "org.opencontainers.image.source=https://github.com/$IMAGE" \
-    "${tags[@]}" --push "$src"
+    -f "$src/${dir}Dockerfile" "${tags[@]}" --push "$src"
 
 echo "Pushed: ${tags[*]//-t /}"

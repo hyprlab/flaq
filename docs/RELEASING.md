@@ -132,15 +132,16 @@ The desktop app is released apart from the server, on its own schedule and
 only when asked ("ship the desktop app"). Any desktop release works with any
 server that has the same [API](API.md), so neither waits for the other.
 
-- **Its version** is `[workspace.package] version` in `desktop/Cargo.toml`:
+- **Its version** is the `version` in `clients/desktop/Cargo.toml`:
   the newest released desktop version, or `0.0.0` before the first.
   `tools/desktop-version.py set` changes it there, in `Cargo.lock` and in the
   AppStream metadata together; the release tools call it, nothing else should.
-- **Its changelog** is [desktop/CHANGELOG.md](../desktop/CHANGELOG.md). A
+- **Its changelog** is [clients/desktop/CHANGELOG.md](../clients/desktop/CHANGELOG.md). A
   change to the desktop app adds its line there, not in `CHANGELOG.md`.
 - **Its tags** are `desktop-vX.Y.Z`. The server's `vX.Y.Z` tags never mean the
   desktop app.
-- **Its commits** are those that touch `desktop/`. A commit counts toward the
+- **Its commits** are those that touch `clients/desktop/`, `crates/flaq-core/`
+  or the Cargo workspace's files (`tools/parts.sh`). A commit counts toward the
   server if it touches anything else, unless its scope is `(desktop)`, so a
   desktop feature that also updates `docs/DESKTOP.md` stays the desktop's. A
   change to the encryption formats touches both and releases both.
@@ -154,7 +155,7 @@ BUILD_HOST=user@host tools/build-desktop.sh X.Y.Z   # checks, then the AppImage
 git push origin main desktop-vX.Y.Z
 tools/release-notes.sh desktop X.Y.Z > /tmp/notes.md
 gh release create desktop-vX.Y.Z --latest=false --title "desktop-vX.Y.Z" \
-    --notes-file /tmp/notes.md desktop/dist/Flaq-X.Y.Z-x86_64.AppImage
+    --notes-file /tmp/notes.md clients/desktop/dist/Flaq-X.Y.Z-x86_64.AppImage
 ```
 
 `prepare-release.sh desktop` turns the desktop changelog's `## Unreleased`

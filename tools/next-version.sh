@@ -15,10 +15,10 @@
 # commit was typed.
 #
 # The server and the desktop app are versioned apart. A commit counts toward
-# the desktop app if it touches desktop/, and toward the server if it touches
-# anything else, unless its scope is (desktop): a desktop change that also
-# updates docs/ is still only the desktop's. A change to the encryption
-# formats touches both, and counts for both.
+# the parts whose paths it touches (tools/parts.sh), and toward the server
+# only if its scope isn't (desktop): a desktop change that also updates docs/
+# is still only the desktop's. A change to the encryption formats touches
+# both, and counts for both.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -31,6 +31,7 @@ for arg in "$@"; do
 done
 [ "$TARGET:$CHANNEL" != desktop:beta ] || { echo "The desktop app has no beta channel." >&2; exit 1; }
 . tools/release-target.sh "$TARGET"
+. tools/parts.sh
 
 # The newest stable tag reachable from here: on a stable-X.Y branch that is
 # the line's own last release, not whatever main has shipped since.
@@ -48,9 +49,9 @@ counts() {
     local files
     files=$(git diff-tree --no-commit-id --name-only -r --root "$1")
     if [ "$TARGET" = desktop ]; then
-        grep -q '^desktop/' <<<"$files"
+        grep -qE "$PART_DESKTOP" <<<"$files"
     else
-        [ "$2" != desktop ] && grep -qv -e '^desktop/' -e '^docs/DESKTOP\.md$' <<<"$files"
+        [ "$2" != desktop ] && grep -qvE "$PART_NOT_SERVER" <<<"$files"
     fi
 }
 

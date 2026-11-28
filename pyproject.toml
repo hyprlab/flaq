@@ -1,6 +1,10 @@
 [tool.pytest.ini_options]
+# The Messaging Server and its tests live in server/; the repository's tools
+# stay at the root, beside this file, since they serve every part.
+testpaths = ["server/tests"]
+pythonpath = ["server"]
 markers = [
-    "browser: drives the app in Chromium with Playwright (tests/browser)",
+    "browser: drives the app in Chromium with Playwright (server/tests/browser)",
     "slow: starts a real server and talks to it over sockets; -m 'not slow' leaves them out",
 ]
 filterwarnings = [
@@ -10,6 +14,8 @@ filterwarnings = [
 
 [tool.ruff]
 target-version = "py312"
+# Where first-party imports (flaq, tests) are found.
+src = ["server"]
 line-length = 110
 extend-exclude = ["claude-memory-hylki"]
 
@@ -27,7 +33,7 @@ max-line-length = 120
 
 [tool.ruff.lint.per-file-ignores]
 # SVG path data reads better as one line per icon.
-"flaq/icons.py" = ["E501"]
+"server/flaq/icons.py" = ["E501"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10

@@ -22,7 +22,7 @@ if [ -x .venv/bin/ruff ]; then ruff=.venv/bin/ruff; else ruff=$(command -v ruff 
 # Python, or the file that configures ruff.
 if git diff --cached --name-only --diff-filter=ACMR | grep -qE '\.py$|^pyproject\.toml$'; then
     if [ -z "$ruff" ]; then
-        echo "pre-commit: ruff is not installed: .venv/bin/pip install -r requirements-dev.txt" >&2
+        echo "pre-commit: ruff is not installed: .venv/bin/pip install -r server/requirements-dev.txt" >&2
         exit 1
     fi
     "$ruff" check --quiet --no-cache . || { echo "pre-commit: ruff check failed; try: $ruff check --fix ." >&2; exit 1; }

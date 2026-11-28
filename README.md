@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="flaq/static/img/icon-128.png" width="80" alt="Flaq logo">
+  <img src="server/flaq/static/img/icon-128.png" width="80" alt="Flaq logo">
 </p>
 
 <h1 align="center">Flaq</h1>
@@ -53,7 +53,7 @@ works in any modern browser; a native desktop app for Linux is under way
 ## Install with Docker Compose
 
 ```sh
-curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/docker-compose.yml
+curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/server/docker-compose.yml
 docker compose up -d
 ```
 
@@ -74,7 +74,7 @@ Serve Flaq over HTTPS before anyone uses it, as
 | [Contributing](docs/CONTRIBUTING.md) | Commits, prose style, tests |
 | [Releasing](docs/RELEASING.md) | Versions, the beta and stable channels |
 | [Changelog](CHANGELOG.md) | What changed in each release |
-| [Desktop changelog](desktop/CHANGELOG.md) | What changed in each release of the desktop app |
+| [Desktop changelog](clients/desktop/CHANGELOG.md) | What changed in each release of the desktop app |
 
 ## AI notice
 

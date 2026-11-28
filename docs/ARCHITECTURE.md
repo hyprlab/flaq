@@ -9,8 +9,26 @@ build step. This page is how the pieces fit and why.
 
 ## Layout
 
+The repository holds each part of Flaq in its own directory, released on its
+own version line:
+
 ```
-flaq/
+server/            the Messaging Server (this page): the Python package, its
+                   tests, the Dockerfile and the compose files
+clients/desktop/   the desktop app in Rust and GPUI; see DESKTOP.md
+crates/flaq-core/  the desktop app's core (API, socket, encryption), for every
+                   native client
+Cargo.toml         the Rust workspace: the crates above
+tools/             release and repository tooling for every part, the checks,
+                   the load test, and flaqcrypto.py, the reference
+                   implementation of the encryption
+docs/              the documentation, for every part
+```
+
+The server's package:
+
+```
+server/flaq/
   __init__.py      __version__ and create_app(), which wires the modules below
   config.py        every environment variable, each with a working default
   models/          the tables, one module per concern: users, conversations, messages, files
@@ -46,12 +64,8 @@ flaq/
                    notify, admin
   templates/       the app shell and its partials, site (the public page), admin (the
                    console), auth, setup, error
-gunicorn.conf.py   gevent workers; how many depends on Redis
-tools/             release and repository tooling, the checks, the load test, and
-                   flaqcrypto.py, the reference implementation of the encryption
-tests/             pytest; tests/browser drives the app in Chromium
-desktop/           the desktop app in Rust: flaq-core (API, socket, encryption) and
-                   flaq-desktop (the GPUI interface); see DESKTOP.md
+server/gunicorn.conf.py   gevent workers; how many depends on Redis
+server/tests/      pytest; server/tests/browser drives the app in Chromium
 ```
 
 ## The shape of a running instance
@@ -169,11 +183,11 @@ makes #general and #random.
 
 | A change | Goes in |
 | --- | --- |
-| An API route | The blueprint for its concern (`conversations.py`, `messages.py`, `people.py`, `files.py`, `search.py`, `lists.py`, `tokens.py`, `emoji.py`, `push.py`, `instance.py`); a new blueprint joins `BLUEPRINTS` in `__init__.py`; a new route, `tests/snapshots/routes.txt`; the route, [API.md](API.md) |
+| An API route | The blueprint for its concern (`conversations.py`, `messages.py`, `people.py`, `files.py`, `search.py`, `lists.py`, `tokens.py`, `emoji.py`, `push.py`, `instance.py`); a new blueprint joins `BLUEPRINTS` in `__init__.py`; a new route, `server/tests/snapshots/routes.txt`; the route, [API.md](API.md) |
 | What a change sets off (events, mentions, counts) | The service module: `messaging.py`, `actions.py`, `channels.py`, `people_status.py` |
 | A socket event | Published with `events.py` after the commit; handled in `static/js/live.js`; listed in [API.md](API.md#events) |
 | A permission rule | `access.py`; who may receive or share a key, `epochs.py` |
-| Anything about the encryption | [ENCRYPTION.md](ENCRYPTION.md) first, then `tools/flaqcrypto.py` and the `e2e-*.js` modules together, with `tests/browser/test_e2e_interop.py` holding them to each other |
+| Anything about the encryption | [ENCRYPTION.md](ENCRYPTION.md) first, then `tools/flaqcrypto.py` and the `e2e-*.js` modules together, with `server/tests/browser/test_e2e_interop.py` holding them to each other |
 | A JSON shape | `serialize.py` |
 | A model or a column | `models/<concern>.py`; a column on an existing table also needs a migration step |
 | A migration step | The end of `migrate()` in `migrations.py`, inside its `fmt: off` fence |
@@ -188,8 +202,8 @@ makes #general and #random.
 | A style | The stylesheet for its part, linked in order by `base.html` |
 | Periodic work | `_work()` in `worker.py` |
 | A command | `cli.py` |
-| A test | `tests/test_<concern>.py`; behavior in the browser in `tests/browser/` |
-| A desktop feature | Its network and encryption side in `desktop/crates/flaq-core`, its view in `desktop/crates/flaq-desktop`, named after the web client's module or stylesheet it mirrors ([DESKTOP.md](DESKTOP.md#layout)) |
+| A test | `server/tests/test_<concern>.py`; behavior in the browser in `server/tests/browser/` |
+| A desktop feature | Its network and encryption side in `crates/flaq-core`, its view in `clients/desktop`, named after the web client's module or stylesheet it mirrors ([DESKTOP.md](DESKTOP.md#layout)) |
 
 The sizes are enforced, not hoped for: no file over 300 lines of Python,
 JavaScript or CSS or 200 of a template, no function over 50 lines or

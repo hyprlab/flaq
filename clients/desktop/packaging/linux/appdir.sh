@@ -1,0 +1,20 @@
+#!/bin/sh
+# Inside the build container: the release binary, laid out as an AppDir,
+# then the AppImage. The libraries it links (xcb, xkbcommon) are on every
+# Linux desktop; bundling Ubuntu 22.04's xkbcommon broke compose keys on
+# newer systems, whose keyboard data it is too old to read.
+set -eu
+cargo build --release --locked -p flaq-desktop
+APPDIR=/tmp/Flaq.AppDir
+rm -rf "$APPDIR"
+mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/metainfo" "$APPDIR/usr/share/applications"
+cp /target/release/flaq "$APPDIR/usr/bin/flaq"
+P=/src/clients/desktop/packaging/linux
+cp "$P/AppRun" "$APPDIR/AppRun"
+cp "$P/org.hyprlab.Flaq.desktop" "$APPDIR/"
+cp "$P/org.hyprlab.Flaq.desktop" "$APPDIR/usr/share/applications/"
+cp "$P/org.hyprlab.Flaq.metainfo.xml" "$APPDIR/usr/share/metainfo/"
+cp /src/clients/desktop/assets/img/icon-512.png "$APPDIR/org.hyprlab.Flaq.png"
+ln -sf org.hyprlab.Flaq.png "$APPDIR/.DirIcon"
+cd /src/clients/desktop/dist
+ARCH=x86_64 appimagetool --appimage-extract-and-run --no-appstream "$APPDIR" "Flaq-$VERSION-x86_64.AppImage" >/dev/null

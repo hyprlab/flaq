@@ -4,12 +4,13 @@
 #
 #   tools/ci-parts.sh BASE     # prints server=true|false and desktop=true|false
 #
-# The desktop part is desktop/ and what its checks run (the encryption
-# reference, check.sh); the server part is everything but desktop/ and
-# docs/DESKTOP.md. A change to the workflows, or a BASE this clone doesn't
-# have (a new branch, a force push), runs both.
+# The parts are tools/parts.sh's; the desktop's checks also run when what
+# they run changes (the encryption reference, check.sh). A change to the
+# workflows, or a BASE this clone doesn't have (a new branch, a force push),
+# runs both.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. tools/parts.sh
 
 base="${1:-}"
 if [ -z "${base//0/}" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
@@ -19,5 +20,5 @@ if [ -z "${base//0/}" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
 fi
 files=$(git diff --name-only "$base" HEAD)
 any() { grep -qE "$1" <<<"$files" && echo true || echo false; }
-echo "server=$(grep -vE '^(desktop/|docs/DESKTOP\.md$)' <<<"$files" | grep -q . && echo true || echo false)"
-echo "desktop=$(any '^(desktop/|\.github/workflows/|tools/(flaqcrypto\.py|crypto-vectors\.py|check\.sh)$)')"
+echo "server=$(grep -vE "$PART_NOT_SERVER" <<<"$files" | grep -q . && echo true || echo false)"
+echo "desktop=$(any "$PART_DESKTOP|$PART_CRYPTO|^(\.github/workflows/|tools/(check|parts)\.sh$)")"
