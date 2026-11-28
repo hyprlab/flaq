@@ -24,9 +24,13 @@ MASKS = [
     "p:has(code)",
     "code",
 ]
-# A mask is its element's box, so a version label is stretched to its row:
-# a longer version must not draw a wider mask.
-MASK_STYLE = ".about-version, .admin-version { align-self: stretch; justify-self: stretch; }"
+# A mask is its element's box, so what changes length between runs gets a
+# fixed size: a version label is stretched to its row, and the sign-up
+# address, whose port is random, gets one width.
+MASK_STYLE = (
+    ".about-version, .admin-version { align-self: stretch; justify-self: stretch; }"
+    " .admin-fact dd code, #reg-open + span code { display: inline-block; width: 16em; vertical-align: bottom; }"
+)
 CHAT = [
     ("admin", "Morning all. The *deploy* went out at nine and everything looks _green_."),
     ("bob", "Nice. I'm looking at the queue latency next, graph at https://example.com/dash"),
