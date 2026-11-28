@@ -32,7 +32,8 @@ flaq/
   unreads.py       unread and mention counts
   commands.py      slash commands
   conversations.py, messages.py, people.py, files.py, search.py, lists.py,
-  tokens.py, emoji.py, push.py     the /api/v1 routes, by concern
+  tokens.py, emoji.py, push.py,
+  instance.py                     the /api/v1 routes, by concern
   notify.py        who to notify of a message, and Web Push
   site.py          the public page at /
   main.py          the web client's pages under /app and the bootstrap they embed
@@ -168,7 +169,7 @@ makes #general and #random.
 
 | A change | Goes in |
 | --- | --- |
-| An API route | The blueprint for its concern (`conversations.py`, `messages.py`, `people.py`, `files.py`, `search.py`, `lists.py`, `tokens.py`, `emoji.py`, `push.py`); a new blueprint joins `BLUEPRINTS` in `__init__.py`; a new route, `tests/snapshots/routes.txt`; the route, [API.md](API.md) |
+| An API route | The blueprint for its concern (`conversations.py`, `messages.py`, `people.py`, `files.py`, `search.py`, `lists.py`, `tokens.py`, `emoji.py`, `push.py`, `instance.py`); a new blueprint joins `BLUEPRINTS` in `__init__.py`; a new route, `tests/snapshots/routes.txt`; the route, [API.md](API.md) |
 | What a change sets off (events, mentions, counts) | The service module: `messaging.py`, `actions.py`, `channels.py`, `people_status.py` |
 | A socket event | Published with `events.py` after the commit; handled in `static/js/live.js`; listed in [API.md](API.md#events) |
 | A permission rule | `access.py`; who may receive or share a key, `epochs.py` |

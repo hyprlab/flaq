@@ -2,6 +2,7 @@
 
 import re
 
+from PIL import Image
 from playwright.sync_api import expect
 
 from .conftest import Api, message
@@ -42,6 +43,22 @@ def test_instance_settings(page, api):
     page.reload()
     expect(page.locator("#inst-worker")).to_have_value("30")
     expect(page.locator("#inst-upload")).to_have_value("50")
+
+
+def test_the_servers_name_and_icon(page, api, tmp_path):
+    console(page, "settings")
+    page.fill("#server-name", "The Workshop")
+    page.locator("#server-name").press("Tab")
+    expect(page.locator("#toast")).to_have_text("Server name saved")
+    expect(page.locator("#server-icon")).to_have_text("T")
+    icon = tmp_path / "icon.png"
+    Image.new("RGB", (120, 80), (40, 160, 90)).save(icon)
+    page.locator("#server-icon-file").set_input_files(str(icon))
+    expect(page.locator("#server-icon img")).to_be_visible()
+    page.click("#server-icon-remove")
+    expect(page.locator("#toast")).to_have_text("Icon removed")
+    expect(page.locator("#server-icon img")).to_have_count(0)
+    assert api.get("/api/v1/server")["server"] == {"name": "The Workshop", "icon_url": None}
 
 
 def test_the_instance_numbers(page, api):

@@ -68,6 +68,7 @@ screen:
 | `commands` | The slash commands, for autocomplete |
 | `limits` | `{"upload_mb": 1024}` |
 | `push_key` | The VAPID public key for Web Push, or null |
+| `server` | The server's own name and icon: `{name, icon_url}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); both are set in the admin console |
 
 Then open the socket ([Events](#events)). After a reconnect, fetch
 `GET /api/v1/conversations` again and reload whatever is on screen.

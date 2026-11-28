@@ -99,3 +99,7 @@
 /setup POST setup.submit
 /static/<path:filename> GET static
 /sw.js GET main.service_worker
+/admin/server/icon DELETE,POST instance.set_icon
+/admin/server/name POST instance.rename
+/api/v1/server GET instance.server
+/api/v1/server/icon GET instance.icon

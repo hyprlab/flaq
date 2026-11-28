@@ -10,7 +10,7 @@ turnstile.py, so native apps and scripts can use them too.
 
 from flask import Blueprint, current_app, render_template, url_for
 
-from . import admin, turnstile
+from . import admin, instance, turnstile
 from .auth import registration_open
 from .models import db, int_setting
 from .security import admin_required
@@ -68,6 +68,7 @@ def settings():
         "settings",
         inst_worker=int_setting("worker_minutes", current_app.config["WORKER_MINUTES"]),
         inst_upload=int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),
+        server=instance.server_json(),
     )
 
 

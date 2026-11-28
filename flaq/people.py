@@ -88,6 +88,15 @@ def avatar(user_id):
     return resp
 
 
+def uploaded_image() -> bytes:
+    """The request's image ("file"), up to 10 MB, as a square WebP."""
+    upload = request.files.get("file")
+    data = upload.read(MAX_AVATAR_BYTES + 1) if upload else b""
+    if not data or len(data) > MAX_AVATAR_BYTES:
+        refuse("Choose an image of up to 10 MB.")
+    return square_webp(data)
+
+
 def square_webp(data: bytes, size: int = AVATAR_SIZE) -> bytes:
     """The middle square of an image, at size pixels, as WebP."""
     from PIL import Image, ImageOps, UnidentifiedImageError
@@ -109,11 +118,7 @@ def set_avatar():
     if request.method == "DELETE":
         user.avatar = None
     else:
-        upload = request.files.get("file")
-        data = upload.read(MAX_AVATAR_BYTES + 1) if upload else b""
-        if not data or len(data) > MAX_AVATAR_BYTES:
-            refuse("Choose an image of up to 10 MB.")
-        user.avatar = square_webp(data)
+        user.avatar = uploaded_image()
     user.avatar_version += 1
     db.session.commit()
     people_status.publish_user(user)

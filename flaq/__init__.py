@@ -24,6 +24,7 @@ from . import (
     errors,
     files,
     health,
+    instance,
     keys,
     lists,
     main,
@@ -72,6 +73,7 @@ BLUEPRINTS = (
     lists.bp,
     emoji.bp,
     push.bp,
+    instance.bp,
 )
 
 

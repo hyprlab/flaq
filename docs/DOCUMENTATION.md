@@ -64,6 +64,10 @@ all), then `docker compose up -d` to apply.
 for a fresh install. Once they are changed in the admin console (Server
 settings or Security, at `/admin`), what is saved there wins.
 
+Server settings also give the server its own name, `APP_NAME` until one is
+set, and an icon. The apps show them to tell servers apart: the desktop app
+lists every server it is signed in to by its icon.
+
 ### A small install without PostgreSQL
 
 For a handful of people, Flaq also runs as a single container on SQLite: drop

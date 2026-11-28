@@ -8,6 +8,7 @@ All notable changes to Flaq are documented here. The format follows
 
 ### Added
 - `PUBLIC_URL`: set to the server's HTTPS address, it sends anyone who opens Flaq over plain HTTP, at its LAN address too, to that address
+- The server's own name and icon, set in the admin console's Server settings, for the apps to tell servers apart
 - The API's list of signed-in apps marks the app asking (`current`), so an app can leave itself out of "sign out"
 
 ### Fixed

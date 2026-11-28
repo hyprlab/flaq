@@ -2,6 +2,7 @@
  * /admin/people): the instance's settings, and adding a person. The people
  * list itself is admin-people.js. */
 import { addPerson, loadPeople } from "./admin-people.js";
+import "./admin-server.js";
 import { api } from "./api.js";
 import { formError } from "./dom.js";
 import { newPasswordProblem, working } from "./e2e-form.js";

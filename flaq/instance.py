@@ -1,0 +1,73 @@
+"""The server's own name and icon, set in the admin console and shown by
+the apps: the desktop app's server rail lists each server it's signed in to
+by them. The name defaults to APP_NAME; the icon is a square WebP beside the
+uploaded files, so a backup of those keeps it."""
+
+from pathlib import Path
+
+from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
+
+from .models import get_setting, int_setting, set_setting
+from .people import uploaded_image
+from .security import admin_required
+from .validation import json_body, refuse
+
+bp = Blueprint("instance", __name__)
+
+MAX_SERVER_NAME = 60
+
+
+def _icon_path() -> Path:
+    return Path(current_app.config["FILES_DIR"]) / "server-icon.webp"
+
+
+def server_name() -> str:
+    return get_setting("server_name") or current_app.config["APP_NAME"]
+
+
+def server_json() -> dict:
+    version = int_setting("server_icon_version", 0)
+    icon = url_for("instance.icon", v=version) if _icon_path().exists() else None
+    return {"name": server_name(), "icon_url": icon}
+
+
+@bp.get("/api/v1/server")
+def server():
+    """Public, so an app can show which server it's about to sign in to."""
+    return jsonify(server=server_json())
+
+
+@bp.get("/api/v1/server/icon")
+def icon():
+    path = _icon_path()
+    if not path.exists():
+        abort(404)
+    resp = Response(path.read_bytes(), mimetype="image/webp")
+    resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"  # the URL changes with it
+    return resp
+
+
+@bp.post("/admin/server/name")
+@admin_required
+def rename():
+    name = " ".join(str(json_body().get("name") or "").split())
+    if not name:
+        refuse("Give the server a name.")
+    if len(name) > MAX_SERVER_NAME:
+        refuse(f"A server name has at most {MAX_SERVER_NAME} characters.")
+    set_setting("server_name", name)
+    return jsonify(server=server_json())
+
+
+@bp.route("/admin/server/icon", methods=["POST", "DELETE"])
+@admin_required
+def set_icon():
+    path = _icon_path()
+    if request.method == "DELETE":
+        path.unlink(missing_ok=True)
+    else:
+        image = uploaded_image()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(image)
+    set_setting("server_icon_version", str(int_setting("server_icon_version", 0) + 1))
+    return jsonify(server=server_json())

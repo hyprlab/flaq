@@ -12,7 +12,7 @@ embedded as JSON, then the client switches screens itself, fetching over
 from flask import Blueprint, current_app, jsonify, render_template, send_from_directory
 from flask_login import current_user, login_required
 
-from . import conversations, emoji, push, unreads
+from . import conversations, emoji, instance, push, unreads
 from .commands import COMMANDS
 from .messages import saved_ids
 from .models import User, int_setting
@@ -34,6 +34,7 @@ def bootstrap() -> dict:
         "commands": [{"name": n, "usage": u, "description": d} for n, u, d in COMMANDS],
         "limits": {"upload_mb": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"])},
         "push_key": push.public_key(),
+        "server": instance.server_json(),
     }
 
 

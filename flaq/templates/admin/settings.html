@@ -1,7 +1,28 @@
 {% extends "admin/base.html" %}
 {% block lede %}<p class="admin-lede">Changes save as you make them.</p>{% endblock %}
 {% block page %}
-    <p class="setting-label">Sign-up</p>
+    <p class="setting-label">This server</p>
+    <div class="server-identity">
+      <span class="server-icon" id="server-icon">
+        {%- if server.icon_url %}<img src="{{ server.icon_url }}" alt="">{% else %}{{ server.name[:1] | upper }}{% endif -%}
+      </span>
+      <div class="server-identity-body">
+        <label class="field">
+          <span class="field-label">Server name</span>
+          <input id="server-name" maxlength="60" required value="{{ server.name }}">
+        </label>
+        <div class="profile-photo-actions">
+          <label class="btn btn--ghost btn--xs profile-upload">
+            {{ icon("camera") }}<span id="server-icon-label">Upload an icon</span>
+            <input type="file" id="server-icon-file" accept="image/png,image/jpeg,image/gif,image/webp" class="visually-hidden">
+          </label>
+          <button type="button" class="btn btn--ghost btn--xs" id="server-icon-remove" {% if not server.icon_url %}hidden{% endif %}>Remove</button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">The apps show these to tell your servers apart: the desktop app lists each server
+      it's signed in to by its icon. PNG, JPEG, GIF or WebP, up to 10 MB, cropped to a square.</p>
+    <p class="setting-label setting-label--spaced">Sign-up</p>
     <label class="check pref-row">
       <input type="checkbox" id="reg-open" {{ 'checked' if allow_registration }}>
       <span><b>Open registration</b> Anyone who can reach this server can create an account at
