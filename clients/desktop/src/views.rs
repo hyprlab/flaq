@@ -226,7 +226,7 @@ impl Workspace {
             .bg(p.chat)
             .rounded_tr(corner)
             .rounded_br(corner)
-            .child(pane_bar(&p, corner, content))
+            .child(pane_bar(&p, corner, (true, true), content))
             .child(
                 div()
                     .px(px(36.))

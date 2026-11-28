@@ -13,6 +13,8 @@ static AT: LazyLock<Regex> =
 static HASH: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)(^|[^\w<&#])#([a-z0-9][a-z0-9_-]{0,79})(?![\w-])").expect("valid"));
 static USER_TOKEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"<@(\d+)>").expect("valid"));
+static ANY_TOKEN: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"<@(\d+)>|<#(\d+)>|<!(here|channel)>").expect("valid"));
 
 /// Who can be named: handles and channel names to ids.
 pub struct Names<'a> {
@@ -57,6 +59,27 @@ pub fn normalize(text: &str, names: &Names) -> String {
     outside_code(text.replace("\r\n", "\n").trim(), |part| tokens_for(part, names))
 }
 
+/// Normalized text as it was typed, for editing: tokens back to `@handle`,
+/// `#channel`, `@here`; a token for someone no longer known stays as it is.
+pub fn editable(text: &str, handles: &HashMap<i64, String>, channels: &HashMap<i64, String>) -> String {
+    outside_code(text, |part| {
+        ANY_TOKEN
+            .replace_all(part, |c: &Captures| {
+                let id = |i: usize| c.get(i).and_then(|m| m.as_str().parse::<i64>().ok());
+                if let Some(name) = id(1).and_then(|id| handles.get(&id)) {
+                    format!("@{name}")
+                } else if let Some(name) = id(2).and_then(|id| channels.get(&id)) {
+                    format!("#{name}")
+                } else if let Some(all) = c.get(3) {
+                    format!("@{}", all.as_str())
+                } else {
+                    c[0].to_owned()
+                }
+            })
+            .into_owned()
+    })
+}
+
 /// (mentions, mention_all) of normalized text.
 pub fn mentions_of(text: &str) -> (Vec<i64>, Option<&'static str>) {
     let plain = CODE.replace_all(text, "");
@@ -83,5 +106,13 @@ mod tests {
         assert_eq!(normalize(" hi @Ana. see #general `@ana` @here ", &names), "hi <@7>. see <#3> `@ana` <!here>");
         assert_eq!(normalize("mail me@ana.com or @nobody", &names), "mail me@ana.com or @nobody");
         assert_eq!(mentions_of("<@7> and <@7> <!here> `<@9>`"), (vec![7], Some("here")));
+    }
+
+    #[test]
+    fn tokens_read_back_as_typed_for_editing() {
+        let handles = HashMap::from([(7, "ana".to_owned())]);
+        let channels = HashMap::from([(3, "general".to_owned())]);
+        let text = "hi <@7>, see <#3> <!here> `<@7>` <@99>";
+        assert_eq!(editable(text, &handles, &channels), "hi @ana, see #general @here `<@7>` <@99>");
     }
 }

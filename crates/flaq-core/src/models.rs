@@ -140,6 +140,16 @@ pub struct Bootstrap {
     pub limits: Value,
 }
 
+/// A thread (GET /api/v1/messages/<id>/replies).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct ThreadPage {
+    pub root: Message,
+    pub replies: Vec<Message>,
+    pub following: bool,
+    pub last_read_id: Option<i64>,
+}
+
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct MessagePage {

@@ -92,6 +92,7 @@ fn line(id: ElementId, spans: &Line, names: &Names, p: &Palette, mono: &SharedSt
         text.push_str(&piece.text);
         runs.push(piece.run);
     }
+    let runs = crate::emoji::with_emoji_font(&text, runs);
     let styled = StyledText::new(text).with_runs(runs);
     if ranges.is_empty() {
         return div().child(styled).into_any_element();

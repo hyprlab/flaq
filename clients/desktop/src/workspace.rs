@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use flaq_core::api::Client;
-use flaq_core::conversation::{self, open_all};
+use flaq_core::conversation::{self, Place, open_all};
 use flaq_core::keyring::Keyring;
 use flaq_core::models::{Bootstrap, Conversation, ServerInfo, User};
 use flaq_core::session::Session;
@@ -13,7 +13,7 @@ use flaq_core::socket;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
     AnyView, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Image, ImageFormat, Render, Subscription,
-    Task, Window,
+    Task, WeakEntity, Window,
 };
 
 use crate::composer::{Composer, Submit};
@@ -23,6 +23,7 @@ use crate::lists_view::Listed;
 use crate::new_channel::NewChannel;
 use crate::new_dm::NewDm;
 use crate::settings::{Settings, SettingsEvent};
+use crate::thread::Thread;
 use crate::timeline::{Row, Timeline};
 use crate::views::View;
 
@@ -42,6 +43,9 @@ pub struct Workspace {
     pub active: Option<i64>,
     pub timelines: HashMap<i64, Timeline>,
     pub composer: Entity<Composer>,
+    /// The thread open beside the conversation, and its composer.
+    pub thread: Option<Thread>,
+    pub thread_composer: Entity<Composer>,
     pub connected: bool,
     pub error: Option<String>,
     /// The sidebar view shown instead of a conversation, its search box, and
@@ -57,6 +61,8 @@ pub struct Workspace {
     pub overlay: Option<(AnyView, Subscription)>,
     /// The menu under your name, while open; true with pausing's choices shown.
     pub me_menu: Option<bool>,
+    /// This workspace, for what is drawn outside its own render (list rows).
+    pub weak: WeakEntity<Workspace>,
     pub menu_focus: FocusHandle,
     _tasks: Vec<Task<()>>,
 }
@@ -68,6 +74,9 @@ impl Workspace {
     pub fn new(session: Session, boot: Bootstrap, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let composer = cx.new(|cx| Composer::new(window, cx));
         let submit = cx.subscribe(&composer, |this: &mut Self, _, ev: &Submit, cx| this.send(ev.0.clone(), cx));
+        let thread_composer = cx.new(|cx| Composer::new(window, cx).in_thread());
+        let reply = cx
+            .subscribe(&thread_composer, |this: &mut Self, _, ev: &Submit, cx| this.send_reply(ev.0.clone(), ev.1, cx));
         let view_query = cx.new(|cx| InputState::new(window, cx));
         let typed = cx.subscribe(&view_query, |_: &mut Self, _, _: &InputEvent, cx| cx.notify());
         let mut this = Self {
@@ -80,6 +89,8 @@ impl Workspace {
             active: None,
             timelines: HashMap::new(),
             composer,
+            thread: None,
+            thread_composer,
             connected: false,
             error: None,
             view: None,
@@ -88,12 +99,14 @@ impl Workspace {
             listing: None,
             overlay: None,
             me_menu: None,
+            weak: cx.entity().downgrade(),
             menu_focus: cx.focus_handle(),
             server: ServerInfo::default(),
             server_icon: None,
             _tasks: Vec::new(),
         };
         submit.detach();
+        reply.detach();
         typed.detach();
         this.take_bootstrap(boot, cx);
         let listening = this.listen(cx);
@@ -193,6 +206,9 @@ impl Workspace {
     pub fn open(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
         self.active = Some(conv_id);
         self.view = None;
+        if self.thread.as_ref().is_some_and(|t| t.conv_id != conv_id) {
+            self.thread = None;
+        }
         let placeholder = self.convs.get(&conv_id).map(|c| {
             if c.is_channel() { format!("Message #{}", c.name) } else { format!("Message {}", self.title(c)) }
         });
@@ -251,24 +267,14 @@ impl Workspace {
 
     fn send(&mut self, text: String, cx: &mut Context<Self>) {
         let Some(conv_id) = self.active else { return };
-        let handles: HashMap<String, i64> = self.users.values().map(|u| (u.handle.clone(), u.id)).collect();
-        let channels: HashMap<String, i64> =
-            self.convs.values().filter(|c| c.is_channel()).map(|c| (c.name.clone(), c.id)).collect();
-        let (client, keyring) = (self.client.clone(), self.keyring.clone());
-        cx.spawn(async move |this, cx| {
-            let sent = io(async move {
-                let names = flaq_core::outgoing::Names { handles: &handles, channels: &channels };
-                conversation::send(&client, &keyring, conv_id, &text, &names, &local_id()).await
-            })
-            .await;
-            let _ = this.update(cx, |this, cx| {
-                if let Err(err) = sent {
-                    this.error = Some(err.message);
-                    cx.notify();
-                }
-            });
-        })
-        .detach();
+        self.send_to(conv_id, text, Place::default(), cx);
+    }
+
+    /// Who `@handle` and `#channel` name, for turning them into mentions.
+    pub fn name_maps(&self) -> (HashMap<String, i64>, HashMap<String, i64>) {
+        let handles = self.users.values().map(|u| (u.handle.clone(), u.id)).collect();
+        let channels = self.convs.values().filter(|c| c.is_channel()).map(|c| (c.name.clone(), c.id)).collect();
+        (handles, channels)
     }
 
     fn listen(&mut self, cx: &mut Context<Self>) -> Task<()> {
@@ -293,7 +299,7 @@ impl Workspace {
         cx.emit(SignedOut);
     }
 
-    fn close_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn close_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.overlay = None;
         self.composer.update(cx, |composer, cx| composer.focus(window, cx));
         cx.notify();
@@ -330,7 +336,7 @@ impl Workspace {
         cx.notify();
     }
 
-    fn show_dialog<T: EventEmitter<DialogEvent> + Render>(
+    pub fn show_dialog<T: EventEmitter<DialogEvent> + Render>(
         &mut self,
         view: Entity<T>,
         window: &mut Window,
@@ -367,7 +373,7 @@ impl Workspace {
     }
 }
 
-fn local_id() -> String {
+pub fn local_id() -> String {
     format!("desktop-{}", chrono::Local::now().timestamp_nanos_opt().unwrap_or_default())
 }
 

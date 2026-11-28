@@ -1,0 +1,188 @@
+//! Changing a message: editing your own, sealed again under the current
+//! epoch, and deleting, which can't be undone and so asks first.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use flaq_core::api::Client;
+use flaq_core::conversation;
+use flaq_core::keyring::Keyring;
+use flaq_core::models::Message;
+use flaq_core::outgoing::Names;
+use gpui_kit::component::input::{Textarea, TextareaState};
+use gpui_kit::prelude::*;
+use gpui_kit::{App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Window, div, px};
+
+use crate::dialog::{DialogEvent, Form, FormState, closer, frame, keep_focus};
+use crate::io::io;
+use crate::palette::{Palette, palette};
+use crate::ui::{ghost, primary_button};
+
+/// Who `@handle` and `#channel` name, both ways.
+pub struct NameMaps {
+    pub handles: HashMap<String, i64>,
+    pub channels: HashMap<String, i64>,
+}
+
+pub struct EditMessage {
+    client: Client,
+    keyring: Arc<Keyring>,
+    message: Message,
+    names: NameMaps,
+    input: Entity<TextareaState>,
+    form: FormState,
+    focus: FocusHandle,
+}
+
+impl EventEmitter<DialogEvent> for EditMessage {}
+
+impl Form for EditMessage {
+    fn form(&mut self) -> &mut FormState {
+        &mut self.form
+    }
+}
+
+fn buttons(cancel: Div, action: impl IntoElement) -> Div {
+    div().flex().justify_end().gap(px(8.)).child(cancel).child(action)
+}
+
+fn error(p: &Palette, form: &FormState) -> Option<Div> {
+    form.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e))
+}
+
+impl EditMessage {
+    pub fn new(
+        (client, keyring): (Client, Arc<Keyring>),
+        message: Message,
+        typed: String,
+        names: NameMaps,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(3, 14).default_value(typed));
+        input.update(cx, |i, cx| i.focus(window, cx));
+        Self { client, keyring, message, names, input, form: FormState::default(), focus: cx.focus_handle() }
+    }
+
+    fn save(&mut self, cx: &mut Context<Self>) {
+        let typed = self.input.read(cx).value().trim().to_owned();
+        if self.form.busy {
+            return;
+        }
+        if typed.is_empty() {
+            self.form.error = Some("A message needs some text. To remove it, delete it instead.".into());
+            return cx.notify();
+        }
+        (self.form.busy, self.form.error) = (true, None);
+        cx.notify();
+        let (client, keyring, m) = (self.client.clone(), self.keyring.clone(), self.message.clone());
+        let (handles, channels) = (self.names.handles.clone(), self.names.channels.clone());
+        cx.spawn(async move |this, cx| {
+            let done = io(async move {
+                let names = Names { handles: &handles, channels: &channels };
+                conversation::edit(&client, &keyring, &m, &typed, &names).await
+            })
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                this.form.busy = false;
+                match done {
+                    Ok(()) => cx.emit(DialogEvent::Close),
+                    Err(err) => this.form.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+impl Render for EditMessage {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        keep_focus(&self.focus, window, cx);
+        let p = palette(cx);
+        let close = closer(cx);
+        let cancel =
+            ghost(&p, "edit-cancel", "Cancel").on_click(cx.listener(|_, _, _, cx| cx.emit(DialogEvent::Close)));
+        let save = primary_button(&p, "edit-save", if self.form.busy { "Saving…" } else { "Save" }, self.form.busy)
+            .on_click(cx.listener(|this, _, _, cx| this.save(cx)));
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap(px(14.))
+            .child(
+                div()
+                    .px(px(12.))
+                    .py(px(10.))
+                    .rounded(px(10.))
+                    .bg(p.field)
+                    .text_size(px(15.))
+                    .child(Textarea::new(&self.input).appearance(false)),
+            )
+            .children(error(&p, &self.form))
+            .child(buttons(div().child(cancel), save));
+        frame(&p, "Edit message", &self.focus, close, body)
+    }
+}
+
+pub struct DeleteMessage {
+    client: Client,
+    message_id: i64,
+    form: FormState,
+    focus: FocusHandle,
+}
+
+impl EventEmitter<DialogEvent> for DeleteMessage {}
+
+impl DeleteMessage {
+    pub fn new(client: Client, message_id: i64, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let focus = cx.focus_handle();
+        focus.focus(window, cx);
+        Self { client, message_id, form: FormState::default(), focus }
+    }
+
+    fn delete(&mut self, cx: &mut Context<Self>) {
+        if self.form.busy {
+            return;
+        }
+        (self.form.busy, self.form.error) = (true, None);
+        cx.notify();
+        let (client, id) = (self.client.clone(), self.message_id);
+        cx.spawn(async move |this, cx| {
+            let done = io(async move { conversation::delete(&client, id).await }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.form.busy = false;
+                match done {
+                    Ok(()) => cx.emit(DialogEvent::Close),
+                    Err(err) => this.form.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+impl Render for DeleteMessage {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        keep_focus(&self.focus, window, cx);
+        let p = palette(cx);
+        let this = cx.entity().downgrade();
+        let close = move |_: &mut Window, cx: &mut App| {
+            let _ = this.update(cx, |_, cx| cx.emit(DialogEvent::Close));
+        };
+        let cancel =
+            ghost(&p, "delete-cancel", "Cancel").on_click(cx.listener(|_, _, _, cx| cx.emit(DialogEvent::Close)));
+        let label = if self.form.busy { "Deleting…" } else { "Delete" };
+        let delete = primary_button(&p, "delete-confirm", label, self.form.busy)
+            .bg(p.danger)
+            .on_click(cx.listener(|this, _, _, cx| this.delete(cx)));
+        let body = div()
+            .flex()
+            .flex_col()
+            .gap(px(16.))
+            .child(div().text_size(px(15.)).child("Delete this message for everyone? This can't be undone."))
+            .children(error(&p, &self.form))
+            .child(buttons(div().child(cancel), delete));
+        frame(&p, "Delete message", &self.focus, close, body)
+    }
+}

@@ -89,6 +89,14 @@ impl Timeline {
         self.list.splice(from..at, at - from + 1);
     }
 
+    /// Changes a message in place, as an event says (a reaction).
+    pub fn update(&mut self, id: i64, f: impl FnOnce(&mut Message)) {
+        if let Some(i) = self.rows.iter().position(|r| r.m.id == id) {
+            f(&mut self.rows[i].m);
+            self.list.splice(i..i + 1, 1);
+        }
+    }
+
     pub fn locked_messages(&self) -> Vec<Message> {
         self.rows.iter().filter(|r| r.body == Body::Locked).map(|r| r.m.clone()).collect()
     }

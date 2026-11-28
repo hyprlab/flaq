@@ -35,6 +35,17 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   formatting, mentions, quotes, code, links, day dividers and thread
   summaries; messages whose key hasn't arrived yet open by themselves when it
   does.
+- Threads (`thread.rs`): a pane beside the conversation with the first
+  message and every reply, opened from a message's reply count or its
+  toolbar; replying, with "Also send to the conversation"; following.
+- The toolbar over a message under the pointer (`msgbar.rs`): reply in a
+  thread, react, and on your own, edit or delete (`message_dialogs.rs`; an
+  admin may delete anyone's). Editing gives back the text as typed, with
+  `@name` and `#channel` for the mentions (flaq-core's `outgoing::editable`).
+- Reactions (`reactions.rs`): chips under a message, yours outlined, a click
+  adding or taking back yours; the emoji picker (`emoji_picker.rs`) with a
+  search, the usual few, and every emoji from the server's
+  `static/emoji/emoji.json`.
 - Sending, sealed as every app seals it, with `@name` and `#channel`
   turned into mentions.
 - Live updates over the socket, reconnecting with a backoff; keys shared
@@ -57,13 +68,19 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - For an admin, Server admin opens the admin console in the browser, already
   signed in (`POST /api/v1/admin/session`).
 
-The thread pane, reactions, files, search, the rest of settings,
-notifications and the security code are next. Emoji don't draw where the
-system's only color emoji font is COLRv1 (Fedora's Noto Color Emoji): GPUI's
-text system falls back to it by name and can't paint that format. Controls for them are drawn
-in place without a hover or hand cursor, with a tooltip saying they aren't
-in the desktop app yet (`ui::unbuilt`); a working control goes through
-`ui::clickable`.
+Files, search, the rest of settings, notifications and the security code
+are next. Controls for them are drawn in place without a hover or hand
+cursor, with a tooltip saying they aren't in the desktop app yet
+(`ui::unbuilt`); a working control goes through `ui::clickable`.
+
+**Emoji** come from the app's own font, `assets/fonts/FlaqEmoji.ttf`: Noto
+Color Emoji in its color-bitmap form, renamed "Flaq Emoji" by
+`dev/emoji-font.py`. `emoji.rs` gives that family to every emoji in text
+(flaq-core's `emoji::ranges` finds them), so a system emoji font GPUI can't
+paint, such as Fedora's COLRv1 Noto Color Emoji, never stands in. Two quirks
+of GPUI's text system shape the font: it won't make a font a run's primary
+font without an "m" glyph (the script maps "m" to the space), and it paints
+in color only a font whose PostScript name is "NotoColorEmoji" (kept).
 
 ## Layout
 

@@ -5,6 +5,7 @@
 pub mod api;
 pub mod codec;
 pub mod conversation;
+pub mod emoji;
 pub mod envelope;
 pub mod file;
 pub mod identity;

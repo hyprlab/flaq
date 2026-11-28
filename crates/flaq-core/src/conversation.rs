@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use crate::api::{ApiResult, Client, Method};
 use crate::keyring::Keyring;
 use crate::message::{Sender, open, seal};
-use crate::models::{Conversation, Message, MessagePage};
+use crate::models::{Conversation, Message, MessagePage, ThreadPage};
 use crate::outgoing::{Names, mentions_of, normalize};
 use crate::search::index_tokens;
 
@@ -66,27 +66,41 @@ struct Posted {
     message: Message,
 }
 
+/// Where a message goes: the conversation itself, or a thread in it, and
+/// then also to the conversation when `broadcast`.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Place {
+    pub thread: Option<i64>,
+    pub broadcast: bool,
+}
+
+/// The cipher and the facts beside it that a new message and an edit share.
+async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str) -> ApiResult<Value> {
+    let (epoch, keys) = keyring.send_key(conv_id).await?;
+    let me = Sender { id: keyring.user_id, version: keyring.version, identity: keyring.identity() };
+    let cipher = seal(&json!({"text": text, "kind": "text", "files": []}), &keys, conv_id, epoch, &me);
+    let (mentions, mention_all) = mentions_of(text);
+    Ok(json!({
+        "cipher": cipher,
+        "mentions": mentions,
+        "mention_all": mention_all,
+        "tokens": index_tokens(text, &keys.search),
+    }))
+}
+
 async fn post_once(
     client: &Client,
     keyring: &Arc<Keyring>,
     conv_id: i64,
     text: &str,
+    place: Place,
     local_id: &str,
 ) -> ApiResult<Message> {
-    let (epoch, keys) = keyring.send_key(conv_id).await?;
-    let me = Sender { id: keyring.user_id, version: keyring.version, identity: keyring.identity() };
-    let cipher = seal(&json!({"text": text, "kind": "text", "files": []}), &keys, conv_id, epoch, &me);
-    let (mentions, mention_all) = mentions_of(text);
-    let body: Value = json!({
-        "cipher": cipher,
-        "mentions": mentions,
-        "mention_all": mention_all,
-        "tokens": index_tokens(text, &keys.search),
-        "thread_id": null,
-        "broadcast": false,
-        "file_ids": [],
-        "local_id": local_id,
-    });
+    let mut body = sealed(keyring, conv_id, text).await?;
+    body["thread_id"] = json!(place.thread);
+    body["broadcast"] = json!(place.broadcast && place.thread.is_some());
+    body["file_ids"] = json!([]);
+    body["local_id"] = json!(local_id);
     let posted: Posted = client.post(&format!("/api/v1/conversations/{conv_id}/messages"), &body).await?;
     Ok(posted.message)
 }
@@ -98,16 +112,58 @@ pub async fn send(
     conv_id: i64,
     typed: &str,
     names: &Names<'_>,
+    place: Place,
     local_id: &str,
 ) -> ApiResult<Message> {
     let text = normalize(typed, names);
-    match post_once(client, keyring, conv_id, &text, local_id).await {
+    match post_once(client, keyring, conv_id, &text, place, local_id).await {
         Err(err) if err.is(409) => {
             keyring.forget_epoch(conv_id);
-            post_once(client, keyring, conv_id, &text, local_id).await
+            post_once(client, keyring, conv_id, &text, place, local_id).await
         }
         other => other,
     }
+}
+
+/// Your own message, said again: sealed afresh under the current epoch.
+pub async fn edit(
+    client: &Client,
+    keyring: &Arc<Keyring>,
+    m: &Message,
+    typed: &str,
+    names: &Names<'_>,
+) -> ApiResult<()> {
+    let text = normalize(typed, names);
+    let body = sealed(keyring, m.conversation_id, &text).await?;
+    client.act(Method::PATCH, &format!("/api/v1/messages/{}", m.id), Some(&body)).await
+}
+
+/// Your own message, or any as an admin.
+pub async fn delete(client: &Client, message_id: i64) -> ApiResult<()> {
+    client.act(Method::DELETE, &format!("/api/v1/messages/{message_id}"), None).await
+}
+
+/// Adds or takes back your reaction: `emoji` is the character, or `:name:`.
+pub async fn react(client: &Client, message_id: i64, emoji: &str, on: bool) -> ApiResult<()> {
+    let method = if on { Method::POST } else { Method::DELETE };
+    let body = json!({"emoji": emoji});
+    client.act(method, &format!("/api/v1/messages/{message_id}/reactions"), Some(&body)).await
+}
+
+/// A thread: its root and every reply, oldest first.
+pub async fn replies(client: &Client, root_id: i64) -> ApiResult<ThreadPage> {
+    client.get(&format!("/api/v1/messages/{root_id}/replies")).await
+}
+
+/// The thread is read up to `message_id`, and followed or not.
+pub async fn thread_read(client: &Client, root_id: i64, message_id: i64) -> ApiResult<()> {
+    let body = json!({"message_id": message_id});
+    client.act(Method::POST, &format!("/api/v1/messages/{root_id}/thread/read"), Some(&body)).await
+}
+
+pub async fn follow(client: &Client, root_id: i64, following: bool) -> ApiResult<()> {
+    let body = json!({"following": following});
+    client.act(Method::POST, &format!("/api/v1/messages/{root_id}/follow"), Some(&body)).await
 }
 
 #[derive(Deserialize)]

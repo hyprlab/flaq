@@ -145,7 +145,7 @@ impl StatusDialog {
                 .rounded(px(10.))
                 .text_size(px(14.))
                 .on_click(cx.listener(move |this, _, window, cx| this.preset(ix, window, cx)))
-                .child(div().w(px(22.)).child(*emoji))
+                .child(div().w(px(22.)).child(crate::emoji::glyph(*emoji, 16.)))
                 .child(div().flex_1().child(*text))
                 .child(div().text_size(px(13.)).text_color(p.muted).child(*when))
         });
@@ -192,7 +192,7 @@ impl StatusDialog {
                 div()
                     .flex()
                     .gap(px(8.))
-                    .child(div().w(px(64.)).flex_none().child(field(&self.emoji)))
+                    .child(div().w(px(64.)).flex_none().child(field(&self.emoji).font_family(crate::emoji::FAMILY)))
                     .child(div().flex_1().child(field(&self.text))),
             )
             .child(self.presets(p, cx))

@@ -1,5 +1,6 @@
 //! The composer: a growing text box, the formatting and
 //! tools row, and the send button. Enter sends, Shift+Enter breaks a line.
+//! In a thread it also offers to send the reply to the conversation.
 
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::prelude::*;
@@ -8,12 +9,15 @@ use gpui_kit::{Context, Entity, EventEmitter, Focusable, Subscription, Window, d
 use crate::palette::palette;
 use crate::ui::{icon, unbuilt};
 
-/// Text the person asked to send.
-pub struct Submit(pub String);
+/// Text the person asked to send, and whether a thread's reply also goes
+/// to the conversation.
+pub struct Submit(pub String, pub bool);
 
 pub struct Composer {
     input: Entity<TextareaState>,
     pending_placeholder: Option<String>,
+    /// In a thread: whether "Also send to the conversation" is ticked.
+    broadcast: Option<bool>,
     _sub: Subscription,
 }
 
@@ -27,7 +31,13 @@ impl Composer {
                 this.submit(window, cx);
             }
         });
-        Self { input, pending_placeholder: None, _sub: sub }
+        Self { input, pending_placeholder: None, broadcast: None, _sub: sub }
+    }
+
+    /// A thread's composer, with "Also send to the conversation".
+    pub fn in_thread(mut self) -> Self {
+        self.broadcast = Some(false);
+        self
     }
 
     /// Applied on the next render, where a window is at hand.
@@ -42,7 +52,11 @@ impl Composer {
             return;
         }
         self.input.update(cx, |input, cx| input.set_value("", window, cx));
-        cx.emit(Submit(text));
+        let broadcast = self.broadcast.unwrap_or(false);
+        if self.broadcast.is_some() {
+            self.broadcast = Some(false);
+        }
+        cx.emit(Submit(text, broadcast));
     }
 
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
@@ -102,6 +116,35 @@ impl Render for Composer {
             )
             .child(div().flex().gap(px(1.)).children(TOOLS.map(|n| tool(&p, n))))
             .child(send);
+        let also = self.broadcast.map(|on| {
+            div()
+                .id("broadcast")
+                .flex()
+                .items_center()
+                .gap(px(8.))
+                .px(px(14.))
+                .pb(px(4.))
+                .text_size(px(13.))
+                .text_color(p.muted)
+                .cursor_pointer()
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.broadcast = this.broadcast.map(|on| !on);
+                    cx.notify();
+                }))
+                .child(
+                    div()
+                        .size(px(16.))
+                        .rounded(px(4.))
+                        .border_1()
+                        .border_color(if on { p.accent } else { p.line_strong })
+                        .when(on, |d| d.bg(p.accent_fill))
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .when(on, |d| d.child(icon("tick", 12., p.accent_ink))),
+                )
+                .child("Also send to the conversation")
+        });
         div()
             .flex()
             .flex_col()
@@ -126,6 +169,7 @@ impl Render for Composer {
                     .text_size(px(15.))
                     .child(Textarea::new(&self.input).appearance(false)),
             )
+            .children(also)
             .child(bar)
     }
 }

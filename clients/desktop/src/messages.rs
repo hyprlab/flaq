@@ -1,15 +1,17 @@
 //! One message as Flaq draws it: the face
 //! and name unless it continues the one before, the time, the text, and a
-//! thread's summary; with a day divider where the day changes.
+//! thread's summary; with a day divider where the day changes, and a
+//! toolbar under the pointer (msgbar.rs).
 
 use flaq_core::conversation::Body;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Div, FontWeight, div, px, relative, rgb};
+use gpui_kit::{AnyElement, App, Div, FontWeight, Stateful, div, px, relative, rgb};
 
+use crate::msgbar::toolbar;
 use crate::palette::{Palette, palette};
 use crate::rich::{Names, body};
 use crate::time;
-use crate::timeline::Row;
+use crate::timeline::{Row, Timeline};
 use crate::ui::avatar;
 use crate::workspace::Workspace;
 
@@ -42,12 +44,14 @@ fn stand_in(p: &Palette, text: &'static str) -> Div {
     div().text_size(px(15.)).line_height(px(22.5)).italic().text_color(p.faint).child(text)
 }
 
-fn thread_summary(ws: &Workspace, row: &Row, p: &Palette) -> Div {
+fn thread_summary(ws: &Workspace, row: &Row, p: &Palette) -> Stateful<Div> {
     let m = &row.m;
+    let (conv, root, weak) = (m.conversation_id, m.id, ws.weak.clone());
     let faces = m.reply_user_ids.iter().take(4).map(|id| avatar(ws.user(*id), *id, 22.));
     let count = if m.reply_count == 1 { "1 reply".to_owned() } else { format!("{} replies", m.reply_count) };
     let when = m.last_reply_at.as_deref().and_then(time::parse).map(|t| format!("Last reply {}", time::ago(&t)));
     div()
+        .id(("thread", m.id as u64))
         .flex()
         .items_center()
         .gap(px(8.))
@@ -55,6 +59,12 @@ fn thread_summary(ws: &Workspace, row: &Row, p: &Palette) -> Div {
         .py(px(4.))
         .pl(px(4.))
         .pr(px(8.))
+        .rounded(px(8.))
+        .cursor_pointer()
+        .hover(|s| s.bg(p.surface))
+        .on_click(move |_, window, cx| {
+            let _ = weak.update(cx, |ws, cx| ws.open_thread(conv, root, window, cx));
+        })
         .child(div().flex().gap(px(3.)).children(faces))
         .child(div().text_size(px(13.)).font_weight(FontWeight::BOLD).text_color(p.mention_ink).child(count))
         .children(when.map(|w| div().text_size(px(12.5)).text_color(p.faint).child(w)))
@@ -97,7 +107,7 @@ fn mentions_me(ws: &Workspace, row: &Row) -> bool {
     row.m.user_id != Some(ws.me.id) && (row.m.mentions.contains(&ws.me.id) || row.m.mention_all.is_some())
 }
 
-fn message(ws: &Workspace, row: &Row, continued: bool, cx: &App) -> AnyElement {
+fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App) -> AnyElement {
     let p = palette(cx);
     let m = &row.m;
     let sender = m.user_id.unwrap_or_default();
@@ -139,11 +149,13 @@ fn message(ws: &Workspace, row: &Row, continued: bool, cx: &App) -> AnyElement {
         .when(m.edited_at.is_some() && !m.deleted, |d| {
             d.child(div().text_size(px(12.)).text_color(p.faint).child("(edited)"))
         })
-        .when(m.reply_count > 0, |d| d.child(thread_summary(ws, row, &p)));
+        .children(crate::reactions::chips(ws, m, &p))
+        .when(m.reply_count > 0 && !in_thread, |d| d.child(thread_summary(ws, row, &p)));
     let hover = p.msg_hover;
     let mut out = div()
         .id(("msg", m.id as u64))
         .group("msg")
+        .relative()
         .w_full()
         .flex()
         .gap(px(10.))
@@ -152,16 +164,17 @@ fn message(ws: &Workspace, row: &Row, continued: bool, cx: &App) -> AnyElement {
         .pb(px(if continued { 3. } else { 5. }))
         .hover(move |s| s.bg(hover))
         .child(gutter)
-        .child(main);
+        .child(main)
+        .children(toolbar(ws, row, in_thread, &p));
     if mentions_me(ws, row) {
         out = out.bg(p.highlight).border_l(px(3.)).border_color(rgb(0xE6A700)).pl(px(17.));
     }
     out.into_any_element()
 }
 
-/// Row `ix` of a conversation's timeline, with its day divider.
-pub fn render_row(ws: &Workspace, conv_id: i64, ix: usize, cx: &App) -> AnyElement {
-    let Some(t) = ws.timelines.get(&conv_id) else { return div().into_any_element() };
+/// Row `ix` of a timeline (a conversation's, or a thread's with its first
+/// message on top), with its day divider.
+pub fn render_row(ws: &Workspace, t: &Timeline, ix: usize, in_thread: bool, cx: &App) -> AnyElement {
     let Some(row) = t.rows.get(ix) else { return div().into_any_element() };
     let prev = ix.checked_sub(1).and_then(|i| t.rows.get(i));
     let p = palette(cx);
@@ -172,8 +185,23 @@ pub fn render_row(ws: &Workspace, conv_id: i64, ix: usize, cx: &App) -> AnyEleme
     let item = if row.m.kind == "system" {
         system_line(ws, row, &p, cx).into_any_element()
     } else {
-        message(ws, row, row.continues(prev) && divider.is_none(), cx)
+        let continued = row.continues(prev) && divider.is_none() && !(in_thread && ix == 1);
+        message(ws, row, continued, in_thread, cx)
     };
+    // In a thread, a line under its first message counts the replies.
+    let replies = (in_thread && ix == 0 && t.rows.len() > 1).then(|| {
+        let n = t.rows.len() - 1;
+        div()
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .px(px(20.))
+            .py(px(6.))
+            .text_size(px(12.5))
+            .text_color(p.muted)
+            .child(if n == 1 { "1 reply".to_owned() } else { format!("{n} replies") })
+            .child(div().flex_1().h(px(1.)).bg(p.line))
+    });
     let last = ix + 1 == t.rows.len();
     div()
         .w_full()
@@ -183,5 +211,6 @@ pub fn render_row(ws: &Workspace, conv_id: i64, ix: usize, cx: &App) -> AnyEleme
         .when(last, |d| d.pb(px(6.)))
         .children(divider)
         .child(item)
+        .children(replies)
         .into_any_element()
 }

@@ -21,4 +21,4 @@ fi
 files=$(git diff --name-only "$base" HEAD)
 any() { grep -qE "$1" <<<"$files" && echo true || echo false; }
 echo "server=$(grep -vE "$PART_NOT_SERVER" <<<"$files" | grep -q . && echo true || echo false)"
-echo "desktop=$(any "$PART_DESKTOP|$PART_CRYPTO|^(\.github/workflows/|tools/(check|parts)\.sh$)")"
+echo "desktop=$(any "$PART_DESKTOP|$PART_CRYPTO|$PART_DESKTOP_USES|^(\.github/workflows/|tools/(check|parts)\.sh$)")"

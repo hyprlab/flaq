@@ -115,7 +115,7 @@ impl Workspace {
         let face = if s.emoji.is_empty() {
             icon("emoji", 18., p.muted).into_any_element()
         } else {
-            div().text_size(px(16.)).child(s.emoji.clone()).into_any_element()
+            crate::emoji::glyph(s.emoji.clone(), 16.).into_any_element()
         };
         let text = if s.text.is_empty() { "Set a status…".to_owned() } else { s.text.clone() };
         clickable(div().id("me-status"), p.hover)

@@ -11,13 +11,14 @@ use crate::ui::{icon, unbuilt};
 use crate::workspace::Workspace;
 
 /// The bar along the top of the pane: it moves the window and holds its
-/// controls, and `content` (a conversation's title, a view's name).
-pub fn pane_bar(p: &Palette, corner: Pixels, content: Div) -> Div {
+/// controls, and `content` (a conversation's title, a view's name). `ends`
+/// says which ends' window controls it draws: (left, right).
+pub fn pane_bar(p: &Palette, corner: Pixels, ends: (bool, bool), content: Div) -> Div {
     div()
         .flex_none()
         .border_b_1()
         .border_color(p.line)
-        .child(WindowBar::new().h(px(58.)).bg(p.bg).rounded_tr(corner).pr(px(6.)).child(content))
+        .child(WindowBar::new().ends(ends.0, ends.1).h(px(58.)).bg(p.bg).rounded_tr(corner).pr(px(6.)).child(content))
 }
 
 impl Workspace {
@@ -58,19 +59,27 @@ impl Workspace {
             .children(members)
             .child(unbuilt(iconbtn(&p, "pins", "bookmark", 20.)))
             .child(unbuilt(iconbtn(&p, "search", "search", 20.)));
-        pane_bar(&p, corner, content)
+        pane_bar(&p, corner, (true, self.thread.is_none()), content)
     }
 
     pub fn render_pane(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
         if let Some(view) = self.view {
             return self.render_view(view, corner, cx);
         }
+        // A thread beside it takes the window's right corners.
+        let corner = if self.thread.is_some() { px(0.) } else { corner };
         let p = palette(cx);
         let messages = match self.active.and_then(|id| self.timelines.get(&id).map(|t| (id, t))) {
             Some((conv_id, t)) => {
                 let weak = cx.entity().downgrade();
                 list(t.list.clone(), move |ix, _, cx| match weak.upgrade() {
-                    Some(ws) => render_row(ws.read(cx), conv_id, ix, cx),
+                    Some(ws) => {
+                        let ws = ws.read(cx);
+                        match ws.timelines.get(&conv_id) {
+                            Some(t) => render_row(ws, t, ix, false, cx),
+                            None => div().into_any_element(),
+                        }
+                    }
                     None => div().into_any_element(),
                 })
                 .flex_1()
@@ -124,6 +133,7 @@ impl Render for Workspace {
             .size_full()
             .child(self.render_sidebar(cx))
             .child(self.render_pane(corner, cx))
+            .children(if self.view.is_none() { self.render_thread(corner, cx) } else { None })
             .children(self.render_me_menu(cx))
             .children(self.overlay.as_ref().map(|(view, _)| view.clone()))
     }

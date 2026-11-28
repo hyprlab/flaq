@@ -78,6 +78,7 @@ impl Workspace {
                     self.reopen_locked(conv, cx);
                 }
             }
+            "reaction.added" | "reaction.removed" => self.on_reaction(e, e["type"] == "reaction.added"),
             "keys.needed" => self.share_soon(cx),
             "conversation.epoch" => self.keyring.note_epoch(id("conversation_id"), id("epoch")),
             "conversation.rotate" => self.keyring.note_rotate(id("conversation_id")),
@@ -85,12 +86,15 @@ impl Workspace {
         }
     }
 
-    /// A new or changed message: opened, then put in its place.
+    /// A new or changed message: opened, then put in its place: the
+    /// conversation, unless it is a reply kept to its thread, and the thread
+    /// open beside it, if it belongs there.
     fn take_message(&mut self, m: Message, new: bool, cx: &mut Context<Self>) {
-        if m.thread_id.is_some() && !m.broadcast {
-            return; // replies live in their thread
+        let in_conv = m.thread_id.is_none() || m.broadcast;
+        if !in_conv && !self.in_open_thread(&m) {
+            return;
         }
-        if new {
+        if new && in_conv {
             self.count_new(&m);
         }
         let keyring = self.keyring.clone();
@@ -101,14 +105,24 @@ impl Workspace {
             })
             .await;
             let _ = this.update(cx, |this, cx| {
-                let conv = body.0.conversation_id;
-                if let Some(t) = this.timelines.get_mut(&conv) {
-                    t.upsert(Row::new(body.0, body.1));
+                let (m, body) = body;
+                if this.in_open_thread(&m)
+                    && let Some(thread) = this.thread.as_mut()
+                {
+                    thread.timeline.upsert(Row::new(m.clone(), body.clone()));
+                }
+                if in_conv && let Some(t) = this.timelines.get_mut(&m.conversation_id) {
+                    t.upsert(Row::new(m, body));
                 }
                 cx.notify();
             });
         })
         .detach();
+    }
+
+    /// The thread open beside the conversation: its first message, or a reply.
+    fn in_open_thread(&self, m: &Message) -> bool {
+        self.thread.as_ref().is_some_and(|t| m.id == t.root_id || m.thread_id == Some(t.root_id))
     }
 
     fn count_new(&mut self, m: &Message) {
@@ -127,8 +141,9 @@ impl Workspace {
 
     /// Keys arrived: open what was waiting for them.
     fn reopen_locked(&mut self, conv_id: i64, cx: &mut Context<Self>) {
-        let Some(t) = self.timelines.get(&conv_id) else { return };
-        let locked = t.locked_messages();
+        let in_thread = self.thread.as_ref().filter(|t| t.conv_id == conv_id).map(|t| t.timeline.locked_messages());
+        let in_conv = self.timelines.get(&conv_id).map(|t| t.locked_messages());
+        let locked: Vec<Message> = in_conv.into_iter().chain(in_thread).flatten().collect();
         if locked.is_empty() {
             return;
         }
@@ -140,8 +155,15 @@ impl Workspace {
             })
             .await;
             let _ = this.update(cx, |this, cx| {
-                if let Some(t) = this.timelines.get_mut(&conv_id) {
-                    for (m, body) in opened {
+                for (m, body) in opened {
+                    if this.in_open_thread(&m)
+                        && let Some(thread) = this.thread.as_mut()
+                    {
+                        thread.timeline.upsert(Row::new(m.clone(), body.clone()));
+                    }
+                    if (m.thread_id.is_none() || m.broadcast)
+                        && let Some(t) = this.timelines.get_mut(&conv_id)
+                    {
                         t.upsert(Row::new(m, body));
                     }
                 }

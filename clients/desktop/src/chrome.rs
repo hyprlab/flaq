@@ -71,16 +71,25 @@ pub fn owns_press(el: Stateful<Div>) -> Stateful<Div> {
 }
 
 /// A bar along the top of the window: it moves the window and holds the
-/// window controls where GNOME's button layout puts them.
-#[derive(Default, IntoElement)]
+/// window controls where GNOME's button layout puts them. Where two bars sit
+/// side by side (a conversation and its thread), each holds one end's.
+#[derive(IntoElement)]
 pub struct WindowBar {
     style: StyleRefinement,
     children: Vec<AnyElement>,
+    left: bool,
+    right: bool,
 }
 
 impl WindowBar {
     pub fn new() -> Self {
-        Self::default()
+        Self { style: StyleRefinement::default(), children: Vec::new(), left: true, right: true }
+    }
+
+    /// Which ends draw their controls: the left end's, the right end's.
+    pub fn ends(mut self, left: bool, right: bool) -> Self {
+        (self.left, self.right) = (left, right);
+        self
     }
 }
 
@@ -105,9 +114,9 @@ impl RenderOnce for WindowBar {
         let mut bar = div();
         *bar.style() = self.style;
         drag_region(bar.flex().items_center())
-            .children(controls(layout.left, window, cx))
+            .children(self.left.then(|| controls(layout.left, window, cx)).flatten())
             .child(div().flex().flex_1().min_w_0().h_full().items_center().children(self.children))
-            .children(controls(layout.right, window, cx))
+            .children(self.right.then(|| controls(layout.right, window, cx)).flatten())
     }
 }
 

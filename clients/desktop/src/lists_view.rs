@@ -70,18 +70,20 @@ impl Workspace {
         .detach();
     }
 
-    fn why_text(&self, why: &Why) -> String {
-        match why {
+    /// Why it's listed, and the emoji of a reaction, drawn after the words.
+    fn why_text(&self, why: &Why) -> (String, Option<String>) {
+        let text = match why {
             Why::Saved => "Saved".into(),
             Why::Mention => "Mentioned you".into(),
             Why::Reaction { emoji, user_id } => {
                 let who = self.user(*user_id).map_or("Someone", |u| u.display_name.as_str());
-                format!("{who} reacted {emoji}")
+                return (format!("{who} reacted"), Some(emoji.clone()));
             }
             Why::Thread { unread: 0 } => "Thread".into(),
             Why::Thread { unread: 1 } => "1 new reply".into(),
             Why::Thread { unread } => format!("{unread} new replies"),
-        }
+        };
+        (text, None)
     }
 
     fn listed_message(&self, p: &Palette, row: &Row, reply: bool, cx: &mut Context<Self>) -> Div {
@@ -125,11 +127,16 @@ impl Workspace {
             .text_color(p.muted)
             .child(icon(if conv.is_some_and(|c| c.is_channel()) { "hash" } else { "message" }, 14., p.muted))
             .child(div().font_weight(FontWeight::SEMIBOLD).text_color(p.ink).child(place))
-            .child(
+            .child({
+                let (why, emoji) = self.why_text(&item.why);
                 div()
+                    .flex()
+                    .items_center()
+                    .gap(px(4.))
                     .text_color(if unread { p.accent } else { p.muted })
-                    .child(format!("· {}", self.why_text(&item.why))),
-            )
+                    .child(format!("· {why}"))
+                    .children(emoji.map(|e| crate::emoji::glyph(e, 13.)))
+            })
             .child(div().ml_auto().text_color(p.faint).child(ago));
         let messages: Vec<_> =
             item.rows.iter().enumerate().map(|(i, row)| self.listed_message(p, row, i > 0, cx)).collect();
