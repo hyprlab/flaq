@@ -32,6 +32,11 @@ def _load(path: str) -> ec.EllipticCurvePrivateKey:
     return serialization.load_pem_private_key(file.read_bytes(), password=None)
 
 
+def make(data_dir) -> None:
+    """At start-up: the gate (gate/) reads the key from the file."""
+    _load(str(Path(data_dir) / KEY_FILE))
+
+
 def private_key() -> ec.EllipticCurvePrivateKey:
     return _load(str(Path(current_app.config["DATA_DIR"]) / KEY_FILE))
 

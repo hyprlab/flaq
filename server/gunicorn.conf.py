@@ -17,3 +17,17 @@ graceful_timeout = 20
 keepalive = 5
 accesslog = "-"
 access_log_format = '%(h)s "%(r)s" %(s)s %(b)s %(M)sms'
+
+
+from gunicorn.glogging import Logger  # noqa: E402
+
+
+class AccessLog(Logger):
+    """The access log without the gate's questions, which come every few seconds."""
+
+    def access(self, resp, req, environ, request_time):
+        if not environ.get("PATH_INFO", "").startswith("/internal/gate/"):
+            super().access(resp, req, environ, request_time)
+
+
+logger_class = AccessLog

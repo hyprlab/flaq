@@ -148,3 +148,8 @@ def test_an_app_through_the_gate_never_reaches_the_gate_api(app, admin):
         token = gate_token()
     headers = {"X-Flaq-Gate-Proxy": token, "X-Flaq-Gate": token}
     assert app.test_client().get("/internal/gate/state", headers=headers).status_code == 404
+
+
+def test_the_gate_can_ask_before_the_server_is_set_up(app, client):
+    state = gate(app, client, "/internal/gate/state")
+    assert state.status_code == 200 and state.get_json()["on"] is False

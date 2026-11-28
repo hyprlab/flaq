@@ -36,6 +36,7 @@ from . import (
     realtime,
     search,
     security,
+    serverkey,
     setup,
     site,
     templating,
@@ -103,6 +104,7 @@ def create_app(config_class=Config) -> Flask:
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops, x_host=hops)
     # Outermost: requests the gate forwards for the apps (docs/CONNECT.md).
     app.wsgi_app = gate_api.GateFor(app.wsgi_app, app.config["DATA_DIR"])
+    serverkey.make(app.config["DATA_DIR"])
 
     _cooperative_postgres()
     db.init_app(app)

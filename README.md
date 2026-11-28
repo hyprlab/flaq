@@ -50,10 +50,12 @@ Flaq has three parts:
   sign-up, upload limits, the server's name and icon, Turnstile; a first-run
   wizard
 - **Several servers in one app**, like Discord's server list
+- **No domain needed**: a server at home can be listed on Flaq Connect, a
+  directory that helps the apps find it without any message passing through
+  it, and joined by an invite link ([CONNECT.md](docs/CONNECT.md))
 
-The server and its API have all of these. The desktop app has conversations,
-sending, the server list, status, settings and the lists so far; threads,
-reactions, files and search in it are next
+The server and its API have all of these. The desktop app has them too, but
+for pins, formatting buttons and emoji settings
 ([DESKTOP.md](docs/DESKTOP.md#what-it-does-so-far)).
 
 ## Install the server with Docker Compose
@@ -68,6 +70,11 @@ after it, `/` is the server's public page and `/admin` the admin console.
 People join by adding the server's address in the Flaq app. Serve it over
 HTTPS before anyone uses it, as
 [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) describes.
+
+No domain or reverse proxy? Turn on Flaq Connect in the admin console
+instead, uncomment the UDP 4433 port in the compose file and forward it on
+your router if it doesn't open it itself, and give people the invite link
+from that page ([CONNECT.md](docs/CONNECT.md)).
 
 ## Documentation
 

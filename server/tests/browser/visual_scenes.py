@@ -50,7 +50,7 @@ def console(page, where):
         expect(page.locator("#admin-people .person").first).to_be_visible()
 
 
-for _where in ("overview", "people", "settings", "security"):
+for _where in ("overview", "people", "settings", "connect", "security"):
 
     @shot(f"admin-{_where}")
     def _console(page, where=_where):

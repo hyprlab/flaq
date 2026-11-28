@@ -62,13 +62,17 @@ pub struct Gate {
 
 /// The server makes the key and the token when it starts; the gate may start first.
 async fn wait_for(path: &std::path::Path) -> anyhow::Result<String> {
-    for _ in 0..120 {
+    let mut waited = 0;
+    loop {
         if let Ok(text) = tokio::fs::read_to_string(path).await {
             return Ok(text);
         }
+        if waited == 30 {
+            eprintln!("flaq-gate: waiting for the server to make {}", path.display());
+        }
+        waited += 1;
         tokio::time::sleep(Duration::from_secs(1)).await;
     }
-    anyhow::bail!("{} never appeared: is the server running?", path.display())
 }
 
 fn bind(port: u16, server: quinn::ServerConfig) -> anyhow::Result<quinn::Endpoint> {

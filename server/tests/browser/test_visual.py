@@ -2,7 +2,8 @@
 light and dark (visual.py compares). The data is fixed, dates included, and
 uses no emoji, whose fonts differ by machine. Masked: the version, which
 changes with each release, and monospace text (addresses, the server's id),
-which is in the system's own font and changes from run to run.
+which is in the system's own font and changes from run to run, like the
+invite link.
 """
 
 import sqlite3
@@ -14,7 +15,7 @@ from .conftest import Api, Server, sign_in
 from .visual import compare
 from .visual_scenes import SHOTS
 
-MASKS = [".admin-version", "p:has(code)", "code"]
+MASKS = [".admin-version", "p:has(code)", "code", "#connect-invite"]
 # A mask is its element's box, so what changes length between runs gets a
 # fixed size: a version label is stretched to its row, and the sign-up
 # address, whose port is random, gets one width.

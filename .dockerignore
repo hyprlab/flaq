@@ -16,7 +16,8 @@ tools
 !CHANGELOG.md
 claude-memory-hylki
 clients
-crates
-target
-Cargo.*
+connect
+relay
+crates/flaq-core
+**/target
 rustfmt.toml

@@ -10,6 +10,9 @@ services:
     ports:
       # host:container. Change the left side if 8105 is taken on your host.
       - "8105:8000"
+      # For Flaq Connect (the admin console's Flaq Connect page): the apps reach
+      # the server's gate here, from the internet, over UDP.
+      # - "4433:4433/udp"
     environment:
       # What the app calls itself.
       - APP_NAME=${APP_NAME:-Flaq}
@@ -33,6 +36,8 @@ services:
       # Fresh-install defaults. After setup, Settings > Admin wins.
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-1}
       - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-1024}
+      # 0 leaves out the gate, which lists the server on Flaq Connect.
+      - FLAQ_GATE=${FLAQ_GATE:-1}
     volumes:
       - flaq-data:/data
     depends_on:

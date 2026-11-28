@@ -27,7 +27,16 @@ bp = Blueprint("setup", __name__)
 NOT_SET_UP = "This server isn't set up yet. Its admin finishes setting it up in a browser, at its address."
 
 # What a fresh install may still reach: the wizard, its files, the health check.
-OPEN_BEFORE_SETUP = ("setup.wizard", "setup.submit", "static", "health.healthz", "tokens.prelogin")
+# The gate's own questions too: it starts with the server and waits to be listed.
+OPEN_BEFORE_SETUP = (
+    "setup.wizard",
+    "setup.submit",
+    "static",
+    "health.healthz",
+    "tokens.prelogin",
+    "gate_api.state",
+    "gate_api.device",
+)
 
 
 def init_app(app: Flask) -> None:

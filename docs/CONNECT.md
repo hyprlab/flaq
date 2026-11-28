@@ -242,6 +242,25 @@ relay's address only, and reaches Connect through the relay too, so only the
 relay's operator sees the home's address. A relay's operator gives out access
 keys and sets a traffic quota for each.
 
+## Running the gate
+
+The gate (`gate/`) ships in the server's Docker image and starts with it
+(`FLAQ_GATE=0` leaves it out). It does nothing until the admin turns on Flaq
+Connect in the admin console, and follows that page's settings every few
+seconds. Apps reach it on UDP 4433, which the compose file publishes once its
+line is uncommented. A router that opens ports when asked (UPnP) can only
+be asked from the host's own network: in Docker's default network the
+gate can't reach it, so forward UDP 4433 on the router, or run the container
+with `network_mode: host`. The admin console's Flaq Connect page shows which
+ways in a Connect could check.
+
+| Variable | |
+| --- | --- |
+| `DATA_DIR` | The server's data directory, with its key and the gate token (`/data`) |
+| `FLAQ_UPSTREAM` | Where the server listens, on loopback (`127.0.0.1:8000`) |
+| `FLAQ_GATE_PORT` | The UDP port (`4433`) |
+| `FLAQ_GATE_UPNP`, `FLAQ_GATE_MDNS` | `0` turns off asking the router, or announcing on the local network |
+
 ## Running a Connect
 
 A Connect is one program (`connect/`, the `hyprlab/flaq-connect` image) with
