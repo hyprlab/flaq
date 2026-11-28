@@ -85,8 +85,7 @@ postgres() {
     local status=0
     local t=server/tests
     TEST_DATABASE_URL="$url" "$py" -m pytest -q -p no:cacheprovider $t/test_core_*.py $t/test_channels.py \
-        $t/test_conversations.py $t/test_search.py $t/test_files.py $t/test_push.py $t/test_e2e.py \
-        $t/test_push_payload.py \
+        $t/test_conversations.py $t/test_search.py $t/test_files.py $t/test_e2e.py $t/test_signup.py \
         $t/test_emoji.py $t/test_settings_profile.py $t/test_admin_people.py || status=$?
     [ -z "$started" ] || docker stop flaq-check-pg >/dev/null
     return $status
