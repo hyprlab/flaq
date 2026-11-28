@@ -186,7 +186,7 @@ impl Workspace {
     fn account_row(&self, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let me = &self.me;
-        let face = avatar(Some(me), me.id, 36.).relative().child(presence(&p, self.connected, p.panel, px(11.)));
+        let face = avatar(Some(me), me.id, 36.).relative().child(presence(&p, self.connected && !me.away, p.panel, px(11.)));
         let meta = div()
             .flex()
             .flex_col()
@@ -204,11 +204,24 @@ impl Workspace {
             .flex()
             .items_center()
             .gap(px(4.))
-            .pt(px(12.))
-            .px(px(6.))
+            .pt(px(10.))
+            .px(px(2.))
             .border_t_1()
             .border_color(p.line)
-            .child(div().flex().flex_1().min_w_0().items_center().gap(px(9.)).child(face).child(meta))
+            .child(
+                clickable(div().id("me"), p.hover)
+                    .flex()
+                    .flex_1()
+                    .min_w_0()
+                    .items_center()
+                    .gap(px(9.))
+                    .p(px(4.))
+                    .rounded(px(10.))
+                    .when(self.me_menu.is_some(), |d| d.bg(p.selected))
+                    .on_click(cx.listener(|this, _, window, cx| this.toggle_me_menu(window, cx)))
+                    .child(face)
+                    .child(meta),
+            )
             .child(
                 clickable(iconbtn(&p, "settings", "settings", 20.), p.hover)
                     .on_click(cx.listener(|this, _, window, cx| this.open_settings(window, cx))),

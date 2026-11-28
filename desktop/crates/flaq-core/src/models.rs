@@ -158,6 +158,13 @@ pub struct IdentityInfo {
     pub keys_version: Option<i64>,
 }
 
+/// What the routes that change your account answer: you, as now saved.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct UserReply {
+    pub user: User,
+}
+
 /// The server's own name and icon (GET /api/v1/server), set in its admin
 /// console. A server too old to say has neither.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

@@ -21,6 +21,10 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   to one more. Signing out of a server takes it off the rail.
 - The sidebar: the server's name and icon, channels, direct messages,
   unread and mention counts, and presence.
+- The menu from your name in the sidebar's foot (`me_menu.rs`, like the web
+  app's): your presence, setting or clearing a status (`status_dialog.rs`),
+  away or active, pausing notifications, your profile, the app's
+  preferences, and the admin console for admins.
 - Conversations: messages opened end to end, with the web client's
   formatting, mentions, quotes, code, links, day dividers and thread
   summaries; messages whose key hasn't arrived yet open by themselves when it
@@ -44,7 +48,9 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   Emoji are listed but not built.
 
 The thread pane, reactions, files, search, the rest of settings,
-notifications and the security code are next. Controls for them are drawn
+notifications and the security code are next. Emoji don't draw where the
+system's only color emoji font is COLRv1 (Fedora's Noto Color Emoji): GPUI's
+text system falls back to it by name and can't paint that format. Controls for them are drawn
 in place without a hover or hand cursor, with a tooltip saying they aren't
 in the desktop app yet (`ui::unbuilt`); a working control goes through
 `ui::clickable`.

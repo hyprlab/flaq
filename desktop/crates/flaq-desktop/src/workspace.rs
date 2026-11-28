@@ -12,7 +12,8 @@ use flaq_core::session::Session;
 use flaq_core::socket;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::{
-    AnyView, App, AppContext, Context, Entity, EventEmitter, Image, ImageFormat, Render, Subscription, Task, Window,
+    AnyView, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Image, ImageFormat, Render, Subscription,
+    Task, Window,
 };
 
 use crate::composer::{Composer, Submit};
@@ -27,6 +28,9 @@ use crate::views::View;
 
 /// Asks the app to show the sign-in screen again.
 pub struct SignedOut;
+
+/// Asks the app to show its own settings (the menu's Preferences).
+pub struct OpenAppSettings;
 
 pub struct Workspace {
     pub client: Client,
@@ -51,10 +55,14 @@ pub struct Workspace {
     pub server_icon: Option<Arc<Image>>,
     /// The dialog over the app, if one is open, and what it tells us.
     pub overlay: Option<(AnyView, Subscription)>,
+    /// The menu under your name, while open; true with pausing's choices shown.
+    pub me_menu: Option<bool>,
+    pub menu_focus: FocusHandle,
     _tasks: Vec<Task<()>>,
 }
 
 impl EventEmitter<SignedOut> for Workspace {}
+impl EventEmitter<OpenAppSettings> for Workspace {}
 
 impl Workspace {
     pub fn new(session: Session, boot: Bootstrap, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -79,6 +87,8 @@ impl Workspace {
             browse: None,
             listing: None,
             overlay: None,
+            me_menu: None,
+            menu_focus: cx.focus_handle(),
             server: ServerInfo::default(),
             server_icon: None,
             _tasks: Vec::new(),
@@ -282,11 +292,26 @@ impl Workspace {
         let (client, me) = (self.client.clone(), self.me.clone());
         let name = crate::servers::label(&self.server, self.client.server());
         let view = cx.new(|cx| Settings::new(client, name, me, window, cx));
+        self.show_account_view(view, window, cx);
+    }
+
+    /// Your account as the server now keeps it.
+    pub fn take_me(&mut self, user: User) {
+        self.users.insert(user.id, user.clone());
+        self.me = user;
+    }
+
+    /// A dialog that changes your account: settings, or your status.
+    pub fn show_account_view<T: EventEmitter<SettingsEvent> + Render>(
+        &mut self,
+        view: Entity<T>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| match ev {
             SettingsEvent::Close => this.close_overlay(window, cx),
             SettingsEvent::Saved(user) => {
-                this.users.insert(user.id, (**user).clone());
-                this.me = (**user).clone();
+                this.take_me((**user).clone());
                 cx.notify();
             }
         });

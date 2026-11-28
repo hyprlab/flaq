@@ -15,7 +15,7 @@ use crate::palette::{Palette, palette};
 use crate::servers::{Entry, label};
 use crate::sign_in::{Cancelled, SignIn, SignedIn};
 use crate::ui::ghost;
-use crate::workspace::{SignedOut, Workspace, start};
+use crate::workspace::{OpenAppSettings, SignedOut, Workspace, start};
 
 pub enum State {
     Opening,
@@ -175,6 +175,10 @@ impl FlaqApp {
                 let gone = server.to_owned();
                 cx.subscribe_in(&ws, window, move |this, _, _: &SignedOut, window, cx| this.remove(&gone, window, cx))
                     .detach();
+                cx.subscribe_in(&ws, window, |this, _, _: &OpenAppSettings, window, cx| {
+                    this.open_app_settings(AppSection::Appearance, window, cx)
+                })
+                .detach();
                 self.accounts[ix].state = State::Ready(ws);
             }
             Err(err) if err.to_string().contains("signed out") => {

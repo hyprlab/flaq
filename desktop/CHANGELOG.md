@@ -19,6 +19,7 @@ same [API](../docs/API.md). The format follows
 - Live updates, reconnecting by themselves when the connection drops
 - A window frame like GNOME's own apps: rounded corners, square only when maximized or fullscreen, and round minimize, maximize and close buttons where the desktop puts them
 - App settings, from Flaq's mark at the top of the server rail: the theme (light, dark or the system's) for every server, the servers you're signed in to with a way to sign out of each, and the app's version
+- The menu from your name in the sidebar: set or clear a status, set yourself away or active, pause notifications, and reach your profile, the app's preferences and the admin console
 - Each server's settings, from the gear in its sidebar: your name, username and title there, and the apps signed in to your account with a way to sign each out
 - Starting a direct or group message with the pencil or the plus beside Direct messages, and creating a channel, public or private, with the plus beside Channels
 - The Channels view, to find, join and open channels, and the People view, to find anyone and message them

@@ -5,7 +5,7 @@
 //! settings_view.rs draws it.
 
 use flaq_core::api::{ApiError, Client, Method};
-use flaq_core::models::{Device, User};
+use flaq_core::models::{Device, User, UserReply};
 use gpui_kit::component::input::InputState;
 use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, Window};
 use serde::Deserialize;
@@ -42,11 +42,6 @@ impl Section {
             Section::Emoji => ("Emoji", "emoji", false),
         }
     }
-}
-
-#[derive(Deserialize)]
-struct MeReply {
-    user: User,
 }
 
 #[derive(Deserialize)]
@@ -123,7 +118,8 @@ impl Settings {
         cx.notify();
         let client = self.client.clone();
         cx.spawn(async move |this, cx| {
-            let reply = io(async move { client.call::<MeReply>(Method::PATCH, "/api/v1/me", Some(&body)).await }).await;
+            let reply =
+                io(async move { client.call::<UserReply>(Method::PATCH, "/api/v1/me", Some(&body)).await }).await;
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match reply {
