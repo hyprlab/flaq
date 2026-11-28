@@ -44,7 +44,7 @@ def test_the_gate_api_exists_only_for_the_gate(app, client, admin):
     assert client.get("/internal/gate/state").status_code == 404
     assert client.get("/internal/gate/state", headers={"X-Flaq-Gate": "guess"}).status_code == 404
     state = gate(app, client, "/internal/gate/state").get_json()
-    assert state["on"] is False and state["access"] == "invite" and state["hosts"] == ["connect.flaq.example"]
+    assert state["on"] is False and state["access"] == "invite" and state["hosts"] == ["connect.flaq.dev"]
     assert len(fc.b64d(state["invite_secret"])) == 32 and state["invite_epoch"] == 1
 
 
@@ -95,7 +95,7 @@ def test_who_can_find_it(app, post, admin, value, ok):
 
 def test_resetting_the_invite_link_changes_it(app, post, admin):
     first = post("/admin/connect", {}).get_json()["connect"]["invite_link"]
-    assert first.startswith("https://connect.flaq.example/s/") and "#k=" in first
+    assert first.startswith("https://connect.flaq.dev/s/") and "#k=" in first
     again = post("/admin/connect/invite/reset").get_json()["connect"]["invite_link"]
     assert again != first and again.split("#")[0] == first.split("#")[0]
 
@@ -103,7 +103,7 @@ def test_resetting_the_invite_link_changes_it(app, post, admin):
 def test_the_page_says_whether_the_gate_is_running(app, client, admin):
     page = client.get("/admin/connect").data.decode()
     assert "The gate isn't running" in page and 'id="connect-invite"' in page
-    listed = [{"host": "connect.flaq.example", "state": "listed"}]
+    listed = [{"host": "connect.flaq.dev", "state": "listed"}]
     status = {"connects": listed, "routes": [{"addr": "203.0.113.5:4433"}]}
     path = Path(app.config["DATA_DIR"]) / "gate-status.json"
     path.write_text(json.dumps(status))
@@ -214,8 +214,8 @@ def test_the_invite_link_uses_the_name_once_the_connect_lists_it(app, post, admi
     post("/admin/connect", {"name": "anas-place"})
     by_id = post("/admin/connect", {}).get_json()["connect"]["invite_link"]
     assert "/s/" in by_id
-    status = {"connects": [{"host": "connect.flaq.example", "state": "listed",
+    status = {"connects": [{"host": "connect.flaq.dev", "state": "listed",
                             "name": {"name": "anas-place", "ok": True, "error": ""}}], "routes": []}  # fmt: skip
     (Path(app.config["DATA_DIR"]) / "gate-status.json").write_text(json.dumps(status))
     by_name = post("/admin/connect", {}).get_json()["connect"]["invite_link"]
-    assert by_name.startswith("https://connect.flaq.example/anas-place#k=")
+    assert by_name.startswith("https://connect.flaq.dev/anas-place#k=")

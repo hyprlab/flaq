@@ -25,9 +25,8 @@ use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
-/// Flaq's own Connect, which every app knows. Until its domain is bought,
-/// a placeholder: the one constant to change.
-pub const DEFAULT_CONNECT: &str = "connect.flaq.example";
+/// Flaq's own Connect, which every app knows.
+pub const DEFAULT_CONNECT: &str = "connect.flaq.dev";
 
 /// The Connects to look a typed name up on: the built-in one, then the
 /// ones added in the app's settings.

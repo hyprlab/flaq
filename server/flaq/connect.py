@@ -22,8 +22,8 @@ from .models import get_setting, int_setting, set_setting
 from .security import admin_required
 from .validation import json_body, refuse
 
-#: Until Flaq's own Connect has its domain, the one a new listing starts with.
-DEFAULT_CONNECT = "connect.flaq.example"
+#: Flaq's own Connect, the one a new listing starts with.
+DEFAULT_CONNECT = "connect.flaq.dev"
 MOST_CONNECTS = 5
 STATUS_FILE = "gate-status.json"
 #: The gate rewrites its status every half minute; older means it stopped.

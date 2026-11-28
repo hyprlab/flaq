@@ -346,7 +346,9 @@ A Connect is one program (`connect/`, the `hyprlab/flaq-connect` image) with
 a domain and a certificate-authority certificate for it, TCP 443 for its API
 and UDP on `quic_port`. It keeps its records and names in SQLite. Connects never talk to each other: a server
 registers with several for resilience, and apps ask several. Anyone can run
-one, and an app can use any number (App settings > Connect).
+one, and an app can use any number (App settings > Flaq Connect). Flaq's own is
+`connect.flaq.dev`: every app knows it, and a server's new listing starts
+with it.
 
 It is set up by its environment:
 
