@@ -277,6 +277,29 @@ docker compose up -d
 curl -s https://connect.example.com/.well-known/flaq    # {"kind":"connect",...}
 ```
 
+### Behind a reverse proxy
+
+When a reverse proxy, such as Nginx Proxy Manager, already holds TCP 443 for
+other sites, it can carry Connect's HTTPS side too:
+
+1. In `.env`, set `CONNECT_HTTPS_PORT` to a free port, such as `8107`, and
+   run `docker compose up -d`.
+2. In the proxy, forward `connect.flaq.dev` (your host name) to
+   `https://<machine>:8107`. The scheme is `https`: Connect only speaks
+   HTTPS, also to the proxy. Give the proxy host a Let's Encrypt
+   certificate.
+3. On the router, forward **UDP** 443 straight to the machine running
+   Connect. No HTTP proxy carries it: it is how servers keep their listing
+   and how apps punch through.
+4. Give Connect **the same certificate** the proxy got, in `certs/`, and
+   again after each renewal: the servers and apps check it on the UDP side,
+   where the proxy isn't in between.
+
+Behind a proxy, Connect sees the proxy's address for every HTTPS request, so
+its limit of 30 admission requests a minute from one address is shared by
+everyone. That is plenty for a Connect with a few servers, not for a busy
+one.
+
 ### Using it
 
 - **A server** lists on it from its admin console, Flaq Connect: add

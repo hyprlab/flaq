@@ -15,9 +15,11 @@ services:
     image: hyprlab/flaq-connect:${IMAGE_TAG:-latest}
     container_name: flaq-connect
     ports:
-      # Its HTTPS API and invite pages (TCP), and the servers' control
-      # connections (UDP), on the same port.
-      - "443:443/tcp"
+      # Its HTTPS API and invite pages (TCP). Behind a reverse proxy, set
+      # CONNECT_HTTPS_PORT to another port for the proxy to forward to.
+      - "${CONNECT_HTTPS_PORT:-443}:443/tcp"
+      # The servers' control connections and the apps' punch requests (UDP),
+      # which no HTTP proxy carries: the internet reaches this port directly.
       - "443:443/udp"
     environment:
       - CONNECT_HOST=${CONNECT_HOST:?set CONNECT_HOST in .env}
