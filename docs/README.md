@@ -5,7 +5,8 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 
 | File | What is in it |
 | --- | --- |
-| [DOCUMENTATION.md](DOCUMENTATION.md) | Installing, configuration, reverse proxies, backups, commands, troubleshooting |
+| [INSTALL.md](INSTALL.md) | Installing the Messaging Server, a Flaq Relay and a Flaq Connect, step by step, with their compose files |
+| [DOCUMENTATION.md](DOCUMENTATION.md) | Running the server: configuration, reverse proxies, backups, commands, troubleshooting |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the pieces fit together, and why they are the way they are |
 | [API.md](API.md) | The HTTP and WebSocket API the apps are built on |
 | [DESKTOP.md](DESKTOP.md) | The desktop app: what it does, its layout, building and packaging it |
@@ -22,7 +23,8 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | What you have | Where it goes |
 | --- | --- |
 | A feature worth pitching | The README's feature list, only if it displaces a bullet already there |
-| How to set something up or run it | [DOCUMENTATION.md](DOCUMENTATION.md) |
+| How to install a part, from an empty machine | [INSTALL.md](INSTALL.md) |
+| How to configure or run the server | [DOCUMENTATION.md](DOCUMENTATION.md) |
 | A design decision and its reasoning | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | A route, a JSON shape or a socket event | [API.md](API.md) |
 | Anything about the desktop app | [DESKTOP.md](DESKTOP.md) |

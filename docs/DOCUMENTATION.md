@@ -1,6 +1,8 @@
 # Documentation
 
-Installing, configuring and running Flaq.
+Installing, configuring and running Flaq. [INSTALL.md](INSTALL.md) walks
+through installing every part step by step: the server with its own domain or
+at home through Flaq Connect, a Flaq Relay, and a Flaq Connect.
 
 ## Installing
 

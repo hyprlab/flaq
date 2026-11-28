@@ -68,8 +68,9 @@ docker compose up -d
 Then open http://localhost:8105. The first visit opens the setup wizard;
 after it, `/` is the server's public page and `/admin` the admin console.
 People join by adding the server's address in the Flaq app. Serve it over
-HTTPS before anyone uses it, as
-[docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) describes.
+HTTPS before anyone uses it, or list it on Flaq Connect to run it at home
+without a domain: [docs/INSTALL.md](docs/INSTALL.md) walks through both, and
+through running a Flaq Relay or a Flaq Connect of your own.
 
 No domain or reverse proxy? Turn on Flaq Connect in the admin console
 instead, uncomment the UDP 4433 port in the compose file and forward it on

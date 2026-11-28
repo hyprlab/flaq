@@ -26,3 +26,4 @@ version. The format follows
 - A name on each Flaq Connect, for invite links short enough to say aloud, such as `connect.flaq.dev/anas-place`. Names belong to the server's own key, first come, first served
 - Desktop app: joining a server by its invite link, or by its name alone on the Connects in App settings > Flaq Connect, and finding it on your own network so it opens at home without the internet
 - **Flaq Relay**, the `hyprlab/flaq-relay` image, and Hide my home address on the admin console's Flaq Connect page: everything goes through a relay of your choosing, so apps, and Connect, see only the relay's address
+- Compose files and `.env` examples for the Messaging Server, Flaq Connect and Flaq Relay, and an installation guide that walks through each, in docs/INSTALL.md

@@ -1,0 +1,37 @@
+# Flaq Connect: a directory that helps the Flaq apps find servers without a
+# domain of their own (docs/CONNECT.md). It carries no messages and keeps no
+# server's address. docs/INSTALL.md#flaq-connect walks through setting it up.
+#
+#   mkdir flaq-connect && cd flaq-connect
+#   curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/connect/docker-compose.yml
+#   curl -o .env https://raw.githubusercontent.com/hyprlab/flaq/main/connect/.env.example
+#   # edit .env, put the certificate in ./certs, then:
+#   docker compose up -d
+name: flaq-connect
+
+services:
+  connect:
+    # IMAGE_TAG=beta follows the beta channel; a version (1.4.0) pins one.
+    image: hyprlab/flaq-connect:${IMAGE_TAG:-latest}
+    container_name: flaq-connect
+    ports:
+      # Its HTTPS API and invite pages (TCP), and the servers' control
+      # connections (UDP), on the same port.
+      - "443:443/tcp"
+      - "443:443/udp"
+    environment:
+      - CONNECT_HOST=${CONNECT_HOST:?set CONNECT_HOST in .env}
+      - CONNECT_CERT=/certs/fullchain.pem
+      - CONNECT_KEY=/certs/privkey.pem
+      - CONNECT_OPERATOR=${CONNECT_OPERATOR:-}
+      - CONNECT_POLICY_URL=${CONNECT_POLICY_URL:-}
+      - CONNECT_DOWNLOAD_URL=${CONNECT_DOWNLOAD_URL:-https://github.com/hyprlab/flaq/releases}
+    volumes:
+      # The certificate for CONNECT_HOST, readable by uid 1000.
+      - ./certs:/certs:ro
+      # Records and names, in SQLite.
+      - connect-data:/data
+    restart: unless-stopped
+
+volumes:
+  connect-data:
