@@ -10,6 +10,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | [API.md](API.md) | The HTTP and WebSocket API the web client and the native apps share |
 | [DESKTOP.md](DESKTOP.md) | The desktop app: what it does, its layout, building and packaging it |
 | [ENCRYPTION.md](ENCRYPTION.md) | What is encrypted, with which keys, and what that protects against |
+| [CONNECT.md](CONNECT.md) | Flaq Connect, the gate and the relay: finding a server with no domain, and who learns its address |
 | [DESIGN.md](DESIGN.md) | The design system: tokens, components, and the interface rules |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Commits, prose style, code, credit, issue replies |
 | [RELEASING.md](RELEASING.md) | SemVer, the beta and stable channels, and the ship procedure |
@@ -26,6 +27,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | A route, a JSON shape or a socket event | [API.md](API.md) |
 | Anything about the desktop app | [DESKTOP.md](DESKTOP.md) |
 | Anything about keys or what is encrypted | [ENCRYPTION.md](ENCRYPTION.md) |
+| How apps find and reach a server through Connect | [CONNECT.md](CONNECT.md) |
 | A new component, token or interface rule | [DESIGN.md](DESIGN.md) |
 | A convention for anyone editing the repository | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | A change to how releases are made | [RELEASING.md](RELEASING.md) |

@@ -1,0 +1,248 @@
+# Flaq Connect
+
+Flaq has three parts: **Messaging Servers**, which hold a group's encrypted
+messages; **clients**, the apps people use; and **Flaq Connect**, an optional
+directory that helps a client find a server that has no domain of its own,
+such as one running on a computer at home. A fourth piece, the **relay**, is
+optional too and only for servers that want to hide their address.
+
+A server with its own domain and reverse proxy needs none of this: people type
+its address, as they always have. Connect is for everyone else.
+
+This page is the specification. The server's gate (`gate/`), Connect
+(`connect/`), the relay (`relay/`) and the apps' core (`crates/flaq-core`)
+follow it, sharing `crates/flaq-proto`; a change to a format changes them
+together, with the vectors in `crates/flaq-proto/tests/vectors.json` checked by
+`tools/flaqcrypto.py` both ways, as for [ENCRYPTION.md](ENCRYPTION.md).
+
+## What Connect never sees
+
+No message, file, password, sign-in or token passes through Connect, and it
+stores no address of any server. It does see metadata:
+
+| Who | Learns a home server's IP address? |
+| --- | --- |
+| Someone with only the server's name or id | No, unless the server is public |
+| Someone with a current invite link, and the server's members | Yes, unless the server uses a relay |
+| A removed member, or someone with a reset invite link | Only what they learned before; not a new address |
+| Connect | Yes, while the server is connected to it, in memory only; the relay's address instead when the server uses one |
+| A relay's operator | Yes, for the servers using that relay |
+
+Connect also learns which ids exist, when each server is online, and which
+client addresses ask for which server and when.
+
+## Identity
+
+A server is its key, not its name or its address.
+
+- **The server key** is a P-256 key pair the server makes on its first start
+  and keeps in its data directory (`server-key.pem`, readable only by the
+  server). The same building blocks as [ENCRYPTION.md](ENCRYPTION.md): ECDSA
+  P-256 with SHA-256, signatures as `r ‖ s`, keys as SPKI DER, binary values
+  as unpadded base64url.
+- **The server id** is `base32(SHA-256(SPKI)[0..16])`, lower case, RFC 4648
+  alphabet, no padding: 26 characters, such as `q3k7m2…`. It never changes
+  while the key doesn't. `GET /api/v1/server` and `GET /.well-known/flaq`
+  include it.
+- **Pinning.** An app remembers the id of every server it adds, and refuses a
+  server that later answers with another, whatever the address or the route.
+
+## The addresses people type
+
+The app's address box takes one URL:
+
+| Typed | What it is |
+| --- | --- |
+| `chat.example.com`, `https://chat.example.com` | A server with its own domain; `https://` is added when no scheme is given |
+| `https://connect.example/ana` | A server listed on a Connect under a name |
+| `https://connect.example/s/<id>#k=<secret>` | A server listed on a Connect, with an invite secret: an invite link |
+
+The app asks the address's origin `GET /.well-known/flaq`. A Messaging Server
+answers:
+
+```
+{"kind": "server", "id": "<id>", "name": "...", "icon_url": "/api/v1/server/icon?v=3" | null,
+ "registration": "open" | "closed"}
+```
+
+and a Connect answers:
+
+```
+{"kind": "connect", "version": 1, "quic_port": 443, "operator": "...", "policy_url": "..."}
+```
+
+Anything else is "That isn't a Flaq server or a Flaq Connect address." A
+Connect URL's path is then resolved to a record (below). In a browser, the
+same Connect URL is an invite page that opens the app (`flaq://join/<id>?via=
+<connect host>#k=<secret>`, the fragment copied by the page's script on the
+device, so it never reaches Connect) or offers the download.
+
+## The record
+
+A server publishes a record, signed with its key, on every Connect it uses.
+Connect stores it and hands it out unchanged; an app checks it, so no Connect
+can forge or redirect one.
+
+```
+record = {"body": base64url(B), "sig": base64url(ECDSA(server key, "flaq/record|" ‖ B))}
+B      = UTF-8 JSON:
+{
+  "v": 1,
+  "id": "<id>",
+  "key": "<server SPKI>",
+  "seq": 42,                        // grows with every record the server makes
+  "issued_at": "2026-12-01T10:00:00Z",
+  "expires_at": "2026-12-02T10:00:00Z",
+  "name": "Ana's server",
+  "access": "invite" | "public",
+  "https": "https://chat.example.com" | null,
+  "connect": ["connect.example", "connect.other.org"]
+}
+```
+
+The signature covers the exact bytes `B`, so nobody has to agree on a
+canonical form of the JSON. An app accepts a record only if the signature
+verifies with `key`, `key` hashes to `id`, `id` is the one it pinned (if any),
+`seq` is at least the last one it saw, it hasn't expired, and `expires_at` is
+at most 24 hours after `issued_at`. A record is at most 4 KiB. **It holds no
+IP address.**
+
+## Reaching a server: admission
+
+An app gets a server's addresses by asking the server itself, through
+Connect, and proving it may. Both halves are sealed between the app and the
+server, so Connect can't read them.
+
+```
+request (app → Connect → server):
+  {"id": "<id>", "eph": "<fresh P-256 SPKI>", "nonce": "<16 bytes>", "by": "invite" | "device" | "public",
+   "device": <token id, for "device">, "proof": "<32 bytes>"}
+
+proof  = HMAC-SHA256(S, "flaq/admit|" ‖ id ‖ eph SPKI ‖ nonce)
+         S: the invite secret ("invite"), the device's route secret ("device"); absent for "public"
+
+answer (server → Connect → app):
+  {"iv": "<12 bytes>", "ct": "<...>"}
+  k      = HKDF(ECDH(server key, eph), info "flaq/admit|" ‖ id ‖ nonce, 32 bytes)
+  ct     = AES-256-GCM(k, iv, JSON{"routes": [...], "invite_epoch": 7}, aad "flaq/admit")
+```
+
+- **The invite secret** is 32 random bytes the server keeps, carried in the
+  invite link's fragment. Resetting it (the admin console's Reset invite
+  link, and by itself whenever someone is deactivated) makes every old link
+  useless at once.
+- **A device's route secret** is 32 random bytes the server gives each
+  signed-in app with its token (`route_secret` in `POST /api/v1/auth/token`
+  and `POST /api/v1/auth/register`), so members keep reaching the server
+  after the invite link changes. Signing the app out, or deactivating the
+  person, ends it.
+- **Only the real server can answer**: the answer is sealed with a key only
+  the holder of the server key derives. A server answers a wrong proof and an
+  unknown device alike, after the same delay, and limits attempts per Connect
+  and per id.
+- **A public server** (`access: "public"`) admits anyone who asks, so anyone
+  who knows its name learns its address; the admin console says so where the
+  setting is.
+
+**Routes** in an answer, in the order the app should try them:
+
+```
+{"kind": "quic",  "addr": "[2001:db8::5]:4433"}     // a public address, checked by Connect
+{"kind": "quic",  "addr": "203.0.113.5:4433"}
+{"kind": "punch", "via": "connect.example"}          // both behind routers: punch through, below
+{"kind": "relay", "addr": "198.51.100.7:40213"}      // the server uses a relay; then it is the only route
+```
+
+Addresses on the server's own network are never in a record or an answer.
+An app on the same network finds the server by mDNS (`_flaq._udp.local`, the
+TXT record carrying the id), which works without Connect or the internet.
+
+## The connection
+
+Every route other than `https` is QUIC (RFC 9000) with TLS 1.3 and ALPN
+`flaq/1`. The server's certificate is self-signed with the server key; the
+app accepts it only if its public key is the pinned one, with no certificate
+authority involved. Over the connection, each HTTP/1.1 request to the
+[API](API.md) is one bidirectional stream, and the WebSocket is one
+long-lived stream, so the API is the same on every route. The gate forwards
+each stream to the server on loopback, adding the app's real address
+(`X-Forwarded-For`) so sign-in throttling works.
+
+An `https` route is ordinary HTTPS with a certificate authority's
+certificate, as for a server added by its domain; the app also checks the id
+that `/.well-known/flaq` answers.
+
+## The app's order
+
+1. At once, a few hundred milliseconds apart: the route that worked last time
+   on this network, the server found by mDNS, the cached routes from the last
+   admission, and the record's `https`.
+2. In parallel: fetch the record and ask for admission from the record's
+   `connect` list and the Connects the app knows, keeping the valid record
+   with the highest `seq`. New routes join the race.
+3. If only `punch` is left, punch through that Connect.
+4. Otherwise say why: "Ana's server is offline" when Connect says so, or
+   "Can't reach Ana's server from this network" when it is online.
+
+## The gate and Connect
+
+The gate is the server's side: a small program beside the server, off unless
+the admin turns it on. It keeps one QUIC connection (ALPN
+`flaq-connect/1`, Connect's own certificate-authority certificate) to each
+Connect in its record, from the same UDP socket it serves apps on. Over it:
+
+| Message | |
+| --- | --- |
+| `hello {id, key}` → `challenge {nonce}` → `proof {sig}` | The gate proves it holds the key: `sig = ECDSA(server key, "flaq/control|" ‖ connect host ‖ nonce)` |
+| `observed {addr}` | Connect tells the gate the address and port it sees it from |
+| `probe {addr}` → `probe_result {ok}` | Connect tries a QUIC handshake to an address the gate thinks is public (from UPnP, NAT-PMP or IPv6); the gate offers a `quic` route only once one passed |
+| `record {record}` | A new record to store |
+| `admit {ref, request}` → `admitted {ref, answer}` | An app's admission request, and the sealed answer |
+| `punch {ref, addr}` | An admitted app at `addr` is about to punch |
+
+While the connection is open the server is online. Connect keeps the gate's
+address in memory for the connection's life and never writes it to its
+database or its logs.
+
+**Connect's HTTP API**, under `https://<connect host>/v1`:
+
+| Route | |
+| --- | --- |
+| `GET /.well-known/flaq` | The `connect` answer above |
+| `GET /v1/servers/<id>` | The record, or 404 |
+| `GET /v1/names/<name>` | `{"id"}`, or 404 |
+| `POST /v1/servers/<id>/admit` | Forwards a request; answers the sealed answer, `{"offline": true}` (503), or 404 |
+| `POST /v1/servers/<id>/punch` | After admission: `{"addr"}` of the server, and tells the server the app's |
+
+## Punching through
+
+When neither side is reachable, both are behind routers that allow a
+connection out but not in. After admission, the app opens a short QUIC
+connection to Connect from the UDP socket it will use, so Connect sees the
+app's outside address, and asks `punch`. Connect gives each side the other's
+outside address. Both send at once; each router then lets the other's
+packets in, and the app's QUIC handshake to the server goes through. Connect
+carries only these few small messages. Routers that give every destination a
+different outside port (symmetric NAT) on both sides can't be punched
+through; the app then says it can't reach the server.
+
+## The relay
+
+A server that turns on Hide my home address sends everything through a relay
+it chooses. The gate keeps one connection out to the relay, which gives it a
+public UDP port and forwards packets between that port and the gate. The
+QUIC connection inside still runs from the app to the server with the pinned
+key, so the relay forwards packets it can't read. In this mode the gate opens
+no router port, offers no IPv6 or `punch` route, answers admission with the
+relay's address only, and reaches Connect through the relay too, so only the
+relay's operator sees the home's address. A relay's operator gives out access
+keys and sets a traffic quota for each.
+
+## Running a Connect
+
+A Connect is one program (`connect/`, the `hyprlab/flaq-connect` image) with
+a domain and a certificate-authority certificate for it, TCP 443 for its API
+and UDP on `quic_port`. It keeps its records and names in SQLite, or
+PostgreSQL for a large one. Connects never talk to each other: a server
+registers with several for resilience, and apps ask several. Anyone can run
+one, and an app can use any number (App settings > Connect).
