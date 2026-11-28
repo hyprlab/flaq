@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use flaq_core::conversation::{Place, latest, open_all, send};
+use flaq_core::conversation::{Outgoing, Place, latest, open_all, send};
 use flaq_core::models::Bootstrap;
 use flaq_core::outgoing::Names;
 use flaq_core::session::sign_in;
@@ -25,8 +25,8 @@ async fn main() {
     let channels: HashMap<_, _> =
         boot.conversations.iter().filter(|c| c.is_channel()).map(|c| (c.name.clone(), c.id)).collect();
     let names = Names { handles: &handles, channels: &channels };
-    let text = "Hello from the *desktop* app, @bob";
-    let sent = send(&session.client, &session.keyring, general.id, text, &names, Place::default(), "smoke-1")
+    let out = Outgoing { text: "Hello from the *desktop* app, @bob".into(), files: Vec::new() };
+    let sent = send(&session.client, &session.keyring, general.id, &out, &names, Place::default(), "smoke-1")
         .await
         .expect("sends");
     let body = open_all(&session.keyring, std::slice::from_ref(&sent)).await;

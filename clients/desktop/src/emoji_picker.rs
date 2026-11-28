@@ -44,6 +44,7 @@ const PER_ROW: usize = 9;
 pub struct Picked(pub String);
 
 pub struct EmojiPicker {
+    title: &'static str,
     query: Entity<InputState>,
     focus: FocusHandle,
     _sub: Subscription,
@@ -64,7 +65,8 @@ fn matching(q: &str) -> Vec<&'static str> {
 }
 
 impl EmojiPicker {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// `title`: what choosing is for ("Add a reaction").
+    pub fn new(title: &'static str, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let query = cx.new(|cx| InputState::new(window, cx).placeholder("Search emoji"));
         let sub = cx.subscribe_in(&query, window, |this, _, ev: &InputEvent, _, cx| match ev {
             InputEvent::PressEnter { .. } => {
@@ -76,7 +78,7 @@ impl EmojiPicker {
             _ => cx.notify(),
         });
         query.update(cx, |q, cx| q.focus(window, cx));
-        Self { query, focus: cx.focus_handle(), _sub: sub }
+        Self { title, query, focus: cx.focus_handle(), _sub: sub }
     }
 }
 
@@ -146,6 +148,6 @@ impl Render for EmojiPicker {
             .children(quick)
             .children(empty)
             .child(grid);
-        frame(&p, "Add a reaction", &self.focus, close, body)
+        frame(&p, self.title, &self.focus, close, body)
     }
 }

@@ -19,6 +19,7 @@ pub mod safety;
 pub mod search;
 pub mod session;
 pub mod socket;
+pub mod uploads;
 pub mod vault;
 
 /// A signature or a ciphertext that doesn't check out, or a malformed value.

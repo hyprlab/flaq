@@ -3,7 +3,7 @@
 //! opens from a message's toolbar or its reply count, and stays open while
 //! that conversation is on screen.
 
-use flaq_core::conversation::{self, Place, open_all};
+use flaq_core::conversation::{self, Outgoing, Place, open_all};
 use flaq_core::outgoing::Names;
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, Pixels, Window, div, list, px};
@@ -80,19 +80,18 @@ impl Workspace {
         cx.notify();
     }
 
-    pub fn send_reply(&mut self, text: String, broadcast: bool, cx: &mut Context<Self>) {
+    pub fn send_reply(&mut self, out: Outgoing, broadcast: bool, cx: &mut Context<Self>) {
         let Some((conv_id, root)) = self.thread.as_ref().map(|t| (t.conv_id, t.root_id)) else { return };
-        self.send_to(conv_id, text, Place { thread: Some(root), broadcast }, cx);
+        self.send_to(conv_id, out, Place { thread: Some(root), broadcast }, cx);
     }
 
-    pub fn send_to(&mut self, conv_id: i64, text: String, place: Place, cx: &mut Context<Self>) {
+    pub fn send_to(&mut self, conv_id: i64, out: Outgoing, place: Place, cx: &mut Context<Self>) {
         let (handles, channels) = self.name_maps();
         let (client, keyring) = (self.client.clone(), self.keyring.clone());
         cx.spawn(async move |this, cx| {
             let sent = io(async move {
                 let names = Names { handles: &handles, channels: &channels };
-                conversation::send(&client, &keyring, conv_id, &text, &names, place, &crate::workspace::local_id())
-                    .await
+                conversation::send(&client, &keyring, conv_id, &out, &names, place, &crate::workspace::local_id()).await
             })
             .await;
             let _ = this.update(cx, |this, cx| {

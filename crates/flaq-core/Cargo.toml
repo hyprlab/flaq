@@ -9,11 +9,12 @@ publish.workspace = true
 [dependencies]
 directories = "6"
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
-reqwest = { version = "0.13", features = ["json"] }
+reqwest = { version = "0.13", features = ["json", "multipart"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
 tokio-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
 aes-gcm = "0.10"
 base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 hkdf = "0.12"
 hmac = "0.12"
 p256 = { version = "0.13", features = ["ecdh", "ecdsa", "pkcs8", "pem"] }

@@ -140,6 +140,19 @@ impl Client {
     pub async fn bytes(&self, path: &str) -> ApiResult<Vec<u8>> {
         Ok(self.send(Method::GET, path, None).await?.bytes().await?.to_vec())
     }
+
+    /// A multipart POST (a file), answered with JSON.
+    pub async fn upload<T: DeserializeOwned>(&self, path: &str, form: reqwest::multipart::Form) -> ApiResult<T> {
+        let mut req = self.http.post(self.url(path)).header("Accept", "application/json").multipart(form);
+        if let Some(token) = &self.token {
+            req = req.bearer_auth(token);
+        }
+        let resp = req.send().await?;
+        if !resp.status().is_success() {
+            return Err(refusal(resp).await);
+        }
+        Ok(resp.json().await?)
+    }
 }
 
 /// What someone typed in the address box, once its origin has answered

@@ -149,6 +149,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         .when(m.edited_at.is_some() && !m.deleted, |d| {
             d.child(div().text_size(px(12.)).text_color(p.faint).child("(edited)"))
         })
+        .children(crate::message_files::files(ws, row, &p))
         .children(crate::reactions::chips(ws, m, &p))
         .when(m.reply_count > 0 && !in_thread, |d| d.child(thread_summary(ws, row, &p)));
     let hover = p.msg_hover;

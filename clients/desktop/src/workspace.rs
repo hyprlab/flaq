@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use flaq_core::api::Client;
-use flaq_core::conversation::{self, Place, open_all};
+use flaq_core::conversation::{self, Outgoing, Place, open_all};
 use flaq_core::keyring::Keyring;
 use flaq_core::models::{Bootstrap, Conversation, ServerInfo, User};
 use flaq_core::session::Session;
@@ -16,7 +16,7 @@ use gpui_kit::{
     Task, WeakEntity, Window,
 };
 
-use crate::composer::{Composer, Submit};
+use crate::composer::{Composer, PickEmoji, Submit};
 use crate::dialog::DialogEvent;
 use crate::io::io;
 use crate::lists_view::Listed;
@@ -72,11 +72,16 @@ impl EventEmitter<OpenAppSettings> for Workspace {}
 
 impl Workspace {
     pub fn new(session: Session, boot: Bootstrap, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let composer = cx.new(|cx| Composer::new(window, cx));
+        let composer = cx.new(|cx| Composer::new(session.client.clone(), window, cx));
         let submit = cx.subscribe(&composer, |this: &mut Self, _, ev: &Submit, cx| this.send(ev.0.clone(), cx));
-        let thread_composer = cx.new(|cx| Composer::new(window, cx).in_thread());
+        let thread_composer = cx.new(|cx| Composer::new(session.client.clone(), window, cx).in_thread());
         let reply = cx
             .subscribe(&thread_composer, |this: &mut Self, _, ev: &Submit, cx| this.send_reply(ev.0.clone(), ev.1, cx));
+        let emoji = [&composer, &thread_composer].map(|c| {
+            cx.subscribe_in(c, window, |this: &mut Self, c, _: &PickEmoji, window, cx| {
+                this.pick_emoji_for(c.clone(), window, cx)
+            })
+        });
         let view_query = cx.new(|cx| InputState::new(window, cx));
         let typed = cx.subscribe(&view_query, |_: &mut Self, _, _: &InputEvent, cx| cx.notify());
         let mut this = Self {
@@ -107,6 +112,7 @@ impl Workspace {
         };
         submit.detach();
         reply.detach();
+        emoji.into_iter().for_each(Subscription::detach);
         typed.detach();
         this.take_bootstrap(boot, cx);
         let listening = this.listen(cx);
@@ -265,9 +271,9 @@ impl Workspace {
         .detach();
     }
 
-    fn send(&mut self, text: String, cx: &mut Context<Self>) {
+    fn send(&mut self, out: Outgoing, cx: &mut Context<Self>) {
         let Some(conv_id) = self.active else { return };
-        self.send_to(conv_id, text, Place::default(), cx);
+        self.send_to(conv_id, out, Place::default(), cx);
     }
 
     /// Who `@handle` and `#channel` name, for turning them into mentions.

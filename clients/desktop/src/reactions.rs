@@ -7,9 +7,10 @@
 use flaq_core::conversation;
 use flaq_core::models::{Message, Reaction};
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, FontWeight, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Entity, FontWeight, Window, div, px};
 use serde_json::Value;
 
+use crate::composer::Composer;
 use crate::emoji::glyph;
 use crate::emoji_picker::{EmojiPicker, Picked};
 use crate::io::io;
@@ -94,12 +95,23 @@ impl Workspace {
     }
 
     pub fn open_reactions(&mut self, m: Message, window: &mut Window, cx: &mut Context<Self>) {
-        let view = cx.new(|cx| EmojiPicker::new(window, cx));
+        let view = cx.new(|cx| EmojiPicker::new("Add a reaction", window, cx));
         let (id, mine): (i64, Vec<String>) =
             (m.id, m.reactions.iter().filter(|r| r.user_ids.contains(&self.me.id)).map(|r| r.emoji.clone()).collect());
         let picked = cx.subscribe_in(&view, window, move |this, _, ev: &Picked, window, cx| {
             this.react(id, &ev.0, !mine.contains(&ev.0), cx);
             this.close_overlay(window, cx);
+        });
+        picked.detach();
+        self.show_dialog(view, window, cx);
+    }
+
+    /// The composer's emoji button: the picker, then the emoji at its cursor.
+    pub fn pick_emoji_for(&mut self, composer: Entity<Composer>, window: &mut Window, cx: &mut Context<Self>) {
+        let view = cx.new(|cx| EmojiPicker::new("Insert an emoji", window, cx));
+        let picked = cx.subscribe_in(&view, window, move |this, _, ev: &Picked, window, cx| {
+            this.close_overlay(window, cx);
+            composer.update(cx, |c, cx| c.insert(&ev.0, window, cx));
         });
         picked.detach();
         self.show_dialog(view, window, cx);

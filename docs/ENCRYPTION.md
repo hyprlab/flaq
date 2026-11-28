@@ -165,8 +165,9 @@ blob    = "FLAQE1" ‖ prefix ‖ chunk_0 ‖ chunk_1 ‖ ...
 
 The message's payload carries each file's entry:
 `{"id", "key", "name", "mime", "size", "width", "height", "thumb"}`, where
-`thumb` is a small WebP preview as a `data:` URL, inside the encrypted
-payload. The server stores the blob, knows its size and kind, and nothing
+`key` is the file key in base64url and `thumb` is a small preview of a
+picture as a `data:` URL (WebP or JPEG, longest side at most 400 pixels and
+under about 40 KB), inside the encrypted payload. The server stores the blob, knows its size and kind, and nothing
 else.
 
 ## Search

@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use crate::api::{ApiResult, Client, Method};
 use crate::keyring::Keyring;
 use crate::message::{Sender, open, seal};
-use crate::models::{Conversation, Message, MessagePage, ThreadPage};
+use crate::models::{Conversation, FileEntry, Message, MessagePage, ThreadPage};
 use crate::outgoing::{Names, mentions_of, normalize};
 use crate::search::index_tokens;
 
@@ -19,6 +19,7 @@ pub enum Body {
     Text {
         text: String,
         me: bool,
+        files: Vec<FileEntry>,
     },
     /// A system line: "joined", "renamed the channel to #x".
     System(String),
@@ -38,9 +39,11 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
     let sender = m.user_id.unwrap_or_default();
     let Ok(them) = keyring.identity_of(sender, cipher.kv).await else { return Body::Broken };
     match open(cipher, &keys, m.conversation_id, sender, &them.signing_key) {
-        Ok(payload) => {
-            Body::Text { text: payload["text"].as_str().unwrap_or_default().to_owned(), me: payload["kind"] == "me" }
-        }
+        Ok(payload) => Body::Text {
+            text: payload["text"].as_str().unwrap_or_default().to_owned(),
+            me: payload["kind"] == "me",
+            files: serde_json::from_value(payload["files"].clone()).unwrap_or_default(),
+        },
         Err(_) => Body::Broken,
     }
 }
@@ -74,11 +77,19 @@ pub struct Place {
     pub broadcast: bool,
 }
 
+/// What a message says: its text as typed, and the files it carries, already
+/// uploaded (uploads::upload).
+#[derive(Clone, Debug, Default)]
+pub struct Outgoing {
+    pub text: String,
+    pub files: Vec<FileEntry>,
+}
+
 /// The cipher and the facts beside it that a new message and an edit share.
-async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str) -> ApiResult<Value> {
+async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str, files: &[FileEntry]) -> ApiResult<Value> {
     let (epoch, keys) = keyring.send_key(conv_id).await?;
     let me = Sender { id: keyring.user_id, version: keyring.version, identity: keyring.identity() };
-    let cipher = seal(&json!({"text": text, "kind": "text", "files": []}), &keys, conv_id, epoch, &me);
+    let cipher = seal(&json!({"text": text, "kind": "text", "files": files}), &keys, conv_id, epoch, &me);
     let (mentions, mention_all) = mentions_of(text);
     Ok(json!({
         "cipher": cipher,
@@ -92,14 +103,14 @@ async fn post_once(
     client: &Client,
     keyring: &Arc<Keyring>,
     conv_id: i64,
-    text: &str,
+    out: &Outgoing,
     place: Place,
     local_id: &str,
 ) -> ApiResult<Message> {
-    let mut body = sealed(keyring, conv_id, text).await?;
+    let mut body = sealed(keyring, conv_id, &out.text, &out.files).await?;
     body["thread_id"] = json!(place.thread);
     body["broadcast"] = json!(place.broadcast && place.thread.is_some());
-    body["file_ids"] = json!([]);
+    body["file_ids"] = json!(out.files.iter().map(|f| f.id).collect::<Vec<_>>());
     body["local_id"] = json!(local_id);
     let posted: Posted = client.post(&format!("/api/v1/conversations/{conv_id}/messages"), &body).await?;
     Ok(posted.message)
@@ -110,31 +121,33 @@ pub async fn send(
     client: &Client,
     keyring: &Arc<Keyring>,
     conv_id: i64,
-    typed: &str,
+    typed: &Outgoing,
     names: &Names<'_>,
     place: Place,
     local_id: &str,
 ) -> ApiResult<Message> {
-    let text = normalize(typed, names);
-    match post_once(client, keyring, conv_id, &text, place, local_id).await {
+    let out = Outgoing { text: normalize(&typed.text, names), files: typed.files.clone() };
+    match post_once(client, keyring, conv_id, &out, place, local_id).await {
         Err(err) if err.is(409) => {
             keyring.forget_epoch(conv_id);
-            post_once(client, keyring, conv_id, &text, place, local_id).await
+            post_once(client, keyring, conv_id, &out, place, local_id).await
         }
         other => other,
     }
 }
 
-/// Your own message, said again: sealed afresh under the current epoch.
+/// Your own message, said again: sealed afresh under the current epoch,
+/// with the files it carried.
 pub async fn edit(
     client: &Client,
     keyring: &Arc<Keyring>,
     m: &Message,
     typed: &str,
+    files: &[FileEntry],
     names: &Names<'_>,
 ) -> ApiResult<()> {
     let text = normalize(typed, names);
-    let body = sealed(keyring, m.conversation_id, &text).await?;
+    let body = sealed(keyring, m.conversation_id, &text, files).await?;
     client.act(Method::PATCH, &format!("/api/v1/messages/{}", m.id), Some(&body)).await
 }
 

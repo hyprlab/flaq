@@ -1,37 +1,49 @@
 //! The composer: a growing text box, the formatting and
 //! tools row, and the send button. Enter sends, Shift+Enter breaks a line.
-//! In a thread it also offers to send the reply to the conversation.
+//! In a thread it also offers to send the reply to the conversation. Files
+//! attached wait in a tray above the tools while they upload
+//! (composer_files.rs); the emoji button asks the workspace for the picker.
 
+use flaq_core::api::Client;
+use flaq_core::conversation::Outgoing;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, EventEmitter, Focusable, Subscription, Window, div, px};
 
+use crate::composer_files::Upload;
 use crate::palette::palette;
-use crate::ui::{icon, unbuilt};
+use crate::ui::{clickable, icon, unbuilt};
 
-/// Text the person asked to send, and whether a thread's reply also goes
+/// What the person asked to send, and whether a thread's reply also goes
 /// to the conversation.
-pub struct Submit(pub String, pub bool);
+pub struct Submit(pub Outgoing, pub bool);
+
+/// The emoji button: the workspace opens the picker, then calls `insert`.
+pub struct PickEmoji;
 
 pub struct Composer {
+    pub client: Client,
     input: Entity<TextareaState>,
     pending_placeholder: Option<String>,
     /// In a thread: whether "Also send to the conversation" is ticked.
     broadcast: Option<bool>,
+    /// Files attached, uploading or ready to go with the message.
+    pub tray: Vec<Upload>,
     _sub: Subscription,
 }
 
 impl EventEmitter<Submit> for Composer {}
+impl EventEmitter<PickEmoji> for Composer {}
 
 impl Composer {
-    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(client: Client, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(1, 12).submit_on_enter(true));
         let sub = cx.subscribe_in(&input, window, |this, _, ev: &InputEvent, window, cx| {
             if let InputEvent::PressEnter { shift: false, .. } = ev {
                 this.submit(window, cx);
             }
         });
-        Self { input, pending_placeholder: None, broadcast: None, _sub: sub }
+        Self { client, input, pending_placeholder: None, broadcast: None, tray: Vec::new(), _sub: sub }
     }
 
     /// A thread's composer, with "Also send to the conversation".
@@ -48,15 +60,26 @@ impl Composer {
 
     fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let text = self.input.read(cx).value().trim().to_owned();
-        if text.is_empty() {
+        // Sent once every file is up; until then Enter does nothing.
+        let Some(files) = self.ready_files() else { return };
+        if text.is_empty() && files.is_empty() {
             return;
         }
         self.input.update(cx, |input, cx| input.set_value("", window, cx));
+        self.tray.clear();
         let broadcast = self.broadcast.unwrap_or(false);
         if self.broadcast.is_some() {
             self.broadcast = Some(false);
         }
-        cx.emit(Submit(text, broadcast));
+        cx.emit(Submit(Outgoing { text, files }, broadcast));
+    }
+
+    /// Puts an emoji, or any text, where the cursor is.
+    pub fn insert(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.input.update(cx, |input, cx| {
+            input.focus(window, cx);
+            input.insert(text.to_owned(), window, cx);
+        });
     }
 
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
@@ -65,16 +88,13 @@ impl Composer {
 }
 
 const FORMAT: [&str; 6] = ["bold", "italic", "strike", "code", "codeblock", "list"];
-const TOOLS: [&str; 2] = ["attach", "emoji"];
 
-fn tool(p: &crate::palette::Palette, name: &'static str) -> gpui_kit::Stateful<gpui_kit::Div> {
-    unbuilt(div().id(name))
-        .size(px(28.))
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded(px(8.))
-        .child(icon(name, 16., p.muted))
+fn tool(
+    p: &crate::palette::Palette,
+    el: gpui_kit::Stateful<gpui_kit::Div>,
+    name: &'static str,
+) -> gpui_kit::Stateful<gpui_kit::Div> {
+    el.size(px(28.)).flex().items_center().justify_center().rounded(px(8.)).child(icon(name, 16., p.muted))
 }
 
 impl Render for Composer {
@@ -112,9 +132,21 @@ impl Render for Composer {
                     .mr(px(4.))
                     .border_r_1()
                     .border_color(p.line)
-                    .children(FORMAT.map(|n| tool(&p, n))),
+                    .children(FORMAT.map(|n| tool(&p, unbuilt(div().id(n)), n))),
             )
-            .child(div().flex().gap(px(1.)).children(TOOLS.map(|n| tool(&p, n))))
+            .child(
+                div()
+                    .flex()
+                    .gap(px(1.))
+                    .child(
+                        tool(&p, clickable(div().id("attach"), p.hover), "attach")
+                            .on_click(cx.listener(|this, _, window, cx| this.choose_files(window, cx))),
+                    )
+                    .child(
+                        tool(&p, clickable(div().id("emoji"), p.hover), "emoji")
+                            .on_click(cx.listener(|_, _, _, cx| cx.emit(PickEmoji))),
+                    ),
+            )
             .child(send);
         let also = self.broadcast.map(|on| {
             div()
@@ -169,6 +201,7 @@ impl Render for Composer {
                     .text_size(px(15.))
                     .child(Textarea::new(&self.input).appearance(false)),
             )
+            .children(self.render_tray(&p, cx))
             .children(also)
             .child(bar)
     }

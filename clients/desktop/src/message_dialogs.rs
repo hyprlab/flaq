@@ -7,7 +7,7 @@ use std::sync::Arc;
 use flaq_core::api::Client;
 use flaq_core::conversation;
 use flaq_core::keyring::Keyring;
-use flaq_core::models::Message;
+use flaq_core::models::{FileEntry, Message};
 use flaq_core::outgoing::Names;
 use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::prelude::*;
@@ -28,6 +28,8 @@ pub struct EditMessage {
     client: Client,
     keyring: Arc<Keyring>,
     message: Message,
+    /// The files it carries, sealed again with the new text.
+    files: Vec<FileEntry>,
     names: NameMaps,
     input: Entity<TextareaState>,
     form: FormState,
@@ -53,7 +55,7 @@ fn error(p: &Palette, form: &FormState) -> Option<Div> {
 impl EditMessage {
     pub fn new(
         (client, keyring): (Client, Arc<Keyring>),
-        message: Message,
+        (message, files): (Message, Vec<FileEntry>),
         typed: String,
         names: NameMaps,
         window: &mut Window,
@@ -61,7 +63,8 @@ impl EditMessage {
     ) -> Self {
         let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(3, 14).default_value(typed));
         input.update(cx, |i, cx| i.focus(window, cx));
-        Self { client, keyring, message, names, input, form: FormState::default(), focus: cx.focus_handle() }
+        let focus = cx.focus_handle();
+        Self { client, keyring, message, files, names, input, form: FormState::default(), focus }
     }
 
     fn save(&mut self, cx: &mut Context<Self>) {
@@ -69,18 +72,19 @@ impl EditMessage {
         if self.form.busy {
             return;
         }
-        if typed.is_empty() {
+        if typed.is_empty() && self.files.is_empty() {
             self.form.error = Some("A message needs some text. To remove it, delete it instead.".into());
             return cx.notify();
         }
         (self.form.busy, self.form.error) = (true, None);
         cx.notify();
-        let (client, keyring, m) = (self.client.clone(), self.keyring.clone(), self.message.clone());
+        let (client, keyring, m, files) =
+            (self.client.clone(), self.keyring.clone(), self.message.clone(), self.files.clone());
         let (handles, channels) = (self.names.handles.clone(), self.names.channels.clone());
         cx.spawn(async move |this, cx| {
             let done = io(async move {
                 let names = Names { handles: &handles, channels: &channels };
-                conversation::edit(&client, &keyring, &m, &typed, &names).await
+                conversation::edit(&client, &keyring, &m, &typed, &files, &names).await
             })
             .await;
             let _ = this.update(cx, |this, cx| {

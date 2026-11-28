@@ -46,6 +46,13 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   adding or taking back yours; the emoji picker (`emoji_picker.rs`) with a
   search, the usual few, and every emoji from the server's
   `static/emoji/emoji.json`.
+- Files (`composer_files.rs`, `message_files.rs`): attached from the
+  composer's paperclip with the system's file chooser, each sealed and
+  uploaded at once with a preview for a picture (flaq-core's `uploads`), and
+  sent with the message; under a message, a picture's preview, opened in
+  the system's viewer, or a card that saves the file to Downloads.
+- The composer's emoji button opens the picker and puts the emoji at the
+  cursor.
 - Sending, sealed as every app seals it, with `@name` and `#channel`
   turned into mentions.
 - Live updates over the socket, reconnecting with a backoff; keys shared
@@ -68,8 +75,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - For an admin, Server admin opens the admin console in the browser, already
   signed in (`POST /api/v1/admin/session`).
 
-Files, search, the rest of settings, notifications and the security code
-are next. Controls for them are drawn in place without a hover or hand
+Search, the rest of settings, notifications and the security code are
+next. Controls for them are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet
 (`ui::unbuilt`); a working control goes through `ui::clickable`.
 

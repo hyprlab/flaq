@@ -2,7 +2,7 @@
 //! and, on your own, edit or delete (an admin may delete anyone's).
 
 use flaq_core::conversation::Body;
-use flaq_core::models::Message;
+use flaq_core::models::{FileEntry, Message};
 use flaq_core::outgoing::editable;
 use gpui_kit::prelude::*;
 use gpui_kit::{AppContext, Context, Div, StyleRefinement, Visibility, Window, div, px};
@@ -122,14 +122,14 @@ impl Workspace {
             Action::Reply => self.open_thread(m.conversation_id, m.id, window, cx),
             Action::React => self.open_reactions(m.clone(), window, cx),
             Action::Edit => {
-                let Some(text) = self.text_of(m) else { return };
+                let Some((text, files)) = self.text_of(m) else { return };
                 let handles = self.users.values().map(|u| (u.id, u.handle.clone())).collect();
                 let channels = self.convs.values().filter(|c| c.is_channel()).map(|c| (c.id, c.name.clone())).collect();
                 let typed = editable(&text, &handles, &channels);
                 let (handles, channels) = self.name_maps();
                 let names = NameMaps { handles, channels };
                 let both = (self.client.clone(), self.keyring.clone());
-                let view = cx.new(|cx| EditMessage::new(both, m.clone(), typed, names, window, cx));
+                let view = cx.new(|cx| EditMessage::new(both, (m.clone(), files), typed, names, window, cx));
                 self.show_dialog(view, window, cx);
             }
             Action::Delete => {
@@ -140,13 +140,14 @@ impl Workspace {
         }
     }
 
-    /// A message's opened text, from the conversation or the thread it shows in.
-    fn text_of(&self, m: &Message) -> Option<String> {
+    /// A message's opened text and files, from the conversation or the
+    /// thread it shows in.
+    fn text_of(&self, m: &Message) -> Option<(String, Vec<FileEntry>)> {
         let in_conv = self.timelines.get(&m.conversation_id).map(|t| &t.rows);
         let in_thread = self.thread.as_ref().map(|t| &t.timeline.rows);
         let row = in_conv.into_iter().chain(in_thread).flatten().find(|r| r.m.id == m.id)?;
         match &row.body {
-            Body::Text { text, .. } => Some(text.clone()),
+            Body::Text { text, files, .. } => Some((text.clone(), files.clone())),
             _ => None,
         }
     }

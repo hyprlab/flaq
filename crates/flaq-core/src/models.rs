@@ -88,6 +88,22 @@ pub struct Reaction {
     pub user_ids: Vec<i64>,
 }
 
+/// A file as a message's sealed payload carries it (docs/ENCRYPTION.md#files):
+/// what only the members may know, the key that opens the blob included.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct FileEntry {
+    pub id: i64,
+    pub key: String,
+    pub name: String,
+    pub mime: String,
+    pub size: i64,
+    pub width: Option<i64>,
+    pub height: Option<i64>,
+    /// A small preview, a `data:` URL (WebP or JPEG).
+    pub thumb: Option<String>,
+}
+
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct FileInfo {

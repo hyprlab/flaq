@@ -1,10 +1,14 @@
 //! A conversation's messages, oldest first, in a list that draws only what
 //! is on screen and keeps to the bottom as new ones arrive.
 
+use std::collections::HashMap;
+use std::sync::Arc;
+
 use flaq_core::conversation::Body;
 use flaq_core::markup::{Block, parse};
 use flaq_core::models::Message;
-use gpui_kit::{ListAlignment, ListState, px};
+use flaq_core::uploads::thumb_bytes;
+use gpui_kit::{Image, ImageFormat, ListAlignment, ListState, px};
 
 use crate::time;
 
@@ -12,15 +16,31 @@ pub struct Row {
     pub m: Message,
     pub body: Body,
     pub blocks: Vec<Block>,
+    /// Each file's preview, by file id, from its `data:` URL.
+    pub thumbs: HashMap<i64, Arc<Image>>,
 }
 
 impl Row {
     pub fn new(m: Message, body: Body) -> Self {
-        let blocks = match &body {
-            Body::Text { text, .. } => parse(text),
-            _ => Vec::new(),
+        let (blocks, thumbs) = match &body {
+            Body::Text { text, files, .. } => {
+                let thumbs = files
+                    .iter()
+                    .filter_map(|f| {
+                        let (bytes, mime) = thumb_bytes(f.thumb.as_deref()?)?;
+                        let format = match mime {
+                            "image/webp" => ImageFormat::Webp,
+                            "image/png" => ImageFormat::Png,
+                            _ => ImageFormat::Jpeg,
+                        };
+                        Some((f.id, Arc::new(Image::from_bytes(format, bytes))))
+                    })
+                    .collect();
+                (parse(text), thumbs)
+            }
+            _ => (Vec::new(), HashMap::new()),
         };
-        Self { m, body, blocks }
+        Self { m, body, blocks, thumbs }
     }
 
     /// Follows the one before it closely enough to drop the name and face.

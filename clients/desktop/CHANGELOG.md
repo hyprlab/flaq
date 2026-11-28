@@ -28,5 +28,7 @@ same [API](../../docs/API.md). The format follows
 - Threads beside the conversation: the first message and every reply, replying with or without sending to the conversation too, and following
 - A toolbar over the message under the pointer: reply in a thread, react, and on your own messages edit or delete
 - Reactions under messages, yours outlined, and an emoji picker with a search and every emoji
+- Files: attach them from the composer, see a picture's preview under its message and open it, and save any other file to Downloads
+- The composer's emoji button, which puts the chosen emoji where the cursor is
 - Emoji draw in color everywhere, also on systems whose own emoji font the app couldn't draw, such as Fedora's
 - Controls the desktop app doesn't have yet, such as search, pins and the composer's formatting buttons, say so when pointed at instead of looking clickable
