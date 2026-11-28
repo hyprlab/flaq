@@ -44,35 +44,45 @@ def test_every_import_is_a_relative_path_to_a_module_here():
             assert (JS / spec[2:]).exists(), f"{module.name} imports {spec}, which is missing"
 
 
-@pytest.mark.parametrize("path", ["/setup", "/login"])
-def test_every_module_is_mapped_to_its_versioned_url(request, client, csrf, path):
-    if path == "/login":
+ENTRIES = {"/setup": "wizard.js", "/admin/login": "e2e-auth.js", "/admin": "admin.js"}
+
+
+def reachable_from(entry: str) -> list[str]:
+    found, queue = [], [entry]
+    while queue:
+        name = queue.pop(0)
+        if name not in found:
+            found.append(name)
+            queue += [spec[2:] for spec in imports_of(name)]
+    return found
+
+
+@pytest.mark.parametrize("path", ENTRIES)
+def test_each_page_loads_its_own_entry_and_what_it_imports(request, client, csrf, path):
+    if path != "/setup":
         request.getfixturevalue("admin")
-        client.post("/logout", headers={"X-CSRF": csrf})
-    mapping, _, _ = page(client, path)
+    if path == "/admin/login":
+        client.post("/admin/logout", headers={"X-CSRF": csrf})
+    mapping, preloads, entries = page(client, path)
+    modules = reachable_from(ENTRIES[path])
+    assert entries == [versioned(ENTRIES[path])]
+    assert sorted(preloads) == sorted(versioned(name) for name in modules)
     assert mapping == {f"/static/js/{m.name}": versioned(m.name) for m in JS.glob("*.js")}
 
 
-def test_the_entry_and_its_modules_are_versioned_and_preloaded(client, csrf, admin):
-    _, preloads, entries = page(client, "/")
-    assert entries == [versioned("app.js")]
-    reachable, queue = [], ["app.js"]
-    while queue:
-        name = queue.pop(0)
-        if name not in reachable:
-            reachable.append(name)
-            queue += [spec[2:] for spec in imports_of(name)]
-    assert sorted(preloads) == sorted(versioned(name) for name in reachable)
-    assert "wizard.js" not in reachable
+def test_every_module_is_some_pages(client):
+    """A module no page reaches is dead code."""
+    used = {name for entry in ENTRIES.values() for name in reachable_from(entry)}
+    assert sorted(m.name for m in JS.glob("*.js")) == sorted(used)
 
 
-def test_the_wizard_page_loads_its_own_module(client):
-    _, _, entries = page(client, "/setup")
-    assert entries == [versioned("wizard.js"), versioned("app.js")]
+def test_a_page_without_an_entry_runs_no_script(client, admin):
+    html = client.get("/").data.decode()
+    assert '<script type="module"' not in html and "importmap" not in html
 
 
 def test_stylesheets_and_images_are_versioned(client, csrf, admin):
-    html = client.get("/app").data.decode()
+    html = client.get("/admin").data.decode()
     for url in re.findall(r'(?:href|src)="(/static/[^"]+)"', html):
         assert re.search(r"\?v=\d+$", url), url
 
@@ -95,5 +105,5 @@ def test_a_missing_module_does_not_break_the_page(app, client, csrf, admin, monk
 
     monkeypatch.setattr(templating, "IMPORT_RE", WithAGhost())
     templating._js_assets.cache_clear()
-    assert client.get("/app").status_code == 200
+    assert client.get("/admin").status_code == 200
     templating._js_assets.cache_clear()

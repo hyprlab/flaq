@@ -1,7 +1,7 @@
 # API
 
-The HTTP and WebSocket API under `/api/v1`, which the web client uses and the
-desktop and phone apps are built on. Everything is JSON. Times are ISO 8601 in
+The HTTP and WebSocket API under `/api/v1`, which the desktop and phone apps
+are built on. Everything is JSON. Times are ISO 8601 in
 UTC with a `Z`; ids are integers.
 
 Messages and files are end-to-end encrypted, so an app does the cryptography
@@ -10,9 +10,18 @@ file's name or a search word, and the server never sends them back. This page
 says where each piece travels; ENCRYPTION.md says how each is made, and
 `tools/flaqcrypto.py` is the reference implementation to test against.
 
+## Finding the server
+
+`GET /.well-known/flaq`, which needs no sign-in, says what an address is
+([CONNECT.md](CONNECT.md#the-addresses-people-type)). A Messaging Server
+answers `{"kind": "server", "id", "name", "icon_url", "registration"}`:
+`registration` is `"open"` when it takes new accounts (then the app offers
+Create account beside Sign in) and `"closed"` when it doesn't. A server from
+before 2.0 answers 404; `GET /api/v1/server` then has its name and icon.
+
 ## Signing in
 
-A native app derives the sign-in secret from the password
+An app derives the sign-in secret from the password
 ([ENCRYPTION.md](ENCRYPTION.md#passwords-and-the-identity)), exchanges it for
 a bearer token once, keeps the token and the opened identity in the
 platform's secure storage, and sends the token with every request:
@@ -36,13 +45,20 @@ with `PUT /api/v1/keys/identity`), `keys_version`.
 | `DELETE /api/v1/auth/token` | Sign this app out: the token it sent stops working |
 | `GET /api/v1/auth/tokens` | The person's signed-in apps: `id`, `name`, `created_at`, `last_used_at`, and `current`, true for the app asking |
 | `DELETE /api/v1/auth/tokens/<id>` | Sign one of them out |
+| `POST /api/v1/auth/register` | `{name, email, auth, device}` → 201, the same answer as `/api/v1/auth/token`, for a new account; 403 when the server isn't taking new accounts, 409 when the email has one. The first account on a server is its admin |
+| `POST /api/v1/me/password` | `{current, new, key_backup}`: both secrets derived from the passwords, and the key backup sealed again under the new one ([ENCRYPTION.md](ENCRYPTION.md#passwords-and-the-identity)). The account's other apps are signed out |
+| `POST /api/v1/admin/session` | For an admin: `{"url"}`, a link that signs the browser in to the admin console. It works once, within a minute |
 
-Bearer requests need no CSRF token. The web client instead signs in with
-`POST /login` `{username, auth, remember}` (and signs up with `POST /register`
-`{name, username, auth}`), uses the session cookie, and sends the session's
-token as `X-CSRF` on every request. A password sent as it is, rather than
-derived, is refused. Repeated wrong passwords are throttled (429). A
-deactivated account's tokens stop working.
+Signing up derives `auth` the same way as signing in, from the salt
+`prelogin` gives for the new address, then makes the identity with
+`PUT /api/v1/keys/identity`. Bearer requests need no CSRF token. A password
+sent as it is, rather than derived, is refused. Repeated wrong passwords and
+sign-ups from one address are throttled (429). A deactivated account's tokens
+stop working.
+
+The admin console is the only part of a server a browser uses. It signs in
+at `/admin/login` with the same derived secret, holds a session cookie, and
+sends the session's token as `X-CSRF`.
 
 ## Errors
 
@@ -67,8 +83,7 @@ screen:
 | `custom_emoji` | `[{"name", "url"}]` |
 | `commands` | The slash commands, for autocomplete |
 | `limits` | `{"upload_mb": 1024}` |
-| `push_key` | The VAPID public key for Web Push, or null |
-| `server` | The server's own name and icon: `{name, icon_url}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); both are set in the admin console |
+| `server` | The server's own name, icon and id: `{name, icon_url, id, registration}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console |
 
 Then open the socket ([Events](#events)). After a reconnect, fetch
 `GET /api/v1/conversations` again and reload whatever is on screen.
@@ -235,23 +250,17 @@ message), `in:@a,@b` (the group message), `has:file`, `has:image`,
 zone name; the person's own time zone if not given). `conversations` are the
 ones the messages are in.
 
-## Custom emoji and push
+## Custom emoji
 
 | Route | |
 | --- | --- |
 | `GET /api/v1/emoji` | Custom emoji |
 | `POST /api/v1/emoji` | multipart `name` and `image` |
 | `DELETE /api/v1/emoji/<name>` | Who added it, or an admin |
-| `POST`, `DELETE /api/v1/push/subscription` | A browser's Web Push subscription: `{endpoint, keys: {p256dh, auth}}` |
 
-A Web Push payload is JSON: `title` (the conversation), `body` (a generic
-"Sender: New message" or "Shared a file", shown when the browser can't open
-the message), `url` (the web app's path to it, `/app/c/<id>`), `tag`, `icon`, `message_id`, `conversation_id`,
-`sender_id`, and, when the message is small enough to fit, its `cipher` and
-`names` (`{user id: display name}`, to draw mention tokens). The service worker
-opens the cipher with the epoch's key from the page's IndexedDB. Native apps
-will use their platforms' push services (APNs, FCM) the same way, which are
-not in the API yet.
+A desktop app notifies from the socket's events while it runs. Phone apps
+will use their platforms' push services (APNs, FCM), carrying no message
+content; that is not in the API yet.
 
 ## Events
 

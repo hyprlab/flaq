@@ -1,11 +1,7 @@
 /* Talking to the server. Every call goes through here, so the CSRF header and
  * the {"error": "..."} convention live in exactly one place. */
-import { first, has } from "./hooks.js";
 
 var CSRF = (document.querySelector('meta[name="csrf"]') || {}).content || "";
-
-// Every answer's messages are opened before anyone reads them (e2e-open.js).
-function opened(data) { return has("e2e:open") ? first("e2e:open", data) : Promise.resolve(data); }
 
 function send(method, url, body) {
   return request(url, {
@@ -16,8 +12,6 @@ function send(method, url, body) {
 }
 
 export function api(url, body) { return send("POST", url, body); }
-export function patch(url, body) { return send("PATCH", url, body); }
-export function put(url, body) { return send("PUT", url, body); }
 export function del(url, body) { return send("DELETE", url, body); }
 
 // X-CSRF on a GET too: it is what makes the server answer a signed-out call
@@ -56,7 +50,7 @@ function request(url, opts) {
         err.status = resp.status;
         throw err;
       }
-      return opened(data);
+      return data;
     });
   }, function () {
     throw new Error("Can't reach the server.");

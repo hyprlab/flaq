@@ -9,18 +9,22 @@ API = "/api/v1"
 
 
 class Person:
-    """A signed-in account on a client of its own, speaking JSON with CSRF,
-    with the keys of a real app (tests/e2e_client.py)."""
+    """A signed-in account on a client of its own, speaking JSON as an app
+    does, with its token and the keys of a real app (tests/e2e_client.py)."""
 
     def __init__(self, client, token, keys):
         self.client, self.token, self.keys = client, token, keys
         self.id = keys.id
 
+    def headers(self) -> dict:
+        token = self.keys.call.token
+        return {"Authorization": f"Bearer {token}"} if token else {"X-CSRF": self.token}
+
     def call(self, method, url, body=None):
-        return self.client.open(API + url, method=method, json=body or {}, headers={"X-CSRF": self.token})
+        return self.client.open(API + url, method=method, json=body or {}, headers=self.headers())
 
     def get(self, url):
-        resp = self.client.get(API + url, headers={"X-CSRF": self.token})
+        resp = self.client.get(API + url, headers=self.headers())
         assert resp.status_code == 200, (url, resp.get_json())
         return self.keys.opened(resp.get_json())
 

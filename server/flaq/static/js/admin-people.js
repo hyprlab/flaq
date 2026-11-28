@@ -6,9 +6,7 @@ import { formError } from "./dom.js";
 import { newPasswordProblem, working } from "./e2e-form.js";
 import { derive } from "./e2e-identity.js";
 import { icon } from "./icons.js";
-import { avatar, el } from "./names.js";
-import { upsertUser } from "./store.js";
-import { parse } from "./timefmt.js";
+import { avatar, el } from "./people.js";
 import { toast, toastError } from "./toast.js";
 
 var list = document.getElementById("admin-people");
@@ -28,7 +26,7 @@ function title(u, me) {
 
 function sub(u) {
   var role = u.is_admin ? "Admin" : "Member";
-  return el("span", "manage-sub", [role, u.email, "joined " + dateFmt.format(parse(u.created_at)),
+  return el("span", "manage-sub", [role, u.email, "joined " + dateFmt.format(new Date(u.created_at)),
     count(u.messages, "message")].join(" · "));
 }
 
@@ -44,7 +42,7 @@ function iconAction(name, label, fn) {
 
 function actions(u, li) {
   var box = el("div", "person-actions");
-  // Your own password is changed under Account, which keeps you signed in.
+  // Your own password is changed in the Flaq app, which keeps you signed in.
   if (u.id === meId) return box;
   box.appendChild(iconAction("key", "Reset password", function () { openReset(u, li); }));
   box.appendChild(iconAction(u.is_admin ? "shield" : "admin", u.is_admin ? "Remove admin" : "Make admin",
@@ -62,7 +60,7 @@ function row(u) {
   li.setAttribute("data-username", u.email);
   var meta = el("div", "manage-meta");
   meta.append(title(u, u.id === meId), sub(u));
-  li.append(avatar(u.id, 34), meta, actions(u, li));
+  li.append(avatar(u, 34), meta, actions(u, li));
   return li;
 }
 
@@ -85,7 +83,6 @@ function draw() {
 }
 
 export function addPerson(u) {
-  upsertUser(u);
   people.push(u);
   draw();
 }
@@ -177,7 +174,7 @@ export function loadPeople() {
 
 if (list) {
   document.getElementById("admin-search").addEventListener("input", draw);
-  // Escape in a reset form closes the form, not the settings window.
+  // Escape in a reset form closes the form.
   list.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && e.target.closest(".person-reset")) {
       e.stopPropagation();

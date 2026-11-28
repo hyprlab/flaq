@@ -7,7 +7,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | --- | --- |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | Installing, configuration, reverse proxies, backups, commands, troubleshooting |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the pieces fit together, and why they are the way they are |
-| [API.md](API.md) | The HTTP and WebSocket API the web client and the native apps share |
+| [API.md](API.md) | The HTTP and WebSocket API the apps are built on |
 | [DESKTOP.md](DESKTOP.md) | The desktop app: what it does, its layout, building and packaging it |
 | [ENCRYPTION.md](ENCRYPTION.md) | What is encrypted, with which keys, and what that protects against |
 | [CONNECT.md](CONNECT.md) | Flaq Connect, the gate and the relay: finding a server with no domain, and who learns its address |

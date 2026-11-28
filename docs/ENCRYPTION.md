@@ -8,9 +8,12 @@ included. People never see a key: their password unlocks everything, on any
 device, and other members' apps share what a newcomer needs without anyone
 doing anything.
 
-This page is the specification. The web client (`static/js/e2e/`), the
-reference implementation the tests use (`tools/flaqcrypto.py`), and the
-desktop and phone apps must all follow it byte for byte.
+This page is the specification. The reference implementation the tests use
+(`tools/flaqcrypto.py`), the apps' core (`crates/flaq-core`, held to the
+reference by `tests/vectors.json` both ways) and the phone apps to come must
+all follow it byte for byte. The admin console derives the sign-in secret in
+the browser (`server/flaq/static/js/e2e-identity.js`) and does nothing else
+here.
 
 ## What is and isn't encrypted
 
@@ -23,8 +26,7 @@ desktop and phone apps must all follow it byte for byte.
 | | Channel names, topics and descriptions; people's names, statuses and avatars; custom emoji |
 | | System lines such as "joined" and "renamed the channel" |
 
-Everything also travels over TLS, and Web Push payloads are encrypted for the
-receiving browser (RFC 8291).
+Everything also travels over TLS.
 
 ## Building blocks
 
@@ -69,8 +71,8 @@ backup = base64url(nonce ‖ AES-256-GCM(backupk, nonce, JSON{"ecdh": pkcs8, "si
 ```
 
 Signing in on another device fetches the backup and opens it with the
-password. The web client then keeps both private keys in IndexedDB as
-non-extractable keys and forgets the password. Changing the password seals
+password. The app then keeps both private keys in storage only the person
+can read and forgets the password. Changing the password seals
 the same backup under the new `backupk`.
 
 **A reset** by an admin can't recover the backup, which only the old password
@@ -193,11 +195,11 @@ later answer with what it remembered:
   shows a warning there and in the security code until the two people
   compare codes.
 
-The web client keeps what it pinned in IndexedDB beside the keys, and
-forgets it at sign-out like the rest. It also checks that the keys the
-server lists for the person themselves are the ones their browser holds: a
-signature made with the private signing key must verify, and an ECDH
-exchange with a fresh key pair must agree from both sides.
+An app keeps what it pinned beside the keys, and forgets it at sign-out
+like the rest. It also checks that the keys the server lists for the person
+themselves are the ones it holds: a signature made with the private signing
+key must verify, and an ECDH exchange with a fresh key pair must agree from
+both sides.
 
 **The security code.** Two people compare a code made from both their
 current identities, in person or on a call; a substituted key changes it.
@@ -222,7 +224,8 @@ identities the server lists now.
 - **A weak password.** Whoever has the database can try to guess passwords
   against the backup; PBKDF2's cost slows that, a strong password stops it.
 - **Metadata**, listed in the table above.
-- **A server that changes the web client.** The browser runs whatever code
-  the server sends. The desktop and phone apps, whose code doesn't come from
-  the server, close this gap; the web client trusts the server it loads from,
-  as every web client does.
+- **A server that changes the admin console.** The console's page is code
+  the server sends, so a compromised server could capture an admin's password
+  as it is typed there. It never holds anyone's keys or messages: those are
+  only in the apps, whose code doesn't come from the server. An admin who
+  worries about this sets passwords from an app instead.

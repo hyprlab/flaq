@@ -1,12 +1,16 @@
-"""The server's own name and icon, set in the admin console and shown by
-the apps: the desktop app's server rail lists each server it's signed in to
-by them. The name defaults to APP_NAME; the icon is a square WebP beside the
-uploaded files, so a backup of those keeps it."""
+"""What the server says about itself: its name and icon, set in the admin
+console and shown by the apps (the desktop app's server rail lists each
+server by them), its id (serverkey.py), and whether it takes new accounts.
+`/.well-known/flaq` is how an app tells a server from a Flaq Connect
+(docs/CONNECT.md). The name defaults to APP_NAME; the icon is a square WebP
+beside the uploaded files, so a backup of those keeps it."""
 
 from pathlib import Path
 
 from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
 
+from . import serverkey
+from .auth import registration_open
 from .models import get_setting, int_setting, set_setting
 from .people import uploaded_image
 from .security import admin_required
@@ -28,13 +32,24 @@ def server_name() -> str:
 def server_json() -> dict:
     version = int_setting("server_icon_version", 0)
     icon = url_for("instance.icon", v=version) if _icon_path().exists() else None
-    return {"name": server_name(), "icon_url": icon}
+    return {
+        "name": server_name(),
+        "icon_url": icon,
+        "id": serverkey.server_id(),
+        "registration": "open" if registration_open() else "closed",
+    }
 
 
 @bp.get("/api/v1/server")
 def server():
     """Public, so an app can show which server it's about to sign in to."""
     return jsonify(server=server_json())
+
+
+@bp.get("/.well-known/flaq")
+def well_known():
+    """What this address is: a Messaging Server (a Connect answers "connect")."""
+    return jsonify(kind="server", **server_json())
 
 
 @bp.get("/api/v1/server/icon")

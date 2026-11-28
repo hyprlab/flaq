@@ -10,7 +10,7 @@ from werkzeug.exceptions import Forbidden, MethodNotAllowed
 from .conftest import auth_for, token_for
 
 SESSION_EXPIRED = {"error": "Your session expired. Reload the page and try again."}
-SIGNED_OUT = {"error": "You are signed out. Reload the page to sign in again."}
+SIGNED_OUT = {"error": "You are signed out. Sign in again."}
 
 ADMIN_POSTS = [
     "/admin/instance",
@@ -29,12 +29,12 @@ USER_POSTS = [
     "/api/v1/conversations/1/messages",
     "/api/v1/channels",
     "/api/v1/me/avatar",
-    "/settings",
-    "/account/password",
-    "/logout",
+    "/api/v1/me/password",
+    "/api/v1/admin/session",
+    "/admin/logout",
 ]
-ALL_POSTS = USER_POSTS + ADMIN_POSTS + ["/setup", "/login", "/register"]
-SIGNED_IN_GETS = ["/app", "/api/v1/me", "/api/v1/auth/tokens", "/api/v1/conversations/1/messages"]
+ALL_POSTS = USER_POSTS + ADMIN_POSTS + ["/setup", "/admin/login"]
+SIGNED_IN_GETS = ["/admin", "/api/v1/me", "/api/v1/auth/tokens", "/api/v1/conversations/1/messages"]
 
 
 # ———— CSRF ————
@@ -46,7 +46,7 @@ def test_a_post_without_the_token_is_refused(client, csrf, admin, url):
     assert resp.status_code == 400 and resp.get_json() == SESSION_EXPIRED
 
 
-@pytest.mark.parametrize("url", ["/settings", "/login"])
+@pytest.mark.parametrize("url", ["/api/v1/me/password", "/admin/login"])
 def test_a_wrong_token_is_refused(client, csrf, admin, url):
     assert client.post(url, json={}, headers={"X-CSRF": "nope"}).get_json() == SESSION_EXPIRED
     assert client.post(url, data={"_csrf": "nope"}).get_json() == SESSION_EXPIRED
@@ -54,13 +54,13 @@ def test_a_wrong_token_is_refused(client, csrf, admin, url):
 
 def test_a_session_without_a_token_refuses_even_an_empty_one(app, admin):
     stranger = app.test_client()
-    resp = stranger.post("/login", data={"_csrf": ""}, headers={"X-CSRF": ""})
+    resp = stranger.post("/admin/login", data={"_csrf": ""}, headers={"X-CSRF": ""})
     assert resp.status_code == 400 and resp.get_json() == SESSION_EXPIRED
 
 
 def test_the_form_field_and_the_header_both_carry_the_token(client, csrf, admin):
-    assert client.post("/settings", json={"title": "a"}, headers={"X-CSRF": csrf}).status_code == 200
-    assert client.post("/logout", data={"_csrf": csrf}).status_code == 302
+    assert client.patch("/api/v1/me", json={"title": "a"}, headers={"X-CSRF": csrf}).status_code == 200
+    assert client.post("/admin/logout", data={"_csrf": csrf}).status_code == 302
 
 
 @pytest.mark.parametrize("method", ["put", "patch", "delete"])
@@ -80,7 +80,7 @@ def test_signed_out_api_calls_get_a_json_401(app, admin, url):
 
 @pytest.mark.parametrize("url", SIGNED_IN_GETS[1:] + ADMIN_GETS)
 def test_signed_out_api_reads_get_a_json_401_even_without_accept(app, admin, url):
-    """The client sends X-CSRF on every call; that alone asks for JSON."""
+    """The console sends X-CSRF on every call; that alone asks for JSON."""
     stranger = app.test_client()
     resp = stranger.get(url, headers={"X-CSRF": token_for(stranger)})
     assert resp.status_code == 401 and resp.get_json() == SIGNED_OUT
@@ -95,20 +95,20 @@ def test_signed_out_posts_get_a_json_401(app, admin, url):
 
 
 @pytest.mark.parametrize(
-    "path, next_", [("/app", "/app"), ("/app?filter=done&view=list", "/app?filter=done&view=list")]
+    "path, next_", [("/admin", "/admin"), ("/admin/people?q=ada&x=1", "/admin/people?q=ada&x=1")]
 )
 def test_signed_out_pages_go_to_sign_in_and_come_back(app, admin, path, next_):
     resp = app.test_client().get(path)
     assert resp.status_code == 302
     location = urlparse(resp.headers["Location"])
-    assert location.path == "/login" and parse_qs(location.query)["next"] == [next_]
+    assert location.path == "/admin/login" and parse_qs(location.query)["next"] == [next_]
 
 
 def test_a_signed_out_form_post_goes_to_sign_in(app, admin):
     stranger = app.test_client()
     token = token_for(stranger)
-    resp = stranger.post("/logout", data={"_csrf": token})
-    assert resp.status_code == 302 and "/login?next=/logout" in resp.headers["Location"]
+    resp = stranger.post("/admin/logout", data={"_csrf": token})
+    assert resp.status_code == 302 and "/admin/login?next=/admin/logout" in resp.headers["Location"]
 
 
 def test_a_session_for_an_unknown_id_is_signed_out(app, admin):
@@ -116,7 +116,7 @@ def test_a_session_for_an_unknown_id_is_signed_out(app, admin):
     for bad in ("abc", "1", "1.wrongstamp", "999.abc"):
         with stranger.session_transaction() as session:
             session["_user_id"] = bad
-        assert stranger.get("/app").status_code == 302, bad
+        assert stranger.get("/admin").status_code == 302, bad
 
 
 # ———— admin required ————
@@ -151,17 +151,24 @@ def test_the_admin_check_comes_before_looking_up_the_user(second_user, url):
     "method, url",
     [
         ("get", "/"),
-        ("get", "/login"),
-        ("get", "/register"),
-        ("get", "/api/v1/me"),
-        ("post", "/api/v1/conversations/1/messages"),
-        ("post", "/login"),
+        ("get", "/admin/login"),
+        ("get", "/admin"),
+        ("post", "/admin/login"),
         ("get", "/no-such-page"),
     ],
 )
 def test_before_setup_everything_goes_to_the_wizard(client, method, url):
     resp = getattr(client, method)(url)
     assert resp.status_code == 302 and resp.headers["Location"].endswith("/setup")
+
+
+@pytest.mark.parametrize(
+    "method, url",
+    [("get", "/api/v1/me"), ("post", "/api/v1/conversations/1/messages"), ("post", "/api/v1/auth/register")],
+)
+def test_before_setup_the_apps_are_told_so(client, method, url):
+    resp = getattr(client, method)(url)
+    assert resp.status_code == 503 and "isn't set up yet" in resp.get_json()["error"]
 
 
 def test_before_setup_static_files_and_health_are_served(client):
@@ -234,7 +241,7 @@ def test_error_pages(signed_in, url, code, title, text):
     html = page.data.decode()
     assert f"<title>{title} — Flaq</title>" in html
     assert f'<p class="error-code">{code}</p>' in html and f'<p class="error-text">{text}</p>' in html
-    assert '<a class="btn btn--primary btn--block" href="/app">Back to Flaq</a>' in html
+    assert '<a class="btn btn--primary btn--block" href="/">Back to Flaq</a>' in html
 
 
 def test_an_error_without_its_own_text_shows_the_description(signed_in):
@@ -245,9 +252,9 @@ def test_an_error_without_its_own_text_shows_the_description(signed_in):
 
 def test_a_wrong_method_is_405(signed_in):
     client, token = signed_in
-    page = client.get("/logout")
+    page = client.get("/admin/logout")
     assert page.status_code == 405 and b"That action is not available here." in page.data
-    api = client.get("/logout", headers={"X-CSRF": token})
+    api = client.get("/admin/logout", headers={"X-CSRF": token})
     assert api.get_json() == {"error": MethodNotAllowed.description}
 
 

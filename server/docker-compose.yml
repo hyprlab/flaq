@@ -30,8 +30,6 @@ services:
       # Cloudflare Turnstile. Usually set up in Settings > Security instead.
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
-      # Web Push contact, sent to browser push services.
-      - VAPID_SUBJECT=${VAPID_SUBJECT:-mailto:admin@localhost}
       # Fresh-install defaults. After setup, Settings > Admin wins.
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-1}
       - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-1024}

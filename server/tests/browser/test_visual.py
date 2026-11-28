@@ -1,8 +1,8 @@
-"""The visual baseline: every screen, dialog and settings section, on the
-desktop, a phone and between the breakpoints, in light and dark (visual.py
-compares). The data is fixed, dates included, and uses no emoji, whose fonts
-differ by machine. Masked: the version and the changelog, which change with
-each release, and monospace text, which is in the system's own font.
+"""The visual baseline: the browser's pages, on the desktop and a phone, in
+light and dark (visual.py compares). The data is fixed, dates included, and
+uses no emoji, whose fonts differ by machine. Masked: the version, which
+changes with each release, and monospace text (addresses, the server's id),
+which is in the system's own font and changes from run to run.
 """
 
 import sqlite3
@@ -14,21 +14,12 @@ from .conftest import Api, Server, sign_in
 from .visual import compare
 from .visual_scenes import SHOTS
 
-MASKS = [
-    ".settings-nav-version",
-    ".admin-version",
-    ".about-version",
-    ".release-list",
-    ".md-code",
-    ".md-pre",
-    "p:has(code)",
-    "code",
-]
+MASKS = [".admin-version", "p:has(code)", "code"]
 # A mask is its element's box, so what changes length between runs gets a
 # fixed size: a version label is stretched to its row, and the sign-up
 # address, whose port is random, gets one width.
 MASK_STYLE = (
-    ".about-version, .admin-version { align-self: stretch; justify-self: stretch; }"
+    ".admin-version { align-self: stretch; justify-self: stretch; }"
     " .admin-fact dd code, #reg-open + span code {"
     " display: inline-block; width: 16em; white-space: nowrap; overflow: hidden; vertical-align: bottom; }"
 )
@@ -54,8 +45,9 @@ def _seed(admin: Api, bob: Api) -> None:
 
 
 def populate(server: Server) -> tuple[Api, Api]:
-    """Ada (the admin) and Bob, and the conversation the shots show, with
-    every key shared. desktop/dev/demo_server.py serves the same."""
+    """Ada (the admin) and Bob, and a conversation between them, with every
+    key shared: the console's numbers show it, and
+    clients/desktop/dev/demo_server.py serves the same to the desktop app."""
     admin = Api(server).setup(worker_minutes=15)
     bob_auth = admin.auth_for("bob@example.com")
     admin.post("/admin/users", {"username": "bob@example.com", "auth": bob_auth, "name": "Bob Ortiz"})
@@ -110,7 +102,7 @@ def test_looks_unchanged(browser, shots_server, fresh_server, name, theme):
         page = context.new_page()
         page.on("pageerror", lambda err: errors.append(str(err)))
         if user:
-            sign_in(page, sessions[user])  # through the form, so the browser holds the keys
+            sign_in(page, sessions[user])  # through the admin console's sign-in form
         scene(page)
         page.wait_for_load_state("networkidle")
         page.evaluate("document.fonts.ready")

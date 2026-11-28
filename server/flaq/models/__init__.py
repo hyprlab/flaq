@@ -9,7 +9,7 @@ from .base import Setting, db, get_setting, int_setting, set_setting, utcnow
 from .conversations import KINDS, NOTIFY_LEVELS, Conversation, ConversationKey, Membership
 from .files import File
 from .messages import Mention, Message, Reaction, SavedItem, SearchToken, ThreadFollow
-from .users import HANDLE_RE, ApiToken, CustomEmoji, PushSubscription, User, UserKey
+from .users import HANDLE_RE, ApiToken, CustomEmoji, User, UserKey
 
 __all__ = [
     "KINDS",
@@ -23,7 +23,6 @@ __all__ = [
     "Membership",
     "Mention",
     "Message",
-    "PushSubscription",
     "Reaction",
     "SavedItem",
     "SearchToken",

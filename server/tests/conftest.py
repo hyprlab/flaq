@@ -33,6 +33,8 @@ def app(tmp_path, monkeypatch):
     monkeypatch.setenv("SECRET_KEY", "test-key")
     # Few rounds: the tests derive hundreds of sign-in secrets.
     monkeypatch.setenv("KDF_ITERATIONS", "1000")
+    # Every test client is one address, and many tests make many accounts.
+    monkeypatch.setenv("SIGN_UPS_PER_HOUR", "1000")
 
     # Config is read from the environment at import; rebuild it from the
     # variables above, for this test only.
@@ -54,7 +56,7 @@ def app(tmp_path, monkeypatch):
 
 def token_for(client) -> str:
     """The session's CSRF token, read out of a page the way a browser would."""
-    page = client.get("/login", follow_redirects=True)
+    page = client.get("/admin/login", follow_redirects=True)
     return CSRF_RE.search(page.data).group(1).decode()
 
 
@@ -107,10 +109,12 @@ def admin(app, client, csrf):
 
 @pytest.fixture()
 def second_user(app, admin):
-    """A second, non-admin account, signed in on its own client, keys and all."""
+    """A second, non-admin account, signed up from an app on a client of its
+    own, keys and all; every request the client makes carries its token."""
     other = app.test_client()
     token = token_for(other)
-    person(app, "other@example.com", client=other, csrf=token).register("Grace Hopper")
+    made = person(app, "other@example.com", client=other, csrf=token).register("Grace Hopper")
+    other.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {made.call.token}"
     return other, token
 
 

@@ -4,8 +4,8 @@ create_app() assembles the app from modules that each do one thing: the
 database connection (database), the session CSRF token and headers
 (security), the first-run gate (setup), error pages (errors), what templates
 see (templating), the sockets and their broker (realtime), migrations, and
-the background worker. Blueprints hold the routes; the /api/v1 ones are what
-the web client and the native apps share (docs/API.md).
+the background worker. Blueprints hold the routes: the /api/v1 ones are the
+apps' (docs/API.md); the rest are the public page, setup and the admin console.
 """
 
 import logging
@@ -17,6 +17,7 @@ from . import (
     admin,
     admin_pages,
     auth,
+    bootstrap,
     cli,
     commands,
     conversations,
@@ -27,11 +28,9 @@ from . import (
     instance,
     keys,
     lists,
-    main,
     messages,
     migrations,
     people,
-    push,
     realtime,
     search,
     security,
@@ -46,7 +45,7 @@ from .config import Config
 from .models import db
 
 #: The single source of truth for the version. tools/bump-version.sh edits this
-#: line; the About section, /healthz, the release scripts and the Docker tags all
+#: line; the admin console, /healthz, the release scripts and the Docker tags all
 #: read it from here.
 __version__ = "1.0.0"
 
@@ -55,7 +54,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 BLUEPRINTS = (
     site.bp,
     auth.bp,
-    main.bp,
+    bootstrap.bp,
     setup.bp,
     account.bp,
     admin.bp,
@@ -72,7 +71,6 @@ BLUEPRINTS = (
     search.bp,
     lists.bp,
     emoji.bp,
-    push.bp,
     instance.bp,
 )
 

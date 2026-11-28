@@ -1,8 +1,8 @@
 """Helpers for the core tests (tests/test_core_*.py, tests/test_realtime*.py).
 
-People are made through the API, the way the client makes them: the first
-through the setup wizard (an admin), the rest through the sign-up form. Each
-is a ``Person`` with a test client of their own, its CSRF token and the
+People are made through the API, the way the apps make them: the first
+through the setup wizard (an admin), the rest by signing up from an app. Each
+is a ``Person`` with a test client of their own, its app's token and the
 end-to-end keys of a real app (tests/e2e_client.py): what they say is sealed,
 and what they read is opened, so tests compare plain text. What the server
 publishes to someone is read off a ``Connection`` registered in the app's
@@ -32,7 +32,9 @@ class Person:
         self.id = 0
 
     def call(self, method: str, url: str, body=None, **kwargs):
-        headers = {"X-CSRF": self.csrf, **kwargs.pop("headers", {})}
+        token = self.keys.call.token
+        auth = {"Authorization": f"Bearer {token}"} if token else {"X-CSRF": self.csrf}
+        headers = {**auth, **kwargs.pop("headers", {})}
         if body is not None:
             kwargs["json"] = body
         return self.client.open(url, method=method, headers=headers, **kwargs)
@@ -54,7 +56,7 @@ class Person:
 
     # Shortcuts for what most tests do.
     def say(self, conv_id: int, text: str, **extra) -> dict:
-        """A sealed message, as the web client sends it, opened again."""
+        """A sealed message, as an app sends it, opened again."""
         return self.keys.opened(self.keys.send(conv_id, text, **extra))
 
     def sealed(self, conv_id: int, text: str, **extra) -> dict:
@@ -158,6 +160,7 @@ class Gunicorn:
             "SECRET_KEY": "socket-tests",
             "WORKER_MINUTES": "0",
             "KDF_ITERATIONS": "1000",  # the tests derive sign-in secrets often
+            "SIGN_UPS_PER_HOUR": "1000",  # every test person signs up from one address
         }
         self.env.update(env)
 

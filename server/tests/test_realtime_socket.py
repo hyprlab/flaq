@@ -17,13 +17,13 @@ pytestmark = pytest.mark.slow
 
 
 class Peer:
-    """An account on the running server: an HTTP session with its CSRF
-    token and end-to-end keys (tests/e2e_client.py), and a bearer token for
-    the sockets that use one."""
+    """An account on the running server: an app's bearer token and
+    end-to-end keys (tests/e2e_client.py); the admin also holds the admin
+    console's cookie, from setup, for the sockets that use one."""
 
     def __init__(self, base: str, email: str, name: str):
         self.base, self.email, self.http = base, email, requests.Session()
-        page = self.http.get(base + "/login").text
+        page = self.http.get(base + "/admin/login").text
         self.csrf = re.search(r'name="csrf" content="([^"]+)"', page).group(1)
         self.keys = App(RequestsTransport(self.http, base, self.csrf), email)
         if name == "Ada":
@@ -31,16 +31,16 @@ class Peer:
         else:
             self.keys.register(name)
         self.id = self.keys.id
-        resp = requests.post(base + "/api/v1/auth/token", json={"email": email, "auth": self.keys.auth()[0]})
-        self.token = resp.json()["token"]
+        self.token = self.keys.call.token
+        self.auth = {"Authorization": f"Bearer {self.token}"}
 
     def post(self, path: str, body: dict) -> dict:
-        resp = self.http.post(self.base + path, json=body, headers={"X-CSRF": self.csrf})
+        resp = requests.post(self.base + path, json=body, headers=self.auth)
         assert resp.ok, resp.text
         return resp.json()
 
     def channel(self, name: str) -> int:
-        convs = self.http.get(self.base + "/api/v1/conversations").json()["conversations"]
+        convs = requests.get(self.base + "/api/v1/conversations", headers=self.auth).json()["conversations"]
         return next(c["id"] for c in convs if c["name"] == name)
 
     def connect(self, use_cookie: bool = False, origin: str | None = None, query: str = "") -> Client:
@@ -96,7 +96,7 @@ def refused(ws: Client) -> bool:
 
 def test_hello_and_a_message_arriving(world):
     ada, grace = world["ada"], world["grace"]
-    a, g = ada.connect(), grace.connect(use_cookie=True)
+    a, g = ada.connect(use_cookie=True), grace.connect()
     try:
         hello = receive(a, "hello")
         assert hello["user_id"] == ada.id and ada.id in hello["presence"]["active"]
@@ -159,13 +159,13 @@ def test_presence_follows_connections(world):
 
 
 def test_cookie_sockets_must_come_from_this_site(world):
-    grace = world["grace"]
-    same = grace.connect(use_cookie=True, origin="http://127.0.0.1")
-    assert receive(same, "hello")["user_id"] == grace.id
+    ada = world["ada"]
+    same = ada.connect(use_cookie=True, origin="http://127.0.0.1")
+    assert receive(same, "hello")["user_id"] == ada.id
     same.close()
-    assert refused(grace.connect(use_cookie=True, origin="https://evil.example"))
+    assert refused(ada.connect(use_cookie=True, origin="https://evil.example"))
     # Naming a token in the URL doesn't excuse the cookie from the check.
-    sneaky = grace.connect(use_cookie=True, origin="https://evil.example", query="?token=flaq_made-up")
+    sneaky = ada.connect(use_cookie=True, origin="https://evil.example", query="?token=flaq_made-up")
     assert refused(sneaky)
 
 

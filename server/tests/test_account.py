@@ -1,11 +1,11 @@
-"""Per-user preferences (POST /settings, which PATCH /api/v1/me shares) and
-changing one's own password. The profile fields are test_settings_profile.py."""
+"""Per-user preferences (PATCH /api/v1/me) and changing one's own password
+(POST /api/v1/me/password). The profile fields are test_settings_profile.py."""
 
 import pytest
 
-from flaq.models import User
+from flaq.models import ApiToken, User
 
-from .conftest import auth_for, person, token_for
+from .conftest import auth_for, person
 from .e2e_client import tc
 from .test_admin import signs_in as signs_in_as
 
@@ -15,79 +15,56 @@ def me(app) -> User:
         return User.query.filter_by(username="admin@example.com").one()
 
 
-def test_settings_answers_ok_and_an_empty_body_changes_nothing(app, post, admin):
+@pytest.fixture()
+def patch(client, csrf):
+    def send(body):
+        return client.patch("/api/v1/me", json=body, headers={"X-CSRF": csrf})
+
+    return send
+
+
+def test_an_empty_body_changes_nothing(app, patch, admin):
     before = me(app)
-    assert post("/settings").get_json() == {"ok": True}
+    assert patch({}).status_code == 200
     after = me(app)
     fields = ("name", "handle", "title", "timezone", "theme", "compact", "enter_sends", "notify")
     assert [getattr(after, f) for f in fields] == [getattr(before, f) for f in fields]
 
 
-@pytest.mark.parametrize(
-    "sent, stored",
-    [
-        ("  Ada Lovelace  ", "Ada Lovelace"),
-        ("x" * 130, "x" * 120),
-    ],
-)
-def test_name(app, post, admin, sent, stored):
-    post("/settings", {"name": sent})
+@pytest.mark.parametrize("sent, stored", [("  Ada Lovelace  ", "Ada Lovelace"), ("x" * 130, "x" * 120)])
+def test_name(app, patch, admin, sent, stored):
+    patch({"name": sent})
     assert me(app).name == stored
 
 
 @pytest.mark.parametrize("sent", ["", "   ", None, 7])
-def test_a_full_name_cant_be_cleared(app, post, admin, sent):
-    resp = post("/settings", {"name": sent})
+def test_a_full_name_cant_be_cleared(app, patch, admin, sent):
+    resp = patch({"name": sent})
     assert resp.status_code == 400 and resp.get_json() == {"error": "Enter your full name."}
     assert me(app).name == "Ada"
 
 
-def test_the_sidebar_shows_the_name_and_handle(client, post, admin):
-    post("/settings", {"name": "Ada Lovelace"})
-    html = client.get("/app").data.decode()
-    assert '<span class="user-name" id="user-name">Ada Lovelace</span>' in html
-    assert '<span class="user-email" id="me-status">@admin</span>' in html
-
-
 @pytest.mark.parametrize(
-    "theme, stored",
-    [
-        ("dark", "dark"),
-        ("light", "light"),
-        ("system", "system"),
-        ("blue", "system"),
-        (None, "system"),
-    ],
+    "theme, stored", [("dark", "dark"), ("light", "light"), ("system", "system"), ("blue", "system")]
 )
-def test_theme(app, client, post, admin, theme, stored):
-    post("/settings", {"theme": theme})
+def test_theme(app, client, patch, admin, theme, stored):
+    """Kept on the account; the admin console's pages follow it."""
+    patch({"theme": theme})
     assert me(app).theme == stored
-    assert f'data-theme-pref="{stored}"' in client.get("/app").data.decode()
+    assert f'data-theme-pref="{stored}"' in client.get("/admin").data.decode()
 
 
 @pytest.mark.parametrize("flag", ["compact", "enter_sends", "notify_sound"])
 @pytest.mark.parametrize(
     "sent, stored", [(False, False), (0, False), ("", False), (True, True), ("no", True)]
 )
-def test_flags(app, post, admin, flag, sent, stored):
-    post("/settings", {flag: sent})
+def test_flags(app, patch, admin, flag, sent, stored):
+    patch({flag: sent})
     assert getattr(me(app), flag) is stored
 
 
-def test_preferences_render_in_their_section(client, post, admin):
-    html = client.get("/app").data.decode()
-    assert '<body class="is-app">' in html
-    assert '<input type="radio" name="enter_sends" value="1" checked>' in html
-    post("/settings", {"theme": "dark", "compact": True, "enter_sends": False})
-    html = client.get("/app").data.decode()
-    assert '<body class="is-app is-compact">' in html
-    assert '<input type="radio" name="theme" value="dark" checked>' in html
-    assert '<input type="checkbox" data-pref="compact" checked>' in html
-    assert '<input type="radio" name="enter_sends" value="0" checked>' in html
-
-
 # ———— password ————
-# The page derives both secrets from the passwords and seals the same key
+# The app derives both secrets from the passwords and seals the same key
 # backup under the new one (docs/ENCRYPTION.md); change() does what it does.
 
 OUTDATED = "This app is out of date. Reload the page."
@@ -95,13 +72,13 @@ WRONG = "Your current password isn't right."
 
 
 def change(p, old_password: str, new_password: str, **override):
-    """Change a Person's password as Settings > Account does."""
+    """Change a Person's password as the app's Settings > Account does."""
     old_auth, old_key = p.auth(old_password)
     new_auth, new_key = p.auth(new_password)
     backup = p.ok("GET", "/api/v1/keys/identity")["key_backup"]
     sealed = tc.Identity.from_backup(backup, old_key, p.id).backup(new_key, p.id) if backup else None
     body = {"current": old_auth, "new": new_auth, "key_backup": sealed, **override}
-    status, data, _ = p.call("POST", "/account/password", body)
+    status, data, _ = p.call("POST", "/api/v1/me/password", body)
     return status, data
 
 
@@ -121,7 +98,7 @@ def test_the_current_password_must_be_right(app, ada, current):
 @pytest.mark.parametrize("field", ["current", "new"])
 @pytest.mark.parametrize("sent", ["", None, "password2", "x" * 43 + "!"])
 def test_only_derived_secrets_are_taken(app, ada, field, sent):
-    """A page that sends a password itself is out of date: refused, nothing changed."""
+    """An app that sends a password itself is out of date: refused, nothing changed."""
     assert change(ada, "password1", "password2", **{field: sent}) == (400, {"error": OUTDATED})
     assert signs_in(app, "password1")
 
@@ -149,35 +126,21 @@ def test_changing_the_password_keeps_the_keys_and_the_history(app, ada):
 
 def test_an_account_without_keys_yet_changes_the_password_alone(app, post, admin):
     old, new = auth_for(app, "admin@example.com"), auth_for(app, "admin@example.com", "password2")
-    assert post("/account/password", {"current": old, "new": new}).get_json() == {"ok": True}
+    assert post("/api/v1/me/password", {"current": old, "new": new}).get_json() == {"ok": True}
     assert signs_in(app, "password2") and me(app).key_backup is None
 
 
-def password_body(app, current="password1", new="password2"):
-    return {
-        "current": auth_for(app, "admin@example.com", current),
-        "new": auth_for(app, "admin@example.com", new),
-    }
+def test_the_other_apps_are_signed_out(app, ada):
+    laptop = person(app, "admin@example.com").login()
+    assert change(ada, "password1", "password2") == (200, {"ok": True})
+    with app.app_context():
+        assert ApiToken.query.count() == 1
+    assert ada.call("GET", "/api/v1/me")[0] == 200
+    assert laptop.call("GET", "/api/v1/me")[0] == 401
 
 
-def test_a_remembered_session_stays_remembered(app, csrf):
-    client = app.test_client()
-    token = token_for(client)
-    body = {"username": "admin@example.com", "auth": auth_for(app, "admin@example.com")}
-    client.post("/setup", json=body, headers={"X-CSRF": token})
-    assert client.get_cookie("remember_token") is not None
-    resp = client.post("/account/password", json=password_body(app), headers={"X-CSRF": token})
-    assert resp.status_code == 200
-    client.delete_cookie("session")
-    # The new remember-me cookie alone signs the browser back in.
-    assert client.get("/app", headers={"Accept": "text/html"}).status_code == 200
-
-
-def test_a_session_without_remember_me_gets_no_cookie(app, client, csrf, admin):
-    client.post("/logout", headers={"X-CSRF": csrf})
-    body = {"username": "admin@example.com", "auth": auth_for(app, "admin@example.com")}
-    client.post("/login", json=body, headers={"X-CSRF": csrf})
-    client.delete_cookie("remember_token")
-    resp = client.post("/account/password", json=password_body(app), headers={"X-CSRF": csrf})
-    assert resp.status_code == 200
-    assert client.get_cookie("remember_token") is None
+def test_the_admin_consoles_session_ends(app, client, admin, ada):
+    """A browser signed in to the console with the old password is signed out."""
+    assert client.get("/admin").status_code == 200
+    assert change(ada, "password1", "password2") == (200, {"ok": True})
+    assert client.get("/admin").status_code == 302

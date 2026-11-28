@@ -52,8 +52,8 @@ def test_turning_on_needs_a_passed_challenge(client, csrf, admin):
     resp = turn_on(client, csrf, token="bad")
     assert resp.status_code == 400
     # Nothing was saved by the failures: sign-in still has no challenge.
-    client.post("/logout", headers={"X-CSRF": csrf})
-    assert b"cf-turnstile" not in client.get("/login").data
+    client.post("/admin/logout", headers={"X-CSRF": csrf})
+    assert b"cf-turnstile" not in client.get("/admin/login").data
 
 
 def test_a_wrong_secret_is_refused_in_words(client, csrf, admin):
@@ -62,7 +62,7 @@ def test_a_wrong_secret_is_refused_in_words(client, csrf, admin):
     assert resp.get_json()["error"] == "Cloudflare doesn't recognize that secret key."
 
 
-def stranger_with_token(app, path="/login"):
+def stranger_with_token(app, path="/admin/login"):
     from tests.conftest import CSRF_RE
 
     stranger = app.test_client()
@@ -77,9 +77,9 @@ def test_turned_on_the_sign_in_page_needs_the_challenge(client, csrf, admin, app
     stranger, page, token = stranger_with_token(app)
     assert b'data-sitekey="site-123"' in page.data
     creds = {"username": admin["username"], "auth": auth_for(app, admin["username"])}
-    assert stranger.post("/login", json=creds, headers={"X-CSRF": token}).status_code == 400
+    assert stranger.post("/admin/login", json=creds, headers={"X-CSRF": token}).status_code == 400
     creds["cf-turnstile-response"] = GOOD_TOKEN
-    assert stranger.post("/login", json=creds, headers={"X-CSRF": token}).status_code == 200
+    assert stranger.post("/admin/login", json=creds, headers={"X-CSRF": token}).status_code == 200
 
 
 def test_the_secret_never_reaches_the_page(client, csrf, admin):
@@ -104,8 +104,8 @@ def test_turning_off_wins_over_the_environment(client, csrf, admin, app):
     assert "From the TURNSTILE_SITE_KEY" in status
     resp = client.post("/admin/turnstile/disable", headers={"X-CSRF": csrf})
     assert resp.get_json()["status"]["on"] is False
-    client.post("/logout", headers={"X-CSRF": csrf})
-    assert b"cf-turnstile" not in client.get("/login").data
+    client.post("/admin/logout", headers={"X-CSRF": csrf})
+    assert b"cf-turnstile" not in client.get("/admin/login").data
 
 
 def test_only_admins_can_change_it(second_user):
@@ -179,7 +179,7 @@ def test_the_status_while_off_keeps_the_saved_keys(client, csrf, admin):
 def test_the_status_while_on(client, csrf, admin):
     turn_on(client, csrf)
     html = client.get("/admin/security").data.decode()
-    assert 'id="ts-chip">On' in html and "Sign-in and sign-up show a challenge." in html
+    assert 'id="ts-chip">On' in html and "The admin console's sign-in shows a challenge." in html
     assert "Verify and save the keys" in html and 'id="ts-off" hidden' not in html
     assert "docker exec flaq flask turnstile off" in html
 
@@ -249,21 +249,17 @@ def test_what_is_sent_to_cloudflare(client, csrf, admin, monkeypatch):
 def test_the_environment_alone_turns_it_on(client, csrf, admin, app):
     app.config["TURNSTILE_SITE_KEY"] = "env-site"
     app.config["TURNSTILE_SECRET_KEY"] = "env-secret"
-    client.post("/logout", headers={"X-CSRF": csrf})
-    html = client.get("/login").data.decode()
+    client.post("/admin/logout", headers={"X-CSRF": csrf})
+    html = client.get("/admin/login").data.decode()
     assert '<div class="cf-turnstile" data-sitekey="env-site" data-theme="auto"></div>' in html
     assert '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' in html
 
 
-def test_sign_up_needs_the_challenge_when_on(client, csrf, admin, app):
+def test_the_apps_sign_up_has_no_challenge(client, csrf, admin, app):
+    """An app can't show Cloudflare's widget; attempts are limited instead."""
     turn_on(client, csrf)
-    stranger, page, token = stranger_with_token(app, "/register")
-    assert b'data-sitekey="site-123"' in page.data
-    form = {"name": "N", "username": "n@example.com", "auth": auth_for(app, "n@example.com")}
-    resp = stranger.post("/register", json=form, headers={"X-CSRF": token})
-    assert resp.status_code == 400 and resp.get_json() == {"error": CHALLENGE_FAILED}
-    form["cf-turnstile-response"] = GOOD_TOKEN
-    assert stranger.post("/register", json=form, headers={"X-CSRF": token}).status_code == 200
+    form = {"name": "N", "email": "n@example.com", "auth": auth_for(app, "n@example.com")}
+    assert app.test_client().post("/api/v1/auth/register", json=form).status_code == 201
 
 
 def test_a_failed_challenge_on_sign_in_says_so(client, csrf, admin, app):
@@ -274,7 +270,7 @@ def test_a_failed_challenge_on_sign_in_says_so(client, csrf, admin, app):
         "auth": auth_for(app, "admin@example.com"),
         "cf-turnstile-response": "bad",
     }
-    resp = stranger.post("/login", json=body, headers={"X-CSRF": token})
+    resp = stranger.post("/admin/login", json=body, headers={"X-CSRF": token})
     assert resp.status_code == 400 and resp.get_json() == {"error": CHALLENGE_FAILED}
 
 
@@ -288,7 +284,7 @@ def test_cli_status_names_the_source(client, csrf, admin, app):
     )
     assert (
         runner.invoke(args=["turnstile", "off"]).output
-        == "Turnstile is off. Sign-in and sign-up no longer show a challenge.\n"
+        == "Turnstile is off. The admin console's sign-in no longer shows a challenge.\n"
     )
     app.config["TURNSTILE_SITE_KEY"] = "env-site"
     app.config["TURNSTILE_SECRET_KEY"] = "env-secret"

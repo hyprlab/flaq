@@ -143,19 +143,6 @@ class ApiToken(db.Model):
         return hashlib.sha256(token.encode()).hexdigest()
 
 
-class PushSubscription(db.Model):
-    """A browser's Web Push endpoint, for notifications while Flaq is closed."""
-
-    __tablename__ = "push_subscriptions"
-
-    id = db.Column(db.Integer, primary_key=True)
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    endpoint = db.Column(db.String(1000), unique=True, nullable=False)
-    p256dh = db.Column(db.String(200), nullable=False)
-    auth = db.Column(db.String(100), nullable=False)
-    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
-
-
 class CustomEmoji(db.Model):
     """An image anyone can react and write with as :name:."""
 

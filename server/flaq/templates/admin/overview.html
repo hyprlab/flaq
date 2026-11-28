@@ -18,6 +18,7 @@
       {% for label, value in runtime %}
       <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
       {% endfor %}
-      <div class="admin-fact"><dt>Sign-up page</dt><dd><code>{{ url_for('auth.register', _external=True) }}</code></dd></div>
+      <div class="admin-fact"><dt>Address for the apps</dt><dd><code>{{ server_address() }}</code></dd></div>
+      <div class="admin-fact"><dt>Server id</dt><dd><code>{{ server_id }}</code></dd></div>
     </dl>
 {% endblock %}

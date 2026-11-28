@@ -1,21 +1,27 @@
-{# The public landing page at / (site.py): what this server is, and the ways in. #}
+{# The public page at / (site.py): what this server is, and how to join it
+   from the app. The only browser pages are this, setup and the admin console. #}
 {% extends "card.html" %}
-{% block title %}{{ app_name }}{% endblock %}
+{% block title %}{{ server.name }}{% endblock %}
 {% block card %}
-    {% with tagline = true %}{% include "partials/brand.html" %}{% endwith %}
+    <div class="auth-mark">
+      <span class="site-face">
+        {%- if server.icon_url %}<img src="{{ server.icon_url }}" alt="">{% else %}{{ server.name[:1]|upper }}{% endif -%}
+      </span>
+      <h1 class="wordmark">{{ server.name }}</h1>
+      <p class="auth-tag">A {{ app_name }} server: private messaging, end-to-end encrypted.</p>
+    </div>
+    <div class="site-join">
+      <p class="site-step">To join, get the {{ app_name }} app and add this server by its address:</p>
+      <code class="site-address">{{ server_address() }}</code>
+      <p class="site-step">{% if server.registration == "open" -%}
+        You can create your account in the app.
+      {%- else -%}
+        This server isn't taking new accounts. Ask its admin to add you.
+      {%- endif %}</p>
+    </div>
     <div class="site-actions">
-      {% if current_user.is_authenticated %}
-      <p class="site-who">Signed in as <strong>{{ current_user.display_name }}</strong></p>
-      <a class="btn btn--primary btn--block" href="{{ url_for('main.index') }}">Open {{ app_name }}</a>
-      {% if current_user.is_admin %}
-      <a class="btn btn--ghost btn--block" href="{{ url_for('admin_pages.overview') }}">Server admin</a>
-      {% endif %}
-      {% else %}
-      <a class="btn btn--primary btn--block" href="{{ url_for('auth.login') }}">Sign in</a>
-      {% if allow_registration %}
-      <a class="btn btn--ghost btn--block" href="{{ url_for('auth.register') }}">Create an account</a>
-      {% endif %}
-      {% endif %}
+      <a class="btn btn--primary btn--block" href="{{ download_url }}">Get the {{ app_name }} app</a>
+      <a class="btn btn--ghost btn--block" href="{{ url_for('admin_pages.overview') }}">Admin console</a>
     </div>
     <p class="site-note">Messages and files are end-to-end encrypted: only the people in a
       conversation can read it, not the server or its admins.</p>

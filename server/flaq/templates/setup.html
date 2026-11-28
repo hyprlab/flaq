@@ -1,4 +1,5 @@
 {% extends "card.html" %}
+{% set entry = "wizard.js" %}
 {% block title %}Set up {{ app_name }}{% endblock %}
 {% block card_attrs %}class="auth-card wizard" id="wizard"{% endblock %}
 {% block card %}
@@ -90,19 +91,19 @@
     <section class="wiz-step" data-step="3">
       <h2 class="wiz-title">You're all set</h2>
       <p class="wiz-text">Your first channels are ready: #general for everyone, and #random for
-        whatever doesn't fit there. Now invite people.</p>
+        whatever doesn't fit there. People use the {{ app_name }} app and add this server by its address.</p>
       <div class="wiz-invite" id="wiz-invite">
-        <code id="wiz-invite-url">{{ url_for('auth.register', _external=True) }}</code>
+        <code id="wiz-invite-url">{{ request.host_url.rstrip('/') }}</code>
         <button class="btn btn--ghost btn--xs" type="button" id="wiz-copy">Copy</button>
       </div>
-      <p class="hint" id="wiz-invite-open">Share this sign-up link, or add people in the admin console.</p>
-      <p class="hint" id="wiz-invite-closed" hidden>Sign-up is off, so add people in the admin console.</p>
+      <p class="hint" id="wiz-invite-open">Share this address: anyone with it can create an account in the app.
+        You can also add people in the admin console.</p>
+      <p class="hint" id="wiz-invite-closed" hidden>New accounts are off, so add people in the admin console,
+        then share this address with them.</p>
+      <p class="hint">Sign in to the app with your own account too, once, to set up your keys.</p>
       <div class="wiz-nav">
-        <button class="btn btn--primary btn--block" id="wiz-finish">Open {{ app_name }}</button>
+        <button class="btn btn--primary btn--block" id="wiz-finish">Open the admin console</button>
       </div>
     </section>
 
-{% endblock %}
-{% block after_card %}
-<script type="module" src="{{ static_url('js/wizard.js') }}"></script>
 {% endblock %}

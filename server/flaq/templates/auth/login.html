@@ -1,6 +1,6 @@
 {% extends "auth/form.html" %}
-{% block title %}Sign in — {{ app_name }}{% endblock %}
-{% set lede = "Sign in to your conversations." %}
+{% block title %}Sign in · Admin · {{ app_name }}{% endblock %}
+{% set lede = "Sign in to the admin console." %}
 {% block fields %}
       <label class="field">
         <span class="field-label">Email</span>
@@ -19,7 +19,5 @@
 {% endblock %}
 {% block submit %}Sign in{% endblock %}
 {% block alt %}
-    {% if allow_registration %}
-      <p class="auth-alt">New here? <a href="{{ url_for('auth.register', next=request.args.get('next')) }}">Create an account</a></p>
-    {% endif %}
+    <p class="auth-alt">For your messages, use the {{ app_name }} app.</p>
 {% endblock %}

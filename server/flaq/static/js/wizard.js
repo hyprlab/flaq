@@ -2,8 +2,8 @@
  * and #random created on the third. Loaded only by setup.html. */
 import { api } from "./api.js";
 import { formError } from "./dom.js";
-import { NOT_SECURE, canHoldKeys, newPasswordProblem, secure, working } from "./e2e-form.js";
-import { derive, establish } from "./e2e-identity.js";
+import { NOT_SECURE, canDerive, newPasswordProblem, secure, working } from "./e2e-form.js";
+import { derive } from "./e2e-identity.js";
 
 var steps = Array.prototype.slice.call(document.querySelectorAll(".wiz-step"));
 var dots = Array.prototype.slice.call(document.querySelectorAll(".wiz-dot"));
@@ -54,10 +54,10 @@ function accountStep() {
   if (!problem) show(2);
 }
 
-// The password never leaves the page: it becomes the sign-in secret, and the
-// admin's keys are made and sealed with it (docs/ENCRYPTION.md).
-async function createAdmin(open, btn) {
-  await canHoldKeys();
+// The password never leaves the page: it becomes the sign-in secret. The
+// admin's keys are made by the app, the first time they sign in there.
+async function createAdmin(open) {
+  canDerive();
   var keys = await derive(value("wiz-email").trim(), value("wiz-password"));
   made = await api("/setup", {
     name: value("wiz-name").trim(),
@@ -67,14 +67,9 @@ async function createAdmin(open, btn) {
     max_upload_mb: parseInt(value("wiz-upload"), 10),
     worker_minutes: parseInt(value("wiz-worker"), 10)
   });
-  working(btn, "Securing your account…");
-  // Should this fail, the server is set up all the same, and the app asks
-  // for the password once to finish.
-  await establish(made.user_id, made.identity, keys.backupKey).catch(function () {});
 }
 
 function finish(open) {
-  document.getElementById("wiz-invite").hidden = !open;
   document.getElementById("wiz-invite-open").hidden = !open;
   document.getElementById("wiz-invite-closed").hidden = open;
   show(3);
@@ -85,7 +80,7 @@ function createServer(btn) {
   err(2, null);
   if (made) { finish(open); return; }
   working(btn, "Setting up…");
-  createAdmin(open, btn).then(function () { finish(open); }, function (e) {
+  createAdmin(open).then(function () { finish(open); }, function (e) {
     err(2, e.message);
   }).finally(function () { working(btn, null); });
 }
@@ -100,5 +95,5 @@ document.getElementById("wiz-copy").addEventListener("click", function () {
 });
 
 document.getElementById("wiz-finish").addEventListener("click", function () {
-  location.href = "/app";
+  location.href = "/admin";
 });

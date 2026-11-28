@@ -1,16 +1,17 @@
 """The signed-in person's own profile, preferences and password.
 
-``apply_settings`` is what PATCH /api/v1/me (people.py) and the older POST
-/settings both call: whichever fields are present change, the rest stay.
+``apply_settings`` is what PATCH /api/v1/me (people.py) calls: whichever
+fields are present change, the rest stay.
 """
 
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from flask import Blueprint, jsonify, request, session
-from flask_login import current_user, login_required, login_user
+from flask import Blueprint, jsonify
+from flask_login import current_user, login_required
 
 from . import people_status
-from .models import HANDLE_RE, User, db
+from .auth import bearer_token
+from .models import HANDLE_RE, ApiToken, User, db
 from .passwords import clean_auth
 from .validation import clean_name, json_body, refuse
 
@@ -76,18 +77,12 @@ def apply_settings(data: dict) -> User:
     return user
 
 
-@bp.post("/settings")
-@login_required
-def settings():
-    apply_settings(json_body())
-    return jsonify(ok=True)
-
-
-@bp.post("/account/password")
+@bp.post("/api/v1/me/password")
 @login_required
 def change_password():
-    """{current, new, key_backup}: both secrets derived by the page, and the
-    key backup sealed again under the new password, all or nothing."""
+    """{current, new, key_backup}: both secrets derived by the app, and the key
+    backup sealed again under the new password, all or nothing. The account's
+    other apps are signed out; the one asking carries on."""
     data = json_body()
     if not current_user.check_password(clean_auth(data.get("current"))):
         refuse("Your current password isn't right.", 403)
@@ -98,11 +93,10 @@ def change_password():
 
         user.key_backup = clean_backup(data.get("key_backup"))
     user.set_password(new)
+    token = bearer_token()
+    others = ApiToken.query.filter(ApiToken.user_id == user.id)
+    if token:
+        others = others.filter(ApiToken.token_hash != ApiToken.digest(token))
+    others.delete(synchronize_session=False)
     db.session.commit()
-    # Every other session of this account ends with the old password; this
-    # one carries on under the new one.
-    csrf = session.get("_csrf")
-    login_user(user, remember=bool(request.cookies.get("remember_token")))
-    if csrf:
-        session["_csrf"] = csrf
     return jsonify(ok=True)

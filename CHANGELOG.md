@@ -6,16 +6,25 @@ All notable changes to Flaq are documented here. The format follows
 
 ## Unreleased
 
+### Removed
+- **The web app.** Chat now happens only in the Flaq apps, starting with the desktop app for Linux: people add the server by its address there, and sign in or create an account. `/app`, `/login`, `/register` and the browser's notifications are gone. The browser is left with the setup wizard, the public page and the admin console
+
 ### Added
+- The apps can create an account on a server that takes new ones, and change a password
+- The admin console has its own sign-in at `/admin/login`, for admins, and a Sign out; the desktop app opens it already signed in
+- The public page says which server this is and how to join it from the app
+- Each server has its own key and an id made from it, which the apps keep, so a server answering at the same address with another key is noticed. Keep `server-key.pem` in backups of the data volume
+- `SIGN_UPS_PER_HOUR` limits the accounts the apps can create from one address
 - `PUBLIC_URL`: set to the server's HTTPS address, it sends anyone who opens Flaq over plain HTTP, at its LAN address too, to that address
 - The server's own name and icon, set in the admin console's Server settings, for the apps to tell servers apart
 - The API's list of signed-in apps marks the app asking (`current`), so an app can leave itself out of "sign out"
 
 ### Changed
+- Turnstile protects the admin console's sign-in only; the apps can't show it, so their sign-in and sign-up are limited by attempts from each address
 - The compose files are in the repository's `server/` directory: download `server/docker-compose.yml`. An install's own copy keeps working as it is
 
 ### Fixed
-- Opened over plain HTTP, the setup wizard, sign-in and unlocking say that Flaq needs HTTPS, instead of a browser error after the form is filled in
+- Opened over plain HTTP, the setup wizard and the admin console's sign-in say that Flaq needs HTTPS, instead of a browser error after the form is filled in
 
 ## [1.0.0] — 2026-11-27
 

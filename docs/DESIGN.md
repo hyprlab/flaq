@@ -2,16 +2,14 @@
 
 The interface comes from Hyprfeed's "electric editorial" design: Inter
 everywhere, true neutral greys, and one accent color spent sparingly; Flaq's
-accent is violet, `#5F35F3`. It is hand-written in the stylesheets in `static/css/`,
-linked in a fixed order: `tokens` (the fonts and every token), `base` (the
-reset, type, icons and controls), `layout` (the shell), `chat` (the
-conversation, messages, threads), `composer` (writing, autocomplete, the
-message toolbar), `overlays` (dialogs, toasts), `settings`, `pages` (sign-in,
-setup, errors), then one per feature: `panels` (channels, people and the list
-views), `emoji`, `media`, `search`. Each file's rules may override the ones
-before it. Icons are inline SVG from `icons.py`: `{{ icon("name") }}` in
-templates, `icon("name")` in JavaScript, which draws from a sprite the page
-carries once.
+accent is violet, `#5F35F3`. The apps draw it: the desktop app's tokens are
+in `clients/desktop/src/palette.rs`, its icons in `clients/desktop/assets/icons/`,
+and each view names the part of the design it draws. The server's browser
+pages (setup, the public page and the admin console) use the same tokens in
+`server/flaq/static/css/tokens.css`, then `base` (the reset, type, icons and
+controls), `pages` (the card pages and busy buttons), `console` (the console's
+navigation, avatars, toasts and settings rows) and `admin`. Their icons are
+inline SVG from `icons.py`, drawn from a sprite the page carries once.
 
 ## Principles
 
@@ -20,24 +18,25 @@ carries once.
   chip, focused field, the send button). Used anywhere else it stops meaning
   anything. Messages that mention you take `--highlight`, a warm yellow, so
   they read as "for you" rather than "selected".
-- **The conversation is the page.** It fills the window; the sidebar, the
-  message list and the thread pane each scroll on their own, and the page
-  itself never does.
+- **The conversation is the window.** It fills it; the sidebar, the message
+  list and the thread pane each scroll on their own, and the window itself
+  never does.
 - **Surfaces carry the hierarchy**, not borders and shadows: `--bg` for the
   page, `--panel` for the sidebar and quiet containers, `--surface` for cards
   and dialogs, `--field` for inputs.
 - **Motion explains where something went.** A dialog rises a little as it
   opens; the reaction drawer slides open from the reactions it already shows.
   Every animation is off under `prefers-reduced-motion`.
-- **Nothing shifts.** List rows keep their grid cells when a marker hides; the
-  settings window keeps its size between sections; the scrollbar gutter is
-  reserved so opening a dialog doesn't move the page.
-- **Self-contained.** Inter is embedded, icons are inline SVG, and nothing is
-  loaded from a CDN. Turnstile, when enabled, is the only third-party request.
+- **Nothing shifts.** List rows keep their places when a marker hides; the
+  settings window keeps its size between sections.
+- **Self-contained.** Inter is embedded, icons are SVG, and nothing is loaded
+  from a CDN. Turnstile, when enabled on the console's sign-in, is the only
+  third-party request.
 
 ## Tokens
 
-Set on `:root` and per theme on `html[data-theme="light"|"dark"]`.
+The same names in the desktop app's `Palette` (without the dashes) and, for
+the browser pages, on `:root` and per theme on `html[data-theme="light"|"dark"]`.
 
 | Token | Use |
 | --- | --- |
@@ -57,13 +56,12 @@ Set on `:root` and per theme on `html[data-theme="light"|"dark"]`.
 | `--highlight` | A message that mentions you, and one jumped to |
 | `--online` | The presence dot of someone active |
 
-To rebrand, change the accent tokens in `tokens.css`, in both themes (the dark
-theme uses a slightly different accent for contrast): `--accent`,
-`--accent-fill`, `--accent-ink`, `--accent-glow`, and `--wash`, which is the accent at low
-opacity. Then replace the icon files in `static/img/` (`icon-64.png` for the
-tab, `icon-128.png` for the mark in the page, `icon-192.png` and
-`icon-512.png` for installing, and `apple-touch-icon.png`, the tile alone on
-white for home screens and notifications), all made from one artwork.
+To rebrand, change the accent tokens in `palette.rs` and `tokens.css`, in both
+themes (the dark theme uses a slightly different accent for contrast):
+`accent`, `accent-fill`, `accent-ink`, `accent-glow`, and `wash`, which is the
+accent at low opacity. Then replace the icon files in
+`server/flaq/static/img/` and `clients/desktop/assets/img/`, all made from one
+artwork.
 
 ## Type
 
@@ -74,35 +72,22 @@ Long-form text uses `.prose` at 16.5px and 1.72.
 
 ## Components
 
-| Class | What it is |
+| Component | What it is |
 | --- | --- |
-| `.btn` + `--primary`, `--ghost`, `--danger`, `--block`, `--xs` | Buttons. One primary per view. |
-| `.iconbtn` + `--sm`, `--danger`, `.is-busy` | Square icon buttons; `.is-busy` spins the icon |
-| `.field`, `.field-label`, `.check`, `.hint`, `.form-error` | Form parts |
-| `.seg` | Segmented control over radio inputs, the chosen one in the accent |
-| `.theme-picker`, `.theme-chip` | Chip-style radio group |
-| `.chip`, `.chip--muted`, `.count`, `.count--accent`, `.title-chip` | Small labels and counters |
-| `.shell`, `.sidebar`, `.sidebar-head/-scroll/-foot` | The layout. The head and foot stay pinned; only the middle scrolls. |
-| `.navitem`, `.sidebar-label`, `.sidelist`, `.sideitem` | Sidebar rows. `.is-active` adds the `--selected` pill and a short rounded accent bar against its left edge, outside it. |
-| `.topbar`, `.context-title`, `.topbar-actions` | The sticky, blurred bar over the content |
-| `.searchpill`, `.viewswitch`, `.menu`/`.menubtn`/`.menupop`/`.menuopt` | Topbar controls |
-| `.av`, `.presence` | An avatar (a rounded square; initials on a hue from the id when there is no picture) and its presence dot |
-| `.sideitem.is-unread`, `.conv-icon` | Sidebar conversations: bold when unread, with a `#`, a lock, or a face |
-| `.msg`, `.msg--continued`, `.msg--mention`, `.msg--system`, `.msg-head`, `.msg-body`, `.msg-thread` | A message, grouped under its author's first, highlighted when it names you |
-| `.day-divider`, `.new-divider` | The sticky day label, and the line above the first unread message |
-| `.msgbar`, `.msgbar-btn`, `.msgmenu` | The toolbar over a hovered message, where the reaction drawer sits |
-| `.mention`, `.md-code`, `.md-pre` | Mentions and code in message text |
-| `.composer`, `.composer-tray`, `.composer-bar`, `.ac-pop`, `.ac-item` | Writing a message, attachments waiting to go, and autocomplete |
-| `.thread-pane` | The thread beside the conversation; over it under 1180px |
-| `.msg-body.is-locked` | A message waiting for its key, said plainly; it opens by itself when the key arrives |
-| `.unlock` | The one place a person is asked for their password after signing in: a browser that lost its keys |
-| `.typing`, `.offline-bar`, `.jump-recent` | Who is typing, the connection being lost, and the way back to the newest messages |
-| `.modal`, `.modal--wide`, `.modal-head`, `.modal-body` | Dialogs, built on `<dialog>` |
-| `.settings`, `.settings-nav`, `.settings-navitem`, `.settings-head`, `.settings-pane` | The settings window: a rail of sections beside the chosen one; on phones a list that slides into each section |
-| `.palette` and its parts | The Ctrl/Cmd+K quick switcher |
-| `.toast`, `.toast--error`, `.toast-action` | Confirmations under the topbar, with an optional action such as Undo in the accent: a dark pill in the light theme, a raised charcoal one in the dark, and a red one for an error in each |
-| `.about-hero`, `.tech-stack`, `.release-list` | The About section |
-| `.auth-card`, `.auth-mark`, `.flash`, `.wizard`, `.wiz-*`, `.error-code` | Sign-in, setup and error pages |
+| Buttons | Primary (one per view, the accent fill), ghost, and small; a busy button spins and says what it is doing |
+| Icon buttons | Square, for a toolbar or a row's actions |
+| Fields | A label over the input, a hint under it, an error in a sentence |
+| Chips and counts | Small labels, mention counts in the accent, unread counts in grey |
+| The server rail | The servers signed in to, like Discord's (`servers.rs`): a face each, a pill for the one on screen, a dot for unread |
+| The sidebar | The server's name, channels, direct messages and views; the head and foot stay pinned, only the middle scrolls |
+| Sidebar rows | The chosen one gets the `selected` pill and a short rounded accent bar against its left edge |
+| Avatars | A rounded square; initials on a hue from the id when there is no picture, and a presence dot |
+| Messages | Grouped under their author's first, highlighted when they name you; a day divider and a "New" line |
+| The composer | Writing a message, with `@` and `#` completion |
+| Dialogs | Over a scrim, closed with Escape or a click outside |
+| Settings | A rail of sections beside the chosen one, in one frame for the app's settings and a server's |
+| Toasts | A confirmation or an error, with an optional action such as Undo |
+| Card pages | The browser's setup, public page, sign-in and errors |
 
 ## Interface rules
 
@@ -117,25 +102,18 @@ Long-form text uses `.prose` at 16.5px and 1.72.
   dialog is kept for what can't be undone: deleting an account.
 - **Optimistic, then honest.** A toggle updates at once and rolls back with an
   error toast if the server refuses.
-- **Every screen has a URL.** The web app lives under `/app`: a conversation
-  is `/app/c/<id>`, its thread `/app/c/<id>/t/<thread>`, a message jumped to
-  `/app/c/<id>/m/<message>`, and every view has its own path; switching
-  screens doesn't reload the page. `/` is the server's public page and
-  `/admin` the admin console, each a page of its own.
-- **A reload keeps your place.** Refreshing brings back the dialog that was
-  open, as it was: the settings section and its scroll, the search query.
-  A half-written message is a draft kept per conversation and thread. Every `<dialog>` gets this by default (one with nothing to
-  remember simply reopens); `data-restore="off"` opts one out, and a dialog
-  with state registers `remember(id, {save, restore})` from `restore.js` in
-  its module. Only a reload restores; arriving at the page any other way
-  starts clean.
+- **The browser pages are few.** `/` is the server's public page, `/setup`
+  the first-run wizard and `/admin` the admin console; everything else is the
+  apps'.
+- **A restart keeps your place.** The app reopens on the servers and the
+  conversation it showed, and a half-written message is a draft kept per
+  conversation and thread.
 - **Keyboard first.** Moving between conversations has keys, the switcher opens
-  from anywhere, and focus is always visible (`:focus-visible` draws the
-  accent outline).
-- **Phones get the same app.** Under 1180px the thread pane opens over the
-  conversation; under 900px the sidebar becomes a drawer; under 700px settings
-  goes full screen as a list of sections, each opening with a Back button
-  (Escape goes back too), and the formatting buttons fold away.
+  from anywhere, and focus is always visible (the accent outline).
+- **Phones get the same design.** The phone apps will draw the same parts
+  for a narrow screen: the sidebar as its own screen, the thread over the
+  conversation, settings as a list of sections each with a Back button. The
+  browser pages already fit a phone.
 - **Encryption is invisible.** No screen mentions keys, epochs or envelopes.
   A person signs in with a password and reads their messages; the rare
   moments encryption shows (a message waiting for another member's app, a

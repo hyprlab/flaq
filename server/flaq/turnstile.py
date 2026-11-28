@@ -1,9 +1,9 @@
-"""Cloudflare Turnstile: a challenge on the sign-in and sign-up pages.
+"""Cloudflare Turnstile: a challenge on the admin console's sign-in page.
 
-Configured in Settings > Security. The TURNSTILE_* environment variables are
+Configured in the admin console's Security page. The TURNSTILE_* environment variables are
 the fresh-install default, as for every admin setting: once an admin turns
 Turnstile on or off in the app, the stored choice wins. Removing the feature
-is removing this module and its blueprint, the two verify_form() calls in
+is removing this module and its blueprint, the verify_form() call in
 auth.py, the Security pane, turnstile.js and the blocks in the auth templates.
 """
 
@@ -73,7 +73,7 @@ def siteverify(secret: str, token: str) -> tuple[bool, str | None]:
 
 
 def verify_form() -> bool:
-    """Check the sign-in or sign-up form's challenge, if Turnstile is on."""
+    """Check the sign-in form's challenge, if Turnstile is on."""
     keys = config()
     if keys is None:
         return True

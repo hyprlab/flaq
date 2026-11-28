@@ -3,14 +3,13 @@
 Shown exactly once: while the instance has zero users, every request is steered
 to /setup. The wizard creates the admin account, the first channels (#general
 and #random) and the initial instance settings in one POST, signs the admin
-in, and hands over to the app. There is
+in to the admin console, and hands over to it. There is
 no seeded account and no default password.
 """
 
 from flask import Blueprint, Flask, current_app, jsonify, redirect, render_template, request, url_for
 from flask_login import login_user
 
-from .keys import identity_json
 from .models import User, db, set_setting
 from .passwords import clean_auth
 from .validation import (
@@ -24,6 +23,8 @@ from .validation import (
 )
 
 bp = Blueprint("setup", __name__)
+
+NOT_SET_UP = "This server isn't set up yet. Its admin finishes setting it up in a browser, at its address."
 
 # What a fresh install may still reach: the wizard, its files, the health check.
 OPEN_BEFORE_SETUP = ("setup.wizard", "setup.submit", "static", "health.healthz", "tokens.prelogin")
@@ -50,6 +51,8 @@ def steer_to_setup():
     if request.endpoint in OPEN_BEFORE_SETUP:
         return None
     if needs_setup():
+        if request.path.startswith("/api/") or request.path.startswith("/.well-known/"):
+            return jsonify(error=NOT_SET_UP), 503
         return redirect(url_for("setup.wizard"))
     return None
 
@@ -93,7 +96,7 @@ def submit():
         set_setting("max_upload_mb", str(upload))
 
     current_app.extensions["setup_done"] = True
-    return jsonify(ok=True, user_id=admin.id, identity=identity_json(admin))
+    return jsonify(ok=True, user_id=admin.id)
 
 
 def first_channels() -> None:

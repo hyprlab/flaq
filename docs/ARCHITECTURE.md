@@ -1,11 +1,13 @@
 # Architecture
 
-Flaq is a Flask app that keeps a WebSocket open to every client, stores its
-data in PostgreSQL (or SQLite for a small install), and fans events out
-between web workers through Redis. Messages and files are end-to-end
-encrypted: the apps seal and open them, and the server stores and relays
-ciphertext it can't read. The web client is native JavaScript modules with no
-build step. This page is how the pieces fit and why.
+Flaq's Messaging Server is a Flask app that keeps a WebSocket open to every
+app, stores its data in PostgreSQL (or SQLite for a small install), and fans
+events out between web workers through Redis. Messages and files are
+end-to-end encrypted: the apps seal and open them, and the server stores and
+relays ciphertext it can't read. Its only browser pages are the first-run
+setup, the public page and the admin console. How apps reach a server with no
+domain of its own is [CONNECT.md](CONNECT.md). This page is how the pieces
+fit and why.
 
 ## Layout
 
@@ -50,28 +52,27 @@ server/flaq/
   unreads.py       unread and mention counts
   commands.py      slash commands
   conversations.py, messages.py, people.py, files.py, search.py, lists.py,
-  tokens.py, emoji.py, push.py,
-  instance.py                     the /api/v1 routes, by concern
-  notify.py        who to notify of a message, and Web Push
+  tokens.py, emoji.py, instance.py, bootstrap.py
+                   the /api/v1 routes, by concern; tokens.py signs apps in and up
+  serverkey.py     the server's own key, and the id the apps know it by
   site.py          the public page at /
-  main.py          the web client's pages under /app and the bootstrap they embed
   admin_pages.py   the admin console's pages under /admin; admin.py has its JSON routes
-  account.py, admin.py, auth.py, setup.py, turnstile.py, health.py, cli.py
+  auth.py          who is signed in: apps by token, the console by cookie, its sign-in
+  account.py, admin.py, setup.py, turnstile.py, health.py, cli.py
   worker.py        periodic work: expiring statuses, pruning unsent uploads
-  static/js/       one module per feature; app.js imports them; e2e-*.js and
-                   outgoing.js are the end-to-end encryption
-  static/css/      tokens, base, layout, chat, composer, overlays, settings, pages, panels, emoji, media, search,
-                   notify, admin
-  templates/       the app shell and its partials, site (the public page), admin (the
-                   console), auth, setup, error
+  static/js/       the browser pages' modules: admin*.js, wizard.js, e2e-auth.js (the
+                   console's sign-in), and e2e-identity.js, which derives from a password
+  static/css/      tokens, base, pages, console, admin
+  templates/       site (the public page), admin (the console), auth (its sign-in),
+                   setup, error
 server/gunicorn.conf.py   gevent workers; how many depends on Redis
-server/tests/      pytest; server/tests/browser drives the app in Chromium
+server/tests/      pytest; server/tests/browser drives the browser pages in Chromium
 ```
 
 ## The shape of a running instance
 
 ```
-browser / desktop / phone ──HTTPS──▶ reverse proxy ──▶ gunicorn (gevent)
+desktop / phone app ──HTTPS──▶ reverse proxy ──▶ gunicorn (gevent)
         ▲                                               worker 1 ─┐
         └──────────── WebSocket /api/v1/ws ─────────────worker 2 ─┤── PostgreSQL (data)
                                                          ...      └── Redis (events, presence)
@@ -121,59 +122,55 @@ survives a password reset. The server's part is bookkeeping it can check
 without reading: who must receive an epoch, who may share one, what is
 waiting to be shared.
 
-**The client reads plaintext; one module opens it.** Every API answer and
-every socket event passes through `e2e-open.js` before any view sees it, so
-the message list, threads, search results and notifications read `m.text` as
-if nothing were encrypted, and a message whose key arrives later opens and
-redraws itself. Sending goes the other way through `outgoing.js`, which also
-does what the server used to do with text it could read: turning `@name` into
-a mention token, and declaring who is mentioned so the server can badge and
-notify them.
+**The app reads plaintext; one module opens it.** In the apps' core
+(`crates/flaq-core`), every answer and socket event is opened before a view
+sees it (`conversation.rs`), so views read text as if nothing were
+encrypted, and a message whose key arrives later opens and redraws itself.
+Sending goes the other way (`outgoing.rs`), which also does what the server
+used to do with text it could read: turning `@name` into a mention token,
+and declaring who is mentioned so the server can badge and notify them.
 
 **A reference implementation in Python.** `tools/flaqcrypto.py` follows the
-specification line by line. The tests use it to act as real clients, a
-browser test holds the web client's WebCrypto code to it byte for byte, and
-the desktop app's core is held to it the same way, in both directions
-(`tools/crypto-vectors.py`), and the phone apps will be.
+specification line by line. The tests use it to act as real apps, the apps'
+core is held to it byte for byte in both directions
+(`tools/crypto-vectors.py`), and a browser test holds the admin console's
+password derivation to it.
 
 **Mentions are tokens.** A message holds `<@7>`, `<#3>`, `<!here>`, as
 Slack does, so renaming a person or a channel never breaks an old message.
 Apps draw the tokens with today's names, and turn what was typed into tokens
 before sealing.
 
-**A native desktop app, not a browser in a box.** The desktop app draws
-the web client's interface with GPUI, Zed's GPU-accelerated framework, rather
-than Electron: one Rust binary of a few tens of megabytes that starts at once
-and idles in little memory. Everything without a screen lives in
-`flaq-core`, so the Linux, macOS and Windows builds share it, and its network
-calls run on a Tokio runtime of their own that the views await. A native app
-also closes the gap a web client can't: its code doesn't come from the
-server it talks to.
+**Apps only, no web client.** Chat happens only in native apps. Their code
+doesn't come from the server they talk to, so a compromised server can't
+hand anyone a client that leaks keys, which a web client can never promise;
+and with no browser to serve, a server needs no public certificate to be
+reached ([CONNECT.md](CONNECT.md)). The desktop app draws the interface with
+GPUI, Zed's GPU-accelerated framework, rather than Electron: one Rust binary
+of a few tens of megabytes that starts at once and idles in little memory.
+Everything without a screen lives in `crates/flaq-core`, so the Linux, macOS
+and Windows builds, and later the phone apps, share it; its network calls run
+on a Tokio runtime of their own that the views await.
 
-**One API for every client.** The web client uses exactly the `/api/v1`
-routes the desktop and phone apps will use ([API.md](API.md)). The web client
-signs in with the session cookie and sends a CSRF header; the native apps send
-a bearer token, which needs no CSRF token because a browser never attaches it
-to a forged request.
+**One API for every app.** The apps use the `/api/v1` routes
+([API.md](API.md)) with a bearer token, which needs no CSRF token because a
+browser never attaches it to a forged request. Only the admin console signs in
+with a session cookie and sends a CSRF header, and only an admin can.
 
-**The page embeds its starting state.** `main.bootstrap()` (the people, your
-conversations with their unread counts, presence, saves) is rendered into the
-page as JSON, so the first screen draws without a round trip. After that the
-client switches screens itself and every screen has a URL.
-
-**Feature modules plug into the core through hooks.** The client's core
-(the message list, the composer, threads) doesn't import reactions, files,
-the emoji picker or notifications; they register with `hooks.js` (`provide`)
-and the core asks (`run`, `first`). Removing a feature is removing its module
-and its line in `app.js`.
+**One answer to start from.** `GET /api/v1/bootstrap` (the people, your
+conversations with their unread counts, presence, saves, the server's name
+and icon) draws an app's first screen in one round trip; after that the
+socket keeps it current.
 
 **No migration framework.** Schema changes are steps in `migrate()`, each
 guarded by an inspection of the schema, run at every boot and safe to run
 twice. New steps go at the end and old ones are never edited.
 
-**Server-rendered pages, native JavaScript modules.** Nothing is compiled,
-so what is in the repository is what runs. `base.html` renders an import map
-that versions every module, so a redeploy is never served from a stale cache.
+**Server-rendered pages, native JavaScript modules.** The browser pages are
+few and compiled from nothing, so what is in the repository is what runs.
+Each page names its entry module; `base.html` renders an import map that
+versions every module and preloads the entry's, so a redeploy is never
+served from a stale cache.
 
 **The first account is the admin.** No seeded account and no default
 password; while there are no users every request goes to `/setup`, which also
@@ -183,27 +180,26 @@ makes #general and #random.
 
 | A change | Goes in |
 | --- | --- |
-| An API route | The blueprint for its concern (`conversations.py`, `messages.py`, `people.py`, `files.py`, `search.py`, `lists.py`, `tokens.py`, `emoji.py`, `push.py`, `instance.py`); a new blueprint joins `BLUEPRINTS` in `__init__.py`; a new route, `server/tests/snapshots/routes.txt`; the route, [API.md](API.md) |
+| An API route | The blueprint for its concern (`conversations.py`, `messages.py`, `people.py`, `files.py`, `search.py`, `lists.py`, `tokens.py`, `emoji.py`, `instance.py`, `bootstrap.py`); a new blueprint joins `BLUEPRINTS` in `__init__.py`; a new route, `server/tests/snapshots/routes.txt`; the route, [API.md](API.md) |
 | What a change sets off (events, mentions, counts) | The service module: `messaging.py`, `actions.py`, `channels.py`, `people_status.py` |
-| A socket event | Published with `events.py` after the commit; handled in `static/js/live.js`; listed in [API.md](API.md#events) |
+| A socket event | Published with `events.py` after the commit; handled in the desktop app's `live.rs`; listed in [API.md](API.md#events) |
 | A permission rule | `access.py`; who may receive or share a key, `epochs.py` |
-| Anything about the encryption | [ENCRYPTION.md](ENCRYPTION.md) first, then `tools/flaqcrypto.py` and the `e2e-*.js` modules together, with `server/tests/browser/test_e2e_interop.py` holding them to each other |
+| Anything about the encryption | [ENCRYPTION.md](ENCRYPTION.md) first, then `tools/flaqcrypto.py` and `crates/flaq-core` together, with `crates/flaq-core/tests/vectors.json` (`tools/crypto-vectors.py`) holding them to each other |
+| Anything about reaching a server | [CONNECT.md](CONNECT.md) first |
 | A JSON shape | `serialize.py` |
 | A model or a column | `models/<concern>.py`; a column on an existing table also needs a migration step |
 | A migration step | The end of `migrate()` in `migrations.py`, inside its `fmt: off` fence |
 | A validation rule or refusal | `validation.py` when more than one route checks it; the route's module otherwise |
-| A per-user preference | A `User` column, a migration step, `account.apply_settings`, `serialize.me_json`, a control in its settings pane |
+| A per-user preference | A `User` column, a migration step, `account.apply_settings`, `serialize.me_json`, [API.md](API.md), and its control in the apps' settings |
 | An admin setting | `INSTANCE_SETTINGS` in `admin.py`, its field in `templates/admin/settings.html` and its id in `static/js/admin.js` |
 | A page of the admin console | A row in `SECTIONS` and a view in `admin_pages.py`, and `templates/admin/<name>.html` extending `admin/base.html` |
-| A settings section | A row in `settings_sections` in `partials/settings.html`, and `partials/settings/<id>.html` |
-| A dialog | A partial in `templates/partials/`, included by `partials/dialogs.html`; its behavior in its JavaScript module |
-| A client feature | One module in `static/js/` that registers its hooks, imported by `app.js` |
-| An icon | `icons.py`: `{{ icon("name") }}` in templates, `icon("name")` from `static/js/icons.js` |
+| A browser page's script | Its own entry module in `static/js/`, set as `entry` in its template |
+| An icon | `icons.py`: `{{ icon("name") }}` in templates, `icon("name")` from `static/js/icons.js`; the desktop app's in `clients/desktop/assets/icons/` |
 | A style | The stylesheet for its part, linked in order by `base.html` |
 | Periodic work | `_work()` in `worker.py` |
 | A command | `cli.py` |
-| A test | `server/tests/test_<concern>.py`; behavior in the browser in `server/tests/browser/` |
-| A desktop feature | Its network and encryption side in `crates/flaq-core`, its view in `clients/desktop`, named after the web client's module or stylesheet it mirrors ([DESKTOP.md](DESKTOP.md#layout)) |
+| A test | `server/tests/test_<concern>.py`; the browser pages in `server/tests/browser/` |
+| A desktop feature | Its network and encryption side in `crates/flaq-core`, its view in `clients/desktop` ([DESKTOP.md](DESKTOP.md#layout)) |
 
 The sizes are enforced, not hoped for: no file over 300 lines of Python,
 JavaScript or CSS or 200 of a template, no function over 50 lines or
@@ -224,11 +220,10 @@ them on every commit and in CI ([CONTRIBUTING.md](CONTRIBUTING.md#checks)).
    root and follows, moves the author's read position, stores the search
    hashes, and commits.
 5. `message.new` is published to every member. Each worker's broker delivers
-   it to the sockets it holds; the sender's client swaps its drawn copy for
+   it to the sockets it holds; the sender's app swaps its drawn copy for
    the real one by `local_id`.
-   Each app opens it with its own copy of the epoch's key.
-6. `notify.message_posted` sends Web Push to members who have no open socket
-   and want to hear about it, with the cipher for their browser to open.
+   Each app opens it with its own copy of the epoch's key, and notifies by its
+   person's settings.
 
 ## Where state lives
 
@@ -236,10 +231,10 @@ them on every commit and in CI ([CONTRIBUTING.md](CONTRIBUTING.md#checks)).
 | --- | --- |
 | PostgreSQL (or `flaq.db` in `DATA_DIR`) | Everything durable; messages as ciphertext, keys only as envelopes and password-sealed backups |
 | `DATA_DIR/files/` | Uploaded files, sealed by the apps |
-| `DATA_DIR/.secret_key`, the VAPID key | Generated on first start unless set in the environment |
-| Each browser's IndexedDB | That person's private keys, which can't be exported, and the conversation keys opened so far; emptied at sign-out |
+| `DATA_DIR/.secret_key`, `DATA_DIR/server-key.pem` | Generated on first start; the secret key unless set in the environment. The server key is the server's id: keep it in backups |
+| Each app's own storage | That person's token and private keys, readable only by them (`~/.config/flaq/accounts.json` for the desktop app); emptied at sign-out |
 | Redis | Events in flight and presence; nothing durable |
-| The session cookie | The signed-in user and the CSRF token |
+| The admin console's session cookie | The signed-in admin and the CSRF token |
 
 Backing up an instance is backing up the database and the data volume
 ([DOCUMENTATION.md](DOCUMENTATION.md#backups)).

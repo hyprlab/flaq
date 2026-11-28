@@ -1,6 +1,5 @@
-/* Toasts: a confirmation or an error under the topbar, with an optional
- * action such as Undo. */
-import { openDialogElement } from "./dom.js";
+/* Toasts: a confirmation or an error at the top of the page, with an
+ * optional action such as Undo. */
 
 var toastTimer, toastLeaveTimer;
 
@@ -18,10 +17,6 @@ function dismissToast(el) {
 export function toast(message, actionLabel, actionFn, isError) {
   var el = document.getElementById("toast");
   if (!el) return;
-  // A modal <dialog> paints above everything outside it, so a toast raised
-  // while a dialog is open has to live inside it to be seen at all.
-  var host = openDialogElement() || document.body;
-  if (el.parentNode !== host) host.appendChild(el);
   clearTimeout(toastTimer);
   clearTimeout(toastLeaveTimer);
   el.classList.remove("is-leaving");
@@ -43,17 +38,3 @@ export function toast(message, actionLabel, actionFn, isError) {
 }
 
 export function toastError(err) { toast(err.message || String(err), null, null, true); }
-
-// Carries a toast across a reload, for changes the page has to be rebuilt for.
-export function reloadWith(message) {
-  try { sessionStorage.setItem("app-toast", message); } catch (_) {}
-  location.reload();
-}
-
-try {
-  var pending = sessionStorage.getItem("app-toast");
-  if (pending) {
-    sessionStorage.removeItem("app-toast");
-    setTimeout(function () { toast(pending); }, 250);
-  }
-} catch (_) {}

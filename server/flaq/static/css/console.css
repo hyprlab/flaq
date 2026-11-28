@@ -1,0 +1,80 @@
+/* What the admin console, setup and the public page share that isn't a base
+ * component: its navigation, people's avatars, toasts, the labels and rows of
+ * its settings, and the public page's join box. */
+
+/* Navigation */
+.nav-primary { display: flex; flex-direction: column; gap: 2px; }
+.navitem {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  padding: 8px 10px; border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 500; color: var(--muted);
+  transition: background .15s, color .15s;
+}
+.navitem svg { width: 18px; height: 18px; }
+.navitem:hover { color: var(--ink); background: var(--hover); }
+.navitem.is-active { color: var(--ink); font-weight: 650; background: var(--selected); }
+.navitem.is-active::before {
+  content: ""; position: absolute; left: -3px; top: 20%; bottom: 20%;
+  width: 3px; border-radius: 99px; background: var(--accent);
+}
+
+/* Avatars: a picture, or initials on the person's hue */
+.av {
+  --av: 36px;
+  position: relative; flex: none; display: inline-grid; place-items: center;
+  width: var(--av); height: var(--av); border-radius: calc(var(--av) * .26);
+  background: hsl(var(--av-hue, 262) 52% 52%); color: #fff;
+  font-size: calc(var(--av) * .38); font-weight: 700; letter-spacing: -.02em;
+  user-select: none;
+}
+.av img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+
+/* Toasts */
+.toast {
+  position: fixed; left: 50%; top: calc(var(--topbar-h) + 12px); transform: translateX(-50%);
+  z-index: 100;
+  background: var(--ink); color: var(--bg);
+  font-size: 13.5px; font-weight: 600;
+  padding: 10px 18px; border-radius: 99px; box-shadow: var(--shadow-2);
+  animation: toast-in .25s ease both;
+}
+@keyframes toast-in { from { transform: translate(-50%, -10px); opacity: 0; } }
+.toast.is-leaving { animation: toast-out .25s ease forwards; }
+@keyframes toast-out { to { transform: translate(-50%, -16px); opacity: 0; } }
+.toast--error { background: var(--danger); color: #fff; }
+html[data-theme="dark"] .toast { background: #353535; color: var(--ink); box-shadow: var(--shadow-2), 0 0 0 1px var(--line-strong); }
+html[data-theme="dark"] .toast--error { background: #4E2320; color: #FFE1DD; box-shadow: var(--shadow-2), 0 0 0 1px #6E302B; }
+.toast-action {
+  margin-left: 12px; color: var(--accent); font-weight: 750; font-size: 13px;
+  text-transform: uppercase; letter-spacing: .05em;
+}
+
+/* Settings rows */
+.setting-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.setting-label--spaced { margin-top: 22px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.profile-photo-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.profile-upload { cursor: pointer; }
+.profile-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn--xs svg { width: 15px; height: 15px; }
+.pref-row { align-items: flex-start; margin-bottom: 10px; line-height: 1.45; overflow-wrap: anywhere; }
+.pref-row input { margin-top: 2px; flex: none; }
+.pref-row b { display: block; color: var(--ink); font-weight: 620; }
+.manage-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.manage-title { font-size: 14px; font-weight: 620; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.manage-sub { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.hint code, .pref-row code { font-family: var(--mono); font-size: .92em; background: var(--field); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+.link { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 2px; }
+
+/* The public page: the server's face, and how to join from the app */
+.site-face {
+  display: inline-grid; place-items: center; width: 64px; height: 64px; overflow: hidden;
+  border-radius: 18px; background: var(--accent); color: #fff; font-size: 26px; font-weight: 800;
+}
+.site-face img { width: 100%; height: 100%; object-fit: cover; }
+.site-join { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 18px; text-align: center; }
+.site-step { font-size: 14px; line-height: 1.5; color: var(--muted); text-wrap: balance; }
+.site-address {
+  font-family: var(--mono); font-size: 14px; color: var(--ink); background: var(--field);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; overflow-wrap: anywhere;
+}

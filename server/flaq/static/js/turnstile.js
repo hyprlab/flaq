@@ -46,8 +46,8 @@ function setTurnstileStatus(status) {
   document.getElementById("ts-status-text").textContent = status.on
     ? (status.source === "environment"
         ? "From the TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY environment variables. Keys saved here take over from them."
-        : "Sign-in and sign-up show a challenge.")
-    : "Sign-in and sign-up have no challenge.";
+        : "The admin console's sign-in shows a challenge.")
+    : "The admin console's sign-in has no challenge.";
   document.getElementById("ts-off").hidden = !status.on;
   tsForm.querySelector("#ts-verify .btn-label").textContent =
     status.on ? "Verify and save the keys" : "Verify and turn on";

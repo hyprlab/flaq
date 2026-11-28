@@ -58,8 +58,9 @@ change instead. The same test pins it.
 `server/tests/snapshots/migrations.txt`; a new step goes at the end of `migrate()`
 and joins the snapshot when it ships.
 
-**The visual comparison** checks screenshots of every page and settings
-section, at four widths in both themes, against `server/tests/browser/baselines/`.
+**The visual comparison** checks screenshots of every browser page (setup,
+the public page, the console's sign-in and the admin console), on the
+desktop and a phone in both themes, against `server/tests/browser/baselines/`.
 When a change is meant to change the look, run
 `UPDATE_BASELINES=1 .venv/bin/python -m pytest server/tests/browser/test_visual.py`,
 look at the new screenshots, and commit them with the change. A change of

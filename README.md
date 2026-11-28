@@ -14,43 +14,49 @@ Flaq is private messaging you run yourself, for friends, family, a club or
 any group: channels, direct messages, threads, reactions and files, delivered
 live, and end-to-end encrypted, so not even the server it runs on can read
 them. Nobody handles keys: a password unlocks everything on any device, and
-other members' apps quietly share what a newcomer needs to read the history. It runs in Docker with PostgreSQL and
-Redis beside it, and holds hundreds of people connected at once. The web app
-works in any modern browser; a native desktop app for Linux is under way
-([DESKTOP.md](docs/DESKTOP.md)), with phone apps planned on the same
-[API](docs/API.md).
+other members' apps quietly share what a newcomer needs to read the history.
+
+Flaq has three parts:
+
+- **The Messaging Server** (`server/`) keeps a group's encrypted messages
+  and files and passes them on live. It runs in Docker with PostgreSQL and
+  Redis, holds hundreds of people connected at once, and has an admin
+  console in the browser. It never sees a message, a file or a password.
+- **The apps** are where people read and write. The desktop app for Linux
+  (`clients/desktop/`, [DESKTOP.md](docs/DESKTOP.md)) comes first; phone apps
+  follow on the same [API](docs/API.md). An app signs in to any number of
+  servers, and creates an account on a server that takes new ones.
+- **Flaq Connect** is an optional directory for servers without a domain of
+  their own, such as one on a computer at home. It helps apps find and reach
+  them without any message passing through it
+  ([CONNECT.md](docs/CONNECT.md)). A server behind its own domain and reverse
+  proxy doesn't need it.
 
 ## Features
 
 - **Channels**, public and private, with topics, descriptions, pins, member
-  management, archiving, and a channel browser
-- **Direct and group messages**, and a note to self
-- **Threads**, with replies that can also go to the channel, and a Threads
-  view of everything you follow
-- **Reactions** from a hover drawer of your favorites or the full emoji
-  picker, and custom emoji
-- **Files of every kind**: drag and drop, paste, progress, image previews, a
-  viewer, video and audio that play in place
-- **Formatting** (bold, italic, strike, code, quotes), @mentions, @here,
-  @channel, #channel links, emoji shortcodes, and slash commands
-- **Notifications** in the browser, also when Flaq is closed (Web Push), per
-  conversation, with Do Not Disturb, sounds and unread badges
-- **Presence and status**: active and away, a status with an emoji that
-  clears itself
-- **Search** with `from:`, `in:`, `has:` and dates, a quick switcher (Ctrl K)
-  and keyboard shortcuts for moving around
-- **Saved items**, **Activity** (mentions and reactions), edit and delete,
-  mark unread, typing indicators, drafts kept per conversation
+  management and archiving; **direct and group messages**, and a note to self
+- **Threads**, **reactions** and custom emoji, **files of every kind**,
+  formatting, @mentions, #channel links and slash commands
+- **Presence and status**, Do Not Disturb, unread and mention counts, saved
+  items and an Activity list
+- **Search** with `from:`, `in:`, `has:` and dates, over messages the server
+  can't read
 - **End-to-end encryption** of messages, files and search, without keys or
   codes for anyone to manage; history stays readable after a password reset,
-  and a safety code to compare when it matters
+  and a security code to compare when it matters
   ([ENCRYPTION.md](docs/ENCRYPTION.md))
 - **An admin console** at `/admin`: people, deactivation, password resets,
-  registration, upload limits, Turnstile; a first-run wizard; light and dark
-  themes
-- **A public page** at `/` for the server, with the web app at `/app`
+  sign-up, upload limits, the server's name and icon, Turnstile; a first-run
+  wizard
+- **Several servers in one app**, like Discord's server list
 
-## Install with Docker Compose
+The server and its API have all of these. The desktop app has conversations,
+sending, the server list, status, settings and the lists so far; threads,
+reactions, files and search in it are next
+([DESKTOP.md](docs/DESKTOP.md#what-it-does-so-far)).
+
+## Install the server with Docker Compose
 
 ```sh
 curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/server/docker-compose.yml
@@ -58,9 +64,9 @@ docker compose up -d
 ```
 
 Then open http://localhost:8105. The first visit opens the setup wizard;
-after it, `/` is the server's public page, `/app` the web app and `/admin`
-the admin console.
-Serve Flaq over HTTPS before anyone uses it, as
+after it, `/` is the server's public page and `/admin` the admin console.
+People join by adding the server's address in the Flaq app. Serve it over
+HTTPS before anyone uses it, as
 [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md) describes.
 
 ## Documentation
@@ -71,6 +77,8 @@ Serve Flaq over HTTPS before anyone uses it, as
 | [Architecture](docs/ARCHITECTURE.md) | How the pieces fit, and why |
 | [API](docs/API.md) | HTTP and WebSocket, for the native apps |
 | [Encryption](docs/ENCRYPTION.md) | What is encrypted, and what that protects against |
+| [Connect](docs/CONNECT.md) | Reaching a server with no domain, and who learns its address |
+| [Desktop app](docs/DESKTOP.md) | What it does, building and packaging it |
 | [Contributing](docs/CONTRIBUTING.md) | Commits, prose style, tests |
 | [Releasing](docs/RELEASING.md) | Versions, the beta and stable channels |
 | [Changelog](CHANGELOG.md) | What changed in each release |

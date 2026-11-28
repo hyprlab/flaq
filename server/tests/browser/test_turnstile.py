@@ -1,4 +1,4 @@
-"""Turnstile, set up in Settings > Security, with Cloudflare stubbed: the
+"""Turnstile on the admin console's sign-in, set up on its Security page, with Cloudflare stubbed: the
 widget script by fake_turnstile.js, siteverify by serve.py."""
 
 import re
@@ -12,7 +12,7 @@ from .conftest import ADMIN, Api
 @pytest.fixture()
 def page(new_page, api):
     page = new_page(api, stub_cloudflare=True)
-    page.goto("/app")
+    page.goto("/admin")
     return page
 
 
@@ -32,7 +32,7 @@ def test_turning_it_on_and_off(page):
     page.on("request", lambda r: requested.append(r.url) if "challenges.cloudflare.com" in r.url else None)
     security(page)
     expect(page.locator("#ts-chip")).to_have_text("Off")
-    expect(page.locator("#ts-status-text")).to_have_text("Sign-in and sign-up have no challenge.")
+    expect(page.locator("#ts-status-text")).to_have_text("The admin console's sign-in has no challenge.")
     expect(page.locator("#ts-off")).to_be_hidden()
     assert requested == []  # nothing is loaded until it is needed
     turn_on(page)
@@ -42,7 +42,7 @@ def test_turning_it_on_and_off(page):
     assert calls[0] == ["render", "site-key-1", "light"]
     expect(page.locator("#ts-chip")).to_have_text("On")
     expect(page.locator("#ts-chip")).not_to_have_class(re.compile("chip--muted"))
-    expect(page.locator("#ts-status-text")).to_have_text("Sign-in and sign-up show a challenge.")
+    expect(page.locator("#ts-status-text")).to_have_text("The admin console's sign-in shows a challenge.")
     expect(page.locator("#ts-verify .btn-label")).to_have_text("Verify and save the keys")
     expect(page.locator("#ts-secret")).to_have_value("")
     expect(page.locator("#ts-secret")).to_have_attribute(
@@ -122,9 +122,9 @@ def test_cloudflare_out_of_reach(page):
 
 
 def test_the_dark_theme_gets_a_dark_widget(new_page, api):
-    api.post("/settings", {"theme": "dark"})
+    api.send("PATCH", "/api/v1/me", {"theme": "dark"})
     page = new_page(api, stub_cloudflare=True)
-    page.goto("/app")
+    page.goto("/admin")
     security(page)
     turn_on(page)
     expect(page.locator("#toast")).to_have_text("Turnstile is on")
@@ -136,12 +136,12 @@ def test_sign_in_with_the_challenge_on(page, new_page, server):
     turn_on(page)
     expect(page.locator("#toast")).to_have_text("Turnstile is on")
     stranger = new_page(stub_cloudflare=True)
-    stranger.goto("/login")
+    stranger.goto("/admin/login")
     expect(stranger.locator(".cf-turnstile")).to_have_attribute("data-sitekey", "site-key-1")
     stranger.fill('input[name="username"]', ADMIN["username"])
     stranger.fill('input[name="password"]', ADMIN["password"])
     stranger.get_by_role("button", name="Sign in").click()
-    expect(stranger).to_have_url(server.url + "/app")
+    expect(stranger).to_have_url(server.url + "/admin")
 
 
 def test_a_refused_challenge_blocks_sign_in(page, new_page, server):
@@ -150,12 +150,10 @@ def test_a_refused_challenge_blocks_sign_in(page, new_page, server):
     expect(page.locator("#toast")).to_have_text("Turnstile is on")
     stranger = new_page(stub_cloudflare=True)
     stranger.add_init_script("window.__turnstileMode = 'refuse'")
-    stranger.goto("/register")
-    stranger.fill('input[name="name"]', "New Person")
-    stranger.fill('input[name="username"]', "new@example.com")
-    stranger.fill('input[name="password"]', "password1")
-    stranger.fill('input[name="confirm"]', "password1")
-    stranger.get_by_role("button", name="Create account").click()
+    stranger.goto("/admin/login")
+    stranger.fill('input[name="username"]', ADMIN["username"])
+    stranger.fill('input[name="password"]', ADMIN["password"])
+    stranger.get_by_role("button", name="Sign in").click()
     error = stranger.locator(".auth-form .form-error")
     expect(error).to_have_text("The check that you're a person didn't go through. Try again.")
     # Its answer is spent: the widget is asked for a new one.
@@ -167,7 +165,6 @@ def test_with_the_challenge_off_the_script_is_not_loaded(new_page, server):
     page = new_page()
     requested = []
     page.on("request", lambda r: requested.append(r.url) if "cloudflare" in r.url else None)
-    page.goto("/login")
+    page.goto("/admin/login")
     expect(page.locator(".cf-turnstile")).to_have_count(0)
-    page.goto("/register")
     assert requested == []

@@ -1,12 +1,9 @@
-/* What every form that takes a password shares: sign-in, sign-up, setup,
- * unlocking, changing a password, and an admin choosing one for someone.
- * The server never sees a password, so its rules are checked here. */
+/* What every form that takes a password shares: the console's sign-in,
+ * setup, and an admin choosing one for someone. The server never sees a
+ * password, so its rules are checked here, as the apps check them. */
 import { setBusy } from "./api.js";
-import { load } from "./e2e-store.js";
 
-export var MIN_PASSWORD = 8;
-export var NO_STORAGE = "This browser won't let Flaq keep your keys, which happens in some private windows. " +
-  "Open Flaq in a normal window instead.";
+var MIN_PASSWORD = 8;
 export var NOT_SECURE = "Flaq can only encrypt on a page opened over HTTPS, and this one was opened over plain HTTP. " +
   "Open Flaq at its https:// address. If the server doesn't have one yet, its admin needs to set up HTTPS first.";
 
@@ -22,12 +19,9 @@ export function newPasswordProblem(password, confirm) {
   return null;
 }
 
-// Before anything is derived or sealed: a page that can encrypt, and a
-// browser that will keep the keys (IndexedDB). Throws, worded for a person.
-export async function canHoldKeys() {
+// Before anything is derived: a page that can. Throws, worded for a person.
+export function canDerive() {
   if (!secure()) throw new Error(NOT_SECURE);
-  var stores = await load("identity", "me").then(function () { return true; }, function () { return false; });
-  if (!stores) throw new Error(NO_STORAGE);
 }
 
 // A button busy with a step that takes a moment (deriving from a password

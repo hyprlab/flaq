@@ -1,6 +1,7 @@
 {# The admin console's frame: a rail of sections (admin_pages.SECTIONS) and
    the page. Each section's template extends this and fills "page". #}
 {% extends "base.html" %}
+{% set entry = "admin.js" %}
 {% block title %}{{ title }} · Admin · {{ app_name }}{% endblock %}
 {% block bodyclass %}admin-body{% endblock %}
 {% block body %}
@@ -13,9 +14,10 @@
         <span class="wordmark">{{ app_name }}</span>
         <span class="chip chip--muted">Admin</span>
       </a>
-      <a class="btn btn--ghost admin-back" href="{{ url_for('main.index') }}">
-        {{ icon("back") }}<span>Back to {{ app_name }}</span>
-      </a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="admin-back">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn btn--ghost" type="submit">{{ icon("sign-out") }}<span>Sign out</span></button>
+      </form>
     </div>
     <div class="nav-primary admin-nav">
       {% for href, name, label, icon_name in nav %}

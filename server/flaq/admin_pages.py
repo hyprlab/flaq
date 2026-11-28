@@ -1,16 +1,17 @@
 """The admin console at /admin: one server-rendered page per concern, for
-admin accounts only. The JSON routes these pages call stay in admin.py and
-turnstile.py, so native apps and scripts can use them too.
+admin accounts only, signed in at /admin/login (auth.py) or opened from an
+app already signed in (/admin/enter). The JSON routes these pages call stay
+in admin.py and turnstile.py, so apps and scripts can use them too.
 
     /admin            the overview: the numbers and how the server runs
     /admin/people     accounts: add, deactivate, reset a password, make admin
     /admin/settings   sign-up, the largest upload, background work
-    /admin/security   Cloudflare Turnstile on sign-in and sign-up
+    /admin/security   Cloudflare Turnstile on the console's sign-in
 """
 
 from flask import Blueprint, current_app, render_template, url_for
 
-from . import admin, instance, turnstile
+from . import admin, instance, serverkey, turnstile
 from .auth import registration_open
 from .models import db, int_setting
 from .security import admin_required
@@ -43,7 +44,9 @@ def _runtime() -> list[tuple[str, str]]:
         ("Live updates", "Shared through Redis" if redis else "Within one process"),
         (
             "Sign-up",
-            "Open to anyone with the address" if registration_open() else "Closed; admins add people",
+            "Open: anyone with the address can create an account in the app"
+            if registration_open()
+            else "Closed; admins add people",
         ),
         ("Turnstile", "On" if turnstile.status()["on"] else "Off"),
     ]
@@ -52,7 +55,7 @@ def _runtime() -> list[tuple[str, str]]:
 @bp.get("")
 @admin_required
 def overview():
-    return _page("overview", stats=admin.stats(), runtime=_runtime())
+    return _page("overview", stats=admin.stats(), runtime=_runtime(), server_id=serverkey.server_id())
 
 
 @bp.get("/people")

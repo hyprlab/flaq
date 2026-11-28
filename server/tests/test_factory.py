@@ -53,17 +53,16 @@ def test_the_globals_every_template_reads(app):
     with app.test_request_context():
         out = render_template_string(
             "{{ app_name }}|{{ app_tagline }}|{{ app_version }}|{{ app_package }}|{{ source_url }}|"
-            "{{ allow_registration }}|{{ turnstile_site_key }}|{{ csrf_token()|length }}|"
-            "{{ app_changelog()[0].version }}"
+            "{{ allow_registration }}|{{ turnstile_site_key }}|{{ csrf_token()|length }}|{{ server_address() }}"
         )
     assert out == (
         f"Flaq|Private messaging on your own server, end-to-end encrypted.|{flaq.__version__}|flaq|"
-        f"https://github.com/hyprlab/flaq|True||32|{flaq.__version__}"
+        "https://github.com/hyprlab/flaq|True||32|http://localhost"
     )
 
 
 def test_the_csrf_token_is_stable_for_the_session(client, csrf, admin):
-    html = client.get("/app").data.decode()
+    html = client.get("/admin").data.decode()
     assert f'<meta name="csrf" content="{csrf}">' in html
     assert html.count(f'name="_csrf" value="{csrf}"') == 1  # the sign-out form
 

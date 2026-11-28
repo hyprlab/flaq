@@ -136,11 +136,11 @@ def _runtime(data_dir: Path) -> dict:
         # PBKDF2 rounds for new accounts (docs/ENCRYPTION.md). Stored per
         # account: raising it applies to accounts made afterwards.
         "KDF_ITERATIONS": _int("KDF_ITERATIONS", 600000),
+        # New accounts the apps may make from one address in an hour.
+        "SIGN_UPS_PER_HOUR": _int("SIGN_UPS_PER_HOUR", 10),
         # Redis fans events out between web workers and keeps presence. Unset,
         # everything stays in one process, which then must be the only one.
         "REDIS_URL": os.environ.get("REDIS_URL", ""),
-        # Web Push contact, sent to push services with each notification.
-        "VAPID_SUBJECT": os.environ.get("VAPID_SUBJECT", "mailto:admin@localhost"),
     }
 
 

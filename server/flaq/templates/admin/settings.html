@@ -25,8 +25,9 @@
     <p class="setting-label setting-label--spaced">Sign-up</p>
     <label class="check pref-row">
       <input type="checkbox" id="reg-open" {{ 'checked' if allow_registration }}>
-      <span><b>Open registration</b> Anyone who can reach this server can create an account at
-        <code>{{ url_for('auth.register', _external=True) }}</code>.</span>
+      <span><b>Open registration</b> Anyone who can reach this server can create an account in the
+        {{ app_name }} app, at <code>{{ server_address() }}</code>. Off, people sign in only with an account
+        added on the People page.</span>
     </label>
     <p class="setting-label setting-label--spaced">Limits</p>
     <div class="inst-grid">

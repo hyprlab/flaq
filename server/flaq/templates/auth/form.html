@@ -1,9 +1,8 @@
-{# Sign-in and sign-up: the brand, flashed messages, a form with the session
-   token and, when Turnstile is on, its challenge. e2e-auth.js derives the
-   sign-in secret from the password and posts that instead (it is loaded
-   here as well as by app.js, so a broken module elsewhere can't stop
-   anyone signing in). #}
+{# The admin console's sign-in: the brand, flashed messages, a form with the
+   session token and, when Turnstile is on, its challenge. e2e-auth.js derives
+   the sign-in secret from the password and posts that instead. #}
 {% extends "card.html" %}
+{% set entry = "e2e-auth.js" %}
 {% block card %}
     {% include "partials/auth_head.html" %}
     <form method="post" class="auth-form" data-e2e="{{ e2e_form|default('login') }}">
@@ -28,7 +27,6 @@
 {% block alt %}{% endblock %}
 {% endblock %}
 {% block after_card %}
-<script type="module" src="{{ static_url('js/e2e-auth.js') }}"></script>
 {% if turnstile_site_key %}
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 {% endif %}

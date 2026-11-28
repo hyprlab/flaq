@@ -36,7 +36,7 @@ def test_the_wizard_page(client):
 def test_refusals_create_nothing(app, client, csrf, fields, error):
     resp = submit(client, csrf, **fields)
     assert resp.status_code == 400 and resp.get_json() == {"error": error}
-    assert client.get("/app").headers["Location"].endswith("/setup")
+    assert client.get("/admin").headers["Location"].endswith("/setup")
     with app.app_context():
         assert User.query.count() == 0
 
@@ -51,16 +51,10 @@ def test_setting_up(app, client, csrf):
         worker_minutes="30",
     )
     data = resp.get_json()
-    assert resp.status_code == 200 and data["ok"] is True and data["user_id"] == 1
-    # No keys yet: the page makes them and uploads their backup next.
-    assert data["identity"] == {
-        "public_key": None,
-        "signing_key": None,
-        "key_backup": None,
-        "keys_version": 0,
-    }
+    # Signed in to the admin console; the admin's keys are made by the app.
+    assert resp.status_code == 200 and data == {"ok": True, "user_id": 1}
     assert client.get_cookie("remember_token") is not None
-    assert client.get("/app").status_code == 200
+    assert client.get("/admin").status_code == 200
     with app.app_context():
         admin = User.query.one()
         assert (admin.username, admin.name, admin.is_admin) == ("admin@example.com", "Ada", True)
@@ -81,14 +75,26 @@ def test_the_wizard_runs_once(client, csrf):
     submit(client, csrf)
     again = submit(client, csrf, username="b@example.com")
     assert again.status_code == 409 and again.get_json() == {"error": "This instance is already set up."}
-    assert client.get("/setup").headers["Location"].endswith("/login")
+    assert client.get("/setup").headers["Location"].endswith("/admin/login")
 
 
 def test_after_setup_a_stranger_sees_sign_in(app, client, csrf):
     submit(client, csrf)
     stranger = app.test_client()
-    assert stranger.get("/setup").headers["Location"].endswith("/login")
-    assert stranger.get("/app").headers["Location"].startswith("/login")
+    assert stranger.get("/setup").headers["Location"].endswith("/admin/login")
+    assert stranger.get("/admin").headers["Location"].startswith("/admin/login")
+
+
+def test_the_apps_hear_the_server_isnt_set_up(client):
+    for path in ("/.well-known/flaq", "/api/v1/bootstrap"):
+        resp = client.get(path)
+        assert resp.status_code == 503 and "isn't set up yet" in resp.get_json()["error"]
+
+
+def test_the_last_step_gives_the_address_for_the_apps(client):
+    html = client.get("/setup").data.decode()
+    assert '<code id="wiz-invite-url">http://localhost</code>' in html
+    assert "Open the admin console" in html
 
 
 def test_the_wizard_speaks_of_the_first_channels(client):
@@ -124,7 +130,7 @@ def test_the_prelogin_answer_is_open_before_setup(client):
     assert resp.status_code == 200 and set(resp.get_json()) == {"salt", "iterations"}
 
 
-def test_the_admin_made_by_setup_holds_keys_once_the_page_has_run(app, client, csrf):
+def test_the_admin_made_by_setup_gets_keys_from_the_app(app, client, csrf):
     from .conftest import person
 
     submit(client, csrf)

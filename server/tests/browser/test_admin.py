@@ -5,7 +5,7 @@ import re
 from PIL import Image
 from playwright.sync_api import expect
 
-from .conftest import Api, message
+from .conftest import Api
 
 
 def console(page, where):
@@ -23,7 +23,7 @@ def test_registration(page, api, server):
     console(page, "settings")
     page.locator("#reg-open").uncheck()
     expect(page.locator("#toast")).to_have_text("Registration is closed")
-    assert "Create an account" not in Api(server).http.get(server.url + "/login").text
+    assert Api(server).get("/.well-known/flaq")["registration"] == "closed"
     page.locator("#reg-open").check()
     expect(page.locator("#toast")).to_have_text("Registration is open")
 
@@ -58,7 +58,8 @@ def test_the_servers_name_and_icon(page, api, tmp_path):
     page.click("#server-icon-remove")
     expect(page.locator("#toast")).to_have_text("Icon removed")
     expect(page.locator("#server-icon img")).to_have_count(0)
-    assert api.get("/api/v1/server")["server"] == {"name": "The Workshop", "icon_url": None}
+    server = api.get("/api/v1/server")["server"]
+    assert (server["name"], server["icon_url"]) == ("The Workshop", None)
 
 
 def test_the_instance_numbers(page, api):
@@ -147,21 +148,21 @@ def test_resetting_a_password(page, api, server):
     expect(page).to_have_url(re.compile(r"/admin/people$"))
 
 
-def test_after_a_reset_their_history_opens_while_a_member_is_online(new_page, page, api, server):
-    """The admin's chat page stays open, so Ada's app shares keys with Grace's new identity."""
+def test_after_a_reset_their_history_opens_once_a_member_shares(page, api, server):
+    """A reset discards the identity; Ada's app shares keys with Grace's new one."""
     grace = api.register("grace@example.com", "Grace Hopper")
     api.share_keys()
     grace.message("Written before the reset")
-    admin = new_page(api)
-    console(admin, "people")
-    who = row(admin, "grace@example.com")
+    console(page, "people")
+    who = row(page, "grace@example.com")
     who.get_by_role("button", name="Reset password").click()
     who.get_by_role("textbox", name="New password for grace@example.com").fill("password9")
     who.get_by_role("button", name="Set password", exact=True).click()
-    expect(admin.locator("#toast")).to_have_text("Password reset for grace@example.com")
-    graces = new_page(Api(server)._as("grace@example.com", "password9"))
-    graces.goto("/app")
-    expect(message(graces, "Written before the reset")).to_be_visible(timeout=15000)
+    expect(page.locator("#toast")).to_have_text("Password reset for grace@example.com")
+    again = Api(server).login("grace@example.com", "password9")
+    assert again.person.version == 2
+    api.share_keys()
+    assert again.person.history(api.conversation()["id"])[-1] == "Written before the reset"
 
 
 def test_toggling_admin(page, api):
@@ -188,7 +189,8 @@ def test_deactivating_with_undo(page, api, server):
     expect(bob.locator(".manage-title")).to_contain_text("deactivated")
     stranger = Api(server)
     body = {"username": "bob@example.com", "auth": stranger.auth_for("bob@example.com")}
-    refused = stranger.http.post(server.url + "/login", json=body, headers={"X-CSRF": stranger.token})
+    body = {"email": body["username"], "auth": body["auth"]}
+    refused = stranger.http.post(server.url + "/api/v1/auth/token", json=body)
     assert "This account has been deactivated." in refused.json()["error"]
     page.locator("#toast").get_by_role("button", name="Undo").click()
     expect(bob).not_to_have_class(re.compile(r"\bis-deactivated\b"))
@@ -196,38 +198,24 @@ def test_deactivating_with_undo(page, api, server):
     Api(server).login("bob@example.com", "password1")
 
 
-def test_a_plain_account_has_no_admin_sections(new_page, api, server):
+def test_a_plain_account_cant_sign_in_to_the_console(new_page, api, server):
     add_bob(api, name="")
     bob = Api(server).login("bob@example.com", "password1")
-    page = new_page(bob)
-    page.goto("/app")
-    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
-    # Server holds only Emoji, which everyone may add to; no admin sections.
-    expect(page.locator(".settings-nav-label")).to_have_text(["Personal", "Server"])
-    expect(page.locator('.settings-navitem[data-section="security"]')).to_have_count(0)
-    expect(page.locator('.settings-navitem[data-section="admin"]')).to_have_count(0)
-    expect(page.locator(".settings-nav").get_by_role("link", name="Server admin")).to_have_count(0)
-    expect(page.locator("#reg-open")).to_have_count(0)
-    expect(page.locator("#ts-form")).to_have_count(0)
-    assert bob.http.get(server.url + "/admin/users", headers={"X-CSRF": bob.token}).status_code == 403
-    page.keyboard.press("Escape")
-    page.click("#me-button")
-    expect(page.locator(".memenu .menuopt", has_text="Server admin")).to_have_count(0)
-    assert page.goto("/admin").status == 403
+    assert bob.http.get(server.url + "/admin/users", headers={"X-CSRF": bob.token}).status_code in (302, 401)
+    page = new_page()
+    page.goto("/admin/login")
+    page.fill('input[name="username"]', "bob@example.com")
+    page.fill('input[name="password"]', "password1")
+    page.get_by_role("button", name="Sign in").click()
+    expect(page.locator(".form-error")).to_have_text(
+        "This sign-in is for the server's admins. For your messages, use the Flaq app."
+    )
+    assert page.goto("/admin").url.endswith("/admin/login?next=/admin")
 
 
-def test_settings_lead_to_the_console_and_it_leads_back(page):
-    page.locator(".sidebar-foot").get_by_role("button", name="Settings").click()
-    page.locator(".settings-nav").get_by_role("link", name="Server admin").click()
-    expect(page).to_have_url(re.compile(r"/admin$"))
-    expect(page.locator(".admin-title")).to_have_text("Overview")
-    page.locator(".admin-nav").get_by_role("link", name="People").click()
-    expect(page.locator("#admin-people .person").first).to_be_visible()
-    page.get_by_role("link", name="Back to Flaq").click()
-    expect(page.locator("#conv-title")).to_contain_text("general")
-
-
-def test_the_user_menu_also_leads_to_the_console(page):
-    page.click("#me-button")
-    page.locator(".memenu .menuopt", has_text="Server admin").click()
-    expect(page).to_have_url(re.compile(r"/admin$"))
+def test_signing_out_of_the_console(page, server):
+    console(page, "people")
+    page.get_by_role("button", name="Sign out").click()
+    expect(page).to_have_url(server.url + "/admin/login")
+    page.goto("/admin")
+    expect(page).to_have_url(server.url + "/admin/login?next=/admin")

@@ -1,9 +1,10 @@
-"""Bearer tokens for the desktop and phone apps.
+"""Bearer tokens for the desktop and phone apps, and signing up from one.
 
-An app signs in once with the account's email and password and keeps the
-token it gets back; every later request sends it as ``Authorization: Bearer
-<token>``. The token is shown only in that one answer; the server keeps its
-hash. Settings lists each signed-in device and can sign any of them out.
+An app signs in once with the account's email and password, or creates the
+account when the server takes new ones, and keeps the token it gets back;
+every later request sends it as ``Authorization: Bearer <token>``. The token
+is shown only in that one answer; the server keeps its hash. An app's
+settings list each signed-in device and can sign any of them out.
 """
 
 import secrets
@@ -11,14 +12,14 @@ import secrets
 from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 
-from . import passwords
-from .auth import DEACTIVATED, THROTTLED, bearer_token
+from . import passwords, people_status
+from .auth import DEACTIVATED, THROTTLED, bearer_token, registration_open, sign_up_problem
 from .keys import identity_json
 from .models import ApiToken, User, db
 from .models.base import iso
 from .passwords import clean_auth
 from .serialize import me_json
-from .validation import json_body, refuse
+from .validation import clean_email, clean_name, json_body, refuse
 
 bp = Blueprint("tokens", __name__, url_prefix="/api/v1/auth")
 
@@ -38,12 +39,39 @@ def create():
     if not user.is_active:
         refuse(DEACTIVATED, 403)
     throttle.clear(key)
+    return _issue(user, data)
+
+
+def _issue(user: User, data: dict):
+    """A new token for this app, shown only in this answer."""
     token = "flaq_" + secrets.token_urlsafe(32)
     db.session.add(
         ApiToken(user_id=user.id, token_hash=ApiToken.digest(token), name=str(data.get("device") or "")[:120])
     )
     db.session.commit()
     return jsonify(token=token, user=me_json(user), identity=identity_json(user)), 201
+
+
+@bp.post("/register")
+def register():
+    """{name, email, auth, device}: a new account, derived by the app as for
+    signing in, and signed in at once. The first account is the admin's."""
+    if not registration_open():
+        refuse("This server isn't taking new accounts. Ask its admin to add you.", 403)
+    data = json_body()
+    # One address can't make accounts without end (SIGN_UPS_PER_HOUR).
+    throttle = current_app.extensions["sign_up_throttle"]
+    key = (request.remote_addr or "?", "")
+    if throttle.too_many(key):
+        refuse(THROTTLED, 429)
+    throttle.record(key)
+    name, email = clean_name(data.get("name")), clean_email(data.get("email"))
+    problem = sign_up_problem(name, email)
+    if problem:
+        refuse(problem, 409 if problem.startswith("An account") else 400)
+    user = User.create(email, clean_auth(data.get("auth")), name=name, is_admin=User.query.count() == 0)
+    people_status.publish_user(user)
+    return _issue(user, data)
 
 
 @bp.get("/prelogin")

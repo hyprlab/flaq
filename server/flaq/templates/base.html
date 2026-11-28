@@ -1,3 +1,6 @@
+{# Every page: the theme, the stylesheets, and the page's own script. A page
+   sets `entry` (admin.js, e2e-auth.js, wizard.js) and gets that module and
+   what it imports, preloaded; a page without one runs no script. #}
 <!doctype html>
 <html lang="en" data-theme-pref="{{ current_user.theme if current_user.is_authenticated else 'system' }}">
 <head>
@@ -7,11 +10,10 @@
   <meta name="theme-color" content="#EFEFEF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
-  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="{{ static_url('img/icon-64.png') }}" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ static_url('img/apple-touch-icon.png') }}">
   {# In this order: each file's rules may override the ones before it. #}
-  {% for sheet in ("tokens", "base", "layout", "chat", "composer", "overlays", "settings", "pages", "panels", "emoji", "media", "search", "notify", "admin") %}
+  {% for sheet in ("tokens", "base", "pages", "console", "admin") %}
   <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
   {% endfor %}
   <script>
@@ -24,13 +26,15 @@
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
-  <script type="importmap">{{ js_import_map()|tojson }}</script>
-  {% for url in js_preloads() %}
+  {% if entry %}
+  <script type="importmap">{{ js_import_map(entry)|tojson }}</script>
+  {% for url in js_preloads(entry) %}
   <link rel="modulepreload" href="{{ url }}">
   {% endfor %}
+  {% endif %}
 </head>
 <body class="{% block bodyclass %}{% endblock %}">
   {% block body %}{% endblock %}
-  <script type="module" src="{{ static_url('js/app.js') }}"></script>
+  {% if entry %}<script type="module" src="{{ static_url('js/' ~ entry) }}"></script>{% endif %}
 </body>
 </html>

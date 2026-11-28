@@ -43,8 +43,9 @@ def reset_without_keys(app, admin, who):
     app between the sign-in and its first identity."""
     admin.ok("POST", f"/admin/users/{who.id}/password", {"auth": auth_for(app, who.email, "fresh-pass1")})
     fresh = person(app, who.email, "fresh-pass1")
-    status, data, _ = fresh.call("POST", "/login", {"username": who.email, "auth": fresh.auth()[0]})
-    assert status == 200 and data["identity"]["public_key"] is None
+    status, data, _ = fresh.call("POST", "/api/v1/auth/token", {"email": who.email, "auth": fresh.auth()[0]})
+    assert status == 201 and data["identity"]["public_key"] is None
+    fresh.call.token, fresh.id = data["token"], data["user"]["id"]
     return fresh
 
 

@@ -7,8 +7,7 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "same-origin",
-    # security.py lets this site itself ask for the microphone.
-    "Permissions-Policy": "camera=(), microphone=(self), geolocation=()",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 }
 
 
@@ -20,8 +19,8 @@ def test_every_response_carries_the_security_headers(client, url):
 
 
 def test_only_html_is_no_store(client, csrf, admin):
-    assert client.get("/app").headers["Cache-Control"] == "no-store"
-    assert client.get("/app/c/1").headers["Cache-Control"] == "no-store"
+    assert client.get("/admin").headers["Cache-Control"] == "no-store"
+    assert client.get("/").headers["Cache-Control"] == "no-store"
     assert "no-store" not in client.get("/healthz").headers.get("Cache-Control", "")
     assert "no-store" not in client.get("/api/v1/me").headers.get("Cache-Control", "")
     assert "no-store" not in client.get("/static/img/icon-64.png").headers.get("Cache-Control", "")

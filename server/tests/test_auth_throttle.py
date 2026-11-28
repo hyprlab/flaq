@@ -1,4 +1,5 @@
-"""The sign-in throttle, and the proxy setting it depends on."""
+"""The sign-in throttle (the admin console's here; the apps' share it, in
+test_core_tokens.py), and the proxy setting it depends on."""
 
 import time
 
@@ -27,7 +28,10 @@ def test_eight_failures_lock_the_pair_even_with_the_right_password(stranger):
 
 
 def test_the_lock_is_per_account(app, stranger, post):
-    post("/admin/users", {"username": "b@example.com", "auth": auth_for(app, "b@example.com")})
+    post(
+        "/admin/users",
+        {"username": "b@example.com", "auth": auth_for(app, "b@example.com"), "is_admin": True},
+    )
     client, token = stranger
     for _ in range(8):
         login(client, token, password="nope-nope")
@@ -39,7 +43,7 @@ def test_a_success_clears_the_count(stranger):
     for _ in range(7):
         login(client, token, password="nope-nope")
     assert login(client, token).status_code == 200
-    client.post("/logout", data={"_csrf": token})
+    client.post("/admin/logout", data={"_csrf": token})
     codes = [login(client, token, password="nope-nope").status_code for _ in range(9)]
     assert codes == [401] * 8 + [429]
 
@@ -58,7 +62,7 @@ def forwarded(client, token, address, password):
         "username": "admin@example.com",
         "auth": auth_for(client.application, "admin@example.com", password),
     }
-    return client.post("/login", json=body, headers={"X-CSRF": token, "X-Forwarded-For": address})
+    return client.post("/admin/login", json=body, headers={"X-CSRF": token, "X-Forwarded-For": address})
 
 
 def test_without_trust_proxy_forwarded_addresses_are_ignored(stranger):

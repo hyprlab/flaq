@@ -119,12 +119,12 @@ def test_resetting_a_password(app, client, post, second_user):
         "/api/v1/auth/token", json={"email": "other@example.com", "auth": auth_for(app, "other@example.com")}
     )
     assert reset(app, post, 2, "other@example.com").get_json() == {"ok": True}
-    assert signs_in(app, "other@example.com", "password9")
-    assert not signs_in(app, "other@example.com", "password1")
-    # The user's own session ends with the old password, and their apps are signed out.
+    # Their apps are signed out.
     assert other.get("/api/v1/me", headers={"Accept": "application/json"}).status_code == 401
     with app.app_context():
-        assert ApiToken.query.count() == 0
+        assert ApiToken.query.filter_by(user_id=2).count() == 0
+    assert signs_in(app, "other@example.com", "password9")
+    assert not signs_in(app, "other@example.com", "password1")
     # Nobody can open the old key backup now, so the identity goes with it.
     gone = user(app, "other@example.com")
     assert (gone.public_key, gone.key_backup, gone.keys_version) == (None, None, 1)
@@ -194,7 +194,7 @@ def test_deactivating_and_reactivating(app, post, ada, people):
     assert status == 401
     assert not signs_in(app, "other@example.com", "password1")
     with app.app_context():
-        assert ApiToken.query.count() == 0
+        assert ApiToken.query.filter_by(user_id=2).count() == 0
     assert "still here" in ada.history(general)
 
     assert post("/admin/users/2/active", {"active": True}).get_json() == {"ok": True, "active": True}

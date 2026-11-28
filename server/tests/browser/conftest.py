@@ -58,6 +58,7 @@ class Server:
             "SECRET_KEY": "browser-tests",
             "WORKER_MINUTES": "0",
             "KDF_ITERATIONS": "1000",  # the browser derives as many times as tests sign in
+            "SIGN_UPS_PER_HOUR": "1000",
             **env,
         }
 
@@ -95,28 +96,34 @@ class _ServerRef:
 
 
 class Api:
-    """An HTTP client with its own session and end-to-end keys, for arranging
-    data: it seals what it sends as the web client does (tests/e2e_client.py)."""
+    """An HTTP client for arranging data: the admin console's session for the
+    console's routes, and an app's token and end-to-end keys (tests/e2e_client.py)
+    for what an app does, sealed as the apps seal it."""
 
     def __init__(self, server: Server):
         from tests.e2e_client import Person, RequestsTransport
 
         self.base = server.url
         self.http = requests.Session()
-        self.token = CSRF_RE.search(self.http.get(self.base + "/login").text).group(1)
+        self.token = CSRF_RE.search(self.http.get(self.base + "/admin/login").text).group(1)
         self.person = Person(RequestsTransport(self.http, self.base, self.token), "")
         self.email = self.password = None
 
     def post(self, path: str, body: dict | None = None) -> dict:
         return self.send("POST", path, body)
 
+    def headers(self) -> dict:
+        """The app's token once signed in, else the console session's CSRF token."""
+        token = self.person.call.token
+        return {"Authorization": f"Bearer {token}"} if token else {"X-CSRF": self.token}
+
     def get(self, path: str) -> dict:
-        resp = self.http.get(self.base + path, headers={"X-CSRF": self.token})
+        resp = self.http.get(self.base + path, headers=self.headers())
         assert resp.ok, f"{path}: {resp.status_code}"
         return resp.json()
 
     def send(self, method: str, path: str, body: dict | None = None) -> dict:
-        resp = self.http.request(method, self.base + path, json=body or {}, headers={"X-CSRF": self.token})
+        resp = self.http.request(method, self.base + path, json=body or {}, headers=self.headers())
         assert resp.ok, f"{method} {path}: {resp.status_code} {resp.text[:200]}"
         return resp.json()
 
@@ -131,11 +138,13 @@ class Api:
         return tc.derive(password, tc.b64d(pre["salt"]), pre["iterations"])[0]
 
     def setup(self, **fields) -> "Api":
+        """The admin, through the wizard (which signs this session in to the
+        console), then signed in from an app for its keys."""
         self._as(ADMIN["username"], ADMIN["password"])
-        auth, backupk = self.person.auth()
+        auth, _ = self.person.auth()
         body = {"username": ADMIN["username"], "name": ADMIN["name"], "auth": auth}
-        made = self.post("/setup", {**body, "registration_open": True, "worker_minutes": 15, **fields})
-        self.person._unlock(made, backupk)
+        self.post("/setup", {**body, "registration_open": True, "worker_minutes": 15, **fields})
+        self.person.login()
         return self
 
     def login(self, username: str, password: str) -> "Api":
@@ -148,7 +157,7 @@ class Api:
         return next(c for c in convs if c["name"] == name)
 
     def message(self, text: str, conv: str = "general", **extra) -> dict:
-        """A message sealed as the web client seals it."""
+        """A message sealed as the apps seal it."""
         conv_id = self.conversation(conv)["id"] if isinstance(conv, str) else conv
         return self.person.send(conv_id, text, **extra)
 
@@ -161,7 +170,7 @@ class Api:
         return self.person.share_keys()
 
     def register(self, email: str, name: str = "", password: str = "password1") -> "Api":
-        """Another account, signed in on a session of its own, keys made."""
+        """Another account, signed up from an app of its own, keys made."""
         other = Api(_ServerRef(self.base))._as(email, password)
         # Sign-up asks for a full name; without one, the email's first part.
         other.person.register(name or email.split("@")[0].title())
@@ -252,9 +261,8 @@ def new_page(browser, server, css_usage):
 
 
 def sign_in(page, api) -> None:
-    """Sign in through the page, as a person does, so the browser holds the
-    account's keys (a copied cookie would leave it locked)."""
-    page.goto("/login")
+    """Sign in to the admin console through its page, as an admin does."""
+    page.goto("/admin/login")
     page.fill('input[name="username"]', api.email)
     page.fill('input[name="password"]', api.password)
     page.get_by_role("button", name="Sign in").click()
@@ -263,35 +271,10 @@ def sign_in(page, api) -> None:
 
 @pytest.fixture()
 def page(new_page, api):
-    """The admin's browser, on the desktop, at the app."""
+    """The admin's browser, on the desktop, in the admin console."""
     page = new_page(api)
-    page.goto("/app")
-    page.wait_for_selector("#conv-title .conv-title-text")
+    page.goto("/admin")
     return page
-
-
-def message(page, text):
-    """A message in the open conversation or thread, by its text."""
-    return page.locator(".msg", has_text=text)
-
-
-def open_conversation(page, name):
-    """Click a conversation in the sidebar and wait until its header shows it."""
-    page.locator("#sidebar .sideitem", has_text=name).first.click()
-    playwright_api.expect(page.locator("#conv-title")).to_contain_text(name)
-
-
-# Short enough that the About pane overflows whatever an app's changelog holds.
-SHORT = {"width": 1280, "height": 420}
-
-
-def scroll_partway(pane) -> int:
-    """Scroll a pane as far as 250px, or as far as it goes, and say where."""
-    reach = pane.evaluate("p => p.scrollHeight - p.clientHeight")
-    assert reach > 0, "the pane has nothing to scroll"
-    target = min(250, reach)
-    pane.evaluate(f"p => p.scrollTop = {target}")
-    return target
 
 
 def wait_for_reload(page, action):

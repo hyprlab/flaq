@@ -36,7 +36,7 @@ def to_public_url():
 
 
 # Routes a request with no session may POST to: the native apps' sign-in.
-CSRF_EXEMPT = {"tokens.create"}
+CSRF_EXEMPT = {"tokens.create", "tokens.register"}
 
 
 def check_csrf():
@@ -61,7 +61,7 @@ def headers(resp):
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Referrer-Policy", "same-origin")
-    resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(self), geolocation=()")
+    resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     if current_app.config["SESSION_COOKIE_SECURE"]:
         resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     return resp

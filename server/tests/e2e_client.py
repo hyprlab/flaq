@@ -1,10 +1,11 @@
 """A Flaq client in Python, end-to-end encryption included, for the tests.
 
-It does what the web client does (docs/ENCRYPTION.md) with the reference
-implementation in tools/flaqcrypto.py: derives the sign-in secret, makes and
-backs up an identity, makes epochs, seals and opens messages, and shares keys
-with members who lack them. It talks to the app through a transport, so unit
-tests drive Flask's test client and browser tests a live server.
+It does what the apps do (docs/ENCRYPTION.md) with the reference
+implementation in tools/flaqcrypto.py: derives the sign-in secret, signs in
+or up for a bearer token, makes and backs up an identity, makes epochs, seals
+and opens messages, and shares keys with members who lack them. It talks to
+the server through a transport, so unit tests drive Flask's test client and
+browser tests a live server.
 """
 
 import re
@@ -18,12 +19,20 @@ import flaqcrypto as tc  # noqa: E402
 CODE_RE = re.compile(r"```[\s\S]*?```|`[^`\n]*`")
 
 
+def _headers(transport) -> dict:
+    """The app's token once it has one; until then the page's CSRF token, for
+    the setup wizard, which is the one browser form a test goes through."""
+    if transport.token:
+        return {"Authorization": f"Bearer {transport.token}"}
+    return {"X-CSRF": transport.csrf}
+
+
 class FlaskTransport:
     def __init__(self, client, csrf: str):
-        self.client, self.csrf = client, csrf
+        self.client, self.csrf, self.token = client, csrf, None
 
     def __call__(self, method: str, path: str, body=None, files=None):
-        headers = {"X-CSRF": self.csrf}
+        headers = _headers(self)
         if files is not None:
             resp = self.client.open(
                 path, method=method, data=files, headers=headers, content_type="multipart/form-data"
@@ -35,7 +44,7 @@ class FlaskTransport:
 
 class RequestsTransport:
     def __init__(self, session, base: str, csrf: str):
-        self.http, self.base, self.csrf = session, base, csrf
+        self.http, self.base, self.csrf, self.token = session, base, csrf, None
 
     def __call__(self, method: str, path: str, body=None, files=None):
         # Flask's test client takes (stream, filename) and plain form fields;
@@ -43,7 +52,7 @@ class RequestsTransport:
         if files is not None:
             files = {k: (v[1], v[0]) if isinstance(v, tuple) else (None, v) for k, v in files.items()}
         kwargs = {"files": files} if files is not None else {"json": body}
-        resp = self.http.request(method, self.base + path, headers={"X-CSRF": self.csrf}, **kwargs)
+        resp = self.http.request(method, self.base + path, headers=_headers(self), **kwargs)
         try:
             data = resp.json()
         except ValueError:
@@ -76,28 +85,28 @@ class Person:
     # ———— signing in ————
 
     def setup(self, name: str = "Ada", **settings) -> "Person":
-        """The first account, through the setup wizard: an admin."""
-        auth, backupk = self.auth()
+        """The first account, through the setup wizard (an admin), then
+        signed in from an app."""
+        auth, _ = self.auth()
         body = {"username": self.email, "auth": auth, "name": name, "worker_minutes": 0, **settings}
-        return self._unlock(self.ok("POST", "/setup", body), backupk)
+        self.ok("POST", "/setup", body)
+        return self.login()
 
     def register(self, name: str = "") -> "Person":
+        """A new account, made from an app."""
         auth, backupk = self.auth()
-        data = self.ok(
-            "POST",
-            "/register",
-            {"name": name or self.email.split("@")[0].title(), "username": self.email, "auth": auth},
-        )
-        return self._unlock(data, backupk)
+        body = {"name": name or self.email.split("@")[0].title(), "email": self.email, "auth": auth}
+        return self._unlock(self.ok("POST", "/api/v1/auth/register", {**body, "device": "tests"}), backupk)
 
     def login(self) -> "Person":
         auth, backupk = self.auth()
-        return self._unlock(
-            self.ok("POST", "/login", {"username": self.email, "auth": auth, "remember": True}), backupk
-        )
+        body = {"email": self.email, "auth": auth, "device": "tests"}
+        return self._unlock(self.ok("POST", "/api/v1/auth/token", body), backupk)
 
     def _unlock(self, data: dict, backupk: bytes) -> "Person":
-        self.id, identity = data["user_id"], data["identity"]
+        """Signed in: the app's token from now on, then its keys."""
+        self.call.token = data["token"]
+        self.id, identity = data["user"]["id"], data["identity"]
         if identity["key_backup"]:
             self.identity = tc.Identity.from_backup(identity["key_backup"], backupk, self.id)
             self.version = identity["keys_version"]

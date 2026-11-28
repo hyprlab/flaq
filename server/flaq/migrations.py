@@ -54,4 +54,10 @@ def migrate(app: Flask) -> None:
     #       db.session.execute(text("ALTER TABLE users ADD COLUMN pronouns VARCHAR(40) NOT NULL DEFAULT ''"))
     #       db.session.commit()
     #       app.logger.info("migrated: added users.pronouns")
+
+    # 2.0: Web Push left with the web app.
+    if inspector.has_table("push_subscriptions"):
+        db.session.execute(text("DROP TABLE push_subscriptions"))
+        db.session.commit()
+        app.logger.info("migrated: dropped push_subscriptions")
     # fmt: on

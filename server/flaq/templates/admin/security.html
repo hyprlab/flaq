@@ -1,8 +1,9 @@
 {% extends "admin/base.html" %}
 {% block page %}
     <p class="setting-label">Cloudflare Turnstile</p>
-    <p class="hint">Adds a Cloudflare challenge to the sign-in and sign-up pages,
-      which stops most automated password guessing and sign-up spam. It needs a
+    <p class="hint">Adds a Cloudflare challenge to the admin console's sign-in page,
+      which stops most automated password guessing. The apps' sign-in and sign-up
+      can't show it, so they are limited by attempts from each address instead. It needs a
       free widget from the <a class="link" href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">Cloudflare dashboard</a>
       with this site's hostname in its list.</p>
 
@@ -10,8 +11,8 @@
       <span class="chip {{ '' if turnstile.on else 'chip--muted' }}" id="ts-chip">{{ 'On' if turnstile.on else 'Off' }}</span>
       <span class="hint" id="ts-status-text">
         {%- if turnstile.source == 'environment' %}From the TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY environment variables. Keys saved here take over from them.
-        {%- elif turnstile.on %}Sign-in and sign-up show a challenge.
-        {%- else %}Sign-in and sign-up have no challenge.{% endif -%}
+        {%- elif turnstile.on %}The admin console's sign-in shows a challenge.
+        {%- else %}The admin console's sign-in has no challenge.{% endif -%}
       </span>
     </div>
 

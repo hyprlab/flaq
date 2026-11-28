@@ -37,7 +37,8 @@ def stored(app, file_id) -> Path:
 
 
 def fetch(person, file_id, **headers):
-    return person.call.client.get(f"/files/{file_id}", headers=headers)
+    auth = {"Authorization": f"Bearer {person.call.token}"} if person.call.token else {}
+    return person.call.client.get(f"/files/{file_id}", headers={**auth, **headers})
 
 
 @pytest.fixture()

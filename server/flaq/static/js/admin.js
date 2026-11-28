@@ -3,6 +3,7 @@
  * list itself is admin-people.js. */
 import { addPerson, loadPeople } from "./admin-people.js";
 import "./admin-server.js";
+import "./turnstile.js";
 import { api } from "./api.js";
 import { formError } from "./dom.js";
 import { newPasswordProblem, working } from "./e2e-form.js";

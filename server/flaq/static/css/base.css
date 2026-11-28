@@ -30,7 +30,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 /* The icon carries a margin for its own shadow, so it is drawn a little larger
    than the tile it shows. */
 .mark { width: 28px; height: 28px; flex: none; margin: -3px; }
-.mark--xl { width: 56px; height: 56px; }
 .wordmark { font-size: 19px; font-weight: 800; letter-spacing: -0.03em; }
 .brand { display: inline-flex; align-items: center; gap: 9px; }
 
@@ -43,8 +42,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .iconbtn:hover { background: var(--wash); color: var(--ink); }
 .iconbtn--sm { width: 28px; height: 28px; }
 .iconbtn--sm svg { width: 17px; height: 17px; }
-.iconbtn--danger:hover { background: rgb(220 70 60 / .12); color: var(--danger); }
-.iconbtn.is-busy svg { animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .btn {
@@ -58,14 +55,11 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .btn--primary:active { transform: none; }
 .btn--ghost { border: 1px solid var(--line-strong); color: var(--muted); }
 .btn--ghost:hover { border-color: var(--faint); color: var(--ink); }
-.btn--danger { border: 1px solid rgb(220 70 60 / .35); color: var(--danger); }
-.btn--danger:hover { background: rgb(220 70 60 / .1); border-color: var(--danger); }
 .btn--block { width: 100%; }
 .btn--xs { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
 .btn[disabled] { opacity: .6; cursor: default; transform: none !important; box-shadow: none !important; }
 
 .field { display: block; }
-.field--narrow { max-width: 320px; }
 .field-label {
   display: block; margin-bottom: 6px;
   font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
@@ -86,7 +80,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .form-error { font-size: 13.5px; color: var(--danger); font-weight: 550; }
 .stack { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .stack .field { width: 100%; }
-.inline-form { display: contents; }
 
 .chip {
   display: inline-block; padding: 1px 7px; border-radius: 99px;
@@ -94,12 +87,6 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
   background: var(--accent-fill); color: var(--accent-ink); vertical-align: 1px;
 }
 .chip--muted { background: var(--field); color: var(--muted); border: 1px solid var(--line); }
-
-/* The small uppercase label over a list: the sidebar's, the settings rail's,
-   the About section's. */
-.sidebar-label, .settings-nav-label, .about-stack-label {
-  font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--faint);
-}
 
 /* ————— Motion & scrollbars ————— */
 @media (prefers-reduced-motion: reduce) {

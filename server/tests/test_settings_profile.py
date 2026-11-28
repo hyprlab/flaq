@@ -1,4 +1,4 @@
-"""Settings > Profile and Devices through the API the web client uses: PATCH
+"""An app's Settings > Profile and Devices, through the API: PATCH
 /api/v1/me, the avatar, and the signed-in apps."""
 
 import io
@@ -89,15 +89,6 @@ def test_an_unknown_time_zone_is_refused(app, send, admin, zone):
     assert resp.status_code == 400 and resp.get_json() == {"error": "Choose a time zone from the list."}
 
 
-def test_the_profile_section_renders_the_record(client, send, admin):
-    send("patch", "/api/v1/me", {"title": "Analyst", "timezone": "Asia/Tokyo"})
-    html = client.get("/app").data.decode()
-    assert 'id="profile-name" maxlength="120" autocomplete="name" required value="Ada"' in html
-    assert 'value="admin"' in html and 'value="Analyst"' in html
-    assert 'data-saved="Asia/Tokyo"' in html
-    assert 'id="profile-email" type="email" value="admin@example.com" readonly' in html
-
-
 # ———— the photo ————
 
 
@@ -166,13 +157,8 @@ def test_devices_are_listed_and_signed_out(app, client, send, admin):
 def test_someone_elses_device_cant_be_signed_out(app, send, second_user):
     sign_in_app(app.test_client(), "Theirs", email="other@example.com")
     with app.app_context():
-        theirs = ApiToken.query.one().id
+        theirs = ApiToken.query.filter_by(name="Theirs").one().id
+        before = ApiToken.query.count()
     send("delete", f"/api/v1/auth/tokens/{theirs}")
     with app.app_context():
-        assert ApiToken.query.count() == 1
-
-
-def test_the_devices_section_is_in_settings(client, admin):
-    html = client.get("/app").data.decode()
-    assert 'data-section="devices"' in html and 'id="device-list"' in html
-    assert "desktop and phone apps signed in to your account" in html
+        assert ApiToken.query.count() == before

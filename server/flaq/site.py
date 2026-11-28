@@ -1,16 +1,18 @@
-"""The public face of the server: the landing page at /.
+"""The public face of the server: the page at /.
 
-Anyone can open it. It says what this server is and offers the ways in: the
-web app at /app, signing in, signing up when that is open, and, for an admin,
-the console at /admin. Once desktop and phone apps exist, the web app becomes
-the fallback and this page is where people find them.
+Anyone can open it. It says which server this is and how to join it: get the
+app and add this server by its address. Chat itself happens only in the apps;
+the browser's other pages are the first-run setup and the admin console.
 """
 
-from flask import Blueprint, render_template
+from flask import Blueprint, current_app, render_template
+
+from . import instance
 
 bp = Blueprint("site", __name__)
 
 
 @bp.get("/")
 def index():
-    return render_template("site/index.html")
+    download = current_app.config["SOURCE_URL"].rstrip("/") + "/releases?q=desktop"
+    return render_template("site/index.html", server=instance.server_json(), download_url=download)

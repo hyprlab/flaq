@@ -115,7 +115,7 @@ def backup(destination: Path):
 
 @click.group("turnstile")
 def turnstile():
-    """Cloudflare Turnstile on the sign-in and sign-up pages."""
+    """Cloudflare Turnstile on the admin console's sign-in page."""
 
 
 @turnstile.command("status")
@@ -135,4 +135,4 @@ def turnstile_off():
     """Turn Turnstile off. The saved keys are kept; Settings > Security turns it
     back on after a successful challenge."""
     set_setting("turnstile_enabled", "0")
-    click.echo("Turnstile is off. Sign-in and sign-up no longer show a challenge.")
+    click.echo("Turnstile is off. The admin console's sign-in no longer shows a challenge.")

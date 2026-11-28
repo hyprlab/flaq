@@ -11,7 +11,7 @@ import re
 
 from flask_login import current_user
 
-from . import events, notify, storage
+from . import events, storage
 from .models import (
     Conversation,
     File,
@@ -109,7 +109,7 @@ def _mentions(msg: Message, conv: Conversation, named_raw, mention_all) -> set[i
     members = set(events.member_ids(conv.id))
     named = set(_ids(named_raw if isinstance(named_raw, list) else [], "Mentions must be people.")) & members
     # Those named in the text, apart from everyone @channel adds: a muted
-    # conversation still notifies them (notify.recipients).
+    # conversation still notifies them (the apps read named_ids).
     msg.named_ids = named - {msg.user_id}
     if msg.mention_all == "channel":
         named |= members
@@ -176,7 +176,6 @@ def post(conv: Conversation, author: Membership, data: dict) -> Message:
     index(msg, tokens)
     db.session.commit()
     _publish_new(msg, root, data.get("local_id"))
-    notify.message_posted(msg, conv, mentioned)
     return msg
 
 

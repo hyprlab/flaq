@@ -14,11 +14,16 @@ docker compose up -d
 ```
 
 Put it behind HTTPS first ([Behind a reverse proxy](#behind-a-reverse-proxy)),
-then open its `https://` address. Browsers only let a page encrypt on a secure
-origin, HTTPS or `localhost`, so opened over plain HTTP from another machine
-not even the setup wizard can create the admin account. The first visit opens
-the setup wizard, which creates the admin account and the #general and #random
-channels. There is no default account or password.
+then open its `https://` address. Browsers only let a page derive from a
+password on a secure origin, HTTPS or `localhost`, so opened over plain HTTP
+from another machine not even the setup wizard can create the admin account.
+The first visit opens the setup wizard, which creates the admin account and
+the #general and #random channels. There is no default account or password.
+
+People then use the Flaq app: they add the server by its address and sign
+in, or create an account there while sign-up is open. The admin signs in to
+the app once too, which makes their keys. The browser is only for setup and
+the admin console at `/admin`.
 
 Before the first start, set your own database password in a `.env` file next
 to `docker-compose.yml`:
@@ -52,9 +57,9 @@ all), then `docker compose up -d` to apply.
 | `SESSION_COOKIE_SECURE` | `0` | Set to `1` when the app is served over HTTPS |
 | `TRUST_PROXY` | `0` | How many reverse proxies are in front; see below |
 | `PUBLIC_URL` | empty | The server's address, such as `https://chat.example.com`. When it is `https://`, plain-HTTP visits are sent there; see below |
-| `VAPID_SUBJECT` | `mailto:admin@localhost` | The contact browsers' push services are given; use a real address |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | empty | Cloudflare Turnstile keys; see [Turnstile](#turnstile). Usually set in the app instead |
-| `ALLOW_REGISTRATION` | `1` | Whether anyone can create an account |
+| `ALLOW_REGISTRATION` | `1` | Whether anyone can create an account from an app |
+| `SIGN_UPS_PER_HOUR` | `10` | New accounts the apps may make from one address in an hour |
 | `MAX_UPLOAD_MB` | `1024` | The largest file anyone can send |
 | `DATABASE_URL` | set by compose | `postgresql://...`; without it, SQLite in the data volume |
 | `REDIS_URL` | set by compose | Without it, the app runs one worker and keeps events in process |
@@ -78,8 +83,11 @@ which still holds hundreds of connections.
 ## Turnstile
 
 [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/) puts a
-challenge on the sign-in and sign-up pages, which stops most automated
-password guessing and sign-up spam. It is off until an admin turns it on.
+challenge on the admin console's sign-in page, which stops most automated
+password guessing. It is off until an admin turns it on. The apps can't show
+it, so their sign-in and sign-up are limited by attempts instead: eight
+failed sign-ins per account and address, and `SIGN_UPS_PER_HOUR` new accounts
+per address.
 
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com/?to=/:account/turnstile),
    add a widget and list the hostname the app is reached on (for example
@@ -179,7 +187,9 @@ An instance is two things, and a backup needs both:
 1. **The database.** `docker exec flaq-db pg_dump -U flaq -Fc flaq > flaq-$(date +%F).dump`
    while it runs. Restore into an empty database with `pg_restore`.
 2. **The data volume** (`flaq-data`): the uploaded files, sealed by the
-   apps, and the generated session and push keys. Copy it with the app
+   apps, the generated session key, and `server-key.pem`, the server's own
+   key: the apps know the server by the id it makes, so a server restored
+   without it looks like a different one to them. Copy it with the app
    stopped, or with any tool that snapshots volumes.
 
 Both hold only ciphertext for messages and files, so a backup is as safe to
@@ -239,8 +249,8 @@ measured in gigabytes.
 
 ## Troubleshooting
 
-**"Your session expired. Reload the page and try again."** The CSRF token no
-longer matches, usually because the secret key changed (a new `SECRET_KEY`, or
+**"Your session expired. Reload the page and try again."** In the admin
+console: the CSRF token no longer matches, usually because the secret key changed (a new `SECRET_KEY`, or
 a lost volume) or the session cookie was cleared. Reload.
 
 **Signed out on every restart.** `SECRET_KEY` is unset and the volume is not
@@ -248,25 +258,23 @@ persistent, so a new key is generated each time. Keep the volume, or set
 `SECRET_KEY`.
 
 **"Too many attempts."** Eight failed sign-ins for one account from one
-address lock that pair out for fifteen minutes, per web worker. Restarting
+address lock that pair out for fifteen minutes, per web worker; more than
+`SIGN_UPS_PER_HOUR` new accounts from one address wait an hour. Restarting
 the container clears it. Behind a proxy without `TRUST_PROXY`, every client
 shares the proxy's address.
 
-**"Reconnecting…" never goes away.** The reverse proxy isn't passing
+**The app keeps saying it's reconnecting.** The reverse proxy isn't passing
 WebSockets through; see [Behind a reverse proxy](#behind-a-reverse-proxy).
 
 **Messages appear for some people only after a reload.** Several web workers
 without Redis: each only hears its own events. Set `REDIS_URL`, or
 `WEB_WORKERS=1`.
 
-**"Flaq can only encrypt on a page opened over HTTPS."** Flaq was opened at
-an `http://` address other than `localhost`, where browsers turn encryption
-off. Serve it over HTTPS ([Behind a reverse proxy](#behind-a-reverse-proxy))
+**"Flaq can only encrypt on a page opened over HTTPS."** Setup or the admin
+console was opened at an `http://` address other than `localhost`, where
+browsers turn encryption off. Serve it over HTTPS ([Behind a reverse proxy](#behind-a-reverse-proxy))
 and open that address; with `PUBLIC_URL` set, plain-HTTP visits go there by
 themselves.
-
-**No notifications.** Browsers allow them only on HTTPS (or localhost), and
-only after the person turns them on in Settings > Notifications.
 
 **"This message will appear when another member's app is online."** The person is
 new to the conversation, or their password was reset, and no member's app
@@ -274,12 +282,8 @@ has been open since to share the keys. It opens by itself once one is. If
 every member of a conversation has lost their keys (all reset), its history
 can't be recovered: that is what end-to-end encryption means.
 
-**Asked for the password after signing in.** The browser's storage was
-cleared, so it no longer holds the person's keys. The password unlocks them
-again; nothing is lost.
-
-**The challenge on the sign-in page fails for everyone.** The Turnstile
-widget no longer lists the hostname the app is reached on. Run
+**The challenge on the console's sign-in page fails for everyone.** The
+Turnstile widget no longer lists the hostname the server is reached on. Run
 `docker exec flaq flask turnstile off`, fix the hostname list in the
 Cloudflare dashboard, then turn it back on in the admin console, under Security.
 

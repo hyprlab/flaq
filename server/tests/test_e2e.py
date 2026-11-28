@@ -84,7 +84,7 @@ def test_a_new_password_keeps_the_same_keys(app, ada):
     old_auth, _ = ada.auth()
     new_auth, new_backupk = ada.auth("password2")
     backup = ada.identity.backup(new_backupk, ada.id)
-    ada.ok("POST", "/account/password", {"current": old_auth, "new": new_auth, "key_backup": backup})
+    ada.ok("POST", "/api/v1/me/password", {"current": old_auth, "new": new_auth, "key_backup": backup})
     from .conftest import person
 
     again = person(app, "admin@example.com", "password2").login()
@@ -151,7 +151,9 @@ def test_the_server_refuses_what_isnt_sealed(ada):
     ada.send(gen, "first")  # makes the epoch
     status, data, _ = ada.call("POST", f"/api/v1/conversations/{gen}/messages", {"text": "plain words"})
     assert status == 400
-    status, data, _ = ada.call("POST", "/login", {"username": "admin@example.com", "auth": "password1"})
+    status, data, _ = ada.call(
+        "POST", "/api/v1/auth/token", {"email": "admin@example.com", "auth": "password1"}
+    )
     assert status == 400 and "out of date" in data["error"]
 
 

@@ -32,7 +32,7 @@ def test_create_and_use_without_csrf(app):
     data = resp.get_json()
     assert data["token"].startswith("flaq_") and data["user"]["id"] == ada.id
     assert data["identity"]["public_key"] == ada.keys.identity.public_key  # the app opens its backup
-    (row,) = query(app, ApiToken, user_id=ada.id)
+    row = next(t for t in query(app, ApiToken, user_id=ada.id) if t.name == "Phone")
     assert row.name == "Phone" and row.token_hash == ApiToken.digest(data["token"])
     assert data["token"] not in row.token_hash
     assert bearer(app, data["token"], "GET", "/api/v1/me").get_json()["user"]["id"] == ada.id
@@ -42,7 +42,7 @@ def test_create_and_use_without_csrf(app):
     assert sent.status_code == 201
     # The same post on a cookie session without the CSRF header is refused.
     assert ada.client.post(f"/api/v1/conversations/{general}/messages", json=body).status_code == 400
-    (row,) = query(app, ApiToken, user_id=ada.id)
+    row = next(t for t in query(app, ApiToken, user_id=ada.id) if t.name == "Phone")
     assert row.last_used_at is not None
 
 
@@ -83,22 +83,24 @@ def test_revoke_the_current_token(app):
 def test_list_and_revoke_by_id(app):
     ada, grace = team(app)
     token, graces = new_token(app, ada), new_token(app, grace)
-    (listed,) = ada.ok("GET", "/api/v1/auth/tokens")["tokens"]
-    assert listed["name"] == "Phone" and listed["created_at"]
-    (graces_id,) = [t.id for t in query(app, ApiToken, user_id=grace.id)]
+    # Each person's test app is signed in too, as "tests".
+    listed = next(t for t in ada.ok("GET", "/api/v1/auth/tokens")["tokens"] if t["name"] == "Phone")
+    assert listed["created_at"]
+    graces_id = next(t.id for t in query(app, ApiToken, user_id=grace.id) if t.name == "Phone")
     ada.ok("DELETE", f"/api/v1/auth/tokens/{graces_id}")  # not hers: nothing happens
     assert bearer(app, graces, "GET", "/api/v1/me").status_code == 200
     ada.ok("DELETE", f"/api/v1/auth/tokens/{listed['id']}")
     assert bearer(app, token, "GET", "/api/v1/me").status_code == 401
-    assert ada.ok("GET", "/api/v1/auth/tokens")["tokens"] == []
+    assert [t["name"] for t in ada.ok("GET", "/api/v1/auth/tokens")["tokens"]] == ["tests"]
 
 
 def test_the_list_marks_the_app_asking(app):
     (ada,) = team(app, 1)
     phone, laptop = new_token(app, ada), new_token(app, ada)
     listed = bearer(app, laptop, "GET", "/api/v1/auth/tokens").get_json()["tokens"]
-    assert [t["current"] for t in listed] == [True, False]  # newest first: the laptop
-    assert not any(t["current"] for t in ada.ok("GET", "/api/v1/auth/tokens")["tokens"])  # a browser
+    assert [t["current"] for t in listed] == [True, False, False]  # newest first: the laptop
+    console = ada.client.get("/api/v1/auth/tokens", headers={"X-CSRF": ada.csrf}).get_json()["tokens"]
+    assert not any(t["current"] for t in console)  # the admin console's browser
     assert bearer(app, phone, "GET", "/api/v1/auth/tokens").get_json()["tokens"][1]["current"]
 
 

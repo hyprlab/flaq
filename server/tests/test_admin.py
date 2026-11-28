@@ -5,7 +5,7 @@ import pytest
 
 from flaq.models import User, get_setting
 
-from .conftest import auth_for, token_for
+from .conftest import auth_for
 
 
 def setting(app, key):
@@ -19,10 +19,9 @@ def user(app, username) -> User | None:
 
 
 def signs_in(app, username, password) -> bool:
-    """Whether the sign-in a page would make with this password goes through."""
-    other = app.test_client()
-    body = {"username": username, "auth": auth_for(app, username, password)}
-    return other.post("/login", json=body, headers={"X-CSRF": token_for(other)}).status_code == 200
+    """Whether an app's sign-in with this password goes through."""
+    body = {"email": username, "auth": auth_for(app, username, password)}
+    return app.test_client().post("/api/v1/auth/token", json=body).status_code == 201
 
 
 # ———— instance ————
@@ -89,7 +88,7 @@ def test_the_settings_page_defaults(client, admin):
 
 def test_the_new_upload_limit_is_what_uploads_get(app, client, post, admin):
     post("/admin/instance", {"max_upload_mb": 5})
-    assert '"upload_mb": 5' in client.get("/app").data.decode()
+    assert client.get("/api/v1/bootstrap").get_json()["limits"]["upload_mb"] == 5
 
 
 def stats(client) -> dict:
@@ -152,13 +151,10 @@ def test_registration_falls_back_to_the_environment(app, client, csrf, admin):
     ALLOW_REGISTRATION decides."""
     from flaq.models import Setting, db
 
-    client.post("/logout", headers={"X-CSRF": csrf})
     with app.app_context():
         db.session.delete(db.session.get(Setting, "registration_open"))
         db.session.commit()
     app.config["ALLOW_REGISTRATION"] = False
-    assert b"Create an account" not in client.get("/login").data
-    assert client.get("/register").status_code == 302
+    assert client.get("/.well-known/flaq").get_json()["registration"] == "closed"
     app.config["ALLOW_REGISTRATION"] = True
-    assert b"Create an account" in client.get("/login").data
-    assert client.get("/register").status_code == 200
+    assert client.get("/.well-known/flaq").get_json()["registration"] == "open"
