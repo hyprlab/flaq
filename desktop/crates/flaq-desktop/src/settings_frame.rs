@@ -1,5 +1,5 @@
 //! The settings dialog's frame (settings.css), shared by the app's settings
-//! (the rail's gear, app_settings.rs) and a server's (the sidebar's gear,
+//! (the rail's Flaq mark, app_settings.rs) and a server's (the sidebar's gear,
 //! settings_view.rs): a rail of sections on the left, the chosen one's pane
 //! beside it, over everything it belongs to.
 

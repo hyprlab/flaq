@@ -1,4 +1,4 @@
-//! The app's own settings, from the gear at the foot of the server rail:
+//! The app's own settings, from Flaq's mark at the top of the server rail:
 //! its theme, the servers it's signed in to, and its version. A server's
 //! settings (your profile and devices on it) are behind the gear in its
 //! sidebar instead (settings.rs).

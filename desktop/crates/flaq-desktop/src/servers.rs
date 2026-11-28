@@ -1,7 +1,8 @@
 //! The servers you're signed in to, as the rail at the window's left edge
 //! shows them, like Discord's: each one's icon, or its initials on a color
 //! of its own, the one on screen marked, unread and mention counts on the
-//! others, and a plus that signs in to one more.
+//! others, and a plus that signs in to one more. Flaq's mark heads it and
+//! opens the app's settings.
 
 use std::sync::Arc;
 
@@ -13,7 +14,7 @@ use gpui_kit::{Context, Div, FontWeight, Image, ObjectFit, Pixels, SharedString,
 use crate::app::FlaqApp;
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
-use crate::ui::{hue, icon, initials};
+use crate::ui::{hue, icon, initials, mark};
 
 /// The address without its scheme: flaq.example.com.
 pub fn host(server: &str) -> &str {
@@ -151,19 +152,20 @@ impl FlaqApp {
             .on_click(cx.listener(|this, _, window, cx| this.start_adding(window, cx)))
     }
 
-    /// The app's settings, at the rail's foot: what isn't any one server's.
-    fn settings_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
+    /// Flaq's own mark, always at the rail's top, above the servers: the
+    /// app's settings, what isn't any one server's.
+    fn app_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         let on = self.app_settings.is_some();
-        let gear = div()
+        let tile = div()
             .size(px(44.))
-            .rounded(px(if on { 14. } else { 22. }))
-            .group_hover("app-settings", |s| s.rounded(px(14.)))
-            .bg(if on { p.selected } else { p.hover })
             .flex()
             .items_center()
             .justify_center()
-            .child(icon("settings", 22., if on { p.ink } else { p.muted }));
-        slot(p, "app-settings".into(), "App settings".into(), on, false, gear).on_click(cx.listener(
+            .rounded(px(if on { 14. } else { 22. }))
+            .group_hover("app-settings", |s| s.rounded(px(14.)))
+            .bg(if on { p.selected } else { p.hover })
+            .child(mark(30.));
+        slot(p, "app-settings".into(), "Flaq: app settings".into(), on, false, tile).on_click(cx.listener(
             |this, _, window, cx| this.open_app_settings(crate::app_settings::AppSection::Appearance, window, cx),
         ))
     }
@@ -194,9 +196,10 @@ impl FlaqApp {
                     .flex_col()
                     .gap(px(8.))
                     .py(px(14.))
+                    .child(self.app_slot(&p, cx))
+                    .child(div().flex_none().mx_auto().w(px(32.)).h(px(2.)).rounded_full().bg(p.line))
                     .children(slots)
                     .child(self.add_slot(&p, cx)),
             )
-            .child(div().pb(px(12.)).child(self.settings_slot(&p, cx)))
     }
 }

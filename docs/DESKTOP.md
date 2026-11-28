@@ -34,8 +34,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   fetched by flaq-core's `lists`).
 - New conversations: a direct or group message (`new_dm.rs`) and a channel,
   public or private (`new_channel.rs`), in the dialog frame of `dialog.rs`.
-- Settings in two places, in one frame (`settings_frame.rs`). The gear at
-  the foot of the rail is the app's (`app_settings.rs`): the theme, light,
+- Settings in two places, in one frame (`settings_frame.rs`). Flaq's mark,
+  always at the top of the rail, opens the app's (`app_settings.rs`): the theme, light,
   dark or the system's, kept on this computer for every server rather than
   on any account; the servers signed in to, each with Sign out, and adding
   one; and About. The gear in a server's sidebar is that server's
