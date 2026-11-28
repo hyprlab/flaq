@@ -30,12 +30,14 @@ services:
       # The server's https:// address (https://chat.example.com). Plain-HTTP
       # visits, to the LAN address too, are sent there.
       - PUBLIC_URL=${PUBLIC_URL:-}
-      # Cloudflare Turnstile. Usually set up in Settings > Security instead.
+      # Cloudflare Turnstile. Usually set up in the admin console (Security).
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
-      # Fresh-install defaults. After setup, Settings > Admin wins.
+      # Fresh-install defaults. Once changed in the admin console, it wins.
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION:-1}
       - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-1024}
+      # New accounts the apps may create from one address in an hour.
+      - SIGN_UPS_PER_HOUR=${SIGN_UPS_PER_HOUR:-10}
       # 0 leaves out the gate, which lists the server on Flaq Connect.
       - FLAQ_GATE=${FLAQ_GATE:-1}
     volumes:
