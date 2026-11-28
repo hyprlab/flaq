@@ -1,4 +1,4 @@
-//! One message as the web client draws it (message.js, chat.css): the face
+//! One message as Flaq draws it: the face
 //! and name unless it continues the one before, the time, the text, and a
 //! thread's summary; with a day divider where the day changes.
 
@@ -37,7 +37,7 @@ fn day_divider(p: &Palette, label: String) -> Div {
         )
 }
 
-/// What stands in for text the app can't show (message.js).
+/// What stands in for text the app can't show.
 fn stand_in(p: &Palette, text: &'static str) -> Div {
     div().text_size(px(15.)).line_height(px(22.5)).italic().text_color(p.faint).child(text)
 }

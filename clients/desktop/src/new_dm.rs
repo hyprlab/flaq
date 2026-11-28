@@ -1,4 +1,4 @@
-//! A new message (newdm.js): choose people, then the direct or group
+//! A new message: choose people, then the direct or group
 //! message with exactly them opens, made if it's new.
 
 use flaq_core::api::Client;

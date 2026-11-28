@@ -1,5 +1,5 @@
-//! The blind search index (docs/ENCRYPTION.md#search), as the web client's
-//! e2e-seal.js makes it: lower case, NFKD with nonspacing marks removed,
+//! The blind search index (docs/ENCRYPTION.md#search), as every app makes
+//! it: lower case, NFKD with nonspacing marks removed,
 //! mention tokens left out, runs of letters and digits, lengths in characters.
 
 use std::collections::BTreeSet;

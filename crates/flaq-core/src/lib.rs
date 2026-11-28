@@ -1,6 +1,6 @@
-//! Flaq without a user interface: the end-to-end encryption in
-//! docs/ENCRYPTION.md, byte for byte as `tools/flaqcrypto.py` and the web
-//! client do it, and the client for the API in docs/API.md.
+//! Flaq without a user interface, for every app: the end-to-end encryption
+//! in docs/ENCRYPTION.md, byte for byte as `tools/flaqcrypto.py` does it, and
+//! the client for the API in docs/API.md.
 
 pub mod api;
 pub mod codec;

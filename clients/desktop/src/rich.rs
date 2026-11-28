@@ -1,5 +1,5 @@
-//! Message text, drawn from flaq_core::markup's blocks with the web
-//! client's look (chat.css "Text"): bold, italic, strike, inline and block
+//! Message text, drawn from flaq_core::markup's blocks with Flaq's look
+//! (docs/DESIGN.md): bold, italic, strike, inline and block
 //! code, links, quotes, and mentions with today's names.
 
 use std::collections::HashMap;

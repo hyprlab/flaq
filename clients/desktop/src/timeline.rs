@@ -23,8 +23,7 @@ impl Row {
         Self { m, body, blocks }
     }
 
-    /// Follows the one before it closely enough to drop the name and face
-    /// (message.js `continues`).
+    /// Follows the one before it closely enough to drop the name and face.
     pub fn continues(&self, prev: Option<&Row>) -> bool {
         let Some(prev) = prev else { return false };
         let (a, b) = (&prev.m, &self.m);

@@ -1,4 +1,4 @@
-//! The menu from your name in the sidebar's foot (memenu.js): your face,
+//! The menu from your name in the sidebar's foot: your face,
 //! name and presence; setting or clearing your status; away or active;
 //! pausing notifications; and the way to your profile, the app's
 //! preferences and, for an admin, the server's admin console.
@@ -181,10 +181,9 @@ impl Workspace {
                 cx.notify();
             }));
         let admin = me.is_admin.then(|| {
-            let url = crate::servers::admin_url(self.client.server());
-            option(p, "me-admin", "admin", "Server admin".into()).on_click(cx.listener(move |this, _, _, cx| {
+            option(p, "me-admin", "admin", "Server admin".into()).on_click(cx.listener(|this, _, _, cx| {
                 this.close_me_menu(cx);
-                cx.open_url(&url);
+                this.open_admin(cx);
             }))
         });
         div()

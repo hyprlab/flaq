@@ -1,5 +1,5 @@
-//! Message text to a structure the app draws, Slack's way, by the rules of
-//! the web client's format.js: ```blocks```, `code`, links and the <@7>
+//! Message text to a structure the app draws, Slack's way, by Flaq's
+//! formatting rules: ```blocks```, `code`, links and the <@7>
 //! <#3> <!here> tokens are lifted out first, so nothing inside them is
 //! formatted; then *bold*, _italic_ and ~strike~; then > quotes.
 

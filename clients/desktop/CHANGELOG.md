@@ -1,8 +1,7 @@
 # Changelog
 
 All notable changes to the Flaq desktop app are documented here. The server
-and the web app it serves have their own [changelog](../../CHANGELOG.md) and
-their own versions; any desktop release works with any server that has the
+has its own [changelog](../../CHANGELOG.md) and its own versions; any desktop release works with any server that has the
 same [API](../../docs/API.md). The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the app uses
 [Semantic Versioning](https://semver.org/).
@@ -12,14 +11,16 @@ same [API](../../docs/API.md). The format follows
 ### Added
 - A desktop app for Linux, as an AppImage, drawn natively rather than in a browser
 - Signing in to several Flaq servers at once, and staying signed in to them between runs
+- Adding a server by its address, then creating an account on it when it takes new ones, or signing in; a server that takes no one new says so
+- Changing your password in a server's Settings > Account, which keeps your keys and signs your other apps out
 - The server rail at the left edge: each server's own icon and name, unread and mention counts on the ones you aren't looking at, and a plus to add a server
 - The sidebar: channels, direct messages, unread and mention counts, and presence
-- Conversations opened end to end, with the web app's formatting, mentions, quotes, code, links and thread summaries
+- Conversations opened end to end, with Flaq's formatting, mentions, quotes, code, links and thread summaries
 - Sending messages, with mentions of people and channels
 - Live updates, reconnecting by themselves when the connection drops
 - A window frame like GNOME's own apps: rounded corners, square only when maximized or fullscreen, and round minimize, maximize and close buttons where the desktop puts them
 - App settings, from Flaq's mark at the top of the server rail: the theme (light, dark or the system's) for every server, the servers you're signed in to with a way to sign out of each and, where you're an admin, its admin console, and the app's version
-- The menu from your name in the sidebar: set or clear a status, set yourself away or active, pause notifications, and reach your profile, the app's preferences and the admin console
+- The menu from your name in the sidebar: set or clear a status, set yourself away or active, pause notifications, and reach your profile, the app's preferences and the admin console, which opens already signed in
 - Each server's settings, from the gear in its sidebar: your name, username and title there, and the apps signed in to your account with a way to sign each out
 - Starting a direct or group message with the pencil or the plus beside Direct messages, and creating a channel, public or private, with the plus beside Channels
 - The Channels view, to find, join and open channels, and the People view, to find anyone and message them

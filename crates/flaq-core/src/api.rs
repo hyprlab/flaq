@@ -63,10 +63,20 @@ pub fn normalize_server(input: &str) -> String {
     if trimmed.contains("://") { trimmed.to_owned() } else { format!("https://{trimmed}") }
 }
 
+static USER_AGENT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+/// What the app calls itself to servers ("Flaq-Desktop/0.2.0"), set once at
+/// start; the core's own name and version until then.
+pub fn set_user_agent(agent: String) {
+    let _ = USER_AGENT.set(agent);
+}
+
 impl Client {
     pub fn new(server: &str, token: Option<String>) -> Self {
+        let agent =
+            USER_AGENT.get().cloned().unwrap_or_else(|| concat!("flaq-core/", env!("CARGO_PKG_VERSION")).into());
         let http = reqwest::Client::builder()
-            .user_agent(concat!("Flaq-Desktop/", env!("CARGO_PKG_VERSION")))
+            .user_agent(agent)
             .connect_timeout(std::time::Duration::from_secs(10))
             .build()
             .expect("the HTTP client builds");
@@ -129,6 +139,61 @@ impl Client {
 
     pub async fn bytes(&self, path: &str) -> ApiResult<Vec<u8>> {
         Ok(self.send(Method::GET, path, None).await?.bytes().await?.to_vec())
+    }
+}
+
+/// What someone typed in the address box, once its origin has answered
+/// `/.well-known/flaq`: the origin to talk to, the rest of the URL (a name or
+/// an invite, for a Connect), and what it is.
+pub struct Probed {
+    pub origin: String,
+    pub path: String,
+    pub fragment: Option<String>,
+    pub answer: crate::models::WellKnown,
+}
+
+fn not_flaq() -> ApiError {
+    ApiError::new("That isn't a Flaq server or a Flaq Connect address.")
+}
+
+/// Asks an address what it is (docs/CONNECT.md, "The addresses people type").
+pub async fn probe(typed: &str) -> ApiResult<Probed> {
+    let url = reqwest::Url::parse(&normalize_server(typed))
+        .map_err(|_| ApiError::new("That isn't a server address. It looks like chat.example.com."))?;
+    if !matches!(url.scheme(), "https" | "http") || url.host_str().is_none() {
+        return Err(ApiError::new("That isn't a server address. It looks like chat.example.com."));
+    }
+    let origin = url.origin().ascii_serialization();
+    let client = Client::new(&origin, None);
+    let answer = match client.get("/.well-known/flaq").await {
+        Ok(answer) => answer,
+        // A server from before 2.0 has no /.well-known/flaq; it can only be
+        // signed in to, since it has no sign-up for apps either.
+        Err(err) if err.is(404) => match client.get("/api/v1/server").await {
+            Ok(info) => crate::models::WellKnown::Server(info),
+            Err(_) => return Err(not_flaq()),
+        },
+        // A server not set up yet says so in its own words.
+        Err(err) if err.is(503) => return Err(err),
+        Err(err) if err.status.is_some() || err.message.starts_with("The server's answer") => return Err(not_flaq()),
+        Err(err) => return Err(err),
+    };
+    let path = url.path().trim_matches('/').to_owned();
+    Ok(Probed { origin, path, fragment: url.fragment().map(str::to_owned), answer })
+}
+
+#[derive(serde::Deserialize)]
+struct ConsoleLink {
+    url: String,
+}
+
+/// The admin console's address, signed in already when the server can hand
+/// an app a link for that (POST /api/v1/admin/session, from 2.0), else its
+/// sign-in page.
+pub async fn admin_console(client: &Client) -> String {
+    match client.post::<ConsoleLink>("/api/v1/admin/session", &serde_json::json!({})).await {
+        Ok(link) => link.url,
+        Err(_) => format!("{}/admin", client.server()),
     }
 }
 

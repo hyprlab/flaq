@@ -89,13 +89,65 @@ async fn establish(
     Ok((identity, version))
 }
 
+/// The shortest password any app accepts; the server never sees the
+/// password, so the apps hold this rule.
+pub const MIN_PASSWORD: usize = 8;
+
+/// What's wrong with a new password, worded for a person, or nothing.
+pub fn password_problem(password: &str, again: &str) -> Option<String> {
+    if password.chars().count() < MIN_PASSWORD {
+        return Some(format!("Passwords need at least {MIN_PASSWORD} characters."));
+    }
+    (password != again).then(|| "Passwords don't match.".to_owned())
+}
+
 pub async fn sign_in(server: &str, email: &str, password: &str, device: &str) -> ApiResult<(Session, Saved)> {
     let anon = Client::new(server, None);
     let (auth, backupk) = derive_for(&anon, email, password).await?;
-    let signed: Signed =
-        anon.post("/api/v1/auth/token", &json!({"email": email.trim(), "auth": auth, "device": device})).await?;
+    let body = json!({"email": email.trim(), "auth": auth, "device": device});
+    let signed: Signed = anon.post("/api/v1/auth/token", &body).await?;
+    opened(anon, signed, &backupk).await
+}
+
+/// A new account on a server that takes them (POST /api/v1/auth/register):
+/// the same derivation as signing in, then the first identity.
+pub async fn sign_up(
+    server: &str,
+    name: &str,
+    email: &str,
+    password: &str,
+    device: &str,
+) -> ApiResult<(Session, Saved)> {
+    let anon = Client::new(server, None);
+    let (auth, backupk) = derive_for(&anon, email, password).await?;
+    let body = json!({"name": name.trim(), "email": email.trim(), "auth": auth, "device": device});
+    let signed: Signed = anon.post("/api/v1/auth/register", &body).await?;
+    opened(anon, signed, &backupk).await
+}
+
+/// The same keys under a new password: the backup is opened with the
+/// current one and sealed with the new one here; the server sees only the
+/// two sign-in secrets and the sealed backup. The server signs this
+/// account's other apps out.
+pub async fn change_password(client: &Client, user_id: i64, email: &str, current: &str, new: &str) -> ApiResult<()> {
+    let (old_auth, old_key) = derive_for(client, email, current).await?;
+    let (new_auth, new_key) = derive_for(client, email, new).await?;
+    let info: IdentityInfo = client.get("/api/v1/keys/identity").await?;
+    let sealed = match &info.key_backup {
+        Some(backup) => Some(
+            Identity::from_backup(backup, &old_key, user_id)
+                .map_err(|_| ApiError::new("Your current password isn't right."))?
+                .backup(&new_key, user_id),
+        ),
+        None => None,
+    };
+    let body = json!({"current": old_auth, "new": new_auth, "key_backup": sealed});
+    client.act(Method::POST, "/api/v1/me/password", Some(&body)).await
+}
+
+async fn opened(anon: Client, signed: Signed, backupk: &[u8; 32]) -> ApiResult<(Session, Saved)> {
     let client = anon.with_token(signed.token.clone());
-    let (identity, version) = establish(&client, signed.user.id, &signed.identity, &backupk).await?;
+    let (identity, version) = establish(&client, signed.user.id, &signed.identity, backupk).await?;
     let (ecdh, sign) = identity.export();
     let saved = Saved {
         server: client.server().to_owned(),

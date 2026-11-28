@@ -1,6 +1,6 @@
-//! The sidebar's views, shown in place of a conversation (viewkit.js):
-//! Channels (browse.js), every public channel and your private ones, to
-//! join or open; People (directory.js), everyone here, to message; and the
+//! The sidebar's views, shown in place of a conversation: Channels, every
+//! public channel and your private ones, to join or open; People, everyone
+//! here, to message; and the
 //! lists of Threads, Activity and Saved (lists_view.rs).
 
 use flaq_core::conversation;

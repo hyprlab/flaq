@@ -1,4 +1,4 @@
-//! The sidebar (templates/partials/sidebar.html, layout.css): the brand,
+//! The sidebar (docs/DESIGN.md): the server's face and name,
 //! the views, channels and direct messages, and the account row.
 
 use flaq_core::models::Conversation;

@@ -59,6 +59,31 @@ impl Settings {
             )
     }
 
+    fn account(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        let saving = if self.busy { "Changing…" } else { "Change password" };
+        let [current, new, again] = &self.passwords;
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(16.))
+            .max_w(px(460.))
+            .child(hint(
+                p,
+                "Your password unlocks your messages on every device, and never leaves this computer. \
+                 Changing it signs your other apps out; they sign in again with the new one.",
+            ))
+            .child(field(p, "CURRENT PASSWORD", current))
+            .child(field(p, "NEW PASSWORD", new))
+            .child(field(p, "NEW PASSWORD AGAIN", again))
+            .children(self.notice.clone().map(|n| div().text_size(px(13.5)).text_color(p.accent).child(n)))
+            .child(
+                div().flex().child(
+                    primary_button(p, "password-save", saving, self.busy)
+                        .on_click(cx.listener(|this, _, window, cx| this.change_password(window, cx))),
+                ),
+            )
+    }
+
     /// `can_sign_out`: the server marks this app's own row, so it can be left out.
     fn device(&self, p: &Palette, d: &Device, can_sign_out: bool, cx: &mut Context<Self>) -> Div {
         let when = match d.last_used_at.as_deref().and_then(time::parse) {
@@ -105,7 +130,7 @@ impl Settings {
         let note = match (&self.devices, marked) {
             (Some(_), false) => Some(hint(
                 p,
-                "Your server is too old to say which of these is this app, so they can be signed out from the web app only.",
+                "Your server is too old to say which of these is this app. Ask its admin to update it to sign them out here.",
             )),
             _ => None,
         };
@@ -121,6 +146,7 @@ impl Settings {
     fn pane(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         match self.section {
             Section::Devices => self.devices(p, cx),
+            Section::Account => self.account(p, cx),
             _ => self.profile(p, cx),
         }
     }

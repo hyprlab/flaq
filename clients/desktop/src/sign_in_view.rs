@@ -1,0 +1,134 @@
+//! The sign-in card (sign_in.rs): the address, then the server's face and
+//! name with Create account and Sign in, or Sign in alone where the server
+//! takes no one new.
+
+use gpui_kit::prelude::*;
+use gpui_kit::{Context, Div, FontWeight, SharedString, Stateful, Window, div, px};
+
+use crate::palette::{Palette, palette};
+use crate::servers::{face, host, label};
+use crate::sign_in::{Cancelled, Found, Mode, SignIn};
+use crate::ui::{field, ghost, mark, primary_button};
+
+const CLOSED: &str = "This server isn't taking new accounts. If you don't have one, ask its admin to add you.";
+
+fn title(p: &Palette, text: String) -> Div {
+    div()
+        .flex()
+        .justify_center()
+        .text_center()
+        .text_size(px(24.))
+        .font_weight(FontWeight::EXTRA_BOLD)
+        .text_color(p.ink)
+        .child(text)
+}
+
+fn subtitle(p: &Palette, text: impl Into<SharedString>) -> Div {
+    div().flex().justify_center().text_center().text_size(px(14.5)).text_color(p.muted).child(text.into())
+}
+
+impl SignIn {
+    fn tab(&self, p: &Palette, mode: Mode, text: &'static str, cx: &mut Context<Self>) -> Stateful<Div> {
+        let on = self.mode == mode;
+        div()
+            .id(text)
+            .flex_1()
+            .flex()
+            .justify_center()
+            .py(px(8.))
+            .rounded(px(9.))
+            .text_size(px(14.))
+            .font_weight(FontWeight::SEMIBOLD)
+            .cursor_pointer()
+            .text_color(if on { p.ink } else { p.muted })
+            .when(on, |d| d.bg(p.surface).shadow_sm())
+            .on_click(cx.listener(move |this, _, _, cx| this.set_mode(mode, cx)))
+            .child(text)
+    }
+
+    fn tabs(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        div()
+            .flex()
+            .gap(px(4.))
+            .p(px(4.))
+            .rounded(px(12.))
+            .bg(p.hover)
+            .child(self.tab(p, Mode::SignUp, "Create account", cx))
+            .child(self.tab(p, Mode::SignIn, "Sign in", cx))
+    }
+
+    fn address_step(&self, p: &Palette, card: Div) -> Div {
+        let intro = if self.adding { "Add a server: enter its address." } else { "Enter your server's address." };
+        card.child(div().flex().justify_center().child(mark(44.)))
+            .child(title(p, "Flaq".into()))
+            .child(subtitle(p, intro))
+            .child(field(p, "SERVER", &self.server))
+    }
+
+    fn account_step(&self, p: &Palette, found: &Found, card: Div, cx: &mut Context<Self>) -> Div {
+        let name = label(&found.info, &found.origin);
+        let open = found.info.takes_accounts();
+        let card = card
+            .child(div().flex().justify_center().child(face(&name, &found.origin, found.icon.clone(), 56., 16.)))
+            .child(title(p, name))
+            .child(subtitle(p, host(&found.origin).to_owned()))
+            .when(open, |c| c.child(self.tabs(p, cx)));
+        let card = match self.mode {
+            Mode::SignUp => card
+                .child(field(p, "FULL NAME", &self.name))
+                .child(field(p, "EMAIL", &self.email))
+                .child(field(p, "PASSWORD", &self.password))
+                .child(field(p, "PASSWORD AGAIN", &self.again)),
+            Mode::SignIn => card.child(field(p, "EMAIL", &self.email)).child(field(p, "PASSWORD", &self.password)),
+        };
+        card.when(!open && !found.info.registration.is_empty(), |c| {
+            c.child(div().text_size(px(13.5)).text_color(p.muted).child(CLOSED))
+        })
+    }
+
+    fn button_label(&self) -> &'static str {
+        match (self.found.is_some(), self.mode, self.busy) {
+            (false, _, false) => "Continue",
+            (false, _, true) => "Looking…",
+            (true, Mode::SignIn, false) => "Sign in",
+            (true, Mode::SignIn, true) => "Signing in…",
+            (true, Mode::SignUp, false) => "Create account",
+            (true, Mode::SignUp, true) => "Creating your account…",
+        }
+    }
+}
+
+impl Render for SignIn {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = palette(cx);
+        let button = primary_button(&p, "sign-in", self.button_label(), self.busy)
+            .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
+        let error = self.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e));
+        let card = div()
+            .w(px(400.))
+            .flex()
+            .flex_col()
+            .gap(px(16.))
+            .p(px(40.))
+            .rounded(px(22.))
+            .bg(p.surface)
+            .border_1()
+            .border_color(p.line);
+        let card = match &self.found {
+            Some(found) => self.account_step(&p, found, card, cx),
+            None => self.address_step(&p, card),
+        };
+        let back = self.found.is_some().then(|| {
+            ghost(&p, "change-server", "Use another server")
+                .on_click(cx.listener(|this, _, _, cx| this.change_server(cx)))
+        });
+        let cancel = self
+            .adding
+            .then(|| ghost(&p, "cancel-add", "Cancel").on_click(cx.listener(|_, _, _, cx| cx.emit(Cancelled))));
+        let card = card
+            .children(error)
+            .child(button)
+            .child(div().flex().justify_center().gap(px(8.)).children(back).children(cancel));
+        div().size_full().flex().items_center().justify_center().child(card)
+    }
+}

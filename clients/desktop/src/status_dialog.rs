@@ -1,4 +1,4 @@
-//! Set a status (partials/status.html, statusdialog.js): an emoji, a few
+//! Set a status: an emoji, a few
 //! words, a suggestion to start from, and when it clears. Opened from the
 //! menu under your name (me_menu.rs). The emoji is typed or pasted: GNOME's
 //! emoji chooser (Ctrl+.) works in the box.

@@ -1,5 +1,4 @@
-//! Flaq for the desktop: the web client's interface drawn natively with
-//! GPUI, on the same API and end-to-end encryption (docs/API.md,
+//! Flaq for the desktop, drawn natively with GPUI, on the same API and end-to-end encryption (docs/API.md,
 //! docs/ENCRYPTION.md).
 
 mod app;
@@ -24,6 +23,7 @@ mod settings_frame;
 mod settings_view;
 mod sidebar;
 mod sign_in;
+mod sign_in_view;
 mod status_dialog;
 mod time;
 mod timeline;
@@ -35,6 +35,7 @@ use gpui_kit::component::TitleBar;
 use gpui_kit::{AppContext, Bounds, TitlebarOptions, WindowBounds, WindowDecorations, WindowOptions, px, size};
 
 fn main() {
+    flaq_core::api::set_user_agent(concat!("Flaq-Desktop/", env!("CARGO_PKG_VERSION")).into());
     gpui_kit::application().with_assets(assets::Assets).run(|cx| {
         gpui_kit::init(cx);
         assets::load_fonts(cx);

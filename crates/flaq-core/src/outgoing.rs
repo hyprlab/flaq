@@ -1,4 +1,4 @@
-//! What leaves the composer, as the web client's outgoing.js makes it:
+//! What leaves the composer, as every app makes it:
 //! "@ana" becomes <@7>, "#general" <#3>, "@here" <!here>, outside code,
 //! and the facts the server needs beside the cipher (who it mentions).
 

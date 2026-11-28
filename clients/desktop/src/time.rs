@@ -1,4 +1,4 @@
-//! Times as the web client shows them, in this computer's time zone.
+//! Times as Flaq shows them, in this computer's time zone.
 
 use chrono::{DateTime, Datelike, Local, NaiveDate};
 
@@ -12,7 +12,7 @@ pub fn clock(t: &DateTime<Local>) -> String {
 }
 
 /// "Today", "Yesterday", "Friday, November 20", or "March 1, 2024" in
-/// another year, as timefmt.js's dayLabel.
+/// another year.
 pub fn day(date: NaiveDate) -> String {
     let today = Local::now().date_naive();
     if date == today {
@@ -26,7 +26,7 @@ pub fn day(date: NaiveDate) -> String {
     }
 }
 
-/// "now", "5m", "3h", "Mon", "Nov 3": where space is short (timefmt.js ago).
+/// "now", "5m", "3h", "Mon", "Nov 3": where space is short.
 pub fn ago(t: &DateTime<Local>) -> String {
     let seconds = (Local::now() - *t).num_seconds();
     match seconds {

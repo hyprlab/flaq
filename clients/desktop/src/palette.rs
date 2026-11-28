@@ -1,4 +1,4 @@
-//! Flaq's design tokens (static/css/tokens.css), light and dark, as a
+//! Flaq's design tokens (docs/DESIGN.md#tokens), light and dark, as a
 //! global the views read, and pushed into the component library's theme so
 //! its inputs match.
 

@@ -1,5 +1,5 @@
 //! Everything the app draws that isn't code: Inter (static weights made
-//! from the web client's variable font), the web client's icons as SVG,
+//! from Inter's variable font), Flaq's icons as SVG,
 //! and the app icon.
 
 use std::borrow::Cow;

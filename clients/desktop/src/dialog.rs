@@ -1,4 +1,4 @@
-//! Dialogs over the app (modal.css): the dimmed backdrop, and the frame a
+//! Dialogs over the app: the dimmed backdrop, and the frame a
 //! dialog's form sits in, with its title and close button. Escape closes it.
 
 use flaq_core::api::Client;

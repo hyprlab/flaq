@@ -1,16 +1,22 @@
 # The desktop app
 
-Flaq's desktop app draws the web client's interface natively with
-[GPUI](https://gpui.rs), the GPU-accelerated UI framework from Zed, instead
-of shipping a browser inside it. It talks to any Flaq server over the same
+Flaq's desktop app is where people read and write on a computer: chat
+happens only in the apps, never in a browser. It draws its interface
+natively with [GPUI](https://gpui.rs), the GPU-accelerated UI framework from
+Zed, instead of shipping a browser inside it. It talks to any Flaq server over the same
 [API](API.md) and does the same [encryption](ENCRYPTION.md), held to the
 reference implementation byte for byte. Linux comes first, as an AppImage;
 Flatpak, RPM, macOS and Windows follow from the same code.
 
 ## What it does so far
 
-- Signs in to any number of Flaq servers with an email and password; the
-  password is turned into the sign-in secret on the computer and never sent.
+- Adds a server by its address, which it asks what it is
+  (`/.well-known/flaq`): a server's own address works now, a Flaq Connect
+  address ([CONNECT.md](CONNECT.md)) in a later version. Then Create account
+  and Sign in, or Sign in alone where the server takes no one new
+  (`sign_in.rs`, drawn by `sign_in_view.rs`). The password is turned into the
+  sign-in secret on the computer and never sent.
+- Signs in to any number of Flaq servers.
   Each server's token and opened keys are kept between runs, in a file only
   you can read (`~/.config/flaq/accounts.json` on Linux; the `session.json`
   of earlier versions is taken over).
@@ -25,11 +31,11 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   app's): your presence, setting or clearing a status (`status_dialog.rs`),
   away or active, pausing notifications, your profile, the app's
   preferences, and the admin console for admins.
-- Conversations: messages opened end to end, with the web client's
+- Conversations: messages opened end to end, with Flaq's
   formatting, mentions, quotes, code, links, day dividers and thread
   summaries; messages whose key hasn't arrived yet open by themselves when it
   does.
-- Sending, sealed as the web client seals it, with `@name` and `#channel`
+- Sending, sealed as every app seals it, with `@name` and `#channel`
   turned into mentions.
 - Live updates over the socket, reconnecting with a backoff; keys shared
   with members who lack them, in the background, as every member's app does.
@@ -43,9 +49,13 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   dark or the system's, kept on this computer for every server rather than
   on any account; the servers signed in to, each with Sign out, and adding
   one; and About. The gear in a server's sidebar is that server's
-  (`settings.rs`): your profile there (name, username, title) and the apps
-  signed in to your account (signing one out); Notifications, Account and
-  Emoji are listed but not built.
+  (`settings.rs`): your profile there (name, username, title), your password
+  (Account: the keys stay the same, their backup sealed again under the new
+  one, and your other apps are signed out), and the apps signed in to your
+  account (signing one out); Notifications and Emoji are listed but not
+  built.
+- For an admin, Server admin opens the admin console in the browser, already
+  signed in (`POST /api/v1/admin/session`).
 
 The thread pane, reactions, files, search, the rest of settings,
 notifications and the security code are next. Emoji don't draw where the
@@ -62,8 +72,8 @@ Cargo.toml                the repository's Rust workspace
 crates/flaq-core/         no UI: the API client, the socket, the encryption,
                           the keyring, message markup and outgoing mentions
 clients/desktop/          the GPUI app; assets/ holds Inter (static weights made
-                          from the web client's variable font), the web client's
-                          icons as SVG, and the app icon
+                          from Inter's variable font), Flaq's icons as SVG, and
+                          the app icon
   packaging/linux/        the build container, the AppImage's layout, the
                           desktop entry and the AppStream metadata
   dev/                    a seeded throwaway server, a script that sends a
@@ -71,13 +81,13 @@ clients/desktop/          the GPUI app; assets/ holds Inter (static weights made
                           and GNOME Shell for the window's own frame
 ```
 
-`flaq-core` mirrors the web client's modules where it does the same work:
-`keyring.rs` is `e2e-keyring.js`, `conversation.rs` is `e2e-open.js` and
-`outgoing.js`, `markup.rs` is `format.js`. The app's views mirror the web
-client's stylesheets: `sidebar.rs` is the sidebar in `layout.css`,
-`messages.rs` and `rich.rs` are `chat.css`, `composer.rs` is `composer.css`,
-and `palette.rs` holds the tokens from `tokens.css`. `chrome.rs`, the window's
-frame, follows GNOME's own apps (libadwaita) instead.
+`flaq-core` is everything without a screen, for every app: `keyring.rs` holds
+the keys, `conversation.rs` opens what arrives and `outgoing.rs` seals what
+is sent, `markup.rs` reads Flaq's formatting, `session.rs` signs in and up.
+The views follow [DESIGN.md](DESIGN.md): `sidebar.rs` is the sidebar,
+`messages.rs` and `rich.rs` the conversation, `composer.rs` the composer, and
+`palette.rs` holds the tokens. `chrome.rs`, the window's frame, follows
+GNOME's own apps (libadwaita).
 
 ## Building
 
@@ -125,8 +135,8 @@ server's jobs when nothing else did.
 derive the same sign-in secret, search hashes and security code. The other
 way, `cargo run --example seal-vectors` seals the same inputs with the core,
 and `tools/crypto-vectors.py check` opens them with the reference. A change
-to any format changes the specification, the reference, the web client and
-the core together.
+to any format changes the specification, the reference and the core
+together.
 
 To try the app against a server with data in it:
 

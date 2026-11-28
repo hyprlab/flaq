@@ -172,6 +172,29 @@ pub struct UserReply {
 pub struct ServerInfo {
     pub name: String,
     pub icon_url: Option<String>,
+    /// The server's id, from its key (docs/CONNECT.md); empty from a server
+    /// too old to have one.
+    pub id: String,
+    /// "open" when it takes new accounts, "closed" when it doesn't.
+    pub registration: String,
+}
+
+impl ServerInfo {
+    pub fn takes_accounts(&self) -> bool {
+        self.registration == "open"
+    }
+}
+
+/// What an address answers at `/.well-known/flaq` (docs/CONNECT.md): a
+/// Messaging Server, or a Flaq Connect directory.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum WellKnown {
+    Server(ServerInfo),
+    Connect {
+        #[serde(default)]
+        version: i64,
+    },
 }
 
 /// One of the person's signed-in apps (GET /api/v1/auth/tokens).

@@ -1,4 +1,4 @@
-//! Threads, Activity and Saved (threads.js, activity.js, saved.js):
+//! Threads, Activity and Saved:
 //! messages from across your conversations, opened here like any other,
 //! each under its conversation and why it's listed. A card opens its
 //! conversation.

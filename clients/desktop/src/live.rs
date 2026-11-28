@@ -1,5 +1,5 @@
-//! The socket's events, applied to the workspace (docs/API.md#events), as
-//! the web client's live.js and e2e-keyring.js do.
+//! The socket's events, applied to the workspace (docs/API.md#events), and
+//! the keys they call for shared (flaq_core::keyring).
 
 use std::time::Duration;
 

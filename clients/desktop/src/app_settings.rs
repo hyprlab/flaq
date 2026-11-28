@@ -9,7 +9,7 @@ use gpui_kit::{Context, Div, FontWeight, Window, div, px};
 use crate::app::{FlaqApp, State};
 use crate::dialog::keep_focus;
 use crate::palette::{Palette, palette};
-use crate::servers::{admin_url, face, host};
+use crate::servers::{face, host};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::ui::{clickable, ghost, label, mark};
 
@@ -93,10 +93,16 @@ impl FlaqApp {
             State::Failed(err) => err.clone(),
         };
         let server = account.server.clone();
-        let admin = matches!(&account.state, State::Ready(ws) if ws.read(cx).me.is_admin).then(|| {
-            let url = admin_url(&server);
-            ghost(p, ("admin-server", ix as u64), "Server admin").on_click(move |_, _, cx| cx.open_url(&url))
-        });
+        let admin = match &account.state {
+            State::Ready(ws) if ws.read(cx).me.is_admin => {
+                let ws = ws.clone();
+                Some(
+                    ghost(p, ("admin-server", ix as u64), "Server admin")
+                        .on_click(move |_, _, cx| ws.update(cx, |ws, cx| ws.open_admin(cx))),
+                )
+            }
+            _ => None,
+        };
         div()
             .flex()
             .items_center()

@@ -1,11 +1,12 @@
-//! One server's settings (partials/settings.html and settings-*.js), from
-//! the gear in its sidebar: your profile and signed-in apps on it. The web
-//! app's other sections are listed and say they aren't here yet. What is
+//! One server's settings, from the gear in its sidebar: your profile, your
+//! password and your signed-in apps on it. Sections still to come are listed
+//! and say they aren't here yet. What is
 //! the app's own, the theme and the servers, is in app_settings.rs.
 //! settings_view.rs draws it.
 
 use flaq_core::api::{ApiError, Client, Method};
 use flaq_core::models::{Device, User, UserReply};
+use flaq_core::session::{change_password, password_problem};
 use gpui_kit::component::input::InputState;
 use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, Window};
 use serde::Deserialize;
@@ -37,7 +38,7 @@ impl Section {
         match self {
             Section::Profile => ("Profile", "account", true),
             Section::Notifications => ("Notifications", "bell", false),
-            Section::Account => ("Account", "key", false),
+            Section::Account => ("Account", "key", true),
             Section::Devices => ("Devices", "devices", true),
             Section::Emoji => ("Emoji", "emoji", false),
         }
@@ -59,8 +60,12 @@ pub struct Settings {
     pub handle: Entity<InputState>,
     pub title: Entity<InputState>,
     pub devices: Option<Vec<Device>>,
+    /// Account: the current password, the new one, and the new one again.
+    pub passwords: [Entity<InputState>; 3],
     pub busy: bool,
     pub error: Option<String>,
+    /// What went right, where the result isn't visible otherwise.
+    pub notice: Option<String>,
     pub focus: FocusHandle,
 }
 
@@ -74,6 +79,7 @@ impl Settings {
         };
         let (name, handle, title) =
             (input(&me.name, ""), input(&me.handle, ""), input(&me.title, "A few words about you"));
+        let passwords = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx).masked(true)));
         let focus = cx.focus_handle();
         focus.focus(window, cx);
         Self {
@@ -85,15 +91,17 @@ impl Settings {
             handle,
             title,
             devices: None,
+            passwords,
             busy: false,
             error: None,
+            notice: None,
             focus,
         }
     }
 
     pub fn show(&mut self, section: Section, cx: &mut Context<Self>) {
         self.section = section;
-        self.error = None;
+        (self.error, self.notice) = (None, None);
         if section == Section::Devices {
             self.load_devices(cx);
         }
@@ -126,6 +134,40 @@ impl Settings {
                     Ok(reply) => {
                         this.me = reply.user.clone();
                         cx.emit(SettingsEvent::Saved(Box::new(reply.user)));
+                    }
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// The keys stay the same: their backup is sealed again under the new
+    /// password here (flaq_core::session::change_password).
+    pub fn change_password(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let [current, new, again] = self.passwords.clone().map(|i| i.read(cx).value().to_string());
+        self.error = if current.is_empty() {
+            Some("Enter your current password.".into())
+        } else {
+            password_problem(&new, &again)
+        };
+        if self.busy || self.error.is_some() {
+            return cx.notify();
+        }
+        (self.busy, self.notice) = (true, None);
+        cx.notify();
+        let (client, user_id, email) = (self.client.clone(), self.me.id, self.me.email.clone().unwrap_or_default());
+        cx.spawn_in(window, async move |this, cx| {
+            let done = io(async move { change_password(&client, user_id, &email, &current, &new).await }).await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.busy = false;
+                match done {
+                    Ok(()) => {
+                        for input in &this.passwords {
+                            input.update(cx, |i, cx| i.set_value("", window, cx));
+                        }
+                        this.notice = Some("Password changed. Your other apps were signed out.".into());
                     }
                     Err(err) => this.error = Some(err.message),
                 }

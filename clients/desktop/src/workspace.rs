@@ -123,6 +123,17 @@ impl Workspace {
         self.presence = boot.presence.active.into_iter().collect();
     }
 
+    /// The admin console in the browser, signed in already where the server
+    /// can hand the app a link for that.
+    pub fn open_admin(&mut self, cx: &mut Context<Self>) {
+        let client = self.client.clone();
+        cx.spawn(async move |_, cx| {
+            let url = io(async move { flaq_core::api::admin_console(&client).await }).await;
+            cx.update(|cx| cx.open_url(&url));
+        })
+        .detach();
+    }
+
     fn load_icon(&mut self, url: Option<String>, cx: &mut Context<Self>) {
         let Some(url) = url else {
             self.server_icon = None;

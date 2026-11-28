@@ -1,6 +1,5 @@
 //! Which conversation keys this app holds, and keeping them flowing
-//! (docs/ENCRYPTION.md#conversation-keys), as the web client's
-//! e2e-keyring.js does: envelopes opened into epoch keys, a new epoch made
+//! (docs/ENCRYPTION.md#conversation-keys), as every app does: envelopes opened into epoch keys, a new epoch made
 //! when sending needs one, and keys shared with members who lack them.
 
 use std::collections::HashMap;

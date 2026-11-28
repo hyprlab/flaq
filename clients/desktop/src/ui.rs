@@ -8,7 +8,7 @@ use gpui_kit::{Div, Entity, FontWeight, Hsla, Pixels, SharedString, Stateful, Sv
 
 use crate::palette::Palette;
 
-/// One of the web client's icons (flaq/icons.py), in the text color.
+/// One of Flaq's icons (assets/icons), in the text color.
 pub fn icon(name: &str, size: f32, color: Hsla) -> Svg {
     svg().path(SharedString::from(format!("icons/{name}.svg"))).size(px(size)).flex_none().text_color(color)
 }
@@ -17,7 +17,7 @@ pub fn mark(size: f32) -> impl IntoElement {
     img("img/mark.png").size(px(size)).flex_none()
 }
 
-/// The avatar palette's hues (names.js), by user id.
+/// The avatar palette's hues, by user id, the same in every app.
 const HUES: [f32; 10] = [262., 200., 160., 24., 330., 290., 120., 45., 185., 0.];
 
 pub fn initials(name: &str) -> String {
@@ -32,7 +32,7 @@ pub fn hue(seed: i64) -> Hsla {
     hsla(HUES[seed.rem_euclid(HUES.len() as i64) as usize] / 360., 0.52, 0.52, 1.)
 }
 
-/// A rounded square with initials: hsl(hue 52% 52%) as in chat.css.
+/// A rounded square with initials: hsl(hue 52% 52%).
 pub fn avatar(user: Option<&User>, user_id: i64, size: f32) -> Div {
     let name = user.map_or("?", |u| u.display_name.as_str());
     div()
@@ -65,13 +65,13 @@ pub fn clickable(el: Stateful<Div>, hover: Hsla) -> Stateful<Div> {
     el.cursor_pointer().hover(move |s| s.bg(hover))
 }
 
-/// A control the web app has and the desktop app doesn't yet: drawn in its
+/// A control the desktop app doesn't have yet: drawn in its
 /// place, without `clickable`'s cursor and hover, with a tooltip that says so.
 pub fn unbuilt(el: Stateful<Div>) -> Stateful<Div> {
     el.tooltip(|window, cx| Tooltip::new("Not in the desktop app yet").build(window, cx))
 }
 
-/// A labeled text box (forms.css .field).
+/// A labeled text box.
 pub fn field(p: &Palette, label: &'static str, input: &Entity<InputState>) -> Div {
     div()
         .flex()
@@ -81,7 +81,7 @@ pub fn field(p: &Palette, label: &'static str, input: &Entity<InputState>) -> Di
         .child(Input::new(input).h(px(45.)).bg(p.field).rounded(px(10.)).text_size(px(15.)))
 }
 
-/// The accent button (buttons.css .btn--primary), dimmed while it works.
+/// The accent button, dimmed while it works.
 pub fn primary_button(p: &Palette, id: &'static str, label: impl Into<SharedString>, busy: bool) -> Stateful<Div> {
     div()
         .id(id)
@@ -100,7 +100,7 @@ pub fn primary_button(p: &Palette, id: &'static str, label: impl Into<SharedStri
         .child(label.into())
 }
 
-/// A small outlined button (buttons.css .btn--ghost .btn--xs).
+/// A small outlined button.
 pub fn ghost(p: &Palette, id: impl Into<gpui_kit::ElementId>, text: &'static str) -> Stateful<Div> {
     clickable(div().id(id), p.hover)
         .px(px(12.))

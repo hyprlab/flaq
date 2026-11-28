@@ -1,4 +1,4 @@
-//! A new channel (newchannel.js): its name, what it's for, and whether only
+//! A new channel: its name, what it's for, and whether only
 //! the people added can find it. It opens once made.
 
 use flaq_core::api::Client;

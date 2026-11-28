@@ -1,4 +1,4 @@
-//! The composer (composer.css): a growing text box, the formatting and
+//! The composer: a growing text box, the formatting and
 //! tools row, and the send button. Enter sends, Shift+Enter breaks a line.
 
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
