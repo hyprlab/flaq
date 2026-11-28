@@ -37,7 +37,7 @@ impl Section {
     pub fn about(self) -> (&'static str, &'static str, bool) {
         match self {
             Section::Profile => ("Profile", "account", true),
-            Section::Notifications => ("Notifications", "bell", false),
+            Section::Notifications => ("Notifications", "bell", true),
             Section::Account => ("Account", "key", true),
             Section::Devices => ("Devices", "devices", true),
             Section::Emoji => ("Emoji", "emoji", false),
@@ -116,6 +116,12 @@ impl Settings {
         let text = |input: &Entity<InputState>| input.read(cx).value().trim().to_owned();
         let body = json!({"name": text(&self.name), "handle": text(&self.handle), "title": text(&self.title)});
         self.patch(body, cx);
+    }
+
+    /// "all", "mentions" or "none", for this server.
+    pub fn set_notify(&mut self, level: &'static str, cx: &mut Context<Self>) {
+        self.me.notify = Some(level.into());
+        self.patch(json!({"notify": level}), cx);
     }
 
     fn patch(&mut self, body: Value, cx: &mut Context<Self>) {

@@ -20,6 +20,7 @@ mod messages;
 mod msgbar;
 mod new_channel;
 mod new_dm;
+mod notifications;
 mod palette;
 mod pane;
 mod reactions;

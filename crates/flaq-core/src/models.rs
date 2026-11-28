@@ -39,6 +39,8 @@ pub struct User {
     pub theme: Option<String>,
     pub enter_sends: Option<bool>,
     pub compact: Option<bool>,
+    /// Which messages notify: "all", "mentions" or "none".
+    pub notify: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

@@ -63,6 +63,8 @@ pub struct Workspace {
     pub me_menu: Option<bool>,
     /// This workspace, for what is drawn outside its own render (list rows).
     pub weak: WeakEntity<Workspace>,
+    /// The window is in front, so what is on screen needs no notification.
+    pub window_active: bool,
     pub menu_focus: FocusHandle,
     _tasks: Vec<Task<()>>,
 }
@@ -105,11 +107,13 @@ impl Workspace {
             overlay: None,
             me_menu: None,
             weak: cx.entity().downgrade(),
+            window_active: window.is_window_active(),
             menu_focus: cx.focus_handle(),
             server: ServerInfo::default(),
             server_icon: None,
             _tasks: Vec::new(),
         };
+        cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
         submit.detach();
         reply.detach();
         emoji.into_iter().for_each(Subscription::detach);

@@ -14,6 +14,7 @@ pub mod lists;
 pub mod markup;
 pub mod message;
 pub mod models;
+pub mod notify;
 pub mod outgoing;
 pub mod safety;
 pub mod search;

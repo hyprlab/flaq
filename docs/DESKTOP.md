@@ -53,6 +53,14 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   the system's viewer, or a card that saves the file to Downloads.
 - The composer's emoji button opens the picker and puts the emoji at the
   cursor.
+- Desktop notifications for new messages (`notifications.rs`), by Slack's
+  rules as flaq-core's `notify` holds them: the person's level for the
+  server, chosen in Settings > Notifications (all, mentions and direct
+  messages, or nothing), or a conversation's own; muted conversations only
+  for a mention by name; nothing while paused, for your own messages, or
+  for what is on screen with the window in front. A thread reply notifies
+  only who started or replied in the thread, as far as the app knows. GNOME
+  itself drops a notification while the app is focused.
 - Sending, sealed as every app seals it, with `@name` and `#channel`
   turned into mentions.
 - Live updates over the socket, reconnecting with a backoff; keys shared
@@ -75,8 +83,7 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - For an admin, Server admin opens the admin console in the browser, already
   signed in (`POST /api/v1/admin/session`).
 
-Search, the rest of settings, notifications and the security code are
-next. Controls for them are drawn in place without a hover or hand
+Search, Emoji settings and the security code are next. Controls for them are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet
 (`ui::unbuilt`); a working control goes through `ui::clickable`.
 

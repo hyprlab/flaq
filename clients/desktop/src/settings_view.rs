@@ -84,6 +84,64 @@ impl Settings {
             )
     }
 
+    fn notifications(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        const LEVELS: [(&str, &str, &str); 3] = [
+            ("all", "All new messages", "Every message in your conversations, as it arrives."),
+            (
+                "mentions",
+                "Mentions and direct messages",
+                "When someone names you, calls on everyone, or writes to you directly.",
+            ),
+            ("none", "Nothing", "No notifications from this server."),
+        ];
+        let now = self.me.notify.as_deref().unwrap_or("all");
+        let rows = LEVELS.map(|(value, name, about)| {
+            let on = now == value;
+            clickable(div().id(value), p.hover)
+                .flex()
+                .gap(px(12.))
+                .px(px(14.))
+                .py(px(12.))
+                .rounded(px(12.))
+                .border_1()
+                .border_color(if on { p.accent } else { p.line })
+                .when(on, |d| d.bg(p.selected))
+                .on_click(cx.listener(move |this, _, _, cx| this.set_notify(value, cx)))
+                .child(
+                    div()
+                        .mt(px(3.))
+                        .size(px(16.))
+                        .flex_none()
+                        .rounded_full()
+                        .border_1()
+                        .border_color(if on { p.accent } else { p.line_strong })
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .when(on, |d| d.child(div().size(px(8.)).rounded_full().bg(p.accent))),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(px(2.))
+                        .child(div().text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).child(name))
+                        .child(hint(p, about)),
+                )
+        });
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .max_w(px(520.))
+            .child(hint(p, "On this server, notify me about:"))
+            .children(rows)
+            .child(hint(
+                p,
+                "A conversation's own setting, where one is set, wins over this. Pausing notifications from the menu under your name stops them all for a while.",
+            ))
+    }
+
     /// `can_sign_out`: the server marks this app's own row, so it can be left out.
     fn device(&self, p: &Palette, d: &Device, can_sign_out: bool, cx: &mut Context<Self>) -> Div {
         let when = match d.last_used_at.as_deref().and_then(time::parse) {
@@ -147,6 +205,7 @@ impl Settings {
         match self.section {
             Section::Devices => self.devices(p, cx),
             Section::Account => self.account(p, cx),
+            Section::Notifications => self.notifications(p, cx),
             _ => self.profile(p, cx),
         }
     }

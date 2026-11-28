@@ -91,7 +91,8 @@ impl Workspace {
     /// open beside it, if it belongs there.
     fn take_message(&mut self, m: Message, new: bool, cx: &mut Context<Self>) {
         let in_conv = m.thread_id.is_none() || m.broadcast;
-        if !in_conv && !self.in_open_thread(&m) {
+        // A reply elsewhere is opened only to say it arrived, if it should.
+        if !in_conv && !self.in_open_thread(&m) && !new {
             return;
         }
         if new && in_conv {
@@ -106,6 +107,9 @@ impl Workspace {
             .await;
             let _ = this.update(cx, |this, cx| {
                 let (m, body) = body;
+                if new {
+                    this.notify(&m, &body, cx);
+                }
                 if this.in_open_thread(&m)
                     && let Some(thread) = this.thread.as_mut()
                 {
