@@ -119,3 +119,32 @@ def test_only_admins_change_the_listing(app, second_user):
     assert other.post("/admin/connect", json={"on": True}, headers={"X-CSRF": csrf}).status_code in (302, 403)
     with app.app_context():
         assert db.session.query(User).count() == 2
+
+
+def test_a_request_the_gate_forwards_counts_as_https_from_the_app(tmp_path):
+    from flaq.gate_api import GateFor, make_token
+
+    seen = {}
+    middleware = GateFor(lambda environ, start: seen.update(environ) or [], tmp_path)
+    token = make_token(tmp_path)
+
+    def forward(**headers):
+        seen.clear()
+        environ = {"REMOTE_ADDR": "127.0.0.1", "wsgi.url_scheme": "http"}
+        environ.update({"HTTP_" + k.upper(): v for k, v in headers.items()})
+        middleware(environ, None)
+        return seen["REMOTE_ADDR"], seen["wsgi.url_scheme"], seen.get("flaq.via_gate")
+
+    assert forward(x_flaq_gate_proxy=token, x_flaq_gate_for="203.0.113.9") == ("203.0.113.9", "https", True)
+    assert forward(x_flaq_gate_proxy="guess", x_flaq_gate_for="203.0.113.9") == ("127.0.0.1", "http", True)
+    assert forward(x_flaq_gate_for="203.0.113.9") == ("127.0.0.1", "http", None)
+    assert "HTTP_X_FLAQ_GATE_FOR" not in seen
+
+
+def test_an_app_through_the_gate_never_reaches_the_gate_api(app, admin):
+    from flaq.gate_api import gate_token
+
+    with app.app_context():
+        token = gate_token()
+    headers = {"X-Flaq-Gate-Proxy": token, "X-Flaq-Gate": token}
+    assert app.test_client().get("/internal/gate/state", headers=headers).status_code == 404

@@ -3,7 +3,7 @@
 # own version in its own Cargo.toml, since each is released on its own line.
 [workspace]
 resolver = "3"
-members = ["crates/flaq-proto", "crates/flaq-core", "clients/desktop"]
+members = ["crates/flaq-proto", "crates/flaq-core", "clients/desktop", "gate"]
 
 [workspace.package]
 edition = "2024"

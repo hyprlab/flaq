@@ -24,9 +24,12 @@ def to_public_url():
     path and all: the app can't encrypt on an insecure page. A request already
     addressed to the public host stays put unless a trusted proxy says how it
     arrived, so a proxy that hides its scheme can't make a loop. The health
-    check is left alone: Docker asks it over plain HTTP."""
+    check and the gate's own questions are left alone: they come over plain
+    HTTP on this machine."""
     public = current_app.config["PUBLIC_URL"]
     if not public.startswith("https://") or request.scheme != "http" or request.path == "/healthz":
+        return None
+    if request.path.startswith("/internal/gate/"):
         return None
     if request.host == urlsplit(public).netloc and not current_app.config["TRUST_PROXY"]:
         return None
