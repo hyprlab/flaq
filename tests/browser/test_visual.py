@@ -29,7 +29,8 @@ MASKS = [
 # address, whose port is random, gets one width.
 MASK_STYLE = (
     ".about-version, .admin-version { align-self: stretch; justify-self: stretch; }"
-    " .admin-fact dd code, #reg-open + span code { display: inline-block; width: 16em; vertical-align: bottom; }"
+    " .admin-fact dd code, #reg-open + span code {"
+    " display: inline-block; width: 16em; white-space: nowrap; overflow: hidden; vertical-align: bottom; }"
 )
 CHAT = [
     ("admin", "Morning all. The *deploy* went out at nine and everything looks _green_."),
