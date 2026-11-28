@@ -138,7 +138,7 @@ pub fn router(connect: Arc<Connect>) -> Router {
 }
 
 pub async fn serve(connect: Arc<Connect>) {
-    let config = tls::server(connect.config.certs[0].clone(), connect.config.key.clone_key(), &[b"http/1.1"]);
+    let config = tls::server(connect.config.certs.clone(), connect.config.key.clone_key(), &[b"http/1.1"]);
     let acceptor = TlsAcceptor::from(Arc::new(config));
     let listener = match tokio::net::TcpListener::bind(connect.config.https_bind).await {
         Ok(l) => l,

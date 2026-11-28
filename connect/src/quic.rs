@@ -27,7 +27,7 @@ const PROBE_WITHIN: Duration = Duration::from_secs(5);
 const MOST_PROBES: usize = 16;
 
 pub fn bind(config: &crate::config::Config) -> anyhow::Result<quinn::Endpoint> {
-    let tls = tls::server(config.certs[0].clone(), config.key.clone_key(), &[ALPN, PUNCH_ALPN]);
+    let tls = tls::server(config.certs.clone(), config.key.clone_key(), &[ALPN, PUNCH_ALPN]);
     let crypto = quinn::crypto::rustls::QuicServerConfig::try_from(tls)?;
     let mut server = quinn::ServerConfig::with_crypto(Arc::new(crypto));
     let mut transport = quinn::TransportConfig::default();

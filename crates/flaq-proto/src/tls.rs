@@ -130,13 +130,19 @@ pub fn web_client(extra_roots: &[CertificateDer<'static>], alpn: &[u8]) -> rustl
     client(verifier, alpn)
 }
 
-/// A server's side, with its own certificate and `alpn`.
-pub fn server(cert: CertificateDer<'static>, key: PrivateKeyDer<'static>, alpn: &[&[u8]]) -> rustls::ServerConfig {
+/// A server's side, with `alpn`: its certificate first, then the rest of
+/// its chain, which a certificate authority's intermediates must be in for
+/// a client to trust it.
+pub fn server(
+    chain: Vec<CertificateDer<'static>>,
+    key: PrivateKeyDer<'static>,
+    alpn: &[&[u8]],
+) -> rustls::ServerConfig {
     let mut config = rustls::ServerConfig::builder_with_provider(provider())
         .with_protocol_versions(&[&rustls::version::TLS13])
         .expect("TLS 1.3 is supported")
         .with_no_client_auth()
-        .with_single_cert(vec![cert], key)
+        .with_single_cert(chain, key)
         .expect("the certificate and its key match");
     config.alpn_protocols = alpn.iter().map(|a| a.to_vec()).collect();
     config
@@ -158,5 +164,60 @@ mod tests {
         assert!(pinned.verify_server_cert(&cert, &[], &name, &[], UnixTime::now()).is_ok());
         let (other, _) = certificate(&new_key());
         assert!(pinned.verify_server_cert(&other, &[], &name, &[], UnixTime::now()).is_err());
+    }
+
+    /// TLS between a client trusting only `root` and a server sending `chain`.
+    fn handshake(
+        root: &CertificateDer<'static>,
+        chain: Vec<CertificateDer<'static>>,
+        key: PrivateKeyDer<'static>,
+    ) -> bool {
+        let server_config = Arc::new(server(chain, key, &[b"t"]));
+        let client_config = Arc::new(web_client(std::slice::from_ref(root), b"t"));
+        let name = ServerName::try_from("connect.test").unwrap();
+        let mut c = rustls::ClientConnection::new(client_config, name).unwrap();
+        let mut s = rustls::ServerConnection::new(server_config).unwrap();
+        let mut wire = Vec::new();
+        for _ in 0..10 {
+            if !c.is_handshaking() && !s.is_handshaking() {
+                return true;
+            }
+            wire.clear();
+            c.write_tls(&mut wire).unwrap();
+            s.read_tls(&mut wire.as_slice()).unwrap();
+            if s.process_new_packets().is_err() {
+                return false;
+            }
+            wire.clear();
+            s.write_tls(&mut wire).unwrap();
+            c.read_tls(&mut wire.as_slice()).unwrap();
+            if c.process_new_packets().is_err() {
+                return false;
+            }
+        }
+        false
+    }
+
+    #[test]
+    fn a_server_sends_its_whole_chain_so_a_certificate_from_an_intermediate_is_trusted() {
+        use rcgen::{BasicConstraints, CertificateParams, DnType, IsCa, Issuer, KeyPair};
+        let authority = |name: &str| {
+            let mut params = CertificateParams::new(Vec::<String>::new()).unwrap();
+            params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+            params.distinguished_name.push(DnType::CommonName, name);
+            params
+        };
+        let (root_key, middle_key, leaf_key) =
+            (KeyPair::generate().unwrap(), KeyPair::generate().unwrap(), KeyPair::generate().unwrap());
+        let (root_params, middle_params) = (authority("root"), authority("intermediate"));
+        let root = root_params.self_signed(&root_key).unwrap();
+        let middle = middle_params.signed_by(&middle_key, &Issuer::from_params(&root_params, &root_key)).unwrap();
+        let leaf = CertificateParams::new(vec!["connect.test".to_owned()])
+            .unwrap()
+            .signed_by(&leaf_key, &Issuer::from_params(&middle_params, &middle_key))
+            .unwrap();
+        let key = || PrivateKeyDer::from(PrivatePkcs8KeyDer::from(leaf_key.serialize_der()));
+        assert!(handshake(root.der(), vec![leaf.der().clone(), middle.der().clone()], key()));
+        assert!(!handshake(root.der(), vec![leaf.der().clone()], key()), "without the intermediate, no trust");
     }
 }
