@@ -54,10 +54,4 @@ def migrate(app: Flask) -> None:
     #       db.session.execute(text("ALTER TABLE users ADD COLUMN pronouns VARCHAR(40) NOT NULL DEFAULT ''"))
     #       db.session.commit()
     #       app.logger.info("migrated: added users.pronouns")
-
-
-
-
-
-
     # fmt: on
