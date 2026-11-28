@@ -250,3 +250,21 @@ and UDP on `quic_port`. It keeps its records and names in SQLite, or
 PostgreSQL for a large one. Connects never talk to each other: a server
 registers with several for resilience, and apps ask several. Anyone can run
 one, and an app can use any number (App settings > Connect).
+
+It is set up by its environment:
+
+| Variable | |
+| --- | --- |
+| `CONNECT_HOST` | Its host name, as gates' proofs and invite links name it (required) |
+| `CONNECT_CERT`, `CONNECT_KEY` | PEM files: the certificate for the host with its chain, and its key (required) |
+| `CONNECT_HTTPS` | Where the API listens, `0.0.0.0:443` by default |
+| `CONNECT_QUIC` | Where gates' control connections arrive (UDP), `0.0.0.0:443` by default |
+| `CONNECT_QUIC_PORT` | The UDP port the world reaches that on, when a port forward changes it |
+| `CONNECT_DB` | The SQLite file, `/data/connect.db` by default |
+| `CONNECT_OPERATOR`, `CONNECT_POLICY_URL` | Who runs it and its policy, in its `/.well-known/flaq` |
+| `CONNECT_DOWNLOAD_URL` | Where the invite page sends people without the app |
+| `CONNECT_PROBE_PRIVATE` | `1` checks addresses in private networks too: for a test on one machine or in a lab only |
+
+The gate and the apps trust the system's certificate authorities. For a
+development Connect with a certificate of its own, `FLAQ_CONNECT_ROOTS`
+names a PEM file of roots to trust besides them, for both.

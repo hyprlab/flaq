@@ -105,14 +105,15 @@ made_in_rust() {
     return $status
 }
 
-# Every Rust crate: formatting, lints with warnings as errors, the tests of
-# the shared crates (which check what tools/flaqcrypto.py and
-# tools/flaqproto.py made), then the other way round.
+# Every Rust crate (the desktop app, the gate, Connect, and the crates they
+# share): formatting, lints with warnings as errors, the tests (the shared
+# crates' check what tools/flaqcrypto.py and tools/flaqproto.py made), then
+# the other way round.
 desktop() {
     command -v cargo >/dev/null || { echo "The desktop stage needs Rust: see docs/DESKTOP.md" >&2; return 1; }
     step "cargo fmt --check";       cargo fmt --all --check
     step "cargo clippy";            cargo clippy --locked --all-targets -- -D warnings
-    step "cargo test";              cargo test --locked -q -p flaq-proto -p flaq-core
+    step "cargo test";              cargo test --locked -q -p flaq-proto -p flaq-core -p flaq-gate -p flaq-connect
     made_in_rust flaq-core seal-vectors crypto-vectors.py && made_in_rust flaq-proto proto-vectors proto-vectors.py
 }
 

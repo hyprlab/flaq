@@ -4,7 +4,9 @@
 #
 #   desktop  clients/desktop/, the crates it is built on (flaq-core,
 #            flaq-proto), docs/DESKTOP.md, and the Cargo workspace's own files
-#   server   server/ and everything not owned by another part (docs, tools)
+#   connect  connect/, Flaq Connect, on its own connect-vX.Y.Z line
+#   server   server/, the gate shipped in its image (gate/), and everything
+#            not owned by another part (docs, tools)
 #
 # The references (tools/flaqcrypto.py and tools/flaqproto.py, with their
 # vectors tools) belong to the server and are what the Rust crates are
@@ -13,5 +15,6 @@ PART_DESKTOP='^(clients/desktop/|crates/flaq-(core|proto)/|docs/DESKTOP\.md$|Car
 PART_CRYPTO='^tools/(flaqcrypto|flaqproto|crypto-vectors|proto-vectors)\.py$'
 # Server files the desktop app builds in: CI checks it when they change.
 PART_DESKTOP_USES='^server/flaq/static/emoji/emoji\.json$'
+PART_CONNECT='^connect/'
 # Everything owned by a part other than the server.
-PART_NOT_SERVER="$PART_DESKTOP"
+PART_NOT_SERVER="$PART_DESKTOP|$PART_CONNECT"
