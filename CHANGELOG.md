@@ -8,6 +8,8 @@ version. The format follows
 
 ## Unreleased
 
+## [1.0.0-beta.1] — 2026-11-28
+
 ### Added
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app
@@ -26,3 +28,4 @@ version. The format follows
 - A name on each Flaq Connect, for invite links short enough to say aloud, such as `connect.flaq.dev/anas-place`. Names belong to the server's own key, first come, first served
 - Desktop app: joining a server by its invite link, or by its name alone on the Connects in App settings > Flaq Connect, and finding it on your own network so it opens at home without the internet
 - **Flaq Relay**, the `hyprlab/flaq-relay` image, and Hide my home address on the admin console's Flaq Connect page: everything goes through a relay of your choosing, so apps, and Connect, see only the relay's address
+

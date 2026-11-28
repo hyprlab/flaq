@@ -1887,7 +1887,7 @@ checksum = "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48"
 
 [[package]]
 name = "flaq-connect"
-version = "0.0.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -1905,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "flaq-core"
-version = "0.0.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -1935,7 +1935,7 @@ dependencies = [
 
 [[package]]
 name = "flaq-desktop"
-version = "0.0.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1951,7 +1951,7 @@ dependencies = [
 
 [[package]]
 name = "flaq-gate"
-version = "0.0.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "anyhow",
  "bytes",
@@ -1971,7 +1971,7 @@ dependencies = [
 
 [[package]]
 name = "flaq-proto"
-version = "0.0.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -1993,7 +1993,7 @@ dependencies = [
 
 [[package]]
 name = "flaq-relay"
-version = "0.0.0"
+version = "1.0.0-beta.1"
 dependencies = [
  "anyhow",
  "bytes",
