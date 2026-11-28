@@ -101,7 +101,8 @@ impl Gate {
             spki: spki(&public),
             key,
             endpoint,
-            http: reqwest::Client::builder().timeout(Duration::from_secs(10)).build()?,
+            // A fresh connection each time: a kept one the server closed meanwhile fails.
+            http: reqwest::Client::builder().timeout(Duration::from_secs(10)).pool_max_idle_per_host(0).build()?,
             web: web_client(&config)?,
             token,
             listing: watch::Sender::new(None),
