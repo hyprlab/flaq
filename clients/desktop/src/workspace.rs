@@ -397,9 +397,10 @@ pub fn local_id() -> String {
 
 /// The workspace for a session that has just signed in or was restored.
 pub fn start(session: Session, window: &mut Window, cx: &mut App) -> Task<anyhow::Result<Entity<Workspace>>> {
-    let (client, keyring) = (session.client.clone(), session.keyring.clone());
+    let (client, keyring, pinned) = (session.client.clone(), session.keyring.clone(), session.server_id.clone());
     let boot = io(async move {
         let boot: Bootstrap = client.get("/api/v1/bootstrap").await?;
+        flaq_core::session::check_server(pinned.as_deref(), &boot.server)?;
         let _ = keyring.load_envelopes().await;
         Ok::<_, flaq_core::api::ApiError>(boot)
     });

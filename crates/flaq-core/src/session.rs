@@ -29,12 +29,31 @@ pub struct Saved {
     /// For a server added through Flaq Connect: how to find it.
     #[serde(default)]
     pub via: Option<Via>,
+    /// The server's id when it was added (docs/CONNECT.md#identity): one
+    /// answering with another is refused. None for a server too old to have
+    /// one, or a session saved before ids were kept.
+    #[serde(default)]
+    pub server_id: Option<String>,
 }
 
+#[derive(Clone)]
 pub struct Session {
     pub client: Client,
     pub user_id: i64,
     pub keyring: Arc<Keyring>,
+    /// The id pinned for the server, if any.
+    pub server_id: Option<String>,
+}
+
+/// Refuses a server that answers with an id other than the one pinned.
+pub fn check_server(pinned: Option<&str>, info: &crate::models::ServerInfo) -> ApiResult<()> {
+    match pinned {
+        Some(id) if !info.id.is_empty() && info.id != id => Err(ApiError::new(
+            "This server's identity changed since you added it, so it may not be the same server. \
+             Ask its admin: if they set it up again, sign out of it and add it again.",
+        )),
+        _ => Ok(()),
+    }
 }
 
 #[derive(Deserialize)]
@@ -157,6 +176,11 @@ async fn opened(anon: Client, signed: Signed, backupk: &[u8; 32]) -> ApiResult<(
     let client = anon.with_token(signed.token.clone());
     let (identity, version) = establish(&client, signed.user.id, &signed.identity, backupk).await?;
     let (ecdh, sign) = identity.export();
+    #[derive(Deserialize)]
+    struct Server {
+        server: crate::models::ServerInfo,
+    }
+    let server_id = client.get::<Server>("/api/v1/server").await.ok().map(|s| s.server.id).filter(|id| !id.is_empty());
     let device = signed.device_id.zip(signed.route_secret);
     let via = device.and_then(|(id, secret)| crate::reach::signed_in(client.server(), id, secret));
     let saved = Saved {
@@ -167,6 +191,7 @@ async fn opened(anon: Client, signed: Signed, backupk: &[u8; 32]) -> ApiResult<(
         ecdh,
         sign,
         via,
+        server_id,
     };
     Ok((restore(&saved)?, saved))
 }
@@ -178,10 +203,25 @@ pub fn restore(saved: &Saved) -> ApiResult<Session> {
     let client = Client::new(&saved.server, Some(saved.token.clone()));
     let identity = Identity::import(&saved.ecdh, &saved.sign)?;
     let keyring = Keyring::new(client.clone(), saved.user_id, saved.keys_version, identity);
-    Ok(Session { client, user_id: saved.user_id, keyring: Arc::new(keyring) })
+    Ok(Session { client, user_id: saved.user_id, keyring: Arc::new(keyring), server_id: saved.server_id.clone() })
 }
 
 /// This app's token stops working; the vault is the caller's to clear.
 pub async fn sign_out(client: &Client) -> ApiResult<()> {
     client.act(Method::DELETE, "/api/v1/auth/token", None).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::ServerInfo;
+
+    #[test]
+    fn a_server_answering_with_another_id_is_refused() {
+        let info = |id: &str| ServerInfo { id: id.into(), ..Default::default() };
+        assert!(check_server(Some("abc"), &info("abc")).is_ok());
+        assert!(check_server(Some("abc"), &info("xyz")).is_err());
+        assert!(check_server(None, &info("xyz")).is_ok(), "nothing pinned yet");
+        assert!(check_server(Some("abc"), &info("")).is_ok(), "a server too old to say");
+    }
 }

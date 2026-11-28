@@ -1917,6 +1917,7 @@ dependencies = [
  "hkdf",
  "hmac",
  "image",
+ "mdns-sd",
  "p256",
  "pbkdf2",
  "quinn",

@@ -45,6 +45,8 @@ pub struct Via {
 }
 
 const STAGGER: Duration = Duration::from_millis(250);
+/// How long to listen for the server on this network.
+const LOOK_NEARBY: Duration = Duration::from_millis(1200);
 const DIAL_WITHIN: Duration = Duration::from_secs(8);
 
 /// Bridges run on a runtime of their own, so they live as long as the app.
@@ -193,15 +195,17 @@ impl Link {
     }
 
     async fn reach(&self) -> Result<quinn::Connection, String> {
-        let answer = self.admitted().await?;
-        let addrs: Vec<SocketAddr> = answer
-            .routes
-            .iter()
-            .filter_map(|r| match r {
-                Route::Quic { addr } | Route::Relay { addr } => addr.parse().ok(),
+        let id = self.via.lock().unwrap().id.clone();
+        let (mut addrs, admitted) = tokio::join!(nearby(id), self.admitted());
+        match admitted {
+            Ok(answer) => addrs.extend(answer.routes.iter().filter_map(|r| match r {
+                Route::Quic { addr } | Route::Relay { addr } => addr.parse::<SocketAddr>().ok(),
                 Route::Punch { .. } => None,
-            })
-            .collect();
+            })),
+            // On the same network the server is reached without the Connect.
+            Err(why) if addrs.is_empty() => return Err(why),
+            Err(_) => {}
+        }
         if addrs.is_empty() {
             return Err(format!("Can't reach {} from this network.", self.name()));
         }
@@ -261,6 +265,34 @@ impl Link {
         }
         None
     }
+}
+
+/// The server, on this network: its gate announces itself by mDNS with its
+/// id (docs/CONNECT.md#routes). Anyone on the network could answer, so this
+/// is only where to try: the handshake proves the key.
+async fn nearby(id: String) -> Vec<SocketAddr> {
+    let looked = tokio::task::spawn_blocking(move || {
+        let Ok(daemon) = mdns_sd::ServiceDaemon::new() else { return Vec::new() };
+        let Ok(events) = daemon.browse("_flaq._udp.local.") else { return Vec::new() };
+        let until = std::time::Instant::now() + LOOK_NEARBY;
+        let mut found = Vec::new();
+        while let Some(left) = until.checked_duration_since(std::time::Instant::now()) {
+            match events.recv_timeout(left) {
+                Ok(mdns_sd::ServiceEvent::ServiceResolved(s))
+                    if s.get_property("id").map(|p| p.val_str()) == Some(&id) =>
+                {
+                    let ips = s.get_addresses().iter().map(|ip| ip.to_ip_addr());
+                    found.extend(ips.filter(|ip| ip.is_ipv4()).map(|ip| SocketAddr::new(ip, s.get_port())));
+                    break;
+                }
+                Ok(_) => {}
+                Err(_) => break,
+            }
+        }
+        let _ = daemon.shutdown();
+        found
+    });
+    looked.await.unwrap_or_default()
 }
 
 /// What a Connect address names: (the Connect's host, the server id, the

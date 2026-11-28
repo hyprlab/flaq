@@ -143,7 +143,7 @@ impl FlaqApp {
         }
         self.active = self.index(&server).unwrap_or(0);
         self.adding = None;
-        let session = Session { client: ev.0.client.clone(), user_id: ev.0.user_id, keyring: ev.0.keyring.clone() };
+        let session = ev.0.clone();
         self.open(session, window, cx);
     }
 
@@ -179,6 +179,7 @@ impl FlaqApp {
                     this.open_app_settings(AppSection::Appearance, window, cx)
                 })
                 .detach();
+                self.pin_id(server, &ws.read(cx).server.id);
                 self.accounts[ix].state = State::Ready(ws);
             }
             Err(err) if err.to_string().contains("signed out") => {
@@ -187,6 +188,16 @@ impl FlaqApp {
             Err(err) => self.accounts[ix].state = State::Failed(err.to_string()),
         }
         cx.notify();
+    }
+
+    /// A session saved before the app kept servers' ids learns its server's
+    /// now, and is held to it from then on.
+    fn pin_id(&mut self, server: &str, id: &str) {
+        let unpinned = self.vault.sessions.iter_mut().find(|s| s.server == server && s.server_id.is_none());
+        if let Some(saved) = unpinned.filter(|_| !id.is_empty()) {
+            saved.server_id = Some(id.to_owned());
+            self.save();
+        }
     }
 
     fn retry(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {

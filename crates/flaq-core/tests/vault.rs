@@ -14,6 +14,7 @@ fn saved(server: &str, token: &str) -> Saved {
         ecdh: String::new(),
         sign: String::new(),
         via: None,
+        server_id: None,
     }
 }
 
