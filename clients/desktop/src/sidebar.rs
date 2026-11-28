@@ -224,10 +224,6 @@ impl Workspace {
                     .child(meta),
             )
             .child(
-                clickable(iconbtn(&p, "settings", "settings", 20.), p.hover)
-                    .on_click(cx.listener(|this, _, window, cx| this.open_settings(window, cx))),
-            )
-            .child(
                 clickable(iconbtn(&p, "sign-out", "sign-out", 20.), p.hover)
                     .on_click(cx.listener(|this, _, _, cx| this.sign_out(cx))),
             )

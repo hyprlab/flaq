@@ -38,8 +38,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   unread and mention counts, and presence.
 - The menu from your name in the sidebar's foot (`me_menu.rs`, like the web
   app's): your presence, setting or clearing a status (`status_dialog.rs`),
-  away or active, pausing notifications, your profile, the app's
-  preferences, and the admin console for admins.
+  away or active, pausing notifications, your account's settings on that
+  server, and the admin console for admins.
 - Conversations: messages opened end to end, with Flaq's
   formatting, mentions, quotes, code, links, day dividers and thread
   summaries; messages whose key hasn't arrived yet open by themselves when it
@@ -84,12 +84,12 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   fetched by flaq-core's `lists`).
 - New conversations: a direct or group message (`new_dm.rs`) and a channel,
   public or private (`new_channel.rs`), in the dialog frame of `dialog.rs`.
-- Settings in two places, in one frame (`settings_frame.rs`). Flaq's mark,
-  always at the top of the rail, opens the app's (`app_settings.rs`): the theme, light,
+- Settings in two places, in one frame (`settings_frame.rs`). The gear at
+  the foot of the rail opens the app's (`app_settings.rs`): the theme, light,
   dark or the system's, kept on this computer for every server rather than
   on any account; the servers signed in to, each with Sign out, and adding
-  one; and About. The gear in a server's sidebar is that server's
-  (`settings.rs`): your profile there (name, username, title), your password
+  one; and About. Account settings, in the menu from your name, are that
+  server's (`settings.rs`): your profile there (name, username, title), your password
   (Account: the keys stay the same, their backup sealed again under the new
   one, and your other apps are signed out), and the apps signed in to your
   account (signing one out); Notifications and Emoji are listed but not

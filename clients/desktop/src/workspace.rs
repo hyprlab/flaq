@@ -30,9 +30,6 @@ use crate::views::View;
 /// Asks the app to show the sign-in screen again.
 pub struct SignedOut;
 
-/// Asks the app to show its own settings (the menu's Preferences).
-pub struct OpenAppSettings;
-
 pub struct Workspace {
     pub client: Client,
     pub keyring: Arc<Keyring>,
@@ -72,7 +69,6 @@ pub struct Workspace {
 }
 
 impl EventEmitter<SignedOut> for Workspace {}
-impl EventEmitter<OpenAppSettings> for Workspace {}
 
 impl Workspace {
     pub fn new(session: Session, boot: Bootstrap, window: &mut Window, cx: &mut Context<Self>) -> Self {

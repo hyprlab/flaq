@@ -1,8 +1,8 @@
-//! The app's own settings, from Flaq's mark at the top of the server rail:
+//! The app's own settings, from the gear at the foot of the server rail:
 //! its theme, the servers it's signed in to, the Flaq Connects it looks
 //! names up on (app_connects.rs), and its version. A server's
-//! settings (your profile and devices on it) are behind the gear in its
-//! sidebar instead (settings.rs).
+//! settings (your profile and devices on it) are Account settings, in the
+//! menu from your name in its sidebar, instead (settings.rs).
 
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, Window, div, px};
@@ -37,6 +37,10 @@ const THEMES: [(&str, &str); 3] = [("light", "Light"), ("dark", "Dark"), ("syste
 
 impl FlaqApp {
     pub fn open_app_settings(&mut self, section: AppSection, window: &mut Window, cx: &mut Context<Self>) {
+        // One settings window at a time: a server's open one gives way.
+        if let Some(State::Ready(ws)) = self.accounts.get(self.active).map(|a| &a.state) {
+            ws.clone().update(cx, |ws, cx| ws.close_overlay(window, cx));
+        }
         self.app_settings = Some(section);
         self.settings_focus.focus(window, cx);
         cx.notify();

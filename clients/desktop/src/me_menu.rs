@@ -1,7 +1,8 @@
 //! The menu from your name in the sidebar's foot: your face,
 //! name and presence; setting or clearing your status; away or active;
-//! pausing notifications; and the way to your profile, the app's
-//! preferences and, for an admin, the server's admin console.
+//! pausing notifications; and the way to your account's settings on this
+//! server and, for an admin, the server's admin console. The app's own
+//! settings are the gear at the rail's foot, not here.
 
 use chrono::{Duration, Local, NaiveTime};
 use flaq_core::models::UserReply;
@@ -15,7 +16,7 @@ use crate::palette::{Palette, palette};
 use crate::status_dialog::StatusDialog;
 use crate::time;
 use crate::ui::{avatar, clickable, icon, presence};
-use crate::workspace::{OpenAppSettings, Workspace};
+use crate::workspace::Workspace;
 
 /// Minutes until 9:00 tomorrow, and that time as shown.
 fn tomorrow_morning() -> (i64, String) {
@@ -214,14 +215,10 @@ impl Workspace {
             .child(pause)
             .when(pause_open, |d| d.children(self.pause_options(p, paused_until.is_some(), cx)))
             .child(separator(p))
-            .child(option(p, "me-profile", "account", "Profile".into()).on_click(cx.listener(|this, _, window, cx| {
-                this.close_me_menu(cx);
-                this.open_settings(window, cx);
-            })))
-            .child(option(p, "me-preferences", "settings", "Preferences".into()).on_click(cx.listener(
-                |this, _, _, cx| {
+            .child(option(p, "me-settings", "settings", "Account settings".into()).on_click(cx.listener(
+                |this, _, window, cx| {
                     this.close_me_menu(cx);
-                    cx.emit(OpenAppSettings);
+                    this.open_settings(window, cx);
                 },
             )))
             .children(admin)
