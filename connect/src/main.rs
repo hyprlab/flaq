@@ -10,6 +10,7 @@ mod config;
 mod gates;
 mod http;
 mod names;
+mod pages;
 mod punch;
 mod quic;
 mod store;

@@ -8,8 +8,8 @@ use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use axum::extract::{DefaultBodyLimit, Path, State};
-use axum::http::{HeaderValue, StatusCode, header};
-use axum::response::{Html, IntoResponse, Response};
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
 use flaq_proto::admit::Request;
@@ -23,7 +23,7 @@ use tokio_rustls::TlsAcceptor;
 
 use crate::Connect;
 use crate::gates::Admitted;
-use crate::names;
+use crate::{names, pages};
 
 /// Admission requests one address may make a minute.
 const MOST_ASKS: u32 = 30;
@@ -89,12 +89,6 @@ async fn admit(
     }
 }
 
-const INVITE_PAGE: &str = include_str!("invite.html");
-
-fn escape(text: &str) -> String {
-    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
-}
-
 async fn name(State(c): Shared, Path(name): Path<String>) -> Response {
     match names::lookup(&c.store, &name) {
         Some(id) => Json(json!({"id": id})).into_response(),
@@ -105,34 +99,32 @@ async fn name(State(c): Shared, Path(name): Path<String>) -> Response {
 /// The invite page for a name: `https://connect.example/ana#k=…`.
 async fn named(state: Shared, Path(name): Path<String>) -> Response {
     let Some(id) = names::lookup(&state.0.store, &name) else {
-        return (StatusCode::NOT_FOUND, Html("No server goes by that name here.")).into_response();
+        return pages::not_found("No server goes by that name here. Check the invite link you were given.");
     };
     invite(state, Path(id)).await
 }
 
 async fn invite(State(c): Shared, Path(id): Path<String>) -> Response {
     if !looks_like_id(&id) {
-        return (StatusCode::NOT_FOUND, Html("Not a Flaq invite link.")).into_response();
+        return pages::not_found("That isn't a Flaq invite link.");
     }
-    let page = INVITE_PAGE
-        .replace("{{id}}", &id)
-        .replace("{{host}}", &escape(&c.config.host))
-        .replace("{{download}}", &escape(&c.config.download_url));
-    let mut resp = Html(page).into_response();
-    let policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'";
-    resp.headers_mut().insert(header::CONTENT_SECURITY_POLICY, HeaderValue::from_static(policy));
-    resp.headers_mut().insert(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
-    resp
+    pages::invite(&c.config, &id)
+}
+
+async fn home(State(c): Shared) -> Response {
+    pages::home(&c.config)
 }
 
 pub fn router(connect: Arc<Connect>) -> Router {
     Router::new()
+        .route("/", get(home))
         .route("/.well-known/flaq", get(well_known))
         .route("/v1/servers/{id}", get(record))
         .route("/v1/servers/{id}/admit", post(admit))
         .route("/v1/names/{name}", get(name))
         .route("/s/{id}", get(invite))
         .route("/{name}", get(named))
+        .fallback(|| async { pages::not_found("There is no page at this address.") })
         .layer(DefaultBodyLimit::max(8 * 1024))
         .with_state(connect)
 }
