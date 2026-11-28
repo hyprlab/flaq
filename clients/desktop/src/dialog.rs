@@ -20,6 +20,8 @@ pub enum DialogEvent {
     Close,
     /// Show this conversation, new or found.
     Open(Box<Conversation>),
+    /// Show the security code with this person.
+    Security(i64),
 }
 
 /// The dimmed layer over the whole app that holds a dialog in its middle.

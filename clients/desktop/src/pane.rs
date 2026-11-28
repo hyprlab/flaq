@@ -3,7 +3,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, Pixels, div, list, px};
 
-use crate::chrome::{WindowBar, inner_radius};
+use crate::chrome::{WindowBar, inner_radius, owns_press};
 use crate::messages::render_row;
 use crate::palette::{Palette, palette};
 use crate::sidebar::iconbtn;
@@ -30,8 +30,9 @@ impl Workspace {
         let glyph = conv
             .filter(|c| c.is_channel())
             .map(|c| icon(if c.kind == "private" { "lock" } else { "hash" }, 19., p.muted));
-        let members = conv.and_then(|c| c.member_count).map(|n| {
-            unbuilt(div().id("members"))
+        let count = conv.and_then(|c| c.member_count.or_else(|| c.member_ids.as_ref().map(|m| m.len() as i64)));
+        let members = count.filter(|_| conv.is_some_and(|c| c.kind != "dm")).map(|n| {
+            clickable(owns_press(div().id("members")), p.hover)
                 .flex()
                 .items_center()
                 .gap(px(6.))
@@ -43,8 +44,22 @@ impl Workspace {
                 .text_size(px(13.))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(p.muted)
+                .on_click(cx.listener(|this, _, window, cx| this.open_members(window, cx)))
                 .child(icon("people", 17., p.muted))
                 .child(n.to_string())
+        });
+        let partner = self.active.and_then(|id| self.dm_partner(id));
+        let security = partner.map(|them| {
+            let changed = self.keyring.flags(them).0;
+            clickable(owns_press(div().id("security")), p.hover)
+                .size(px(34.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(10.))
+                .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Security code").build(window, cx))
+                .on_click(cx.listener(move |this, _, window, cx| this.open_security(them, window, cx)))
+                .child(icon(if changed { "alert" } else { "shield" }, 20., if changed { p.danger } else { p.muted }))
         });
         let content = div()
             .flex()
@@ -58,6 +73,7 @@ impl Workspace {
                 div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).truncate().child(title),
             ))
             .children(members)
+            .children(security)
             .child(unbuilt(iconbtn(&p, "pins", "bookmark", 20.)))
             .child(
                 clickable(iconbtn(&p, "search", "search", 20.), p.hover)
@@ -122,6 +138,7 @@ impl Workspace {
             .rounded_tr(corner)
             .rounded_br(corner)
             .child(self.topbar(corner, cx))
+            .children(self.trust_banner(&p, cx))
             .child(div().flex().flex_col().flex_1().min_h_0().child(messages))
             .children(banner)
             .child(div().flex_none().px(px(20.)).pb(px(16.)).child(self.composer.clone()))

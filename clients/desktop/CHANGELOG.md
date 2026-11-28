@@ -32,5 +32,8 @@ same [API](../../docs/API.md). The format follows
 - Search across your conversations, with from:, in:, has:, before:, after: and on:, without the server learning the words
 - Desktop notifications for new messages, with Settings > Notifications to choose all of them, only mentions and direct messages, or none
 - The composer's emoji button, which puts the chosen emoji where the cursor is
+- Security codes: compare one with someone in person or on a call and mark them as verified, from the shield in a direct message or the members list
+- A warning in a direct message when someone's keys change in a way that isn't expected, and a quiet notice when they change after a password reset
+- The members list, from the count in a channel's bar: each person's part and security code, adding people to a channel, and, for its owner or an admin, removing someone
 - Emoji draw in color everywhere, also on systems whose own emoji font the app couldn't draw, such as Fedora's
-- Controls the desktop app doesn't have yet, such as search, pins and the composer's formatting buttons, say so when pointed at instead of looking clickable
+- Controls the desktop app doesn't have yet, such as pins and the composer's formatting buttons, say so when pointed at instead of looking clickable

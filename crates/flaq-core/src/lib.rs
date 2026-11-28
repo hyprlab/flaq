@@ -12,6 +12,7 @@ pub mod identity;
 pub mod keyring;
 pub mod lists;
 pub mod markup;
+pub mod members;
 pub mod message;
 pub mod models;
 pub mod notify;
@@ -20,6 +21,7 @@ pub mod safety;
 pub mod search;
 pub mod session;
 pub mod socket;
+pub mod trust;
 pub mod uploads;
 pub mod vault;
 

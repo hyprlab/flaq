@@ -87,8 +87,21 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   built.
 - For an admin, Server admin opens the admin console in the browser, already
   signed in (`POST /api/v1/admin/session`).
+- Trusting keys (docs/ENCRYPTION.md#trusting-keys): flaq-core's `trust`
+  pins every identity version of each person the first time the app sees
+  it, in a file per server and account beside `accounts.json`, forgotten at
+  sign-out. A direct message asks for the other person's keys when it
+  opens; a version seen before with other keys puts a warning over the
+  conversation and in its bar until the two compare codes, and a newer one
+  (a password reset) a quiet notice that can be dismissed. The security code
+  dialog (`security_dialog.rs`) shows the twelve groups and marks the pair
+  verified, which lapses by itself when either identity changes.
+- The members dialog (`members.rs`), from the count in a channel's or group's
+  bar: everyone with their part, each one's security code, someone whose
+  keys changed marked, adding people to a channel, and removing someone for
+  the channel's owner or an admin.
 
-Emoji settings, the security code and the members panel are next. Controls for them are drawn in place without a hover or hand
+Emoji settings and pins are next. Controls for them are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet
 (`ui::unbuilt`); a working control goes through `ui::clickable`.
 

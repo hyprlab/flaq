@@ -236,6 +236,7 @@ impl Workspace {
             self.reload(conv_id, cx);
         }
         self.mark_read(conv_id, cx);
+        self.check_trust(conv_id, cx);
         cx.notify();
     }
 
@@ -366,6 +367,7 @@ impl Workspace {
                 this.close_overlay(window, cx);
                 this.open(id, window, cx);
             }
+            DialogEvent::Security(user_id) => this.open_security(*user_id, window, cx),
         });
         self.overlay = Some((view.into(), sub));
         cx.notify();

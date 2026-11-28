@@ -13,6 +13,7 @@ use crate::api::{ApiResult, Client};
 use crate::envelope::{Envelope, Recipient, Wrapper, new_secret, unwrap, wrap};
 use crate::identity::Identity;
 use crate::message::{EpochKeys, keys_for};
+use crate::trust::Pins;
 
 /// One identity a person has had.
 #[derive(Clone, Debug, Deserialize)]
@@ -77,12 +78,14 @@ pub struct Keyring {
     histories: Mutex<HashMap<i64, Vec<KeyVersion>>>,
     /// conversation id -> (current epoch, needs rotation), as last heard.
     epochs: Mutex<HashMap<i64, (i64, bool)>>,
+    /// Everyone's keys as first seen (crate::trust).
+    pub(crate) pins: Mutex<Pins>,
 }
 
 impl Keyring {
     pub fn new(client: Client, user_id: i64, version: i64, identity: Identity) -> Self {
         Self {
-            client,
+            client: client.clone(),
             user_id,
             version,
             identity,
@@ -90,6 +93,7 @@ impl Keyring {
             derived: Mutex::default(),
             histories: Mutex::default(),
             epochs: Mutex::default(),
+            pins: Mutex::new(Pins::load(client.server(), user_id)),
         }
     }
 
@@ -144,7 +148,9 @@ impl Keyring {
         self.envelopes.lock().unwrap().keys().copied().collect()
     }
 
-    async fn history(&self, user_id: i64, fresh: bool) -> ApiResult<Vec<KeyVersion>> {
+    /// Every identity a person has had, as the server lists them, checked
+    /// against what this app pinned.
+    pub(crate) async fn history(&self, user_id: i64, fresh: bool) -> ApiResult<Vec<KeyVersion>> {
         if !fresh && let Some(found) = self.histories.lock().unwrap().get(&user_id) {
             return Ok(found.clone());
         }
@@ -153,6 +159,7 @@ impl Keyring {
             keys: Vec<KeyVersion>,
         }
         let got: Keys = self.client.get(&format!("/api/v1/users/{user_id}/keys")).await?;
+        self.pins.lock().unwrap().note(user_id, &got.keys);
         self.histories.lock().unwrap().insert(user_id, got.keys.clone());
         Ok(got.keys)
     }

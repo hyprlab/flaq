@@ -5,7 +5,7 @@
 
 use std::fs;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -34,7 +34,11 @@ impl Accounts {
         }
     }
 
+    /// Forgets a server's session, and the keys pinned with it.
     pub fn remove(&mut self, server: &str) {
+        for s in self.sessions.iter().filter(|s| s.server == server) {
+            crate::trust::forget(&s.server, s.user_id);
+        }
         self.sessions.retain(|s| s.server != server);
         if self.active.as_deref() == Some(server) {
             self.active = self.sessions.first().map(|s| s.server.clone());
@@ -42,12 +46,22 @@ impl Accounts {
     }
 }
 
-fn dir() -> Option<PathBuf> {
+/// The app's config directory, where everything it keeps lives.
+pub fn config_dir() -> Option<PathBuf> {
     Some(directories::ProjectDirs::from("org", "Hyprlab", "Flaq")?.config_dir().to_path_buf())
 }
 
+/// Writes `bytes` to `path` so only this user can read it.
+pub fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+    options.open(path)?.write_all(bytes)
+}
+
 pub fn load() -> Accounts {
-    let Some(dir) = dir() else { return Accounts::default() };
+    let Some(dir) = config_dir() else { return Accounts::default() };
     if let Some(accounts) = fs::read(dir.join("accounts.json")).ok().and_then(|b| serde_json::from_slice(&b).ok()) {
         return accounts;
     }
@@ -63,12 +77,7 @@ pub fn load() -> Accounts {
 }
 
 pub fn save(accounts: &Accounts) -> std::io::Result<()> {
-    let dir = dir().ok_or_else(|| std::io::Error::other("no config directory"))?;
+    let dir = config_dir().ok_or_else(|| std::io::Error::other("no config directory"))?;
     fs::create_dir_all(&dir)?;
-    let mut options = fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    let mut file = options.open(dir.join("accounts.json"))?;
-    file.write_all(&serde_json::to_vec(accounts).expect("the accounts serialize"))
+    write_private(&dir.join("accounts.json"), &serde_json::to_vec(accounts).expect("the accounts serialize"))
 }
