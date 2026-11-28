@@ -20,6 +20,8 @@ pub enum Why {
     Thread {
         unread: i64,
     },
+    /// A search found it.
+    Found,
 }
 
 /// One entry: the message, and for a thread its latest replies after it.

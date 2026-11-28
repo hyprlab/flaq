@@ -4,7 +4,7 @@
 //! conversation.
 
 use flaq_core::api::ApiError;
-use flaq_core::conversation::{Body, open_all};
+use flaq_core::conversation::{self, Body, open_all};
 use flaq_core::lists::{self, Why};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, div, px};
@@ -29,6 +29,7 @@ fn empty_text(view: View) -> &'static str {
     match view {
         View::Threads => "Threads you start or reply to show here.",
         View::Activity => "Mentions of you and reactions to your messages show here.",
+        View::Search => "Nothing found. Searches look at messages your keys open: words, and the beginnings of words.",
         _ => "Messages you save show here.",
     }
 }
@@ -82,6 +83,7 @@ impl Workspace {
             Why::Thread { unread: 0 } => "Thread".into(),
             Why::Thread { unread: 1 } => "1 new reply".into(),
             Why::Thread { unread } => format!("{unread} new replies"),
+            Why::Found => String::new(),
         };
         (text, None)
     }
@@ -134,7 +136,7 @@ impl Workspace {
                     .items_center()
                     .gap(px(4.))
                     .text_color(if unread { p.accent } else { p.muted })
-                    .child(format!("· {why}"))
+                    .when(!why.is_empty(), |d| d.child(format!("· {why}")))
                     .children(emoji.map(|e| crate::emoji::glyph(e, 13.)))
             })
             .child(div().ml_auto().text_color(p.faint).child(ago));
@@ -151,6 +153,49 @@ impl Workspace {
             .on_click(cx.listener(move |this, _, window, cx| this.open(conv_id, window, cx)))
             .child(head)
             .children(messages)
+    }
+
+    /// Searches for what is typed in the view's box (flaq_core::conversation::search).
+    pub fn run_search(&mut self, cx: &mut Context<Self>) {
+        let typed = self.view_query.read(cx).value().trim().to_owned();
+        if typed.is_empty() {
+            return;
+        }
+        (self.listing, self.searched) = (None, Some(typed.clone()));
+        cx.notify();
+        let (client, keyring) = (self.client.clone(), self.keyring.clone());
+        cx.spawn(async move |this, cx| {
+            let fetched = io(async move {
+                let found = conversation::search(&client, &keyring, &typed, 0).await?;
+                let bodies = open_all(&keyring, &found.messages).await;
+                Ok::<_, ApiError>((found, bodies))
+            })
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                match fetched {
+                    Ok((found, bodies)) => {
+                        for c in found.conversations {
+                            this.convs.entry(c.id).or_insert(c);
+                        }
+                        let rows = found.messages.into_iter().zip(bodies).map(|(m, b)| Row::new(m, b));
+                        let listed =
+                            rows.map(|row| Listed { why: Why::Found, at: row.m.created_at.clone(), rows: vec![row] });
+                        this.listing = Some(listed.collect());
+                    }
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    pub fn render_found(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        if self.searched.is_none() {
+            let hint = "Type what to find and press Enter. Words match their beginnings too; from:, in:, has:, before:, after: and on: narrow it.";
+            return div().p(px(14.)).text_color(p.muted).child(hint);
+        }
+        self.render_list(p, View::Search, "", cx)
     }
 
     pub fn render_list(&self, p: &Palette, view: View, typed: &str, cx: &mut Context<Self>) -> Div {

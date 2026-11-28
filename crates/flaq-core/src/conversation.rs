@@ -163,6 +163,47 @@ pub async fn react(client: &Client, message_id: i64, emoji: &str, on: bool) -> A
     client.act(method, &format!("/api/v1/messages/{message_id}/reactions"), Some(&body)).await
 }
 
+/// A page of search results (POST /api/v1/search).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Found {
+    pub messages: Vec<Message>,
+    pub more: bool,
+    pub page: i64,
+    pub conversations: Vec<Conversation>,
+}
+
+/// The server allows this many hashes for one word.
+const MOST_KEYS: usize = 5000;
+
+/// Searches for `typed` (docs/API.md#lists-and-search): each word as its
+/// hashes under every epoch this app holds, so the server never sees it.
+pub async fn search(client: &Client, keyring: &Keyring, typed: &str, page: i64) -> ApiResult<Found> {
+    let parsed = crate::search::parse_query(typed);
+    let mut keys = Vec::new();
+    for (conv, epoch) in keyring.held_epochs().into_iter().take(MOST_KEYS) {
+        if let Some(k) = keyring.keys_for(conv, epoch).await {
+            keys.push(k.search);
+        }
+    }
+    let groups = |words: &[String]| -> Vec<Vec<String>> {
+        words.iter().take(10).map(|w| crate::search::group(w, &keys)).collect()
+    };
+    let link: Vec<String> = if parsed.link {
+        ["http", "www"].iter().flat_map(|w| crate::search::group(w, &keys)).collect()
+    } else {
+        Vec::new()
+    };
+    let body = json!({
+        "q": parsed.q,
+        "words": groups(&parsed.words),
+        "exclude": groups(&parsed.exclude),
+        "link": link,
+        "page": page,
+    });
+    client.post("/api/v1/search", &body).await
+}
+
 /// A thread: its root and every reply, oldest first.
 pub async fn replies(client: &Client, root_id: i64) -> ApiResult<ThreadPage> {
     client.get(&format!("/api/v1/messages/{root_id}/replies")).await

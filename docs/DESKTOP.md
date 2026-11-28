@@ -53,6 +53,11 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   the system's viewer, or a card that saves the file to Downloads.
 - The composer's emoji button opens the picker and puts the emoji at the
   cursor.
+- Search (the conversation bar's magnifier, `views.rs` and `lists_view.rs`):
+  each word sent as its hashes under every key this app holds
+  (flaq-core's `conversation::search` and `search::parse_query`), with
+  `from:`, `in:`, `has:`, `before:`, `after:` and `on:` passed as they are;
+  a result opens its conversation.
 - Desktop notifications for new messages (`notifications.rs`), by Slack's
   rules as flaq-core's `notify` holds them: the person's level for the
   server, chosen in Settings > Notifications (all, mentions and direct
@@ -83,7 +88,7 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - For an admin, Server admin opens the admin console in the browser, already
   signed in (`POST /api/v1/admin/session`).
 
-Search, Emoji settings and the security code are next. Controls for them are drawn in place without a hover or hand
+Emoji settings, the security code and the members panel are next. Controls for them are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet
 (`ui::unbuilt`); a working control goes through `ui::clickable`.
 

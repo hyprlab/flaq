@@ -7,7 +7,8 @@ use crate::chrome::{WindowBar, inner_radius};
 use crate::messages::render_row;
 use crate::palette::{Palette, palette};
 use crate::sidebar::iconbtn;
-use crate::ui::{icon, unbuilt};
+use crate::ui::{clickable, icon, unbuilt};
+use crate::views::View;
 use crate::workspace::Workspace;
 
 /// The bar along the top of the pane: it moves the window and holds its
@@ -58,7 +59,10 @@ impl Workspace {
             ))
             .children(members)
             .child(unbuilt(iconbtn(&p, "pins", "bookmark", 20.)))
-            .child(unbuilt(iconbtn(&p, "search", "search", 20.)));
+            .child(
+                clickable(iconbtn(&p, "search", "search", 20.), p.hover)
+                    .on_click(cx.listener(|this, _, window, cx| this.show_view(View::Search, window, cx))),
+            );
         pane_bar(&p, corner, (true, self.thread.is_none()), content)
     }
 

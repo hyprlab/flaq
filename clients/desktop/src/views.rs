@@ -23,6 +23,8 @@ pub enum View {
     Saved,
     Channels,
     People,
+    /// Messages found by a search, from the conversation bar's magnifier.
+    Search,
 }
 
 impl View {
@@ -36,7 +38,7 @@ impl View {
     ];
 
     fn name(self) -> &'static str {
-        View::ALL.iter().find(|(v, _, _)| *v == self).map_or("", |(_, name, _)| name)
+        View::ALL.iter().find(|(v, _, _)| *v == self).map_or("Search", |(_, name, _)| name)
     }
 }
 
@@ -48,13 +50,19 @@ fn found(typed: &str, fields: &[&str]) -> bool {
 impl Workspace {
     pub fn show_view(&mut self, view: View, window: &mut Window, cx: &mut Context<Self>) {
         self.view = Some(view);
-        let hint = format!("Search {}", view.name().to_lowercase());
+        let hint = if view == View::Search {
+            "Words to find, and from:@name in:#channel has:file before:2026-01-01".to_owned()
+        } else {
+            format!("Search {}", view.name().to_lowercase())
+        };
         self.view_query.update(cx, |q, cx| {
             q.set_value("", window, cx);
             q.set_placeholder(hint, window, cx);
             q.focus(window, cx);
         });
-        if view != View::Channels && view != View::People {
+        if view == View::Search {
+            (self.listing, self.searched) = (None, None);
+        } else if view != View::Channels && view != View::People {
             self.load_list(view, cx);
         } else if view == View::Channels {
             let client = self.client.clone();
@@ -198,7 +206,8 @@ impl Workspace {
     pub fn render_view(&self, view: View, corner: Pixels, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let typed = self.view_query.read(cx).value().trim().trim_start_matches(['#', '@']).to_lowercase();
-        let (_, name, glyph) = View::ALL.into_iter().find(|(v, _, _)| *v == view).unwrap_or(View::ALL[0]);
+        let (_, name, glyph) =
+            View::ALL.into_iter().find(|(v, _, _)| *v == view).unwrap_or((View::Search, "Search", "search"));
         let title = div()
             .flex()
             .flex_1()
@@ -215,6 +224,7 @@ impl Workspace {
         let list = match view {
             View::Channels => self.channels(&p, &typed, cx),
             View::People => self.people(&p, &typed, cx),
+            View::Search => self.render_found(&p, cx),
             _ => self.render_list(&p, view, &typed, cx),
         };
         div()

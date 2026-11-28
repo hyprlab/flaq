@@ -54,6 +54,8 @@ pub struct Workspace {
     pub view_query: Entity<InputState>,
     pub browse: Option<Vec<Conversation>>,
     pub listing: Option<Vec<Listed>>,
+    /// What the search view last searched for.
+    pub searched: Option<String>,
     /// The server's own name and icon, for the rail and the sidebar.
     pub server: ServerInfo,
     pub server_icon: Option<Arc<Image>>,
@@ -85,7 +87,10 @@ impl Workspace {
             })
         });
         let view_query = cx.new(|cx| InputState::new(window, cx));
-        let typed = cx.subscribe(&view_query, |_: &mut Self, _, _: &InputEvent, cx| cx.notify());
+        let typed = cx.subscribe(&view_query, |this: &mut Self, _, ev: &InputEvent, cx| match ev {
+            InputEvent::PressEnter { .. } if this.view == Some(crate::views::View::Search) => this.run_search(cx),
+            _ => cx.notify(),
+        });
         let mut this = Self {
             client: session.client,
             keyring: session.keyring,
@@ -104,6 +109,7 @@ impl Workspace {
             view_query,
             browse: None,
             listing: None,
+            searched: None,
             overlay: None,
             me_menu: None,
             weak: cx.entity().downgrade(),
