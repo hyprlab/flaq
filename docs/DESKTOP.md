@@ -11,11 +11,20 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 ## What it does so far
 
 - Adds a server by its address, which it asks what it is
-  (`/.well-known/flaq`): a server's own address works now, a Flaq Connect
-  address ([CONNECT.md](CONNECT.md)) in a later version. Then Create account
-  and Sign in, or Sign in alone where the server takes no one new
-  (`sign_in.rs`, drawn by `sign_in_view.rs`). The password is turned into the
-  sign-in secret on the computer and never sent.
+  (`/.well-known/flaq`): a server's own address, or a Flaq Connect invite
+  link ([CONNECT.md](CONNECT.md)), which flaq-core follows to the server
+  (`reach::find`). Then Create account and Sign in, or Sign in alone where
+  the server takes no one new (`sign_in.rs`, drawn by `sign_in_view.rs`).
+  The password is turned into the sign-in secret on the computer and never
+  sent.
+- A server added through Flaq Connect is known by its Connect address and
+  reached through a bridge on loopback (flaq-core's `reach`): each
+  connection the API client and the socket open there is one QUIC stream to
+  the server, pinned to its key, over a connection made after admission
+  with the invite secret, and after sign-in with the app's own route
+  secret, which is saved in place of the invite's. When the server can't be
+  reached, the bridge answers with the reason, which the app shows as the
+  server's own errors.
 - Signs in to any number of Flaq servers.
   Each server's token and opened keys are kept between runs, in a file only
   you can read (`~/.config/flaq/accounts.json` on Linux; the `session.json`

@@ -7,11 +7,13 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-flaq-proto = { path = "../flaq-proto" }
+flaq-proto = { path = "../flaq-proto", features = ["quic"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 directories = "6"
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 reqwest = { version = "0.13", features = ["json", "multipart"] }
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "net", "io-util"] }
 tokio-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
 aes-gcm = "0.10"
 base64 = "0.22"

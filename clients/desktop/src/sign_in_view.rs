@@ -6,7 +6,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, SharedString, Stateful, Window, div, px};
 
 use crate::palette::{Palette, palette};
-use crate::servers::{face, host, label};
+use crate::servers::{face, label, whereabouts};
 use crate::sign_in::{Cancelled, Found, Mode, SignIn};
 use crate::ui::{field, ghost, mark, primary_button};
 
@@ -58,7 +58,11 @@ impl SignIn {
     }
 
     fn address_step(&self, p: &Palette, card: Div) -> Div {
-        let intro = if self.adding { "Add a server: enter its address." } else { "Enter your server's address." };
+        let intro = if self.adding {
+            "Add a server by its address or invite link."
+        } else {
+            "Enter your server's address or invite link."
+        };
         card.child(div().flex().justify_center().child(mark(44.)))
             .child(title(p, "Flaq".into()))
             .child(subtitle(p, intro))
@@ -71,7 +75,7 @@ impl SignIn {
         let card = card
             .child(div().flex().justify_center().child(face(&name, &found.origin, found.icon.clone(), 56., 16.)))
             .child(title(p, name))
-            .child(subtitle(p, host(&found.origin).to_owned()))
+            .child(subtitle(p, whereabouts(&found.origin)))
             .when(open, |c| c.child(self.tabs(p, cx)));
         let card = match self.mode {
             Mode::SignUp => card

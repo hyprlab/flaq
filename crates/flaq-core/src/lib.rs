@@ -16,6 +16,7 @@ pub mod message;
 pub mod models;
 pub mod notify;
 pub mod outgoing;
+pub mod reach;
 pub mod safety;
 pub mod search;
 pub mod session;

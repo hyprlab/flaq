@@ -15,6 +15,7 @@ use crate::codec::b64d;
 use crate::identity::{Identity, derive};
 use crate::keyring::Keyring;
 use crate::models::{IdentityInfo, User};
+use crate::reach::Via;
 
 /// What survives a restart: kept in the vault, never shown.
 #[derive(Clone, Serialize, Deserialize)]
@@ -25,6 +26,9 @@ pub struct Saved {
     pub keys_version: i64,
     pub ecdh: String,
     pub sign: String,
+    /// For a server added through Flaq Connect: how to find it.
+    #[serde(default)]
+    pub via: Option<Via>,
 }
 
 pub struct Session {
@@ -44,6 +48,10 @@ struct Signed {
     token: String,
     user: User,
     identity: IdentityInfo,
+    #[serde(default)]
+    device_id: Option<i64>,
+    #[serde(default)]
+    route_secret: Option<String>,
 }
 
 /// (auth, backupk) for an address, the slow way by design.
@@ -149,6 +157,8 @@ async fn opened(anon: Client, signed: Signed, backupk: &[u8; 32]) -> ApiResult<(
     let client = anon.with_token(signed.token.clone());
     let (identity, version) = establish(&client, signed.user.id, &signed.identity, backupk).await?;
     let (ecdh, sign) = identity.export();
+    let device = signed.device_id.zip(signed.route_secret);
+    let via = device.and_then(|(id, secret)| crate::reach::signed_in(client.server(), id, secret));
     let saved = Saved {
         server: client.server().to_owned(),
         token: signed.token,
@@ -156,11 +166,15 @@ async fn opened(anon: Client, signed: Signed, backupk: &[u8; 32]) -> ApiResult<(
         keys_version: version,
         ecdh,
         sign,
+        via,
     };
     Ok((restore(&saved)?, saved))
 }
 
 pub fn restore(saved: &Saved) -> ApiResult<Session> {
+    if let Some(via) = &saved.via {
+        crate::reach::bridge(via).map_err(|e| ApiError::new(format!("Couldn't open a local connection: {e}")))?;
+    }
     let client = Client::new(&saved.server, Some(saved.token.clone()));
     let identity = Identity::import(&saved.ecdh, &saved.sign)?;
     let keyring = Keyring::new(client.clone(), saved.user_id, saved.keys_version, identity);

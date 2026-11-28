@@ -24,7 +24,7 @@ pub enum Live {
 }
 
 fn socket_url(client: &Client) -> String {
-    let base = client.server().replacen("https://", "wss://", 1).replacen("http://", "ws://", 1);
+    let base = client.base().replacen("https://", "wss://", 1).replacen("http://", "ws://", 1);
     format!("{base}/api/v1/ws?client=desktop&token={}", client.token().unwrap_or_default())
 }
 

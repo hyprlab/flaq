@@ -51,6 +51,10 @@ pub type ApiResult<T> = Result<T, ApiError>;
 
 #[derive(Clone)]
 pub struct Client {
+    /// The address the account is known by: the server's own, or a Connect
+    /// address (crate::reach), whose requests go to a bridge on loopback.
+    label: String,
+    /// Where requests go.
     base: String,
     token: Option<String>,
     http: reqwest::Client,
@@ -65,6 +69,16 @@ pub fn normalize_server(input: &str) -> String {
 
 static USER_AGENT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
+/// Trusts the roots in the PEM file FLAQ_CONNECT_ROOTS names besides the
+/// system's: for a development Connect or server with its own certificate.
+pub(crate) fn extra_roots(mut builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
+    let pem = std::env::var("FLAQ_CONNECT_ROOTS").ok().and_then(|p| std::fs::read(p).ok());
+    for cert in pem.and_then(|pem| reqwest::Certificate::from_pem_bundle(&pem).ok()).unwrap_or_default() {
+        builder = builder.add_root_certificate(cert);
+    }
+    builder
+}
+
 /// What the app calls itself to servers ("Flaq-Desktop/0.2.0"), set once at
 /// start; the core's own name and version until then.
 pub fn set_user_agent(agent: String) {
@@ -75,15 +89,23 @@ impl Client {
     pub fn new(server: &str, token: Option<String>) -> Self {
         let agent =
             USER_AGENT.get().cloned().unwrap_or_else(|| concat!("flaq-core/", env!("CARGO_PKG_VERSION")).into());
-        let http = reqwest::Client::builder()
+        let http = extra_roots(reqwest::Client::builder())
             .user_agent(agent)
             .connect_timeout(std::time::Duration::from_secs(10))
             .build()
             .expect("the HTTP client builds");
-        Self { base: normalize_server(server), token, http }
+        let label = normalize_server(server);
+        let base = crate::reach::base_for(&label).unwrap_or_else(|| label.clone());
+        Self { label, base, token, http }
     }
 
+    /// The address the account is known by, and saved under.
     pub fn server(&self) -> &str {
+        &self.label
+    }
+
+    /// Where requests go: the server itself, or the bridge to it.
+    pub fn base(&self) -> &str {
         &self.base
     }
 

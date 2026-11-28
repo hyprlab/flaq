@@ -7,8 +7,9 @@
 
 use std::sync::Arc;
 
-use flaq_core::api::{Client, probe};
-use flaq_core::models::{ServerInfo, WellKnown};
+use flaq_core::api::Client;
+use flaq_core::models::ServerInfo;
+use flaq_core::reach::find;
 use flaq_core::session::{Saved, Session, password_problem, sign_in, sign_up};
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
@@ -59,9 +60,6 @@ fn device_name() -> String {
     let host = std::fs::read_to_string("/etc/hostname").ok().map(|h| h.trim().to_owned()).filter(|h| !h.is_empty());
     format!("Flaq desktop on {}", host.unwrap_or_else(|| std::env::consts::OS.to_owned()))
 }
-
-const CONNECT_LATER: &str = "That's a Flaq Connect address. This version of the app can't use those yet: \
-     ask the server's admin for its own address.";
 
 impl SignIn {
     /// `server` fills the address in and asks it at once, for signing in
@@ -152,14 +150,11 @@ impl SignIn {
         (self.busy, self.error) = (true, None);
         cx.notify();
         cx.spawn(async move |this, cx| {
-            let result = io(async move { probe(&typed).await }).await;
+            let result = io(async move { find(&typed).await }).await;
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match result {
-                    Ok(probed) => match probed.answer {
-                        WellKnown::Server(info) => this.found_server(probed.origin, info, cx),
-                        WellKnown::Connect { .. } => this.error = Some(CONNECT_LATER.into()),
-                    },
+                    Ok((address, info)) => this.found_server(address, info, cx),
                     Err(err) => this.error = Some(err.message),
                 }
                 cx.notify();

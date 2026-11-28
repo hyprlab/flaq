@@ -18,7 +18,14 @@ use crate::ui::{hue, icon, initials, mark};
 
 /// The address without its scheme: flaq.example.com.
 pub fn host(server: &str) -> &str {
-    server.split("://").nth(1).unwrap_or(server).trim_end_matches('/')
+    let rest = server.split("://").nth(1).unwrap_or(server);
+    rest.split('/').next().unwrap_or(rest)
+}
+
+/// Where a server is, as the sign-in card and settings say it: its host, or
+/// the Connect it was added through.
+pub fn whereabouts(server: &str) -> String {
+    if server.contains("/s/") { format!("via {}", host(server)) } else { host(server).to_owned() }
 }
 
 /// What to call a server: its own name, or, while it has the default one,
@@ -27,6 +34,10 @@ pub fn label(info: &ServerInfo, server: &str) -> String {
     let name = info.name.trim();
     if !name.is_empty() && !name.eq_ignore_ascii_case("flaq") {
         return name.to_owned();
+    }
+    if server.contains("/s/") {
+        // A Connect's host says nothing about the server it leads to.
+        return if name.is_empty() { "Flaq".into() } else { name.to_owned() };
     }
     let host = host(server).split(':').next().unwrap_or_default();
     if host.parse::<std::net::IpAddr>().is_ok() || !host.contains('.') {
