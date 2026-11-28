@@ -12,8 +12,9 @@ its address, as they always have. Connect is for everyone else.
 This page is the specification. The server's gate (`gate/`), Connect
 (`connect/`), the relay (`relay/`) and the apps' core (`crates/flaq-core`)
 follow it, sharing `crates/flaq-proto`; a change to a format changes them
-together, with the vectors in `crates/flaq-proto/tests/vectors.json` checked by
-`tools/flaqcrypto.py` both ways, as for [ENCRYPTION.md](ENCRYPTION.md).
+together, with the vectors in `crates/flaq-proto/tests/vectors.json` checked
+against the reference, `tools/flaqproto.py`, both ways
+(`tools/proto-vectors.py`), as for [ENCRYPTION.md](ENCRYPTION.md).
 
 ## What Connect never sees
 
@@ -123,7 +124,7 @@ proof  = HMAC-SHA256(S, "flaq/admit|" ‖ id ‖ eph SPKI ‖ nonce)
 
 answer (server → Connect → app):
   {"iv": "<12 bytes>", "ct": "<...>"}
-  k      = HKDF(ECDH(server key, eph), info "flaq/admit|" ‖ id ‖ nonce, 32 bytes)
+  k      = HKDF(ECDH(server key, eph), info "flaq/admit|<id>|<nonce as base64url>", 32 bytes)
   ct     = AES-256-GCM(k, iv, JSON{"routes": [...], "invite_epoch": 7}, aad "flaq/admit")
 ```
 
@@ -189,7 +190,10 @@ that `/.well-known/flaq` answers.
 The gate is the server's side: a small program beside the server, off unless
 the admin turns it on. It keeps one QUIC connection (ALPN
 `flaq-connect/1`, Connect's own certificate-authority certificate) to each
-Connect in its record, from the same UDP socket it serves apps on. Over it:
+Connect in its record, from the same UDP socket it serves apps on. On one
+stream the gate opens, each message is JSON with a `type` (`hello`,
+`challenge`, …, and `error` for either side) preceded by its length as a
+4-byte big-endian number, at most 64 KiB:
 
 | Message | |
 | --- | --- |
@@ -197,7 +201,7 @@ Connect in its record, from the same UDP socket it serves apps on. Over it:
 | `observed {addr}` | Connect tells the gate the address and port it sees it from |
 | `probe {addr}` → `probe_result {ok}` | Connect tries a QUIC handshake to an address the gate thinks is public (from UPnP, NAT-PMP or IPv6); the gate offers a `quic` route only once one passed |
 | `record {record}` | A new record to store |
-| `admit {ref, request}` → `admitted {ref, answer}` | An app's admission request, and the sealed answer |
+| `admit {ref, request}` → `admitted {ref, answer}` | An app's admission request, and the sealed answer, or `null` when the app may not reach the server |
 | `punch {ref, addr}` | An admitted app at `addr` is about to punch |
 
 While the connection is open the server is online. Connect keeps the gate's
@@ -211,7 +215,7 @@ database or its logs.
 | `GET /.well-known/flaq` | The `connect` answer above |
 | `GET /v1/servers/<id>` | The record, or 404 |
 | `GET /v1/names/<name>` | `{"id"}`, or 404 |
-| `POST /v1/servers/<id>/admit` | Forwards a request; answers the sealed answer, `{"offline": true}` (503), or 404 |
+| `POST /v1/servers/<id>/admit` | Forwards a request; answers the sealed answer, 403 when the server refused it, `{"offline": true}` (503), or 404 |
 | `POST /v1/servers/<id>/punch` | After admission: `{"addr"}` of the server, and tells the server the app's |
 
 ## Punching through

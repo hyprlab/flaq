@@ -7,6 +7,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+flaq-proto = { path = "../flaq-proto" }
 directories = "6"
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
 reqwest = { version = "0.13", features = ["json", "multipart"] }

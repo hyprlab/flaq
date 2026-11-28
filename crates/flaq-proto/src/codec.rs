@@ -1,6 +1,7 @@
-//! The building blocks every format shares: unpadded base64url, HKDF with an
-//! empty salt, AES-256-GCM with random nonces, P-256 keys as SPKI and
-//! PKCS #8 DER, and ECDSA signatures as `r ‖ s`.
+//! The building blocks every format shares, end-to-end encryption
+//! (docs/ENCRYPTION.md) and Connect (docs/CONNECT.md) alike: unpadded
+//! base64url, HKDF with an empty salt, AES-256-GCM with random nonces, P-256
+//! keys as SPKI and PKCS #8 DER, and ECDSA signatures as `r ‖ s`.
 
 use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};

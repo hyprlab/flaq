@@ -1772,6 +1772,7 @@ dependencies = [
  "base64 0.22.1",
  "directories",
  "fancy-regex",
+ "flaq-proto",
  "futures-util",
  "hkdf",
  "hmac",
@@ -1804,6 +1805,23 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+]
+
+[[package]]
+name = "flaq-proto"
+version = "0.0.0"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "chrono",
+ "hkdf",
+ "hmac",
+ "p256",
+ "rand_core 0.6.4",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
 ]
 
 [[package]]

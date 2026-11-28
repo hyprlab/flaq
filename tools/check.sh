@@ -96,20 +96,24 @@ image() {
     docker build -q -f server/Dockerfile -t flaq-check . >/dev/null && echo "built flaq-check"
 }
 
-# Formatting, lints with warnings as errors, the core's tests (which open what
-# tools/flaqcrypto.py sealed), then the other way: what the core seals, opened
-# by the reference.
+# What a crate's example makes, checked by a reference tool in tools/.
+made_in_rust() {
+    local crate=$1 example=$2 tool=$3 out="${TMPDIR:-/tmp}/check-$2-$$.json" status=0
+    step "what $crate makes, checked by the reference"
+    cargo run --locked -q -p "$crate" --example "$example" > "$out" && "$py" "tools/$tool" check "$out" || status=$?
+    rm -f "$out"
+    return $status
+}
+
+# Every Rust crate: formatting, lints with warnings as errors, the tests of
+# the shared crates (which check what tools/flaqcrypto.py and
+# tools/flaqproto.py made), then the other way round.
 desktop() {
     command -v cargo >/dev/null || { echo "The desktop stage needs Rust: see docs/DESKTOP.md" >&2; return 1; }
     step "cargo fmt --check";       cargo fmt --all --check
     step "cargo clippy";            cargo clippy --locked --all-targets -- -D warnings
-    step "cargo test -p flaq-core"; cargo test --locked -q -p flaq-core
-    step "what flaq-core seals, opened by the reference"
-    local sealed="${TMPDIR:-/tmp}/check-vectors-$$.json" status=0
-    cargo run --locked -q -p flaq-core --example seal-vectors > "$sealed" &&
-        "$py" tools/crypto-vectors.py check "$sealed" || status=$?
-    rm -f "$sealed"
-    return $status
+    step "cargo test";              cargo test --locked -q -p flaq-proto -p flaq-core
+    made_in_rust flaq-core seal-vectors crypto-vectors.py && made_in_rust flaq-proto proto-vectors proto-vectors.py
 }
 
 stages=("$@")
