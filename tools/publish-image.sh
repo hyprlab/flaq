@@ -42,5 +42,5 @@ for entry in "${IMAGES[@]}"; do
         --label "org.opencontainers.image.revision=$(git rev-parse "$TAG^{commit}")" \
         --label "org.opencontainers.image.source=https://github.com/$OWNER/flaq" \
         -f "$src/$dockerfile" "${tags[@]}" --push "$src"
-    echo "Pushed: ${tags[*]//-t /}"
+    echo "Pushed: $(printf '%s ' "${tags[@]}" | sed 's/-t //g')"
 done
