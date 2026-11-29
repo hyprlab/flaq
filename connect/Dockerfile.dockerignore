@@ -15,3 +15,6 @@
 !server/flaq/static/js/api.js
 !server/flaq/static/js/toast.js
 !server/flaq/static/js/i18n.js
+# The page that sets a new password derives it as the server's console does.
+!server/flaq/static/js/e2e-codec.js
+!server/flaq/static/js/e2e-identity.js

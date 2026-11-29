@@ -10,7 +10,7 @@ COPY crates/flaq-i18n crates/flaq-i18n
 # The translations, built into the binary (docs/TRANSLATING.md).
 COPY locale locale
 COPY connect connect
-# The console's stylesheets, fonts, icons and two scripts are the server's own.
+# The console's stylesheets, fonts, icons and some of its scripts are the server's own.
 COPY server/flaq/icons.py server/flaq/icons.py
 COPY server/flaq/static server/flaq/static
 RUN sed -i 's|^members = .*|members = ["crates/flaq-proto", "crates/flaq-i18n", "connect"]|' Cargo.toml
