@@ -1,6 +1,8 @@
 /* Talking to the server. Every call goes through here, so the CSRF header and
  * the {"error": "..."} convention live in exactly one place. */
 
+import { _ } from "./i18n.js";
+
 var CSRF = (document.querySelector('meta[name="csrf"]') || {}).content || "";
 
 function send(method, url, body) {
@@ -33,10 +35,10 @@ export function upload(url, form, onProgress, signal) {
       var data = {};
       try { data = JSON.parse(xhr.responseText); } catch (_) {}
       if (xhr.status >= 200 && xhr.status < 300) resolve(data);
-      else reject(new Error(data.error || "The upload failed."));
+      else reject(new Error(data.error || _("The upload failed.")));
     };
-    xhr.onerror = function () { reject(new Error("Can't reach the server.")); };
-    xhr.onabort = function () { reject(new DOMException("The upload was canceled.", "AbortError")); };
+    xhr.onerror = function () { reject(new Error(_("Can't reach the server."))); };
+    xhr.onabort = function () { reject(new DOMException(_("The upload was canceled."), "AbortError")); };
     if (signal) signal.addEventListener("abort", function () { xhr.abort(); });
     xhr.send(form);
   });
@@ -46,14 +48,14 @@ function request(url, opts) {
   return fetch(url, opts).then(function (resp) {
     return resp.json().catch(function () { return {}; }).then(function (data) {
       if (!resp.ok) {
-        var err = new Error(data.error || "Something went wrong.");
+        var err = new Error(data.error || _("Something went wrong."));
         err.status = resp.status;
         throw err;
       }
       return data;
     });
   }, function () {
-    throw new Error("Can't reach the server.");
+    throw new Error(_("Can't reach the server."));
   });
 }
 

@@ -29,6 +29,7 @@ const FILES: &[(&str, &[u8], &str)] = &[
     ("img/icon-128.png", server!("img/icon-128.png"), "image/png"),
     ("js/api.js", server!("js/api.js"), JS),
     ("js/toast.js", server!("js/toast.js"), JS),
+    ("js/i18n.js", server!("js/i18n.js"), JS),
     ("js/console.js", include_bytes!("static/console.js"), JS),
     ("js/theme.js", include_bytes!("static/theme.js"), JS),
 ];

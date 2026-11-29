@@ -3,7 +3,7 @@
 # the workspace's version, which tools/version.py keeps equal to the server's.
 [workspace]
 resolver = "3"
-members = ["crates/flaq-proto", "crates/flaq-core", "clients/desktop", "gate", "connect", "relay"]
+members = ["crates/flaq-proto", "crates/flaq-i18n", "crates/flaq-core", "clients/desktop", "gate", "connect", "relay"]
 
 [workspace.package]
 version = "0.0.0"

@@ -51,6 +51,7 @@ static() {
     step "ruff format --check";   "$py" -m ruff format --check --no-cache .
     step "check-code";            "$py" tools/check-code.py
     step "check-docs";            "$py" tools/check-docs.py
+    step "translation templates"; "$py" tools/i18n.py check
     step "commit messages";       commit_messages
 }
 

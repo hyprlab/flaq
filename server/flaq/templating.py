@@ -11,7 +11,7 @@ from pathlib import Path
 
 from flask import Flask, current_app, request, url_for
 
-from . import auth, icons, turnstile
+from . import auth, i18n, icons, turnstile
 from .models import utcnow
 from .security import csrf_token
 
@@ -96,6 +96,8 @@ def ago(dt: datetime) -> str:
 
 
 def init_app(app: Flask, version: str) -> None:
+    i18n.init_app(app)
+
     @app.context_processor
     def inject_globals():
         return {

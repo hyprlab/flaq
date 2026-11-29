@@ -152,6 +152,10 @@ change to one says which in its line, as "Desktop app: ...".
   of JSON failures, `api()` from `static/js/api.js` for every mutating call.
 - Reuse before writing: look for the helper before writing a second copy, and
   extract one on the second use of a pattern.
+- Every string a person reads is marked for translation (`_()`, `tr!()` and
+  the rest in [TRANSLATING.md](TRANSLATING.md#writing-code-that-shows-text)),
+  whole sentences with placeholders, and the templates in `locale/` are
+  regenerated with `python3 tools/i18n.py extract` in the same commit.
 - Schema changes go in `migrate()` in `migrations.py` as guarded `ALTER TABLE`
   steps. Never edit an old step. A step an older version can't read back is a
   MAJOR release.
