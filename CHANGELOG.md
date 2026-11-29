@@ -36,3 +36,7 @@ version. The format follows
 - Email for the Messaging Server, set on the console's Server settings page with a test message: with a mail server set, people who forget their password get a link that sets a new one. Without one, an admin still sets it on the People page
 - Desktop app: Forgot your password? at sign-in on any server that emails a link, not only a Flaq Connect
 - Flaq can be translated: the desktop app, the Messaging Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. Channel events such as "Ada renamed the channel" and dates, times, numbers and file sizes follow each reader's language too. English is the only language so far; docs/TRANSLATING.md says how to add one
+
+### Fixed
+
+- The compose files and `.env.example` files run the `beta` images until Flaq 1.0.0 is out, since there is no `latest` image before it; they started nothing before

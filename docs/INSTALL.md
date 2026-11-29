@@ -20,8 +20,9 @@ People use the **Flaq app** (the desktop app for Linux, from the
 only for setup and the admin console.
 
 > **While Flaq 1.0.0 is in beta**, the images exist only as `:beta` and
-> versions such as `:1.0.0-beta.1`. Set `IMAGE_TAG=beta` in each `.env`
-> below until the stable 1.0.0 is out, then set it back to `latest`.
+> versions such as `:1.0.0-beta.1`, so the compose files and `.env.example`
+> files below use `IMAGE_TAG=beta`. Once the stable 1.0.0 is out, set it to
+> `latest` to follow stable releases.
 
 ## Before you start
 

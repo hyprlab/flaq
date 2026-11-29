@@ -12,7 +12,7 @@ name: flaq-relay
 services:
   relay:
     # IMAGE_TAG=beta follows the beta channel; a version (1.4.0) pins one.
-    image: hyprlab/flaq-relay:${IMAGE_TAG:-latest}
+    image: hyprlab/flaq-relay:${IMAGE_TAG:-beta}
     container_name: flaq-relay
     # The relay hands each server a UDP port of its own on the machine's
     # public address, so it uses the host's network: RELAY_PUBLIC must be an
