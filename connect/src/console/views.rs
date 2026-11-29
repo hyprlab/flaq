@@ -1,5 +1,6 @@
 //! The console's pages, rendered from templates/ with minijinja: the same
-//! Jinja, classes and stylesheets as the Messaging Server's console.
+//! Jinja, classes and stylesheets as the Messaging Server's console, in the
+//! asker's language (crate::i18n says how templates mark their text).
 
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock};
@@ -7,9 +8,10 @@ use std::sync::{Arc, LazyLock};
 use axum::extract::State;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{Html, IntoResponse, Redirect, Response};
+use flaq_i18n::{tr, tr_dyn, tr_noop};
 use minijinja::{Environment, Value, context};
 
-use super::{Signed, accounts, data, token};
+use super::{Signed, accounts, catalog, data, token};
 use crate::Connect;
 use crate::pages::Face;
 use crate::stats;
@@ -33,10 +35,10 @@ const TEMPLATES: &[(&str, &str)] = &[
 
 /// The rail: (address, section, label, icon).
 const NAV: &[(&str, &str, &str, &str)] = &[
-    ("/admin", "overview", "Overview", "activity"),
-    ("/admin/servers", "servers", "Servers", "devices"),
-    ("/admin/names", "names", "Names", "at"),
-    ("/admin/settings", "settings", "Settings", "settings"),
+    ("/admin", "overview", tr_noop!("Overview"), "activity"),
+    ("/admin/servers", "servers", tr_noop!("Servers"), "devices"),
+    ("/admin/names", "names", tr_noop!("Names"), "at"),
+    ("/admin/settings", "settings", tr_noop!("Settings"), "settings"),
 ];
 
 fn icon(name: &str) -> Value {
@@ -46,22 +48,22 @@ fn icon(name: &str) -> Value {
 
 /// "28 Nov 2026, 21:40 UTC" for a stored time, or "never".
 fn when(at: &str) -> String {
-    chrono::DateTime::parse_from_rfc3339(at).map_or("never".into(), |t| t.format("%-d %b %Y, %H:%M UTC").to_string())
+    chrono::DateTime::parse_from_rfc3339(at)
+        .map_or_else(|_| tr!("never"), |t| t.format("%-d %b %Y, %H:%M UTC").to_string())
 }
 
 static ENV: LazyLock<Environment<'static>> = LazyLock::new(|| {
-    let mut env = Environment::new();
-    for (name, source) in TEMPLATES {
-        env.add_template(name, source).expect("the console's templates parse");
-    }
+    let mut env = crate::i18n::environment(TEMPLATES);
     env.add_function("icon", icon);
+    env.add_global("shortest_password", accounts::SHORTEST_PASSWORD);
     env.add_filter("when", |at: String| when(&at));
     env
 });
 
 fn render(name: &str, ctx: Value) -> Response {
+    let ctx = context! { catalog => catalog::for_scripts().map(Value::from_safe_string), ..ctx };
     let Ok(html) = ENV.get_template(name).and_then(|t| t.render(ctx)) else {
-        return (StatusCode::INTERNAL_SERVER_ERROR, "The console couldn't draw this page.").into_response();
+        return (StatusCode::INTERNAL_SERVER_ERROR, tr!("The console couldn't draw this page.")).into_response();
     };
     let mut resp = Html(html).into_response();
     let policy =
@@ -76,8 +78,9 @@ fn render(name: &str, ctx: Value) -> Response {
 
 /// A page inside the rail, for `me`, with `extra` for its template.
 fn page(name: &str, me: &Signed, section: &str, title: &str, lede: &str, extra: Value) -> Response {
+    let nav: Vec<_> = NAV.iter().map(|(href, name, label, glyph)| (href, name, tr_dyn!(label), glyph)).collect();
     let ctx = context! { csrf => me.admin.csrf, me => context! { id => me.admin.id, name => me.admin.name,
-    email => me.admin.email }, nav => NAV, section, title, lede, ..extra };
+    email => me.admin.email }, nav, section, title, lede, ..extra };
     render(&format!("{name}.html"), ctx)
 }
 
@@ -87,12 +90,12 @@ pub async fn login(State(c): Shared, headers: axum::http::HeaderMap) -> Response
     }
     render(
         "login.html",
-        context! { title => "Sign in", host => c.config.host, has_admins => accounts::any_admin(&c.store) },
+        context! { title => tr!("Sign in"), host => c.config.host, has_admins => accounts::any_admin(&c.store) },
     )
 }
 
 pub async fn setup(State(c): Shared) -> Response {
-    render("setup.html", context! { title => "Make an admin account", host => c.config.host })
+    render("setup.html", context! { title => tr!("Make an admin account"), host => c.config.host })
 }
 
 pub async fn overview(State(c): Shared, me: Signed) -> Response {
@@ -100,41 +103,44 @@ pub async fn overview(State(c): Shared, me: Signed) -> Response {
     let n = |m: &HashMap<String, i64>, kind: &str| m.get(kind).copied().unwrap_or(0);
     let counts = data::counts(&c.store);
     let tiles = [
-        ("Listed", counts.listed),
-        ("Online now", c.gates.online().len() as i64),
-        ("Names", counts.names),
-        ("Let in today", n(&day, stats::ADMITTED)),
-        ("Punched today", n(&day, stats::PUNCHED)),
+        // Translators: the number of servers listed here.
+        (tr!("Listed"), counts.listed),
+        (tr!("Online now"), c.gates.online().len() as i64),
+        (tr!("Names"), counts.names),
+        (tr!("Let in today"), n(&day, stats::ADMITTED)),
+        (tr!("Punched today"), n(&day, stats::PUNCHED)),
     ];
     let kinds = [
-        ("Apps let in", stats::ADMITTED),
-        ("Apps refused", stats::REFUSED),
-        ("Asked for a server that was offline", stats::OFFLINE),
-        ("Punched through", stats::PUNCHED),
-        ("Punches that failed", stats::PUNCH_FAILED),
+        (tr!("Apps let in"), stats::ADMITTED),
+        (tr!("Apps refused"), stats::REFUSED),
+        (tr!("Asked for a server that was offline"), stats::OFFLINE),
+        (tr!("Punched through"), stats::PUNCHED),
+        (tr!("Punches that failed"), stats::PUNCH_FAILED),
     ];
     let activity: Vec<_> = kinds.iter().map(|(label, k)| (label, n(&day, k), n(&week, k))).collect();
     let expires = c.config.certs.first().and_then(|cert| flaq_proto::tls::not_after(cert));
     let expires = expires
         .and_then(|t| chrono::DateTime::from_timestamp(t, 0))
-        .map_or("unknown".into(), |t| when(&t.to_rfc3339()));
-    let addresses = if c.config.trust_proxy { "From the proxy's X-Forwarded-For" } else { "From each connection" };
+        .map_or_else(|| tr!("unknown"), |t| when(&t.to_rfc3339()));
+    let addresses =
+        if c.config.trust_proxy { tr!("From the proxy's X-Forwarded-For") } else { tr!("From each connection") };
     let facts = [
-        ("Version", env!("CARGO_PKG_VERSION").to_owned()),
-        ("Host", c.config.host.clone()),
-        ("QUIC port", c.config.quic_port.to_string()),
-        ("Certificate valid until", expires),
-        ("Who is asking, for its limits", addresses.to_owned()),
-        ("Blocked servers", counts.blocked.to_string()),
+        (tr!("Version"), env!("CARGO_PKG_VERSION").to_owned()),
+        (tr!("Host"), c.config.host.clone()),
+        (tr!("QUIC port"), c.config.quic_port.to_string()),
+        (tr!("Certificate valid until"), expires),
+        (tr!("Who is asking, for its limits"), addresses),
+        (tr!("Blocked servers"), counts.blocked.to_string()),
     ];
-    let lede = "What this Connect is doing. It counts what it does, never who: no server's or app's address is kept.";
-    page("overview", &me, "overview", "Overview", lede, context! { tiles, activity, facts })
+    let lede =
+        tr!("What this Connect is doing. It counts what it does, never who: no server's or app's address is kept.");
+    page("overview", &me, "overview", &tr!("Overview"), &lede, context! { tiles, activity, facts })
 }
 
 pub async fn servers(State(c): Shared, me: Signed) -> Response {
-    let lede = "Every server listed here. Online means its gate is connected now.";
+    let lede = tr!("Every server listed here. Online means its gate is connected now.");
     let ctx = context! { servers => data::servers(&c), blocked => data::blocked(&c.store) };
-    page("servers", &me, "servers", "Servers", lede, ctx)
+    page("servers", &me, "servers", &tr!("Servers"), &lede, ctx)
 }
 
 pub async fn names(State(c): Shared, me: Signed) -> Response {
@@ -143,13 +149,14 @@ pub async fn names(State(c): Shared, me: Signed) -> Response {
         .into_iter()
         .map(|n| context! { online => online.contains(&n.id), ..Value::from_serialize(&n) })
         .collect();
-    let lede = "The names servers are listed under, first come, first served. A suspended name leads nowhere.";
-    page("names", &me, "names", "Names", lede, context! { names => rows })
+    let lede = tr!("The names servers are listed under, first come, first served. A suspended name leads nowhere.");
+    page("names", &me, "names", &tr!("Names"), &lede, context! { names => rows })
 }
 
 pub async fn settings(State(c): Shared, me: Signed) -> Response {
     let face = Face::of(&c);
     let ctx = context! { operator => face.operator, policy_url => face.policy_url, download_url => face.download_url,
     admins => accounts::list(&c.store) };
-    page("settings", &me, "settings", "Settings", "What this Connect says about itself, and who runs it.", ctx)
+    let lede = tr!("What this Connect says about itself, and who runs it.");
+    page("settings", &me, "settings", &tr!("Settings"), &lede, ctx)
 }

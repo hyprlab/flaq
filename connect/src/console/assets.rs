@@ -34,6 +34,13 @@ const FILES: &[(&str, &[u8], &str)] = &[
     ("js/theme.js", include_bytes!("static/theme.js"), JS),
 ];
 
+/// The scripts whose `_()` text a page's catalog carries (catalog.rs): every
+/// one but i18n.js, which only reads the catalog.
+pub fn scripts() -> impl Iterator<Item = &'static str> {
+    let marking = FILES.iter().filter(|(path, _, _)| path.ends_with(".js") && *path != "js/i18n.js");
+    marking.filter_map(|(_, body, _)| std::str::from_utf8(body).ok())
+}
+
 pub async fn serve(Path(path): Path<String>) -> Response {
     let Some((_, body, kind)) = FILES.iter().find(|(p, _, _)| *p == path) else {
         return StatusCode::NOT_FOUND.into_response();

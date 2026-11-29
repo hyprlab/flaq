@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use aws_lc_rs::{digest, pbkdf2};
 use chrono::Utc;
+use flaq_i18n::{tr, trn};
 use flaq_proto::codec::{b64d, b64e, random};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
@@ -22,6 +23,7 @@ const ROUNDS: u32 = if cfg!(test) { 1_000 } else { 600_000 };
 const SESSION_DAYS: i64 = 30;
 const LINK_HOURS: i64 = 24;
 pub const SHORTEST_PASSWORD: usize = 10;
+const LONGEST_NAME: usize = 80;
 /// Failed sign-ins an account, or an address, may have in a quarter hour.
 const MOST_FAILURES: usize = 8;
 const FAILURE_WINDOW: Duration = Duration::from_secs(900);
@@ -68,18 +70,24 @@ fn password_holds(password: &str, stored: &str) -> bool {
 }
 
 /// What is wrong with a new account's details, for the person making it.
-pub fn problem(name: &str, email: &str, password: &str) -> Option<&'static str> {
-    if name.trim().is_empty() || name.chars().count() > 80 {
-        Some("Give your name, up to 80 characters.")
+pub fn problem(name: &str, email: &str, password: &str) -> Option<String> {
+    if name.trim().is_empty() || name.chars().count() > LONGEST_NAME {
+        Some(trn!("Give your name, up to {n} character.", "Give your name, up to {n} characters.", LONGEST_NAME))
     } else if !email.contains('@') || email.len() > 120 || email.contains(char::is_whitespace) {
-        Some("That isn't an email address.")
+        Some(tr!("That isn't an email address."))
     } else {
         weak(password)
     }
 }
 
-pub fn weak(password: &str) -> Option<&'static str> {
-    (password.chars().count() < SHORTEST_PASSWORD).then_some("Use a password of at least 10 characters.")
+pub fn weak(password: &str) -> Option<String> {
+    (password.chars().count() < SHORTEST_PASSWORD).then(|| {
+        trn!(
+            "Use a password of at least {n} character.",
+            "Use a password of at least {n} characters.",
+            SHORTEST_PASSWORD
+        )
+    })
 }
 
 pub fn any_admin(store: &Store) -> bool {
@@ -114,16 +122,16 @@ fn take_link(db: &Connection, token: &str) -> bool {
 /// Makes an admin with the one-time link `token`.
 pub fn create(store: &Store, token: &str, name: &str, email: &str, password: &str) -> Result<i64, String> {
     if let Some(why) = problem(name, email, password) {
-        return Err(why.into());
+        return Err(why);
     }
     let hash = hash_password(password);
     let db = store.db();
     let taken = db.query_row("SELECT 1 FROM admins WHERE email = ?1", [email], |_| Ok(())).optional();
     if taken.map_err(|e| e.to_string())?.is_some() {
-        return Err("There is already an admin with that email.".into());
+        return Err(tr!("There is already an admin with that email."));
     }
     if !take_link(&db, token) {
-        return Err("This link has been used, or is more than a day old. Ask for a new one.".into());
+        return Err(tr!("This link has been used, or is more than a day old. Ask for a new one."));
     }
     db.execute(
         "INSERT INTO admins (email, name, hash, created_at) VALUES (?1, ?2, ?3, ?4)",
@@ -181,14 +189,14 @@ pub fn close_session(store: &Store, token: &str) {
 /// Changes `admin`'s password and ends their other sessions.
 pub fn change_password(store: &Store, admin: i64, token: &str, current: &str, new: &str) -> Result<(), String> {
     if let Some(why) = weak(new) {
-        return Err(why.into());
+        return Err(why);
     }
     let hash: String = store
         .db()
         .query_row("SELECT hash FROM admins WHERE id = ?1", [admin], |r| r.get(0))
         .map_err(|e| e.to_string())?;
     if !password_holds(current, &hash) {
-        return Err("That isn't your current password.".into());
+        return Err(tr!("That isn't your current password."));
     }
     let new = hash_password(new);
     let db = store.db();
@@ -212,11 +220,11 @@ pub fn list(store: &Store) -> Vec<Listed> {
 /// Removes admin `id`, who isn't the one asking, with their sessions.
 pub fn remove(store: &Store, me: i64, id: i64) -> Result<(), String> {
     if me == id {
-        return Err("You can't remove yourself. Another admin can.".into());
+        return Err(tr!("You can't remove yourself. Another admin can."));
     }
     match store.db().execute("DELETE FROM admins WHERE id = ?1", [id]) {
         Ok(1) => Ok(()),
-        _ => Err("There is no such admin.".into()),
+        _ => Err(tr!("There is no such admin.")),
     }
 }
 

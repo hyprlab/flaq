@@ -7,14 +7,15 @@
       {% endfor %}
     </dl>
 
-    <p class="setting-label setting-label--spaced">The last day, and the last week</p>
+    <p class="setting-label setting-label--spaced">{{ _("The last day, and the last week") }}</p>
     <dl class="admin-facts">
       {% for label, day, week in activity %}
-      <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ day }} <span class="connect-week">· {{ week }} this week</span></dd></div>
+      {# Translators: after the last day's count, the same count for the last week. #}
+      <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ day }} <span class="connect-week">· {{ ngettext("%(num)s this week", "%(num)s this week", week) }}</span></dd></div>
       {% endfor %}
     </dl>
 
-    <p class="setting-label setting-label--spaced">This Connect</p>
+    <p class="setting-label setting-label--spaced">{{ _("This Connect") }}</p>
     <dl class="admin-facts">
       {% for label, value in facts %}
       <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>

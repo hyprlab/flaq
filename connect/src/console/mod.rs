@@ -8,6 +8,7 @@
 mod accounts;
 mod actions;
 mod assets;
+mod catalog;
 mod data;
 mod views;
 
@@ -19,6 +20,7 @@ use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Json, Redirect, Response};
 use axum::routing::{get, post};
+use flaq_i18n::tr;
 use serde_json::json;
 
 pub use accounts::{first_link, list as admins, new_link};
@@ -94,12 +96,12 @@ impl FromRequestParts<Arc<Connect>> for Signed {
             return Err(if reading {
                 Redirect::to("/admin/login").into_response()
             } else {
-                refuse(StatusCode::UNAUTHORIZED, "You're signed out. Sign in again.")
+                refuse(StatusCode::UNAUTHORIZED, &tr!("You're signed out. Sign in again."))
             });
         };
         let csrf = parts.headers.get("x-csrf").and_then(|v| v.to_str().ok());
         if !reading && csrf != Some(admin.csrf.as_str()) {
-            return Err(refuse(StatusCode::FORBIDDEN, "Reload the page and try again."));
+            return Err(refuse(StatusCode::FORBIDDEN, &tr!("Reload the page and try again.")));
         }
         Ok(Signed { admin, token })
     }
@@ -113,7 +115,7 @@ fn signed_in(store: &Store, admin: i64) -> Response {
             resp.headers_mut().insert(header::SET_COOKIE, cookie(Some(&token)));
             resp
         }
-        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, "Couldn't sign you in. Try again."),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Couldn't sign you in. Try again.")),
     }
 }
 

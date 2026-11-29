@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang() }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{title}}</title>
+<title>{{ title }}</title>
 <style>
   :root { color-scheme: light dark; --ink: #16151a; --muted: #6b6875; --bg: #f6f5f8; --card: #fff; --line: #e4e2ea; --accent: #6a3df0; }
   @media (prefers-color-scheme: dark) { :root { --ink: #f2f0f6; --muted: #a29fae; --bg: #121116; --card: #1c1b22; --line: #2d2b35; } }
@@ -19,5 +19,6 @@
 </style>
 </head>
 <body>
-{{body}}</body>
+{% block body %}<main><h1>{{ _("Nothing here") }}</h1><p>{{ why }}</p></main>
+{% endblock %}</body>
 </html>

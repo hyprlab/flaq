@@ -2,47 +2,49 @@
 {% extends "shell.html" %}
 {% from "macros.html" import action, field, submit %}
 {% block page %}
-    <form class="stack connect-form" data-post="/admin/settings" data-done="Settings saved">
-      {{ field("Who runs it", "operator", value=operator, required=false,
-               hint="Shown on the home page and in /.well-known/flaq.") }}
-      {{ field("Its policy", "policy_url", type="url", value=policy_url, required=false,
-               hint="A link to how this Connect treats what it sees. Optional.") }}
-      {{ field("Where to get Flaq", "download_url", type="url", value=download_url,
-               hint="Where invite links send people who don't have the app yet.") }}
+    <form class="stack connect-form" data-post="/admin/settings" data-done="{{ _("Settings saved") }}">
+      {{ field(_("Who runs it"), "operator", value=operator, required=false,
+               hint=_("Shown on the home page and in /.well-known/flaq.")) }}
+      {{ field(_("Its policy"), "policy_url", type="url", value=policy_url, required=false,
+               hint=_("A link to how this Connect treats what it sees. Optional.")) }}
+      {{ field(_("Where to get Flaq"), "download_url", type="url", value=download_url,
+               hint=_("Where invite links send people who don't have the app yet.")) }}
       <p class="form-error" role="alert" hidden></p>
-      <div>{{ submit("Save", "Saving…", wide=false) }}</div>
+      <div>{{ submit(_("Save"), _("Saving…"), wide=false) }}</div>
     </form>
 
-    <p class="setting-label setting-label--spaced">Admins</p>
+    <p class="setting-label setting-label--spaced">{{ _("Admins") }}</p>
     <ul class="manage-list">
       {% for a in admins %}
       <li class="manage-item">
         <div class="manage-meta">
-          <span class="manage-title">{{ a.name }}{% if a.id == me.id %} <span class="chip chip--muted">you</span>{% endif %}</span>
-          <span class="manage-sub">{{ a.email }} · added {{ a.created_at | when }} · last signed in {{ a.seen_at | when }}</span>
+          <span class="manage-title">{{ a.name }}{% if a.id == me.id %} <span class="chip chip--muted">{{ _("you") }}</span>{% endif %}</span>
+          <span class="manage-sub">{{ a.email }} · {{ _("added %(when)s", when=a.created_at | when) }} · {{ _("last signed in %(when)s", when=a.seen_at | when) }}</span>
         </div>
         {% if a.id != me.id %}
-        <div class="person-actions">{{ action("Remove", "/admin/admins/" ~ a.id ~ "/remove", confirm="Remove", done="Admin removed") }}</div>
+        <div class="person-actions">{{ action(_("Remove"), "/admin/admins/" ~ a.id ~ "/remove", confirm=_("Remove?"), done=_("Admin removed")) }}</div>
         {% endif %}
       </li>
       {% endfor %}
     </ul>
     <form class="connect-form" data-post="/admin/admins">
-      <p class="hint">A new admin gets a one-time link that makes their account, good for a day.</p>
-      <div>{{ submit("Make a link for a new admin", "Making it…", wide=false) }}</div>
+      <p class="hint">{{ _("A new admin gets a one-time link that makes their account, good for a day.") }}</p>
+      <div>{{ submit(_("Make a link for a new admin"), _("Making it…"), wide=false) }}</div>
       <div class="invite-row" data-link hidden>
-        <input readonly aria-label="The new admin's link">
-        <button class="btn btn--ghost" type="button" data-copy>{{ icon("link") }}<span>Copy</span></button>
+        <input readonly aria-label="{{ _("The new admin's link") }}">
+        {# Translators: a button that copies the link to the clipboard. #}
+        <button class="btn btn--ghost" type="button" data-copy>{{ icon("link") }}<span>{{ _("Copy") }}</span></button>
       </div>
     </form>
 
-    <p class="setting-label setting-label--spaced">Your password</p>
-    <form class="stack connect-form" data-post="/admin/password" data-done="Password changed">
-      {{ field("Current password", "current", type="password", autocomplete="current-password") }}
-      {{ field("New password", "password", type="password", autocomplete="new-password",
-               hint="At least 10 characters. Your other sessions end.") }}
-      {{ field("New password again", "confirm", type="password", autocomplete="new-password") }}
+    <p class="setting-label setting-label--spaced">{{ _("Your password") }}</p>
+    <form class="stack connect-form" data-post="/admin/password" data-done="{{ _("Password changed") }}">
+      {{ field(_("Current password"), "current", type="password", autocomplete="current-password") }}
+      {{ field(_("New password"), "password", type="password", autocomplete="new-password",
+               hint=ngettext("At least %(num)s character. Your other sessions end.",
+                             "At least %(num)s characters. Your other sessions end.", shortest_password)) }}
+      {{ field(_("New password again"), "confirm", type="password", autocomplete="new-password") }}
       <p class="form-error" role="alert" hidden></p>
-      <div>{{ submit("Change password", "Changing it…", wide=false) }}</div>
+      <div>{{ submit(_("Change password"), _("Changing it…"), wide=false) }}</div>
     </form>
 {% endblock %}

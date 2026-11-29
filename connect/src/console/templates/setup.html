@@ -3,14 +3,15 @@
 {% extends "card.html" %}
 {% from "macros.html" import field, submit %}
 {% block card %}
-    <p class="auth-lede">Make an admin account for this Connect.</p>
+    <p class="auth-lede">{{ _("Make an admin account for this Connect.") }}</p>
     <form class="auth-form" data-post="/admin/setup" data-hash="token" data-then="/admin">
-      {{ field("Your name", "name", autocomplete="name") }}
-      {{ field("Email", "email", type="email", autocomplete="username") }}
-      {{ field("Password", "password", type="password", autocomplete="new-password", hint="At least 10 characters.") }}
-      {{ field("Password again", "confirm", type="password", autocomplete="new-password") }}
+      {{ field(_("Your name"), "name", autocomplete="name") }}
+      {{ field(_("Email"), "email", type="email", autocomplete="username") }}
+      {{ field(_("Password"), "password", type="password", autocomplete="new-password",
+               hint=ngettext("At least %(num)s character.", "At least %(num)s characters.", shortest_password)) }}
+      {{ field(_("Password again"), "confirm", type="password", autocomplete="new-password") }}
       <p class="form-error" role="alert" hidden></p>
-      {{ submit("Make the account", "Making it…") }}
+      {{ submit(_("Make the account"), _("Making it…")) }}
     </form>
-    <p class="auth-alt">The link that opened this page works once, for a day.</p>
+    <p class="auth-alt">{{ _("The link that opened this page works once, for a day.") }}</p>
 {% endblock %}

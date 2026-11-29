@@ -10,6 +10,7 @@ mod config;
 mod console;
 mod gates;
 mod http;
+mod i18n;
 mod names;
 mod pages;
 mod punch;
@@ -24,6 +25,9 @@ use anyhow::Context;
 use crate::config::Config;
 use crate::gates::Gates;
 use crate::store::Store;
+
+/// The catalog tr! reads: locale/<lang>/LC_MESSAGES/connect.po (docs/TRANSLATING.md).
+const I18N_DOMAIN: &str = "connect";
 
 pub struct Connect {
     pub config: Config,

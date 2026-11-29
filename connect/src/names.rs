@@ -5,6 +5,7 @@
 //! and an empty claim releases it. The operator can suspend or release a
 //! name, in the console or from the command line.
 
+use flaq_i18n::tr;
 use flaq_proto::names::problem;
 use rusqlite::{OptionalExtension, params};
 use serde::Serialize;
@@ -74,7 +75,7 @@ pub fn all(store: &Store) -> Vec<Named> {
 fn changed(n: rusqlite::Result<usize>, name: &str) -> Result<(), String> {
     match n {
         Ok(1) => Ok(()),
-        Ok(_) => Err(format!("No server is listed as {name}.")),
+        Ok(_) => Err(tr!("No server is listed as {name}.", name = name)),
         Err(e) => Err(e.to_string()),
     }
 }

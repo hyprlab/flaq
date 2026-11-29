@@ -186,3 +186,23 @@ async fn behind_a_trusted_proxy_guessing_is_counted_by_the_address_the_proxy_saw
     let elsewhere = attempt("198.51.100.4, 198.51.100.5", "j@x.test").await;
     assert_eq!(elsewhere, StatusCode::UNAUTHORIZED, "an address the client wrote first is not trusted");
 }
+
+#[tokio::test]
+async fn a_language_with_no_catalog_is_answered_in_english() {
+    let app = crate::http::router(connect());
+    let pages = [
+        ("/", "To join a server listed here"),
+        ("/admin/login", "There is no admin yet."),
+        ("/nowhere/at/all", "There is no page at this address."),
+        ("/v1/servers/nothing", "No server with that id is listed here."),
+    ];
+    for (path, english) in pages {
+        let req = Request::builder().uri(path).header(header::ACCEPT_LANGUAGE, "tlh-KL, tlh;q=0.9").body(Body::empty());
+        let resp = app.clone().oneshot(req.unwrap()).await.unwrap();
+        let bytes = axum::body::to_bytes(resp.into_body(), 1 << 22).await.unwrap();
+        let text = String::from_utf8_lossy(&bytes);
+        assert!(text.contains(english), "{path}");
+        assert!(path.starts_with("/v1/") || text.contains(r#"<html lang="en">"#), "{path}");
+        assert!(!text.contains(r#"id="i18n""#), "{path}: English needs no catalog for its scripts");
+    }
+}

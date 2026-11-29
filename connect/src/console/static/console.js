@@ -5,10 +5,14 @@
  *   data-hash="token"     also sends the page's #fragment, as that field
  *   data-done="Saved"     the toast after it worked (shown after a reload)
  *   <button data-post="/admin/names/ana/suspend">       posts, then reloads
- *   data-confirm="Release"  needs a second press, for what can't be undone
+ *   data-confirm="Release?"  needs a second press, for what can't be undone
  *   <input data-filter="servers">  hides the rows of #servers it doesn't match
+ *
+ * The templates translate what they put in these; this file's own text goes
+ * through _() from i18n.js, which reads the page's catalog.
  */
 import { api, setBusy } from "/admin/static/js/api.js";
+import { _ } from "/admin/static/js/i18n.js";
 import { toast, toastError } from "/admin/static/js/toast.js";
 
 var NOTE = "flaq-connect-toast";
@@ -20,7 +24,7 @@ function later(message) {
 function afterwards(el, data) {
   if (data && data.link) return showLink(el, data.link);
   if (el.dataset.then) { location.href = el.dataset.then; return; }
-  later(el.dataset.done || "Saved");
+  later(el.dataset.done || _("Saved"));
   location.reload();
 }
 
@@ -48,7 +52,7 @@ function submit(form, e) {
     if (error) { error.textContent = message; error.hidden = false; } else toastError(new Error(message));
   }
   if (error) error.hidden = true;
-  if ("confirm" in body && body.confirm !== body.password) return fail("The two passwords aren't the same.");
+  if ("confirm" in body && body.confirm !== body.password) return fail(_("The two passwords aren't the same."));
   delete body.confirm;
   setBusy(button, true);
   api(form.dataset.post, body).then(function (data) { afterwards(form, data); }, function (err) { fail(err.message); });
@@ -58,7 +62,7 @@ function press(button) {
   if (button.dataset.confirm && !button.dataset.armed) {
     var label = button.textContent;
     button.dataset.armed = "1";
-    button.textContent = button.dataset.confirm + "?";
+    button.textContent = button.dataset.confirm;
     setTimeout(function () { delete button.dataset.armed; button.textContent = label; }, 3000);
     return;
   }
@@ -78,7 +82,7 @@ function filter(input) {
 
 function copy(button) {
   var input = button.parentNode.querySelector("input");
-  navigator.clipboard.writeText(input.value).then(function () { toast("Copied"); }, function () {
+  navigator.clipboard.writeText(input.value).then(function () { toast(_("Copied")); }, function () {
     input.select();
   });
 }

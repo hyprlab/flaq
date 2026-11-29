@@ -1,8 +1,13 @@
 //! What a browser sees: the home page, an invite link's page, and a plain
-//! page for an address that leads nowhere, each inside page.html.
+//! page for an address that leads nowhere, each from page.html, in the
+//! asker's language.
+
+use std::sync::LazyLock;
 
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{Html, IntoResponse, Response};
+use flaq_i18n::tr;
+use minijinja::{Environment, Value, context};
 
 use crate::Connect;
 
@@ -38,16 +43,28 @@ pub fn web_address(url: &str) -> bool {
     url.starts_with("https://") || url.starts_with("http://")
 }
 
-const SHELL: &str = include_str!("page.html");
-const HOME: &str = include_str!("home.html");
-const INVITE: &str = include_str!("invite.html");
+const TEMPLATES: &[(&str, &str)] = &[
+    ("page.html", include_str!("page.html")),
+    ("home.html", include_str!("home.html")),
+    ("invite.html", include_str!("invite.html")),
+];
+
+static PAGES: LazyLock<Environment<'static>> = LazyLock::new(|| crate::i18n::environment(TEMPLATES));
 
 pub fn escape(text: &str) -> String {
     text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&#39;")
 }
 
-fn page(status: StatusCode, title: &str, body: &str) -> Response {
-    let html = SHELL.replacen("{{title}}", title, 1).replacen("{{body}}", body, 1);
+/// `text` escaped here, so the template writes it as it is: an address keeps its slashes.
+fn safe(text: &str) -> Value {
+    Value::from_safe_string(escape(text))
+}
+
+fn page(status: StatusCode, name: &str, title: String, ctx: Value) -> Response {
+    let rendered = PAGES.get_template(name).and_then(|t| t.render(context! { title, ..ctx }));
+    let Ok(html) = rendered else {
+        return (StatusCode::INTERNAL_SERVER_ERROR, tr!("This page couldn't be drawn.")).into_response();
+    };
     let mut resp = (status, Html(html)).into_response();
     let policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'";
     resp.headers_mut().insert(header::CONTENT_SECURITY_POLICY, HeaderValue::from_static(policy));
@@ -57,32 +74,21 @@ fn page(status: StatusCode, title: &str, body: &str) -> Response {
 
 /// What this Connect is and who runs it, at `/`.
 pub fn home(config: &Face) -> Response {
-    let mut about = String::new();
-    if !config.operator.is_empty() {
-        about += &format!("<p>Run by {}.</p>", escape(&config.operator));
-    }
-    if web_address(&config.policy_url) {
-        about += &format!("<p><a href=\"{}\">Its policy</a></p>", escape(&config.policy_url));
-    }
-    let body = HOME
-        .replace("{{operator}}", &about)
-        .replace("{{host}}", &escape(&config.host))
-        .replace("{{download}}", &escape(&config.download_url));
-    page(StatusCode::OK, "Flaq Connect", &body)
+    let policy_url = web_address(&config.policy_url).then(|| safe(&config.policy_url));
+    let ctx = context! { operator => safe(&config.operator), policy_url, host => safe(&config.host),
+    download => safe(&config.download_url) };
+    page(StatusCode::OK, "home.html", "Flaq Connect".into(), ctx)
 }
 
 /// The page an invite link opens in a browser, for the server `id`.
 pub fn invite(config: &Face, id: &str) -> Response {
-    let body = INVITE
-        .replace("{{id}}", &escape(id))
-        .replace("{{host}}", &escape(&config.host))
-        .replace("{{download}}", &escape(&config.download_url));
-    page(StatusCode::OK, "Join a Flaq server", &body)
+    let ctx = context! { id => safe(id), host => safe(&config.host), download => safe(&config.download_url) };
+    page(StatusCode::OK, "invite.html", tr!("Join a Flaq server"), ctx)
 }
 
 /// A 404 for a person, saying `why`.
 pub fn not_found(why: &str) -> Response {
-    page(StatusCode::NOT_FOUND, "Not found", &format!("<main><h1>Nothing here</h1><p>{}</p></main>", escape(why)))
+    page(StatusCode::NOT_FOUND, "page.html", tr!("Not found"), context! { why })
 }
 
 #[cfg(test)]

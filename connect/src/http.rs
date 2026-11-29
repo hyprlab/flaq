@@ -1,6 +1,7 @@
 //! Connect's HTTPS API (docs/CONNECT.md#the-gate-and-connect): what it is,
 //! the records, carrying admission requests, and the invite page a link
-//! opens in a browser. Served with its certificate-authority certificate.
+//! opens in a browser. Served with its certificate-authority certificate,
+//! each answer in the asker's language (i18n.rs).
 
 use std::collections::HashMap;
 use std::net::{IpAddr, SocketAddr};
@@ -13,6 +14,7 @@ use axum::http::request::Parts;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Extension, Json, Router};
+use flaq_i18n::tr;
 use flaq_proto::admit::Request;
 use flaq_proto::id::looks_like_id;
 use flaq_proto::tls;
@@ -67,7 +69,7 @@ async fn well_known(State(c): Shared) -> Response {
 async fn record(State(c): Shared, Path(id): Path<String>) -> Response {
     match c.store.record(&id) {
         Some((record, _)) => Json(record).into_response(),
-        None => error(StatusCode::NOT_FOUND, "No server with that id is listed here."),
+        None => error(StatusCode::NOT_FOUND, &tr!("No server with that id is listed here.")),
     }
 }
 
@@ -85,10 +87,10 @@ fn too_many(ip: IpAddr) -> bool {
 async fn admit(State(c): Shared, Client(ip): Client, Path(id): Path<String>, body: Json<Request>) -> Response {
     let Json(request) = body;
     if request.id != id {
-        return error(StatusCode::BAD_REQUEST, "The request is for another server.");
+        return error(StatusCode::BAD_REQUEST, &tr!("The request is for another server."));
     }
     if too_many(ip) {
-        return error(StatusCode::TOO_MANY_REQUESTS, "Too many attempts. Wait a minute and try again.");
+        return error(StatusCode::TOO_MANY_REQUESTS, &tr!("Too many attempts. Wait a minute and try again."));
     }
     let admitted = c.gates.admit(request).await;
     let kind = match admitted {
@@ -101,34 +103,34 @@ async fn admit(State(c): Shared, Client(ip): Client, Path(id): Path<String>, bod
         Admitted::Answer(sealed) => Json(sealed).into_response(),
         Admitted::Refused => error(
             StatusCode::FORBIDDEN,
-            "That invite link no longer works, or this app may no longer reach the server.",
+            &tr!("That invite link no longer works, or this app may no longer reach the server."),
         ),
         Admitted::Offline if c.store.record(&id).is_some() => {
-            (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"offline": true, "error": "That server is offline."})))
-                .into_response()
+            let error = tr!("That server is offline.");
+            (StatusCode::SERVICE_UNAVAILABLE, Json(json!({"offline": true, "error": error}))).into_response()
         }
-        Admitted::Offline => error(StatusCode::NOT_FOUND, "No server with that id is listed here."),
+        Admitted::Offline => error(StatusCode::NOT_FOUND, &tr!("No server with that id is listed here.")),
     }
 }
 
 async fn name(State(c): Shared, Path(name): Path<String>) -> Response {
     match names::lookup(&c.store, &name) {
         Some(id) => Json(json!({"id": id})).into_response(),
-        None => error(StatusCode::NOT_FOUND, "No server goes by that name here."),
+        None => error(StatusCode::NOT_FOUND, &tr!("No server goes by that name here.")),
     }
 }
 
 /// The invite page for a name: `https://connect.example/ana#k=…`.
 async fn named(state: Shared, Path(name): Path<String>) -> Response {
     let Some(id) = names::lookup(&state.0.store, &name) else {
-        return pages::not_found("No server goes by that name here. Check the invite link you were given.");
+        return pages::not_found(&tr!("No server goes by that name here. Check the invite link you were given."));
     };
     invite(state, Path(id)).await
 }
 
 async fn invite(State(c): Shared, Path(id): Path<String>) -> Response {
     if !looks_like_id(&id) {
-        return pages::not_found("That isn't a Flaq invite link.");
+        return pages::not_found(&tr!("That isn't a Flaq invite link."));
     }
     pages::invite(&pages::Face::of(&c), &id)
 }
@@ -147,8 +149,9 @@ pub fn router(connect: Arc<Connect>) -> Router {
         .route("/s/{id}", get(invite))
         .nest("/admin", crate::console::router())
         .route("/{name}", get(named))
-        .fallback(|| async { pages::not_found("There is no page at this address.") })
+        .fallback(|| async { pages::not_found(&tr!("There is no page at this address.")) })
         .layer(DefaultBodyLimit::max(8 * 1024))
+        .layer(axum::middleware::from_fn(crate::i18n::in_their_language))
         .with_state(connect)
 }
 

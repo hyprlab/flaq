@@ -1,7 +1,9 @@
 {# Every console page: the Messaging Server's stylesheets with connect.css
-   after them, the theme, and console.js, which runs the forms and buttons. #}
+   after them, the theme, and console.js, which runs the forms and buttons.
+   Text is marked _("...") with %(name)s placeholders (crate::i18n); the
+   page's catalog for its scripts comes with a language other than English. #}
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang() }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +14,7 @@
   {% for sheet in ["tokens", "base", "pages", "console", "admin", "connect"] %}
   <link rel="stylesheet" href="/admin/static/css/{{ sheet }}.css">
   {% endfor %}
+  {% if catalog %}<script type="application/json" id="i18n">{{ catalog }}</script>{% endif %}
   <script src="/admin/static/js/theme.js"></script>
   <script type="module" src="/admin/static/js/console.js"></script>
 </head>

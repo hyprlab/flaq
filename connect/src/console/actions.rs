@@ -7,19 +7,17 @@ use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
+use flaq_i18n::tr;
 use serde::Deserialize;
 use serde_json::json;
 
 use super::{Signed, accounts, cookie, data, done, refuse, same_site, signed_in};
 use crate::Connect;
 use crate::http::Client;
+use crate::i18n::blocking;
 use crate::pages::{DOWNLOAD_URL, OPERATOR, POLICY_URL, web_address};
 
 type Shared = State<Arc<Connect>>;
-
-async fn blocking<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
-    tokio::task::spawn_blocking(work).await.expect("the work finishes")
-}
 
 #[derive(Deserialize)]
 pub struct SignIn {
@@ -29,17 +27,20 @@ pub struct SignIn {
 
 pub async fn login(State(c): Shared, Client(ip): Client, headers: HeaderMap, Json(form): Json<SignIn>) -> Response {
     if !same_site(&headers, &c.config.host) {
-        return refuse(StatusCode::FORBIDDEN, "Sign in from this Connect's own page.");
+        return refuse(StatusCode::FORBIDDEN, &tr!("Sign in from this Connect's own page."));
     }
     if accounts::throttled(&form.email, ip) {
-        return refuse(StatusCode::TOO_MANY_REQUESTS, "Too many attempts. Wait a quarter of an hour and try again.");
+        return refuse(
+            StatusCode::TOO_MANY_REQUESTS,
+            &tr!("Too many attempts. Wait a quarter of an hour and try again."),
+        );
     }
     let (connect, email) = (c.clone(), form.email.clone());
     match blocking(move || accounts::sign_in(&connect.store, &email, &form.password)).await {
         Some(id) => signed_in(&c.store, id),
         None => {
             accounts::failed(&form.email, ip);
-            refuse(StatusCode::UNAUTHORIZED, "That email and password don't match an admin here.")
+            refuse(StatusCode::UNAUTHORIZED, &tr!("That email and password don't match an admin here."))
         }
     }
 }
@@ -54,7 +55,7 @@ pub struct Setup {
 
 pub async fn setup(State(c): Shared, headers: HeaderMap, Json(form): Json<Setup>) -> Response {
     if !same_site(&headers, &c.config.host) {
-        return refuse(StatusCode::FORBIDDEN, "Open the link in a browser.");
+        return refuse(StatusCode::FORBIDDEN, &tr!("Open the link in a browser."));
     }
     let connect = c.clone();
     let made = blocking(move || accounts::create(&connect.store, &form.token, &form.name, &form.email, &form.password));
@@ -89,7 +90,7 @@ pub async fn password(State(c): Shared, me: Signed, Json(form): Json<Password>) 
 pub async fn add_admin(State(c): Shared, _me: Signed) -> Response {
     match accounts::new_link(&c.store, &c.config.host) {
         Ok(link) => Json(json!({"link": link})).into_response(),
-        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, "Couldn't make a link. Try again."),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Couldn't make a link. Try again.")),
     }
 }
 
@@ -110,7 +111,7 @@ pub struct Settings {
 pub async fn settings(State(c): Shared, _me: Signed, Json(form): Json<Settings>) -> Response {
     let (policy, download) = (form.policy_url.trim(), form.download_url.trim());
     if !policy.is_empty() && !web_address(policy) || !web_address(download) {
-        return refuse(StatusCode::BAD_REQUEST, "Links start with https://.");
+        return refuse(StatusCode::BAD_REQUEST, &tr!("Links start with https://."));
     }
     let operator: String = form.operator.trim().chars().take(120).collect();
     let saved = [(OPERATOR, operator.as_str()), (POLICY_URL, policy), (DOWNLOAD_URL, download)]
@@ -118,7 +119,7 @@ pub async fn settings(State(c): Shared, _me: Signed, Json(form): Json<Settings>)
         .try_for_each(|(key, value)| c.store.set_setting(key, value));
     match saved {
         Ok(()) => done(),
-        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, "Couldn't save. Try again."),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Couldn't save. Try again.")),
     }
 }
 
@@ -127,11 +128,11 @@ pub async fn server(State(c): Shared, _me: Signed, Path((id, action)): Path<(Str
         "remove" => data::remove(&c.store, &id),
         "block" => data::block(&c, &id),
         "unblock" => data::unblock(&c.store, &id),
-        _ => return refuse(StatusCode::NOT_FOUND, "There is no such action."),
+        _ => return refuse(StatusCode::NOT_FOUND, &tr!("There is no such action.")),
     };
     match result {
         Ok(()) => done(),
-        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, "Couldn't do that. Try again."),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Couldn't do that. Try again.")),
     }
 }
 
@@ -140,7 +141,7 @@ pub async fn name(State(c): Shared, _me: Signed, Path((name, action)): Path<(Str
         "suspend" => crate::names::suspend(&c.store, &name, true),
         "restore" => crate::names::suspend(&c.store, &name, false),
         "release" => crate::names::release(&c.store, &name),
-        _ => return refuse(StatusCode::NOT_FOUND, "There is no such action."),
+        _ => return refuse(StatusCode::NOT_FOUND, &tr!("There is no such action.")),
     };
     match result {
         Ok(()) => done(),

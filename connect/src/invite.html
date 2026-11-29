@@ -1,12 +1,14 @@
+{% extends "page.html" %}
+{% block body %}
 <main>
-  <h1>You're invited to a Flaq server</h1>
-  <p>Flaq is private messaging. Open this invite in the Flaq app to join. Messages go straight between the app
-    and the server, never through this page.</p>
-  <p><a class="open" id="open" href="#">Open in Flaq</a></p>
-  <p>Don't have the app? <a href="{{download}}">Get Flaq</a>, then paste this page's address into it.</p>
+  <h1>{{ _("You're invited to a Flaq server") }}</h1>
+  <p>{{ _("Flaq is private messaging. Open this invite in the Flaq app to join. Messages go straight between the app and the server, never through this page.") }}</p>
+  <p><a class="open" id="open" href="#">{{ _("Open in Flaq") }}</a></p>
+  <p>{{ _("Don't have the app? <a href=\"%(download)s\">Get Flaq</a>, then paste this page's address into it.", download=download) }}</p>
 </main>
 <script>
   // The invite's secret is after the #, which the browser never sends here.
   document.getElementById("open").href =
-    "flaq://join/{{id}}?via=" + encodeURIComponent("{{host}}") + location.hash;
+    "flaq://join/{{ id }}?via=" + encodeURIComponent("{{ host }}") + location.hash;
 </script>
+{% endblock %}

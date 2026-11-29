@@ -2,6 +2,8 @@
 !Cargo.toml
 !Cargo.lock
 !crates/flaq-proto
+!crates/flaq-i18n
+!locale
 **/target
 !connect
 # The console's look is the Messaging Server's own (connect/src/console/assets.rs).
