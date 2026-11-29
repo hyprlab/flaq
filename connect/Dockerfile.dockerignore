@@ -18,3 +18,6 @@
 # The page that sets a new password derives it as the server's console does.
 !server/flaq/static/js/e2e-codec.js
 !server/flaq/static/js/e2e-identity.js
+!server/flaq/static/js/dom.js
+!server/flaq/static/js/e2e-form.js
+!server/flaq/static/js/reset.js
