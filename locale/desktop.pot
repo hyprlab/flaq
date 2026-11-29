@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 23:03+0000\n"
+"POT-Creation-Date: 2026-11-29 23:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -380,7 +380,7 @@ msgid "A message needs some text. To remove it, delete it instead."
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:109 clients/desktop/src/message_dialogs.rs:179
-#: clients/desktop/src/sign_in_view.rs:175 clients/desktop/src/status_dialog.rs:211
+#: clients/desktop/src/sign_in_view.rs:178 clients/desktop/src/status_dialog.rs:211
 msgid "Cancel"
 msgstr ""
 
@@ -645,7 +645,7 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:42 clients/desktop/src/sign_in_view.rs:89
+#: clients/desktop/src/settings_view.rs:42 clients/desktop/src/sign_in_view.rs:91
 msgid "Full name"
 msgstr ""
 
@@ -657,8 +657,8 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:50 clients/desktop/src/sign_in_view.rs:90
-#: clients/desktop/src/sign_in_view.rs:94
+#: clients/desktop/src/settings_view.rs:50 clients/desktop/src/sign_in_view.rs:92
+#: clients/desktop/src/sign_in_view.rs:96
 msgid "Email"
 msgstr ""
 
@@ -810,82 +810,86 @@ msgstr ""
 msgid "This server is not taking new accounts. If you do not have one, ask its admin to add you."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:58 clients/desktop/src/sign_in_view.rs:142
+#: clients/desktop/src/sign_in_view.rs:15
+msgid "This Flaq Connect is not taking new accounts right now."
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:60 clients/desktop/src/sign_in_view.rs:145
 msgid "Create account"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:59 clients/desktop/src/sign_in_view.rs:140
+#: clients/desktop/src/sign_in_view.rs:61 clients/desktop/src/sign_in_view.rs:143
 msgid "Sign in"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:64
+#: clients/desktop/src/sign_in_view.rs:66
 msgid "Your new home's address: a Flaq server that takes new accounts, or a Flaq Connect."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:66
+#: clients/desktop/src/sign_in_view.rs:68
 msgid "Add a server by its address or invite link."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:68
+#: clients/desktop/src/sign_in_view.rs:70
 msgid "Enter your server's address or invite link."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:73
+#: clients/desktop/src/sign_in_view.rs:75
 msgid "Server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:91 clients/desktop/src/sign_in_view.rs:94
+#: clients/desktop/src/sign_in_view.rs:93 clients/desktop/src/sign_in_view.rs:96
 msgid "Password"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:92
+#: clients/desktop/src/sign_in_view.rs:94
 msgid "Password again"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:98
+#: clients/desktop/src/sign_in_view.rs:100
 msgid "Forgot your password?"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:110
+#: clients/desktop/src/sign_in_view.rs:113
 msgid "Joining…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:110
+#: clients/desktop/src/sign_in_view.rs:113
 #, python-brace-format
 msgid "Join as {handle}"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:113
+#: clients/desktop/src/sign_in_view.rs:116
 msgid "Use an account on this server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:120
+#: clients/desktop/src/sign_in_view.rs:123
 #, python-brace-format
 msgid "This server takes accounts from {home}."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:131
+#: clients/desktop/src/sign_in_view.rs:134
 #, python-brace-format
 msgid "Your Flaq account at {host}: sign in once, and join servers with it."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:138
+#: clients/desktop/src/sign_in_view.rs:141
 msgid "Continue"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:139
+#: clients/desktop/src/sign_in_view.rs:142
 msgid "Finding the server…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:141
+#: clients/desktop/src/sign_in_view.rs:144
 msgid "Signing in…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:143
+#: clients/desktop/src/sign_in_view.rs:146
 msgid "Creating your account…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:170
+#: clients/desktop/src/sign_in_view.rs:173
 msgid "Use another server"
 msgstr ""
 

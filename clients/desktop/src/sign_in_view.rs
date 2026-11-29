@@ -12,6 +12,7 @@ use crate::ui::{field, ghost, mark, primary_button};
 
 const CLOSED: &str =
     tr_noop!("This server is not taking new accounts. If you do not have one, ask its admin to add you.");
+const CONNECT_CLOSED: &str = tr_noop!("This Flaq Connect is not taking new accounts right now.");
 
 fn title(p: &Palette, text: String) -> Div {
     div()
@@ -25,7 +26,8 @@ fn title(p: &Palette, text: String) -> Div {
 }
 
 fn subtitle(p: &Palette, text: impl Into<SharedString>) -> Div {
-    div().flex().justify_center().text_center().text_size(px(14.5)).text_color(p.muted).child(text.into())
+    // A block the card's width, not a flex row, so a long line wraps.
+    div().w_full().text_center().text_size(px(14.5)).text_color(p.muted).child(text.into())
 }
 
 impl SignIn {
@@ -97,8 +99,9 @@ impl SignIn {
         let forgot = (found.info.resets_by_email() && self.mode == Mode::SignIn).then(|| {
             ghost(p, "forgot", tr!("Forgot your password?")).on_click(cx.listener(|this, _, _, cx| this.forgot(cx)))
         });
+        let closed = if found.info.is_home_only() { CONNECT_CLOSED } else { CLOSED };
         card.when(!open && !found.info.registration.is_empty(), |c| {
-            c.child(div().text_size(px(13.5)).text_color(p.muted).child(tr_dyn!(CLOSED)))
+            c.child(div().text_size(px(13.5)).text_color(p.muted).child(tr_dyn!(closed)))
         })
         .children(forgot.map(|f| div().flex().child(f)))
     }
