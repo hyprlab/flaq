@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 10:43+0000\n"
+"POT-Creation-Date: 2026-11-29 10:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -155,7 +155,23 @@ msgid_plural "{n} bytes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/composer_files.rs:112
+#. a file's size in kilobytes; {size} is the number.
+#: clients/desktop/src/composer_files.rs:44
+#, python-brace-format
+msgid "{size} KB"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:45
+#, python-brace-format
+msgid "{size} MB"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:46
+#, python-brace-format
+msgid "{size} GB"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:115
 msgid "Uploading…"
 msgstr ""
 
@@ -821,7 +837,7 @@ msgid "Under the weather"
 msgstr ""
 
 #: clients/desktop/src/status_dialog.rs:28 clients/desktop/src/status_dialog.rs:38
-#: clients/desktop/src/time.rs:19
+#: clients/desktop/src/time.rs:23
 msgid "Today"
 msgstr ""
 
@@ -870,24 +886,52 @@ msgstr ""
 msgid "Follow"
 msgstr ""
 
-#: clients/desktop/src/time.rs:21
+#. a time of day, as strftime lays it out: "9:03 AM". For a 24-hour clock use %H:%M.
+#: clients/desktop/src/time.rs:15
+msgid "%-I:%M %p"
+msgstr ""
+
+#: clients/desktop/src/time.rs:25
 msgid "Yesterday"
 msgstr ""
 
-#: clients/desktop/src/time.rs:33
+#. a date in another year, as strftime lays it out: "March 1, 2024". %B is the month, %-d the day.
+#: clients/desktop/src/time.rs:28
+#, python-format
+msgid "%B %-d, %Y"
+msgstr ""
+
+#. a date this year, as strftime lays it out: "Friday, November 20". %A is the day of the week.
+#: clients/desktop/src/time.rs:31
+#, python-format
+msgid "%A, %B %-d"
+msgstr ""
+
+#: clients/desktop/src/time.rs:39
 msgid "now"
 msgstr ""
 
 #. minutes ago, as short as it can be ("5m").
-#: clients/desktop/src/time.rs:35
+#: clients/desktop/src/time.rs:41
 #, python-brace-format
 msgid "{n}m"
 msgstr ""
 
 #. hours ago, as short as it can be ("3h").
-#: clients/desktop/src/time.rs:37
+#: clients/desktop/src/time.rs:43
 #, python-brace-format
 msgid "{n}h"
+msgstr ""
+
+#. the day of the week, short, as strftime writes it: "Mon".
+#: clients/desktop/src/time.rs:45
+msgid "%a"
+msgstr ""
+
+#. a date, short, as strftime lays it out: "Nov 3".
+#: clients/desktop/src/time.rs:47
+#, python-format
+msgid "%b %-d"
 msgstr ""
 
 #: clients/desktop/src/ui.rs:75

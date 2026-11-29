@@ -8,7 +8,7 @@
     ] %}
     <dl class="admin-stats" id="admin-stats">
       {% for key, label in stat_tiles %}
-      <div class="admin-stat"><dt>{{ label }}</dt><dd data-stat="{{ key }}">{{ stats[key] }}</dd></div>
+      <div class="admin-stat"><dt>{{ label }}</dt><dd data-stat="{{ key }}">{{ stats[key]|number }}</dd></div>
       {% endfor %}
     </dl>
 

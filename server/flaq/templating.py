@@ -11,7 +11,7 @@ from pathlib import Path
 
 from flask import Flask, current_app, request, url_for
 
-from . import auth, i18n, icons, turnstile
+from . import auth, formats, i18n, icons, turnstile
 from .i18n import _
 from .models import utcnow
 from .security import csrf_token
@@ -94,9 +94,7 @@ def ago(dt: datetime) -> str:
     if days < 7:
         # Translators: days ago, abbreviated: 2d ago.
         return _("%(n)sd ago") % {"n": days}
-    if days < 365:
-        return dt.strftime("%b %-d")
-    return dt.strftime("%b %-d, %Y")
+    return formats.short_date(dt, year=days >= 365)
 
 
 def init_app(app: Flask, version: str) -> None:
@@ -126,3 +124,4 @@ def init_app(app: Flask, version: str) -> None:
     app.add_template_global(js_import_map)
     app.add_template_global(server_address)
     app.add_template_filter(ago)
+    app.add_template_filter(formats.number, "number")

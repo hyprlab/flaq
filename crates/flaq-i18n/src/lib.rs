@@ -14,6 +14,8 @@
 //! tools/i18n.py finds these in the code and writes locale/<domain>.pot. A
 //! message with no translation in the chosen language shows in English.
 
+#[cfg(feature = "formats")]
+pub mod formats;
 mod plural;
 mod po;
 

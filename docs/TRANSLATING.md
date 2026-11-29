@@ -23,6 +23,10 @@ English.
    by hand. Keep every placeholder as it is: `%(name)s` in the server's
    messages and `{name}` in the apps' are filled in after translating. A
    comment starting `Translators:` above a message says what it is for.
+   A message such as `%A, %B %-d` is the layout of a date or a time, as
+   strftime writes it: put the parts in your language's order. The names
+   of months and days, and the decimal point and thousands separator, come
+   from your language's own locale data.
 3. `python3 tools/i18n.py update` brings the `.po` files up to new templates
    after the code changes; new messages arrive untranslated, changed ones
    fuzzy.

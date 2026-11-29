@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 10:40+0000\n"
+"POT-Creation-Date: 2026-11-29 10:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -102,126 +102,132 @@ msgstr ""
 msgid "Could not sign you in. Try again."
 msgstr ""
 
-#: connect/src/console/views.rs:38 connect/src/console/views.rs:137
+#: connect/src/console/views.rs:38 connect/src/console/views.rs:145
 msgid "Overview"
 msgstr ""
 
-#: connect/src/console/views.rs:39 connect/src/console/views.rs:143
+#: connect/src/console/views.rs:39 connect/src/console/views.rs:151
 msgid "Servers"
 msgstr ""
 
-#: connect/src/console/views.rs:40 connect/src/console/views.rs:109 connect/src/console/views.rs:153
+#: connect/src/console/views.rs:40 connect/src/console/views.rs:117 connect/src/console/views.rs:161
 msgid "Names"
 msgstr ""
 
-#: connect/src/console/views.rs:41 connect/src/console/views.rs:161
+#: connect/src/console/views.rs:41 connect/src/console/views.rs:169
 msgid "Settings"
 msgstr ""
 
+#. a date and time, as strftime lays it out: "28 Nov 2026, 21:40 UTC". Keep UTC.
 #: connect/src/console/views.rs:52
+#, python-format
+msgid "%-d %b %Y, %H:%M UTC"
+msgstr ""
+
+#: connect/src/console/views.rs:54
 msgid "never"
 msgstr ""
 
-#: connect/src/console/views.rs:66 connect/src/pages.rs:66
+#: connect/src/console/views.rs:74 connect/src/pages.rs:66
 msgid "This page could not be shown."
 msgstr ""
 
-#: connect/src/console/templates/login.html:10 connect/src/console/views.rs:93
+#: connect/src/console/templates/login.html:10 connect/src/console/views.rs:101
 msgid "Sign in"
 msgstr ""
 
-#: connect/src/console/views.rs:98
+#: connect/src/console/views.rs:106
 msgid "Create an admin account"
 msgstr ""
 
 #. the number of servers listed here.
-#: connect/src/console/views.rs:107
+#: connect/src/console/views.rs:115
 msgid "Listed"
 msgstr ""
 
-#: connect/src/console/views.rs:108
+#: connect/src/console/views.rs:116
 msgid "Online now"
 msgstr ""
 
-#: connect/src/console/views.rs:110
+#: connect/src/console/views.rs:118
 msgid "Let in today"
 msgstr ""
 
-#: connect/src/console/views.rs:111
+#: connect/src/console/views.rs:119
 msgid "Punched today"
 msgstr ""
 
-#: connect/src/console/views.rs:114
+#: connect/src/console/views.rs:122
 msgid "Apps let in"
 msgstr ""
 
-#: connect/src/console/views.rs:115
+#: connect/src/console/views.rs:123
 msgid "Apps refused"
 msgstr ""
 
-#: connect/src/console/views.rs:116
+#: connect/src/console/views.rs:124
 msgid "Asked for a server that was offline"
 msgstr ""
 
-#: connect/src/console/views.rs:117
+#: connect/src/console/views.rs:125
 msgid "Punched through"
 msgstr ""
 
-#: connect/src/console/views.rs:118
+#: connect/src/console/views.rs:126
 msgid "Punches that failed"
 msgstr ""
 
-#: connect/src/console/views.rs:124
+#: connect/src/console/views.rs:132
 msgid "unknown"
 msgstr ""
 
-#: connect/src/console/views.rs:126
+#: connect/src/console/views.rs:134
 msgid "From the proxy's X-Forwarded-For"
 msgstr ""
 
-#: connect/src/console/views.rs:126
+#: connect/src/console/views.rs:134
 msgid "From each connection"
 msgstr ""
 
-#: connect/src/console/views.rs:128
+#: connect/src/console/views.rs:136
 msgid "Version"
 msgstr ""
 
-#: connect/src/console/views.rs:129
+#: connect/src/console/views.rs:137
 msgid "Host"
 msgstr ""
 
-#: connect/src/console/views.rs:130
+#: connect/src/console/views.rs:138
 msgid "QUIC port"
 msgstr ""
 
-#: connect/src/console/views.rs:131
+#: connect/src/console/views.rs:139
 msgid "Certificate valid until"
 msgstr ""
 
-#: connect/src/console/views.rs:132
+#: connect/src/console/views.rs:140
 msgid "Where askers' addresses come from"
 msgstr ""
 
-#: connect/src/console/views.rs:133
+#: connect/src/console/views.rs:141
 msgid "Blocked servers"
 msgstr ""
 
-#: connect/src/console/views.rs:136
+#: connect/src/console/views.rs:144
 msgid ""
 "What this Connect is doing. It counts what it does, never who: no server's or app's address is "
 "kept."
 msgstr ""
 
-#: connect/src/console/views.rs:141
+#: connect/src/console/views.rs:149
 msgid "Every server listed here. Online means it is connected now."
 msgstr ""
 
-#: connect/src/console/views.rs:152
+#: connect/src/console/views.rs:160
 msgid "The names servers are listed under, first come, first served."
 msgstr ""
 
-#: connect/src/console/views.rs:160
+#: connect/src/console/views.rs:168
 msgid "What this Connect says about itself, and who runs it."
 msgstr ""
 

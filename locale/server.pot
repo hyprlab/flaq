@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 10:43+0000\n"
+"POT-Creation-Date: 2026-11-29 10:52+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -73,19 +73,19 @@ msgstr ""
 msgid "That is not a message."
 msgstr ""
 
-#: server/flaq/admin.py:31 server/flaq/setup.py:95
+#: server/flaq/admin.py:32 server/flaq/setup.py:95
 msgid "The background interval"
 msgstr ""
 
-#: server/flaq/admin.py:32 server/flaq/setup.py:100
+#: server/flaq/admin.py:33 server/flaq/setup.py:100
 msgid "The largest upload"
 msgstr ""
 
-#: server/flaq/admin.py:135
+#: server/flaq/admin.py:129
 msgid "You cannot change your own admin status."
 msgstr ""
 
-#: server/flaq/admin.py:147
+#: server/flaq/admin.py:141
 msgid "You cannot deactivate your own account."
 msgstr ""
 

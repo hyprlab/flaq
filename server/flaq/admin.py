@@ -7,6 +7,7 @@ from flask_login import current_user
 from sqlalchemy import func
 
 from . import connect, epochs, events, people_status
+from .formats import file_size
 from .i18n import N_, _
 from .models import ApiToken, Conversation, File, Membership, Message, User, db, set_setting
 from .models.base import iso
@@ -31,13 +32,6 @@ INSTANCE_SETTINGS = {
     "worker_minutes": (0, 1440, N_("The background interval")),
     "max_upload_mb": (1, 4096, N_("The largest upload")),
 }
-
-
-def file_size(n: int) -> str:
-    """Bytes as a person reads them: 0 MB, 12.4 MB, 3.1 GB."""
-    if n >= 1024**3:
-        return f"{n / 1024**3:.1f} GB"
-    return f"{round(n / 1024**2, 1):g} MB"
 
 
 def stats() -> dict:

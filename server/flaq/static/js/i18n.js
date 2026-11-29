@@ -60,6 +60,14 @@ function fill(text, values) {
   return text.replace(/%\((\w+)\)s/g, function (all, key) { return key in values ? String(values[key]) : all; });
 }
 
+// The page's language, for dates and numbers that follow its text.
+export var lang = document.documentElement.lang || undefined;
+
+// A count, grouped the page language's way: 1,234 or 1.234.
+export function number(n) {
+  return new Intl.NumberFormat(lang).format(n);
+}
+
 export function _(text, values) {
   var found = messages[text];
   return fill(typeof found === "string" ? found : text, values);

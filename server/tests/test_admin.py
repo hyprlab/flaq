@@ -123,7 +123,7 @@ def test_the_numbers_render_on_the_overview(client, admin):
     "size, shown", [(0, "0 MB"), (1048576, "1 MB"), (1572864, "1.5 MB"), (5 * 1024**3 // 2, "2.5 GB")]
 )
 def test_file_sizes(size, shown):
-    from flaq.admin import file_size
+    from flaq.formats import file_size
 
     assert file_size(size) == shown
 
@@ -158,3 +158,15 @@ def test_registration_falls_back_to_the_environment(app, client, csrf, admin):
     assert client.get("/.well-known/flaq").get_json()["registration"] == "closed"
     app.config["ALLOW_REGISTRATION"] = True
     assert client.get("/.well-known/flaq").get_json()["registration"] == "open"
+
+
+def test_numbers_dates_and_sizes_follow_the_page_language(monkeypatch):
+    from datetime import datetime
+
+    from flaq import formats
+
+    monkeypatch.setattr(formats, "language", lambda: "de")
+    assert formats.number(1234) == "1.234" and formats.number("12 MB") == "12 MB"
+    assert formats.file_size(1572864) == "1,5 MB"
+    assert formats.short_date(datetime(2026, 11, 3)) == "3. Nov."
+    assert formats.short_date(datetime(2025, 11, 3), year=True) == "3. Nov. 2025"

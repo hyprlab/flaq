@@ -5,7 +5,7 @@ import { api, get } from "./api.js";
 import { formError } from "./dom.js";
 import { newPasswordProblem, working } from "./e2e-form.js";
 import { derive } from "./e2e-identity.js";
-import { _, ngettext } from "./i18n.js";
+import { _, lang, ngettext, number } from "./i18n.js";
 import { icon } from "./icons.js";
 import { avatar, el } from "./people.js";
 import { toast, toastError } from "./toast.js";
@@ -14,7 +14,7 @@ var list = document.getElementById("admin-people");
 // The console has no chat state; the list says whose page it is.
 var meId = list ? Number(list.getAttribute("data-me")) : 0;
 var people = [];
-var dateFmt = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
+var dateFmt = new Intl.DateTimeFormat(lang, { dateStyle: "medium" });
 
 function title(u, me) {
   var t = el("span", "manage-title");
@@ -27,7 +27,7 @@ function title(u, me) {
 function sub(u) {
   var role = u.is_admin ? _("Admin") : _("Member");
   return el("span", "manage-sub", [role, u.email, _("joined %(date)s", { date: dateFmt.format(new Date(u.created_at)) }),
-    ngettext("%(n)s\u00a0message", "%(n)s\u00a0messages", u.messages)].join(" · "));
+    ngettext("%(n)s\u00a0message", "%(n)s\u00a0messages", u.messages, { n: number(u.messages) })].join(" · "));
 }
 
 function iconAction(name, label, fn) {

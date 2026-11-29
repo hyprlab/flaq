@@ -29,19 +29,22 @@ pub struct Upload {
     pub key: u64,
 }
 
-/// 3.4 MB, 820 KB, 12 bytes.
+/// 3.4 MB, 820 KB, 12 bytes, with the language's decimal point.
 pub fn size_text(bytes: u64) -> String {
     if bytes < 1000 {
         return trn!("{n} byte", "{n} bytes", bytes);
     }
-    let (mut n, mut unit) = (bytes as f64 / 1024., "KB");
-    for next in ["MB", "GB"] {
-        if n < 1000. {
-            break;
-        }
-        (n, unit) = (n / 1024., next);
+    let (mut n, mut unit) = (bytes as f64 / 1024., 0);
+    while n >= 1000. && unit < 2 {
+        (n, unit) = (n / 1024., unit + 1);
     }
-    if n < 10. { format!("{n:.1} {unit}") } else { format!("{n:.0} {unit}") }
+    let size = flaq_i18n::formats::number(n, if n < 10. { 1 } else { 0 }, crate::I18N_DOMAIN);
+    match unit {
+        // Translators: a file's size in kilobytes; {size} is the number.
+        0 => tr!("{size} KB", size = size),
+        1 => tr!("{size} MB", size = size),
+        _ => tr!("{size} GB", size = size),
+    }
 }
 
 impl Composer {

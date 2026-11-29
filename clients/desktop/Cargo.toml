@@ -15,7 +15,7 @@ anyhow = "1"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 directories = "6"
 flaq-core = { path = "../../crates/flaq-core" }
-flaq-i18n = { path = "../../crates/flaq-i18n" }
+flaq-i18n = { path = "../../crates/flaq-i18n", features = ["formats"] }
 gpui-kit = "0.11"
 notify-rust = "4"
 rust-embed = "8"

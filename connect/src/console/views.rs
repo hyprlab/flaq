@@ -8,7 +8,7 @@ use std::sync::{Arc, LazyLock};
 use axum::extract::State;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{Html, IntoResponse, Redirect, Response};
-use flaq_i18n::{tr, tr_dyn, tr_noop};
+use flaq_i18n::{formats, tr, tr_dyn, tr_noop};
 use minijinja::{Environment, Value, context};
 
 use super::{Signed, accounts, catalog, data, token};
@@ -48,8 +48,15 @@ fn icon(name: &str) -> Value {
 
 /// "28 Nov 2026, 21:40 UTC" for a stored time, or "never".
 fn when(at: &str) -> String {
+    // Translators: a date and time, as strftime lays it out: "28 Nov 2026, 21:40 UTC". Keep UTC.
+    let pattern = tr!("%-d %b %Y, %H:%M UTC");
     chrono::DateTime::parse_from_rfc3339(at)
-        .map_or_else(|_| tr!("never"), |t| t.format("%-d %b %Y, %H:%M UTC").to_string())
+        .map_or_else(|_| tr!("never"), |t| formats::time(&t, &pattern, crate::I18N_DOMAIN))
+}
+
+/// 1,234 or 1.234: a count in the language of the page.
+fn number(n: i64) -> String {
+    formats::number(n as f64, 0, crate::I18N_DOMAIN)
 }
 
 static ENV: LazyLock<Environment<'static>> = LazyLock::new(|| {
@@ -57,6 +64,7 @@ static ENV: LazyLock<Environment<'static>> = LazyLock::new(|| {
     env.add_function("icon", icon);
     env.add_global("shortest_password", accounts::SHORTEST_PASSWORD);
     env.add_filter("when", |at: String| when(&at));
+    env.add_filter("number", number);
     env
 });
 
@@ -130,7 +138,7 @@ pub async fn overview(State(c): Shared, me: Signed) -> Response {
         (tr!("QUIC port"), c.config.quic_port.to_string()),
         (tr!("Certificate valid until"), expires),
         (tr!("Where askers' addresses come from"), addresses),
-        (tr!("Blocked servers"), counts.blocked.to_string()),
+        (tr!("Blocked servers"), number(counts.blocked)),
     ];
     let lede =
         tr!("What this Connect is doing. It counts what it does, never who: no server's or app's address is kept.");

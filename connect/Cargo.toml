@@ -12,7 +12,7 @@ path = "src/main.rs"
 
 [dependencies]
 flaq-proto = { path = "../crates/flaq-proto", features = ["quic"] }
-flaq-i18n = { path = "../crates/flaq-i18n", features = ["tokio"] }
+flaq-i18n = { path = "../crates/flaq-i18n", features = ["tokio", "formats"] }
 anyhow = "1"
 aws-lc-rs = "1"
 axum = "0.8"
