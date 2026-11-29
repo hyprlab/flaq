@@ -1973,6 +1973,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "flaq-i18n"
+version = "0.0.0"
+dependencies = [
+ "tokio",
+]
+
+[[package]]
 name = "flaq-proto"
 version = "0.0.0"
 dependencies = [

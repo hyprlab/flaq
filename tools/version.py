@@ -24,7 +24,7 @@ from pathlib import Path
 
 INIT = "server/flaq/__init__.py"
 METAINFO = "clients/desktop/packaging/linux/org.hyprlab.Flaq.metainfo.xml"
-CRATES = ("flaq-proto", "flaq-core", "flaq-desktop", "flaq-gate", "flaq-connect", "flaq-relay")
+CRATES = ("flaq-proto", "flaq-i18n", "flaq-core", "flaq-desktop", "flaq-gate", "flaq-connect", "flaq-relay")
 PYTHON = re.compile(r'^(__version__ = ")([^"]+)(")', re.M)
 WORKSPACE = re.compile(r'^(\[workspace\.package\][^\[]*?^version = ")([^"]+)(")', re.M | re.S)
 
