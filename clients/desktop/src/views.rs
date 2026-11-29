@@ -28,17 +28,27 @@ pub enum View {
 }
 
 impl View {
-    /// The sidebar's order: the view, its name and its icon.
+    /// The sidebar's order: the view, its name (marked with tr_noop!, and
+    /// its row's id as it is) and its icon.
     pub const ALL: [(View, &'static str, &'static str); 5] = [
-        (View::Threads, "Threads", "thread"),
-        (View::Activity, "Activity", "activity"),
-        (View::Saved, "Saved", "bookmark"),
-        (View::Channels, "Channels", "hash"),
-        (View::People, "People", "people"),
+        (View::Threads, tr_noop!("Threads"), "thread"),
+        (View::Activity, tr_noop!("Activity"), "activity"),
+        (View::Saved, tr_noop!("Saved"), "bookmark"),
+        (View::Channels, tr_noop!("Channels"), "hash"),
+        (View::People, tr_noop!("People"), "people"),
     ];
 
-    fn name(self) -> &'static str {
-        View::ALL.iter().find(|(v, _, _)| *v == self).map_or("Search", |(_, name, _)| name)
+    /// What the view's search box says before anything is typed.
+    fn placeholder(self) -> String {
+        match self {
+            View::Threads => tr!("Search threads"),
+            View::Activity => tr!("Search activity"),
+            View::Saved => tr!("Search saved"),
+            View::Channels => tr!("Search channels"),
+            View::People => tr!("Search people"),
+            // Translators: from:, in:, has: and before: are typed as they are, in any language.
+            View::Search => tr!("Words to find, and from:@name in:#channel has:file before:2026-01-01"),
+        }
     }
 }
 
@@ -50,11 +60,7 @@ fn found(typed: &str, fields: &[&str]) -> bool {
 impl Workspace {
     pub fn show_view(&mut self, view: View, window: &mut Window, cx: &mut Context<Self>) {
         self.view = Some(view);
-        let hint = if view == View::Search {
-            "Words to find, and from:@name in:#channel has:file before:2026-01-01".to_owned()
-        } else {
-            format!("Search {}", view.name().to_lowercase())
-        };
+        let hint = view.placeholder();
         self.view_query.update(cx, |q, cx| {
             q.set_value("", window, cx);
             q.set_placeholder(hint, window, cx);
@@ -114,9 +120,9 @@ impl Workspace {
         let purpose = c.purpose.clone().unwrap_or_default();
         let members = c.member_count.unwrap_or(0);
         let action = if joined {
-            div().text_size(px(13.)).text_color(p.muted).child("Joined").into_any_element()
+            div().text_size(px(13.)).text_color(p.muted).child(tr!("Joined")).into_any_element()
         } else {
-            ghost(p, ("join", id as u64), "Join")
+            ghost(p, ("join", id as u64), tr!("Join"))
                 .on_click(cx.listener(move |this, _, window, cx| this.join(id, window, cx)))
                 .into_any_element()
         };
@@ -145,29 +151,26 @@ impl Workspace {
                         d.child(div().text_size(px(13.)).text_color(p.muted).truncate().child(purpose))
                     }),
             )
-            .child(div().text_size(px(13.)).text_color(p.muted).child(match members {
-                1 => "1 member".to_owned(),
-                n => format!("{n} members"),
-            }))
+            .child(div().text_size(px(13.)).text_color(p.muted).child(trn!("{n} member", "{n} members", members)))
             .child(action)
     }
 
     fn channels(&self, p: &Palette, typed: &str, cx: &mut Context<Self>) -> Div {
         let Some(list) = &self.browse else {
-            return div().p(px(14.)).text_color(p.muted).child("Loading…");
+            return div().p(px(14.)).text_color(p.muted).child(tr!("Loading…"));
         };
         let rows: Vec<_> = list
             .iter()
             .filter(|c| found(typed, &[&c.name, c.purpose.as_deref().unwrap_or("")]))
             .map(|c| self.channel_row(p, c, cx).into_any_element())
             .collect();
-        let empty = rows.is_empty().then(|| div().p(px(14.)).text_color(p.muted).child("No channels match."));
+        let empty = rows.is_empty().then(|| div().p(px(14.)).text_color(p.muted).child(tr!("No channels match.")));
         div().flex().flex_col().gap(px(2.)).children(rows).children(empty)
     }
 
     fn person_card(&self, p: &Palette, u: &User, cx: &mut Context<Self>) -> impl IntoElement {
         let (id, me) = (u.id, u.id == self.me.id);
-        let name = if me { format!("{} (you)", u.display_name) } else { u.display_name.clone() };
+        let name = if me { tr!("{name} (you)", name = u.display_name) } else { u.display_name.clone() };
         let line = if u.title.is_empty() { format!("@{}", u.handle) } else { u.title.clone() };
         let card = div()
             .id(("person", id as u64))
@@ -199,7 +202,7 @@ impl Workspace {
             .filter(|u| found(typed, &[&u.display_name, &u.handle, &u.title]))
             .map(|u| self.person_card(p, u, cx).into_any_element())
             .collect();
-        let empty = cards.is_empty().then(|| div().p(px(14.)).text_color(p.muted).child("No one matches."));
+        let empty = cards.is_empty().then(|| div().p(px(14.)).text_color(p.muted).child(tr!("No one matches.")));
         div().flex().flex_wrap().gap(px(12.)).children(cards).children(empty)
     }
 
@@ -207,16 +210,16 @@ impl Workspace {
         let p = palette(cx);
         let typed = self.view_query.read(cx).value().trim().trim_start_matches(['#', '@']).to_lowercase();
         let (_, name, glyph) =
-            View::ALL.into_iter().find(|(v, _, _)| *v == view).unwrap_or((View::Search, "Search", "search"));
+            View::ALL.into_iter().find(|(v, _, _)| *v == view).unwrap_or((View::Search, tr_noop!("Search"), "search"));
         let title = div()
             .flex()
             .flex_1()
             .items_center()
             .gap(px(8.))
             .child(icon(glyph, 19., p.muted))
-            .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).child(name));
+            .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).child(tr_dyn!(name)));
         let new_channel = (view == View::Channels).then(|| {
-            ghost(&p, "view-new-channel", "New channel")
+            ghost(&p, "view-new-channel", tr!("New channel"))
                 .on_click(cx.listener(|this, _, window, cx| this.open_new_channel(window, cx)))
         });
         let content =

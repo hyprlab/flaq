@@ -44,7 +44,7 @@ const PER_ROW: usize = 9;
 pub struct Picked(pub String);
 
 pub struct EmojiPicker {
-    title: &'static str,
+    title: String,
     query: Entity<InputState>,
     focus: FocusHandle,
     _sub: Subscription,
@@ -66,8 +66,8 @@ fn matching(q: &str) -> Vec<&'static str> {
 
 impl EmojiPicker {
     /// `title`: what choosing is for ("Add a reaction").
-    pub fn new(title: &'static str, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let query = cx.new(|cx| InputState::new(window, cx).placeholder("Search emoji"));
+    pub fn new(title: String, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let query = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("Search emoji")));
         let sub = cx.subscribe_in(&query, window, |this, _, ev: &InputEvent, _, cx| match ev {
             InputEvent::PressEnter { .. } => {
                 let q = this.query.read(cx).value().to_string();
@@ -134,7 +134,7 @@ impl Render for EmojiPicker {
                 .text_size(px(14.))
                 .text_color(p.muted)
                 .font_weight(FontWeight::MEDIUM)
-                .child("No emoji match that.")
+                .child(tr!("No emoji match that."))
         });
         let this = cx.entity().downgrade();
         let close = move |_: &mut Window, cx: &mut App| {
@@ -144,10 +144,10 @@ impl Render for EmojiPicker {
             .flex()
             .flex_col()
             .gap(px(12.))
-            .child(field(&p, "EMOJI", &self.query))
+            .child(field(&p, tr!("Emoji"), &self.query))
             .children(quick)
             .children(empty)
             .child(grid);
-        frame(&p, self.title, &self.focus, close, body)
+        frame(&p, self.title.clone(), &self.focus, close, body)
     }
 }

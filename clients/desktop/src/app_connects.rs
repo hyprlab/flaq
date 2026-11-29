@@ -18,7 +18,7 @@ impl FlaqApp {
         let built_in = host == DEFAULT_CONNECT;
         let gone = host.to_owned();
         let remove = (!built_in).then(|| {
-            ghost(p, ("remove-connect", ix as u64), "Remove").on_click(cx.listener(move |this, _, _, cx| {
+            ghost(p, ("remove-connect", ix as u64), tr!("Remove")).on_click(cx.listener(move |this, _, _, cx| {
                 this.vault.connects.retain(|c| *c != gone);
                 this.save();
                 cx.notify();
@@ -38,7 +38,7 @@ impl FlaqApp {
                     .flex_1()
                     .min_w_0()
                     .child(div().text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).child(host.to_owned()))
-                    .children(built_in.then(|| hint(p, "Flaq's own, built in"))),
+                    .children(built_in.then(|| hint(p, tr!("Flaq's own, built in")))),
             )
             .children(remove)
     }
@@ -77,15 +77,15 @@ impl FlaqApp {
     pub fn connects(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         let all = flaq_core::reach::connects(&self.vault.connects);
         let rows: Vec<_> = all.iter().enumerate().map(|(ix, host)| self.connect_row(p, ix, host, cx)).collect();
-        let label = if self.connect_busy { "Checking…" } else { "Add" };
+        let label = if self.connect_busy { tr!("Checking…") } else { tr!("Add") };
         div()
             .flex()
             .flex_col()
             .gap(px(10.))
             .child(hint(
                 p,
-                "Typing a server's name where its address goes looks it up on these, in this order. \
-                 Invite links already say which Connect they are on.",
+                tr!("Typing a server's name where its address goes looks it up on these, in this order. \
+                     Invite links already say which Connect they are on."),
             ))
             .child(div().flex().flex_col().children(rows))
             .child(
@@ -93,7 +93,7 @@ impl FlaqApp {
                     .flex()
                     .items_end()
                     .gap(px(8.))
-                    .child(div().flex_1().child(field(p, "ADD A CONNECT", &self.connect_input)))
+                    .child(div().flex_1().child(field(p, tr!("Add a Connect"), &self.connect_input)))
                     .child(
                         primary_button(p, "add-connect", label, self.connect_busy)
                             .px(px(18.))

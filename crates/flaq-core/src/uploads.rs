@@ -124,7 +124,8 @@ pub async fn upload(client: &Client, data: Vec<u8>, name: &str) -> ApiResult<Fil
 /// The file a message carries, downloaded and opened.
 pub async fn download(client: &Client, entry: &FileEntry) -> ApiResult<Vec<u8>> {
     let blob = client.bytes(&format!("/files/{}", entry.id)).await?;
-    let key: [u8; 32] = b64d(&entry.key)?.try_into().map_err(|_| ApiError::new("That file's key is malformed."))?;
+    let key: [u8; 32] =
+        b64d(&entry.key)?.try_into().map_err(|_| ApiError::new(tr!("That file's key is malformed.")))?;
     tokio::task::spawn_blocking(move || open_file(&blob, &key))
         .await
         .map_err(|e| ApiError::new(e.to_string()))?

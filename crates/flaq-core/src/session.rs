@@ -48,10 +48,10 @@ pub struct Session {
 /// Refuses a server that answers with an id other than the one pinned.
 pub fn check_server(pinned: Option<&str>, info: &crate::models::ServerInfo) -> ApiResult<()> {
     match pinned {
-        Some(id) if !info.id.is_empty() && info.id != id => Err(ApiError::new(
+        Some(id) if !info.id.is_empty() && info.id != id => Err(ApiError::new(tr!(
             "This server's identity changed since you added it, so it may not be the same server. \
-             Ask its admin: if they set it up again, sign out of it and add it again.",
-        )),
+             Ask its admin: if they set it up again, sign out of it and add it again."
+        ))),
         _ => Ok(()),
     }
 }
@@ -102,7 +102,7 @@ async fn establish(
 ) -> ApiResult<(Identity, i64)> {
     if let (Some(backup), Some(version)) = (&info.key_backup, info.keys_version) {
         let identity = Identity::from_backup(backup, backupk, user_id)
-            .map_err(|_| ApiError::new("Your keys couldn't be opened with that password."))?;
+            .map_err(|_| ApiError::new(tr!("Your keys couldn't be opened with that password.")))?;
         return Ok((identity, version));
     }
     let identity = Identity::generate();
@@ -112,7 +112,7 @@ async fn establish(
         "key_backup": identity.backup(backupk, user_id),
     });
     let made: IdentityInfo = client.put("/api/v1/keys/identity", &body).await?;
-    let version = made.keys_version.ok_or_else(|| ApiError::new("The server didn't number the new keys."))?;
+    let version = made.keys_version.ok_or_else(|| ApiError::new(tr!("The server didn't number the new keys.")))?;
     Ok((identity, version))
 }
 
@@ -123,9 +123,13 @@ pub const MIN_PASSWORD: usize = 8;
 /// What's wrong with a new password, worded for a person, or nothing.
 pub fn password_problem(password: &str, again: &str) -> Option<String> {
     if password.chars().count() < MIN_PASSWORD {
-        return Some(format!("Passwords need at least {MIN_PASSWORD} characters."));
+        return Some(trn!(
+            "Passwords need at least {n} character.",
+            "Passwords need at least {n} characters.",
+            MIN_PASSWORD
+        ));
     }
-    (password != again).then(|| "Passwords don't match.".to_owned())
+    (password != again).then(|| tr!("Passwords don't match."))
 }
 
 pub async fn sign_in(server: &str, email: &str, password: &str, device: &str) -> ApiResult<(Session, Saved)> {
@@ -163,7 +167,7 @@ pub async fn change_password(client: &Client, user_id: i64, email: &str, current
     let sealed = match &info.key_backup {
         Some(backup) => Some(
             Identity::from_backup(backup, &old_key, user_id)
-                .map_err(|_| ApiError::new("Your current password isn't right."))?
+                .map_err(|_| ApiError::new(tr!("Your current password isn't right.")))?
                 .backup(&new_key, user_id),
         ),
         None => None,
@@ -198,7 +202,7 @@ async fn opened(anon: Client, signed: Signed, backupk: &[u8; 32]) -> ApiResult<(
 
 pub fn restore(saved: &Saved) -> ApiResult<Session> {
     if let Some(via) = &saved.via {
-        crate::reach::bridge(via).map_err(|e| ApiError::new(format!("Couldn't open a local connection: {e}")))?;
+        crate::reach::bridge(via).map_err(|e| ApiError::new(crate::reach::no_local_connection(&e)))?;
     }
     let client = Client::new(&saved.server, Some(saved.token.clone()));
     let identity = Identity::import(&saved.ecdh, &saved.sign)?;

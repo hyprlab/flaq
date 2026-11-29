@@ -32,7 +32,7 @@ pub struct Upload {
 /// 3.4 MB, 820 KB, 12 bytes.
 pub fn size_text(bytes: u64) -> String {
     if bytes < 1000 {
-        return format!("{bytes} bytes");
+        return trn!("{n} byte", "{n} bytes", bytes);
     }
     let (mut n, mut unit) = (bytes as f64 / 1024., "KB");
     for next in ["MB", "GB"] {
@@ -109,7 +109,7 @@ impl Composer {
         }
         let items = self.tray.iter().map(|u| {
             let (status, color) = match &u.state {
-                State::Uploading => ("Uploading…".to_owned(), p.muted),
+                State::Uploading => (tr!("Uploading…"), p.muted),
                 State::Ready(_) => (size_text(u.size), p.muted),
                 State::Failed(why) => (why.clone(), p.danger),
             };

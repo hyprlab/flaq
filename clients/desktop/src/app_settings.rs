@@ -25,15 +25,16 @@ pub enum AppSection {
 impl AppSection {
     fn about(self) -> (&'static str, &'static str) {
         match self {
-            AppSection::Appearance => ("Appearance", "sliders"),
-            AppSection::Servers => ("Servers", "devices"),
-            AppSection::Connects => ("Flaq Connect", "link"),
-            AppSection::About => ("About", "about"),
+            AppSection::Appearance => (tr_noop!("Appearance"), "sliders"),
+            AppSection::Servers => (tr_noop!("Servers"), "devices"),
+            AppSection::Connects => (tr_noop!("Flaq Connect"), "link"),
+            AppSection::About => (tr_noop!("About"), "about"),
         }
     }
 }
 
-const THEMES: [(&str, &str); 3] = [("light", "Light"), ("dark", "Dark"), ("system", "System")];
+const THEMES: [(&str, &str); 3] =
+    [("light", tr_noop!("Light")), ("dark", tr_noop!("Dark")), ("system", tr_noop!("System"))];
 
 impl FlaqApp {
     pub fn open_app_settings(&mut self, section: AppSection, window: &mut Window, cx: &mut Context<Self>) {
@@ -77,26 +78,26 @@ impl FlaqApp {
                 .text_color(if chosen { p.ink } else { p.muted })
                 .when(chosen, |d| d.bg(p.selected))
                 .on_click(cx.listener(move |this, _, window, cx| this.set_theme(value, window, cx)))
-                .child(text)
+                .child(tr_dyn!(text))
         });
         div()
             .flex()
             .flex_col()
             .gap(px(10.))
-            .child(label(p, "Theme"))
+            .child(label(p, tr!("Theme")))
             .child(div().flex().child(
                 div().flex().gap(px(4.)).p(px(4.)).rounded(px(12.)).border_1().border_color(p.line).children(choices),
             ))
-            .child(hint(p, "For every server in this app. System follows this computer."))
+            .child(hint(p, tr!("For every server in this app. System follows this computer.")))
     }
 
     fn server_row(&self, p: &Palette, ix: usize, cx: &mut Context<Self>) -> Div {
         let account = &self.accounts[ix];
         let entry = account.entry(cx);
         let status = match &account.state {
-            State::Ready(_) => "Connected".to_owned(),
-            State::Opening => "Opening…".to_owned(),
-            State::SignIn(_) => "Signed out: sign in again from the rail".to_owned(),
+            State::Ready(_) => tr!("Connected"),
+            State::Opening => tr!("Opening…"),
+            State::SignIn(_) => tr!("Signed out: sign in again from the rail"),
             State::Failed(err) => err.clone(),
         };
         let server = account.server.clone();
@@ -104,7 +105,7 @@ impl FlaqApp {
             State::Ready(ws) if ws.read(cx).me.is_admin => {
                 let ws = ws.clone();
                 Some(
-                    ghost(p, ("admin-server", ix as u64), "Server admin")
+                    ghost(p, ("admin-server", ix as u64), tr!("Server admin"))
                         .on_click(move |_, _, cx| ws.update(cx, |ws, cx| ws.open_admin(cx))),
                 )
             }
@@ -130,7 +131,7 @@ impl FlaqApp {
             )
             .children(admin)
             .child(
-                ghost(p, ("sign-out-server", ix as u64), "Sign out")
+                ghost(p, ("sign-out-server", ix as u64), tr!("Sign out"))
                     .on_click(cx.listener(move |this, _, window, cx| this.sign_out_of(&server, window, cx))),
             )
     }
@@ -141,9 +142,9 @@ impl FlaqApp {
             .flex()
             .flex_col()
             .gap(px(8.))
-            .child(hint(p, "The Flaq servers this app is signed in to, in the rail's order."))
+            .child(hint(p, tr!("The Flaq servers this app is signed in to, in the rail's order.")))
             .child(div().flex().flex_col().children(rows))
-            .child(div().pt(px(8.)).flex().child(ghost(p, "settings-add-server", "Add a server").on_click(
+            .child(div().pt(px(8.)).flex().child(ghost(p, "settings-add-server", tr!("Add a server")).on_click(
                 cx.listener(|this, _, window, cx| {
                     this.app_settings = None;
                     this.start_adding(window, cx);
@@ -157,9 +158,11 @@ impl FlaqApp {
             .flex_col()
             .gap(px(6.))
             .child(mark(44.))
-            .child(div().mt(px(8.)).text_size(px(18.)).font_weight(FontWeight::EXTRA_BOLD).child("Flaq for desktop"))
-            .child(hint(p, format!("Version {}", env!("CARGO_PKG_VERSION"))))
-            .child(hint(p, "Free software under the GNU AGPL-3.0. Built by Hyprlab."))
+            .child(
+                div().mt(px(8.)).text_size(px(18.)).font_weight(FontWeight::EXTRA_BOLD).child(tr!("Flaq for desktop")),
+            )
+            .child(hint(p, tr!("Version {version}", version = env!("CARGO_PKG_VERSION"))))
+            .child(hint(p, tr!("Free software under the GNU AGPL-3.0. Built by Hyprlab.")))
     }
 
     /// The app's settings over the whole window, when open.
@@ -167,7 +170,7 @@ impl FlaqApp {
         let section = self.app_settings?;
         keep_focus(&self.settings_focus, window, cx);
         let p = palette(cx);
-        let rail = rail(&p, "App settings".into(), Some("For every server".into()))
+        let rail = rail(&p, tr!("App settings"), Some(tr!("For every server")))
             .child(self.nav(&p, AppSection::Appearance, cx))
             .child(self.nav(&p, AppSection::Servers, cx))
             .child(self.nav(&p, AppSection::Connects, cx))
@@ -183,7 +186,7 @@ impl FlaqApp {
         let close = move |_: &mut Window, cx: &mut gpui_kit::App| {
             let _ = this.update(cx, |this, cx| this.close_app_settings(cx));
         };
-        let pane = Pane { title: section.about().0, error: None, body };
+        let pane = Pane { title: tr_dyn!(section.about().0), error: None, body };
         Some(card(&p, "app-settings", rail, pane, &self.settings_focus, close))
     }
 }

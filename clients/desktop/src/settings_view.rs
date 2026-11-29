@@ -26,30 +26,30 @@ impl Settings {
 
     fn rail(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()))
-            .child(div().px(px(10.)).pb(px(4.)).child(label(p, "Your account")))
+            .child(div().px(px(10.)).pb(px(4.)).child(label(p, tr!("Your account"))))
             .children(ACCOUNT.map(|s| self.nav(p, s, cx)))
-            .child(div().px(px(10.)).pt(px(16.)).pb(px(4.)).child(label(p, "This server")))
+            .child(div().px(px(10.)).pt(px(16.)).pb(px(4.)).child(label(p, tr!("This server"))))
             .child(self.nav(p, Section::Emoji, cx))
     }
 
     fn profile(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let saving = if self.busy { "Saving…" } else { "Save changes" };
+        let saving = if self.busy { tr!("Saving…") } else { tr!("Save changes") };
         div()
             .flex()
             .flex_col()
             .gap(px(16.))
             .max_w(px(460.))
-            .child(field(p, "FULL NAME", &self.name))
-            .child(field(p, "USERNAME", &self.handle))
-            .child(field(p, "TITLE", &self.title))
+            .child(field(p, tr!("Full name"), &self.name))
+            .child(field(p, tr!("Username"), &self.handle))
+            .child(field(p, tr!("Title"), &self.title))
             .child(
                 div()
                     .flex()
                     .flex_col()
                     .gap(px(6.))
-                    .child(label(p, "Email"))
+                    .child(label(p, tr!("Email")))
                     .child(div().text_size(px(15.)).child(self.me.email.clone().unwrap_or_default()))
-                    .child(hint(p, "You sign in with it. It can't be changed here.")),
+                    .child(hint(p, tr!("You sign in with it. It can't be changed here."))),
             )
             .child(
                 div().flex().child(
@@ -60,7 +60,7 @@ impl Settings {
     }
 
     fn account(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let saving = if self.busy { "Changing…" } else { "Change password" };
+        let saving = if self.busy { tr!("Changing…") } else { tr!("Change password") };
         let [current, new, again] = &self.passwords;
         div()
             .flex()
@@ -69,12 +69,12 @@ impl Settings {
             .max_w(px(460.))
             .child(hint(
                 p,
-                "Your password unlocks your messages on every device, and never leaves this computer. \
-                 Changing it signs your other apps out; they sign in again with the new one.",
+                tr!("Your password unlocks your messages on every device, and never leaves this computer. \
+                     Changing it signs your other apps out; they sign in again with the new one."),
             ))
-            .child(field(p, "CURRENT PASSWORD", current))
-            .child(field(p, "NEW PASSWORD", new))
-            .child(field(p, "NEW PASSWORD AGAIN", again))
+            .child(field(p, tr!("Current password"), current))
+            .child(field(p, tr!("New password"), new))
+            .child(field(p, tr!("New password again"), again))
             .children(self.notice.clone().map(|n| div().text_size(px(13.5)).text_color(p.accent).child(n)))
             .child(
                 div().flex().child(
@@ -86,13 +86,13 @@ impl Settings {
 
     fn notifications(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         const LEVELS: [(&str, &str, &str); 3] = [
-            ("all", "All new messages", "Every message in your conversations, as it arrives."),
+            ("all", tr_noop!("All new messages"), tr_noop!("Every message in your conversations, as it arrives.")),
             (
                 "mentions",
-                "Mentions and direct messages",
-                "When someone names you, calls on everyone, or writes to you directly.",
+                tr_noop!("Mentions and direct messages"),
+                tr_noop!("When someone names you, calls on everyone, or writes to you directly."),
             ),
-            ("none", "Nothing", "No notifications from this server."),
+            ("none", tr_noop!("Nothing"), tr_noop!("No notifications from this server.")),
         ];
         let now = self.me.notify.as_deref().unwrap_or("all");
         let rows = LEVELS.map(|(value, name, about)| {
@@ -125,8 +125,8 @@ impl Settings {
                         .flex()
                         .flex_col()
                         .gap(px(2.))
-                        .child(div().text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).child(name))
-                        .child(hint(p, about)),
+                        .child(div().text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).child(tr_dyn!(name)))
+                        .child(hint(p, tr_dyn!(about))),
                 )
         });
         div()
@@ -134,20 +134,22 @@ impl Settings {
             .flex_col()
             .gap(px(8.))
             .max_w(px(520.))
-            .child(hint(p, "On this server, notify me about:"))
+            .child(hint(p, tr!("On this server, notify me about:")))
             .children(rows)
             .child(hint(
                 p,
-                "A conversation's own setting, where one is set, wins over this. Pausing notifications from the menu under your name stops them all for a while.",
+                tr!(
+                    "A conversation's own setting, where one is set, wins over this. Pausing notifications from the menu under your name stops them all for a while."
+                ),
             ))
     }
 
     /// `can_sign_out`: the server marks this app's own row, so it can be left out.
     fn device(&self, p: &Palette, d: &Device, can_sign_out: bool, cx: &mut Context<Self>) -> Div {
         let when = match d.last_used_at.as_deref().and_then(time::parse) {
-            Some(t) => format!("Last used {}", time::ago(&t)),
+            Some(t) => tr!("Last used {when}", when = time::ago(&t)),
             None => match time::parse(&d.created_at) {
-                Some(t) => format!("Signed in {}", time::day(t.date_naive())),
+                Some(t) => tr!("Signed in {day}", day = time::day(t.date_naive())),
                 None => String::new(),
             },
         };
@@ -159,7 +161,7 @@ impl Settings {
             .text_size(px(14.5))
             .font_weight(FontWeight::SEMIBOLD)
             .child(d.name.clone())
-            .when(d.current, |n| n.child(div().text_size(px(12.)).text_color(p.accent).child("This app")));
+            .when(d.current, |n| n.child(div().text_size(px(12.)).text_color(p.accent).child(tr!("This app"))));
         div()
             .flex()
             .items_center()
@@ -171,7 +173,7 @@ impl Settings {
             .child(div().flex().flex_col().flex_1().min_w_0().gap(px(2.)).child(name).child(hint(p, when)))
             .when(can_sign_out && !d.current, |row| {
                 row.child(
-                    ghost(p, ("sign-out-device", id as u64), "Sign out")
+                    ghost(p, ("sign-out-device", id as u64), tr!("Sign out"))
                         .on_click(cx.listener(move |this, _, _, cx| this.sign_out_device(id, cx))),
                 )
             })
@@ -182,13 +184,15 @@ impl Settings {
         // signing this app out from here would end the session mid-use.
         let marked = self.devices.as_ref().is_some_and(|list| list.iter().any(|d| d.current));
         let body = match &self.devices {
-            None => div().child(hint(p, "Loading…")),
+            None => div().child(hint(p, tr!("Loading…"))),
             Some(list) => div().flex().flex_col().children(list.iter().map(|d| self.device(p, d, marked, cx))),
         };
         let note = match (&self.devices, marked) {
             (Some(_), false) => Some(hint(
                 p,
-                "Your server is too old to say which of these is this app. Ask its admin to update it to sign them out here.",
+                tr!(
+                    "Your server is too old to say which of these is this app. Ask its admin to update it to sign them out here."
+                ),
             )),
             _ => None,
         };
@@ -196,7 +200,7 @@ impl Settings {
             .flex()
             .flex_col()
             .gap(px(8.))
-            .child(hint(p, "The apps signed in to your account. Signing one out removes its keys from it."))
+            .child(hint(p, tr!("The apps signed in to your account. Signing one out removes its keys from it.")))
             .children(note)
             .child(body)
     }
@@ -220,7 +224,7 @@ impl Render for Settings {
             let _ = this.update(cx, |this, cx| this.close(cx));
         };
         let (rail, body) = (self.rail(&p, cx), self.pane(&p, cx));
-        let pane = Pane { title: self.section.about().0, error: self.error.clone(), body };
+        let pane = Pane { title: tr_dyn!(self.section.about().0), error: self.error.clone(), body };
         card(&p, "settings", rail, pane, &self.focus, close)
     }
 }

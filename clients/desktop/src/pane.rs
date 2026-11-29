@@ -57,7 +57,9 @@ impl Workspace {
                 .items_center()
                 .justify_center()
                 .rounded(px(10.))
-                .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new("Security code").build(window, cx))
+                .tooltip(|window, cx| {
+                    gpui_kit::component::tooltip::Tooltip::new(tr!("Security code")).build(window, cx)
+                })
                 .on_click(cx.listener(move |this, _, window, cx| this.open_security(them, window, cx)))
                 .child(icon(if changed { "alert" } else { "shield" }, 20., if changed { p.danger } else { p.muted }))
         });

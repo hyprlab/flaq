@@ -155,7 +155,8 @@ impl Keyring {
     /// server lists it now, and what was noticed about their keys.
     pub async fn trust_in(&self, user_id: i64) -> ApiResult<Trust> {
         let history = self.history(user_id, true).await?;
-        let them = history.iter().max_by_key(|k| k.version).ok_or_else(|| ApiError::new("They have no keys yet."))?;
+        let them =
+            history.iter().max_by_key(|k| k.version).ok_or_else(|| ApiError::new(tr!("They have no keys yet.")))?;
         let me = self.identity();
         let (mine, signing) = (me.public_key(), me.signing_key());
         let a = Person { id: self.user_id, public_key: &mine, signing_key: &signing };

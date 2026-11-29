@@ -25,7 +25,7 @@ pub fn host(server: &str) -> &str {
 /// Where a server is, as the sign-in card and settings say it: its host, or
 /// the Connect it was added through.
 pub fn whereabouts(server: &str) -> String {
-    if server.contains("/s/") { format!("via {}", host(server)) } else { host(server).to_owned() }
+    if server.contains("/s/") { tr!("via {connect}", connect = host(server)) } else { host(server).to_owned() }
 }
 
 /// What to call a server: its own name, or, while it has the default one,
@@ -159,7 +159,7 @@ impl FlaqApp {
             .items_center()
             .justify_center()
             .child(icon("plus", 22., if on { p.accent_ink } else { p.accent }));
-        slot(p, "server-add".into(), "Add a server".into(), on, false, plus)
+        slot(p, "server-add".into(), tr!("Add a server"), on, false, plus)
             .on_click(cx.listener(|this, _, window, cx| this.start_adding(window, cx)))
     }
 
@@ -175,7 +175,7 @@ impl FlaqApp {
             .items_center()
             .justify_center()
             .child(icon("settings", 22., if on { p.ink } else { p.muted }));
-        slot(p, "app-settings".into(), "App settings".into(), on, false, gear).on_click(cx.listener(
+        slot(p, "app-settings".into(), tr!("App settings"), on, false, gear).on_click(cx.listener(
             |this, _, window, cx| this.open_app_settings(crate::app_settings::AppSection::Appearance, window, cx),
         ))
     }

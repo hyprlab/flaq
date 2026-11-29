@@ -56,8 +56,12 @@ pub fn presence(p: &Palette, active: bool, ring: Hsla, size: Pixels) -> Div {
 }
 
 /// The uppercase label above a sidebar list.
-pub fn label(p: &Palette, text: &'static str) -> Div {
-    div().text_size(px(11.)).font_weight(gpui_kit::FontWeight::BOLD).text_color(p.muted).child(text.to_uppercase())
+pub fn label(p: &Palette, text: impl Into<SharedString>) -> Div {
+    div()
+        .text_size(px(11.))
+        .font_weight(gpui_kit::FontWeight::BOLD)
+        .text_color(p.muted)
+        .child(text.into().to_uppercase())
 }
 
 /// A control that works: the hand cursor and the hover background.
@@ -68,16 +72,22 @@ pub fn clickable(el: Stateful<Div>, hover: Hsla) -> Stateful<Div> {
 /// A control the desktop app doesn't have yet: drawn in its
 /// place, without `clickable`'s cursor and hover, with a tooltip that says so.
 pub fn unbuilt(el: Stateful<Div>) -> Stateful<Div> {
-    el.tooltip(|window, cx| Tooltip::new("Not in the desktop app yet").build(window, cx))
+    el.tooltip(|window, cx| Tooltip::new(tr!("Not in the desktop app yet")).build(window, cx))
 }
 
-/// A labeled text box.
-pub fn field(p: &Palette, label: &'static str, input: &Entity<InputState>) -> Div {
+/// A text box, with `label` above it in capitals.
+pub fn field(p: &Palette, label: impl Into<SharedString>, input: &Entity<InputState>) -> Div {
     div()
         .flex()
         .flex_col()
         .gap(px(8.))
-        .child(div().text_size(px(11.)).font_weight(FontWeight::BOLD).text_color(p.muted).child(label))
+        .child(
+            div()
+                .text_size(px(11.))
+                .font_weight(FontWeight::BOLD)
+                .text_color(p.muted)
+                .child(label.into().to_uppercase()),
+        )
         .child(Input::new(input).h(px(45.)).bg(p.field).rounded(px(10.)).text_size(px(15.)))
 }
 
@@ -101,7 +111,7 @@ pub fn primary_button(p: &Palette, id: &'static str, label: impl Into<SharedStri
 }
 
 /// A small outlined button.
-pub fn ghost(p: &Palette, id: impl Into<gpui_kit::ElementId>, text: &'static str) -> Stateful<Div> {
+pub fn ghost(p: &Palette, id: impl Into<gpui_kit::ElementId>, text: impl Into<SharedString>) -> Stateful<Div> {
     clickable(div().id(id), p.hover)
         .px(px(12.))
         .py(px(6.))
@@ -111,5 +121,5 @@ pub fn ghost(p: &Palette, id: impl Into<gpui_kit::ElementId>, text: &'static str
         .text_size(px(13.))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(p.ink)
-        .child(text)
+        .child(text.into())
 }

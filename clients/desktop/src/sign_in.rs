@@ -58,7 +58,7 @@ impl EventEmitter<Cancelled> for SignIn {}
 
 fn device_name() -> String {
     let host = std::fs::read_to_string("/etc/hostname").ok().map(|h| h.trim().to_owned()).filter(|h| !h.is_empty());
-    format!("Flaq desktop on {}", host.unwrap_or_else(|| std::env::consts::OS.to_owned()))
+    tr!("Flaq desktop on {computer}", computer = host.unwrap_or_else(|| std::env::consts::OS.to_owned()))
 }
 
 impl SignIn {
@@ -71,7 +71,7 @@ impl SignIn {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let input = |placeholder: &'static str, masked: bool, window: &mut Window, cx: &mut Context<Self>| {
+        let input = |placeholder: String, masked: bool, window: &mut Window, cx: &mut Context<Self>| {
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).masked(masked))
         };
         let server_input = cx.new(|cx| {
@@ -81,10 +81,11 @@ impl SignIn {
                 None => state,
             }
         });
-        let name = input("Ada Lovelace", false, window, cx);
-        let email = input("you@example.com", false, window, cx);
-        let password = input("", true, window, cx);
-        let again = input("", true, window, cx);
+        // Translators: an example of a person's full name.
+        let name = input(tr!("Ada Lovelace"), false, window, cx);
+        let email = input("you@example.com".into(), false, window, cx);
+        let password = input(String::new(), true, window, cx);
+        let again = input(String::new(), true, window, cx);
         let subs = [&server_input, &name, &email, &password, &again]
             .map(|input| {
                 cx.subscribe_in(input, window, |this, _, ev: &InputEvent, window, cx| {
@@ -144,7 +145,7 @@ impl SignIn {
     fn ask(&mut self, cx: &mut Context<Self>) {
         let typed = Self::value(&self.server, cx);
         if typed.is_empty() {
-            self.error = Some("Enter your server's address.".into());
+            self.error = Some(tr!("Enter your server's address."));
             return cx.notify();
         }
         (self.busy, self.error) = (true, None);
@@ -187,13 +188,13 @@ impl SignIn {
     fn problem(&self, cx: &Context<Self>) -> Option<String> {
         let (email, password) = (Self::value(&self.email, cx), self.password.read(cx).value().to_string());
         if self.mode == Mode::SignUp && Self::value(&self.name, cx).is_empty() {
-            return Some("Enter your full name.".into());
+            return Some(tr!("Enter your full name."));
         }
         if email.is_empty() {
-            return Some("Enter your email.".into());
+            return Some(tr!("Enter your email."));
         }
         if self.mode == Mode::SignIn {
-            return password.is_empty().then(|| "Enter your password.".into());
+            return password.is_empty().then(|| tr!("Enter your password."));
         }
         password_problem(&password, &self.again.read(cx).value())
     }

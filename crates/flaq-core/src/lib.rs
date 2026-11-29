@@ -2,6 +2,12 @@
 //! in docs/ENCRYPTION.md, byte for byte as `tools/flaqcrypto.py` does it, and
 //! the client for the API in docs/API.md.
 
+#[macro_use]
+extern crate flaq_i18n;
+
+/// The catalog this crate's messages are in, the desktop app's (docs/TRANSLATING.md).
+const I18N_DOMAIN: &str = "desktop";
+
 pub mod api;
 pub mod conversation;
 pub mod emoji;

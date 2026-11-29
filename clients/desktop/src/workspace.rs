@@ -212,7 +212,7 @@ impl Workspace {
             .filter(|id| **id != self.me.id)
             .filter_map(|id| self.users.get(id).map(|u| u.display_name.as_str()))
             .collect();
-        if others.is_empty() { format!("{} (you)", self.me.display_name) } else { others.join(", ") }
+        if others.is_empty() { tr!("{name} (you)", name = self.me.display_name) } else { others.join(", ") }
     }
 
     pub fn open(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
@@ -222,7 +222,11 @@ impl Workspace {
             self.thread = None;
         }
         let placeholder = self.convs.get(&conv_id).map(|c| {
-            if c.is_channel() { format!("Message #{}", c.name) } else { format!("Message {}", self.title(c)) }
+            if c.is_channel() {
+                tr!("Message #{channel}", channel = c.name)
+            } else {
+                tr!("Message {name}", name = self.title(c))
+            }
         });
         self.composer.update(cx, |composer, cx| {
             composer.set_placeholder(placeholder.unwrap_or_default(), cx);

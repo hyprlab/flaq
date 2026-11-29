@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 00:12+0000\n"
+"POT-Creation-Date: 2026-11-29 00:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,4 +15,1121 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
+
+#: clients/desktop/src/app.rs:197
+msgid "This server signed you out. Sign in again."
+msgstr ""
+
+#: clients/desktop/src/app.rs:267
+msgid "Opening your messages…"
+msgstr ""
+
+#: clients/desktop/src/app.rs:270
+msgid "Try again"
+msgstr ""
+
+#: clients/desktop/src/app.rs:273
+#, python-brace-format
+msgid "Couldn't open {server}: {err}"
+msgstr ""
+
+#: clients/desktop/src/app_connects.rs:21
+msgid "Remove"
+msgstr ""
+
+#: clients/desktop/src/app_connects.rs:41
+msgid "Flaq's own, built in"
+msgstr ""
+
+#: clients/desktop/src/app_connects.rs:80
+msgid "Checking…"
+msgstr ""
+
+#: clients/desktop/src/app_connects.rs:80
+msgid "Add"
+msgstr ""
+
+#: clients/desktop/src/app_connects.rs:87
+msgid ""
+"Typing a server's name where its address goes looks it up on these, in this order. Invite links "
+"already say which Connect they are on."
+msgstr ""
+
+#: clients/desktop/src/app_connects.rs:96
+msgid "Add a Connect"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:28
+msgid "Appearance"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:29
+msgid "Servers"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:30
+msgid "Flaq Connect"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:31
+msgid "About"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:37
+msgid "Light"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:37
+msgid "Dark"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:37
+msgid "System"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:87
+msgid "Theme"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:91
+msgid "For every server in this app. System follows this computer."
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:98
+msgid "Connected"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:99 clients/desktop/src/new_dm.rs:111
+msgid "Opening…"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:100
+msgid "Signed out: sign in again from the rail"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:108 clients/desktop/src/me_menu.rs:189
+msgid "Server admin"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:134 clients/desktop/src/settings_view.rs:176
+msgid "Sign out"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:145
+msgid "The Flaq servers this app is signed in to, in the rail's order."
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:147 clients/desktop/src/servers.rs:162
+msgid "Add a server"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:162
+msgid "Flaq for desktop"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:164
+#, python-brace-format
+msgid "Version {version}"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:165
+msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:173 clients/desktop/src/servers.rs:178
+msgid "App settings"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:173
+msgid "For every server"
+msgstr ""
+
+#: clients/desktop/src/composer.rs:178
+msgid "Also send to the conversation"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:35
+#, python-brace-format
+msgid "{n} byte"
+msgid_plural "{n} bytes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/composer_files.rs:112
+msgid "Uploading…"
+msgstr ""
+
+#: clients/desktop/src/emoji_picker.rs:70
+msgid "Search emoji"
+msgstr ""
+
+#: clients/desktop/src/emoji_picker.rs:137
+msgid "No emoji match that."
+msgstr ""
+
+#: clients/desktop/src/emoji_picker.rs:147 clients/desktop/src/settings.rs:43
+msgid "Emoji"
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:30
+msgid "Threads you start or reply to show here."
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:31
+msgid "Mentions of you and reactions to your messages show here."
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:33
+msgid "Nothing found. Searches look at messages your keys open: words, and the beginnings of words."
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:35
+msgid "Messages you save show here."
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:36
+msgid "Saved"
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:80
+msgid "Mentioned you"
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
+#: clients/desktop/src/messages.rs:92 clients/desktop/src/messages.rs:141
+#: clients/desktop/src/notifications.rs:62
+msgid "Someone"
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:83
+#, python-brace-format
+msgid "{name} reacted"
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:138
+msgid "Thread"
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:86
+#, python-brace-format
+msgid "{n} new reply"
+msgid_plural "{n} new replies"
+msgstr[0] ""
+msgstr[1] ""
+
+#. from:, in:, has:, before:, after: and on: are typed as they are, in any language.
+#: clients/desktop/src/lists_view.rs:197
+msgid ""
+"Type what to find and press Enter. Words match their beginnings too; from:, in:, has:, before:, "
+"after: and on: narrow it."
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:296
+#: clients/desktop/src/settings_view.rs:187 clients/desktop/src/views.rs:160
+msgid "Loading…"
+msgstr ""
+
+#: clients/desktop/src/lists_view.rs:217
+msgid "Nothing matches."
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:111
+msgid "Away"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:113
+msgid "Active"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:125
+msgid "Set a status…"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:146 clients/desktop/src/status_dialog.rs:26
+#: clients/desktop/src/status_dialog.rs:35
+msgid "30 minutes"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:147 clients/desktop/src/status_dialog.rs:25
+#: clients/desktop/src/status_dialog.rs:36
+msgid "1 hour"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:148
+msgid "2 hours"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:149
+#, python-brace-format
+msgid "Until tomorrow, {time}"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:152
+msgid "Resume notifications"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:178
+#, python-brace-format
+msgid "Paused until {time}"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:179
+msgid "Pause notifications"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:201
+msgid "Clear status"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:213
+msgid "Set yourself active"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:213
+msgid "Set yourself away"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:222
+msgid "Account settings"
+msgstr ""
+
+#: clients/desktop/src/members.rs:48
+msgid "this person"
+msgstr ""
+
+#: clients/desktop/src/members.rs:89
+msgid "This person"
+msgstr ""
+
+#: clients/desktop/src/members.rs:92
+#, python-brace-format
+msgid "{name}'s keys changed in a way that isn't expected. Check your security code with them."
+msgstr ""
+
+#: clients/desktop/src/members.rs:99 clients/desktop/src/security_dialog.rs:42
+#, python-brace-format
+msgid "{name}'s security code changed, usually because their password was reset."
+msgstr ""
+
+#: clients/desktop/src/members.rs:149
+msgid "Add someone by name or @handle"
+msgstr ""
+
+#: clients/desktop/src/members.rs:244
+msgid "Owner"
+msgstr ""
+
+#: clients/desktop/src/members.rs:246
+msgid "Admin"
+msgstr ""
+
+#: clients/desktop/src/members.rs:266 clients/desktop/src/views.rs:173
+#: clients/desktop/src/workspace.rs:215
+#, python-brace-format
+msgid "{name} (you)"
+msgstr ""
+
+#: clients/desktop/src/members.rs:303
+msgid "Add people"
+msgstr ""
+
+#: clients/desktop/src/members.rs:307
+msgid "Members"
+msgstr ""
+
+#: clients/desktop/src/message_dialogs.rs:76
+msgid "A message needs some text. To remove it, delete it instead."
+msgstr ""
+
+#: clients/desktop/src/message_dialogs.rs:109 clients/desktop/src/message_dialogs.rs:179
+#: clients/desktop/src/sign_in_view.rs:135 clients/desktop/src/status_dialog.rs:211
+msgid "Cancel"
+msgstr ""
+
+#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/settings_view.rs:36
+#: clients/desktop/src/status_dialog.rs:189
+msgid "Saving…"
+msgstr ""
+
+#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/status_dialog.rs:189
+msgid "Save"
+msgstr ""
+
+#: clients/desktop/src/message_dialogs.rs:128
+msgid "Edit message"
+msgstr ""
+
+#: clients/desktop/src/message_dialogs.rs:180
+msgid "Deleting…"
+msgstr ""
+
+#: clients/desktop/src/message_dialogs.rs:180 clients/desktop/src/msgbar.rs:40
+msgid "Delete"
+msgstr ""
+
+#: clients/desktop/src/message_dialogs.rs:188
+msgid "Delete this message for everyone? This can't be undone."
+msgstr ""
+
+#: clients/desktop/src/message_dialogs.rs:191
+msgid "Delete message"
+msgstr ""
+
+#: clients/desktop/src/message_files.rs:73
+#, python-brace-format
+msgid "Couldn't open the file: {error}"
+msgstr ""
+
+#: clients/desktop/src/message_files.rs:112
+#, python-brace-format
+msgid "Save {name} to Downloads"
+msgstr ""
+
+#: clients/desktop/src/messages.rs:51 clients/desktop/src/messages.rs:205
+#, python-brace-format
+msgid "{n} reply"
+msgid_plural "{n} replies"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/messages.rs:52
+#, python-brace-format
+msgid "Last reply {when}"
+msgstr ""
+
+#: clients/desktop/src/messages.rs:83
+msgid "This message will appear when another member's app is online to share its key."
+msgstr ""
+
+#: clients/desktop/src/messages.rs:85
+msgid "This message couldn't be verified, so it isn't shown."
+msgstr ""
+
+#: clients/desktop/src/messages.rs:86
+msgid "This message was deleted."
+msgstr ""
+
+#: clients/desktop/src/messages.rs:152
+msgid "(edited)"
+msgstr ""
+
+#: clients/desktop/src/msgbar.rs:37
+msgid "Reply in thread"
+msgstr ""
+
+#: clients/desktop/src/msgbar.rs:38 clients/desktop/src/reactions.rs:98
+msgid "Add a reaction"
+msgstr ""
+
+#: clients/desktop/src/msgbar.rs:39
+msgid "Edit"
+msgstr ""
+
+#. an example of a channel's name, in lower case.
+#: clients/desktop/src/new_channel.rs:37
+msgid "plans"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:38
+msgid "What it's for (optional)"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:57
+msgid "Give the channel a name."
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:93
+msgid "Private"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:98
+msgid "Only the people added can find it and read it."
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:104
+msgid "Creating…"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:104
+msgid "Create channel"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:109
+msgid "Name"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:110
+msgid "Purpose"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:127 clients/desktop/src/views.rs:222
+msgid "New channel"
+msgstr ""
+
+#: clients/desktop/src/new_dm.rs:42
+msgid "A name or @handle"
+msgstr ""
+
+#: clients/desktop/src/new_dm.rs:107
+msgid "A group message has at most nine people, you included."
+msgstr ""
+
+#: clients/desktop/src/new_dm.rs:111
+msgid "Start"
+msgstr ""
+
+#: clients/desktop/src/new_dm.rs:117 clients/desktop/src/views.rs:205
+msgid "No one matches."
+msgstr ""
+
+#: clients/desktop/src/new_dm.rs:122
+msgid "To"
+msgstr ""
+
+#: clients/desktop/src/new_dm.rs:141
+msgid "New message"
+msgstr ""
+
+#: clients/desktop/src/notifications.rs:68
+#, python-brace-format
+msgid "Shared a file"
+msgid_plural "Shared {n} files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. a notification's text, in a conversation of more than two: who said what.
+#: clients/desktop/src/notifications.rs:75
+#, python-brace-format
+msgid "{name}: {message}"
+msgstr ""
+
+#: clients/desktop/src/pane.rs:61 clients/desktop/src/security_dialog.rs:162
+msgid "Security code"
+msgstr ""
+
+#: clients/desktop/src/reactions.rs:34
+#, python-brace-format
+msgid "{names} reacted with {emoji}"
+msgstr ""
+
+#: clients/desktop/src/reactions.rs:111
+msgid "Insert an emoji"
+msgstr ""
+
+#. a mention of someone this app doesn't know, after an @.
+#: clients/desktop/src/rich.rs:66
+msgid "someone"
+msgstr ""
+
+#. a link to a channel you can't see, after a #, written as a channel's name is.
+#: clients/desktop/src/rich.rs:71
+msgid "private-channel"
+msgstr ""
+
+#: clients/desktop/src/security_dialog.rs:34
+#, python-brace-format
+msgid ""
+"{name}'s keys changed in a way that isn't expected. Compare this code with them before trusting "
+"new messages."
+msgstr ""
+
+#: clients/desktop/src/security_dialog.rs:40
+#, python-brace-format
+msgid "You and {name} compared this code and it matched."
+msgstr ""
+
+#: clients/desktop/src/security_dialog.rs:95
+#, python-brace-format
+msgid "Couldn't make the code: {error}"
+msgstr ""
+
+#: clients/desktop/src/security_dialog.rs:138
+#, python-brace-format
+msgid ""
+"Compare this code with {name} in person or on a call. If it's the same on both screens, nobody "
+"else can read what you send each other, not even the server."
+msgstr ""
+
+#: clients/desktop/src/security_dialog.rs:150
+msgid "Making the code…"
+msgstr ""
+
+#: clients/desktop/src/security_dialog.rs:155
+msgid "Close"
+msgstr ""
+
+#: clients/desktop/src/security_dialog.rs:158
+msgid "Mark as verified"
+msgstr ""
+
+#: clients/desktop/src/servers.rs:28
+#, python-brace-format
+msgid "via {connect}"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:39
+msgid "Profile"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:40
+msgid "Notifications"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:41
+msgid "Account"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:42
+msgid "Devices"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:83
+msgid "A few words about you"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:160
+msgid "Enter your current password."
+msgstr ""
+
+#: clients/desktop/src/settings.rs:176
+msgid "Password changed. Your other apps were signed out."
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:29
+msgid "Your account"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:31
+msgid "This server"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:36
+msgid "Save changes"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:42 clients/desktop/src/sign_in_view.rs:84
+msgid "Full name"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:43
+msgid "Username"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:44
+msgid "Title"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:50 clients/desktop/src/sign_in_view.rs:85
+#: clients/desktop/src/sign_in_view.rs:89
+msgid "Email"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:52
+msgid "You sign in with it. It can't be changed here."
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:63
+msgid "Changing…"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:63
+msgid "Change password"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:72
+msgid ""
+"Your password unlocks your messages on every device, and never leaves this computer. Changing it "
+"signs your other apps out; they sign in again with the new one."
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:75
+msgid "Current password"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:76
+msgid "New password"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:77
+msgid "New password again"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:89
+msgid "All new messages"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:89
+msgid "Every message in your conversations, as it arrives."
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:92
+msgid "Mentions and direct messages"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:93
+msgid "When someone names you, calls on everyone, or writes to you directly."
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:95
+msgid "Nothing"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:95
+msgid "No notifications from this server."
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:137
+msgid "On this server, notify me about:"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:141
+msgid ""
+"A conversation's own setting, where one is set, wins over this. Pausing notifications from the "
+"menu under your name stops them all for a while."
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:150
+#, python-brace-format
+msgid "Last used {when}"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:152
+#, python-brace-format
+msgid "Signed in {day}"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:164
+msgid "This app"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:193
+msgid ""
+"Your server is too old to say which of these is this app. Ask its admin to update it to sign them"
+" out here."
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:203
+msgid "The apps signed in to your account. Signing one out removes its keys from it."
+msgstr ""
+
+#: clients/desktop/src/sidebar.rs:123 clients/desktop/src/views.rs:37
+msgid "Channels"
+msgstr ""
+
+#: clients/desktop/src/sidebar.rs:125
+msgid "Direct messages"
+msgstr ""
+
+#: clients/desktop/src/sign_in.rs:61
+#, python-brace-format
+msgid "Flaq desktop on {computer}"
+msgstr ""
+
+#. an example of a person's full name.
+#: clients/desktop/src/sign_in.rs:85
+msgid "Ada Lovelace"
+msgstr ""
+
+#: clients/desktop/src/sign_in.rs:148
+msgid "Enter your server's address."
+msgstr ""
+
+#: clients/desktop/src/sign_in.rs:191
+msgid "Enter your full name."
+msgstr ""
+
+#: clients/desktop/src/sign_in.rs:194
+msgid "Enter your email."
+msgstr ""
+
+#: clients/desktop/src/sign_in.rs:197
+msgid "Enter your password."
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:14
+msgid "This server isn't taking new accounts. If you don't have one, ask its admin to add you."
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:58 clients/desktop/src/sign_in_view.rs:103
+msgid "Create account"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:59 clients/desktop/src/sign_in_view.rs:101
+msgid "Sign in"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:64
+msgid "Add a server by its address or invite link."
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:66
+msgid "Enter your server's address or invite link."
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:71
+msgid "Server"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:86 clients/desktop/src/sign_in_view.rs:89
+msgid "Password"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:87
+msgid "Password again"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:99
+msgid "Continue"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:100
+msgid "Looking…"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:102
+msgid "Signing in…"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:104
+msgid "Creating your account…"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:130
+msgid "Use another server"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:25
+msgid "Having a meal"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:26
+msgid "On the road"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:27
+msgid "Gaming"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:27 clients/desktop/src/status_dialog.rs:37
+msgid "4 hours"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:28
+msgid "Under the weather"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:28 clients/desktop/src/status_dialog.rs:38
+#: clients/desktop/src/time.rs:19
+msgid "Today"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:29
+msgid "On vacation"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:29 clients/desktop/src/status_dialog.rs:34
+msgid "Don't clear"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:39
+msgid "This week"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:70
+msgid "What's your status?"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:86
+#, python-brace-format
+msgid "Until {time}"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:155
+msgid "For example"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:182
+msgid "Clear after"
+msgstr ""
+
+#: clients/desktop/src/status_dialog.rs:230
+msgid "Set a status"
+msgstr ""
+
+#: clients/desktop/src/thread.rs:34
+msgid "Reply…"
+msgstr ""
+
+#: clients/desktop/src/thread.rs:121
+msgid "Following"
+msgstr ""
+
+#: clients/desktop/src/thread.rs:121
+msgid "Follow"
+msgstr ""
+
+#: clients/desktop/src/time.rs:21
+msgid "Yesterday"
+msgstr ""
+
+#: clients/desktop/src/time.rs:33
+msgid "now"
+msgstr ""
+
+#. minutes ago, as short as it can be ("5m").
+#: clients/desktop/src/time.rs:35
+#, python-brace-format
+msgid "{n}m"
+msgstr ""
+
+#. hours ago, as short as it can be ("3h").
+#: clients/desktop/src/time.rs:37
+#, python-brace-format
+msgid "{n}h"
+msgstr ""
+
+#: clients/desktop/src/ui.rs:75
+msgid "Not in the desktop app yet"
+msgstr ""
+
+#: clients/desktop/src/views.rs:34
+msgid "Threads"
+msgstr ""
+
+#: clients/desktop/src/views.rs:35
+msgid "Activity"
+msgstr ""
+
+#: clients/desktop/src/views.rs:38
+msgid "People"
+msgstr ""
+
+#: clients/desktop/src/views.rs:44
+msgid "Search threads"
+msgstr ""
+
+#: clients/desktop/src/views.rs:45
+msgid "Search activity"
+msgstr ""
+
+#: clients/desktop/src/views.rs:46
+msgid "Search saved"
+msgstr ""
+
+#: clients/desktop/src/views.rs:47
+msgid "Search channels"
+msgstr ""
+
+#: clients/desktop/src/views.rs:48
+msgid "Search people"
+msgstr ""
+
+#. from:, in:, has: and before: are typed as they are, in any language.
+#: clients/desktop/src/views.rs:50
+msgid "Words to find, and from:@name in:#channel has:file before:2026-01-01"
+msgstr ""
+
+#: clients/desktop/src/views.rs:123
+msgid "Joined"
+msgstr ""
+
+#: clients/desktop/src/views.rs:125
+msgid "Join"
+msgstr ""
+
+#: clients/desktop/src/views.rs:154
+#, python-brace-format
+msgid "{n} member"
+msgid_plural "{n} members"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/views.rs:167
+msgid "No channels match."
+msgstr ""
+
+#: clients/desktop/src/views.rs:213
+msgid "Search"
+msgstr ""
+
+#: clients/desktop/src/workspace.rs:226
+#, python-brace-format
+msgid "Message #{channel}"
+msgstr ""
+
+#: clients/desktop/src/workspace.rs:228
+#, python-brace-format
+msgid "Message {name}"
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:32
+msgid "Can't reach the server. Check the address and your connection."
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:38
+#, python-brace-format
+msgid "Something went wrong talking to the server: {err}"
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:53
+msgid "That isn't a server address. It looks like chat.example.com."
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:58
+msgid "The server's answer didn't make sense. Is this a Flaq server?"
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:212
+msgid "That isn't a Flaq server or a Flaq Connect address."
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:259
+msgid "You've been signed out. Sign in again."
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:260
+msgid "That isn't there, or this isn't a Flaq server."
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:261
+msgid "Too many attempts. Wait a minute and try again."
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:262
+#, python-brace-format
+msgid "The server answered {status}."
+msgstr ""
+
+#: crates/flaq-core/src/keyring.rs:260
+msgid "This conversation's key didn't open."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:43
+#, python-brace-format
+msgid "{host} isn't a Flaq Connect."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:49
+#, python-brace-format
+msgid "Can't reach {host}."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:146
+#, python-brace-format
+msgid "Couldn't open a local connection: {err}"
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:206
+msgid "The connection to the server dropped. Try again."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:248
+msgid "The server"
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:252
+msgid "The server's key is malformed."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:300
+#, python-brace-format
+msgid "Can't reach {name} from this network."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:364
+#, python-brace-format
+msgid "Can't reach {connect} to find {name}."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:368
+#, python-brace-format
+msgid "{name} is offline."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:370
+#, python-brace-format
+msgid "{name} takes people by invite only. Ask its admin for an invite link."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:372
+#, python-brace-format
+msgid "{name} didn't let this app in."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:377
+msgid "The Connect's answer was malformed."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:378
+msgid "The answer didn't come from the server."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:475
+#, python-brace-format
+msgid "No server goes by {name} on {connect}."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:482
+#, python-brace-format
+msgid "{connect} answered with something else."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:490
+#, python-brace-format
+msgid "{connect} doesn't list that server."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:494
+msgid "The server's record doesn't check out, so it can't be trusted."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:501
+msgid "That isn't an invite link: it should end in a server's name, or /s/ and its id."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:526
+#, python-brace-format
+msgid "None of your Flaq Connects lists a server called {name}."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:537
+msgid "That invite led to another Connect, not a Flaq server."
+msgstr ""
+
+#: crates/flaq-core/src/session.rs:51
+msgid ""
+"This server's identity changed since you added it, so it may not be the same server. Ask its "
+"admin: if they set it up again, sign out of it and add it again."
+msgstr ""
+
+#: crates/flaq-core/src/session.rs:105
+msgid "Your keys couldn't be opened with that password."
+msgstr ""
+
+#: crates/flaq-core/src/session.rs:115
+msgid "The server didn't number the new keys."
+msgstr ""
+
+#: crates/flaq-core/src/session.rs:126
+#, python-brace-format
+msgid "Passwords need at least {n} character."
+msgid_plural "Passwords need at least {n} characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/flaq-core/src/session.rs:132
+msgid "Passwords don't match."
+msgstr ""
+
+#: crates/flaq-core/src/session.rs:170
+msgid "Your current password isn't right."
+msgstr ""
+
+#: crates/flaq-core/src/trust.rs:159
+msgid "They have no keys yet."
+msgstr ""
+
+#: crates/flaq-core/src/uploads.rs:128
+msgid "That file's key is malformed."
+msgstr ""
 

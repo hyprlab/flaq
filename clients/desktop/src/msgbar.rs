@@ -31,12 +31,13 @@ impl Action {
         }
     }
 
+    /// Marked with tr_noop!: the button's id as it is, its tooltip translated.
     fn tip(self) -> &'static str {
         match self {
-            Action::Reply => "Reply in thread",
-            Action::React => "Add a reaction",
-            Action::Edit => "Edit",
-            Action::Delete => "Delete",
+            Action::Reply => tr_noop!("Reply in thread"),
+            Action::React => tr_noop!("Add a reaction"),
+            Action::Edit => tr_noop!("Edit"),
+            Action::Delete => tr_noop!("Delete"),
         }
     }
 }
@@ -89,7 +90,7 @@ pub fn toolbar(ws: &Workspace, row: &Row, in_thread: bool, p: &Palette) -> Optio
             .rounded(px(8.))
             .cursor_pointer()
             .hover(move |s| s.bg(hover))
-            .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(act.tip()).build(window, cx))
+            .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tr_dyn!(act.tip())).build(window, cx))
             .on_click(move |_, window, cx| {
                 let _ = weak.update(cx, |ws, cx| ws.act_on(act, &m, window, cx));
             })

@@ -70,7 +70,7 @@ impl Workspace {
                         Fetch::View => cx.open_with_system(&path),
                         Fetch::Keep => cx.reveal_path(&path),
                     },
-                    Err(err) => this.error = Some(format!("Couldn't open the file: {}", err.message)),
+                    Err(err) => this.error = Some(tr!("Couldn't open the file: {error}", error = err.message)),
                 }
                 cx.notify();
             });
@@ -109,7 +109,7 @@ fn card(ws: &Workspace, f: &FileEntry, p: &Palette) -> Div {
         _ => "file",
     };
     let (weak, entry, hover) = (ws.weak.clone(), f.clone(), p.hover);
-    let tip = format!("Save {} to Downloads", f.name);
+    let tip = tr!("Save {name} to Downloads", name = f.name);
     div().child(
         div()
             .id(("file", f.id as u64))

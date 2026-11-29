@@ -193,8 +193,8 @@ impl FlaqApp {
                 self.pin_id(server, &ws.read(cx).server.id);
                 self.accounts[ix].state = State::Ready(ws);
             }
-            Err(err) if err.to_string().contains("signed out") => {
-                self.ask_again(server, Some("This server signed you out. Sign in again.".into()), window, cx);
+            Err(err) if err.downcast_ref::<flaq_core::api::ApiError>().is_some_and(|e| e.is(401)) => {
+                self.ask_again(server, Some(tr!("This server signed you out. Sign in again.")), window, cx);
             }
             Err(err) => self.accounts[ix].state = State::Failed(err.to_string()),
         }
@@ -264,12 +264,17 @@ impl FlaqApp {
         match &account.state {
             State::Ready(ws) => (ws.clone().into_any_element(), false),
             State::SignIn(view) => (view.clone().into_any_element(), true),
-            State::Opening => (notice(p, "Opening your messages…".into()).into_any_element(), true),
+            State::Opening => (notice(p, tr!("Opening your messages…")).into_any_element(), true),
             State::Failed(err) => {
                 let ix = self.active;
-                let retry = ghost(p, "retry", "Try again")
+                let retry = ghost(p, "retry", tr!("Try again"))
                     .on_click(cx.listener(move |this, _, window, cx| this.retry(ix, window, cx)));
-                (notice(p, format!("Couldn't open {}: {err}", account.server)).child(retry).into_any_element(), true)
+                (
+                    notice(p, tr!("Couldn't open {server}: {err}", server = account.server, err = err))
+                        .child(retry)
+                        .into_any_element(),
+                    true,
+                )
             }
         }
     }

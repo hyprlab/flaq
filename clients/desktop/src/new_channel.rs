@@ -33,8 +33,9 @@ impl Form for NewChannel {
 
 impl NewChannel {
     pub fn new(client: Client, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let name = cx.new(|cx| InputState::new(window, cx).placeholder("plans"));
-        let purpose = cx.new(|cx| InputState::new(window, cx).placeholder("What it's for (optional)"));
+        // Translators: an example of a channel's name, in lower case.
+        let name = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("plans")));
+        let purpose = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("What it's for (optional)")));
         let subs = [&name, &purpose]
             .map(|input| {
                 cx.subscribe(input, |this: &mut Self, _, ev: &InputEvent, cx| {
@@ -53,7 +54,7 @@ impl NewChannel {
         let text = |input: &Entity<InputState>| input.read(cx).value().trim().to_owned();
         let name = text(&self.name).trim_start_matches('#').to_owned();
         if name.is_empty() {
-            self.state.error = Some("Give the channel a name.".into());
+            self.state.error = Some(tr!("Give the channel a name."));
             return cx.notify();
         }
         let body = json!({"name": name, "purpose": text(&self.purpose), "private": self.private, "member_ids": []});
@@ -89,24 +90,24 @@ impl NewChannel {
                     .flex()
                     .flex_col()
                     .gap(px(2.))
-                    .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).child("Private"))
+                    .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).child(tr!("Private")))
                     .child(
                         div()
                             .text_size(px(13.))
                             .text_color(p.muted)
-                            .child("Only the people added can find it and read it."),
+                            .child(tr!("Only the people added can find it and read it.")),
                     ),
             )
     }
 
     fn body(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let label = if self.state.busy { "Creating…" } else { "Create channel" };
+        let label = if self.state.busy { tr!("Creating…") } else { tr!("Create channel") };
         div()
             .flex()
             .flex_col()
             .gap(px(16.))
-            .child(field(p, "NAME", &self.name))
-            .child(field(p, "PURPOSE", &self.purpose))
+            .child(field(p, tr!("Name"), &self.name))
+            .child(field(p, tr!("Purpose"), &self.purpose))
             .child(self.privacy(p, cx))
             .children(self.state.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e)))
             .child(
@@ -123,6 +124,6 @@ impl Render for NewChannel {
         keep_focus(&self.focus, window, cx);
         let p = palette(cx);
         let body = self.body(&p, cx);
-        frame(&p, "New channel", &self.focus, closer(cx), body)
+        frame(&p, tr!("New channel"), &self.focus, closer(cx), body)
     }
 }

@@ -29,13 +29,13 @@ impl ApiError {
 impl From<reqwest::Error> for ApiError {
     fn from(err: reqwest::Error) -> Self {
         let message = if err.is_connect() || err.is_timeout() {
-            "Can't reach the server. Check the address and your connection.".to_owned()
+            tr!("Can't reach the server. Check the address and your connection.")
         } else if err.is_builder() {
-            "That isn't a server address. It looks like chat.example.com.".to_owned()
+            not_an_address()
         } else if err.is_decode() {
-            "The server's answer didn't make sense. Is this a Flaq server?".to_owned()
+            garbled()
         } else {
-            format!("Something went wrong talking to the server: {err}")
+            tr!("Something went wrong talking to the server: {err}", err = err)
         };
         Self { status: err.status().map(|s| s.as_u16()), message }
     }
@@ -48,6 +48,15 @@ impl From<crate::Refused> for ApiError {
 }
 
 pub type ApiResult<T> = Result<T, ApiError>;
+
+fn not_an_address() -> String {
+    tr!("That isn't a server address. It looks like chat.example.com.")
+}
+
+/// What a server says that isn't the JSON asked for.
+fn garbled() -> String {
+    tr!("The server's answer didn't make sense. Is this a Flaq server?")
+}
 
 #[derive(Clone)]
 pub struct Client {
@@ -69,9 +78,21 @@ pub fn normalize_server(input: &str) -> String {
 
 static USER_AGENT: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
+/// A client builder for the servers and Connects: the extra roots, and the
+/// app's language (flaq_i18n::set_language, at start), which they answer
+/// their messages in when they can.
+pub(crate) fn client_builder() -> reqwest::ClientBuilder {
+    let language = flaq_i18n::language().replace('_', "-");
+    let mut headers = reqwest::header::HeaderMap::new();
+    if let Ok(value) = reqwest::header::HeaderValue::from_str(&language) {
+        headers.insert(reqwest::header::ACCEPT_LANGUAGE, value);
+    }
+    extra_roots(reqwest::Client::builder().default_headers(headers))
+}
+
 /// Trusts the roots in the PEM file FLAQ_CONNECT_ROOTS names besides the
 /// system's: for a development Connect or server with its own certificate.
-pub(crate) fn extra_roots(mut builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
+fn extra_roots(mut builder: reqwest::ClientBuilder) -> reqwest::ClientBuilder {
     let pem = std::env::var("FLAQ_CONNECT_ROOTS").ok().and_then(|p| std::fs::read(p).ok());
     for cert in pem.and_then(|pem| reqwest::Certificate::from_pem_bundle(&pem).ok()).unwrap_or_default() {
         builder = builder.add_root_certificate(cert);
@@ -89,7 +110,7 @@ impl Client {
     pub fn new(server: &str, token: Option<String>) -> Self {
         let agent =
             USER_AGENT.get().cloned().unwrap_or_else(|| concat!("flaq-core/", env!("CARGO_PKG_VERSION")).into());
-        let http = extra_roots(reqwest::Client::builder())
+        let http = client_builder()
             .user_agent(agent)
             .connect_timeout(std::time::Duration::from_secs(10))
             .build()
@@ -188,15 +209,14 @@ pub struct Probed {
 }
 
 fn not_flaq() -> ApiError {
-    ApiError::new("That isn't a Flaq server or a Flaq Connect address.")
+    ApiError::new(tr!("That isn't a Flaq server or a Flaq Connect address."))
 }
 
 /// Asks an address what it is (docs/CONNECT.md, "The addresses people type").
 pub async fn probe(typed: &str) -> ApiResult<Probed> {
-    let url = reqwest::Url::parse(&normalize_server(typed))
-        .map_err(|_| ApiError::new("That isn't a server address. It looks like chat.example.com."))?;
+    let url = reqwest::Url::parse(&normalize_server(typed)).map_err(|_| ApiError::new(not_an_address()))?;
     if !matches!(url.scheme(), "https" | "http") || url.host_str().is_none() {
-        return Err(ApiError::new("That isn't a server address. It looks like chat.example.com."));
+        return Err(ApiError::new(not_an_address()));
     }
     let origin = url.origin().ascii_serialization();
     let client = Client::new(&origin, None);
@@ -210,7 +230,7 @@ pub async fn probe(typed: &str) -> ApiResult<Probed> {
         },
         // A server not set up yet says so in its own words.
         Err(err) if err.is(503) => return Err(err),
-        Err(err) if err.status.is_some() || err.message.starts_with("The server's answer") => return Err(not_flaq()),
+        Err(err) if err.status.is_some() || err.message == garbled() => return Err(not_flaq()),
         Err(err) => return Err(err),
     };
     let path = url.path().trim_matches('/').to_owned();
@@ -236,10 +256,10 @@ async fn refusal(resp: reqwest::Response) -> ApiError {
     let status = resp.status();
     let said = resp.json::<Value>().await.ok().and_then(|v| v["error"].as_str().map(str::to_owned));
     let message = said.unwrap_or_else(|| match status {
-        StatusCode::UNAUTHORIZED => "You've been signed out. Sign in again.".to_owned(),
-        StatusCode::NOT_FOUND => "That isn't there, or this isn't a Flaq server.".to_owned(),
-        StatusCode::TOO_MANY_REQUESTS => "Too many attempts. Wait a minute and try again.".to_owned(),
-        s => format!("The server answered {s}."),
+        StatusCode::UNAUTHORIZED => tr!("You've been signed out. Sign in again."),
+        StatusCode::NOT_FOUND => tr!("That isn't there, or this isn't a Flaq server."),
+        StatusCode::TOO_MANY_REQUESTS => tr!("Too many attempts. Wait a minute and try again."),
+        s => tr!("The server answered {status}.", status = s),
     });
     ApiError { status: Some(status.as_u16()), message }
 }

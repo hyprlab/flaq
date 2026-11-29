@@ -33,14 +33,14 @@ pub enum Section {
 pub const ACCOUNT: [Section; 4] = [Section::Profile, Section::Notifications, Section::Account, Section::Devices];
 
 impl Section {
-    /// Its name, icon, and whether the desktop app has it yet.
+    /// Its name (marked with tr_noop!), icon, and whether the desktop app has it yet.
     pub fn about(self) -> (&'static str, &'static str, bool) {
         match self {
-            Section::Profile => ("Profile", "account", true),
-            Section::Notifications => ("Notifications", "bell", true),
-            Section::Account => ("Account", "key", true),
-            Section::Devices => ("Devices", "devices", true),
-            Section::Emoji => ("Emoji", "emoji", false),
+            Section::Profile => (tr_noop!("Profile"), "account", true),
+            Section::Notifications => (tr_noop!("Notifications"), "bell", true),
+            Section::Account => (tr_noop!("Account"), "key", true),
+            Section::Devices => (tr_noop!("Devices"), "devices", true),
+            Section::Emoji => (tr_noop!("Emoji"), "emoji", false),
         }
     }
 }
@@ -73,12 +73,15 @@ impl EventEmitter<SettingsEvent> for Settings {}
 
 impl Settings {
     pub fn new(client: Client, server_label: String, me: User, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let mut input = |value: &str, placeholder: &str| {
-            let (value, placeholder) = (value.to_owned(), placeholder.to_owned());
+        let mut input = |value: &str, placeholder: String| {
+            let value = value.to_owned();
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).default_value(value))
         };
-        let (name, handle, title) =
-            (input(&me.name, ""), input(&me.handle, ""), input(&me.title, "A few words about you"));
+        let (name, handle, title) = (
+            input(&me.name, String::new()),
+            input(&me.handle, String::new()),
+            input(&me.title, tr!("A few words about you")),
+        );
         let passwords = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx).masked(true)));
         let focus = cx.focus_handle();
         focus.focus(window, cx);
@@ -153,11 +156,8 @@ impl Settings {
     /// password here (flaq_core::session::change_password).
     pub fn change_password(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let [current, new, again] = self.passwords.clone().map(|i| i.read(cx).value().to_string());
-        self.error = if current.is_empty() {
-            Some("Enter your current password.".into())
-        } else {
-            password_problem(&new, &again)
-        };
+        self.error =
+            if current.is_empty() { Some(tr!("Enter your current password.")) } else { password_problem(&new, &again) };
         if self.busy || self.error.is_some() {
             return cx.notify();
         }
@@ -173,7 +173,7 @@ impl Settings {
                         for input in &this.passwords {
                             input.update(cx, |i, cx| i.set_value("", window, cx));
                         }
-                        this.notice = Some("Password changed. Your other apps were signed out.".into());
+                        this.notice = Some(tr!("Password changed. Your other apps were signed out."));
                     }
                     Err(err) => this.error = Some(err.message),
                 }
