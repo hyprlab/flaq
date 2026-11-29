@@ -1,7 +1,7 @@
-{# Setting a new password from an emailed link (homes/links.rs). reset.js
-   derives the sign-in secret here, as the apps do, and sends only that. #}
+{# Setting a new password from an emailed link (homes/links.rs). reset.js,
+   the Messaging Server's own, derives the sign-in secret here, as the apps do, and sends only that. #}
 {% extends "card.html" %}
-{% from "macros.html" import field %}
+{% from "macros.html" import field, submit %}
 {% block card %}
     <p class="auth-lede">{{ _("A new password for %(handle)s.", handle=handle) }}</p>
     <p class="hint">{{ _("Your old password is the only key to your messages, so a new one starts a new identity: "
@@ -11,7 +11,7 @@
       {{ field(_("New password"), "password", type="password", autocomplete="new-password") }}
       {{ field(_("New password again"), "confirm", type="password", autocomplete="new-password") }}
       <p class="form-error" role="alert" hidden></p>
-      <button class="btn btn--primary btn--wide" type="submit">{{ _("Set the password") }}</button>
+      {{ submit(_("Set the password"), _("Setting it…")) }}
     </form>
     <p class="auth-alt" data-done hidden>{{ _("Done. Sign in with the new password in the app.") }}</p>
     <script type="module" src="/admin/static/js/reset.js"></script>

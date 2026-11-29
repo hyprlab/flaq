@@ -25,6 +25,7 @@ from . import (
     emoji,
     errors,
     files,
+    forgot,
     gate_api,
     health,
     hiding,
@@ -33,6 +34,7 @@ from . import (
     joining,
     keys,
     lists,
+    mail,
     messages,
     migrations,
     people,
@@ -68,6 +70,7 @@ BLUEPRINTS = (
     turnstile.bp,
     health.bp,
     tokens.bp,
+    forgot.bp,
     home.bp,
     joining.bp,
     conversations.bp,
@@ -83,6 +86,7 @@ BLUEPRINTS = (
     connect.bp,
     gate_api.bp,
     hiding.bp,
+    mail.bp,
 )
 
 

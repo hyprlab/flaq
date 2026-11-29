@@ -5,13 +5,13 @@ in admin.py and turnstile.py, so apps and scripts can use them too.
 
     /admin            the overview: the numbers and how the server runs
     /admin/people     accounts: add, deactivate, reset a password, make admin
-    /admin/settings   sign-up, the largest upload, background work
+    /admin/settings   sign-up, the largest upload, background work, email
     /admin/security   Cloudflare Turnstile on the console's sign-in, and accounts from other homes
 """
 
 from flask import Blueprint, current_app, render_template, url_for
 
-from . import admin, home, instance, serverkey, turnstile
+from . import admin, home, instance, mail, serverkey, turnstile
 from . import connect as connect_settings
 from .auth import registration_open
 from .i18n import N_, _
@@ -76,6 +76,7 @@ def settings():
         inst_worker=int_setting("worker_minutes", current_app.config["WORKER_MINUTES"]),
         inst_upload=int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),
         server=instance.server_json(),
+        mail=mail.settings_json(),
     )
 
 

@@ -28,6 +28,7 @@
 .site-actions { display: flex; flex-direction: column; gap: 10px; }
 .site-note { margin-top: 22px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--faint); text-wrap: balance; }
 .auth-form { display: flex; flex-direction: column; gap: 15px; }
+.auth-card > .hint + .auth-form { margin-top: 16px; }
 .auth-form .cf-turnstile { display: flex; justify-content: center; }
 .auth-alt { text-align: center; margin-top: 20px; font-size: 13.5px; color: var(--muted); }
 .auth-alt a { font-weight: 650; color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }

@@ -4,6 +4,8 @@
 # url_for() that names it. A new route is a new line here.
 / GET site.index
 /.well-known/flaq GET instance.well_known
+/account/reset/<token> GET forgot.page
+/account/reset/<token> POST forgot.reset
 /admin GET admin_pages.overview
 /admin/connect GET admin_pages.connect
 /admin/connect POST connect.save
@@ -14,6 +16,8 @@
 /admin/instance POST admin.instance
 /admin/login GET,POST auth.login
 /admin/logout POST auth.logout
+/admin/mail POST mail.save
+/admin/mail/test POST mail.test
 /admin/people GET admin_pages.people
 /admin/registration POST admin.registration
 /admin/security GET admin_pages.security
@@ -29,6 +33,7 @@
 /admin/users/<int:user_id>/toggle-admin POST admin.toggle_admin
 /api/v1/activity GET lists.activity
 /api/v1/admin/session POST auth.console_session
+/api/v1/auth/forgot POST forgot.forgot
 /api/v1/auth/passport GET joining.challenge
 /api/v1/auth/passport POST joining.join
 /api/v1/auth/prelogin GET tokens.prelogin

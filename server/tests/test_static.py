@@ -45,6 +45,8 @@ def test_every_import_is_a_relative_path_to_a_module_here():
 
 
 ENTRIES = {"/setup": "wizard.js", "/admin/login": "e2e-auth.js", "/admin": "admin.js"}
+# The page an emailed link opens, which test_mail.py loads.
+LINKED = ("reset.js",)
 
 
 def reachable_from(entry: str) -> list[str]:
@@ -72,7 +74,7 @@ def test_each_page_loads_its_own_entry_and_what_it_imports(request, client, csrf
 
 def test_every_module_is_some_pages(client):
     """A module no page reaches is dead code."""
-    used = {name for entry in ENTRIES.values() for name in reachable_from(entry)}
+    used = {name for entry in (*ENTRIES.values(), *LINKED) for name in reachable_from(entry)}
     assert sorted(m.name for m in JS.glob("*.js")) == sorted(used)
 
 

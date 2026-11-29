@@ -1,0 +1,28 @@
+{# Setting a new password from an emailed link (forgot.py). reset.js derives
+   the sign-in secret here, as the apps do, and sends only that. #}
+{% extends "card.html" %}
+{% set entry = "reset.js" %}
+{% block title %}{{ _("Set a new password") }} · {{ app_name }}{% endblock %}
+{% set lede = _("A new password for %(account)s.", account=account) %}
+{% block card %}
+    {% include "partials/auth_head.html" %}
+    <p class="hint">{{ _("Your old password is the only key to your messages, so a new one starts a new identity: "
+      "the people you talk with share their conversations with it again, and see that your security code "
+      "changed. Every device is signed out.") }}</p>
+    <form class="auth-form" data-reset data-email="{{ email }}">
+      <label class="field">
+        <span class="field-label">{{ _("New password") }}</span>
+        <input name="password" type="password" required autofocus autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span class="field-label">{{ _("New password again") }}</span>
+        <input name="confirm" type="password" required autocomplete="new-password">
+      </label>
+      <p class="form-error" role="alert" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit">
+        <span class="btn-label">{{ _("Set the password") }}</span>
+        <span class="btn-busy" hidden><span class="btn-busy-text"></span></span>
+      </button>
+    </form>
+    <p class="auth-alt" data-done hidden>{{ _("Done. Sign in with the new password in the app.") }}</p>
+{% endblock %}

@@ -323,7 +323,8 @@ impl SignIn {
 }
 
 impl SignIn {
-    /// At a Connect that is a home: a link to set a new password, emailed.
+    /// A link to set a new password, emailed: from a Connect that is a
+    /// home, or a server with email set.
     pub fn forgot(&mut self, cx: &mut Context<Self>) {
         let (Some(found), email) = (self.found.as_ref(), Self::value(&self.email, cx)) else { return };
         if email.is_empty() {

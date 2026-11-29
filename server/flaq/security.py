@@ -39,8 +39,9 @@ def to_public_url():
     return redirect(public + request.full_path.rstrip("?"), 307)
 
 
-# Routes a request with no session may POST to: the native apps' sign-in.
-CSRF_EXEMPT = {"tokens.create", "tokens.register", "joining.join"}
+# Routes a request with no session may POST to: the native apps' sign-in,
+# and asking for a link to set a new password.
+CSRF_EXEMPT = {"tokens.create", "tokens.register", "joining.join", "forgot.forgot"}
 
 
 def check_csrf():

@@ -4,6 +4,7 @@
 import { addPerson, loadPeople } from "./admin-people.js";
 import "./admin-connect.js";
 import "./admin-homes.js";
+import "./admin-mail.js";
 import "./admin-server.js";
 import "./turnstile.js";
 import { api } from "./api.js";

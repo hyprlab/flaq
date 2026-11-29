@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 13:47+0000\n"
+"POT-Creation-Date: 2026-11-29 17:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -95,20 +95,20 @@ msgstr ""
 msgid "Only their home, %(home)s, can reset their password."
 msgstr ""
 
-#: server/flaq/admin.py:157
+#: server/flaq/admin.py:153
 msgid "Choose which homes to take accounts from."
 msgstr ""
 
-#: server/flaq/admin.py:163
+#: server/flaq/admin.py:159
 #, python-format
 msgid "%(home)s is not a host name, such as connect.flaq.dev."
 msgstr ""
 
-#: server/flaq/admin.py:177
+#: server/flaq/admin.py:173
 msgid "You cannot change your own admin status."
 msgstr ""
 
-#: server/flaq/admin.py:189
+#: server/flaq/admin.py:185
 msgid "You cannot deactivate your own account."
 msgstr ""
 
@@ -128,7 +128,7 @@ msgstr ""
 msgid "Flaq Connect"
 msgstr ""
 
-#: server/flaq/admin_pages.py:31
+#: server/flaq/admin_pages.py:31 server/flaq/templates/admin/settings.html:63
 msgid "Security"
 msgstr ""
 
@@ -552,6 +552,39 @@ msgstr ""
 msgid "That file was sent. Delete the message to remove it."
 msgstr ""
 
+#: server/flaq/forgot.py:54
+#, python-format
+msgid ""
+"Someone, probably you, asked to set a new password for %(account)s on %(server)s.\n"
+"\n"
+"Set it here: %(link)s\n"
+"\n"
+"Your old password is the only key to your keys, so a new one starts a new identity: the people "
+"you talk with share their conversations with it again, and see that your security code changed. "
+"Every device signed in to the account is signed out. The link works once, within an hour. If it "
+"was not you, ignore this message."
+msgstr ""
+
+#: server/flaq/forgot.py:61
+msgid "Set a new password for Flaq"
+msgstr ""
+
+#: server/flaq/forgot.py:70
+msgid "This server does not send email. Ask its admin to set a new password for you."
+msgstr ""
+
+#: server/flaq/forgot.py:96
+msgid "This link was used already, or is more than an hour old. Ask for a new one in the app."
+msgstr ""
+
+#: server/flaq/forgot.py:97
+msgid "This link has run out"
+msgstr ""
+
+#: server/flaq/forgot.py:113
+msgid "This link was used already, or is more than an hour old."
+msgstr ""
+
 #: server/flaq/hiding.py:45
 msgid "Give the relay's address as its host and port, such as relay.example.com:7443."
 msgstr ""
@@ -597,11 +630,11 @@ msgstr ""
 msgid "That list of servers could not be read."
 msgstr ""
 
-#: server/flaq/instance.py:75
+#: server/flaq/instance.py:77
 msgid "Give the server a name."
 msgstr ""
 
-#: server/flaq/instance.py:79
+#: server/flaq/instance.py:81
 #, python-format
 msgid "A server name has at most %(n)s character."
 msgid_plural "A server name has at most %(n)s characters."
@@ -672,6 +705,37 @@ msgstr ""
 
 #: server/flaq/keys.py:161
 msgid "Say which epoch this is."
+msgstr ""
+
+#: server/flaq/mail.py:148
+msgid "The port is a number, such as 587."
+msgstr ""
+
+#: server/flaq/mail.py:150
+msgid "Choose how to reach the mail server."
+msgstr ""
+
+#: server/flaq/mail.py:152
+msgid "The sender is not an email address."
+msgstr ""
+
+#: server/flaq/mail.py:168
+msgid "Set a mail server and a sender first."
+msgstr ""
+
+#: server/flaq/mail.py:169
+msgid "A test message from Flaq"
+msgstr ""
+
+#: server/flaq/mail.py:171
+msgid ""
+"This server can send email. People who forget their password can ask the app for a link to set a "
+"new one."
+msgstr ""
+
+#: server/flaq/mail.py:176
+#, python-format
+msgid "The mail server said: %(why)s"
 msgstr ""
 
 #: server/flaq/messages.py:140
@@ -797,7 +861,7 @@ msgstr ""
 msgid "That search is too long. Search for fewer words."
 msgstr ""
 
-#: server/flaq/security.py:56
+#: server/flaq/security.py:57
 msgid "Your session expired. Reload the page and try again."
 msgstr ""
 
@@ -1211,7 +1275,7 @@ msgstr ""
 msgid "Create account"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:70 server/flaq/templates/admin/people.html:24
+#: server/flaq/static/js/admin.js:71 server/flaq/templates/admin/people.html:24
 msgid "Creating…"
 msgstr ""
 
@@ -1385,20 +1449,65 @@ msgid ""
 "sent. 0 turns it off. A change takes effect after the current wait."
 msgstr ""
 
+#: server/flaq/templates/admin/settings.html:49 server/flaq/templates/auth/login.html:6
+#: server/flaq/templates/setup.html:41
+msgid "Email"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:50
+msgid ""
+"With a mail server set, people who forget their password can ask the app for a link that sets a "
+"new one. Without one, an admin sets it on the People page."
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:55
+msgid "Mail server"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:59
+msgid "Port"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:65
+msgid "None, for a mail server on this machine"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:71
+msgid "Username"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:75 server/flaq/templates/auth/login.html:12
+#: server/flaq/templates/setup.html:45
+msgid "Password"
+msgstr ""
+
+#: server/flaq/static/js/admin-mail.js:13 server/flaq/templates/admin/settings.html:77
+msgid "Saved. Leave it empty to keep it."
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:80
+msgid "Sender"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:86
+#, python-format
+msgid "Links in email open %(address)s, the address this page was saved from."
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:90
+msgid "Save"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:94
+msgid "Send me a test message"
+msgstr ""
+
 #: server/flaq/templates/auth/login.html:2 server/flaq/templates/auth/login.html:20
 msgid "Sign in"
 msgstr ""
 
 #: server/flaq/templates/auth/login.html:3
 msgid "Sign in to the admin console."
-msgstr ""
-
-#: server/flaq/templates/auth/login.html:6 server/flaq/templates/setup.html:41
-msgid "Email"
-msgstr ""
-
-#: server/flaq/templates/auth/login.html:12 server/flaq/templates/setup.html:45
-msgid "Password"
 msgstr ""
 
 #: server/flaq/templates/auth/login.html:17
@@ -1408,6 +1517,38 @@ msgstr ""
 #: server/flaq/templates/auth/login.html:22
 #, python-format
 msgid "For your messages, use the %(app)s app."
+msgstr ""
+
+#: server/flaq/templates/auth/reset.html:5
+msgid "Set a new password"
+msgstr ""
+
+#: server/flaq/templates/auth/reset.html:6
+#, python-format
+msgid "A new password for %(account)s."
+msgstr ""
+
+#: server/flaq/templates/auth/reset.html:9
+msgid ""
+"Your old password is the only key to your messages, so a new one starts a new identity: the "
+"people you talk with share their conversations with it again, and see that your security code "
+"changed. Every device is signed out."
+msgstr ""
+
+#: server/flaq/templates/auth/reset.html:14
+msgid "New password"
+msgstr ""
+
+#: server/flaq/templates/auth/reset.html:18
+msgid "New password again"
+msgstr ""
+
+#: server/flaq/templates/auth/reset.html:23
+msgid "Set the password"
+msgstr ""
+
+#: server/flaq/templates/auth/reset.html:27
+msgid "Done. Sign in with the new password in the app."
 msgstr ""
 
 #: server/flaq/templates/error.html:7
@@ -1630,6 +1771,22 @@ msgstr ""
 msgid "Accounts stay on this server"
 msgstr ""
 
+#: server/flaq/static/js/admin-mail.js:39
+msgid "Saving…"
+msgstr ""
+
+#: server/flaq/static/js/admin-mail.js:41
+msgid "Mail server saved"
+msgstr ""
+
+#: server/flaq/static/js/admin-mail.js:46
+msgid "Sending…"
+msgstr ""
+
+#: server/flaq/static/js/admin-mail.js:48
+msgid "Test message sent"
+msgstr ""
+
 #: server/flaq/static/js/admin-people.js:22
 msgid "you"
 msgstr ""
@@ -1725,23 +1882,23 @@ msgstr ""
 msgid "Icon removed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:21
+#: server/flaq/static/js/admin.js:22
 msgid "Sign-up is open"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:21
+#: server/flaq/static/js/admin.js:22
 msgid "Sign-up is closed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:29
+#: server/flaq/static/js/admin.js:30
 msgid "Background interval saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:30
+#: server/flaq/static/js/admin.js:31
 msgid "Largest upload saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:74
+#: server/flaq/static/js/admin.js:75
 #, python-format
 msgid "Account created for %(email)s"
 msgstr ""
@@ -1779,6 +1936,10 @@ msgstr ""
 
 #: server/flaq/static/js/e2e-form.js:22
 msgid "Passwords do not match."
+msgstr ""
+
+#: server/flaq/static/js/reset.js:18
+msgid "Setting it…"
 msgstr ""
 
 #: server/flaq/static/js/turnstile.js:26

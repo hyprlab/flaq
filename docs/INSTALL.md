@@ -151,6 +151,13 @@ and which ways in it could check, and the **invite link** is ready to share. A
 There is nothing else to set up for encryption: each person's keys are sealed
 by their own password ([ENCRYPTION.md](ENCRYPTION.md)).
 
+**Email is optional.** With a mail server set under Server settings > Email
+in the console, people who forget their password ask the app for a link
+that sets a new one; send yourself the test message there to check it.
+Links in the email open the address the console was open at when you saved
+it, so save it from the server's public address. Without a mail server, an
+admin sets a new password on the People page.
+
 ### 5. Check it and keep it
 
 ```sh

@@ -46,4 +46,54 @@
     <p class="hint">{{ _("Background work clears statuses whose time is up and removes files that "
       "were uploaded but never sent. 0 turns it off. A change takes effect "
       "after the current wait.") }}</p>
+    <p class="setting-label setting-label--spaced">{{ _("Email") }}</p>
+    <p class="hint">{{ _("With a mail server set, people who forget their password can ask the app for a "
+      "link that sets a new one. Without one, an admin sets it on the People page.") }}</p>
+    <form id="mail-form" class="stack" autocomplete="off">
+      <div class="inst-grid">
+        <label class="field">
+          <span class="field-label">{{ _("Mail server") }}</span>
+          <input name="host" value="{{ mail.host }}" spellcheck="false" placeholder="smtp.example.com">
+        </label>
+        <label class="field">
+          <span class="field-label">{{ _("Port") }}</span>
+          <input name="port" value="{{ mail.port }}" inputmode="numeric" placeholder="587">
+        </label>
+        <label class="field">
+          <span class="field-label">{{ _("Security") }}</span>
+          <select name="security">
+            {% for value, label in [("starttls", "STARTTLS"), ("tls", "TLS"), ("none", _("None, for a mail server on this machine"))] %}
+            <option value="{{ value }}" {{ 'selected' if (mail.security or 'starttls') == value }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">{{ _("Username") }}</span>
+          <input name="username" value="{{ mail.username }}" spellcheck="false">
+        </label>
+        <label class="field">
+          <span class="field-label">{{ _("Password") }}</span>
+          <input name="password" type="password" autocomplete="new-password"
+                 placeholder="{{ _("Saved. Leave it empty to keep it.") if mail.has_password else '' }}">
+        </label>
+        <label class="field">
+          <span class="field-label">{{ _("Sender") }}</span>
+          <input name="from" value="{{ mail.from }}" spellcheck="false" placeholder="Flaq &lt;no-reply@example.com&gt;">
+        </label>
+      </div>
+      {% set links %}<code id="mail-links-address">{{ mail.links }}</code>{% endset %}
+      <p class="hint" id="mail-links" {% if not mail.links %}hidden{% endif %}>
+        {{ _("Links in email open %(address)s, the address this page was saved from.", address=links) }}</p>
+      <p class="form-error" id="mail-error" hidden></p>
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit">
+          <span class="btn-label">{{ _("Save") }}</span>
+          <span class="btn-busy" hidden><span class="btn-busy-text"></span></span>
+        </button>
+        <button class="btn btn--ghost" type="button" id="mail-test" {% if not mail.host %}hidden{% endif %}>
+          <span class="btn-label">{{ _("Send me a test message") }}</span>
+          <span class="btn-busy" hidden><span class="btn-busy-text"></span></span>
+        </button>
+      </div>
+    </form>
 {% endblock %}

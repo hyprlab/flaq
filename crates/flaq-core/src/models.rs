@@ -241,6 +241,9 @@ pub struct ServerInfo {
     pub home: Option<HomeInfo>,
     /// The homes it takes accounts from.
     pub accounts_from: Option<AccountsFrom>,
+    /// Whether "Forgot your password?" emails a link from here.
+    #[serde(default)]
+    pub email_resets: bool,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -264,6 +267,12 @@ impl ServerInfo {
     /// A Connect that is a home, not a server to talk on.
     pub fn is_home_only(&self) -> bool {
         self.kind == "connect"
+    }
+
+    /// Whether a forgotten password can be set again from the app: a
+    /// Connect home emails a link, and so does a server with email set.
+    pub fn resets_by_email(&self) -> bool {
+        self.is_home_only() || self.email_resets
     }
 
     pub fn takes_accounts(&self) -> bool {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 13:47+0000\n"
+"POT-Creation-Date: 2026-11-29 17:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -798,11 +798,11 @@ msgstr ""
 msgid "Enter your password."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:330
+#: clients/desktop/src/sign_in.rs:331
 msgid "Enter your email address first."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:342
+#: clients/desktop/src/sign_in.rs:343
 msgid "If that address has an account here, a link to set a new password is on its way."
 msgstr ""
 

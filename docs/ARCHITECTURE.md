@@ -70,14 +70,16 @@ server/flaq/
   site.py          the public page at /
   admin_pages.py   the admin console's pages under /admin; admin.py has its JSON routes
   auth.py          who is signed in: apps by token, the console by cookie, its sign-in
+  mail.py          the mail server the admin sets, and sending through it
+  forgot.py        a forgotten password, set again by emailed link
   account.py, admin.py, setup.py, turnstile.py, health.py, cli.py
   worker.py        periodic work: expiring statuses, pruning unsent uploads
   i18n.py          translations: _() in the asker's language (TRANSLATING.md)
   static/js/       the browser pages' modules: admin*.js, wizard.js, e2e-auth.js (the
                    console's sign-in), and e2e-identity.js, which derives from a password
   static/css/      tokens, base, pages, console, admin
-  templates/       site (the public page), admin (the console), auth (its sign-in),
-                   setup, error
+  templates/       site (the public page), admin (the console), auth (its sign-in,
+                   and the page that sets a new password), setup, error
 server/gunicorn.conf.py   gevent workers; how many depends on Redis
 server/tests/      pytest; server/tests/browser drives the browser pages in Chromium
 ```

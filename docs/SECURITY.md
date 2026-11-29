@@ -36,10 +36,12 @@ Only the latest stable release receives security fixes.
 
 ## Out of scope
 
-- The app sends no email, so there is no self-service password reset; an
-  admin resets passwords in the admin console, or with `flask reset-password`. A reset
-  makes the person new keys, and their history reopens once another member's app
-  shares it.
+- A forgotten password is set again by emailed link only when the admin has
+  set a mail server; otherwise an admin resets it in the admin console, or
+  with `flask reset-password`. The link is good once, for an hour, and points
+  at the address the admin saved the mail server from, never at one a request
+  names. Either way a reset makes the person new keys, and their history
+  reopens once another member's app shares it.
 - There is no two-factor authentication yet.
 - TLS is the reverse proxy's job.
 - The in-memory sign-in throttle resets when the container restarts, and is

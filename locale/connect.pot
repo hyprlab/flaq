@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 13:47+0000\n"
+"POT-Creation-Date: 2026-11-29 17:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -645,6 +645,10 @@ msgstr ""
 msgid "Set the password"
 msgstr ""
 
+#: connect/src/console/templates/reset.html:14 server/flaq/static/js/reset.js:18
+msgid "Setting it…"
+msgstr ""
+
 #: connect/src/console/templates/reset.html:16
 msgid "Done. Sign in with the new password in the app."
 msgstr ""
@@ -1004,20 +1008,13 @@ msgstr ""
 msgid "Saved"
 msgstr ""
 
-#: connect/src/console/static/console.js:55 connect/src/console/static/reset.js:15
+#: connect/src/console/static/console.js:55 server/flaq/static/js/e2e-form.js:22
 msgid "Passwords do not match."
 msgstr ""
 
 #: connect/src/console/static/console.js:85
 msgid "Copied"
 msgstr ""
-
-#: connect/src/console/static/reset.js:13
-#, python-format
-msgid "Passwords need at least %(n)s character."
-msgid_plural "Passwords need at least %(n)s characters."
-msgstr[0] ""
-msgstr[1] ""
 
 #: server/flaq/static/js/api.js:38
 msgid "The upload failed."
@@ -1034,4 +1031,18 @@ msgstr ""
 #: server/flaq/static/js/api.js:51
 msgid "Something went wrong."
 msgstr ""
+
+#: server/flaq/static/js/e2e-form.js:8
+msgid ""
+"Flaq can only encrypt on a page opened over HTTPS, and this one was opened over plain HTTP. Open "
+"Flaq at its https:// address. If the server does not have one yet, its admin needs to set up "
+"HTTPS first."
+msgstr ""
+
+#: server/flaq/static/js/e2e-form.js:20
+#, python-format
+msgid "Passwords need at least %(n)s character."
+msgid_plural "Passwords need at least %(n)s characters."
+msgstr[0] ""
+msgstr[1] ""
 
