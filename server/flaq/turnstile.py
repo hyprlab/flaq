@@ -53,7 +53,8 @@ def siteverify(secret: str, token: str) -> tuple[bool, str | None]:
     """Ask Cloudflare whether a challenge token is good. Returns (ok, why not),
     the reason written for a person."""
     if not token:
-        return False, _(ERRORS["missing-input-response"])
+        why = ERRORS["missing-input-response"]  # a variable, so the extractor doesn't take the key for text
+        return False, _(why)
     try:
         resp = requests.post(
             VERIFY_URL,

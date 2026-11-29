@@ -102,6 +102,9 @@ def ago(dt: datetime) -> str:
 def init_app(app: Flask, version: str) -> None:
     i18n.init_app(app)
 
+    # A variable, not app.config[...] inside _(), which the extractor would take for text.
+    tagline = app.config["APP_TAGLINE"]
+
     @app.context_processor
     def inject_globals():
         return {
@@ -109,7 +112,7 @@ def init_app(app: Flask, version: str) -> None:
             "turnstile_site_key": (turnstile.config() or {}).get("site_key", ""),
             "allow_registration": auth.registration_open(),
             "app_name": app.config["APP_NAME"],
-            "app_tagline": _(app.config["APP_TAGLINE"]),
+            "app_tagline": _(tagline),
             "source_url": app.config["SOURCE_URL"],
             "app_version": version,
             # The package name, which is also the container name in compose.

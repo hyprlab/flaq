@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 00:34+0000\n"
+"POT-Creation-Date: 2026-11-29 01:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -741,10 +741,6 @@ msgstr ""
 msgid "%(n)sd ago"
 msgstr ""
 
-#: server/flaq/templating.py:112
-msgid "APP_TAGLINE"
-msgstr ""
-
 #: server/flaq/templates/site/index.html:19 server/flaq/tokens.py:69
 msgid "This server isn't taking new accounts. Ask its admin to add you."
 msgstr ""
@@ -753,7 +749,7 @@ msgstr ""
 msgid "Cloudflare doesn't recognize that secret key."
 msgstr ""
 
-#: server/flaq/static/js/turnstile.js:115 server/flaq/turnstile.py:24 server/flaq/turnstile.py:125
+#: server/flaq/static/js/turnstile.js:115 server/flaq/turnstile.py:24 server/flaq/turnstile.py:126
 msgid "Enter the secret key."
 msgstr ""
 
@@ -773,29 +769,25 @@ msgstr ""
 msgid "Cloudflare had an internal error. Try again."
 msgstr ""
 
-#: server/flaq/turnstile.py:56
-msgid "missing-input-response"
-msgstr ""
-
-#: server/flaq/turnstile.py:67
+#: server/flaq/turnstile.py:68
 msgid "Couldn't reach Cloudflare to check the challenge."
 msgstr ""
 
 #. %(codes)s is Cloudflare's own error codes, such as "bad-request".
-#: server/flaq/turnstile.py:76
+#: server/flaq/turnstile.py:77
 #, python-format
 msgid "Cloudflare refused the challenge (%(codes)s)."
 msgstr ""
 
-#: server/flaq/turnstile.py:77
+#: server/flaq/turnstile.py:78
 msgid "Cloudflare refused the challenge."
 msgstr ""
 
-#: server/flaq/static/js/turnstile.js:113 server/flaq/turnstile.py:119
+#: server/flaq/static/js/turnstile.js:113 server/flaq/turnstile.py:120
 msgid "Enter the site key."
 msgstr ""
 
-#: server/flaq/turnstile.py:127
+#: server/flaq/turnstile.py:128
 msgid "That doesn't look like a Turnstile key."
 msgstr ""
 
