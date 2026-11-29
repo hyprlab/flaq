@@ -93,7 +93,7 @@ def test_the_widget_s_own_errors_in_words(page, server):
     page.evaluate("window.__turnstileMode = 'error:110200'")
     turn_on(page)
     expect(page.locator("#ts-error")).to_have_text(
-        "This address isn't in the widget's hostname list. Add 127.0.0.1 to it in the Cloudflare dashboard."
+        "This address is not in the widget's hostname list. Add 127.0.0.1 to it in the Cloudflare dashboard."
     )
     for code, message in [
         ("110100", "Cloudflare does not recognize that site key."),
