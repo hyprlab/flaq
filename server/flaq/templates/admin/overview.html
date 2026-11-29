@@ -1,10 +1,10 @@
 {% extends "admin/base.html" %}
-{% block lede %}<p class="admin-lede">What is on this server and how it runs. Messages and files are
-  end-to-end encrypted: the numbers below are all the server can see of them.</p>{% endblock %}
+{% block lede %}<p class="admin-lede">{{ _("What is on this server and how it runs. Messages and files are "
+  "end-to-end encrypted: the numbers below are all the server can see of them.") }}</p>{% endblock %}
 {% block page %}
     {% set stat_tiles = [
-      ('people', 'People'), ('channels', 'Channels'), ('messages', 'Messages'),
-      ('storage', 'Files'), ('sockets', 'Online now'),
+      ('people', _('People')), ('channels', _('Channels')), ('messages', _('Messages')),
+      ('storage', _('Files')), ('sockets', _('Online now')),
     ] %}
     <dl class="admin-stats" id="admin-stats">
       {% for key, label in stat_tiles %}
@@ -12,13 +12,13 @@
       {% endfor %}
     </dl>
 
-    <p class="setting-label setting-label--spaced">This server</p>
+    <p class="setting-label setting-label--spaced">{{ _("This server") }}</p>
     <dl class="admin-facts">
-      <div class="admin-fact"><dt>Version</dt><dd class="admin-version">{{ app_version }}</dd></div>
+      <div class="admin-fact"><dt>{{ _("Version") }}</dt><dd class="admin-version">{{ app_version }}</dd></div>
       {% for label, value in runtime %}
       <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
       {% endfor %}
-      <div class="admin-fact"><dt>Address for the apps</dt><dd><code>{{ server_address() }}</code></dd></div>
-      <div class="admin-fact"><dt>Server id</dt><dd><code>{{ server_id }}</code></dd></div>
+      <div class="admin-fact"><dt>{{ _("Address for the apps") }}</dt><dd><code>{{ server_address() }}</code></dd></div>
+      <div class="admin-fact"><dt>{{ _("Server id") }}</dt><dd><code>{{ server_id }}</code></dd></div>
     </dl>
 {% endblock %}

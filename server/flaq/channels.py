@@ -11,6 +11,7 @@ import re
 from flask_login import current_user
 
 from . import epochs, events, messaging
+from .i18n import N_, _, ngettext
 from .models import Conversation, Membership, User, db, utcnow
 from .serialize import conversation_json
 from .validation import refuse
@@ -23,14 +24,15 @@ def clean_name(raw) -> str:
     """Channel names as Slack has them: lower case, dashes for spaces."""
     name = re.sub(r"\s+", "-", (raw or "").strip().lower().lstrip("#")) if isinstance(raw, str) else ""
     if not NAME_RE.match(name):
-        refuse("Channel names use lower-case letters, numbers, dashes and underscores, up to 80.")
+        refuse(_("Channel names use lower-case letters, numbers, dashes and underscores, up to 80."))
     return name
 
 
-def id_list(raw, problem: str = "Choose who to add.") -> list[int]:
-    """A list of user ids as the client sends it, or a refusal."""
+def id_list(raw, problem: str = N_("Choose who to add.")) -> list[int]:
+    """A list of user ids as the client sends it, or a refusal with
+    `problem`, a message marked with N_."""
     if not isinstance(raw, list) or not all(type(i) is int for i in raw):
-        refuse(problem)
+        refuse(_(problem))
     return raw
 
 
@@ -41,7 +43,7 @@ def _name_free(name: str, except_id: int | None = None) -> None:
     if except_id:
         clash = clash.filter(Conversation.id != except_id)
     if clash.first() is not None:
-        refuse(f"There is already a channel named #{name}.", 409)
+        refuse(_("There is already a channel named #%(name)s.") % {"name": name}, 409)
 
 
 def conversation_event(conv: Conversation, user_ids=None, kind: str = "conversation.updated") -> None:
@@ -101,7 +103,7 @@ def remove_member(conv: Conversation, user_id: int, by_self: bool = True) -> Non
     if mine is None:
         return
     if conv.is_default and by_self:
-        refuse(f"Everyone is in #{conv.name}. It can't be left.")
+        refuse(_("Everyone is in #%(name)s. It can't be left.") % {"name": conv.name})
     db.session.delete(mine)
     conv.needs_rotation = True  # what follows must be sealed under a key they don't hold
     db.session.commit()
@@ -122,12 +124,19 @@ def join_default_channels(user: User) -> None:
 def open_direct(people) -> Conversation:
     """The direct (two people, or yourself) or group conversation of exactly
     these people and the current user, made if it doesn't exist yet."""
-    ids = sorted(set(id_list(people, "Choose who to message.")) | {current_user.id})
+    ids = sorted(set(id_list(people, N_("Choose who to message."))) | {current_user.id})
     if len(ids) > MAX_GROUP:
-        refuse(f"Group messages hold up to {MAX_GROUP} people. Make a private channel instead.")
+        refuse(
+            ngettext(
+                "Group messages hold up to %(n)s person. Make a private channel instead.",
+                "Group messages hold up to %(n)s people. Make a private channel instead.",
+                MAX_GROUP,
+            )
+            % {"n": MAX_GROUP}
+        )
     found = User.query.filter(User.id.in_(ids), User.is_active.is_(True)).count()
     if found != len(ids):
-        refuse("One of those people isn't on this server any more.", 404)
+        refuse(_("One of those people isn't on this server any more."), 404)
     key = ":".join(str(i) for i in ids)
     conv = Conversation.query.filter_by(dm_key=key).first()
     if conv is None:
@@ -173,7 +182,7 @@ def set_text(conv: Conversation, field: str, raw) -> None:
 
 def archive(conv: Conversation, archived: bool) -> None:
     if conv.is_default and archived:
-        refuse(f"#{conv.name} is where everyone is. It can't be archived.")
+        refuse(_("#%(name)s is where everyone is. It can't be archived.") % {"name": conv.name})
     if archived == (conv.archived_at is not None):
         return
     if not archived:

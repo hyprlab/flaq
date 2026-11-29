@@ -8,6 +8,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from . import access, epochs, people_status
+from .i18n import _
 from .models import ConversationKey, Membership, UserKey, db
 from .validation import json_body, refuse
 
@@ -28,7 +29,7 @@ def identity_json(user) -> dict:
 
 def clean_backup(raw) -> str:
     if not isinstance(raw, str) or not 40 < len(raw) <= MAX_BACKUP:
-        refuse("That key backup is malformed.")
+        refuse(_("That key backup is malformed."))
     return raw
 
 
@@ -52,10 +53,10 @@ def unlock():
     throttle = current_app.extensions["sign_in_throttle"]
     key = (request.remote_addr or "?", current_user.username.lower())
     if throttle.too_many(key):
-        refuse(THROTTLED, 429)
+        refuse(_(THROTTLED), 429)
     if not current_user.check_password(clean_auth(json_body().get("auth"))):
         throttle.record(key)
-        refuse("That password isn't right.", 401)
+        refuse(_("That password isn't right."), 401)
     throttle.clear(key)
     return jsonify(identity_json(current_user))
 
@@ -67,7 +68,7 @@ def make_identity():
     place is never replaced from here: that would strand its keys."""
     user = current_user._get_current_object()
     if user.public_key is not None:
-        refuse("This account already has its keys.", 409)
+        refuse(_("This account already has its keys."), 409)
     data = json_body()
     user.public_key = epochs.clean_public_key(data.get("public_key"))
     user.signing_key = epochs.clean_public_key(data.get("signing_key"))
@@ -149,10 +150,10 @@ def conversation_keys(conv_id):
 def new_epoch(conv_id):
     conv, _mine = access.member_conversation(conv_id)
     if current_user.public_key is None:
-        refuse("Your keys aren't set up yet. Reload the page.", 409)
+        refuse(_("Your keys aren't set up yet. Reload the page."), 409)
     data = json_body()
     if not isinstance(data.get("epoch"), int):
-        refuse("Say which epoch this is.")
+        refuse(_("Say which epoch this is."))
     epochs.rotate(conv, data["epoch"], data.get("envelopes"))
     return jsonify(epoch=conv.current_epoch), 201
 

@@ -9,6 +9,7 @@ import { api } from "./api.js";
 import { formError } from "./dom.js";
 import { newPasswordProblem, working } from "./e2e-form.js";
 import { derive } from "./e2e-identity.js";
+import { _ } from "./i18n.js";
 import { toast, toastError } from "./toast.js";
 
 var regOpen = document.getElementById("reg-open");
@@ -16,7 +17,7 @@ if (regOpen) {
   regOpen.addEventListener("change", function () {
     var open = regOpen.checked;
     api("/admin/registration", { open: open }).then(function (data) {
-      toast(data.open ? "Registration is open" : "Registration is closed");
+      toast(data.open ? _("Registration is open") : _("Registration is closed"));
     }).catch(function (err) {
       regOpen.checked = !open;
       toastError(err);
@@ -24,8 +25,8 @@ if (regOpen) {
   });
 }
 
-[["inst-worker", "worker_minutes", "Background interval saved"],
- ["inst-upload", "max_upload_mb", "Largest upload saved"]].forEach(function (spec) {
+[["inst-worker", "worker_minutes", _("Background interval saved")],
+ ["inst-upload", "max_upload_mb", _("Largest upload saved")]].forEach(function (spec) {
   var input = document.getElementById(spec[0]);
   if (!input) return;
   input.addEventListener("change", function () {
@@ -55,7 +56,7 @@ async function createAccount(e) {
   var error = document.getElementById("au-error"), btn = addForm.querySelector('[type="submit"]');
   formError(error, newPasswordProblem(password));
   if (!error.hidden || btn.disabled) return;
-  working(btn, "Creating…");
+  working(btn, _("Creating…"));
   try {
     var keys = await derive(email, password);
     var data = await api("/admin/users", {
@@ -65,7 +66,7 @@ async function createAccount(e) {
       is_admin: document.getElementById("au-admin").checked
     });
     addPerson(data.user);
-    toast("Account created for " + data.user.email);
+    toast(_("Account created for %(email)s", { email: data.user.email }));
     showAddForm(false);
   } catch (err) {
     formError(error, err.message);

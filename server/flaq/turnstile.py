@@ -10,6 +10,7 @@ auth.py, the Security pane, turnstile.js and the blocks in the auth templates.
 import requests
 from flask import Blueprint, current_app, jsonify, request
 
+from .i18n import N_, _
 from .models import get_setting, set_setting
 from .security import admin_required
 from .validation import json_body, refuse
@@ -17,13 +18,14 @@ from .validation import json_body, refuse
 bp = Blueprint("turnstile", __name__)
 
 VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+# Cloudflare's error codes, as a person reads them (translated where used).
 ERRORS = {
-    "invalid-input-secret": "Cloudflare doesn't recognize that secret key.",
-    "missing-input-secret": "Enter the secret key.",
-    "invalid-input-response": "The challenge answer was not accepted. Try again.",
-    "missing-input-response": "Complete the challenge first.",
-    "timeout-or-duplicate": "The challenge expired. Complete it again.",
-    "internal-error": "Cloudflare had an internal error. Try again.",
+    "invalid-input-secret": N_("Cloudflare doesn't recognize that secret key."),
+    "missing-input-secret": N_("Enter the secret key."),
+    "invalid-input-response": N_("The challenge answer was not accepted. Try again."),
+    "missing-input-response": N_("Complete the challenge first."),
+    "timeout-or-duplicate": N_("The challenge expired. Complete it again."),
+    "internal-error": N_("Cloudflare had an internal error. Try again."),
 }
 
 
@@ -51,7 +53,7 @@ def siteverify(secret: str, token: str) -> tuple[bool, str | None]:
     """Ask Cloudflare whether a challenge token is good. Returns (ok, why not),
     the reason written for a person."""
     if not token:
-        return False, ERRORS["missing-input-response"]
+        return False, _(ERRORS["missing-input-response"])
     try:
         resp = requests.post(
             VERIFY_URL,
@@ -62,14 +64,17 @@ def siteverify(secret: str, token: str) -> tuple[bool, str | None]:
         )
         data = resp.json()
     except (requests.RequestException, ValueError):
-        return False, "Couldn't reach Cloudflare to check the challenge."
+        return False, _("Couldn't reach Cloudflare to check the challenge.")
     if data.get("success"):
         return True, None
     codes = data.get("error-codes") or []
     for code in codes:
         if code in ERRORS:
-            return False, ERRORS[code]
-    return False, "Cloudflare refused the challenge" + (f" ({', '.join(codes)})." if codes else ".")
+            return False, _(ERRORS[code])
+    if codes:
+        # Translators: %(codes)s is Cloudflare's own error codes, such as "bad-request".
+        return False, _("Cloudflare refused the challenge (%(codes)s).") % {"codes": ", ".join(codes)}
+    return False, _("Cloudflare refused the challenge.")
 
 
 def verify_form() -> bool:
@@ -78,7 +83,7 @@ def verify_form() -> bool:
     if keys is None:
         return True
     sent = (request.get_json(silent=True) or {}) if request.is_json else request.form
-    ok, _ = siteverify(keys["secret_key"], str(sent.get("cf-turnstile-response") or ""))
+    ok, _why = siteverify(keys["secret_key"], str(sent.get("cf-turnstile-response") or ""))
     return ok
 
 
@@ -111,15 +116,15 @@ def enable():
     site_key = (data.get("site_key") or "").strip()
     secret_key = (data.get("secret_key") or "").strip()
     if not site_key:
-        refuse("Enter the site key.")
+        refuse(_("Enter the site key."))
     if not secret_key:
         # Blank keeps the secret already in force, so changing only the site
         # key doesn't mean pasting the secret again.
         secret_key = (config() or {}).get("secret_key") or get_setting("turnstile_secret_key") or ""
         if not secret_key:
-            refuse("Enter the secret key.")
+            refuse(_("Enter the secret key."))
     if len(site_key) > 200 or len(secret_key) > 200:
-        refuse("That doesn't look like a Turnstile key.")
+        refuse(_("That doesn't look like a Turnstile key."))
     ok, why = siteverify(secret_key, data.get("token") or "")
     if not ok:
         refuse(why)

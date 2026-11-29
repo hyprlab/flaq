@@ -11,6 +11,7 @@ from flask import Blueprint, Response, abort, current_app, jsonify, request, url
 
 from . import serverkey
 from .auth import registration_open
+from .i18n import _, ngettext
 from .models import get_setting, int_setting, set_setting
 from .people import uploaded_image
 from .security import admin_required
@@ -67,9 +68,16 @@ def icon():
 def rename():
     name = " ".join(str(json_body().get("name") or "").split())
     if not name:
-        refuse("Give the server a name.")
+        refuse(_("Give the server a name."))
     if len(name) > MAX_SERVER_NAME:
-        refuse(f"A server name has at most {MAX_SERVER_NAME} characters.")
+        refuse(
+            ngettext(
+                "A server name has at most %(n)s character.",
+                "A server name has at most %(n)s characters.",
+                MAX_SERVER_NAME,
+            )
+            % {"n": MAX_SERVER_NAME}
+        )
     set_setting("server_name", name)
     return jsonify(server=server_json())
 

@@ -1,6 +1,7 @@
 /* The server's own name and icon on the admin console's Server settings
  * page (instance.py): the apps show them to tell servers apart. */
 import { api, del, upload } from "./api.js";
+import { _ } from "./i18n.js";
 import { toast, toastError } from "./toast.js";
 
 var nameInput = document.getElementById("server-name");
@@ -24,7 +25,7 @@ function rename() {
   api("/admin/server/name", { name: nameInput.value }).then(function (d) {
     nameInput.value = d.server.name;
     draw(d.server);
-    toast("Server name saved");
+    toast(_("Server name saved"));
   }).catch(toastError);
 }
 
@@ -33,10 +34,10 @@ function onIcon(e) {
   if (!file) return;
   var data = new FormData();
   data.append("file", file);
-  label.textContent = "Uploading…";
+  label.textContent = _("Uploading…");
   upload("/admin/server/icon", data).then(function (d) { draw(d.server); }).catch(toastError).finally(function () {
     picker.value = "";
-    label.textContent = "Upload an icon";
+    label.textContent = _("Upload an icon");
   });
 }
 
@@ -44,6 +45,6 @@ if (nameInput) {
   nameInput.addEventListener("change", rename);
   document.getElementById("server-icon-file").addEventListener("change", onIcon);
   document.getElementById("server-icon-remove").addEventListener("click", function () {
-    del("/admin/server/icon").then(function (d) { draw(d.server); toast("Icon removed"); }).catch(toastError);
+    del("/admin/server/icon").then(function (d) { draw(d.server); toast(_("Icon removed")); }).catch(toastError);
   });
 }

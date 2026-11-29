@@ -14,6 +14,7 @@ from flask import Blueprint, current_app, render_template, url_for
 from . import admin, instance, serverkey, turnstile
 from . import connect as connect_settings
 from .auth import registration_open
+from .i18n import N_, _
 from .models import db, int_setting
 from .security import admin_required
 
@@ -21,19 +22,19 @@ bp = Blueprint("admin_pages", __name__, url_prefix="/admin")
 
 #: The console's sections, in rail order: (view, label, icon). The
 #: template draws the rail from this, so a new page is a row here, a view
-#: below and its template in templates/admin/.
+#: below and its template in templates/admin/. Labels are translated in _page.
 SECTIONS = (
-    ("overview", "Overview", "activity"),
-    ("people", "People", "people"),
-    ("settings", "Server settings", "sliders"),
-    ("connect", "Flaq Connect", "link"),
-    ("security", "Security", "security"),
+    ("overview", N_("Overview"), "activity"),
+    ("people", N_("People"), "people"),
+    ("settings", N_("Server settings"), "sliders"),
+    ("connect", N_("Flaq Connect"), "link"),
+    ("security", N_("Security"), "security"),
 )
 
 
 def _page(section: str, **context):
-    title = next(label for name, label, _ in SECTIONS if name == section)
-    nav = [(url_for(f"{bp.name}.{name}"), name, label, icon) for name, label, icon in SECTIONS]
+    title = next(_(label) for name, label, _icon in SECTIONS if name == section)
+    nav = [(url_for(f"{bp.name}.{name}"), name, _(label), icon) for name, label, icon in SECTIONS]
     return render_template(f"admin/{section}.html", nav=nav, section=section, title=title, **context)
 
 
@@ -42,15 +43,16 @@ def _runtime() -> list[tuple[str, str]]:
     redis = type(current_app.extensions["broker"]).__name__ == "RedisBroker"
     dialect = db.engine.dialect.name
     return [
-        ("Database", {"postgresql": "PostgreSQL", "sqlite": "SQLite"}.get(dialect, dialect)),
-        ("Live updates", "Shared through Redis" if redis else "Within one process"),
+        (_("Database"), {"postgresql": "PostgreSQL", "sqlite": "SQLite"}.get(dialect, dialect)),
+        (_("Live updates"), _("Shared through Redis") if redis else _("Within one process")),
         (
-            "Sign-up",
-            "Open: anyone with the address can create an account in the app"
+            _("Sign-up"),
+            _("Open: anyone with the address can create an account in the app")
             if registration_open()
-            else "Closed; admins add people",
+            else _("Closed; admins add people"),
         ),
-        ("Turnstile", "On" if turnstile.status()["on"] else "Off"),
+        # Translators: Turnstile is Cloudflare's product name; On and Off say whether it is in use.
+        ("Turnstile", _("On") if turnstile.status()["on"] else _("Off")),
     ]
 
 

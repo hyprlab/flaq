@@ -16,18 +16,19 @@ from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from . import turnstile
 from .errors import json_error, wants_json
+from .i18n import N_, _
 from .models import ApiToken, User, db, get_setting, utcnow
 from .passwords import clean_auth
-from .validation import email_problem, json_body
+from .validation import EMAIL_TAKEN, email_problem, json_body
 
 bp = Blueprint("auth", __name__)
 
 MAX_FAILURES = 8
 FAILURE_WINDOW = 15 * 60
-THROTTLED = "Too many attempts. Wait a few minutes and try again."
-CHALLENGE_FAILED = "The check that you're a person didn't go through. Try again."
-DEACTIVATED = "This account has been deactivated. Ask an admin of this server to reactivate it."
-NOT_ADMIN = "This sign-in is for the server's admins. For your messages, use the Flaq app."
+THROTTLED = N_("Too many attempts. Wait a few minutes and try again.")
+CHALLENGE_FAILED = N_("The check that you're a person didn't go through. Try again.")
+DEACTIVATED = N_("This account has been deactivated. Ask an admin of this server to reactivate it.")
+NOT_ADMIN = N_("This sign-in is for the server's admins. For your messages, use the Flaq app.")
 
 
 class Throttle:
@@ -69,7 +70,7 @@ def init_app(app: Flask) -> None:
 def load_user(user_id):
     # "7.<password stamp>" (User.get_id): a sign-in from before the
     # password changed is no longer anyone's.
-    raw_id, _, stamp = str(user_id).partition(".")
+    raw_id, _dot, stamp = str(user_id).partition(".")
     try:
         user = db.session.get(User, int(raw_id))
     except ValueError:
@@ -106,7 +107,7 @@ def load_from_token(req):
 
 def unauthorized():
     if wants_json():
-        return json_error("You are signed out. Sign in again.", 401)
+        return json_error(_("You are signed out. Sign in again."), 401)
     return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
 
 
@@ -121,12 +122,12 @@ def registration_open() -> bool:
 def sign_up_problem(name: str | None, username: str) -> str | None:
     """What stops a new account with this name and address, worded for a person."""
     if name is None:
-        return "Enter your full name."
+        return _("Enter your full name.")
     problem = email_problem(username)
     if problem:
         return problem
     if User.find(username):
-        return "An account with that email already exists."
+        return _(EMAIL_TAKEN)
     return None
 
 
@@ -142,7 +143,9 @@ def _refused(message: str, status: int):
     return jsonify(error=message), status
 
 
-NO_SCRIPT = "Flaq needs JavaScript to sign in without sending your password. Turn it on and reload the page."
+NO_SCRIPT = N_(
+    "Flaq needs JavaScript to sign in without sending your password. Turn it on and reload the page."
+)
 
 
 @bp.route("/admin/login", methods=["GET", "POST"])
@@ -154,26 +157,26 @@ def login():
             return redirect(safe_next(request.args.get("next")))
         return render_template("auth/login.html")
     if not request.is_json:
-        flash(NO_SCRIPT, "error")
+        flash(_(NO_SCRIPT), "error")
         return render_template("auth/login.html"), 400
     data = json_body()
     username = str(data.get("username") or "").strip()
     throttle = current_app.extensions["sign_in_throttle"]
     key = (request.remote_addr or "?", username.lower())
     if throttle.too_many(key):
-        return _refused(THROTTLED, 429)
+        return _refused(_(THROTTLED), 429)
     if not turnstile.verify_form():
-        return _refused(CHALLENGE_FAILED, 400)
+        return _refused(_(CHALLENGE_FAILED), 400)
     user = User.find(username)
     if user is None or not user.check_password(clean_auth(data.get("auth"))):
         throttle.record(key)
-        return _refused("Wrong email or password.", 401)
+        return _refused(_("Wrong email or password."), 401)
     throttle.clear(key)
     # Said only to someone who knows the password, so it reveals nothing.
     if not user.is_active:
-        return _refused(DEACTIVATED, 403)
+        return _refused(_(DEACTIVATED), 403)
     if not user.is_admin:
-        return _refused(NOT_ADMIN, 403)
+        return _refused(_(NOT_ADMIN), 403)
     login_user(user, remember=bool(data.get("remember")))
     return jsonify(ok=True, redirect=safe_next(request.args.get("next")))
 
@@ -198,7 +201,7 @@ def console_session():
     """For an admin's app: a link that signs the browser in to the admin
     console, good for a minute, so the app can open it already signed in."""
     if not current_user.is_admin:
-        return _refused("Only admins can open the admin console.", 403)
+        return _refused(_("Only admins can open the admin console."), 403)
     code = _console_codes().dumps({"u": current_user.id, "s": current_user.password_stamp})
     return jsonify(url=url_for("auth.enter", code=code, _external=True))
 
@@ -208,11 +211,13 @@ def enter():
     try:
         claim = _console_codes().loads(request.args.get("code", ""), max_age=CONSOLE_CODE_SECONDS)
     except BadSignature:
-        flash("That link has expired. Open the admin console from the app again, or sign in here.", "error")
+        flash(
+            _("That link has expired. Open the admin console from the app again, or sign in here."), "error"
+        )
         return redirect(url_for("auth.login"))
     user = db.session.get(User, int(claim.get("u", 0)))
     if user is None or not user.is_active or not user.is_admin or user.password_stamp != claim.get("s"):
-        flash("That link no longer works. Sign in here instead.", "error")
+        flash(_("That link no longer works. Sign in here instead."), "error")
         return redirect(url_for("auth.login"))
     login_user(user)
     return redirect(url_for("admin_pages.overview"))

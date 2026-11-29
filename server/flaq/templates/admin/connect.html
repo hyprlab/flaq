@@ -1,100 +1,111 @@
 {% extends "admin/base.html" %}
-{% block lede %}<p class="admin-lede">For a server without a domain of its own, such as one at home.
-  Changes save as you make them.</p>{% endblock %}
+{% block lede %}<p class="admin-lede">{{ _("For a server without a domain of its own, such as one at home.") }}
+  {{ _("Changes save as you make them.") }}</p>{% endblock %}
 {% block page %}
     <label class="check pref-row">
       <input type="checkbox" id="connect-on" {{ 'checked' if connect.on }}>
-      <span><b>List this server on Flaq Connect</b> People add it in the {{ app_name }} app by an invite
-        link instead of an address. Messages, files and sign-ins go straight between the apps and this
-        server; a Connect only helps them find it, and never stores its address.</span>
+      <span><b>{{ _("List this server on Flaq Connect") }}</b> {{ _("People add it in the %(app)s app by an invite "
+        "link instead of an address. Messages, files and sign-ins go straight between the apps and this "
+        "server; a Connect only helps them find it, and never stores its address.", app=app_name) }}</span>
     </label>
 
-    <p class="setting-label setting-label--spaced">Invite link</p>
+    <p class="setting-label setting-label--spaced">{{ _("Invite link") }}</p>
     <div class="field invite-row">
       <input id="connect-invite" readonly value="{{ connect.invite_link }}" spellcheck="false">
-      <button class="btn btn--ghost" type="button" id="connect-copy">{{ icon("link") }}<span>Copy</span></button>
-      <button class="btn btn--ghost" type="button" id="connect-reset">{{ icon("refresh") }}<span>Reset</span></button>
+      <button class="btn btn--ghost" type="button" id="connect-copy">{{ icon("link") }}<span>{{ _("Copy") }}</span></button>
+      <button class="btn btn--ghost" type="button" id="connect-reset">{{ icon("refresh") }}<span>{{ _("Reset") }}</span></button>
     </div>
-    <p class="hint">Anyone with this link can reach this server, then create an account if sign-up is open,
-      or sign in. Reset makes every link given out so far stop working; it also changes by itself whenever
-      someone is deactivated. Apps already signed in keep working either way.</p>
+    <p class="hint">{{ _("Anyone with this link can reach this server, then create an account if sign-up is open, "
+      "or sign in. Reset makes every link given out so far stop working; it also changes by itself whenever "
+      "someone is deactivated. Apps already signed in keep working either way.") }}</p>
 
-    <p class="setting-label setting-label--spaced">Name</p>
+    <p class="setting-label setting-label--spaced">{{ _("Name") }}</p>
     <div class="inst-grid">
       <label class="field">
-        <span class="field-label">Listed as</span>
+        <span class="field-label">{{ _("Listed as") }}</span>
         <input id="connect-name" value="{{ connect.name }}" placeholder="anas-place" spellcheck="false" maxlength="32">
       </label>
       <label class="field">
-        <span class="field-label">Contact for a Connect's operator (optional)</span>
+        <span class="field-label">{{ _("Contact for a Connect's operator (optional)") }}</span>
         <input id="connect-contact" value="{{ connect.contact }}" placeholder="you@example.com" spellcheck="false" maxlength="200">
       </label>
     </div>
-    <p class="hint">A name makes the invite link shorter and easier to say:
-      <code>{{ connect.hosts[0] if connect.hosts else 'connect.example' }}/{{ connect.name or 'anas-place' }}</code>. It is
-      first come, first served on each Connect, and belongs to this server's key. The contact is only for the
-      people who run a Connect, should they need to reach you.</p>
+    {% set example %}<code>{{ connect.hosts[0] if connect.hosts else 'connect.example' }}/{{ connect.name or 'anas-place' }}</code>{% endset %}
+    <p class="hint">{{ _("A name makes the invite link shorter and easier to say: %(example)s. It is "
+      "first come, first served on each Connect, and belongs to this server's key. The contact is only for the "
+      "people who run a Connect, should they need to reach you.", example=example) }}</p>
 
-    <p class="setting-label setting-label--spaced">Who can find it</p>
+    <p class="setting-label setting-label--spaced">{{ _("Who can find it") }}</p>
     <label class="check pref-row">
       <input type="radio" name="connect-access" value="invite" {{ 'checked' if connect.access == 'invite' }}>
-      <span><b>People with an invite link</b> and apps already signed in. Knowing the server's name or id
-        isn't enough to learn its address.</span>
+      {% set who %}<b>{{ _("People with an invite link") }}</b>{% endset %}
+      {# Translators: %(who)s is "People with an invite link", in bold as the choice's name. #}
+      <span>{{ _("%(who)s and apps already signed in. Knowing the server's name or id "
+        "isn't enough to learn its address.", who=who) }}</span>
     </label>
     <label class="check pref-row">
       <input type="radio" name="connect-access" value="public" {{ 'checked' if connect.access == 'public' }}>
-      <span><b>Anyone who knows its name or id</b> They can learn this server's internet address,
-        which for a server at home is the home's.</span>
+      <span><b>{{ _("Anyone who knows its name or id") }}</b> {{ _("They can learn this server's internet address, "
+        "which for a server at home is the home's.") }}</span>
     </label>
 
-    <p class="setting-label setting-label--spaced">Connects</p>
+    <p class="setting-label setting-label--spaced">{{ _("Connects") }}</p>
     <label class="field">
-      <span class="field-label">Listed on, one per line</span>
+      <span class="field-label">{{ _("Listed on, one per line") }}</span>
       <textarea id="connect-hosts" rows="3" spellcheck="false">{{ connect.hosts | join("\n") }}</textarea>
     </label>
-    <p class="hint">More than one keeps the server findable while one is down. A Connect can't change
-      the listing: it is signed with this server's own key, id <code>{{ connect.id }}</code>.</p>
+    {% set id %}<code>{{ connect.id }}</code>{% endset %}
+    <p class="hint">{{ _("More than one keeps the server findable while one is down. A Connect can't change "
+      "the listing: it is signed with this server's own key, id %(id)s.", id=id) }}</p>
 
-    <p class="setting-label setting-label--spaced">Hide my home address</p>
+    <p class="setting-label setting-label--spaced">{{ _("Hide my home address") }}</p>
     <label class="check pref-row">
       <input type="checkbox" id="relay-on" {{ 'checked' if connect.relay.on }}>
-      <span><b>Send everything through a relay</b> Apps reach this server at the relay's address,
-        and only the relay's operator learns the home's. Messages stay end-to-end encrypted: the relay
-        can't read them. Relayed traffic costs the operator, who sets how much an access key may carry a month.</span>
+      <span><b>{{ _("Send everything through a relay") }}</b> {{ _("Apps reach this server at the relay's address, "
+        "and only the relay's operator learns the home's. Messages stay end-to-end encrypted: the relay "
+        "can't read them. Relayed traffic costs the operator, who sets how much an access key may carry a month.") }}</span>
     </label>
     <div class="inst-grid">
       <label class="field">
-        <span class="field-label">Relay address</span>
+        <span class="field-label">{{ _("Relay address") }}</span>
         <input id="relay-addr" value="{{ connect.relay.addr }}" placeholder="relay.example.com:7443" spellcheck="false">
       </label>
       <label class="field">
-        <span class="field-label">Access key</span>
+        <span class="field-label">{{ _("Access key") }}</span>
         <input id="relay-key" type="password" spellcheck="false" maxlength="200"
-               placeholder="{{ 'Saved, ends in ' ~ connect.relay.key_hint if connect.relay.key_hint else 'From the relay\'s operator' }}">
+               placeholder="{{ _("Saved, ends in %(hint)s", hint=connect.relay.key_hint) if connect.relay.key_hint else _("From the relay's operator") }}">
       </label>
     </div>
 
-    <p class="setting-label setting-label--spaced">Status</p>
+    <p class="setting-label setting-label--spaced">{{ _("Status") }}</p>
     {% if connect.gate %}
+    {% set states = {"connecting": _("Connecting"), "listed": _("Listed"), "failed": _("Failed")} %}
     <ul class="gate-status">
       {% for c in connect.gate.connects %}
-      <li><span class="chip {{ '' if c.state == 'listed' else 'chip--muted' }}">{{ c.state | capitalize }}</span>
-        <span>{{ c.host }}{% if c.error %}: {{ c.error }}{% endif %}
-          {%- if c.name and c.name.name %}{% if c.name.ok %}, as {{ c.name.name }}{% else %}; {{ c.name.name }}: {{ c.name.error }}{% endif %}{% endif %}</span></li>
+      {% set where %}{{ c.host }}{% if c.error %}: {{ c.error }}{% endif %}{% endset %}
+      <li><span class="chip {{ '' if c.state == 'listed' else 'chip--muted' }}">{{ states.get(c.state) or c.state | capitalize }}</span>
+        {# Translators: a Connect's host (and why it failed, if it did), then the name the server has there. #}
+        <span>{% if c.name and c.name.name and c.name.ok %}{{ _("%(connect)s, as %(name)s", connect=where, name=c.name.name) }}
+          {%- else %}{{ where }}{% if c.name and c.name.name %}; {{ c.name.name }}: {{ c.name.error }}{% endif %}{% endif %}</span></li>
       {% endfor %}
     </ul>
     {% if connect.gate.relay %}
     <p class="hint">
-      {%- if connect.gate.relay.addr %}Through the relay, at <code>{{ connect.gate.relay.addr }}</code>:
-        {{ (connect.gate.relay.used / 1048576) | round(1) }} MB of {{ (connect.gate.relay.quota / 1048576) | round | int }} MB this month.
-      {%- else %}The relay can't be reached: {{ connect.gate.relay.error or 'not yet' }}. Until it can, the server
-        is listed nowhere, so its address stays hidden.{% endif %}</p>
+      {%- if connect.gate.relay.addr %}{% set addr %}<code>{{ connect.gate.relay.addr }}</code>{% endset %}
+        {{- _("Through the relay, at %(addr)s: %(used)s MB of %(quota)s MB this month.", addr=addr,
+              used=(connect.gate.relay.used / 1048576) | round(1), quota=(connect.gate.relay.quota / 1048576) | round | int) }}
+      {%- else %}{{ _("The relay can't be reached: %(why)s. Until it can, the server "
+        "is listed nowhere, so its address stays hidden.", why=connect.gate.relay.error or _("not yet")) }}{% endif %}</p>
     {% endif %}
     {% set ways = connect.gate.routes | length %}
-    <p class="hint">{{ ways }} way{{ '' if ways == 1 else 's' }} in from the internet checked
-      {%- if ways %}: {{ connect.gate.routes | map(attribute='addr') | join(', ') }}{% endif %}.</p>
+    <p class="hint">
+      {%- if ways %}{{ ngettext("%(num)s way in from the internet checked: %(addrs)s.",
+                               "%(num)s ways in from the internet checked: %(addrs)s.", ways,
+                               addrs=connect.gate.routes | map(attribute='addr') | join(', ')) }}
+      {%- else %}{{ ngettext("%(num)s way in from the internet checked.", "%(num)s ways in from the internet checked.", ways) }}
+      {%- endif %}</p>
     {% else %}
-    <p class="hint">The gate isn't running, so the server isn't listed anywhere yet. It runs beside the
-      server in the Docker image and needs UDP port 4433 forwarded to it.</p>
+    <p class="hint">{{ _("The gate isn't running, so the server isn't listed anywhere yet. It runs beside the "
+      "server in the Docker image and needs UDP port 4433 forwarded to it.") }}</p>
     {% endif %}
 {% endblock %}

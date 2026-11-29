@@ -10,6 +10,7 @@ no seeded account and no default password.
 from flask import Blueprint, Flask, current_app, jsonify, redirect, render_template, request, url_for
 from flask_login import login_user
 
+from .i18n import N_, _
 from .models import User, db, set_setting
 from .passwords import clean_auth
 from .validation import (
@@ -24,7 +25,9 @@ from .validation import (
 
 bp = Blueprint("setup", __name__)
 
-NOT_SET_UP = "This server isn't set up yet. Its admin finishes setting it up in a browser, at its address."
+NOT_SET_UP = N_(
+    "This server isn't set up yet. Its admin finishes setting it up in a browser, at its address."
+)
 
 # What a fresh install may still reach: the wizard, its files, the health check.
 # The gate's own questions too: it starts with the server and waits to be listed.
@@ -61,7 +64,7 @@ def steer_to_setup():
         return None
     if needs_setup():
         if request.path.startswith("/api/") or request.path.startswith("/.well-known/"):
-            return jsonify(error=NOT_SET_UP), 503
+            return jsonify(error=_(NOT_SET_UP)), 503
         return redirect(url_for("setup.wizard"))
     return None
 
@@ -80,7 +83,7 @@ def wizard():
 @bp.route("/setup", methods=["POST"])
 def submit():
     if not needs_setup():
-        refuse("This instance is already set up.", 409)
+        refuse(_("This instance is already set up."), 409)
     data = json_body()
     username = clean_email(data.get("username"))
     check(email_problem(username))
@@ -89,12 +92,12 @@ def submit():
         data.get("worker_minutes", current_app.config["WORKER_MINUTES"]),
         0,
         1440,
-        "The background interval",
+        N_("The background interval"),
         " minutes",
     )
     upload = data.get("max_upload_mb")
     if upload is not None:
-        upload = bounded_int(upload, 1, 4096, "The largest upload", " MB")
+        upload = bounded_int(upload, 1, 4096, N_("The largest upload"), " MB")
 
     admin = User.create(username, auth, name=clean_name(data.get("name")), is_admin=True)
     login_user(admin, remember=True)
@@ -112,7 +115,7 @@ def first_channels() -> None:
     """#general, which everyone joins and can't leave, and #random."""
     from .channels import create_channel, join_default_channels
 
-    create_channel("general", "Announcements and conversation for everyone.", default=True)
-    create_channel("random", "Anything that doesn't fit elsewhere.", default=True)
+    create_channel("general", _("Announcements and conversation for everyone."), default=True)
+    create_channel("random", _("Anything that doesn't fit elsewhere."), default=True)
     for user in User.query.all():
         join_default_channels(user)

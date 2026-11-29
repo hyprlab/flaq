@@ -4,6 +4,7 @@ import { api } from "./api.js";
 import { formError } from "./dom.js";
 import { NOT_SECURE, canDerive, newPasswordProblem, secure, working } from "./e2e-form.js";
 import { derive } from "./e2e-identity.js";
+import { _ } from "./i18n.js";
 
 var steps = Array.prototype.slice.call(document.querySelectorAll(".wiz-step"));
 var dots = Array.prototype.slice.call(document.querySelectorAll(".wiz-dot"));
@@ -43,8 +44,8 @@ if (!secure()) {
 function value(id) { return document.getElementById(id).value; }
 
 function accountProblem() {
-  if (!value("wiz-name").trim()) return "Enter your full name.";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value("wiz-email").trim())) return "Enter a valid email address.";
+  if (!value("wiz-name").trim()) return _("Enter your full name.");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value("wiz-email").trim())) return _("Enter a valid email address.");
   return newPasswordProblem(value("wiz-password"), value("wiz-confirm"));
 }
 
@@ -79,7 +80,7 @@ function createServer(btn) {
   var open = document.getElementById("wiz-registration").checked;
   err(2, null);
   if (made) { finish(open); return; }
-  working(btn, "Setting up…");
+  working(btn, _("Setting up…"));
   createAdmin(open).then(function () { finish(open); }, function (e) {
     err(2, e.message);
   }).finally(function () { working(btn, null); });
@@ -88,9 +89,9 @@ function createServer(btn) {
 document.getElementById("wiz-copy").addEventListener("click", function () {
   var btn = this;
   navigator.clipboard.writeText(document.getElementById("wiz-invite-url").textContent).then(function () {
-    btn.textContent = "Copied";
+    btn.textContent = _("Copied");
   }, function () {
-    btn.textContent = "Select and copy it";
+    btn.textContent = _("Select and copy it");
   });
 });
 

@@ -7,12 +7,14 @@ from flask_login import current_user
 from sqlalchemy import func
 
 from . import connect, epochs, events, people_status
+from .i18n import N_, _
 from .models import ApiToken, Conversation, File, Membership, Message, User, db, set_setting
 from .models.base import iso
 from .passwords import clean_auth
 from .security import admin_required
 from .serialize import user_json
 from .validation import (
+    EMAIL_TAKEN,
     bounded_int,
     check,
     clean_email,
@@ -25,9 +27,9 @@ from .validation import (
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 INSTANCE_SETTINGS = {
-    # key: (lowest, highest, how the error names it)
-    "worker_minutes": (0, 1440, "The background interval"),
-    "max_upload_mb": (1, 4096, "The largest upload"),
+    # key: (lowest, highest, how the error names it; bounded_int translates it)
+    "worker_minutes": (0, 1440, N_("The background interval")),
+    "max_upload_mb": (1, 4096, N_("The largest upload")),
 }
 
 
@@ -97,16 +99,17 @@ def create_user():
     check(email_problem(username))
     auth = clean_auth(data.get("auth"))  # the admin's page derived it from the password they chose
     if User.find(username):
-        refuse("An account with that email already exists.", 409)
+        refuse(_(EMAIL_TAKEN), 409)
     user = User.create(username, auth, name=clean_name(data.get("name")), is_admin=bool(data.get("is_admin")))
     people_status.publish_user(user)
     return jsonify(ok=True, id=user.id, user=person_json(user))
 
 
 def _someone_else(user_id: int, refusal: str) -> User:
+    """The user, unless it is the admin asking; `refusal` is marked with N_."""
     user = db.get_or_404(User, user_id)
     if user.id == current_user.id:
-        refuse(refusal)
+        refuse(_(refusal))
     return user
 
 
@@ -129,7 +132,7 @@ def reset_password(user_id):
 @bp.post("/users/<int:user_id>/toggle-admin")
 @admin_required
 def toggle_admin(user_id):
-    user = _someone_else(user_id, "You can't change your own admin status.")
+    user = _someone_else(user_id, N_("You can't change your own admin status."))
     user.is_admin = not user.is_admin
     db.session.commit()
     people_status.publish_user(user)
@@ -141,7 +144,7 @@ def toggle_admin(user_id):
 def set_active(user_id):
     """Deactivate or reactivate. A deactivated account can't sign in, its
     apps are signed out, and its messages stay, as in Slack."""
-    user = _someone_else(user_id, "You can't deactivate your own account.")
+    user = _someone_else(user_id, N_("You can't deactivate your own account."))
     user.is_active = bool(json_body().get("active"))
     if not user.is_active:
         ApiToken.query.filter_by(user_id=user.id).delete()

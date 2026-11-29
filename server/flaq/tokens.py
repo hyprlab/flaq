@@ -15,12 +15,13 @@ from flask_login import current_user, login_required
 from . import passwords, people_status
 from .auth import DEACTIVATED, THROTTLED, bearer_token, registration_open, sign_up_problem
 from .connect import b64e
+from .i18n import _
 from .keys import identity_json
 from .models import ApiToken, User, db
 from .models.base import iso
 from .passwords import clean_auth
 from .serialize import me_json
-from .validation import clean_email, clean_name, json_body, refuse
+from .validation import EMAIL_TAKEN, clean_email, clean_name, json_body, refuse
 
 bp = Blueprint("tokens", __name__, url_prefix="/api/v1/auth")
 
@@ -32,13 +33,13 @@ def create():
     throttle = current_app.extensions["sign_in_throttle"]
     key = (request.remote_addr or "?", email.lower())
     if throttle.too_many(key):
-        refuse(THROTTLED, 429)
+        refuse(_(THROTTLED), 429)
     user = User.find(email) if email else None
     if user is None or not user.check_password(clean_auth(data.get("auth"))):
         throttle.record(key)
-        refuse("Wrong email or password.", 401)
+        refuse(_("Wrong email or password."), 401)
     if not user.is_active:
-        refuse(DEACTIVATED, 403)
+        refuse(_(DEACTIVATED), 403)
     throttle.clear(key)
     return _issue(user, data)
 
@@ -65,18 +66,18 @@ def register():
     """{name, email, auth, device}: a new account, derived by the app as for
     signing in, and signed in at once. The first account is the admin's."""
     if not registration_open():
-        refuse("This server isn't taking new accounts. Ask its admin to add you.", 403)
+        refuse(_("This server isn't taking new accounts. Ask its admin to add you."), 403)
     data = json_body()
     # One address can't make accounts without end (SIGN_UPS_PER_HOUR).
     throttle = current_app.extensions["sign_up_throttle"]
     key = (request.remote_addr or "?", "")
     if throttle.too_many(key):
-        refuse(THROTTLED, 429)
+        refuse(_(THROTTLED), 429)
     throttle.record(key)
     name, email = clean_name(data.get("name")), clean_email(data.get("email"))
     problem = sign_up_problem(name, email)
     if problem:
-        refuse(problem, 409 if problem.startswith("An account") else 400)
+        refuse(problem, 409 if problem == _(EMAIL_TAKEN) else 400)
     user = User.create(email, clean_auth(data.get("auth")), name=name, is_admin=User.query.count() == 0)
     people_status.publish_user(user)
     return _issue(user, data)

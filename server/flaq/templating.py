@@ -12,6 +12,7 @@ from pathlib import Path
 from flask import Flask, current_app, request, url_for
 
 from . import auth, i18n, icons, turnstile
+from .i18n import _
 from .models import utcnow
 from .security import csrf_token
 
@@ -80,16 +81,19 @@ def server_address() -> str:
 def ago(dt: datetime) -> str:
     seconds = int((utcnow() - dt).total_seconds())
     if seconds < 60:
-        return "now"
+        return _("now")
     minutes = seconds // 60
     if minutes < 60:
-        return f"{minutes}m ago"
+        # Translators: minutes ago, abbreviated: 5m ago.
+        return _("%(n)sm ago") % {"n": minutes}
     hours = minutes // 60
     if hours < 24:
-        return f"{hours}h ago"
+        # Translators: hours ago, abbreviated: 3h ago.
+        return _("%(n)sh ago") % {"n": hours}
     days = hours // 24
     if days < 7:
-        return f"{days}d ago"
+        # Translators: days ago, abbreviated: 2d ago.
+        return _("%(n)sd ago") % {"n": days}
     if days < 365:
         return dt.strftime("%b %-d")
     return dt.strftime("%b %-d, %Y")
@@ -105,7 +109,7 @@ def init_app(app: Flask, version: str) -> None:
             "turnstile_site_key": (turnstile.config() or {}).get("site_key", ""),
             "allow_registration": auth.registration_open(),
             "app_name": app.config["APP_NAME"],
-            "app_tagline": app.config["APP_TAGLINE"],
+            "app_tagline": _(app.config["APP_TAGLINE"]),
             "source_url": app.config["SOURCE_URL"],
             "app_version": version,
             # The package name, which is also the container name in compose.

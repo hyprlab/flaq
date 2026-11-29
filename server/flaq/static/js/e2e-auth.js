@@ -6,6 +6,7 @@ import { api } from "./api.js";
 import { formError } from "./dom.js";
 import { canDerive, working } from "./e2e-form.js";
 import { derive } from "./e2e-identity.js";
+import { _ } from "./i18n.js";
 
 function field(form, name) {
   var el = form.querySelector('[name="' + name + '"]');
@@ -14,7 +15,7 @@ function field(form, name) {
 
 function challenge(form) {
   if (!form.querySelector(".cf-turnstile") || field(form, "cf-turnstile-response")) return null;
-  return "Wait for the check above to finish, then try again.";
+  return _("Wait for the check above to finish, then try again.");
 }
 
 // A challenge answer is good for one try: a refused sign-in needs a new one.
@@ -41,7 +42,7 @@ async function submit(form, error) {
   var why = challenge(form);
   formError(error, why);
   if (why) return;
-  working(btn, "Signing in…");
+  working(btn, _("Signing in…"));
   try {
     location.assign(await signIn(form));
   } catch (err) {

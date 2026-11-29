@@ -8,6 +8,7 @@ channel or someone else's direct message exists is not theirs to learn.
 from flask import abort
 from flask_login import current_user
 
+from .i18n import _
 from .models import Conversation, Membership, Message, db
 from .validation import refuse
 
@@ -33,14 +34,14 @@ def member_conversation(conversation_id: int) -> tuple[Conversation, Membership]
     """For acting in it: they must have joined."""
     conv, mine = visible_conversation(conversation_id)
     if mine is None:
-        refuse("Join the channel first.", 403)
+        refuse(_("Join the channel first."), 403)
     return conv, mine
 
 
 def writable_conversation(conversation_id: int) -> tuple[Conversation, Membership]:
     conv, mine = member_conversation(conversation_id)
     if conv.archived_at is not None:
-        refuse("This channel is archived. Nothing more can be posted in it.", 403)
+        refuse(_("This channel is archived. Nothing more can be posted in it."), 403)
     return conv, mine
 
 
@@ -59,6 +60,6 @@ def can_manage(conv: Conversation, mine: Membership | None) -> bool:
 
 def require_manage(conv: Conversation, mine: Membership | None) -> None:
     if not conv.is_channel:
-        refuse("Direct messages have no settings to change.")
+        refuse(_("Direct messages have no settings to change."))
     if not can_manage(conv, mine):
-        refuse("Only the channel's owner or an admin can do that.", 403)
+        refuse(_("Only the channel's owner or an admin can do that."), 403)

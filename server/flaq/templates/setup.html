@@ -1,6 +1,6 @@
 {% extends "card.html" %}
 {% set entry = "wizard.js" %}
-{% block title %}Set up {{ app_name }}{% endblock %}
+{% block title %}{{ _("Set up %(app)s", app=app_name) }}{% endblock %}
 {% block card_attrs %}class="auth-card wizard" id="wizard"{% endblock %}
 {% block card %}
 
@@ -12,97 +12,99 @@
 
     <!-- Step 1 · Welcome -->
     <section class="wiz-step is-active" data-step="0">
-      <h2 class="wiz-title">Welcome to {{ app_name }}</h2>
-      <p class="wiz-text">A self-hosted, encrypted messaging server. Messages and files are
-        end-to-end encrypted so even the admin can't read them. Setup takes about a minute.</p>
+      <h2 class="wiz-title">{{ _("Welcome to %(app)s", app=app_name) }}</h2>
+      <p class="wiz-text">{{ _("A self-hosted, encrypted messaging server. Messages and files are "
+        "end-to-end encrypted so even the admin can't read them. Setup takes about a minute.") }}</p>
       <ul class="wiz-list">
-        <li>Create your account, the first admin</li>
-        <li>Decide who can join and how big uploads can be</li>
-        <li>Start in #general and #random, which are made for you</li>
+        <li>{{ _("Create your account, the first admin") }}</li>
+        <li>{{ _("Decide who can join and how big uploads can be") }}</li>
+        <li>{{ _("Start in #general and #random, which are made for you") }}</li>
       </ul>
       <p class="form-error" id="wiz-error-0" hidden></p>
       <div class="wiz-nav">
-        <button class="btn btn--primary btn--block" data-next>Get started</button>
+        <button class="btn btn--primary btn--block" data-next>{{ _("Get started") }}</button>
       </div>
     </section>
 
     <!-- Step 2 · Admin account -->
     <section class="wiz-step" data-step="1">
-      <h2 class="wiz-title">Create your account</h2>
-      <p class="wiz-text">You'll be this server's admin: you can add people, change who may join,
-        and make others admins too.</p>
+      <h2 class="wiz-title">{{ _("Create your account") }}</h2>
+      <p class="wiz-text">{{ _("You'll be this server's admin: you can add people, change who may join, "
+        "and make others admins too.") }}</p>
       <div class="auth-form">
         <label class="field">
-          <span class="field-label">Full name</span>
-          <input id="wiz-name" type="text" autocomplete="name" maxlength="120" placeholder="Ada Lovelace" required>
+          <span class="field-label">{{ _("Full name") }}</span>
+          {# Translators: an example full name, one common where you speak the language. #}
+          <input id="wiz-name" type="text" autocomplete="name" maxlength="120" placeholder="{{ _("Ada Lovelace") }}" required>
         </label>
         <label class="field">
-          <span class="field-label">Email</span>
+          <span class="field-label">{{ _("Email") }}</span>
           <input id="wiz-email" type="email" autocomplete="email" spellcheck="false" maxlength="80" placeholder="you@example.com" required>
         </label>
         <label class="field">
-          <span class="field-label">Password</span>
-          <input id="wiz-password" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+          <span class="field-label">{{ _("Password") }}</span>
+          <input id="wiz-password" type="password" minlength="8" autocomplete="new-password" placeholder="{{ _("At least 8 characters") }}" required>
         </label>
-        <p class="hint">It also protects your messages, so choose one you'll remember.</p>
+        <p class="hint">{{ _("It also protects your messages, so choose one you'll remember.") }}</p>
         <label class="field">
-          <span class="field-label">Confirm password</span>
+          <span class="field-label">{{ _("Confirm password") }}</span>
           <input id="wiz-confirm" type="password" minlength="8" autocomplete="new-password" required>
         </label>
       </div>
       <p class="form-error" id="wiz-error-1" hidden></p>
       <div class="wiz-nav">
-        <button class="btn btn--ghost" data-back>Back</button>
-        <button class="btn btn--primary" data-next>Continue</button>
+        <button class="btn btn--ghost" data-back>{{ _("Back") }}</button>
+        <button class="btn btn--primary" data-next>{{ _("Continue") }}</button>
       </div>
     </section>
 
     <!-- Step 3 · How the server behaves -->
     <section class="wiz-step" data-step="2">
-      <h2 class="wiz-title">Set up the server</h2>
-      <p class="wiz-text">All of this can be changed later in the admin console, at /admin.</p>
+      <h2 class="wiz-title">{{ _("Set up the server") }}</h2>
+      <p class="wiz-text">{{ _("All of this can be changed later in the admin console, at /admin.") }}</p>
       <div class="auth-form">
         <label class="check pref-row">
           <input type="checkbox" id="wiz-registration" checked>
-          <span><b>Let people sign up</b> Anyone with the address can create an account.
-            Without it, you add each person yourself.</span>
+          <span><b>{{ _("Let people sign up") }}</b> {{ _("Anyone with the address can create an account. "
+            "Without it, you add each person yourself.") }}</span>
         </label>
         <label class="field">
-          <span class="field-label">Largest upload (MB)</span>
+          <span class="field-label">{{ _("Largest upload (MB)") }}</span>
           <input id="wiz-upload" type="number" min="1" max="4096" step="1" value="{{ upload_mb }}">
         </label>
         <label class="field">
-          <span class="field-label">Background work every (minutes)</span>
+          <span class="field-label">{{ _("Background work every (minutes)") }}</span>
           <input id="wiz-worker" type="number" min="0" max="1440" step="1" value="{{ worker }}">
         </label>
-        <p class="hint">It clears statuses whose time is up and removes uploads never sent. 0 turns it off.</p>
+        <p class="hint">{{ _("It clears statuses whose time is up and removes uploads never sent. 0 turns it off.") }}</p>
       </div>
       <p class="form-error" id="wiz-error-2" hidden></p>
       <div class="wiz-nav">
-        <button class="btn btn--ghost" data-back>Back</button>
+        <button class="btn btn--ghost" data-back>{{ _("Back") }}</button>
         <button class="btn btn--primary" data-next>
-          <span class="btn-label">Create the server</span>
-          <span class="btn-busy" hidden><span class="btn-busy-text">Setting up…</span></span>
+          <span class="btn-label">{{ _("Create the server") }}</span>
+          <span class="btn-busy" hidden><span class="btn-busy-text">{{ _("Setting up…") }}</span></span>
         </button>
       </div>
     </section>
 
     <!-- Step 4 · Ready -->
     <section class="wiz-step" data-step="3">
-      <h2 class="wiz-title">You're all set</h2>
-      <p class="wiz-text">Your first channels are ready: #general for everyone, and #random for
-        whatever doesn't fit there. People use the {{ app_name }} app and add this server by its address.</p>
+      <h2 class="wiz-title">{{ _("You're all set") }}</h2>
+      <p class="wiz-text">{{ _("Your first channels are ready: #general for everyone, and #random for "
+        "whatever doesn't fit there. People use the %(app)s app and add this server by its address.",
+        app=app_name) }}</p>
       <div class="wiz-invite" id="wiz-invite">
         <code id="wiz-invite-url">{{ request.host_url.rstrip('/') }}</code>
-        <button class="btn btn--ghost btn--xs" type="button" id="wiz-copy">Copy</button>
+        <button class="btn btn--ghost btn--xs" type="button" id="wiz-copy">{{ _("Copy") }}</button>
       </div>
-      <p class="hint" id="wiz-invite-open">Share this address: anyone with it can create an account in the app.
-        You can also add people in the admin console.</p>
-      <p class="hint" id="wiz-invite-closed" hidden>New accounts are off, so add people in the admin console,
-        then share this address with them.</p>
-      <p class="hint">Sign in to the app with your own account too, once, to set up your keys.</p>
+      <p class="hint" id="wiz-invite-open">{{ _("Share this address: anyone with it can create an account in the app. "
+        "You can also add people in the admin console.") }}</p>
+      <p class="hint" id="wiz-invite-closed" hidden>{{ _("New accounts are off, so add people in the admin console, "
+        "then share this address with them.") }}</p>
+      <p class="hint">{{ _("Sign in to the app with your own account too, once, to set up your keys.") }}</p>
       <div class="wiz-nav">
-        <button class="btn btn--primary btn--block" id="wiz-finish">Open the admin console</button>
+        <button class="btn btn--primary btn--block" id="wiz-finish">{{ _("Open the admin console") }}</button>
       </div>
     </section>
 

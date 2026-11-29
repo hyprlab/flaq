@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 00:18+0000\n"
+"POT-Creation-Date: 2026-11-29 00:34+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,6 +15,1589 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
+
+#: server/flaq/access.py:37
+msgid "Join the channel first."
+msgstr ""
+
+#: server/flaq/access.py:44
+msgid "This channel is archived. Nothing more can be posted in it."
+msgstr ""
+
+#: server/flaq/access.py:63
+msgid "Direct messages have no settings to change."
+msgstr ""
+
+#: server/flaq/access.py:65
+msgid "Only the channel's owner or an admin can do that."
+msgstr ""
+
+#: server/flaq/account.py:31
+msgid "Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40."
+msgstr ""
+
+#: server/flaq/account.py:34
+#, python-format
+msgid "@%(handle)s is taken."
+msgstr ""
+
+#: server/flaq/account.py:46
+msgid "Choose a time zone from the list."
+msgstr ""
+
+#: server/flaq/account.py:54 server/flaq/auth.py:125 server/flaq/static/js/wizard.js:47
+msgid "Enter your full name."
+msgstr ""
+
+#: server/flaq/account.py:89
+msgid "Your current password isn't right."
+msgstr ""
+
+#: server/flaq/actions.py:18
+msgid "Choose an emoji."
+msgstr ""
+
+#: server/flaq/actions.py:26
+msgid "That message can't take reactions."
+msgstr ""
+
+#: server/flaq/actions.py:32
+msgid "That message has as many different reactions as it can take."
+msgstr ""
+
+#: server/flaq/actions.py:52
+msgid "That message can't be pinned."
+msgstr ""
+
+#: server/flaq/actions.py:76
+msgid "That is not a message."
+msgstr ""
+
+#: server/flaq/admin.py:31 server/flaq/setup.py:95
+msgid "The background interval"
+msgstr ""
+
+#: server/flaq/admin.py:32 server/flaq/setup.py:100
+msgid "The largest upload"
+msgstr ""
+
+#: server/flaq/admin.py:135
+msgid "You can't change your own admin status."
+msgstr ""
+
+#: server/flaq/admin.py:147
+msgid "You can't deactivate your own account."
+msgstr ""
+
+#: server/flaq/admin_pages.py:27
+msgid "Overview"
+msgstr ""
+
+#: server/flaq/admin_pages.py:28 server/flaq/templates/admin/overview.html:6
+msgid "People"
+msgstr ""
+
+#: server/flaq/admin_pages.py:29
+msgid "Server settings"
+msgstr ""
+
+#: server/flaq/admin_pages.py:30
+msgid "Flaq Connect"
+msgstr ""
+
+#: server/flaq/admin_pages.py:31
+msgid "Security"
+msgstr ""
+
+#: server/flaq/admin_pages.py:46
+msgid "Database"
+msgstr ""
+
+#: server/flaq/admin_pages.py:47
+msgid "Live updates"
+msgstr ""
+
+#: server/flaq/admin_pages.py:47
+msgid "Shared through Redis"
+msgstr ""
+
+#: server/flaq/admin_pages.py:47
+msgid "Within one process"
+msgstr ""
+
+#: server/flaq/admin_pages.py:49 server/flaq/templates/admin/settings.html:25
+msgid "Sign-up"
+msgstr ""
+
+#: server/flaq/admin_pages.py:50
+msgid "Open: anyone with the address can create an account in the app"
+msgstr ""
+
+#: server/flaq/admin_pages.py:52
+msgid "Closed; admins add people"
+msgstr ""
+
+#. Turnstile is Cloudflare's product name; On and Off say whether it is in use.
+#. whether Turnstile is turned on.
+#: server/flaq/admin_pages.py:55 server/flaq/static/js/turnstile.js:46
+#: server/flaq/templates/admin/security.html:12
+msgid "On"
+msgstr ""
+
+#: server/flaq/admin_pages.py:55 server/flaq/static/js/turnstile.js:46
+#: server/flaq/templates/admin/security.html:12
+msgid "Off"
+msgstr ""
+
+#: server/flaq/auth.py:28 server/flaq/errors.py:20
+msgid "Too many attempts. Wait a few minutes and try again."
+msgstr ""
+
+#: server/flaq/auth.py:29
+msgid "The check that you're a person didn't go through. Try again."
+msgstr ""
+
+#: server/flaq/auth.py:30
+msgid "This account has been deactivated. Ask an admin of this server to reactivate it."
+msgstr ""
+
+#: server/flaq/auth.py:31
+msgid "This sign-in is for the server's admins. For your messages, use the Flaq app."
+msgstr ""
+
+#: server/flaq/auth.py:110
+msgid "You are signed out. Sign in again."
+msgstr ""
+
+#: server/flaq/auth.py:147
+msgid "Flaq needs JavaScript to sign in without sending your password. Turn it on and reload the page."
+msgstr ""
+
+#: server/flaq/auth.py:173 server/flaq/tokens.py:40
+msgid "Wrong email or password."
+msgstr ""
+
+#: server/flaq/auth.py:204
+msgid "Only admins can open the admin console."
+msgstr ""
+
+#: server/flaq/auth.py:215
+msgid "That link has expired. Open the admin console from the app again, or sign in here."
+msgstr ""
+
+#: server/flaq/auth.py:220
+msgid "That link no longer works. Sign in here instead."
+msgstr ""
+
+#: server/flaq/channels.py:27
+msgid "Channel names use lower-case letters, numbers, dashes and underscores, up to 80."
+msgstr ""
+
+#: server/flaq/channels.py:31 server/flaq/conversations.py:179
+msgid "Choose who to add."
+msgstr ""
+
+#: server/flaq/channels.py:46
+#, python-format
+msgid "There is already a channel named #%(name)s."
+msgstr ""
+
+#: server/flaq/channels.py:106
+#, python-format
+msgid "Everyone is in #%(name)s. It can't be left."
+msgstr ""
+
+#: server/flaq/channels.py:127
+msgid "Choose who to message."
+msgstr ""
+
+#: server/flaq/channels.py:131
+#, python-format
+msgid "Group messages hold up to %(n)s person. Make a private channel instead."
+msgid_plural "Group messages hold up to %(n)s people. Make a private channel instead."
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/channels.py:139
+msgid "One of those people isn't on this server any more."
+msgstr ""
+
+#: server/flaq/channels.py:185
+#, python-format
+msgid "#%(name)s is where everyone is. It can't be archived."
+msgstr ""
+
+#. the hint after a slash command, for what to type after it.
+#: server/flaq/commands.py:30 server/flaq/commands.py:33 server/flaq/commands.py:34
+msgid "[text]"
+msgstr ""
+
+#: server/flaq/commands.py:30
+msgid "Say something in the third person"
+msgstr ""
+
+#. the hint after a slash command, for what to type after it.
+#: server/flaq/commands.py:32
+msgid "[message]"
+msgstr ""
+
+#: server/flaq/commands.py:32
+msgid "Add ¯\\_(ツ)_/¯ to your message"
+msgstr ""
+
+#: server/flaq/commands.py:33
+msgid "Set the channel topic"
+msgstr ""
+
+#: server/flaq/commands.py:34
+msgid "Set the channel description"
+msgstr ""
+
+#. the hint after a slash command; keep it one word with dashes.
+#: server/flaq/commands.py:36
+msgid "[new-name]"
+msgstr ""
+
+#: server/flaq/commands.py:36
+msgid "Rename the channel"
+msgstr ""
+
+#. the hint after a slash command, for the people to add.
+#: server/flaq/commands.py:38
+msgid "@person ..."
+msgstr ""
+
+#: server/flaq/commands.py:38
+msgid "Add people to the channel"
+msgstr ""
+
+#. the hint after a slash command, for the channel to join.
+#: server/flaq/commands.py:40
+msgid "#channel"
+msgstr ""
+
+#: server/flaq/commands.py:40
+msgid "Join a channel"
+msgstr ""
+
+#: server/flaq/commands.py:41
+msgid "Leave the channel"
+msgstr ""
+
+#: server/flaq/commands.py:42
+msgid "Mute or unmute the conversation"
+msgstr ""
+
+#: server/flaq/commands.py:43
+msgid "Set yourself away, or back"
+msgstr ""
+
+#. the hint after a slash command; keep :emoji: as it is.
+#: server/flaq/commands.py:45
+msgid ":emoji: [text]"
+msgstr ""
+
+#: server/flaq/commands.py:45
+msgid "Set your status, or clear it"
+msgstr ""
+
+#. the hint after a slash command, for a number of minutes.
+#: server/flaq/commands.py:47
+msgid "[minutes]"
+msgstr ""
+
+#: server/flaq/commands.py:47
+msgid "Pause notifications, or resume them"
+msgstr ""
+
+#: server/flaq/commands.py:71
+msgid "Name who to invite: /invite @someone"
+msgstr ""
+
+#: server/flaq/commands.py:80
+msgid "There is no public channel by that name."
+msgstr ""
+
+#: server/flaq/commands.py:82
+msgid "That channel is archived."
+msgstr ""
+
+#: server/flaq/commands.py:91
+msgid "Muted."
+msgstr ""
+
+#: server/flaq/commands.py:91
+msgid "Unmuted."
+msgstr ""
+
+#: server/flaq/commands.py:97
+msgid "That command works in channels."
+msgstr ""
+
+#: server/flaq/commands.py:144
+#, python-format
+msgid "/%(name)s isn't a command. To send it as a message, start it with a space."
+msgstr ""
+
+#: server/flaq/commands.py:147
+#, python-format
+msgid "/%(name)s works in the channel, not in a thread."
+msgstr ""
+
+#: server/flaq/config.py:18
+msgid "Private messaging on your own server, end-to-end encrypted."
+msgstr ""
+
+#: server/flaq/connect.py:134
+msgid "List the Connects as host names."
+msgstr ""
+
+#: server/flaq/connect.py:139
+#, python-format
+msgid "%(host)s isn't a host name, such as connect.example.com."
+msgstr ""
+
+#: server/flaq/connect.py:143
+#, python-format
+msgid "List this server on at most %(n)s Connect."
+msgid_plural "List this server on at most %(n)s Connects."
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/connect.py:160 server/flaq/connect.py:179
+msgid "Name at least one Connect to list this server on."
+msgstr ""
+
+#: server/flaq/connect.py:164
+msgid "Choose invite links only or anyone with the name."
+msgstr ""
+
+#: server/flaq/connect.py:171
+msgid "A name has 3 to 32 lower-case letters, digits and single hyphens, and isn't a word Connects keep."
+msgstr ""
+
+#: server/flaq/conversations.py:122 server/flaq/conversations.py:141
+msgid "This channel is archived."
+msgstr ""
+
+#: server/flaq/conversations.py:139
+msgid "Only public channels can be joined. Ask someone in it to add you."
+msgstr ""
+
+#: server/flaq/conversations.py:152
+msgid "Direct messages can be closed, not left."
+msgstr ""
+
+#: server/flaq/conversations.py:176
+msgid "Start a new group message to add people."
+msgstr ""
+
+#: server/flaq/conversations.py:188
+msgid "Leave the channel instead."
+msgstr ""
+
+#: server/flaq/conversations.py:191
+#, python-format
+msgid "Everyone is in #%(name)s."
+msgstr ""
+
+#: server/flaq/conversations.py:219
+msgid "Say which message was read."
+msgstr ""
+
+#: server/flaq/emoji.py:55
+msgid "Give the emoji a name."
+msgstr ""
+
+#: server/flaq/emoji.py:57
+msgid "Names use lower case letters, digits, _, + and -, up to 64 characters."
+msgstr ""
+
+#: server/flaq/emoji.py:59
+#, python-format
+msgid ":%(name)s: is already a standard emoji. Choose another name."
+msgstr ""
+
+#: server/flaq/emoji.py:61
+#, python-format
+msgid "There is already a custom emoji called :%(name)s:."
+msgstr ""
+
+#: server/flaq/emoji.py:88
+msgid "That isn't an image Flaq can read. Try a PNG, GIF, JPEG or WebP."
+msgstr ""
+
+#: server/flaq/emoji.py:119
+msgid "Choose an image for the emoji."
+msgstr ""
+
+#: server/flaq/emoji.py:122
+#, python-format
+msgid "Emoji images are limited to %(mb)s MB."
+msgstr ""
+
+#: server/flaq/emoji.py:135
+msgid "That emoji doesn't exist."
+msgstr ""
+
+#: server/flaq/emoji.py:137
+msgid "Only the person who added this emoji, or an admin, can remove it."
+msgstr ""
+
+#: server/flaq/epochs.py:39
+msgid "That key isn't a public key."
+msgstr ""
+
+#: server/flaq/epochs.py:41
+msgid "Keys must be P-256."
+msgstr ""
+
+#: server/flaq/epochs.py:55 server/flaq/epochs.py:64
+msgid "That key envelope is malformed."
+msgstr ""
+
+#: server/flaq/epochs.py:57
+msgid "Someone's keys changed while this was being made. Try again."
+msgstr ""
+
+#: server/flaq/epochs.py:117
+msgid "Someone else just changed this conversation's key. Try again."
+msgstr ""
+
+#: server/flaq/epochs.py:120
+msgid "The members changed while the key was being made. Try again."
+msgstr ""
+
+#: server/flaq/epochs.py:167
+msgid "That key share is malformed."
+msgstr ""
+
+#: server/flaq/epochs.py:175
+msgid "That person isn't in the conversation."
+msgstr ""
+
+#: server/flaq/epochs.py:177
+msgid "You can only share keys you hold."
+msgstr ""
+
+#: server/flaq/epochs.py:187
+msgid "Share at most 500 keys at a time."
+msgstr ""
+
+#: server/flaq/errors.py:16
+msgid "The request did not make sense to the server."
+msgstr ""
+
+#: server/flaq/errors.py:17
+msgid "Your account does not have access to this."
+msgstr ""
+
+#: server/flaq/errors.py:18
+msgid "There is nothing at this address."
+msgstr ""
+
+#: server/flaq/errors.py:19
+msgid "That action is not available here."
+msgstr ""
+
+#: server/flaq/errors.py:21
+msgid "Something went wrong on the server. It has been logged."
+msgstr ""
+
+#: server/flaq/errors.py:56
+msgid "Something went wrong on the server."
+msgstr ""
+
+#: server/flaq/errors.py:57
+msgid "Server error"
+msgstr ""
+
+#: server/flaq/files.py:39
+#, python-format
+msgid "Files are limited to %(mb)s MB on this server."
+msgstr ""
+
+#: server/flaq/files.py:55
+msgid "Choose a file to upload."
+msgstr ""
+
+#: server/flaq/files.py:74
+msgid "That file is gone."
+msgstr ""
+
+#: server/flaq/files.py:76
+msgid "That file was sent. Delete the message to remove it."
+msgstr ""
+
+#: server/flaq/hiding.py:45
+msgid "Give the relay's address as its host and port, such as relay.example.com:7443."
+msgstr ""
+
+#: server/flaq/hiding.py:50
+msgid "That access key is too long."
+msgstr ""
+
+#: server/flaq/hiding.py:54
+msgid "Enter the relay's address and the access key its operator gave you first."
+msgstr ""
+
+#: server/flaq/instance.py:71
+msgid "Give the server a name."
+msgstr ""
+
+#: server/flaq/instance.py:75
+#, python-format
+msgid "A server name has at most %(n)s character."
+msgid_plural "A server name has at most %(n)s characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/keys.py:32
+msgid "That key backup is malformed."
+msgstr ""
+
+#: server/flaq/keys.py:59
+msgid "That password isn't right."
+msgstr ""
+
+#: server/flaq/keys.py:71
+msgid "This account already has its keys."
+msgstr ""
+
+#: server/flaq/keys.py:153
+msgid "Your keys aren't set up yet. Reload the page."
+msgstr ""
+
+#: server/flaq/keys.py:156
+msgid "Say which epoch this is."
+msgstr ""
+
+#: server/flaq/messages.py:140
+msgid "Say which reply was read."
+msgstr ""
+
+#: server/flaq/messaging.py:42
+msgid "This conversation needs a new key first."
+msgstr ""
+
+#: server/flaq/messaging.py:46
+msgid "That message isn't sealed the way this server expects. Reload the page."
+msgstr ""
+
+#: server/flaq/messaging.py:48
+msgid "This conversation's key changed. Sending again."
+msgstr ""
+
+#: server/flaq/messaging.py:50
+msgid "Your keys changed. Reload the page."
+msgstr ""
+
+#: server/flaq/messaging.py:53
+msgid "That message is malformed, or too long."
+msgstr ""
+
+#: server/flaq/messaging.py:61
+msgid "That message's search index is malformed."
+msgstr ""
+
+#: server/flaq/messaging.py:76 server/flaq/messaging.py:79
+msgid "That thread is not in this conversation."
+msgstr ""
+
+#: server/flaq/messaging.py:81
+msgid "System messages can't be replied to."
+msgstr ""
+
+#: server/flaq/messaging.py:86 server/flaq/messaging.py:91
+msgid "One of the files is gone. Upload it again."
+msgstr ""
+
+#: server/flaq/messaging.py:112
+msgid "Mentions must be people."
+msgstr ""
+
+#: server/flaq/messaging.py:211
+msgid "You can only edit your own messages."
+msgstr ""
+
+#: server/flaq/messaging.py:213
+msgid "That message was deleted."
+msgstr ""
+
+#: server/flaq/messaging.py:227
+msgid "You can only delete your own messages."
+msgstr ""
+
+#: server/flaq/passwords.py:51
+msgid "This app is out of date. Reload the page."
+msgstr ""
+
+#: server/flaq/people.py:40
+msgid "Choose when the status clears."
+msgstr ""
+
+#: server/flaq/people.py:56
+msgid "Choose for how long."
+msgstr ""
+
+#: server/flaq/people.py:97
+msgid "Choose an image of up to 10 MB."
+msgstr ""
+
+#: server/flaq/people.py:108
+msgid "That isn't an image Flaq can read. Try a PNG, JPEG, GIF or WebP."
+msgstr ""
+
+#: server/flaq/people_status.py:43
+msgid "Status cleared."
+msgstr ""
+
+#: server/flaq/people_status.py:47
+msgid "Status set."
+msgstr ""
+
+#: server/flaq/people_status.py:66
+msgid "You're set away."
+msgstr ""
+
+#: server/flaq/people_status.py:66
+msgid "You're active."
+msgstr ""
+
+#: server/flaq/people_status.py:73
+msgid "Notifications can be paused for up to a week."
+msgstr ""
+
+#: server/flaq/people_status.py:87
+msgid "Notifications resumed."
+msgstr ""
+
+#: server/flaq/people_status.py:87
+msgid "Paused for an hour."
+msgstr ""
+
+#: server/flaq/people_status.py:92
+msgid "Say for how many minutes: /dnd 30"
+msgstr ""
+
+#: server/flaq/people_status.py:94
+#, python-format
+msgid "Paused for %(n)s minute."
+msgid_plural "Paused for %(n)s minutes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/search.py:40
+msgid "That search is malformed. Reload the page."
+msgstr ""
+
+#: server/flaq/search.py:88
+msgid "Search for at most ten words at a time."
+msgstr ""
+
+#: server/flaq/search.py:101
+msgid "That search is too long. Search for fewer words."
+msgstr ""
+
+#: server/flaq/security.py:56
+msgid "Your session expired. Reload the page and try again."
+msgstr ""
+
+#: server/flaq/setup.py:29
+msgid "This server isn't set up yet. Its admin finishes setting it up in a browser, at its address."
+msgstr ""
+
+#: server/flaq/setup.py:86
+msgid "This instance is already set up."
+msgstr ""
+
+#: server/flaq/setup.py:118
+msgid "Announcements and conversation for everyone."
+msgstr ""
+
+#: server/flaq/setup.py:119
+msgid "Anything that doesn't fit elsewhere."
+msgstr ""
+
+#: server/flaq/templating.py:84
+msgid "now"
+msgstr ""
+
+#. minutes ago, abbreviated: 5m ago.
+#: server/flaq/templating.py:88
+#, python-format
+msgid "%(n)sm ago"
+msgstr ""
+
+#. hours ago, abbreviated: 3h ago.
+#: server/flaq/templating.py:92
+#, python-format
+msgid "%(n)sh ago"
+msgstr ""
+
+#. days ago, abbreviated: 2d ago.
+#: server/flaq/templating.py:96
+#, python-format
+msgid "%(n)sd ago"
+msgstr ""
+
+#: server/flaq/templating.py:112
+msgid "APP_TAGLINE"
+msgstr ""
+
+#: server/flaq/templates/site/index.html:19 server/flaq/tokens.py:69
+msgid "This server isn't taking new accounts. Ask its admin to add you."
+msgstr ""
+
+#: server/flaq/turnstile.py:23
+msgid "Cloudflare doesn't recognize that secret key."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:115 server/flaq/turnstile.py:24 server/flaq/turnstile.py:125
+msgid "Enter the secret key."
+msgstr ""
+
+#: server/flaq/turnstile.py:25
+msgid "The challenge answer was not accepted. Try again."
+msgstr ""
+
+#: server/flaq/turnstile.py:26
+msgid "Complete the challenge first."
+msgstr ""
+
+#: server/flaq/turnstile.py:27
+msgid "The challenge expired. Complete it again."
+msgstr ""
+
+#: server/flaq/turnstile.py:28
+msgid "Cloudflare had an internal error. Try again."
+msgstr ""
+
+#: server/flaq/turnstile.py:56
+msgid "missing-input-response"
+msgstr ""
+
+#: server/flaq/turnstile.py:67
+msgid "Couldn't reach Cloudflare to check the challenge."
+msgstr ""
+
+#. %(codes)s is Cloudflare's own error codes, such as "bad-request".
+#: server/flaq/turnstile.py:76
+#, python-format
+msgid "Cloudflare refused the challenge (%(codes)s)."
+msgstr ""
+
+#: server/flaq/turnstile.py:77
+msgid "Cloudflare refused the challenge."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:113 server/flaq/turnstile.py:119
+msgid "Enter the site key."
+msgstr ""
+
+#: server/flaq/turnstile.py:127
+msgid "That doesn't look like a Turnstile key."
+msgstr ""
+
+#: server/flaq/validation.py:20
+msgid "An account with that email already exists."
+msgstr ""
+
+#: server/flaq/static/js/wizard.js:48 server/flaq/validation.py:58
+msgid "Enter a valid email address."
+msgstr ""
+
+#: server/flaq/static/js/e2e-form.js:19 server/flaq/validation.py:65
+#, python-format
+msgid "Passwords need at least %(n)s character."
+msgid_plural "Passwords need at least %(n)s characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#. %(setting)s is a setting's name, such as "The largest upload".
+#: server/flaq/validation.py:75
+#, python-format
+msgid "%(setting)s must be between %(low)s and %(high)s."
+msgstr ""
+
+#. %(setting)s is a setting's name, such as "The background interval".
+#: server/flaq/validation.py:77
+#, python-format
+msgid "%(setting)s must be between %(low)s and %(high)s minutes."
+msgstr ""
+
+#. %(setting)s is a setting's name, such as "The largest upload".
+#: server/flaq/validation.py:79
+#, python-format
+msgid "%(setting)s must be between %(low)s and %(high)s MB."
+msgstr ""
+
+#. %(setting)s is a setting's name, such as "The largest upload".
+#: server/flaq/validation.py:91
+#, python-format
+msgid "%(setting)s must be a number."
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:28 server/flaq/templates/admin/base.html:5
+#: server/flaq/templates/admin/base.html:15 server/flaq/templates/auth/login.html:2
+msgid "Admin"
+msgstr ""
+
+#: server/flaq/templates/admin/base.html:10
+msgid "Server admin"
+msgstr ""
+
+#: server/flaq/templates/admin/base.html:19
+msgid "Sign out"
+msgstr ""
+
+#: server/flaq/templates/admin/base.html:31
+msgid "Public page"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:2
+msgid "For a server without a domain of its own, such as one at home."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:3 server/flaq/templates/admin/settings.html:2
+msgid "Changes save as you make them."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:7
+msgid "List this server on Flaq Connect"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:7
+#, python-format
+msgid ""
+"People add it in the %(app)s app by an invite link instead of an address. Messages, files and "
+"sign-ins go straight between the apps and this server; a Connect only helps them find it, and "
+"never stores its address."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:12
+msgid "Invite link"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:15 server/flaq/templates/setup.html:99
+msgid "Copy"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:16
+msgid "Reset"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:18
+msgid ""
+"Anyone with this link can reach this server, then create an account if sign-up is open, or sign "
+"in. Reset makes every link given out so far stop working; it also changes by itself whenever "
+"someone is deactivated. Apps already signed in keep working either way."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:22
+msgid "Name"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:25
+msgid "Listed as"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:29
+msgid "Contact for a Connect's operator (optional)"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:34
+#, python-format
+msgid ""
+"A name makes the invite link shorter and easier to say: %(example)s. It is first come, first "
+"served on each Connect, and belongs to this server's key. The contact is only for the people who "
+"run a Connect, should they need to reach you."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:38
+msgid "Who can find it"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:41
+msgid "People with an invite link"
+msgstr ""
+
+#. %(who)s is "People with an invite link", in bold as the choice's name.
+#: server/flaq/templates/admin/connect.html:43
+#, python-format
+msgid ""
+"%(who)s and apps already signed in. Knowing the server's name or id isn't enough to learn its "
+"address."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:48
+msgid "Anyone who knows its name or id"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:48
+msgid "They can learn this server's internet address, which for a server at home is the home's."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:52
+msgid "Connects"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:54
+msgid "Listed on, one per line"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:58
+#, python-format
+msgid ""
+"More than one keeps the server findable while one is down. A Connect can't change the listing: it"
+" is signed with this server's own key, id %(id)s."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:61
+msgid "Hide my home address"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:64
+msgid "Send everything through a relay"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:64
+msgid ""
+"Apps reach this server at the relay's address, and only the relay's operator learns the home's. "
+"Messages stay end-to-end encrypted: the relay can't read them. Relayed traffic costs the "
+"operator, who sets how much an access key may carry a month."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:70
+msgid "Relay address"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:74
+msgid "Access key"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:48 server/flaq/templates/admin/connect.html:76
+#, python-format
+msgid "Saved, ends in %(hint)s"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:76
+msgid "From the relay's operator"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:80
+msgid "Status"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:82
+msgid "Connecting"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:82
+msgid "Listed"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:82
+msgid "Failed"
+msgstr ""
+
+#. a Connect's host (and why it failed, if it did), then the name the server has there.
+#: server/flaq/templates/admin/connect.html:88
+#, python-format
+msgid "%(connect)s, as %(name)s"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:95
+#, python-format
+msgid "Through the relay, at %(addr)s: %(used)s MB of %(quota)s MB this month."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:97
+#, python-format
+msgid ""
+"The relay can't be reached: %(why)s. Until it can, the server is listed nowhere, so its address "
+"stays hidden."
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:98
+msgid "not yet"
+msgstr ""
+
+#: server/flaq/templates/admin/connect.html:102
+#, python-format
+msgid "%(num)s way in from the internet checked: %(addrs)s."
+msgid_plural "%(num)s ways in from the internet checked: %(addrs)s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/templates/admin/connect.html:105
+#, python-format
+msgid "%(num)s way in from the internet checked."
+msgid_plural "%(num)s ways in from the internet checked."
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/templates/admin/connect.html:108
+msgid ""
+"The gate isn't running, so the server isn't listed anywhere yet. It runs beside the server in the"
+" Docker image and needs UDP port 4433 forwarded to it."
+msgstr ""
+
+#: server/flaq/templates/admin/overview.html:2
+msgid ""
+"What is on this server and how it runs. Messages and files are end-to-end encrypted: the numbers "
+"below are all the server can see of them."
+msgstr ""
+
+#: server/flaq/templates/admin/overview.html:6
+msgid "Channels"
+msgstr ""
+
+#: server/flaq/templates/admin/overview.html:6
+msgid "Messages"
+msgstr ""
+
+#: server/flaq/templates/admin/overview.html:7
+msgid "Files"
+msgstr ""
+
+#: server/flaq/templates/admin/overview.html:7
+msgid "Online now"
+msgstr ""
+
+#: server/flaq/templates/admin/overview.html:15 server/flaq/templates/admin/settings.html:4
+msgid "This server"
+msgstr ""
+
+#: server/flaq/templates/admin/overview.html:17
+msgid "Version"
+msgstr ""
+
+#: server/flaq/templates/admin/overview.html:21
+msgid "Address for the apps"
+msgstr ""
+
+#: server/flaq/templates/admin/overview.html:22
+msgid "Server id"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:4
+msgid "Everyone with an account on this server."
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:6
+msgid "Add a person"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:10 server/flaq/templates/setup.html:36
+msgid "Full name"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:12 server/flaq/templates/auth/login.html:6
+#: server/flaq/templates/setup.html:41
+msgid "Email"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:14
+msgid "Temporary password"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:16
+msgid "Make them an admin"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:17
+msgid "Give them the email and password; they can change the password in Settings once they're in."
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:150 server/flaq/templates/admin/people.html:20
+msgid "Cancel"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:22
+msgid "Create account"
+msgstr ""
+
+#: server/flaq/static/js/admin.js:59 server/flaq/templates/admin/people.html:23
+msgid "Creating…"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:29
+msgid "Search by name or email"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:29
+msgid "Search people"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:32
+msgid "No one matches that search."
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:4
+msgid "Cloudflare dashboard"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:5
+#, python-format
+msgid ""
+"Adds a Cloudflare challenge to the admin console's sign-in page, which stops most automated "
+"password guessing. The apps' sign-in and sign-up can't show it, so they are limited by attempts "
+"from each address instead. It needs a free widget from the %(dashboard)s with this site's "
+"hostname in its list."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:50 server/flaq/templates/admin/security.html:14
+msgid ""
+"From the TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY environment variables. Keys saved here take "
+"over from them."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:51 server/flaq/templates/admin/security.html:15
+msgid "The admin console's sign-in shows a challenge."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:52 server/flaq/templates/admin/security.html:16
+msgid "The admin console's sign-in has no challenge."
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:23
+msgid "Site key"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:27
+msgid "Secret key"
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:59 server/flaq/templates/admin/security.html:29
+#, python-format
+msgid "Saved, ends in %(hint)s. Leave empty to keep it."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:60 server/flaq/templates/admin/security.html:29
+msgid "From the same widget"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:32
+msgid ""
+"Complete the challenge. It proves the keys belong together and work on this address before anyone"
+" is asked to pass it."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:55 server/flaq/templates/admin/security.html:39
+msgid "Verify and save the keys"
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:55 server/flaq/templates/admin/security.html:39
+msgid "Verify and turn on"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:40
+msgid "Checking…"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:42
+msgid "Turn off"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:47
+#, python-format
+msgid "Locked out of sign-in anyway? On the server, %(command)s turns it off."
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:11
+msgid "Server name"
+msgstr ""
+
+#: server/flaq/static/js/admin-server.js:40 server/flaq/templates/admin/settings.html:16
+msgid "Upload an icon"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:19
+msgid "Remove"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:23
+msgid ""
+"The apps show these to tell your servers apart: the desktop app lists each server it's signed in "
+"to by its icon. PNG, JPEG, GIF or WebP, up to 10 MB, cropped to a square."
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:29
+msgid "Open registration"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:29
+#, python-format
+msgid ""
+"Anyone who can reach this server can create an account in the %(app)s app, at %(address)s. Off, "
+"people sign in only with an account added on the People page."
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:33
+msgid "Limits"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:36 server/flaq/templates/setup.html:72
+msgid "Largest upload (MB)"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:40 server/flaq/templates/setup.html:76
+msgid "Background work every (minutes)"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:44
+msgid ""
+"Background work clears statuses whose time is up and removes files that were uploaded but never "
+"sent. 0 pauses it; a change takes effect after the current wait."
+msgstr ""
+
+#: server/flaq/templates/auth/login.html:2 server/flaq/templates/auth/login.html:20
+msgid "Sign in"
+msgstr ""
+
+#: server/flaq/templates/auth/login.html:3
+msgid "Sign in to the admin console."
+msgstr ""
+
+#: server/flaq/templates/auth/login.html:12 server/flaq/templates/setup.html:45
+msgid "Password"
+msgstr ""
+
+#: server/flaq/templates/auth/login.html:17
+msgid "Keep me signed in"
+msgstr ""
+
+#: server/flaq/templates/auth/login.html:22
+#, python-format
+msgid "For your messages, use the %(app)s app."
+msgstr ""
+
+#: server/flaq/templates/error.html:7
+#, python-format
+msgid "Back to %(app)s"
+msgstr ""
+
+#: server/flaq/templates/setup.html:3
+#, python-format
+msgid "Set up %(app)s"
+msgstr ""
+
+#: server/flaq/templates/setup.html:15
+#, python-format
+msgid "Welcome to %(app)s"
+msgstr ""
+
+#: server/flaq/templates/setup.html:16
+msgid ""
+"A self-hosted, encrypted messaging server. Messages and files are end-to-end encrypted so even "
+"the admin can't read them. Setup takes about a minute."
+msgstr ""
+
+#: server/flaq/templates/setup.html:19
+msgid "Create your account, the first admin"
+msgstr ""
+
+#: server/flaq/templates/setup.html:20
+msgid "Decide who can join and how big uploads can be"
+msgstr ""
+
+#: server/flaq/templates/setup.html:21
+msgid "Start in #general and #random, which are made for you"
+msgstr ""
+
+#: server/flaq/templates/setup.html:25
+msgid "Get started"
+msgstr ""
+
+#: server/flaq/templates/setup.html:31
+msgid "Create your account"
+msgstr ""
+
+#: server/flaq/templates/setup.html:32
+msgid ""
+"You'll be this server's admin: you can add people, change who may join, and make others admins "
+"too."
+msgstr ""
+
+#. an example full name, one common where you speak the language.
+#: server/flaq/templates/setup.html:38
+msgid "Ada Lovelace"
+msgstr ""
+
+#: server/flaq/templates/setup.html:46
+msgid "At least 8 characters"
+msgstr ""
+
+#: server/flaq/templates/setup.html:48
+msgid "It also protects your messages, so choose one you'll remember."
+msgstr ""
+
+#: server/flaq/templates/setup.html:50
+msgid "Confirm password"
+msgstr ""
+
+#: server/flaq/templates/setup.html:56 server/flaq/templates/setup.html:83
+msgid "Back"
+msgstr ""
+
+#: server/flaq/templates/setup.html:57
+msgid "Continue"
+msgstr ""
+
+#: server/flaq/templates/setup.html:63
+msgid "Set up the server"
+msgstr ""
+
+#: server/flaq/templates/setup.html:64
+msgid "All of this can be changed later in the admin console, at /admin."
+msgstr ""
+
+#: server/flaq/templates/setup.html:68
+msgid "Let people sign up"
+msgstr ""
+
+#: server/flaq/templates/setup.html:68
+msgid "Anyone with the address can create an account. Without it, you add each person yourself."
+msgstr ""
+
+#: server/flaq/templates/setup.html:79
+msgid "It clears statuses whose time is up and removes uploads never sent. 0 turns it off."
+msgstr ""
+
+#: server/flaq/templates/setup.html:85
+msgid "Create the server"
+msgstr ""
+
+#: server/flaq/static/js/wizard.js:83 server/flaq/templates/setup.html:86
+msgid "Setting up…"
+msgstr ""
+
+#: server/flaq/templates/setup.html:93
+msgid "You're all set"
+msgstr ""
+
+#: server/flaq/templates/setup.html:94
+#, python-format
+msgid ""
+"Your first channels are ready: #general for everyone, and #random for whatever doesn't fit there."
+" People use the %(app)s app and add this server by its address."
+msgstr ""
+
+#: server/flaq/templates/setup.html:101
+msgid ""
+"Share this address: anyone with it can create an account in the app. You can also add people in "
+"the admin console."
+msgstr ""
+
+#: server/flaq/templates/setup.html:103
+msgid "New accounts are off, so add people in the admin console, then share this address with them."
+msgstr ""
+
+#: server/flaq/templates/setup.html:105
+msgid "Sign in to the app with your own account too, once, to set up your keys."
+msgstr ""
+
+#: server/flaq/templates/setup.html:107
+msgid "Open the admin console"
+msgstr ""
+
+#: server/flaq/templates/site/index.html:11
+#, python-format
+msgid "A %(app)s server: private messaging, end-to-end encrypted."
+msgstr ""
+
+#: server/flaq/templates/site/index.html:14
+#, python-format
+msgid "To join, get the %(app)s app and add this server by its address:"
+msgstr ""
+
+#: server/flaq/templates/site/index.html:17
+msgid "You can create your account in the app."
+msgstr ""
+
+#: server/flaq/templates/site/index.html:23
+#, python-format
+msgid "Get the %(app)s app"
+msgstr ""
+
+#: server/flaq/templates/site/index.html:24
+msgid "Admin console"
+msgstr ""
+
+#: server/flaq/templates/site/index.html:26
+msgid ""
+"Messages and files are end-to-end encrypted: only the people in a conversation can read it, not "
+"the server or its admins."
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:25
+msgid "Listed on Flaq Connect"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:25
+msgid "No longer listed"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:30
+msgid "Connects saved"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:32
+msgid "Name saved"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:32
+msgid "Name removed"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:35
+msgid "Contact saved"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:38
+msgid "Saved"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:41
+msgid "Invite link copied"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:54
+msgid "Sending everything through the relay"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:54
+msgid "No longer using the relay"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:60
+msgid "Relay address saved"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:63
+msgid "Access key saved"
+msgstr ""
+
+#: server/flaq/static/js/admin-connect.js:68
+msgid "Invite link reset. Earlier links no longer work."
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:22
+msgid "you"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:23
+msgid "deactivated"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:28
+msgid "Member"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:29
+#, python-format
+msgid "joined %(date)s"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:30
+#, python-format
+msgid "%(n)s message"
+msgid_plural "%(n)s messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/static/js/admin-people.js:47
+msgid "Reset password"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:48
+msgid "Remove admin"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:48
+msgid "Make admin"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:50
+msgid "Deactivate"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:50
+msgid "Reactivate"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:102
+#, python-format
+msgid "Reactivated %(name)s"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:102
+#, python-format
+msgid "Deactivated %(name)s"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:103
+msgid "Undo"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:114 server/flaq/static/js/admin-people.js:115
+#, python-format
+msgid "New password for %(who)s"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:122
+msgid "Set password"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:123 server/flaq/static/js/admin-people.js:134
+msgid "Setting…"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:139
+#, python-format
+msgid "Password reset for %(email)s"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:153
+#, python-format
+msgid ""
+"This signs %(name)s out everywhere. When they sign in with the new password, their messages "
+"unlock again as soon as another member's app is online."
+msgstr ""
+
+#: server/flaq/static/js/admin-server.js:28
+msgid "Server name saved"
+msgstr ""
+
+#: server/flaq/static/js/admin-server.js:37
+msgid "Uploading…"
+msgstr ""
+
+#: server/flaq/static/js/admin-server.js:48
+msgid "Icon removed"
+msgstr ""
+
+#: server/flaq/static/js/admin.js:20
+msgid "Registration is open"
+msgstr ""
+
+#: server/flaq/static/js/admin.js:20
+msgid "Registration is closed"
+msgstr ""
+
+#: server/flaq/static/js/admin.js:28
+msgid "Background interval saved"
+msgstr ""
+
+#: server/flaq/static/js/admin.js:29
+msgid "Largest upload saved"
+msgstr ""
+
+#: server/flaq/static/js/admin.js:69
+#, python-format
+msgid "Account created for %(email)s"
+msgstr ""
 
 #: server/flaq/static/js/api.js:38
 msgid "The upload failed."
@@ -30,5 +1613,67 @@ msgstr ""
 
 #: server/flaq/static/js/api.js:51
 msgid "Something went wrong."
+msgstr ""
+
+#: server/flaq/static/js/e2e-auth.js:18
+msgid "Wait for the check above to finish, then try again."
+msgstr ""
+
+#: server/flaq/static/js/e2e-auth.js:45
+msgid "Signing in…"
+msgstr ""
+
+#: server/flaq/static/js/e2e-form.js:8
+msgid ""
+"Flaq can only encrypt on a page opened over HTTPS, and this one was opened over plain HTTP. Open "
+"Flaq at its https:// address. If the server doesn't have one yet, its admin needs to set up HTTPS"
+" first."
+msgstr ""
+
+#: server/flaq/static/js/e2e-form.js:21
+msgid "Passwords don't match."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:26
+msgid "Couldn't load Cloudflare's challenge. Check the server's connection."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:37
+msgid "Cloudflare doesn't recognize that site key."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:38
+#, python-format
+msgid "This address isn't in the widget's hostname list. Add %(host)s to it in the Cloudflare dashboard."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:39
+#, python-format
+msgid "The challenge failed in this browser (error %(code)s). Try again."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:40
+#, python-format
+msgid "The challenge failed to load (error %(code)s)."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:88
+msgid "Turnstile is on"
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:104
+msgid "The challenge expired. Press the button again."
+msgstr ""
+
+#: server/flaq/static/js/turnstile.js:133
+msgid "Turnstile is off"
+msgstr ""
+
+#: server/flaq/static/js/wizard.js:92
+msgid "Copied"
+msgstr ""
+
+#: server/flaq/static/js/wizard.js:94
+msgid "Select and copy it"
 msgstr ""
 

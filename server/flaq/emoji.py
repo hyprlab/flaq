@@ -13,6 +13,7 @@ from flask import Blueprint, Response, abort, current_app, jsonify, request, url
 from flask_login import current_user, login_required
 
 from . import events
+from .i18n import _
 from .models import CustomEmoji, db
 from .models.base import iso
 from .validation import refuse
@@ -51,13 +52,13 @@ def custom_emoji_json() -> list[dict]:
 def clean_name(raw) -> str:
     name = (raw or "").strip().strip(":").lower() if isinstance(raw, str) else ""
     if not name:
-        refuse("Give the emoji a name.")
+        refuse(_("Give the emoji a name."))
     if not NAME_RE.match(name):
-        refuse("Names use lower case letters, digits, _, + and -, up to 64 characters.")
+        refuse(_("Names use lower case letters, digits, _, + and -, up to 64 characters."))
     if name in standard_shortcodes(current_app.static_folder):
-        refuse(f":{name}: is already a standard emoji. Choose another name.")
+        refuse(_(":%(name)s: is already a standard emoji. Choose another name.") % {"name": name})
     if db.session.get(CustomEmoji, name) is not None:
-        refuse(f"There is already a custom emoji called :{name}:.")
+        refuse(_("There is already a custom emoji called :%(name)s:.") % {"name": name})
     return name
 
 
@@ -84,7 +85,7 @@ def to_webp(data: bytes) -> bytes:
         img = Image.open(io.BytesIO(data))
         img.load()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        refuse("That isn't an image Flaq can read. Try a PNG, GIF, JPEG or WebP.")
+        refuse(_("That isn't an image Flaq can read. Try a PNG, GIF, JPEG or WebP."))
     out = io.BytesIO()
     if getattr(img, "is_animated", False):
         frames, durations = _frames(img)
@@ -115,10 +116,10 @@ def create():
     name = clean_name(request.form.get("name"))
     upload = request.files.get("image")
     if upload is None:
-        refuse("Choose an image for the emoji.")
+        refuse(_("Choose an image for the emoji."))
     data = upload.stream.read(MAX_BYTES + 1)
     if len(data) > MAX_BYTES:
-        refuse(f"Emoji images are limited to {MAX_BYTES // (1024 * 1024)} MB.", 413)
+        refuse(_("Emoji images are limited to %(mb)s MB.") % {"mb": MAX_BYTES // (1024 * 1024)}, 413)
     e = CustomEmoji(name=name, image=to_webp(data), mime="image/webp", user_id=current_user.id)
     db.session.add(e)
     db.session.commit()
@@ -131,9 +132,9 @@ def create():
 def delete(name):
     e = db.session.get(CustomEmoji, name)
     if e is None:
-        refuse("That emoji doesn't exist.", 404)
+        refuse(_("That emoji doesn't exist."), 404)
     if e.user_id != current_user.id and not current_user.is_admin:
-        refuse("Only the person who added this emoji, or an admin, can remove it.", 403)
+        refuse(_("Only the person who added this emoji, or an admin, can remove it."), 403)
     db.session.delete(e)
     db.session.commit()
     _changed()

@@ -1,23 +1,23 @@
 {% extends "auth/form.html" %}
-{% block title %}Sign in · Admin · {{ app_name }}{% endblock %}
-{% set lede = "Sign in to the admin console." %}
+{% block title %}{{ _("Sign in") }} · {{ _("Admin") }} · {{ app_name }}{% endblock %}
+{% set lede = _("Sign in to the admin console.") %}
 {% block fields %}
       <label class="field">
-        <span class="field-label">Email</span>
+        <span class="field-label">{{ _("Email") }}</span>
         {# type=text on purpose: accounts made before the email rule still sign in #}
         <input name="username" required autofocus autocomplete="username" spellcheck="false"
                inputmode="email" placeholder="you@example.com" value="{{ request.args.get('email', '') }}">
       </label>
       <label class="field">
-        <span class="field-label">Password</span>
+        <span class="field-label">{{ _("Password") }}</span>
         <input name="password" type="password" required autocomplete="current-password">
       </label>
       <label class="check">
         <input type="checkbox" name="remember" checked>
-        <span>Keep me signed in</span>
+        <span>{{ _("Keep me signed in") }}</span>
       </label>
 {% endblock %}
-{% block submit %}Sign in{% endblock %}
+{% block submit %}{{ _("Sign in") }}{% endblock %}
 {% block alt %}
-    <p class="auth-alt">For your messages, use the {{ app_name }} app.</p>
+    <p class="auth-alt">{{ _("For your messages, use the %(app)s app.", app=app_name) }}</p>
 {% endblock %}

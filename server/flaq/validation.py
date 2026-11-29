@@ -11,10 +11,13 @@ from typing import NoReturn
 
 from flask import request
 
+from .i18n import N_, _, ngettext
+
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 MIN_PASSWORD = 8
 MAX_EMAIL = 80  # users.username is VARCHAR(80)
 MAX_NAME = 120  # users.name is VARCHAR(120)
+EMAIL_TAKEN = N_("An account with that email already exists.")
 
 
 class Refused(Exception):
@@ -52,22 +55,40 @@ def clean_name(raw) -> str | None:
 
 def email_problem(username: str) -> str | None:
     if len(username) > MAX_EMAIL or not EMAIL_RE.match(username):
-        return "Enter a valid email address."
+        return _("Enter a valid email address.")
     return None
 
 
-def password_problem(password: str, kind: str = "Passwords") -> str | None:
+def password_problem(password: str) -> str | None:
     if len(password) < MIN_PASSWORD:
-        return f"{kind} need at least {MIN_PASSWORD} characters."
+        return ngettext(
+            "Passwords need at least %(n)s character.",
+            "Passwords need at least %(n)s characters.",
+            MIN_PASSWORD,
+        ) % {"n": MIN_PASSWORD}
     return None
+
+
+# The range a setting must fall in, by its unit ("", " minutes" or " MB").
+BETWEEN = {
+    # Translators: %(setting)s is a setting's name, such as "The largest upload".
+    "": N_("%(setting)s must be between %(low)s and %(high)s."),
+    # Translators: %(setting)s is a setting's name, such as "The background interval".
+    " minutes": N_("%(setting)s must be between %(low)s and %(high)s minutes."),
+    # Translators: %(setting)s is a setting's name, such as "The largest upload".
+    " MB": N_("%(setting)s must be between %(low)s and %(high)s MB."),
+}
 
 
 def bounded_int(value, low: int, high: int, label: str, unit: str = "") -> int:
-    """An integer in [low, high], or a refusal naming the setting."""
+    """An integer in [low, high], or a refusal naming the setting. The label
+    is a marked constant (N_), translated here."""
+    setting = _(label)
     try:
         number = int(value)
     except (TypeError, ValueError):
-        refuse(f"{label} must be a number.")
+        # Translators: %(setting)s is a setting's name, such as "The largest upload".
+        refuse(_("%(setting)s must be a number.") % {"setting": setting})
     if not low <= number <= high:
-        refuse(f"{label} must be between {low} and {high}{unit}.")
+        refuse(_(BETWEEN[unit]) % {"setting": setting, "low": low, "high": high})
     return number

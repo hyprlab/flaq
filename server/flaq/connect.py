@@ -18,6 +18,7 @@ from pathlib import Path
 from flask import Blueprint, current_app, jsonify
 
 from . import hiding, serverkey
+from .i18n import _, ngettext
 from .models import get_setting, int_setting, set_setting
 from .security import admin_required
 from .validation import json_body, refuse
@@ -130,14 +131,21 @@ def state_json() -> dict:
 
 def _clean_hosts(value) -> list[str]:
     if not isinstance(value, list | str):
-        refuse("List the Connects as host names.")
+        refuse(_("List the Connects as host names."))
     found = value.split() if isinstance(value, str) else [str(h).strip() for h in value]
     found = list(dict.fromkeys(h.lower().removeprefix("https://").rstrip("/") for h in found if h))
     for host in found:
         if not HOST_RE.match(host):
-            refuse(f"{host} isn't a host name, such as connect.example.com.")
+            refuse(_("%(host)s isn't a host name, such as connect.example.com.") % {"host": host})
     if len(found) > MOST_CONNECTS:
-        refuse(f"List this server on at most {MOST_CONNECTS} Connects.")
+        refuse(
+            ngettext(
+                "List this server on at most %(n)s Connect.",
+                "List this server on at most %(n)s Connects.",
+                MOST_CONNECTS,
+            )
+            % {"n": MOST_CONNECTS}
+        )
     return found
 
 
@@ -149,24 +157,26 @@ def save():
     if "hosts" in data:
         found = _clean_hosts(data["hosts"])
         if not found and (data.get("on") or (listed() and "on" not in data)):
-            refuse("Name at least one Connect to list this server on.")
+            refuse(_("Name at least one Connect to list this server on."))
         set_setting("connect_hosts", " ".join(found))
     if "access" in data:
         if data["access"] not in ("invite", "public"):
-            refuse("Choose invite links only or anyone with the name.")
+            refuse(_("Choose invite links only or anyone with the name."))
         set_setting("connect_access", data["access"])
     if "name" in data:
         chosen = str(data["name"] or "").strip().lower()
         if chosen and (not NAME_RE.match(chosen) or chosen in RESERVED):
             refuse(
-                "A name has 3 to 32 lower-case letters, digits and single hyphens, and isn't a word Connects keep."
+                _(
+                    "A name has 3 to 32 lower-case letters, digits and single hyphens, and isn't a word Connects keep."
+                )
             )
         set_setting("connect_name", chosen)
     if "contact" in data:
         set_setting("connect_contact", str(data["contact"] or "").strip()[:200])
     if "on" in data:
         if data["on"] and not hosts():
-            refuse("Name at least one Connect to list this server on.")
+            refuse(_("Name at least one Connect to list this server on."))
         set_setting("connect_on", "1" if data["on"] else "0")
     return jsonify(connect=state_json())
 

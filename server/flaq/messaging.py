@@ -12,6 +12,7 @@ import re
 from flask_login import current_user
 
 from . import events, storage
+from .i18n import _
 from .models import (
     Conversation,
     File,
@@ -38,18 +39,18 @@ def clean_cipher(raw, conv: Conversation) -> str:
     """The sealed message, checked for shape and for the conversation's
     current key. The server can't read it, so that is all it can check."""
     if conv.needs_rotation or conv.current_epoch == 0:
-        refuse("This conversation needs a new key first.", 409)
+        refuse(_("This conversation needs a new key first."), 409)
     # Whole numbers only: true == 1 in Python, but "true" in a label opens nothing.
     numbers = isinstance(raw, dict) and all(type(raw.get(f)) is int for f in ("v", "epoch", "kv"))
     if not numbers or raw["v"] != 1:
-        refuse("That message isn't sealed the way this server expects. Reload the page.")
+        refuse(_("That message isn't sealed the way this server expects. Reload the page."))
     if raw.get("epoch") != conv.current_epoch:
-        refuse("This conversation's key changed. Sending again.", 409)
+        refuse(_("This conversation's key changed. Sending again."), 409)
     if raw.get("kv") != current_user.keys_version:
-        refuse("Your keys changed. Reload the page.", 409)
+        refuse(_("Your keys changed. Reload the page."), 409)
     shape = {"iv": 24, "ct": MAX_CT, "sig": 100}
     if any(not isinstance(raw.get(f), str) or not 0 < len(raw[f]) <= n for f, n in shape.items()):
-        refuse("That message is malformed, or too long.")
+        refuse(_("That message is malformed, or too long."))
     fields = {"v": 1, "epoch": raw["epoch"], "kv": raw["kv"], **{f: raw[f] for f in shape}}
     return json.dumps(fields, separators=(",", ":"))
 
@@ -57,7 +58,7 @@ def clean_cipher(raw, conv: Conversation) -> str:
 def clean_tokens(raw) -> list[str]:
     tokens = raw if isinstance(raw, list) else []
     if len(tokens) > MAX_TOKENS or not all(isinstance(t, str) and TOKEN_RE.match(t) for t in tokens):
-        refuse("That message's search index is malformed.")
+        refuse(_("That message's search index is malformed."))
     return sorted(set(tokens))
 
 
@@ -72,22 +73,22 @@ def _ids(raw: list, problem: str, status: int = 400) -> list[int]:
 def _thread_root(conv: Conversation, thread_id) -> Message | None:
     if not thread_id:
         return None
-    (root_id,) = _ids([thread_id], "That thread is not in this conversation.", 404)
+    (root_id,) = _ids([thread_id], _("That thread is not in this conversation."), 404)
     root = db.session.get(Message, root_id)
     if root is None or root.conversation_id != conv.id or root.thread_id is not None:
-        refuse("That thread is not in this conversation.", 404)
+        refuse(_("That thread is not in this conversation."), 404)
     if root.kind == "system":
-        refuse("System messages can't be replied to.")
+        refuse(_("System messages can't be replied to."))
     return root
 
 
 def _attach(msg: Message, conv: Conversation, file_ids) -> list[File]:
-    ids = _ids(file_ids or [], "One of the files is gone. Upload it again.")[:MAX_FILES]
+    ids = _ids(file_ids or [], _("One of the files is gone. Upload it again."))[:MAX_FILES]
     if not ids:
         return []
     files = File.query.filter(File.id.in_(ids), File.user_id == msg.user_id, File.message_id.is_(None)).all()
     if len(files) != len(set(ids)):
-        refuse("One of the files is gone. Upload it again.")
+        refuse(_("One of the files is gone. Upload it again."))
     for f in files:
         f.message_id, f.conversation_id = msg.id, conv.id
     return files
@@ -107,7 +108,9 @@ def _mentions(msg: Message, conv: Conversation, named_raw, mention_all) -> set[i
     if conv.is_direct:
         return set()
     members = set(events.member_ids(conv.id))
-    named = set(_ids(named_raw if isinstance(named_raw, list) else [], "Mentions must be people.")) & members
+    named = (
+        set(_ids(named_raw if isinstance(named_raw, list) else [], _("Mentions must be people."))) & members
+    )
     # Those named in the text, apart from everyone @channel adds: a muted
     # conversation still notifies them (the apps read named_ids).
     msg.named_ids = named - {msg.user_id}
@@ -205,9 +208,9 @@ def updated(msg: Message) -> None:
 
 def edit(msg: Message, conv: Conversation, data: dict) -> Message:
     if msg.user_id != current_user.id or msg.kind == "system":
-        refuse("You can only edit your own messages.", 403)
+        refuse(_("You can only edit your own messages."), 403)
     if msg.deleted_at is not None:
-        refuse("That message was deleted.", 404)
+        refuse(_("That message was deleted."), 404)
     msg.cipher = clean_cipher(data.get("cipher"), conv)
     msg.edited_at = utcnow()
     _mentions(msg, conv, data.get("mentions"), data.get("mention_all"))
@@ -221,7 +224,7 @@ def delete(msg: Message, conv: Conversation) -> None:
     """Gone for everyone. A thread's first message stays as a placeholder
     while it has replies, so the thread can still be read."""
     if msg.user_id != current_user.id and not current_user.is_admin:
-        refuse("You can only delete your own messages.", 403)
+        refuse(_("You can only delete your own messages."), 403)
     if msg.deleted_at is not None:
         return
     for f in list(msg.files):

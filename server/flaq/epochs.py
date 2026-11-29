@@ -17,6 +17,7 @@ from flask_login import current_user
 from sqlalchemy.orm import aliased
 
 from . import events
+from .i18n import _
 from .models import Conversation, ConversationKey, Membership, User, db
 from .validation import refuse
 
@@ -35,9 +36,9 @@ def clean_public_key(raw) -> str:
     try:
         key = load_der_public_key(_b64(raw))
     except (ValueError, TypeError):
-        refuse("That key isn't a public key.")
+        refuse(_("That key isn't a public key."))
     if not isinstance(key, ec.EllipticCurvePublicKey) or key.curve.name != "secp256r1":
-        refuse("Keys must be P-256.")
+        refuse(_("Keys must be P-256."))
     return raw
 
 
@@ -51,16 +52,16 @@ def clean_envelope(raw, recipient_version: int) -> str:
         or raw.get("by") != current_user.id
         or raw.get("kv") != current_user.keys_version
     ):
-        refuse("That key envelope is malformed.")
+        refuse(_("That key envelope is malformed."))
     if raw.get("rv") != recipient_version or isinstance(raw.get("rv"), bool):
-        refuse("Someone's keys changed while this was being made. Try again.", 409)
+        refuse(_("Someone's keys changed while this was being made. Try again."), 409)
     try:
         for field, longest in ENVELOPE_FIELDS.items():
             if len(raw[field]) > longest:
                 raise ValueError
             _b64(raw[field])
     except (KeyError, ValueError, TypeError):
-        refuse("That key envelope is malformed.")
+        refuse(_("That key envelope is malformed."))
     return json.dumps({k: raw[k] for k in (*ENVELOPE_FIELDS, "by", "kv", "rv")}, separators=(",", ":"))
 
 
@@ -113,10 +114,10 @@ def rotate(conv: Conversation, epoch, raw: dict) -> None:
     """Start epoch, which must be the next one, with an envelope for exactly
     the members it must reach."""
     if epoch != conv.current_epoch + 1:
-        refuse("Someone else just changed this conversation's key. Try again.", 409)
+        refuse(_("Someone else just changed this conversation's key. Try again."), 409)
     wanted = recipients(conv.id)
     if not isinstance(raw, dict) or {str(uid) for uid in wanted} != set(raw):
-        refuse("The members changed while the key was being made. Try again.", 409)
+        refuse(_("The members changed while the key was being made. Try again."), 409)
     envelopes = {uid: clean_envelope(raw[str(uid)], wanted[uid]) for uid in wanted}
     for uid, envelope in envelopes.items():
         _store(conv.id, epoch, uid, wanted[uid], envelope)
@@ -163,7 +164,7 @@ def _share_one(item) -> tuple[int, int, int, str] | None:
     try:
         conv_id, epoch, uid = int(item["conversation_id"]), int(item["epoch"]), int(item["user_id"])
     except (KeyError, TypeError, ValueError):
-        refuse("That key share is malformed.")
+        refuse(_("That key share is malformed."))
     recipient = db.session.get(User, uid)
     if (
         recipient is None
@@ -171,9 +172,9 @@ def _share_one(item) -> tuple[int, int, int, str] | None:
         or not recipient.is_active
         or not _member(uid, conv_id)
     ):
-        refuse("That person isn't in the conversation.", 404)
+        refuse(_("That person isn't in the conversation."), 404)
     if not _member(current_user.id, conv_id) or not holds(current_user, conv_id, epoch):
-        refuse("You can only share keys you hold.", 403)
+        refuse(_("You can only share keys you hold."), 403)
     envelope = clean_envelope(item.get("envelope"), recipient.keys_version)
     if holds(recipient, conv_id, epoch):
         return None
@@ -183,7 +184,7 @@ def _share_one(item) -> tuple[int, int, int, str] | None:
 
 def share(items) -> int:
     if not isinstance(items, list) or len(items) > MAX_SHARE:
-        refuse("Share at most 500 keys at a time.")
+        refuse(_("Share at most 500 keys at a time."))
     done = [shared for shared in map(_share_one, items) if shared]
     db.session.commit()
     for conv_id, epoch, uid, envelope in done:
