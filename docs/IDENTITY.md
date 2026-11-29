@@ -197,15 +197,25 @@ the Messaging Server.
 
 ### Email
 
-A Connect with home accounts sends email, so it needs an SMTP server, and it
-won't start with `CONNECT_ACCOUNTS=on` until one is set:
+A Connect with home accounts sends email through an SMTP server, set on the
+console's Settings page, under Email:
 
-| Setting | Meaning |
+| Field | Meaning |
 | --- | --- |
-| `SMTP_HOST`, `SMTP_PORT` | The mail server; the port defaults to 587 |
-| `SMTP_SECURITY` | `starttls` (the default), `tls` for port 465, or `none` for a relay on the same machine |
-| `SMTP_USERNAME`, `SMTP_PASSWORD` | Its sign-in, if it asks for one |
-| `SMTP_FROM` | The sender, such as `Flaq Connect <no-reply@connect.flaq.dev>` |
+| Mail server, Port | The SMTP server; the port defaults to 587 |
+| Security | STARTTLS (the default), TLS for port 465, or none for a relay on the same machine |
+| Username, Password | Its sign-in, if it asks for one |
+| Sender | The From address, such as `Flaq Connect <no-reply@connect.flaq.dev>` |
+
+They are stored in the Connect's database and change without a restart. The
+password is never shown again: the field says it is set, and a new one
+replaces it. Like everything else in the data directory, it is as safe as
+the machine's disk.
+
+Email is optional for Connect to start, with or without home accounts. While
+none is set, a Connect with home accounts turned on takes no sign-ups and
+sends no mail; people already signed up keep signing in and using their
+passports. The console's Overview says so until a mail server is set.
 
 It sends three kinds of mail, each in the language of the person who asked
 for it, with a link that works once and for an hour:
