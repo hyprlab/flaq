@@ -253,6 +253,9 @@ pub struct HomeInfo {
     pub key: String,
     /// Whether its accounts may join other servers.
     pub passports: bool,
+    /// Where the apps sign in, when that isn't the address `domain` names:
+    /// a Connect whose handles name another domain (docs/IDENTITY.md#handles).
+    pub server: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

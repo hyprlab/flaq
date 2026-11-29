@@ -23,7 +23,8 @@ It also says, for accounts across servers ([IDENTITY.md](IDENTITY.md)),
 `home`: `{domain, key, passports}` when the server is a home (it has a
 domain for handles; `key` is the server key's SPKI, which signs passports;
 `passports` is false when its admin keeps its accounts from joining other
-servers), or null; and `accounts_from`: `{policy, homes}`, which homes it
+servers), or null. A Connect's `home` also has `server`, the address the
+apps sign in at, for handles at a domain other than its own; and `accounts_from`: `{policy, homes}`, which homes it
 takes accounts from: `local` (its own only), `list` (and `homes`), or `any`.
 `email_resets` is true when the server emails a link for a forgotten
 password, so the app offers "Forgot your password?".

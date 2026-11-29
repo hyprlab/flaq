@@ -509,6 +509,17 @@ pub async fn join(origin: &str, path: &str, fragment: Option<&str>) -> Result<Vi
     Ok(via)
 }
 
+/// Where to sign in at a home that answered from `asked`: the address it
+/// gives, when its handles' domain is not its own (docs/IDENTITY.md#handles),
+/// else `asked`.
+fn sign_in_at(asked: &str, home: Option<&crate::models::HomeInfo>) -> String {
+    let given = home.and_then(|h| h.server.as_deref()).and_then(|s| reqwest::Url::parse(s).ok());
+    match given {
+        Some(url) if url.scheme() == "https" && url.host_str().is_some() => url.origin().ascii_serialization(),
+        _ => asked.to_owned(),
+    }
+}
+
 /// What an address someone typed leads to: the address the account will be
 /// known by, and the server's name and whether it takes new accounts. A
 /// Connect's invite link is followed to its server, through a bridge.
@@ -539,7 +550,7 @@ pub async fn find(typed: &str, connects: &[String]) -> crate::api::ApiResult<(St
                 registration,
                 ..Default::default()
             };
-            return Ok((probed.origin, info));
+            return Ok((sign_in_at(&probed.origin, info.home.as_ref()), info));
         }
         WellKnown::Connect { .. } => {
             label(&join(&probed.origin, &probed.path, probed.fragment.as_deref()).await.map_err(ApiError::new)?)
@@ -553,7 +564,20 @@ pub async fn find(typed: &str, connects: &[String]) -> crate::api::ApiResult<(St
 
 #[cfg(test)]
 mod tests {
-    use super::{Named, parse_invite};
+    use super::{Named, parse_invite, sign_in_at};
+    use crate::models::HomeInfo;
+
+    #[test]
+    fn a_home_whose_handles_name_another_domain_says_where_to_sign_in() {
+        let at = |server: Option<&str>| HomeInfo { server: server.map(str::to_owned), ..Default::default() };
+        let asked = "https://example.dev";
+        assert_eq!(sign_in_at(asked, Some(&at(Some("https://connect.example.dev")))), "https://connect.example.dev");
+        assert_eq!(sign_in_at(asked, Some(&at(Some("https://connect.example.dev/x")))), "https://connect.example.dev");
+        assert_eq!(sign_in_at(asked, Some(&at(Some("http://connect.example.dev")))), asked, "never off https");
+        assert_eq!(sign_in_at(asked, Some(&at(Some("not a url")))), asked);
+        assert_eq!(sign_in_at(asked, Some(&at(None))), asked);
+        assert_eq!(sign_in_at(asked, None), asked);
+    }
 
     #[test]
     fn an_invite_link_names_its_connect_server_and_secret() {

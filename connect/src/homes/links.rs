@@ -29,7 +29,7 @@ fn gone() -> Response {
 }
 
 fn handle(c: &Connect, p: &people::Person) -> String {
-    format!("@{}@{}", p.name, c.config.host)
+    super::handle(c, p).to_string()
 }
 
 pub async fn confirm(State(c): Shared, Path(token): Path<String>) -> Response {

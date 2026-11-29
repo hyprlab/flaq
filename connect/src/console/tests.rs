@@ -22,14 +22,20 @@ use crate::store::Store;
 const PASSWORD: &str = "a long enough password";
 
 pub(crate) fn connect() -> Arc<Connect> {
-    behind_proxy(false)
+    configured(|_| {})
 }
 
 fn behind_proxy(trust_proxy: bool) -> Arc<Connect> {
+    configured(|config| config.trust_proxy = trust_proxy)
+}
+
+/// A Connect for tests, with its configuration changed by `change`.
+pub(crate) fn configured(change: impl FnOnce(&mut Config)) -> Arc<Connect> {
     let (cert, key) = certificate(&new_key());
     let any = "127.0.0.1:0".parse().unwrap();
-    let config = Config {
+    let mut config = Config {
         host: "connect.test".into(),
+        handle_domain: "connect.test".into(),
         certs: vec![cert],
         key,
         https_bind: any,
@@ -40,8 +46,9 @@ fn behind_proxy(trust_proxy: bool) -> Arc<Connect> {
         policy_url: String::new(),
         download_url: "https://example.com/get".into(),
         probe_private: false,
-        trust_proxy,
+        trust_proxy: false,
     };
+    change(&mut config);
     let endpoint = quinn::Endpoint::client(any).unwrap();
     let store = Store::open(Path::new(":memory:")).unwrap();
     Arc::new(Connect { config, store, gates: Gates::default(), prober: endpoint.clone(), endpoint })

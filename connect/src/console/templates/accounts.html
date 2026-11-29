@@ -11,7 +11,7 @@
       {% for p in people %}
       <li class="manage-item">
         <div class="manage-meta">
-          <span class="manage-title">@{{ p.name }}@{{ host }}{% if not p.confirmed %} <span class="chip chip--muted">{{ _("not confirmed") }}</span>{% endif %}</span>
+          <span class="manage-title">@{{ p.name }}@{{ domain }}{% if not p.confirmed %} <span class="chip chip--muted">{{ _("not confirmed") }}</span>{% endif %}</span>
           <span class="manage-sub">{{ p.email }} · {{ _("joined %(when)s", when=p.created_at | when) }} · {{ ngettext("%(num)s device", "%(num)s devices", p.devices) }}</span>
         </div>
         <div class="person-actions">{{ action(_("Delete"), "/admin/accounts/" ~ p.id ~ "/delete", confirm=_("Delete the account?"), done=_("Account deleted")) }}</div>

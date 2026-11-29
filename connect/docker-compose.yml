@@ -27,6 +27,7 @@ services:
       - CONNECT_KEY=/certs/privkey.pem
       - CONNECT_OPERATOR=${CONNECT_OPERATOR:-}
       - CONNECT_POLICY_URL=${CONNECT_POLICY_URL:-}
+      - CONNECT_HANDLE_DOMAIN=${CONNECT_HANDLE_DOMAIN:-}
       - CONNECT_DOWNLOAD_URL=${CONNECT_DOWNLOAD_URL:-https://github.com/hyprlab/flaq/releases}
       # 1 behind a reverse proxy: who is asking comes from its X-Forwarded-For.
       - CONNECT_TRUST_PROXY=${CONNECT_TRUST_PROXY:-0}

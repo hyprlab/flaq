@@ -11,6 +11,10 @@ pub struct Config {
     /// The host name apps and gates know this Connect by: what a gate's
     /// control proof names, and what invite links lead to.
     pub host: String,
+    /// The domain in its accounts' handles, `@name@<handle_domain>`: the
+    /// host, or a domain that serves this Connect's /.well-known/flaq
+    /// (CONNECT_HANDLE_DOMAIN, docs/IDENTITY.md#handles).
+    pub handle_domain: String,
     /// The certificate-authority certificate for `host`, and its key.
     pub certs: Vec<CertificateDer<'static>>,
     pub key: PrivateKeyDer<'static>,
@@ -46,10 +50,16 @@ impl Config {
             .collect::<Result<Vec<_>, _>>()
             .with_context(|| format!("reading {cert_path}"))?;
         let key = PrivateKeyDer::from_pem_file(&key_path).with_context(|| format!("reading {key_path}"))?;
+        let handle_domain = var("CONNECT_HANDLE_DOMAIN").map(|d| d.to_lowercase()).unwrap_or_else(|| host.clone());
+        let fits = handle_domain.chars().all(|ch| ch.is_ascii_alphanumeric() || "-.".contains(ch));
+        if !fits || !handle_domain.contains('.') {
+            anyhow::bail!("CONNECT_HANDLE_DOMAIN isn't a domain: {handle_domain}");
+        }
         let quic_bind = addr("CONNECT_QUIC", "0.0.0.0:443")?;
         let quic_port = var("CONNECT_QUIC_PORT").map(|p| p.parse()).transpose()?.unwrap_or(quic_bind.port());
         Ok(Self {
             host,
+            handle_domain,
             certs,
             key,
             https_bind: addr("CONNECT_HTTPS", "0.0.0.0:443")?,

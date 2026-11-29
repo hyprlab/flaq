@@ -15,7 +15,7 @@
 
     <p class="setting-label setting-label--spaced">{{ _("Home accounts") }}</p>
     <div class="connect-form">
-      <p class="hint">{{ _("People can make an account here, @name@%(host)s, sign in once, and join any server that takes accounts from this Connect. It keeps their email address, a check of their password and their keys, sealed so only their password opens them; never their messages, or which servers they use.", host=host) }}</p>
+      <p class="hint">{{ _("People can make an account here, @name@%(host)s, sign in once, and join any server that takes accounts from this Connect. It keeps their email address, a check of their password and their keys, sealed so only their password opens them; never their messages, or which servers they use.", host=domain) }}</p>
       {% if homes_on %}
       <p class="hint">{{ _("On. Turning it off stops sign-ups and sign-ins; within a day people's sessions on their servers end. Their accounts stay, and come back as they were if it is turned on again.") }}</p>
       <div>{{ action(_("Turn home accounts off"), "/admin/homes/off", confirm=_("Turn them off?"), done=_("Home accounts are off")) }}</div>
@@ -40,7 +40,7 @@
       {{ field(_("Username"), "smtp_username", value=smtp.username, required=false) }}
       {{ field(_("Password"), "smtp_password", type="password", required=false, autocomplete="new-password",
                hint=_("Saved. Leave it empty to keep it.") if smtp.has_password else "") }}
-      {{ field(_("Sender"), "smtp_from", value=smtp.from, required=false, hint=_("The address mail comes from, such as no-reply@%(host)s, with a name before it if you like.", host=host)) }}
+      {{ field(_("Sender"), "smtp_from", value=smtp.from, required=false, hint=_("The address mail comes from, such as no-reply@%(host)s, with a name before it if you like.", host=domain)) }}
       <p class="form-error" role="alert" hidden></p>
       <div class="connect-actions">{{ submit(_("Save"), _("Saving…"), wide=false) }}
         {%- if smtp.host %} {{ action(_("Send me a test message"), "/admin/mail/test", done=_("Test message sent")) }}{% endif %}</div>

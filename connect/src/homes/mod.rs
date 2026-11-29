@@ -16,6 +16,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::routing::{get, post};
+use flaq_proto::account::Handle;
 use flaq_proto::codec::{load_private, new_key, pkcs8, spki};
 use p256::SecretKey;
 use serde_json::{Value, json};
@@ -45,11 +46,19 @@ pub fn key(store: &Store) -> SecretKey {
     made
 }
 
-/// What `/.well-known/flaq` says of this Connect as a home, when it is one.
+/// What `/.well-known/flaq` says of this Connect as a home, when it is one:
+/// the domain of its handles, and where the apps sign in, which is its own
+/// address even when the handles name another domain.
 pub fn home_json(connect: &Connect) -> Option<Value> {
-    on(&connect.store).then(
-        || json!({"domain": connect.config.host, "key": spki(&key(&connect.store).public_key()), "passports": true}),
-    )
+    on(&connect.store).then(|| {
+        json!({"domain": connect.config.handle_domain, "key": spki(&key(&connect.store).public_key()),
+               "passports": true, "server": format!("https://{}", connect.config.host)})
+    })
+}
+
+/// A person's handle: their name at this Connect's handle domain.
+pub fn handle(c: &Connect, p: &people::Person) -> Handle {
+    Handle { name: p.name.clone(), home: c.config.handle_domain.clone() }
 }
 
 pub fn router() -> Router<Arc<Connect>> {

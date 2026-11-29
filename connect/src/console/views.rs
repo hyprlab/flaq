@@ -166,7 +166,7 @@ pub async fn names(State(c): Shared, me: Signed) -> Response {
 
 pub async fn accounts(State(c): Shared, me: Signed) -> Response {
     let (on, mail) = (homes::on(&c.store), homes::mail::smtp(&c.store).is_some());
-    let ctx = context! { people => homes::people::all(&c.store), host => c.config.host, on, mail };
+    let ctx = context! { people => homes::people::all(&c.store), domain => c.config.handle_domain, on, mail };
     let lede = tr!("The people whose home is this Connect: they sign in here, and join servers with it.");
     page("accounts", &me, "accounts", &tr!("Accounts"), &lede, ctx)
 }
@@ -177,7 +177,7 @@ pub async fn settings(State(c): Shared, me: Signed) -> Response {
     let smtp = context! { host => get("smtp_host"), port => get("smtp_port"), security => get("smtp_security"),
     username => get("smtp_username"), from => get("smtp_from"), has_password => !get("smtp_password").is_empty() };
     let ctx = context! { operator => face.operator, policy_url => face.policy_url, download_url => face.download_url,
-    admins => accounts::list(&c.store), homes_on => homes::on(&c.store), smtp, host => c.config.host };
+    admins => accounts::list(&c.store), homes_on => homes::on(&c.store), smtp, domain => c.config.handle_domain };
     let lede = tr!("What this Connect says about itself, and who runs it.");
     page("settings", &me, "settings", &tr!("Settings"), &lede, ctx)
 }

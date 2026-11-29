@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 17:24+0000\n"
+"POT-Creation-Date: 2026-11-29 23:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,7 +58,7 @@ msgstr ""
 msgid "Sign in from this Connect's own page."
 msgstr ""
 
-#: connect/src/console/actions.rs:33 connect/src/homes/api.rs:182
+#: connect/src/console/actions.rs:33 connect/src/homes/api.rs:179
 msgid "Too many attempts. Wait 15 minutes and try again."
 msgstr ""
 
@@ -113,7 +113,7 @@ msgstr ""
 msgid "The mail server said: {why}"
 msgstr ""
 
-#: connect/src/console/mod.rs:104 connect/src/homes/api.rs:62
+#: connect/src/console/mod.rs:104 connect/src/homes/api.rs:63
 msgid "You are signed out. Sign in again."
 msgstr ""
 
@@ -262,75 +262,75 @@ msgstr ""
 msgid "What this Connect says about itself, and who runs it."
 msgstr ""
 
-#: connect/src/homes/api.rs:38
+#: connect/src/homes/api.rs:39
 msgid "This Connect does not keep accounts."
 msgstr ""
 
-#: connect/src/homes/api.rs:42 connect/src/homes/links.rs:93
+#: connect/src/homes/api.rs:43 connect/src/homes/links.rs:93
 msgid "Something went wrong here. Try again."
 msgstr ""
 
-#: connect/src/homes/api.rs:89
+#: connect/src/homes/api.rs:86
 msgid "Flaq Connect"
 msgstr ""
 
-#: connect/src/homes/api.rs:142
+#: connect/src/homes/api.rs:139
 msgid "This Connect is not taking new accounts yet."
 msgstr ""
 
-#: connect/src/homes/api.rs:145 connect/src/homes/api.rs:228
+#: connect/src/homes/api.rs:142 connect/src/homes/api.rs:225
 msgid "Too many attempts. Wait a few minutes and try again."
 msgstr ""
 
-#: connect/src/homes/api.rs:149
+#: connect/src/homes/api.rs:146
 msgid "Enter a valid email address."
 msgstr ""
 
-#: connect/src/homes/api.rs:152
+#: connect/src/homes/api.rs:149
 msgid "This app is out of date. Please update it."
 msgstr ""
 
-#: connect/src/homes/api.rs:155
+#: connect/src/homes/api.rs:152
 msgid "That email address has an account here already."
 msgstr ""
 
-#: connect/src/homes/api.rs:188
+#: connect/src/homes/api.rs:185
 msgid "Wrong email or password."
 msgstr ""
 
-#: connect/src/homes/api.rs:192
+#: connect/src/homes/api.rs:189
 msgid "A device"
 msgstr ""
 
-#: connect/src/homes/api.rs:268
+#: connect/src/homes/api.rs:265
 msgid "Only a new account here can take keys from another home."
 msgstr ""
 
-#: connect/src/homes/api.rs:271
+#: connect/src/homes/api.rs:268
 msgid "That move did not check out."
 msgstr ""
 
-#: connect/src/homes/api.rs:279
+#: connect/src/homes/api.rs:276
 msgid "This account already has its keys."
 msgstr ""
 
-#: connect/src/homes/api.rs:283
+#: connect/src/homes/api.rs:280
 msgid "Those keys could not be read."
 msgstr ""
 
-#: connect/src/homes/api.rs:302
+#: connect/src/homes/api.rs:299
 msgid "Confirm your email address first: the link is in your inbox."
 msgstr ""
 
-#: connect/src/homes/api.rs:305
+#: connect/src/homes/api.rs:302
 msgid "Set up your keys first, by signing in to the app."
 msgstr ""
 
-#: connect/src/homes/api.rs:321
+#: connect/src/homes/api.rs:318
 msgid "That list of servers could not be read."
 msgstr ""
 
-#: connect/src/homes/api.rs:346
+#: connect/src/homes/api.rs:343
 msgid "Your current password is not right."
 msgstr ""
 

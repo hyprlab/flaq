@@ -279,6 +279,7 @@ fill in `.env`:
 | `CONNECT_HOST` | Its host name. Invite links name it, and servers prove their keys to it by name, so choose it for good |
 | `CONNECT_OPERATOR`, `CONNECT_POLICY_URL` | Who runs it and its policy, for anyone who asks (optional; the console can change them later) |
 | `CONNECT_DOWNLOAD_URL` | Where invite links send people without the app; Flaq's releases page by default |
+| `CONNECT_HANDLE_DOMAIN` | For home accounts at another domain than the host, such as `@ana@example.com` on `connect.example.com`: that domain's web server must pass `/.well-known/flaq` on to the Connect (optional; choose it before the first account) |
 
 ```sh
 docker compose up -d

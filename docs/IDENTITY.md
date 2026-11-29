@@ -44,7 +44,7 @@ domain:
 | --- | --- |
 | A server with its own domain | `@jason@flaq.hyprlab.co`, the host of its `PUBLIC_URL` |
 | A server with no domain, listed on a Connect as `anas-place` | `@jason@anas-place.connect.flaq.dev` |
-| A Connect with home accounts on | `@jason@connect.flaq.dev` |
+| A Connect with home accounts on | `@jason@connect.flaq.dev`, or `@jason@flaq.dev` with `CONNECT_HANDLE_DOMAIN` |
 
 - A handle is unique within its home. Homes don't coordinate, and don't need
   to, since the home's domain is part of the handle.
@@ -57,6 +57,13 @@ domain:
   from Let's Encrypt needs a DNS challenge, so the operator needs API access to
   their DNS, or renews it by hand. A server listed on several Connects picks
   one as its home in the admin console.
+- **A Connect's handles can name another domain** than its own host, as
+  Flaq's does: `CONNECT_HANDLE_DOMAIN=flaq.dev` on `connect.flaq.dev` gives
+  `@jason@flaq.dev`. That domain's `/.well-known/flaq` must be the
+  Connect's, passed on by its web server, since member servers fetch the
+  home key there. Its `home` part says where the apps sign in (`server`), so
+  an app given `@jason@flaq.dev` signs in at `connect.flaq.dev`. Choose it
+  before the first account: changing it changes every handle.
 - **Renaming** a server's Connect name, or a server moving to its own domain,
   changes its accounts' handles. The account ids stay, and member servers
   follow the new handle once the home's passport says it (see Moving).
