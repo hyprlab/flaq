@@ -60,6 +60,21 @@ pub async fn serve(Path(path): Path<String>) -> Response {
 mod tests {
     use super::FILES;
 
+    /// The console's own files; every other one is the Messaging Server's.
+    const OWN: &[&str] = &["css/connect.css", "js/console.js", "js/theme.js"];
+
+    /// Every file taken from the server is let into Connect's image build
+    /// (Dockerfile.dockerignore), or the image doesn't build.
+    #[test]
+    fn the_image_build_has_every_file_from_the_server() {
+        let ignore = include_str!("../../Dockerfile.dockerignore");
+        let allowed: Vec<&str> = ignore.lines().filter_map(|l| l.strip_prefix("!server/flaq/static/")).collect();
+        for (path, _, _) in FILES.iter().filter(|(p, _, _)| !OWN.contains(p)) {
+            let let_in = allowed.iter().any(|a| path == a || path.starts_with(&format!("{a}/")));
+            assert!(let_in, "connect/Dockerfile.dockerignore leaves out server/flaq/static/{path}");
+        }
+    }
+
     /// What `text` imports: each `from "..."` and bare `import "..."`.
     fn imports(text: &str) -> Vec<&str> {
         let starts = text.match_indices("from \"").chain(text.match_indices("import \""));
