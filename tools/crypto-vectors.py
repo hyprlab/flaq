@@ -8,7 +8,8 @@
 
 Both files hold the same shape: the inputs, what was sealed with them, and
 the values every implementation must derive exactly (the sign-in secret,
-search hashes, the security code).
+search hashes, the security code), and a list of servers sealed with the
+key the password gives for it.
 """
 
 import base64
@@ -18,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import flaqcrypto as fc  # noqa: E402
+import flaqproto as fp  # noqa: E402
 
 PASSWORD = "correct horse battery staple"
 SALT = bytes(range(16))
@@ -27,6 +29,7 @@ QUERY = "cafe resu"
 CONV, EPOCH = 3, 2
 ALICE, BOB = 1, 2
 FILE_SIZES = (0, 10, 65536, 70000)
+SERVERS = b'[{"id":"q3k7m2","address":"https://chat.example"}]'
 
 
 def _file_data(size: int) -> bytes:
@@ -51,6 +54,9 @@ def write(path: str) -> None:
         "query": fc.query_tokens(QUERY, searchkey),
         "file_key": fc.b64e(filekey),
         "files": {str(n): fc.b64e(fc.seal_file(_file_data(n), filekey)) for n in FILE_SIZES},
+        "servers": fp.seal_servers(
+            fc.list_key(PASSWORD, SALT, ITERATIONS), fc.account_id(alice.signing_key), SERVERS
+        ),
         "safety": fc.safety_code(
             (fc.account_id(alice.signing_key), alice.public_key, alice.signing_key),
             (fc.account_id(bob.signing_key), bob.public_key, bob.signing_key),
@@ -81,6 +87,8 @@ def check(path: str) -> None:
     ]
     expected = fc.safety_code(*people)
     assert v["safety"] == expected, "security code differs"
+    listk, alice = fc.list_key(PASSWORD, SALT, ITERATIONS), fc.account_id(v["alice"]["signing_key"])
+    assert fp.open_servers(listk, alice, v["servers"]) == SERVERS, "server list differs"
     print(f"{path}: the reference opens everything")
 
 

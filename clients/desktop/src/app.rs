@@ -4,7 +4,7 @@
 //! fills the window.
 
 use flaq_core::models::ServerInfo;
-use flaq_core::session::{Session, restore};
+use flaq_core::session::{Saved, Session, restore};
 use flaq_core::vault::{self, Accounts};
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, Context, Div, Entity, FocusHandle, FontWeight, Window, div, px};
@@ -15,7 +15,7 @@ use crate::palette::{Palette, palette};
 use crate::servers::{Entry, label};
 use crate::sign_in::{Cancelled, SignIn, SignedIn};
 use crate::ui::ghost;
-use crate::workspace::{SignedOut, Workspace, start};
+use crate::workspace::{HomeKey, SignedOut, Workspace, start};
 
 pub enum State {
     Opening,
@@ -106,6 +106,7 @@ impl FlaqApp {
         if this.accounts.is_empty() {
             this.start_adding(window, cx);
         }
+        this.keep_renewing(window, cx);
         this
     }
 
@@ -150,19 +151,42 @@ impl FlaqApp {
     }
 
     fn signed_in(&mut self, ev: &SignedIn, window: &mut Window, cx: &mut Context<Self>) {
-        let server = ev.1.server.clone();
-        self.vault.put(ev.1.clone());
+        self.add_session(ev.0.clone(), ev.1.clone(), true, window, cx);
+        if ev.1.home.is_some() {
+            self.list_server(&ev.1, cx);
+        }
+        if let Some(home) = ev.2.clone() {
+            self.keep_home(home, window, cx);
+        }
+    }
+
+    /// A server signed in to goes on the rail, and on screen when `show`.
+    pub(crate) fn add_session(
+        &mut self,
+        session: Session,
+        saved: Saved,
+        show: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let server = saved.server.clone();
+        if show {
+            self.vault.put(saved);
+            self.adding = None;
+        } else {
+            self.vault.keep(saved);
+        }
         self.save();
         if self.index(&server).is_none() {
             self.accounts.push(Account { server: server.clone(), state: State::Opening });
         }
-        self.active = self.index(&server).unwrap_or(0);
-        self.adding = None;
-        let session = ev.0.clone();
+        if show {
+            self.active = self.index(&server).unwrap_or(0);
+        }
         self.open(session, window, cx);
     }
 
-    fn open(&mut self, session: Session, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn open(&mut self, session: Session, window: &mut Window, cx: &mut Context<Self>) {
         let server = session.client.server().to_owned();
         if let Some(ix) = self.index(&server) {
             self.accounts[ix].state = State::Opening;
@@ -190,6 +214,14 @@ impl FlaqApp {
                 let gone = server.to_owned();
                 cx.subscribe_in(&ws, window, move |this, _, _: &SignedOut, window, cx| this.remove(&gone, window, cx))
                     .detach();
+                let home_of = server.to_owned();
+                cx.subscribe(&ws, move |this, _, key: &HomeKey, _| {
+                    if let Some(home) = this.vault.home.as_mut().filter(|h| h.server == home_of) {
+                        home.listk = key.0.clone();
+                        this.save();
+                    }
+                })
+                .detach();
                 self.pin_id(server, &ws.read(cx).server.id);
                 self.accounts[ix].state = State::Ready(ws);
             }

@@ -47,9 +47,9 @@ impl Settings {
                     .flex()
                     .flex_col()
                     .gap(px(6.))
-                    .child(label(p, tr!("Email")))
-                    .child(div().text_size(px(15.)).child(self.me.email.clone().unwrap_or_default()))
-                    .child(hint(p, tr!("You sign in with it. It cannot be changed here."))),
+                    .child(label(p, if self.me.home.is_some() { tr!("Account") } else { tr!("Email") }))
+                    .child(div().text_size(px(15.)).child(self.sign_in_name()))
+                    .child(hint(p, self.sign_in_hint())),
             )
             .child(
                 div().flex().child(
@@ -59,7 +59,26 @@ impl Settings {
             )
     }
 
+    /// The email address, or for an account from another home its handle.
+    fn sign_in_name(&self) -> String {
+        match (&self.me.home, &self.me.home_name) {
+            (Some(home), Some(name)) => format!("@{name}@{home}"),
+            _ => self.me.email.clone().unwrap_or_default(),
+        }
+    }
+
+    fn sign_in_hint(&self) -> String {
+        match &self.me.home {
+            Some(home) => tr!("Your account lives at {home}, where you sign in.", home = home),
+            None => tr!("You sign in with it. It cannot be changed here."),
+        }
+    }
+
     fn account(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        if let Some(home) = &self.me.home {
+            let said = tr!("Your password is kept at your home, {home}. Change it there.", home = home);
+            return div().max_w(px(460.)).child(hint(p, said));
+        }
         let saving = if self.busy { tr!("Changing…") } else { tr!("Change password") };
         let [current, new, again] = &self.passwords;
         div()

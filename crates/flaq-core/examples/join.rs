@@ -17,7 +17,8 @@ async fn main() {
     let via = join(&found.origin, &found.path, found.fragment.as_deref()).await.expect("the invite resolves");
     println!("found {} ({})", via.name, via.id);
     let label = flaq_core::reach::label(&via);
-    let (session, saved) = sign_in(&label, email, password, "join example").await.expect("signs in");
+    let signed = sign_in(&label, email, password, "join example").await.expect("signs in");
+    let (session, saved) = (signed.session, signed.saved);
     let info: serde_json::Value = session.client.get("/api/v1/server").await.expect("the server answers");
     let info: ServerInfo = serde_json::from_value(info["server"].clone()).expect("a server");
     println!("signed in to {:?} through {}, id {}", info.name, session.client.base(), info.id);

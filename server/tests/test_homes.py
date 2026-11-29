@@ -201,3 +201,92 @@ def test_the_migration_gives_existing_accounts_their_ids(app, people):
         migrate(app)
         user = db.session.get(User, ada.id)
         assert user.account_id == passports.account_id(ada.keys.identity.signing_key)
+
+
+# ———— the edges ————
+
+
+def test_a_home_is_fetched_from_its_well_known_address(app, monkeypatch):
+    class Answer:
+        def __init__(self, said):
+            self.said = said
+
+        def json(self):
+            return self.said
+
+    asked = []
+
+    def get(url, timeout):
+        asked.append(url)
+        return Answer({"home": {"domain": "home.example", "key": "KEY"}} if "home.example" in url else {})
+
+    monkeypatch.setattr(joining.requests, "get", get)
+    with app.test_request_context():
+        assert joining.fetch_key("home.example") == "KEY"
+        with pytest.raises(Exception, match="could not be reached"):
+            joining.fetch_key("elsewhere.example")
+    assert asked[0] == "https://home.example/.well-known/flaq"
+
+
+def test_what_a_member_server_turns_down(app, people, visitor):
+    ada, grace = people
+    ada.ok("POST", "/admin/homes", {"policy": "any"})
+    client = app.test_client()
+    asked = client.get("/api/v1/auth/passport").get_json()
+    junk = client.post("/api/v1/auth/passport", json={"passport": {"body": "!!", "sig": ""}, **asked})
+    assert junk.status_code == 400 and "could not be read" in junk.get_json()["error"]
+    own = Visitor(home="chat.example")
+    assert "This is your home" in own.join(client).get_json()["error"]
+    joined = visitor.join(client).get_json()
+    renamed = Visitor()
+    renamed.sign, renamed.handle, renamed.home_key = visitor.sign, "@jo2@home.example", visitor.home_key
+    renamed.account = visitor.account
+    assert renamed.join(client).status_code == 409, "the same account under another handle"
+    ada.ok("POST", f"/admin/users/{joined['user']['id']}/active", {"active": False})
+    assert visitor.join(client).status_code == 403
+    headers = {"Authorization": f"Bearer {joined['token']}"}
+    other = Visitor(name="kim")
+    assert (
+        client.post("/api/v1/auth/renew", json={"passport": other.passport()}, headers=headers).status_code
+        == 401
+    )
+
+
+def test_renewing_needs_the_same_account(app, people, visitor, monkeypatch):
+    ada, _ = people
+    ada.ok("POST", "/admin/homes", {"policy": "any"})
+    client = app.test_client()
+    joined = visitor.join(client).get_json()
+    headers = {"Authorization": f"Bearer {joined['token']}"}
+    other = Visitor(name="kim")
+    other.home_key = visitor.home_key
+    resp = client.post("/api/v1/auth/renew", json={"passport": other.passport()}, headers=headers)
+    assert resp.status_code == 403 and "another account" in resp.get_json()["error"]
+
+
+def test_a_home_issues_only_for_its_own_with_keys(app, people, visitor):
+    ada, _ = people
+    ada.ok("POST", "/admin/homes", {"policy": "any"})
+    client = app.test_client()
+    joined = visitor.join(client).get_json()
+    headers = {"Authorization": f"Bearer {joined['token']}"}
+    resp = client.post("/api/v1/me/passport", json={}, headers=headers)
+    assert resp.status_code == 403 and "home.example" in resp.get_json()["error"]
+    with app.app_context():
+        user = db.session.get(User, ada.id)
+        user.public_key = user.account_id = None
+        db.session.commit()
+    assert "Set up your keys first" in ada.refused("POST", "/api/v1/me/passport", {}, 409)
+
+
+def test_a_server_with_no_domain_takes_its_handles_from_its_connect_name(app, people):
+    ada, _ = people
+    app.config["PUBLIC_URL"] = ""
+    ada.ok("POST", "/admin/connect", {"on": True, "hosts": "connect.flaq.dev", "name": "anas-place"})
+    assert ada.ok("GET", "/.well-known/flaq")["home"]["domain"] == "anas-place.connect.flaq.dev"
+
+
+def test_the_admin_settings_refuse_what_is_not_one(people):
+    ada, _ = people
+    assert "Choose which homes" in ada.refused("POST", "/admin/homes", {"policy": "some"})
+    assert "Give a handle" in ada.refused("POST", "/admin/users", {"handle": "@nobody"})

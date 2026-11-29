@@ -24,6 +24,9 @@ pub struct Accounts {
     /// Flaq Connects added in App settings, beside the built-in one
     /// (crate::reach::DEFAULT_CONNECT), where typed names are looked up.
     pub connects: Vec<String>,
+    /// The account's home, once signed in at one (docs/IDENTITY.md): it
+    /// signs this app in to the account's other servers.
+    pub home: Option<crate::home::Home>,
 }
 
 impl Accounts {
@@ -31,6 +34,12 @@ impl Accounts {
     /// makes it the one shown.
     pub fn put(&mut self, saved: Saved) {
         self.active = Some(saved.server.clone());
+        self.keep(saved);
+    }
+
+    /// Keeps `saved` in place of the session on its server, or after the
+    /// others, leaving the one shown as it is.
+    pub fn keep(&mut self, saved: Saved) {
         match self.sessions.iter_mut().find(|s| s.server == saved.server) {
             Some(old) => *old = saved,
             None => self.sessions.push(saved),
@@ -43,6 +52,9 @@ impl Accounts {
             crate::trust::forget(&s.server, s.user_id);
         }
         self.sessions.retain(|s| s.server != server);
+        if self.home.as_ref().is_some_and(|h| h.server == server) {
+            self.home = None; // signed out of the home: it signs this app in nowhere now
+        }
         if self.active.as_deref() == Some(server) {
             self.active = self.sessions.first().map(|s| s.server.clone());
         }

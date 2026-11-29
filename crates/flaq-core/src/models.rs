@@ -234,11 +234,39 @@ pub struct ServerInfo {
     pub id: String,
     /// "open" when it takes new accounts, "closed" when it doesn't.
     pub registration: String,
+    /// This server as a home for its accounts (docs/IDENTITY.md), if it is one.
+    pub home: Option<HomeInfo>,
+    /// The homes it takes accounts from.
+    pub accounts_from: Option<AccountsFrom>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct HomeInfo {
+    pub domain: String,
+    pub key: String,
+    /// Whether its accounts may join other servers.
+    pub passports: bool,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct AccountsFrom {
+    /// "local", "list" or "any".
+    pub policy: String,
+    pub homes: Vec<String>,
 }
 
 impl ServerInfo {
     pub fn takes_accounts(&self) -> bool {
         self.registration == "open"
+    }
+
+    /// Whether an account from `domain` may join this server.
+    pub fn accepts(&self, domain: &str) -> bool {
+        self.accounts_from
+            .as_ref()
+            .is_some_and(|a| a.policy == "any" || (a.policy == "list" && a.homes.iter().any(|h| h == domain)))
     }
 }
 

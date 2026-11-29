@@ -30,6 +30,10 @@ use crate::views::View;
 /// Asks the app to show the sign-in screen again.
 pub struct SignedOut;
 
+/// The password changed on this server, which may be the account's home:
+/// the new key for its list of servers (docs/IDENTITY.md).
+pub struct HomeKey(pub String);
+
 pub struct Workspace {
     pub client: Client,
     pub keyring: Arc<Keyring>,
@@ -69,6 +73,7 @@ pub struct Workspace {
 }
 
 impl EventEmitter<SignedOut> for Workspace {}
+impl EventEmitter<HomeKey> for Workspace {}
 
 impl Workspace {
     pub fn new(session: Session, boot: Bootstrap, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -348,6 +353,7 @@ impl Workspace {
                 this.take_me((**user).clone());
                 cx.notify();
             }
+            SettingsEvent::ListKey(listk) => cx.emit(HomeKey(listk.clone())),
         });
         self.overlay = Some((view.into(), sub));
         cx.notify();

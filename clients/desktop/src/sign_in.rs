@@ -2,12 +2,15 @@
 //! address is asked what it is (`/.well-known/flaq`, docs/CONNECT.md); a
 //! server that takes new accounts offers Create account beside Sign in, one
 //! that doesn't offers Sign in alone. The password never leaves this
-//! computer; only what is derived from it does (flaq_core::session). The
-//! view is sign_in_view.rs.
+//! computer; only what is derived from it does (flaq_core::session). With a
+//! home (docs/IDENTITY.md), a server that takes its accounts offers to join
+//! as that account instead, with no password at all. The view is
+//! sign_in_view.rs.
 
 use std::sync::Arc;
 
 use flaq_core::api::Client;
+use flaq_core::home::{Home, join};
 use flaq_core::models::ServerInfo;
 use flaq_core::reach::find;
 use flaq_core::session::{Saved, Session, password_problem, sign_in, sign_up};
@@ -17,7 +20,9 @@ use gpui_kit::{Context, Entity, EventEmitter, Image, ImageFormat, Subscription, 
 
 use crate::io::io;
 
-pub struct SignedIn(pub Session, pub Saved);
+/// Signed in: the session, what to keep, and the account's home when the
+/// server is one.
+pub struct SignedIn(pub Session, pub Saved, pub Option<Home>);
 
 /// Adding a server, the person changed their mind.
 pub struct Cancelled;
@@ -50,13 +55,17 @@ pub struct SignIn {
     pub adding: bool,
     /// A server already on the rail, asked about again to sign back in.
     known: bool,
+    /// The account's home, to join servers that take its accounts.
+    pub home: Option<Home>,
+    /// Chose to use an account on the server rather than the home's.
+    pub own_account: bool,
     _subs: Vec<Subscription>,
 }
 
 impl EventEmitter<SignedIn> for SignIn {}
 impl EventEmitter<Cancelled> for SignIn {}
 
-fn device_name() -> String {
+pub fn device_name() -> String {
     let host = std::fs::read_to_string("/etc/hostname").ok().map(|h| h.trim().to_owned()).filter(|h| !h.is_empty());
     tr!("Flaq desktop on {computer}", computer = host.unwrap_or_else(|| std::env::consts::OS.to_owned()))
 }
@@ -107,6 +116,8 @@ impl SignIn {
             error: None,
             adding,
             known: server.is_some(),
+            home: flaq_core::vault::load().home,
+            own_account: false,
             _subs: subs,
         };
         if server.is_some() {
@@ -127,13 +138,27 @@ impl SignIn {
         if self.found.is_none() {
             return self.ask(cx);
         }
+        if self.joining_only() {
+            return self.join_as_home(cx);
+        }
         self.account(window, cx);
     }
 
     /// Back to the address, to try another server.
     pub fn change_server(&mut self, cx: &mut Context<Self>) {
-        (self.found, self.error) = (None, None);
+        (self.found, self.error, self.own_account) = (None, None, false);
         cx.notify();
+    }
+
+    /// An account on the server instead of the home's.
+    pub fn use_own_account(&mut self, cx: &mut Context<Self>) {
+        (self.own_account, self.error) = (true, None);
+        cx.notify();
+    }
+
+    /// Whether the card offers only joining as the home's account.
+    pub fn joining_only(&self) -> bool {
+        self.joinable().is_some() && !self.own_account
     }
 
     pub fn set_mode(&mut self, mode: Mode, cx: &mut Context<Self>) {
@@ -222,7 +247,40 @@ impl SignIn {
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match result {
-                    Ok((session, saved)) => cx.emit(SignedIn(session, saved)),
+                    Ok(signed) => cx.emit(SignedIn(signed.session, signed.saved, signed.home)),
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+impl SignIn {
+    /// The home whose accounts the server found takes, unless it is that home.
+    pub fn joinable(&self) -> Option<&Home> {
+        let found = self.found.as_ref()?;
+        let home = self.home.as_ref()?;
+        let itself = found.info.home.as_ref().is_some_and(|h| h.domain == home.domain);
+        (found.info.accepts(&home.domain) && !itself).then_some(home)
+    }
+
+    /// Joins the server as the home's account: no password.
+    pub fn join_as_home(&mut self, cx: &mut Context<Self>) {
+        let (Some(home), Some(found)) = (self.joinable().cloned(), self.found.as_ref()) else { return };
+        if self.busy {
+            return;
+        }
+        let server = found.origin.clone();
+        (self.busy, self.error) = (true, None);
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let result = io(async move { join(&home, &server, &device_name()).await }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.busy = false;
+                match result {
+                    Ok((session, saved)) => cx.emit(SignedIn(session, saved, None)),
                     Err(err) => this.error = Some(err.message),
                 }
                 cx.notify();

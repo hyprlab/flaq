@@ -15,6 +15,8 @@ fn saved(server: &str, token: &str) -> Saved {
         sign: String::new(),
         via: None,
         server_id: None,
+        home: None,
+        expires_at: None,
     }
 }
 

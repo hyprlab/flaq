@@ -30,8 +30,16 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 
 def _passports():
-    """server/flaq/passports.py, loaded from its file: it needs `cryptography`
-    and nothing of the server, so the tools run where Flask isn't installed."""
+    """server/flaq/passports.py: the server's own module where the server is
+    importable, as in its tests, so there is one copy loaded; otherwise
+    loaded from its file, which needs `cryptography` and nothing of the
+    server, so the tools run where Flask isn't installed."""
+    try:
+        from flaq import passports
+
+        return passports
+    except ImportError:
+        pass
     if "flaq_passports" not in sys.modules:
         path = Path(__file__).resolve().parent.parent / "server" / "flaq" / "passports.py"
         spec = importlib.util.spec_from_file_location("flaq_passports", path)
@@ -65,6 +73,11 @@ def derive(password: str, salt: bytes, iterations: int) -> tuple[str, bytes]:
     """(auth, backupk): the sign-in secret as sent, and the backup key."""
     master = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations, 32)
     return b64e(hkdf(master, "flaq/auth")), hkdf(master, "flaq/backup")
+
+
+def list_key(password: str, salt: bytes, iterations: int) -> bytes:
+    """listk, which seals the list of an account's servers (docs/IDENTITY.md)."""
+    return hkdf(hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations, 32), "flaq/servers")
 
 
 def _gcm_seal(key: bytes, plain: bytes, aad: bytes) -> tuple[bytes, bytes]:

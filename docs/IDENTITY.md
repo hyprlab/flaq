@@ -1,9 +1,12 @@
 # Accounts across servers
 
-**A design, not built yet.** Nothing here is in the code; it replaces the
-"names and Connect accounts" phase of the Connect plan. When it is built,
-this page becomes its specification, as [CONNECT.md](CONNECT.md) is for
-Connect, and [ENCRYPTION.md](ENCRYPTION.md) changes with it.
+**Partly built**: every server is a home and takes accounts from others,
+and the desktop app signs in once and joins the account's servers (steps 1
+to 4 of "Building it" below). A Connect as a home, and moving homes, are
+still a design. This page is the specification, as
+[CONNECT.md](CONNECT.md) is for Connect; the formats are in
+`crates/flaq-proto/src/account.rs` and `server/flaq/passports.py`, checked
+against each other both ways (`tools/proto-vectors.py`).
 
 Today an account belongs to one server: a person on three servers has three
 accounts, three passwords and three security codes. This design gives every
@@ -260,3 +263,9 @@ server answered when one fails.
 5. Home accounts on Connect, with its email, and handles for servers with no
    domain.
 6. Moving homes.
+
+Not yet handled: a server reached only through a Connect lets in an app with
+an invite link or a route secret of its own (CONNECT.md, admission). A new
+device joining it from the list has neither, so for now it needs the
+server's invite link once. The gate taking a passport as proof is the way
+to close this.

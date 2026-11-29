@@ -77,8 +77,11 @@ impl SignIn {
         let card = card
             .child(div().flex().justify_center().child(face(&name, &found.origin, found.icon.clone(), 56., 16.)))
             .child(title(p, name))
-            .child(subtitle(p, whereabouts(&found.origin)))
-            .when(open, |c| c.child(self.tabs(p, cx)));
+            .child(subtitle(p, whereabouts(&found.origin)));
+        if self.joining_only() {
+            return card.children(self.join_choice(p, cx));
+        }
+        let card = card.when(open, |c| c.child(self.tabs(p, cx)));
         let card = match self.mode {
             Mode::SignUp => card
                 .child(field(p, tr!("Full name"), &self.name))
@@ -92,6 +95,26 @@ impl SignIn {
         card.when(!open && !found.info.registration.is_empty(), |c| {
             c.child(div().text_size(px(13.5)).text_color(p.muted).child(tr_dyn!(CLOSED)))
         })
+    }
+
+    /// With a home this server takes accounts from: join as that account,
+    /// no password needed, or use an account on the server instead.
+    fn join_choice(&self, p: &Palette, cx: &mut Context<Self>) -> Option<Div> {
+        let home = self.joinable()?;
+        let label = if self.busy { tr!("Joining…") } else { tr!("Join as {handle}", handle = home.handle) };
+        let button = primary_button(p, "join-as-home", label, self.busy)
+            .on_click(cx.listener(|this, _, _, cx| this.join_as_home(cx)));
+        let other = ghost(p, "own-account", tr!("Use an account on this server"))
+            .on_click(cx.listener(|this, _, _, cx| this.use_own_account(cx)));
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(12.))
+                .child(subtitle(p, tr!("This server takes accounts from {home}.", home = home.domain)))
+                .child(button)
+                .child(div().flex().justify_center().child(other)),
+        )
     }
 
     fn button_label(&self) -> String {
@@ -135,7 +158,7 @@ impl Render for SignIn {
             .then(|| ghost(&p, "cancel-add", tr!("Cancel")).on_click(cx.listener(|_, _, _, cx| cx.emit(Cancelled))));
         let card = card
             .children(error)
-            .child(button)
+            .when(!self.joining_only() || self.found.is_none(), |c| c.child(button))
             .child(div().flex().justify_center().gap(px(8.)).children(back).children(cancel));
         div().size_full().flex().items_center().justify_center().child(card)
     }

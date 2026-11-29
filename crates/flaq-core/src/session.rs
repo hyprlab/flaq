@@ -11,8 +11,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use crate::api::{ApiError, ApiResult, Client};
-use crate::codec::b64d;
-use crate::identity::{Identity, derive};
+use crate::codec::{b64d, b64e};
+use crate::home::Home;
+use crate::identity::{Derived, Identity, derive_all};
 use crate::keyring::Keyring;
 use crate::models::{IdentityInfo, User};
 use crate::reach::Via;
@@ -34,6 +35,12 @@ pub struct Saved {
     /// one, or a session saved before ids were kept.
     #[serde(default)]
     pub server_id: Option<String>,
+    /// Signed in with a passport from this home (docs/IDENTITY.md), not a
+    /// password: the session lasts until `expires_at` unless renewed.
+    #[serde(default)]
+    pub home: Option<String>,
+    #[serde(default)]
+    pub expires_at: Option<String>,
 }
 
 #[derive(Clone)]
@@ -62,24 +69,27 @@ struct Prelogin {
     iterations: u32,
 }
 
+/// A server's answer to signing in, whichever way.
 #[derive(Deserialize)]
-struct Signed {
-    token: String,
-    user: User,
-    identity: IdentityInfo,
+pub(crate) struct Signed {
+    pub token: String,
+    pub user: User,
+    pub identity: IdentityInfo,
     #[serde(default)]
-    device_id: Option<i64>,
+    pub device_id: Option<i64>,
     #[serde(default)]
-    route_secret: Option<String>,
+    pub route_secret: Option<String>,
+    #[serde(default)]
+    pub expires_at: Option<String>,
 }
 
-/// (auth, backupk) for an address, the slow way by design.
-async fn derive_for(client: &Client, email: &str, password: &str) -> ApiResult<(String, [u8; 32])> {
+/// What a password gives for an address, the slow way by design.
+async fn derive_full(client: &Client, email: &str, password: &str) -> ApiResult<Derived> {
     let path = format!("/api/v1/auth/prelogin?email={}", urlencode(email.trim()));
     let pre: Prelogin = client.get(&path).await?;
     let salt = b64d(&pre.salt)?;
     let password = password.to_owned();
-    tokio::task::spawn_blocking(move || derive(&password, &salt, pre.iterations))
+    tokio::task::spawn_blocking(move || derive_all(&password, &salt, pre.iterations))
         .await
         .map_err(|e| ApiError::new(e.to_string()))
 }
@@ -132,59 +142,111 @@ pub fn password_problem(password: &str, again: &str) -> Option<String> {
     (password != again).then(|| tr!("Passwords do not match."))
 }
 
-pub async fn sign_in(server: &str, email: &str, password: &str, device: &str) -> ApiResult<(Session, Saved)> {
+/// Signed in: the session, what to keep of it, and the account's home when
+/// this server is one (docs/IDENTITY.md).
+pub struct SignedIn {
+    pub session: Session,
+    pub saved: Saved,
+    pub home: Option<Home>,
+}
+
+pub async fn sign_in(server: &str, email: &str, password: &str, device: &str) -> ApiResult<SignedIn> {
     let anon = Client::new(server, None);
-    let (auth, backupk) = derive_for(&anon, email, password).await?;
-    let body = json!({"email": email.trim(), "auth": auth, "device": device});
+    let derived = derive_full(&anon, email, password).await?;
+    let body = json!({"email": email.trim(), "auth": derived.auth, "device": device});
     let signed: Signed = anon.post("/api/v1/auth/token", &body).await?;
-    opened(anon, signed, &backupk).await
+    opened(anon, signed, &derived).await
 }
 
 /// A new account on a server that takes them (POST /api/v1/auth/register):
 /// the same derivation as signing in, then the first identity.
-pub async fn sign_up(
-    server: &str,
-    name: &str,
-    email: &str,
-    password: &str,
-    device: &str,
-) -> ApiResult<(Session, Saved)> {
+pub async fn sign_up(server: &str, name: &str, email: &str, password: &str, device: &str) -> ApiResult<SignedIn> {
     let anon = Client::new(server, None);
-    let (auth, backupk) = derive_for(&anon, email, password).await?;
-    let body = json!({"name": name.trim(), "email": email.trim(), "auth": auth, "device": device});
+    let derived = derive_full(&anon, email, password).await?;
+    let body = json!({"name": name.trim(), "email": email.trim(), "auth": derived.auth, "device": device});
     let signed: Signed = anon.post("/api/v1/auth/register", &body).await?;
-    opened(anon, signed, &backupk).await
+    opened(anon, signed, &derived).await
 }
 
 /// The same keys under a new password: the backup is opened with the
-/// current one and sealed with the new one here; the server sees only the
-/// two sign-in secrets and the sealed backup. The server signs this
-/// account's other apps out.
-pub async fn change_password(client: &Client, user_id: i64, email: &str, current: &str, new: &str) -> ApiResult<()> {
-    let (old_auth, old_key) = derive_for(client, email, current).await?;
-    let (new_auth, new_key) = derive_for(client, email, new).await?;
+/// current one and sealed with the new one here, and so is the list of the
+/// account's servers; the server sees only the two sign-in secrets and what
+/// is sealed. The server signs this account's other apps out. The answer is
+/// the new key for the list, base64url, for the home the vault keeps.
+pub async fn change_password(
+    client: &Client,
+    user_id: i64,
+    email: &str,
+    current: &str,
+    new: &str,
+) -> ApiResult<String> {
+    let old = derive_full(client, email, current).await?;
+    let fresh = derive_full(client, email, new).await?;
     let info: IdentityInfo = client.get("/api/v1/keys/identity").await?;
     let sealed = match &info.key_backup {
         Some(backup) => Some(
-            Identity::from_backup(backup, &old_key, user_id)
+            Identity::from_backup(backup, &old.backupk, user_id)
                 .map_err(|_| ApiError::new(tr!("Your current password is not right.")))?
-                .backup(&new_key, user_id),
+                .backup(&fresh.backupk, user_id),
         ),
         None => None,
     };
-    let body = json!({"current": old_auth, "new": new_auth, "key_backup": sealed});
-    client.act(Method::POST, "/api/v1/me/password", Some(&body)).await
+    let body = json!({"current": old.auth, "new": fresh.auth, "key_backup": sealed});
+    let list = crate::home::reseal_servers(client, &old.listk, &fresh.listk).await?;
+    client.act(Method::POST, "/api/v1/me/password", Some(&body)).await?;
+    if let Some(list) = list {
+        client.act(Method::PUT, "/api/v1/me/servers", Some(&json!({"servers": list}))).await?;
+    }
+    Ok(b64e(&fresh.listk))
 }
 
-async fn opened(anon: Client, signed: Signed, backupk: &[u8; 32]) -> ApiResult<(Session, Saved)> {
+async fn opened(anon: Client, signed: Signed, derived: &Derived) -> ApiResult<SignedIn> {
     let client = anon.with_token(signed.token.clone());
-    let (identity, version) = establish(&client, signed.user.id, &signed.identity, backupk).await?;
-    let (ecdh, sign) = identity.export();
+    let (identity, version) = establish(&client, signed.user.id, &signed.identity, &derived.backupk).await?;
+    let info = server_info(&client).await;
+    let home = info.as_ref().and_then(|i| i.home.clone()).map(|h| {
+        let account = signed.user.account.clone().unwrap_or_else(|| first_account(&identity));
+        let (ecdh, sign) = identity.export();
+        Home {
+            server: client.server().to_owned(),
+            token: signed.token.clone(),
+            handle: format!("@{}@{}", signed.user.handle, h.domain),
+            domain: h.domain,
+            account,
+            listk: b64e(&derived.listk),
+            ecdh,
+            sign,
+            keys_version: version,
+        }
+    });
+    let server_id = info.map(|i| i.id).filter(|id| !id.is_empty());
+    let (session, saved) = finish(client, signed, &identity, version, server_id, None)?;
+    Ok(SignedIn { session, saved, home })
+}
+
+fn first_account(identity: &Identity) -> String {
+    flaq_proto::account::account_id(&identity.signing_key()).expect("a key just made encodes")
+}
+
+async fn server_info(client: &Client) -> Option<crate::models::ServerInfo> {
     #[derive(Deserialize)]
     struct Server {
         server: crate::models::ServerInfo,
     }
-    let server_id = client.get::<Server>("/api/v1/server").await.ok().map(|s| s.server.id).filter(|id| !id.is_empty());
+    client.get::<Server>("/api/v1/server").await.ok().map(|s| s.server)
+}
+
+/// The session a sign-in made, and what to keep of it; `home` for one made
+/// with a passport.
+pub(crate) fn finish(
+    client: Client,
+    signed: Signed,
+    identity: &Identity,
+    version: i64,
+    server_id: Option<String>,
+    home: Option<String>,
+) -> ApiResult<(Session, Saved)> {
+    let (ecdh, sign) = identity.export();
     let device = signed.device_id.zip(signed.route_secret);
     let via = device.and_then(|(id, secret)| crate::reach::signed_in(client.server(), id, secret));
     let saved = Saved {
@@ -196,6 +258,8 @@ async fn opened(anon: Client, signed: Signed, backupk: &[u8; 32]) -> ApiResult<(
         sign,
         via,
         server_id,
+        home,
+        expires_at: signed.expires_at,
     };
     Ok((restore(&saved)?, saved))
 }

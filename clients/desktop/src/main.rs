@@ -17,6 +17,7 @@ mod composer_files;
 mod dialog;
 mod emoji;
 mod emoji_picker;
+mod home_sync;
 mod io;
 mod lists_view;
 mod live;

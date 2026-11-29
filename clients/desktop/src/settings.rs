@@ -18,6 +18,8 @@ pub enum SettingsEvent {
     Close,
     /// The account as the server keeps it after a change.
     Saved(Box<User>),
+    /// A new password: the new key for the list of the account's servers.
+    ListKey(String),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -169,7 +171,8 @@ impl Settings {
             let _ = this.update_in(cx, |this, window, cx| {
                 this.busy = false;
                 match done {
-                    Ok(()) => {
+                    Ok(listk) => {
+                        cx.emit(SettingsEvent::ListKey(listk));
                         for input in &this.passwords {
                             input.update(cx, |i, cx| i.set_value("", window, cx));
                         }

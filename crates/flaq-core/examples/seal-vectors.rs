@@ -5,11 +5,11 @@
 use flaq_core::codec::b64e;
 use flaq_core::envelope::{Recipient, Wrapper, new_secret, wrap};
 use flaq_core::file::seal_file;
-use flaq_core::identity::{Identity, derive};
+use flaq_core::identity::{Identity, derive, derive_all};
 use flaq_core::message::{Sender, keys_for, seal};
 use flaq_core::safety::{Person, safety_code};
 use flaq_core::search::{index_tokens, query_token, query_words};
-use flaq_proto::account::account_id;
+use flaq_proto::account::{account_id, seal_servers};
 use serde_json::json;
 
 const TEXT: &str = "Café <@7> déjà-vu, naïve RÉSUMÉ 2026 ok a";
@@ -17,6 +17,7 @@ const CONV: i64 = 3;
 const EPOCH: i64 = 2;
 const ALICE: i64 = 1;
 const BOB: i64 = 2;
+const SERVERS: &[u8] = br#"[{"id":"q3k7m2","address":"https://chat.example"}]"#;
 
 fn main() {
     let salt: Vec<u8> = (0u8..16).collect();
@@ -55,6 +56,7 @@ fn main() {
         "file_key": b64e(&file_key),
         "files": files,
         "safety": safety,
+        "servers": seal_servers(&derive_all("correct horse battery staple", &salt, 1000).listk, &aid, SERVERS),
     });
     println!("{}", serde_json::to_string_pretty(&out).unwrap());
 }

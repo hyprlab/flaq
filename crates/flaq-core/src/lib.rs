@@ -13,6 +13,7 @@ pub mod conversation;
 pub mod emoji;
 pub mod envelope;
 pub mod file;
+pub mod home;
 pub mod identity;
 pub mod keyring;
 pub mod lists;
