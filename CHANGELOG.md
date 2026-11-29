@@ -29,3 +29,4 @@ version. The format follows
 - Compose files and `.env` examples for the Messaging Server, Flaq Connect and Flaq Relay, and an installation guide that walks through each, in docs/INSTALL.md
 - Flaq Connect's console at `/admin`: what it is doing, the servers listed and their names, blocking a server, suspending or releasing a name, its settings and admins. The first admin is made with a one-time link Connect writes to its log; it never shows where a server or app connects from
 - Flaq Connect's home page, and plain pages for addresses that lead nowhere
+- Flaq can be translated: the desktop app, the Messaging Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. English is the only language so far; docs/TRANSLATING.md says how to add one

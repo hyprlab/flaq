@@ -22,6 +22,10 @@ crates/flaq-core/  the desktop app's core (API, socket, encryption, reaching
                    servers through Flaq Connect), for every native client
 crates/flaq-proto/ Flaq Connect's protocol and the crypto building blocks,
                    shared by every Rust program
+crates/flaq-i18n/  translations for the Rust parts: tr!, trn!, their catalogs
+                   built in (TRANSLATING.md)
+locale/            the translation templates, one per part, and each
+                   language's catalogs (TRANSLATING.md); tools/i18n.py
 gate/              the server's side of Flaq Connect, shipped in its image
 connect/           Flaq Connect, the directory (CONNECT.md), its own image
 relay/             Flaq Relay, for Hide my home address, its own image
@@ -68,6 +72,7 @@ server/flaq/
   auth.py          who is signed in: apps by token, the console by cookie, its sign-in
   account.py, admin.py, setup.py, turnstile.py, health.py, cli.py
   worker.py        periodic work: expiring statuses, pruning unsent uploads
+  i18n.py          translations: _() in the asker's language (TRANSLATING.md)
   static/js/       the browser pages' modules: admin*.js, wizard.js, e2e-auth.js (the
                    console's sign-in), and e2e-identity.js, which derives from a password
   static/css/      tokens, base, pages, console, admin

@@ -7,7 +7,7 @@ locale/<lang>/LC_MESSAGES/<domain>.po.
     tools/i18n.py check              fail if a .pot is behind the code (CI)
     tools/i18n.py init LANG          start LANG's .po files from the templates
     tools/i18n.py update             bring every .po up to its template
-    tools/i18n.py markdown DOMAIN    a template as Markdown, to read the wording
+    tools/i18n.py markdown [DOMAIN]  the templates as Markdown, to read the wording
 
 The text is found where the code marks it: _() and N_() and ngettext() in
 the server's Python, templates and JavaScript; tr!(), trn!() and tr_noop!()
@@ -83,7 +83,7 @@ def extract_rust(path: Path):
             if not stripped.startswith("//"):
                 break
             above.insert(0, stripped.lstrip("/ ").strip())
-        comments = [c for c in above if c.startswith("Translators:")]
+        comments = [c.removeprefix("Translators:").strip() for c in above if c.startswith("Translators:")]
         message = tuple(literals) if m.group(1) == "trn" else literals[0]
         yield line, m.group(1), message, comments
 
@@ -106,7 +106,7 @@ def template(domain: str) -> Catalog:
                 found = extract_rust(path)
             else:
                 options = {"extensions": "jinja2.ext.i18n"} if "jinja2" in method else {}
-                found = extract_from_file(method, path, KEYWORDS, COMMENTS, options, strip_comment_tags=False)
+                found = extract_from_file(method, path, KEYWORDS, COMMENTS, options, strip_comment_tags=True)
                 found = ((line, None, msg, comments) for line, msg, comments, _ in found)
             for line, _, message, comments in found:
                 if not message or (isinstance(message, tuple) and not all(message)):
@@ -187,17 +187,30 @@ def update() -> int:
     return 0
 
 
-def markdown(domain: str) -> int:
-    catalog = read(LOCALE / f"{domain}.pot")
-    print(f"# Flaq's wording: {domain}\n")
-    print(f"Every message in `locale/{domain}.pot`, where the code uses it. Change the text after each `>`;")
-    print("keep the line above it, which says where the message is used.\n")
+TITLES = {"desktop": "The desktop app", "server": "The Messaging Server", "connect": "Flaq Connect"}
+
+
+def markdown(domains: list[str]) -> int:
+    """The templates as one document to read and change the English in."""
+    print("# Flaq's wording\n")
+    print("Every message in the translation templates (`locale/*.pot`). Change the text after each `>` and")
+    print("keep the id line above it, which says which message it is and where the code uses it. A line")
+    print("in *italics* is a note for translators. `%(name)s` and `{name}` are filled in when the message")
+    print("is shown: keep them, moving them within the sentence if you like. Two `>` lines are a plural,")
+    print("the first for one and the second for more.\n")
+    for domain in domains:
+        print(f"## {TITLES[domain]} (`locale/{domain}.pot`)\n")
+        markdown_domain(domain)
+    return 0
+
+
+def markdown_domain(domain: str) -> None:
     file = None
-    for n, message in enumerate((m for m in catalog if m.id), 1):
+    for n, message in enumerate((m for m in read(LOCALE / f"{domain}.pot") if m.id), 1):
         where = message.locations[0][0] if message.locations else ""
         if where != file:
             file = where
-            print(f"## `{file}`\n")
+            print(f"### `{file}`\n")
         lines = ", ".join(str(line) for path, line in message.locations if path == file)
         others = sorted({path for path, _ in message.locations if path != file})
         also = f" (also in {', '.join(others)})" if others else ""
@@ -207,7 +220,6 @@ def markdown(domain: str) -> int:
         for text in message.id if isinstance(message.id, tuple) else (message.id,):
             print("> " + text.replace("\n", "⏎"))
         print()
-    return 0
 
 
 def main(argv: list[str]) -> int:
@@ -220,8 +232,8 @@ def main(argv: list[str]) -> int:
             return init(lang)
         case ["update"]:
             return update()
-        case ["markdown", domain] if domain in DOMAINS:
-            return markdown(domain)
+        case ["markdown", *domains] if all(d in DOMAINS for d in domains):
+            return markdown(domains or list(DOMAINS))
     print(__doc__, file=sys.stderr)
     return 2
 

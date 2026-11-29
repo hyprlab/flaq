@@ -10,6 +10,8 @@ pub struct Catalog {
     /// msgid -> its translations: one, or one per plural form.
     pub messages: HashMap<String, Vec<String>>,
     pub plural: Rule,
+    /// The Plural-Forms header as written, for a script to read the same rule.
+    pub plural_forms: String,
 }
 
 #[derive(Default)]
@@ -106,12 +108,15 @@ impl Catalog {
 
     fn from_entries(entries: Vec<Entry>) -> Self {
         let mut plural = Rule::english();
+        let mut plural_forms = String::from("nplurals=2; plural=(n != 1);");
         let mut messages = HashMap::new();
         for e in entries {
             if e.id.is_empty() {
                 let header = e.strs.first().map(String::as_str).unwrap_or("");
-                if let Some(rule) = header.lines().find_map(|l| l.strip_prefix("Plural-Forms:")) {
-                    plural = Rule::parse(rule).unwrap_or_else(Rule::english);
+                if let Some(rule) = header.lines().find_map(|l| l.strip_prefix("Plural-Forms:"))
+                    && let Some(parsed) = Rule::parse(rule)
+                {
+                    (plural, plural_forms) = (parsed, rule.trim().to_owned());
                 }
                 continue;
             }
@@ -120,7 +125,7 @@ impl Catalog {
                 messages.insert(e.id, e.strs);
             }
         }
-        Self { messages, plural }
+        Self { messages, plural, plural_forms }
     }
 }
 
@@ -165,5 +170,6 @@ msgstr[2] "{n} odpowiedzi"
         assert!(!c.messages.contains_key("Saved") && !c.messages.contains_key("Not yet"));
         assert_eq!(c.messages["{n} reply"].len(), 3);
         assert_eq!((c.plural.form(1), c.plural.form(3), c.plural.form(5), c.plural.form(22)), (0, 1, 2, 1));
+        assert!(c.plural_forms.starts_with("nplurals=3; plural=(n%10==1"));
     }
 }

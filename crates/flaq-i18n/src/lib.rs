@@ -65,12 +65,27 @@ pub async fn scope<F: std::future::Future>(language: String, work: F) -> F::Outp
     ASKED.scope(language, work).await
 }
 
-fn current() -> String {
+/// The language text is shown in now (`de`, `pt_BR`): the asker's inside
+/// scope(), otherwise the one set for the program, English by default.
+pub fn language() -> String {
     #[cfg(feature = "tokio")]
     if let Ok(asked) = ASKED.try_with(Clone::clone) {
         return asked;
     }
-    LANGUAGE.read().unwrap().clone()
+    let set = LANGUAGE.read().unwrap().clone();
+    if set.is_empty() { "en".into() } else { set }
+}
+
+/// The current language's catalog of `domain`, as a script needs it: every
+/// translated message (one form, or one per plural form) and the
+/// Plural-Forms rule that picks among them. None in English.
+pub struct Messages {
+    pub translations: &'static HashMap<String, Vec<String>>,
+    pub plural_forms: &'static str,
+}
+
+pub fn messages(domain: &str) -> Option<Messages> {
+    catalog(domain).map(|c| Messages { translations: &c.messages, plural_forms: &c.plural_forms })
 }
 
 /// The languages `domain` has a catalog in, English (the code's own) first.
@@ -107,7 +122,7 @@ fn catalog(domain: &str) -> Option<&'static Catalog> {
     let mine: Vec<(&'static str, &'static str)> =
         CATALOGS.iter().filter(|(d, _, _)| *d == domain).map(|(d, l, _)| (*d, *l)).collect();
     let offered: Vec<&str> = mine.iter().map(|(_, lang)| *lang).collect();
-    let lang = pick(&offered, &current())?;
+    let lang = pick(&offered, &language())?;
     PARSED.get(&(mine[0].0, lang))
 }
 
