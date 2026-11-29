@@ -72,7 +72,7 @@ and a Connect answers:
 {"kind": "connect", "version": 1, "quic_port": 443, "operator": "...", "policy_url": "..."}
 ```
 
-Anything else is "That isn't a Flaq server or a Flaq Connect address." A
+Anything else is "That is not a Flaq server or a Flaq Connect address." A
 Connect URL's path is then resolved to a record (below). In a browser, the
 same Connect URL is an invite page that opens the app (`flaq://join/<id>?via=
 <connect host>#k=<secret>`, the fragment copied by the page's script on the

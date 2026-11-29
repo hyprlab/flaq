@@ -52,7 +52,7 @@ function submit(form, e) {
     if (error) { error.textContent = message; error.hidden = false; } else toastError(new Error(message));
   }
   if (error) error.hidden = true;
-  if ("confirm" in body && body.confirm !== body.password) return fail(_("The two passwords aren't the same."));
+  if ("confirm" in body && body.confirm !== body.password) return fail(_("Passwords do not match."));
   delete body.confirm;
   setBusy(button, true);
   api(form.dataset.post, body).then(function (data) { afterwards(form, data); }, function (err) { fail(err.message); });

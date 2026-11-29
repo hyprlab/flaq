@@ -61,7 +61,7 @@ def test_sign_up_needs_a_full_name(app, stranger, name):
         ({"email": "not-an-email"}, 400, "Enter a valid email address."),
         ({"email": "x" * 75 + "@e.com"}, 400, "Enter a valid email address."),
         ({"email": "ADMIN@example.com"}, 409, "An account with that email already exists."),
-        ({"auth": "password1"}, 400, "This app is out of date. Reload the page."),
+        ({"auth": "password1"}, 400, "This app is out of date. Please update it."),
     ],
 )
 def test_sign_up_refusals(app, stranger, fields, status, error):
@@ -75,7 +75,7 @@ def test_a_closed_server_takes_no_one_new(stranger, post):
     post("/admin/registration", {"open": False})
     resp = register(stranger)
     assert resp.status_code == 403
-    assert resp.get_json()["error"] == "This server isn't taking new accounts. Ask its admin to add you."
+    assert resp.get_json()["error"] == "This server is not taking new accounts. Ask its admin to add you."
 
 
 def test_one_address_cant_sign_up_without_end(app, stranger):
@@ -104,7 +104,7 @@ def test_the_first_account_on_a_server_is_its_admin(app):
     client = app.test_client()
     resp = register(client)
     assert resp.status_code == 503
-    assert "isn't set up yet" in resp.get_json()["error"]
+    assert "is not set up yet" in resp.get_json()["error"]
     app.extensions["setup_done"] = True
     assert register(client).status_code == 201
     with app.app_context():

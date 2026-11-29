@@ -70,7 +70,7 @@ impl Workspace {
                         Fetch::View => cx.open_with_system(&path),
                         Fetch::Keep => cx.reveal_path(&path),
                     },
-                    Err(err) => this.error = Some(tr!("Couldn't open the file: {error}", error = err.message)),
+                    Err(err) => this.error = Some(tr!("Could not open the file: {error}", error = err.message)),
                 }
                 cx.notify();
             });

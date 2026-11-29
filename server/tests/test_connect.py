@@ -76,7 +76,7 @@ def test_listing_needs_a_connect_and_checks_host_names(app, post, admin):
     refused = post("/admin/connect", {"hosts": ""})
     assert refused.status_code == 400 and "at least one Connect" in refused.get_json()["error"]
     bad = post("/admin/connect", {"hosts": "connect.example.org bad_host!"})
-    assert bad.get_json() == {"error": "bad_host! isn't a host name, such as connect.example.com."}
+    assert bad.get_json() == {"error": "bad_host! is not a host name, such as connect.example.com."}
     saved = post(
         "/admin/connect", {"hosts": "https://Connect.Example.org/\nlocalhost:8443 connect.example.org"}
     )
@@ -102,7 +102,7 @@ def test_resetting_the_invite_link_changes_it(app, post, admin):
 
 def test_the_page_says_whether_the_gate_is_running(app, client, admin):
     page = client.get("/admin/connect").data.decode()
-    assert "The gate isn't running" in page and 'id="connect-invite"' in page
+    assert "The gate is not running" in page and 'id="connect-invite"' in page
     listed = [{"host": "connect.flaq.dev", "state": "listed"}]
     status = {"connects": listed, "routes": [{"addr": "203.0.113.5:4433"}]}
     path = Path(app.config["DATA_DIR"]) / "gate-status.json"
@@ -111,7 +111,7 @@ def test_the_page_says_whether_the_gate_is_running(app, client, admin):
     assert "Listed" in page and "1 way in from the internet checked: 203.0.113.5:4433" in page
     old = time.time() - 600
     os.utime(path, (old, old))
-    assert "The gate isn't running" in client.get("/admin/connect").data.decode()
+    assert "The gate is not running" in client.get("/admin/connect").data.decode()
 
 
 def test_only_admins_change_the_listing(app, second_user):
@@ -181,7 +181,7 @@ def test_the_page_says_how_the_relay_is_doing(app, client, admin):
     relay.update(addr=None, error="no address for the relay")
     (Path(app.config["DATA_DIR"]) / "gate-status.json").write_text(json.dumps(status))
     assert (
-        "The relay can't be reached: no address for the relay" in client.get("/admin/connect").data.decode()
+        "The relay cannot be reached: no address for the relay" in client.get("/admin/connect").data.decode()
     )
 
 

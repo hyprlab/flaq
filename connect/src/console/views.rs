@@ -63,7 +63,7 @@ static ENV: LazyLock<Environment<'static>> = LazyLock::new(|| {
 fn render(name: &str, ctx: Value) -> Response {
     let ctx = context! { catalog => catalog::for_scripts().map(Value::from_safe_string), ..ctx };
     let Ok(html) = ENV.get_template(name).and_then(|t| t.render(ctx)) else {
-        return (StatusCode::INTERNAL_SERVER_ERROR, tr!("The console couldn't draw this page.")).into_response();
+        return (StatusCode::INTERNAL_SERVER_ERROR, tr!("This page could not be shown.")).into_response();
     };
     let mut resp = Html(html).into_response();
     let policy =
@@ -95,7 +95,7 @@ pub async fn login(State(c): Shared, headers: axum::http::HeaderMap) -> Response
 }
 
 pub async fn setup(State(c): Shared) -> Response {
-    render("setup.html", context! { title => tr!("Make an admin account"), host => c.config.host })
+    render("setup.html", context! { title => tr!("Create an admin account"), host => c.config.host })
 }
 
 pub async fn overview(State(c): Shared, me: Signed) -> Response {
@@ -129,7 +129,7 @@ pub async fn overview(State(c): Shared, me: Signed) -> Response {
         (tr!("Host"), c.config.host.clone()),
         (tr!("QUIC port"), c.config.quic_port.to_string()),
         (tr!("Certificate valid until"), expires),
-        (tr!("Who is asking, for its limits"), addresses),
+        (tr!("Where askers' addresses come from"), addresses),
         (tr!("Blocked servers"), counts.blocked.to_string()),
     ];
     let lede =
@@ -138,7 +138,7 @@ pub async fn overview(State(c): Shared, me: Signed) -> Response {
 }
 
 pub async fn servers(State(c): Shared, me: Signed) -> Response {
-    let lede = tr!("Every server listed here. Online means its gate is connected now.");
+    let lede = tr!("Every server listed here. Online means it is connected now.");
     let ctx = context! { servers => data::servers(&c), blocked => data::blocked(&c.store) };
     page("servers", &me, "servers", &tr!("Servers"), &lede, ctx)
 }
@@ -149,7 +149,7 @@ pub async fn names(State(c): Shared, me: Signed) -> Response {
         .into_iter()
         .map(|n| context! { online => online.contains(&n.id), ..Value::from_serialize(&n) })
         .collect();
-    let lede = tr!("The names servers are listed under, first come, first served. A suspended name leads nowhere.");
+    let lede = tr!("The names servers are listed under, first come, first served.");
     page("names", &me, "names", &tr!("Names"), &lede, context! { names => rows })
 }
 

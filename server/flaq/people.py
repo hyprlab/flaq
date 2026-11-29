@@ -105,7 +105,7 @@ def square_webp(data: bytes, size: int = AVATAR_SIZE) -> bytes:
     try:
         img = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        refuse(_("That isn't an image Flaq can read. Try a PNG, JPEG, GIF or WebP."))
+        refuse(_("That is not an image Flaq can read. Try a PNG, JPEG, GIF or WebP."))
     img = ImageOps.fit(img.convert("RGBA"), (size, size), Image.LANCZOS)
     out = io.BytesIO()
     img.save(out, "WEBP", quality=88)

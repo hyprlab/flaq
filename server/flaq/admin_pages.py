@@ -49,7 +49,7 @@ def _runtime() -> list[tuple[str, str]]:
             _("Sign-up"),
             _("Open: anyone with the address can create an account in the app")
             if registration_open()
-            else _("Closed; admins add people"),
+            else _("Closed: admins add people"),
         ),
         # Translators: Turnstile is Cloudflare's product name; On and Off say whether it is in use.
         ("Turnstile", _("On") if turnstile.status()["on"] else _("Off")),

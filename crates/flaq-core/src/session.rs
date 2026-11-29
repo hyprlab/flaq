@@ -102,7 +102,7 @@ async fn establish(
 ) -> ApiResult<(Identity, i64)> {
     if let (Some(backup), Some(version)) = (&info.key_backup, info.keys_version) {
         let identity = Identity::from_backup(backup, backupk, user_id)
-            .map_err(|_| ApiError::new(tr!("Your keys couldn't be opened with that password.")))?;
+            .map_err(|_| ApiError::new(tr!("Your keys could not be opened with that password.")))?;
         return Ok((identity, version));
     }
     let identity = Identity::generate();
@@ -112,7 +112,7 @@ async fn establish(
         "key_backup": identity.backup(backupk, user_id),
     });
     let made: IdentityInfo = client.put("/api/v1/keys/identity", &body).await?;
-    let version = made.keys_version.ok_or_else(|| ApiError::new(tr!("The server didn't number the new keys.")))?;
+    let version = made.keys_version.ok_or_else(|| ApiError::new(tr!("The server did not number the new keys.")))?;
     Ok((identity, version))
 }
 
@@ -129,7 +129,7 @@ pub fn password_problem(password: &str, again: &str) -> Option<String> {
             MIN_PASSWORD
         ));
     }
-    (password != again).then(|| tr!("Passwords don't match."))
+    (password != again).then(|| tr!("Passwords do not match."))
 }
 
 pub async fn sign_in(server: &str, email: &str, password: &str, device: &str) -> ApiResult<(Session, Saved)> {
@@ -167,7 +167,7 @@ pub async fn change_password(client: &Client, user_id: i64, email: &str, current
     let sealed = match &info.key_backup {
         Some(backup) => Some(
             Identity::from_backup(backup, &old_key, user_id)
-                .map_err(|_| ApiError::new(tr!("Your current password isn't right.")))?
+                .map_err(|_| ApiError::new(tr!("Your current password is not right.")))?
                 .backup(&new_key, user_id),
         ),
         None => None,

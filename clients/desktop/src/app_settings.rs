@@ -97,7 +97,7 @@ impl FlaqApp {
         let status = match &account.state {
             State::Ready(_) => tr!("Connected"),
             State::Opening => tr!("Opening…"),
-            State::SignIn(_) => tr!("Signed out: sign in again from the rail"),
+            State::SignIn(_) => tr!("Signed out. Select it on the left to sign in again."),
             State::Failed(err) => err.clone(),
         };
         let server = account.server.clone();

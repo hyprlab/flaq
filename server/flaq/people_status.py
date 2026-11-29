@@ -63,7 +63,7 @@ def toggle_away() -> dict:
     return {
         "ok": True,
         "command": "away",
-        "notice": _("You're set away.") if user.away else _("You're active."),
+        "notice": _("You are set away.") if user.away else _("You are active."),
     }
 
 

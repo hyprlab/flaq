@@ -32,7 +32,7 @@ impl EventEmitter<DialogEvent> for SecurityCode {}
 fn standing(p: &Palette, name: &str, t: &Trust) -> Option<Div> {
     let (glyph, color, text) = if t.changed {
         let said = tr!(
-            "{name}'s keys changed in a way that isn't expected. Compare this code with them before trusting new messages.",
+            "{name}'s keys changed in a way that is not expected. Compare this code with them before trusting new messages.",
             name = name
         );
         ("alert", p.danger, said)
@@ -92,7 +92,7 @@ impl SecurityCode {
             let _ = this.update(cx, |this, cx| {
                 match got {
                     Ok(t) => this.trust = Some(t),
-                    Err(err) => this.error = Some(tr!("Couldn't make the code: {error}", error = err.message)),
+                    Err(err) => this.error = Some(tr!("Could not make the code: {error}", error = err.message)),
                 }
                 cx.notify();
             });
@@ -136,7 +136,7 @@ impl Render for SecurityCode {
         let mono = gpui_kit::component::theme::Theme::global(cx).mono_font_family.clone();
         let name = self.name.as_str();
         let about = tr!(
-            "Compare this code with {name} in person or on a call. If it's the same on both screens, nobody else can read what you send each other, not even the server.",
+            "Compare this code with {name} in person or on a call. If it is the same on both screens, nobody else can read what you send each other, not even the server.",
             name = name
         );
         let mut body = div().flex().flex_col().gap(px(14.));

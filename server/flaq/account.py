@@ -28,7 +28,9 @@ RESERVED_HANDLES = ("channel", "here", "everyone")
 def _handle(raw) -> str:
     handle = (raw or "").strip().lstrip("@").lower() if isinstance(raw, str) else ""
     if not HANDLE_RE.match(handle):
-        refuse(_("Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40."))
+        refuse(
+            _("Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40 characters.")
+        )
     clash = User.query.filter(User.handle == handle, User.id != current_user.id).first()
     if clash is not None or handle in RESERVED_HANDLES:
         refuse(_("@%(handle)s is taken.") % {"handle": handle}, 409)
@@ -86,7 +88,7 @@ def change_password():
     other apps are signed out; the one asking carries on."""
     data = json_body()
     if not current_user.check_password(clean_auth(data.get("current"))):
-        refuse(_("Your current password isn't right."), 403)
+        refuse(_("Your current password is not right."), 403)
     new = clean_auth(data.get("new"))
     user = current_user._get_current_object()
     if user.public_key is not None:

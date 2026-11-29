@@ -37,7 +37,7 @@ export function upload(url, form, onProgress, signal) {
       if (xhr.status >= 200 && xhr.status < 300) resolve(data);
       else reject(new Error(data.error || _("The upload failed.")));
     };
-    xhr.onerror = function () { reject(new Error(_("Can't reach the server."))); };
+    xhr.onerror = function () { reject(new Error(_("Cannot reach the server."))); };
     xhr.onabort = function () { reject(new DOMException(_("The upload was canceled."), "AbortError")); };
     if (signal) signal.addEventListener("abort", function () { xhr.abort(); });
     xhr.send(form);
@@ -55,7 +55,7 @@ function request(url, opts) {
       return data;
     });
   }, function () {
-    throw new Error(_("Can't reach the server."));
+    throw new Error(_("Cannot reach the server."));
   });
 }
 

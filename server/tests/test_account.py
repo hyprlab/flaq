@@ -67,8 +67,8 @@ def test_flags(app, patch, admin, flag, sent, stored):
 # The app derives both secrets from the passwords and seals the same key
 # backup under the new one (docs/ENCRYPTION.md); change() does what it does.
 
-OUTDATED = "This app is out of date. Reload the page."
-WRONG = "Your current password isn't right."
+OUTDATED = "This app is out of date. Please update it."
+WRONG = "Your current password is not right."
 
 
 def change(p, old_password: str, new_password: str, **override):
@@ -107,7 +107,7 @@ def test_only_derived_secrets_are_taken(app, ada, field, sent):
 def test_an_account_with_keys_must_send_its_backup(app, ada, backup):
     """All or nothing: a password whose backup didn't come along would lock the keys away."""
     status, data = change(ada, "password1", "password2", key_backup=backup)
-    assert status == 400 and data == {"error": "That key backup is malformed."}
+    assert status == 400 and data == {"error": "That key backup could not be read."}
     assert signs_in(app, "password1") and not signs_in(app, "password2")
 
 

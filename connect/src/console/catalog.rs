@@ -76,7 +76,7 @@ mod tests {
             r#"toast(_("Copied")); x._("no"); fail(_( 'It\'s "here"' )); _(name); ngettext("%(n)s day", "%(n)s days", n);"#,
         );
         assert_eq!(found, ["Copied", r#"It's "here""#, "%(n)s day"]);
-        assert!(MARKED.iter().any(|m| m == "Copied") && MARKED.iter().any(|m| m == "Can't reach the server."));
+        assert!(MARKED.iter().any(|m| m == "Copied") && MARKED.iter().any(|m| m == "Cannot reach the server."));
     }
 
     #[test]

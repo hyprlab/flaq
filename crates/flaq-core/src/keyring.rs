@@ -257,7 +257,7 @@ impl Keyring {
         };
         self.note_epoch(conv_id, epoch);
         let keys = self.keys_for(conv_id, epoch).await;
-        keys.map(|k| (epoch, k)).ok_or_else(|| crate::api::ApiError::new(tr!("This conversation's key didn't open.")))
+        keys.map(|k| (epoch, k)).ok_or_else(|| crate::api::ApiError::new(tr!("This conversation's key did not open.")))
     }
 
     /// Shares the keys this app holds with members who lack them.

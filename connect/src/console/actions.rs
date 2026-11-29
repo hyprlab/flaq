@@ -30,17 +30,14 @@ pub async fn login(State(c): Shared, Client(ip): Client, headers: HeaderMap, Jso
         return refuse(StatusCode::FORBIDDEN, &tr!("Sign in from this Connect's own page."));
     }
     if accounts::throttled(&form.email, ip) {
-        return refuse(
-            StatusCode::TOO_MANY_REQUESTS,
-            &tr!("Too many attempts. Wait a quarter of an hour and try again."),
-        );
+        return refuse(StatusCode::TOO_MANY_REQUESTS, &tr!("Too many attempts. Wait 15 minutes and try again."));
     }
     let (connect, email) = (c.clone(), form.email.clone());
     match blocking(move || accounts::sign_in(&connect.store, &email, &form.password)).await {
         Some(id) => signed_in(&c.store, id),
         None => {
             accounts::failed(&form.email, ip);
-            refuse(StatusCode::UNAUTHORIZED, &tr!("That email and password don't match an admin here."))
+            refuse(StatusCode::UNAUTHORIZED, &tr!("That email and password do not match an admin here."))
         }
     }
 }
@@ -90,7 +87,7 @@ pub async fn password(State(c): Shared, me: Signed, Json(form): Json<Password>) 
 pub async fn add_admin(State(c): Shared, _me: Signed) -> Response {
     match accounts::new_link(&c.store, &c.config.host) {
         Ok(link) => Json(json!({"link": link})).into_response(),
-        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Couldn't make a link. Try again.")),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Could not make a link. Try again.")),
     }
 }
 
@@ -111,7 +108,7 @@ pub struct Settings {
 pub async fn settings(State(c): Shared, _me: Signed, Json(form): Json<Settings>) -> Response {
     let (policy, download) = (form.policy_url.trim(), form.download_url.trim());
     if !policy.is_empty() && !web_address(policy) || !web_address(download) {
-        return refuse(StatusCode::BAD_REQUEST, &tr!("Links start with https://."));
+        return refuse(StatusCode::BAD_REQUEST, &tr!("Give a link that starts with https:// or http://."));
     }
     let operator: String = form.operator.trim().chars().take(120).collect();
     let saved = [(OPERATOR, operator.as_str()), (POLICY_URL, policy), (DOWNLOAD_URL, download)]
@@ -119,7 +116,7 @@ pub async fn settings(State(c): Shared, _me: Signed, Json(form): Json<Settings>)
         .try_for_each(|(key, value)| c.store.set_setting(key, value));
     match saved {
         Ok(()) => done(),
-        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Couldn't save. Try again.")),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Could not save. Try again.")),
     }
 }
 
@@ -132,7 +129,7 @@ pub async fn server(State(c): Shared, _me: Signed, Path((id, action)): Path<(Str
     };
     match result {
         Ok(()) => done(),
-        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Couldn't do that. Try again.")),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Could not do that. Try again.")),
     }
 }
 

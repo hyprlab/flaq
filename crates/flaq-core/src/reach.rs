@@ -40,13 +40,13 @@ pub fn connects(added: &[String]) -> Vec<String> {
 pub async fn check_connect(host: &str) -> Result<(), String> {
     let known = web().get(format!("https://{host}/.well-known/flaq")).send().await;
     let known = known.map_err(|_| cant_reach(host))?;
-    let not_connect = || tr!("{host} isn't a Flaq Connect.", host = host);
+    let not_connect = || tr!("{host} is not a Flaq Connect.", host = host);
     let answer: serde_json::Value = known.json().await.map_err(|_| not_connect())?;
     if answer["kind"] == "connect" { Ok(()) } else { Err(not_connect()) }
 }
 
 fn cant_reach(host: &str) -> String {
-    tr!("Can't reach {host}.", host = host)
+    tr!("Cannot reach {host}.", host = host)
 }
 
 /// How a saved account finds its server.
@@ -143,7 +143,7 @@ struct Link {
 
 /// Why `bridge` failed, for a person.
 pub(crate) fn no_local_connection(err: &std::io::Error) -> String {
-    tr!("Couldn't open a local connection: {err}", err = err)
+    tr!("Could not open a local connection: {err}", err = err)
 }
 
 /// The loopback address the API client uses for the server `via` leads to.
@@ -249,7 +249,7 @@ impl Link {
     }
 
     async fn reach(&self) -> Result<quinn::Connection, String> {
-        let config = self.dial_config().ok_or_else(|| tr!("The server's key is malformed."))?;
+        let config = self.dial_config().ok_or_else(|| tr!("The server's key could not be read."))?;
         let mut dials = tokio::task::JoinSet::new();
         // On this network the server answers mDNS, Connect or no Connect;
         // what it finds is dialed the moment it is found.
@@ -297,7 +297,7 @@ impl Link {
             *self.won.lock().unwrap() = Some(won);
             return Ok(conn);
         }
-        Err(admitted.err().unwrap_or_else(|| tr!("Can't reach {name} from this network.", name = self.name())))
+        Err(admitted.err().unwrap_or_else(|| tr!("Cannot reach {name} from this network.", name = self.name())))
     }
 
     /// For the server's own key, and nothing else.
@@ -361,7 +361,7 @@ impl Link {
         let url = format!("https://{}/v1/servers/{}/admit", via.connect, via.id);
         let sent = self.web.post(&url).json(pending.request()).send().await;
         let resp =
-            sent.map_err(|_| tr!("Can't reach {connect} to find {name}.", connect = via.connect, name = self.name()))?;
+            sent.map_err(|_| tr!("Cannot reach {connect} to find {name}.", connect = via.connect, name = self.name()))?;
         if !resp.status().is_success() {
             let refusal: Refusal = resp.json().await.unwrap_or(Refusal { error: String::new(), offline: false });
             return Err(if refusal.offline {
@@ -369,13 +369,13 @@ impl Link {
             } else if open_door {
                 tr!("{name} takes people by invite only. Ask its admin for an invite link.", name = self.name())
             } else if refusal.error.is_empty() {
-                tr!("{name} didn't let this app in.", name = self.name())
+                tr!("{name} did not let this app in.", name = self.name())
             } else {
                 refusal.error
             });
         }
-        let sealed: Sealed = resp.json().await.map_err(|_| tr!("The Connect's answer was malformed."))?;
-        pending.open(&via.key, &sealed).map_err(|_| tr!("The answer didn't come from the server."))
+        let sealed: Sealed = resp.json().await.map_err(|_| tr!("The Connect's answer could not be read."))?;
+        pending.open(&via.key, &sealed).map_err(|_| tr!("The answer did not come from the server."))
     }
 }
 
@@ -479,7 +479,7 @@ async fn named(connect: &str, name: &str) -> Result<String, String> {
 }
 
 fn something_else(connect: &str) -> String {
-    tr!("{connect} answered with something else.", connect = connect)
+    tr!("{connect} gave an answer this app cannot read.", connect = connect)
 }
 
 /// A server's record from a Connect, checked: it must be the id asked for.
@@ -487,18 +487,18 @@ pub async fn record(connect: &str, id: &str) -> Result<flaq_proto::record::Body,
     let url = format!("https://{connect}/v1/servers/{id}");
     let fetched = web().get(&url).send().await.map_err(|_| cant_reach(connect))?;
     if fetched.status() == reqwest::StatusCode::NOT_FOUND {
-        return Err(tr!("{connect} doesn't list that server.", connect = connect));
+        return Err(tr!("{connect} does not list that server.", connect = connect));
     }
     let record: Record = fetched.json().await.map_err(|_| something_else(connect))?;
     open(&record, &Expect { id: Some(id), seq: 0 }, chrono::Utc::now())
-        .map_err(|_| tr!("The server's record doesn't check out, so it can't be trusted."))
+        .map_err(|_| tr!("The server's record does not check out, so it cannot be trusted."))
 }
 
 /// Starts finding the server an invite link names: its checked record and
 /// a bridge to it, admitted with the invite secret.
 pub async fn join(origin: &str, path: &str, fragment: Option<&str>) -> Result<Via, String> {
     let (connect, named_as, invite) = parse_invite(origin, path, fragment)
-        .ok_or_else(|| tr!("That isn't an invite link: it should end in a server's name, or /s/ and its id."))?;
+        .ok_or_else(|| tr!("That is not an invite link: it should end in a server's name, or /s/ and its id."))?;
     let id = match named_as {
         Named::Id(id) => id,
         Named::Name(name) => named(&connect, &name).await?,

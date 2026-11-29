@@ -23,7 +23,7 @@ function loadTurnstile() {
       s.onload = function () { resolve(window.turnstile); };
       s.onerror = function () {
         tsScript = null;
-        reject(new Error(_("Couldn't load Cloudflare's challenge. Check the server's connection.")));
+        reject(new Error(_("Could not load Cloudflare's challenge. Check the server's connection.")));
       };
       document.head.appendChild(s);
     });
@@ -34,8 +34,8 @@ function loadTurnstile() {
 // The widget's own failure codes, for the ones an admin can act on.
 function turnstileWidgetError(code) {
   code = String(code || "");
-  if (code.indexOf("1101") === 0) return _("Cloudflare doesn't recognize that site key.");
-  if (code === "110200") return _("This address isn't in the widget's hostname list. Add %(host)s to it in the Cloudflare dashboard.", { host: location.hostname });
+  if (code.indexOf("1101") === 0) return _("Cloudflare does not recognize that site key.");
+  if (code === "110200") return _("This address is not in the widget's hostname list. Add %(host)s to it in the Cloudflare dashboard.", { host: location.hostname });
   if (code.indexOf("300") === 0 || code.indexOf("600") === 0) return _("The challenge failed in this browser (error %(code)s). Try again.", { code: code });
   return _("The challenge failed to load (error %(code)s).", { code: code });
 }

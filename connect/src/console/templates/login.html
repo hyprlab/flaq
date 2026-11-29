@@ -10,6 +10,6 @@
       {{ submit(_("Sign in"), _("Signing in…")) }}
     </form>
     {% if not has_admins %}
-    <p class="auth-alt">{{ _("There is no admin yet. Connect wrote a one-time link that makes the first one to its log: <code>docker compose logs connect</code>") }}</p>
+    <p class="auth-alt">{{ _("There is no admin yet. The installer wrote a one-time link to its log. Use that to create the admin: <code>docker compose logs connect</code>") }}</p>
     {% endif %}
 {% endblock %}

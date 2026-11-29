@@ -130,7 +130,7 @@ async fn named(state: Shared, Path(name): Path<String>) -> Response {
 
 async fn invite(State(c): Shared, Path(id): Path<String>) -> Response {
     if !looks_like_id(&id) {
-        return pages::not_found(&tr!("That isn't a Flaq invite link."));
+        return pages::not_found(&tr!("That is not a Flaq invite link."));
     }
     pages::invite(&pages::Face::of(&c), &id)
 }

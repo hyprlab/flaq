@@ -82,7 +82,7 @@ pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
         Body::Locked => {
             stand_in(&p, tr!("This message will appear when another member's app is online to share its key."))
         }
-        Body::Broken => stand_in(&p, tr!("This message couldn't be verified, so it isn't shown.")),
+        Body::Broken => stand_in(&p, tr!("This message could not be verified, so it is not shown.")),
         Body::Deleted => stand_in(&p, tr!("This message was deleted.")),
         Body::System(text) => div().child(text.clone()),
     }

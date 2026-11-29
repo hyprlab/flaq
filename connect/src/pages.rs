@@ -63,7 +63,7 @@ fn safe(text: &str) -> Value {
 fn page(status: StatusCode, name: &str, title: String, ctx: Value) -> Response {
     let rendered = PAGES.get_template(name).and_then(|t| t.render(context! { title, ..ctx }));
     let Ok(html) = rendered else {
-        return (StatusCode::INTERNAL_SERVER_ERROR, tr!("This page couldn't be drawn.")).into_response();
+        return (StatusCode::INTERNAL_SERVER_ERROR, tr!("This page could not be shown.")).into_response();
     };
     let mut resp = (status, Html(html)).into_response();
     let policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'";

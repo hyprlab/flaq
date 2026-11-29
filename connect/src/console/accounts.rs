@@ -74,7 +74,7 @@ pub fn problem(name: &str, email: &str, password: &str) -> Option<String> {
     if name.trim().is_empty() || name.chars().count() > LONGEST_NAME {
         Some(trn!("Give your name, up to {n} character.", "Give your name, up to {n} characters.", LONGEST_NAME))
     } else if !email.contains('@') || email.len() > 120 || email.contains(char::is_whitespace) {
-        Some(tr!("That isn't an email address."))
+        Some(tr!("That is not an email address."))
     } else {
         weak(password)
     }
@@ -196,7 +196,7 @@ pub fn change_password(store: &Store, admin: i64, token: &str, current: &str, ne
         .query_row("SELECT hash FROM admins WHERE id = ?1", [admin], |r| r.get(0))
         .map_err(|e| e.to_string())?;
     if !password_holds(current, &hash) {
-        return Err(tr!("That isn't your current password."));
+        return Err(tr!("That is not your current password."));
     }
     let new = hash_password(new);
     let db = store.db();
@@ -220,7 +220,7 @@ pub fn list(store: &Store) -> Vec<Listed> {
 /// Removes admin `id`, who isn't the one asking, with their sessions.
 pub fn remove(store: &Store, me: i64, id: i64) -> Result<(), String> {
     if me == id {
-        return Err(tr!("You can't remove yourself. Another admin can."));
+        return Err(tr!("You cannot remove yourself. Another admin can."));
     }
     match store.db().execute("DELETE FROM admins WHERE id = ?1", [id]) {
         Ok(1) => Ok(()),
@@ -286,7 +286,7 @@ mod tests {
         assert!(session(&store, &here).is_some() && session(&store, &there).is_none());
         close_session(&store, &here);
         assert!(session(&store, &here).is_none());
-        assert_eq!(remove(&store, id, id), Err("You can't remove yourself. Another admin can.".into()));
+        assert_eq!(remove(&store, id, id), Err("You cannot remove yourself. Another admin can.".into()));
     }
 
     #[test]

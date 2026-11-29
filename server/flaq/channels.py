@@ -24,7 +24,9 @@ def clean_name(raw) -> str:
     """Channel names as Slack has them: lower case, dashes for spaces."""
     name = re.sub(r"\s+", "-", (raw or "").strip().lower().lstrip("#")) if isinstance(raw, str) else ""
     if not NAME_RE.match(name):
-        refuse(_("Channel names use lower-case letters, numbers, dashes and underscores, up to 80."))
+        refuse(
+            _("Channel names use lower-case letters, numbers, dashes and underscores, up to 80 characters.")
+        )
     return name
 
 
@@ -103,7 +105,7 @@ def remove_member(conv: Conversation, user_id: int, by_self: bool = True) -> Non
     if mine is None:
         return
     if conv.is_default and by_self:
-        refuse(_("Everyone is in #%(name)s. It can't be left.") % {"name": conv.name})
+        refuse(_("Everyone is in #%(name)s. It cannot be left.") % {"name": conv.name})
     db.session.delete(mine)
     conv.needs_rotation = True  # what follows must be sealed under a key they don't hold
     db.session.commit()
@@ -128,15 +130,15 @@ def open_direct(people) -> Conversation:
     if len(ids) > MAX_GROUP:
         refuse(
             ngettext(
-                "Group messages hold up to %(n)s person. Make a private channel instead.",
-                "Group messages hold up to %(n)s people. Make a private channel instead.",
+                "Group messages hold up to %(n)s person. Create a private channel instead.",
+                "Group messages hold up to %(n)s people. Create a private channel instead.",
                 MAX_GROUP,
             )
             % {"n": MAX_GROUP}
         )
     found = User.query.filter(User.id.in_(ids), User.is_active.is_(True)).count()
     if found != len(ids):
-        refuse(_("One of those people isn't on this server any more."), 404)
+        refuse(_("One of those people is not on this server anymore."), 404)
     key = ":".join(str(i) for i in ids)
     conv = Conversation.query.filter_by(dm_key=key).first()
     if conv is None:
@@ -182,7 +184,7 @@ def set_text(conv: Conversation, field: str, raw) -> None:
 
 def archive(conv: Conversation, archived: bool) -> None:
     if conv.is_default and archived:
-        refuse(_("#%(name)s is where everyone is. It can't be archived.") % {"name": conv.name})
+        refuse(_("#%(name)s is where everyone is. It cannot be archived.") % {"name": conv.name})
     if archived == (conv.archived_at is not None):
         return
     if not archived:

@@ -35,7 +35,7 @@ impl NewChannel {
     pub fn new(client: Client, window: &mut Window, cx: &mut Context<Self>) -> Self {
         // Translators: an example of a channel's name, in lower case.
         let name = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("plans")));
-        let purpose = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("What it's for (optional)")));
+        let purpose = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("What it is for (optional)")));
         let subs = [&name, &purpose]
             .map(|input| {
                 cx.subscribe(input, |this: &mut Self, _, ev: &InputEvent, cx| {

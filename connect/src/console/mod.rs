@@ -96,7 +96,7 @@ impl FromRequestParts<Arc<Connect>> for Signed {
             return Err(if reading {
                 Redirect::to("/admin/login").into_response()
             } else {
-                refuse(StatusCode::UNAUTHORIZED, &tr!("You're signed out. Sign in again."))
+                refuse(StatusCode::UNAUTHORIZED, &tr!("You are signed out. Sign in again."))
             });
         };
         let csrf = parts.headers.get("x-csrf").and_then(|v| v.to_str().ok());
@@ -115,7 +115,7 @@ fn signed_in(store: &Store, admin: i64) -> Response {
             resp.headers_mut().insert(header::SET_COOKIE, cookie(Some(&token)));
             resp
         }
-        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Couldn't sign you in. Try again.")),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Could not sign you in. Try again.")),
     }
 }
 

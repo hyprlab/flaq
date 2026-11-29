@@ -90,7 +90,7 @@ impl Workspace {
         let (text, color) = if changed {
             (
                 tr!(
-                    "{name}'s keys changed in a way that isn't expected. Check your security code with them.",
+                    "{name}'s keys changed in a way that is not expected. Check your security code with them.",
                     name = name
                 ),
                 p.danger,

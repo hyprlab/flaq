@@ -3,7 +3,7 @@
 {% extends "card.html" %}
 {% from "macros.html" import field, submit %}
 {% block card %}
-    <p class="auth-lede">{{ _("Make an admin account for this Connect.") }}</p>
+    <p class="auth-lede">{{ _("Create an admin account for this Connect.") }}</p>
     <form class="auth-form" data-post="/admin/setup" data-hash="token" data-then="/admin">
       {{ field(_("Your name"), "name", autocomplete="name") }}
       {{ field(_("Email"), "email", type="email", autocomplete="username") }}
@@ -11,7 +11,7 @@
                hint=ngettext("At least %(num)s character.", "At least %(num)s characters.", shortest_password)) }}
       {{ field(_("Password again"), "confirm", type="password", autocomplete="new-password") }}
       <p class="form-error" role="alert" hidden></p>
-      {{ submit(_("Make the account"), _("Making it…")) }}
+      {{ submit(_("Create the account"), _("Making it…")) }}
     </form>
     <p class="auth-alt">{{ _("The link that opened this page works once, for a day.") }}</p>
 {% endblock %}

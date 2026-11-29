@@ -25,8 +25,8 @@ def test_the_wizard_page(client):
         ({"username": "nope"}, "Enter a valid email address."),
         ({"username": None}, "Enter a valid email address."),
         ({"username": "x" * 75 + "@e.com"}, "Enter a valid email address."),
-        ({"auth": "password1"}, "This app is out of date. Reload the page."),
-        ({"auth": None}, "This app is out of date. Reload the page."),
+        ({"auth": "password1"}, "This app is out of date. Please update it."),
+        ({"auth": None}, "This app is out of date. Please update it."),
         ({"worker_minutes": "x"}, "The background interval must be a number."),
         ({"worker_minutes": None}, "The background interval must be a number."),
         ({"worker_minutes": -1}, "The background interval must be between 0 and 1440 minutes."),
@@ -74,7 +74,7 @@ def test_the_defaults(app, client, csrf):
 def test_the_wizard_runs_once(client, csrf):
     submit(client, csrf)
     again = submit(client, csrf, username="b@example.com")
-    assert again.status_code == 409 and again.get_json() == {"error": "This instance is already set up."}
+    assert again.status_code == 409 and again.get_json() == {"error": "This server is already set up."}
     assert client.get("/setup").headers["Location"].endswith("/admin/login")
 
 
@@ -88,7 +88,7 @@ def test_after_setup_a_stranger_sees_sign_in(app, client, csrf):
 def test_the_apps_hear_the_server_isnt_set_up(client):
     for path in ("/.well-known/flaq", "/api/v1/bootstrap"):
         resp = client.get(path)
-        assert resp.status_code == 503 and "isn't set up yet" in resp.get_json()["error"]
+        assert resp.status_code == 503 and "is not set up yet" in resp.get_json()["error"]
 
 
 def test_the_last_step_gives_the_address_for_the_apps(client):

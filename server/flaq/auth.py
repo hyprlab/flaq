@@ -26,7 +26,7 @@ bp = Blueprint("auth", __name__)
 MAX_FAILURES = 8
 FAILURE_WINDOW = 15 * 60
 THROTTLED = N_("Too many attempts. Wait a few minutes and try again.")
-CHALLENGE_FAILED = N_("The check that you're a person didn't go through. Try again.")
+CHALLENGE_FAILED = N_("The check that you are a person did not go through. Try again.")
 DEACTIVATED = N_("This account has been deactivated. Ask an admin of this server to reactivate it.")
 NOT_ADMIN = N_("This sign-in is for the server's admins. For your messages, use the Flaq app.")
 

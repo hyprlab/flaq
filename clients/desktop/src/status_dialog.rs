@@ -26,12 +26,12 @@ const PRESETS: [(&str, &str, &str, &str); 5] = [
     ("🚗", tr_noop!("On the road"), "30", tr_noop!("30 minutes")),
     ("🎮", tr_noop!("Gaming"), "240", tr_noop!("4 hours")),
     ("🤒", tr_noop!("Under the weather"), "today", tr_noop!("Today")),
-    ("🌴", tr_noop!("On vacation"), "never", tr_noop!("Don't clear")),
+    ("🌴", tr_noop!("On vacation"), "never", tr_noop!("Do not clear")),
 ];
 
 /// When a status clears, and that said (marked with tr_noop!).
 const CLEARS: [(&str, &str); 6] = [
-    ("never", tr_noop!("Don't clear")),
+    ("never", tr_noop!("Do not clear")),
     ("30", tr_noop!("30 minutes")),
     ("60", tr_noop!("1 hour")),
     ("240", tr_noop!("4 hours")),

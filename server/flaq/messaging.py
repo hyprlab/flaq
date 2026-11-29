@@ -43,14 +43,14 @@ def clean_cipher(raw, conv: Conversation) -> str:
     # Whole numbers only: true == 1 in Python, but "true" in a label opens nothing.
     numbers = isinstance(raw, dict) and all(type(raw.get(f)) is int for f in ("v", "epoch", "kv"))
     if not numbers or raw["v"] != 1:
-        refuse(_("That message isn't sealed the way this server expects. Reload the page."))
+        refuse(_("That message is not sealed the way this server expects. Update the app."))
     if raw.get("epoch") != conv.current_epoch:
         refuse(_("This conversation's key changed. Sending again."), 409)
     if raw.get("kv") != current_user.keys_version:
-        refuse(_("Your keys changed. Reload the page."), 409)
+        refuse(_("Your keys changed. Sign in again."), 409)
     shape = {"iv": 24, "ct": MAX_CT, "sig": 100}
     if any(not isinstance(raw.get(f), str) or not 0 < len(raw[f]) <= n for f, n in shape.items()):
-        refuse(_("That message is malformed, or too long."))
+        refuse(_("That message could not be read, or is too long."))
     fields = {"v": 1, "epoch": raw["epoch"], "kv": raw["kv"], **{f: raw[f] for f in shape}}
     return json.dumps(fields, separators=(",", ":"))
 
@@ -58,7 +58,7 @@ def clean_cipher(raw, conv: Conversation) -> str:
 def clean_tokens(raw) -> list[str]:
     tokens = raw if isinstance(raw, list) else []
     if len(tokens) > MAX_TOKENS or not all(isinstance(t, str) and TOKEN_RE.match(t) for t in tokens):
-        refuse(_("That message's search index is malformed."))
+        refuse(_("That message's search index could not be read."))
     return sorted(set(tokens))
 
 
@@ -78,7 +78,7 @@ def _thread_root(conv: Conversation, thread_id) -> Message | None:
     if root is None or root.conversation_id != conv.id or root.thread_id is not None:
         refuse(_("That thread is not in this conversation."), 404)
     if root.kind == "system":
-        refuse(_("System messages can't be replied to."))
+        refuse(_("System messages cannot be replied to."))
     return root
 
 

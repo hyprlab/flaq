@@ -84,8 +84,8 @@ impl FlaqApp {
             .gap(px(10.))
             .child(hint(
                 p,
-                tr!("Typing a server's name where its address goes looks it up on these, in this order. \
-                     Invite links already say which Connect they are on."),
+                tr!("When you type a server's name instead of its address, the app looks it up \
+                     on these Connect Servers."),
             ))
             .child(div().flex().flex_col().children(rows))
             .child(

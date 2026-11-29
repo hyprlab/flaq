@@ -185,7 +185,7 @@ impl Render for DeleteMessage {
             .flex()
             .flex_col()
             .gap(px(16.))
-            .child(div().text_size(px(15.)).child(tr!("Delete this message for everyone? This can't be undone.")))
+            .child(div().text_size(px(15.)).child(tr!("Delete this message for everyone? This cannot be undone.")))
             .children(error(&p, &self.form))
             .child(buttons(div().child(cancel), delete));
         frame(&p, tr!("Delete message"), &self.focus, close, body)

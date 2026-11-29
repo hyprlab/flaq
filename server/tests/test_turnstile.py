@@ -10,7 +10,7 @@ from flaq import turnstile
 
 from .conftest import auth_for
 
-CHALLENGE_FAILED = "The check that you're a person didn't go through. Try again."
+CHALLENGE_FAILED = "The check that you are a person did not go through. Try again."
 
 GOOD_TOKEN = "passes"
 
@@ -59,7 +59,7 @@ def test_turning_on_needs_a_passed_challenge(client, csrf, admin):
 def test_a_wrong_secret_is_refused_in_words(client, csrf, admin):
     resp = turn_on(client, csrf, secret_key="wrong-secret")
     assert resp.status_code == 400
-    assert resp.get_json()["error"] == "Cloudflare doesn't recognize that secret key."
+    assert resp.get_json()["error"] == "Cloudflare does not recognize that secret key."
 
 
 def stranger_with_token(app, path="/admin/login"):
@@ -144,8 +144,8 @@ def test_cli_turns_it_off(client, csrf, admin, app):
         ({"site_key": "   "}, "Enter the site key."),
         ({"site_key": None}, "Enter the site key."),
         ({"secret_key": ""}, "Enter the secret key."),
-        ({"site_key": "s" * 201}, "That doesn't look like a Turnstile key."),
-        ({"secret_key": "k" * 201}, "That doesn't look like a Turnstile key."),
+        ({"site_key": "s" * 201}, "That does not look like a Turnstile key."),
+        ({"secret_key": "k" * 201}, "That does not look like a Turnstile key."),
         ({"token": None}, "Complete the challenge first."),
         ({"token": "stale"}, "The challenge answer was not accepted. Try again."),
     ],
@@ -212,7 +212,7 @@ class Answer:
             "Cloudflare had an internal error. Try again.",
         ),
         (Answer({"success": False, "error-codes": ["missing-input-secret"]}), "Enter the secret key."),
-        (Answer(error=ValueError("not json")), "Couldn't reach Cloudflare to check the challenge."),
+        (Answer(error=ValueError("not json")), "Could not reach Cloudflare to check the challenge."),
     ],
 )
 def test_what_cloudflare_says(client, csrf, admin, monkeypatch, answer, error):
@@ -227,7 +227,7 @@ def test_cloudflare_out_of_reach(client, csrf, admin, monkeypatch):
 
     monkeypatch.setattr(turnstile.requests, "post", unreachable)
     resp = turn_on(client, csrf)
-    assert resp.get_json() == {"error": "Couldn't reach Cloudflare to check the challenge."}
+    assert resp.get_json() == {"error": "Could not reach Cloudflare to check the challenge."}
 
 
 def test_what_is_sent_to_cloudflare(client, csrf, admin, monkeypatch):

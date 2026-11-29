@@ -29,7 +29,7 @@ impl ApiError {
 impl From<reqwest::Error> for ApiError {
     fn from(err: reqwest::Error) -> Self {
         let message = if err.is_connect() || err.is_timeout() {
-            tr!("Can't reach the server. Check the address and your connection.")
+            tr!("Cannot reach the server. Check the address and your connection.")
         } else if err.is_builder() {
             not_an_address()
         } else if err.is_decode() {
@@ -50,12 +50,12 @@ impl From<crate::Refused> for ApiError {
 pub type ApiResult<T> = Result<T, ApiError>;
 
 fn not_an_address() -> String {
-    tr!("That isn't a server address. It looks like chat.example.com.")
+    tr!("That is not a server address. It looks like chat.example.com.")
 }
 
 /// What a server says that isn't the JSON asked for.
 fn garbled() -> String {
-    tr!("The server's answer didn't make sense. Is this a Flaq server?")
+    tr!("The server's answer did not make sense. Is this a Flaq server?")
 }
 
 #[derive(Clone)]
@@ -209,7 +209,7 @@ pub struct Probed {
 }
 
 fn not_flaq() -> ApiError {
-    ApiError::new(tr!("That isn't a Flaq server or a Flaq Connect address."))
+    ApiError::new(tr!("That is not a Flaq server or a Flaq Connect address."))
 }
 
 /// Asks an address what it is (docs/CONNECT.md, "The addresses people type").
@@ -256,8 +256,8 @@ async fn refusal(resp: reqwest::Response) -> ApiError {
     let status = resp.status();
     let said = resp.json::<Value>().await.ok().and_then(|v| v["error"].as_str().map(str::to_owned));
     let message = said.unwrap_or_else(|| match status {
-        StatusCode::UNAUTHORIZED => tr!("You've been signed out. Sign in again."),
-        StatusCode::NOT_FOUND => tr!("That isn't there, or this isn't a Flaq server."),
+        StatusCode::UNAUTHORIZED => tr!("You have been signed out. Sign in again."),
+        StatusCode::NOT_FOUND => tr!("That is not there, or this is not a Flaq server."),
         StatusCode::TOO_MANY_REQUESTS => tr!("Too many attempts. Wait a minute and try again."),
         s => tr!("The server answered {status}.", status = s),
     });

@@ -13,8 +13,8 @@
     <!-- Step 1 · Welcome -->
     <section class="wiz-step is-active" data-step="0">
       <h2 class="wiz-title">{{ _("Welcome to %(app)s", app=app_name) }}</h2>
-      <p class="wiz-text">{{ _("A self-hosted, encrypted messaging server. Messages and files are "
-        "end-to-end encrypted so even the admin can't read them. Setup takes about a minute.") }}</p>
+      <p class="wiz-text">{{ _("A self-hosted, encrypted messaging server. Setup takes about a "
+        "minute.") }}</p>
       <ul class="wiz-list">
         <li>{{ _("Create your account, the first admin") }}</li>
         <li>{{ _("Decide who can join and how big uploads can be") }}</li>
@@ -29,8 +29,8 @@
     <!-- Step 2 · Admin account -->
     <section class="wiz-step" data-step="1">
       <h2 class="wiz-title">{{ _("Create your account") }}</h2>
-      <p class="wiz-text">{{ _("You'll be this server's admin: you can add people, change who may join, "
-        "and make others admins too.") }}</p>
+      <p class="wiz-text">{{ _("You will be this server's admin: you can add people, change who "
+        "may join, and make others admins too.") }}</p>
       <div class="auth-form">
         <label class="field">
           <span class="field-label">{{ _("Full name") }}</span>
@@ -45,7 +45,7 @@
           <span class="field-label">{{ _("Password") }}</span>
           <input id="wiz-password" type="password" minlength="8" autocomplete="new-password" placeholder="{{ _("At least 8 characters") }}" required>
         </label>
-        <p class="hint">{{ _("It also protects your messages, so choose one you'll remember.") }}</p>
+        <p class="hint">{{ _("It also protects your messages, so choose one you will remember.") }}</p>
         <label class="field">
           <span class="field-label">{{ _("Confirm password") }}</span>
           <input id="wiz-confirm" type="password" minlength="8" autocomplete="new-password" required>
@@ -90,9 +90,10 @@
 
     <!-- Step 4 · Ready -->
     <section class="wiz-step" data-step="3">
-      <h2 class="wiz-title">{{ _("You're all set") }}</h2>
-      <p class="wiz-text">{{ _("Your first channels are ready: #general for everyone, and #random for "
-        "whatever doesn't fit there. People use the %(app)s app and add this server by its address.",
+      <h2 class="wiz-title">{{ _("You are all set") }}</h2>
+      <p class="wiz-text">{{ _("Your first channels are ready: #general for everyone, and #random "
+        "for whatever does not fit there. People use the %(app)s app and "
+        "add this server by its address.",
         app=app_name) }}</p>
       <div class="wiz-invite" id="wiz-invite">
         <code id="wiz-invite-url">{{ request.host_url.rstrip('/') }}</code>

@@ -23,7 +23,7 @@ def react(msg: Message, emoji: str, add: bool) -> None:
     """Add or take back the user's reaction. Doing what is already done is
     not an error: two devices may race."""
     if msg.deleted_at is not None or msg.kind == "system":
-        refuse(_("That message can't take reactions."))
+        refuse(_("That message cannot take reactions."))
     mine = Reaction.query.filter_by(message_id=msg.id, user_id=current_user.id, emoji=emoji).first()
     if add == (mine is not None):
         return
@@ -49,7 +49,7 @@ def react(msg: Message, emoji: str, add: bool) -> None:
 
 def pin(msg: Message, pinned: bool) -> None:
     if msg.deleted_at is not None or msg.kind == "system":
-        refuse(_("That message can't be pinned."))
+        refuse(_("That message cannot be pinned."))
     if pinned == (msg.pinned_at is not None):
         return
     msg.pinned_at, msg.pinned_by = (utcnow(), current_user.id) if pinned else (None, None)

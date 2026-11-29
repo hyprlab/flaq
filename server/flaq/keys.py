@@ -29,7 +29,7 @@ def identity_json(user) -> dict:
 
 def clean_backup(raw) -> str:
     if not isinstance(raw, str) or not 40 < len(raw) <= MAX_BACKUP:
-        refuse(_("That key backup is malformed."))
+        refuse(_("That key backup could not be read."))
     return raw
 
 
@@ -56,7 +56,7 @@ def unlock():
         refuse(_(THROTTLED), 429)
     if not current_user.check_password(clean_auth(json_body().get("auth"))):
         throttle.record(key)
-        refuse(_("That password isn't right."), 401)
+        refuse(_("That password is not right."), 401)
     throttle.clear(key)
     return jsonify(identity_json(current_user))
 
@@ -150,7 +150,7 @@ def conversation_keys(conv_id):
 def new_epoch(conv_id):
     conv, _mine = access.member_conversation(conv_id)
     if current_user.public_key is None:
-        refuse(_("Your keys aren't set up yet. Reload the page."), 409)
+        refuse(_("Your keys are not set up yet. Sign in again."), 409)
     data = json_body()
     if not isinstance(data.get("epoch"), int):
         refuse(_("Say which epoch this is."))

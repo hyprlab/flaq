@@ -11,7 +11,7 @@ use crate::sign_in::{Cancelled, Found, Mode, SignIn};
 use crate::ui::{field, ghost, mark, primary_button};
 
 const CLOSED: &str =
-    tr_noop!("This server isn't taking new accounts. If you don't have one, ask its admin to add you.");
+    tr_noop!("This server is not taking new accounts. If you do not have one, ask its admin to add you.");
 
 fn title(p: &Palette, text: String) -> Div {
     div()
@@ -97,7 +97,7 @@ impl SignIn {
     fn button_label(&self) -> String {
         match (self.found.is_some(), self.mode, self.busy) {
             (false, _, false) => tr!("Continue"),
-            (false, _, true) => tr!("Looking…"),
+            (false, _, true) => tr!("Finding the server…"),
             (true, Mode::SignIn, false) => tr!("Sign in"),
             (true, Mode::SignIn, true) => tr!("Signing in…"),
             (true, Mode::SignUp, false) => tr!("Create account"),

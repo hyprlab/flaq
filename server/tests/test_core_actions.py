@@ -65,7 +65,7 @@ def test_reactions_need_membership_and_a_live_message(app):
     msg = ada.say(quiet, "x")
     assert grace.refused("POST", react_url(msg), {"emoji": "👍"}, 403) == "Join the channel first."
     ada.ok("DELETE", f"/api/v1/messages/{msg['id']}")
-    assert "can't take reactions" in ada.refused("POST", react_url(msg), {"emoji": "👍"})
+    assert "cannot take reactions" in ada.refused("POST", react_url(msg), {"emoji": "👍"})
 
 
 def test_pins(app):
@@ -93,7 +93,7 @@ def test_system_messages_cannot_be_pinned(app):
     team_id = ada.channel("team")["id"]
     grace.ok("POST", f"/api/v1/conversations/{team_id}/join")
     joined = ada.history(team_id)["messages"][-1]
-    assert "can't be pinned" in ada.refused("POST", f"/api/v1/messages/{joined['id']}/pin")
+    assert "cannot be pinned" in ada.refused("POST", f"/api/v1/messages/{joined['id']}/pin")
 
 
 def test_saves_are_private_and_idempotent(app):

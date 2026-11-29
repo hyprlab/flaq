@@ -141,7 +141,7 @@ def run(conv, mine, name, args, thread_id):
     handler = HANDLERS.get(name)
     if name in IN_APP or handler is None:
         refuse(
-            _("/%(name)s isn't a command. To send it as a message, start it with a space.") % {"name": name}
+            _("/%(name)s is not a command. To send it as a message, start it with a space.") % {"name": name}
         )
     if thread_id and name in ("topic", "purpose", "rename"):
         refuse(_("/%(name)s works in the channel, not in a thread.") % {"name": name})

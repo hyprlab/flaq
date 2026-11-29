@@ -20,15 +20,17 @@
         </div>
       </div>
     </div>
-    <p class="hint">{{ _("The apps show these to tell your servers apart: the desktop app lists each server "
-      "it's signed in to by its icon. PNG, JPEG, GIF or WebP, up to 10 MB, cropped to a square.") }}</p>
+    <p class="hint">{{ _("The apps show these to tell your servers apart: the desktop app lists "
+      "each server it is signed in to by its icon. PNG, JPEG, GIF or WebP, up "
+      "to 10 MB, cropped to a square.") }}</p>
     <p class="setting-label setting-label--spaced">{{ _("Sign-up") }}</p>
     <label class="check pref-row">
       <input type="checkbox" id="reg-open" {{ 'checked' if allow_registration }}>
       {% set address %}<code>{{ server_address() }}</code>{% endset %}
-      <span><b>{{ _("Open registration") }}</b> {{ _("Anyone who can reach this server can create an account in the "
-        "%(app)s app, at %(address)s. Off, people sign in only with an account "
-        "added on the People page.", app=app_name, address=address) }}</span>
+      <span><b>{{ _("Open sign-up") }}</b> {{ _("Anyone who can reach this server can create an "
+        "account in the %(app)s app, at %(address)s. When "
+        "it is off, only people added on the People page "
+        "can sign in.", app=app_name, address=address) }}</span>
     </label>
     <p class="setting-label setting-label--spaced">{{ _("Limits") }}</p>
     <div class="inst-grid">
@@ -41,6 +43,7 @@
         <input type="number" id="inst-worker" min="0" max="1440" step="1" value="{{ inst_worker }}">
       </label>
     </div>
-    <p class="hint">{{ _("Background work clears statuses whose time is up and removes files that were "
-      "uploaded but never sent. 0 pauses it; a change takes effect after the current wait.") }}</p>
+    <p class="hint">{{ _("Background work clears statuses whose time is up and removes files that "
+      "were uploaded but never sent. 0 turns it off. A change takes effect "
+      "after the current wait.") }}</p>
 {% endblock %}

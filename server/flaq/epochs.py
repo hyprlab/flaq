@@ -36,7 +36,7 @@ def clean_public_key(raw) -> str:
     try:
         key = load_der_public_key(_b64(raw))
     except (ValueError, TypeError):
-        refuse(_("That key isn't a public key."))
+        refuse(_("That key is not a public key."))
     if not isinstance(key, ec.EllipticCurvePublicKey) or key.curve.name != "secp256r1":
         refuse(_("Keys must be P-256."))
     return raw
@@ -52,7 +52,7 @@ def clean_envelope(raw, recipient_version: int) -> str:
         or raw.get("by") != current_user.id
         or raw.get("kv") != current_user.keys_version
     ):
-        refuse(_("That key envelope is malformed."))
+        refuse(_("That key envelope could not be read."))
     if raw.get("rv") != recipient_version or isinstance(raw.get("rv"), bool):
         refuse(_("Someone's keys changed while this was being made. Try again."), 409)
     try:
@@ -61,7 +61,7 @@ def clean_envelope(raw, recipient_version: int) -> str:
                 raise ValueError
             _b64(raw[field])
     except (KeyError, ValueError, TypeError):
-        refuse(_("That key envelope is malformed."))
+        refuse(_("That key envelope could not be read."))
     return json.dumps({k: raw[k] for k in (*ENVELOPE_FIELDS, "by", "kv", "rv")}, separators=(",", ":"))
 
 
@@ -164,7 +164,7 @@ def _share_one(item) -> tuple[int, int, int, str] | None:
     try:
         conv_id, epoch, uid = int(item["conversation_id"]), int(item["epoch"]), int(item["user_id"])
     except (KeyError, TypeError, ValueError):
-        refuse(_("That key share is malformed."))
+        refuse(_("That key share could not be read."))
     recipient = db.session.get(User, uid)
     if (
         recipient is None
@@ -172,7 +172,7 @@ def _share_one(item) -> tuple[int, int, int, str] | None:
         or not recipient.is_active
         or not _member(uid, conv_id)
     ):
-        refuse(_("That person isn't in the conversation."), 404)
+        refuse(_("That person is not in the conversation."), 404)
     if not _member(current_user.id, conv_id) or not holds(current_user, conv_id, epoch):
         refuse(_("You can only share keys you hold."), 403)
     envelope = clean_envelope(item.get("envelope"), recipient.keys_version)

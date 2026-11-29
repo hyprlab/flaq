@@ -270,7 +270,7 @@ impl FlaqApp {
                 let retry = ghost(p, "retry", tr!("Try again"))
                     .on_click(cx.listener(move |this, _, window, cx| this.retry(ix, window, cx)));
                 (
-                    notice(p, tr!("Couldn't open {server}: {err}", server = account.server, err = err))
+                    notice(p, tr!("Could not open {server}: {err}", server = account.server, err = err))
                         .child(retry)
                         .into_any_element(),
                     true,

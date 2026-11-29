@@ -66,7 +66,7 @@ def register():
     """{name, email, auth, device}: a new account, derived by the app as for
     signing in, and signed in at once. The first account is the admin's."""
     if not registration_open():
-        refuse(_("This server isn't taking new accounts. Ask its admin to add you."), 403)
+        refuse(_("This server is not taking new accounts. Ask its admin to add you."), 403)
     data = json_body()
     # One address can't make accounts without end (SIGN_UPS_PER_HOUR).
     throttle = current_app.extensions["sign_up_throttle"]

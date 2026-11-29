@@ -132,7 +132,7 @@ def reset_password(user_id):
 @bp.post("/users/<int:user_id>/toggle-admin")
 @admin_required
 def toggle_admin(user_id):
-    user = _someone_else(user_id, N_("You can't change your own admin status."))
+    user = _someone_else(user_id, N_("You cannot change your own admin status."))
     user.is_admin = not user.is_admin
     db.session.commit()
     people_status.publish_user(user)
@@ -144,7 +144,7 @@ def toggle_admin(user_id):
 def set_active(user_id):
     """Deactivate or reactivate. A deactivated account can't sign in, its
     apps are signed out, and its messages stay, as in Slack."""
-    user = _someone_else(user_id, N_("You can't deactivate your own account."))
+    user = _someone_else(user_id, N_("You cannot deactivate your own account."))
     user.is_active = bool(json_body().get("active"))
     if not user.is_active:
         ApiToken.query.filter_by(user_id=user.id).delete()

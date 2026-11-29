@@ -11,7 +11,7 @@ from flaq.models import ApiToken
 from .conftest import auth_for, person
 from .test_admin import signs_in, user
 
-OUTDATED = "This app is out of date. Reload the page."
+OUTDATED = "This app is out of date. Please update it."
 
 
 def create(app, post, email, password="password1", **fields):
@@ -170,13 +170,13 @@ def test_toggling_admin(app, post, second_user):
 def test_an_admin_cannot_change_their_own_flag(post, admin):
     resp = post("/admin/users/1/toggle-admin")
     assert resp.status_code == 400
-    assert resp.get_json() == {"error": "You can't change your own admin status."}
+    assert resp.get_json() == {"error": "You cannot change your own admin status."}
 
 
 def test_an_admin_cannot_deactivate_themselves(post, admin):
     resp = post("/admin/users/1/active", {"active": False})
     assert resp.status_code == 400
-    assert resp.get_json() == {"error": "You can't deactivate your own account."}
+    assert resp.get_json() == {"error": "You cannot deactivate your own account."}
 
 
 def test_deactivating_and_reactivating(app, post, ada, people):

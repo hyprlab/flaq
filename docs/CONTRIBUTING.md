@@ -122,6 +122,9 @@ Documentation, the changelog, release notes, UI text and issue replies:
 - Factual, plain language. Say what the app does, not what it enables you to
   do. No marketing, no superlatives, no "finally", no emoji.
 - American spelling in anything the app shows: color, behavior, canceled.
+- Full forms, not contractions, in anything the app shows: "cannot", "is
+  not", "could not". An error says what could not be read, never
+  "malformed".
 - Changelog lines describe the change from the user's side. How it was built
   belongs in the commit.
 - Comments in code explain *why*, not *what*.

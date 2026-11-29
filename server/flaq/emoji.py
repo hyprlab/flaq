@@ -54,7 +54,7 @@ def clean_name(raw) -> str:
     if not name:
         refuse(_("Give the emoji a name."))
     if not NAME_RE.match(name):
-        refuse(_("Names use lower case letters, digits, _, + and -, up to 64 characters."))
+        refuse(_("Emoji names use lower-case letters, numbers, _, + and -, up to 64 characters."))
     if name in standard_shortcodes(current_app.static_folder):
         refuse(_(":%(name)s: is already a standard emoji. Choose another name.") % {"name": name})
     if db.session.get(CustomEmoji, name) is not None:
@@ -85,7 +85,7 @@ def to_webp(data: bytes) -> bytes:
         img = Image.open(io.BytesIO(data))
         img.load()
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        refuse(_("That isn't an image Flaq can read. Try a PNG, GIF, JPEG or WebP."))
+        refuse(_("That is not an image Flaq can read. Try a PNG, JPEG, GIF or WebP."))
     out = io.BytesIO()
     if getattr(img, "is_animated", False):
         frames, durations = _frames(img)
@@ -132,7 +132,7 @@ def create():
 def delete(name):
     e = db.session.get(CustomEmoji, name)
     if e is None:
-        refuse(_("That emoji doesn't exist."), 404)
+        refuse(_("That emoji does not exist."), 404)
     if e.user_id != current_user.id and not current_user.is_admin:
         refuse(_("Only the person who added this emoji, or an admin, can remove it."), 403)
     db.session.delete(e)

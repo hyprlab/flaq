@@ -17,7 +17,7 @@ if (regOpen) {
   regOpen.addEventListener("change", function () {
     var open = regOpen.checked;
     api("/admin/registration", { open: open }).then(function (data) {
-      toast(data.open ? _("Registration is open") : _("Registration is closed"));
+      toast(data.open ? _("Sign-up is open") : _("Sign-up is closed"));
     }).catch(function (err) {
       regOpen.checked = !open;
       toastError(err);

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 00:34+0000\n"
+"POT-Creation-Date: 2026-11-29 10:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -30,7 +30,7 @@ msgstr ""
 
 #: clients/desktop/src/app.rs:273
 #, python-brace-format
-msgid "Couldn't open {server}: {err}"
+msgid "Could not open {server}: {err}"
 msgstr ""
 
 #: clients/desktop/src/app_connects.rs:21
@@ -51,8 +51,8 @@ msgstr ""
 
 #: clients/desktop/src/app_connects.rs:87
 msgid ""
-"Typing a server's name where its address goes looks it up on these, in this order. Invite links "
-"already say which Connect they are on."
+"When you type a server's name instead of its address, the app looks it up on these Connect "
+"Servers."
 msgstr ""
 
 #: clients/desktop/src/app_connects.rs:96
@@ -104,7 +104,7 @@ msgid "Opening…"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:100
-msgid "Signed out: sign in again from the rail"
+msgid "Signed out. Select it on the left to sign in again."
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:108 clients/desktop/src/me_menu.rs:189
@@ -180,7 +180,9 @@ msgid "Mentions of you and reactions to your messages show here."
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:33
-msgid "Nothing found. Searches look at messages your keys open: words, and the beginnings of words."
+msgid ""
+"Nothing found. Search covers the messages you can read and matches whole words and their "
+"beginnings."
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:35
@@ -303,7 +305,7 @@ msgstr ""
 
 #: clients/desktop/src/members.rs:92
 #, python-brace-format
-msgid "{name}'s keys changed in a way that isn't expected. Check your security code with them."
+msgid "{name}'s keys changed in a way that is not expected. Check your security code with them."
 msgstr ""
 
 #: clients/desktop/src/members.rs:99 clients/desktop/src/security_dialog.rs:42
@@ -368,7 +370,7 @@ msgid "Delete"
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:188
-msgid "Delete this message for everyone? This can't be undone."
+msgid "Delete this message for everyone? This cannot be undone."
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:191
@@ -377,7 +379,7 @@ msgstr ""
 
 #: clients/desktop/src/message_files.rs:73
 #, python-brace-format
-msgid "Couldn't open the file: {error}"
+msgid "Could not open the file: {error}"
 msgstr ""
 
 #: clients/desktop/src/message_files.rs:112
@@ -402,7 +404,7 @@ msgid "This message will appear when another member's app is online to share its
 msgstr ""
 
 #: clients/desktop/src/messages.rs:85
-msgid "This message couldn't be verified, so it isn't shown."
+msgid "This message could not be verified, so it is not shown."
 msgstr ""
 
 #: clients/desktop/src/messages.rs:86
@@ -431,7 +433,7 @@ msgid "plans"
 msgstr ""
 
 #: clients/desktop/src/new_channel.rs:38
-msgid "What it's for (optional)"
+msgid "What it is for (optional)"
 msgstr ""
 
 #: clients/desktop/src/new_channel.rs:57
@@ -529,7 +531,7 @@ msgstr ""
 #: clients/desktop/src/security_dialog.rs:34
 #, python-brace-format
 msgid ""
-"{name}'s keys changed in a way that isn't expected. Compare this code with them before trusting "
+"{name}'s keys changed in a way that is not expected. Compare this code with them before trusting "
 "new messages."
 msgstr ""
 
@@ -540,13 +542,13 @@ msgstr ""
 
 #: clients/desktop/src/security_dialog.rs:95
 #, python-brace-format
-msgid "Couldn't make the code: {error}"
+msgid "Could not make the code: {error}"
 msgstr ""
 
 #: clients/desktop/src/security_dialog.rs:138
 #, python-brace-format
 msgid ""
-"Compare this code with {name} in person or on a call. If it's the same on both screens, nobody "
+"Compare this code with {name} in person or on a call. If it is the same on both screens, nobody "
 "else can read what you send each other, not even the server."
 msgstr ""
 
@@ -625,7 +627,7 @@ msgid "Email"
 msgstr ""
 
 #: clients/desktop/src/settings_view.rs:52
-msgid "You sign in with it. It can't be changed here."
+msgid "You sign in with it. It cannot be changed here."
 msgstr ""
 
 #: clients/desktop/src/settings_view.rs:63
@@ -747,7 +749,7 @@ msgid "Enter your password."
 msgstr ""
 
 #: clients/desktop/src/sign_in_view.rs:14
-msgid "This server isn't taking new accounts. If you don't have one, ask its admin to add you."
+msgid "This server is not taking new accounts. If you do not have one, ask its admin to add you."
 msgstr ""
 
 #: clients/desktop/src/sign_in_view.rs:58 clients/desktop/src/sign_in_view.rs:103
@@ -783,7 +785,7 @@ msgid "Continue"
 msgstr ""
 
 #: clients/desktop/src/sign_in_view.rs:100
-msgid "Looking…"
+msgid "Finding the server…"
 msgstr ""
 
 #: clients/desktop/src/sign_in_view.rs:102
@@ -828,7 +830,7 @@ msgid "On vacation"
 msgstr ""
 
 #: clients/desktop/src/status_dialog.rs:29 clients/desktop/src/status_dialog.rs:34
-msgid "Don't clear"
+msgid "Do not clear"
 msgstr ""
 
 #: clients/desktop/src/status_dialog.rs:39
@@ -963,7 +965,7 @@ msgid "Message {name}"
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:32
-msgid "Can't reach the server. Check the address and your connection."
+msgid "Cannot reach the server. Check the address and your connection."
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:38
@@ -972,23 +974,23 @@ msgid "Something went wrong talking to the server: {err}"
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:53
-msgid "That isn't a server address. It looks like chat.example.com."
+msgid "That is not a server address. It looks like chat.example.com."
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:58
-msgid "The server's answer didn't make sense. Is this a Flaq server?"
+msgid "The server's answer did not make sense. Is this a Flaq server?"
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:212
-msgid "That isn't a Flaq server or a Flaq Connect address."
+msgid "That is not a Flaq server or a Flaq Connect address."
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:259
-msgid "You've been signed out. Sign in again."
+msgid "You have been signed out. Sign in again."
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:260
-msgid "That isn't there, or this isn't a Flaq server."
+msgid "That is not there, or this is not a Flaq server."
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:261
@@ -1001,22 +1003,22 @@ msgid "The server answered {status}."
 msgstr ""
 
 #: crates/flaq-core/src/keyring.rs:260
-msgid "This conversation's key didn't open."
+msgid "This conversation's key did not open."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:43
 #, python-brace-format
-msgid "{host} isn't a Flaq Connect."
+msgid "{host} is not a Flaq Connect."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:49
 #, python-brace-format
-msgid "Can't reach {host}."
+msgid "Cannot reach {host}."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:146
 #, python-brace-format
-msgid "Couldn't open a local connection: {err}"
+msgid "Could not open a local connection: {err}"
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:206
@@ -1028,17 +1030,17 @@ msgid "The server"
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:252
-msgid "The server's key is malformed."
+msgid "The server's key could not be read."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:300
 #, python-brace-format
-msgid "Can't reach {name} from this network."
+msgid "Cannot reach {name} from this network."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:364
 #, python-brace-format
-msgid "Can't reach {connect} to find {name}."
+msgid "Cannot reach {connect} to find {name}."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:368
@@ -1053,15 +1055,15 @@ msgstr ""
 
 #: crates/flaq-core/src/reach.rs:372
 #, python-brace-format
-msgid "{name} didn't let this app in."
+msgid "{name} did not let this app in."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:377
-msgid "The Connect's answer was malformed."
+msgid "The Connect's answer could not be read."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:378
-msgid "The answer didn't come from the server."
+msgid "The answer did not come from the server."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:475
@@ -1071,20 +1073,20 @@ msgstr ""
 
 #: crates/flaq-core/src/reach.rs:482
 #, python-brace-format
-msgid "{connect} answered with something else."
+msgid "{connect} gave an answer this app cannot read."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:490
 #, python-brace-format
-msgid "{connect} doesn't list that server."
+msgid "{connect} does not list that server."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:494
-msgid "The server's record doesn't check out, so it can't be trusted."
+msgid "The server's record does not check out, so it cannot be trusted."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:501
-msgid "That isn't an invite link: it should end in a server's name, or /s/ and its id."
+msgid "That is not an invite link: it should end in a server's name, or /s/ and its id."
 msgstr ""
 
 #: crates/flaq-core/src/reach.rs:526
@@ -1103,11 +1105,11 @@ msgid ""
 msgstr ""
 
 #: crates/flaq-core/src/session.rs:105
-msgid "Your keys couldn't be opened with that password."
+msgid "Your keys could not be opened with that password."
 msgstr ""
 
 #: crates/flaq-core/src/session.rs:115
-msgid "The server didn't number the new keys."
+msgid "The server did not number the new keys."
 msgstr ""
 
 #: crates/flaq-core/src/session.rs:126
@@ -1118,11 +1120,11 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crates/flaq-core/src/session.rs:132
-msgid "Passwords don't match."
+msgid "Passwords do not match."
 msgstr ""
 
 #: crates/flaq-core/src/session.rs:170
-msgid "Your current password isn't right."
+msgid "Your current password is not right."
 msgstr ""
 
 #: crates/flaq-core/src/trust.rs:159
@@ -1130,6 +1132,6 @@ msgid "They have no keys yet."
 msgstr ""
 
 #: crates/flaq-core/src/uploads.rs:128
-msgid "That file's key is malformed."
+msgid "That file's key could not be read."
 msgstr ""
 

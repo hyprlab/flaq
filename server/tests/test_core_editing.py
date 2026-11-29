@@ -41,7 +41,7 @@ def test_an_edit_is_sealed_under_the_current_epoch(app):
     body = ada.sealed(general, "edited")
     ada.keys.rotate(general, ada.keys.load_keys(general))
     assert "key changed" in ada.refused("PATCH", msg_url(msg), body, 409)
-    assert "isn't sealed" in ada.refused("PATCH", msg_url(msg), {"text": "plain"})
+    assert "is not sealed" in ada.refused("PATCH", msg_url(msg), {"text": "plain"})
     assert ada.edit(msg, "edited")["cipher"]["epoch"] == 2
 
 

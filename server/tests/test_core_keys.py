@@ -92,15 +92,15 @@ def test_sharing_is_refused_for_keys_not_held_or_people_not_there(app):
     ada.say(conv, "hello")
     url = "/api/v1/keys/share"
     assert "hold" in alan.refused("POST", url, share_body(alan, conv, 1, grace.id), 403)
-    assert "isn't in" in ada.refused("POST", url, share_body(ada, conv, 1, alan.id), 404)
+    assert "is not in" in ada.refused("POST", url, share_body(ada, conv, 1, alan.id), 404)
     ada.ok("POST", f"/api/v1/conversations/{conv}/members", {"user_ids": [barbara]})
     no_keys = share_body(ada, conv, 1, barbara, to=grace.id)
-    assert "isn't in" in ada.refused("POST", url, no_keys, 404)  # no identity to share with
-    assert "isn't in" in ada.refused("POST", url, share_body(ada, conv, 1, 999, to=grace.id), 404)
+    assert "is not in" in ada.refused("POST", url, no_keys, 404)  # no identity to share with
+    assert "is not in" in ada.refused("POST", url, share_body(ada, conv, 1, 999, to=grace.id), 404)
     assert "hold" in ada.refused("POST", url, share_body(ada, conv, 7, grace.id), 403)  # no such epoch
     forged = share_body(ada, conv, 1, grace.id)
     forged["envelopes"][0]["envelope"]["by"] = grace.id
-    assert "malformed" in ada.refused("POST", url, forged)
+    assert "could not be read" in ada.refused("POST", url, forged)
     for bad in ({"envelopes": "all"}, {"envelopes": [{"epoch": "x"}]}, {"envelopes": [{}] * 501}):
         ada.refused("POST", url, bad)
     assert ada.ok("POST", url, {"envelopes": []}) == {"shared": 0}
@@ -119,7 +119,7 @@ def test_a_share_never_replaces_a_working_key_or_comes_from_outside(app):
     assert all(r[0] != conv for r in requests_of(alan))  # he left: not his to share
     assert "hold" in alan.refused("POST", url, share_body(alan, conv, 1, linus.id), 403)
     ada.ok("POST", f"/admin/users/{linus.id}/active", {"active": False})
-    assert "isn't in" in ada.refused("POST", url, share_body(ada, conv, 1, linus.id), 404)
+    assert "is not in" in ada.refused("POST", url, share_body(ada, conv, 1, linus.id), 404)
 
 
 def test_a_share_replaces_an_envelope_for_an_identity_since_replaced(app):
@@ -171,9 +171,9 @@ def test_rotation_rules(app):
     assert "members changed" in ada.refused("POST", url, {"epoch": 1, "envelopes": extra}, 409)
     assert ada.refused("POST", url, {"epoch": 1, "envelopes": list(envelopes.values())}, 409)
     stale = {**envelopes, str(ada.id): {**envelopes[str(ada.id)], "kv": 2}}
-    assert "malformed" in ada.refused("POST", url, {"epoch": 1, "envelopes": stale})
+    assert "could not be read" in ada.refused("POST", url, {"epoch": 1, "envelopes": stale})
     long_ct = {**envelopes, str(ada.id): {**envelopes[str(ada.id)], "ct": "A" * 81}}
-    assert "malformed" in ada.refused("POST", url, {"epoch": 1, "envelopes": long_ct})
+    assert "could not be read" in ada.refused("POST", url, {"epoch": 1, "envelopes": long_ct})
     assert ada.ok("POST", url, {"epoch": 1, "envelopes": envelopes}, 201) == {"epoch": 1}
     assert ada.refused("POST", url, {"epoch": 1, "envelopes": envelopes}, 409)  # someone else won
 
@@ -186,7 +186,7 @@ def test_strangers_and_people_without_keys_cant_make_epochs(app):
     grace.refused("GET", f"/api/v1/conversations/{secret}/keys", status=404)
     fresh = reset_without_keys(app, ada, grace)
     status, data, _ = fresh.call("POST", f"/api/v1/conversations/{ada.channel('general')['id']}/epochs", body)
-    assert status == 409 and "keys aren't set up" in data["error"]
+    assert status == 409 and "keys are not set up" in data["error"]
 
 
 def test_an_identity_is_never_replaced_and_its_keys_must_be_p256(app):
@@ -217,7 +217,7 @@ def test_unlock_needs_the_password_and_is_throttled(app):
     assert "out of date" in ada.refused("POST", "/api/v1/keys/unlock", {"auth": "password1"})
     for _ in range(MAX_FAILURES):
         assert (
-            ada.refused("POST", "/api/v1/keys/unlock", {"auth": wrong}, 401) == "That password isn't right."
+            ada.refused("POST", "/api/v1/keys/unlock", {"auth": wrong}, 401) == "That password is not right."
         )
     assert "Too many" in ada.refused("POST", "/api/v1/keys/unlock", {"auth": right}, 429)
 

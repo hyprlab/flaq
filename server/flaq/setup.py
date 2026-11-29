@@ -26,7 +26,7 @@ from .validation import (
 bp = Blueprint("setup", __name__)
 
 NOT_SET_UP = N_(
-    "This server isn't set up yet. Its admin finishes setting it up in a browser, at its address."
+    "This server is not set up yet. Its admin finishes setting it up in a browser, at its address."
 )
 
 # What a fresh install may still reach: the wizard, its files, the health check.
@@ -83,7 +83,7 @@ def wizard():
 @bp.route("/setup", methods=["POST"])
 def submit():
     if not needs_setup():
-        refuse(_("This instance is already set up."), 409)
+        refuse(_("This server is already set up."), 409)
     data = json_body()
     username = clean_email(data.get("username"))
     check(email_problem(username))
@@ -116,6 +116,6 @@ def first_channels() -> None:
     from .channels import create_channel, join_default_channels
 
     create_channel("general", _("Announcements and conversation for everyone."), default=True)
-    create_channel("random", _("Anything that doesn't fit elsewhere."), default=True)
+    create_channel("random", _("Anything that does not fit elsewhere."), default=True)
     for user in User.query.all():
         join_default_channels(user)

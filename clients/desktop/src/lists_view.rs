@@ -30,7 +30,7 @@ fn empty_text(view: View) -> String {
         View::Threads => tr!("Threads you start or reply to show here."),
         View::Activity => tr!("Mentions of you and reactions to your messages show here."),
         View::Search => {
-            tr!("Nothing found. Searches look at messages your keys open: words, and the beginnings of words.")
+            tr!("Nothing found. Search covers the messages you can read and matches whole words and their beginnings.")
         }
         _ => tr!("Messages you save show here."),
     }

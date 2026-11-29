@@ -20,7 +20,7 @@ bp = Blueprint("turnstile", __name__)
 VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 # Cloudflare's error codes, as a person reads them (translated where used).
 ERRORS = {
-    "invalid-input-secret": N_("Cloudflare doesn't recognize that secret key."),
+    "invalid-input-secret": N_("Cloudflare does not recognize that secret key."),
     "missing-input-secret": N_("Enter the secret key."),
     "invalid-input-response": N_("The challenge answer was not accepted. Try again."),
     "missing-input-response": N_("Complete the challenge first."),
@@ -65,7 +65,7 @@ def siteverify(secret: str, token: str) -> tuple[bool, str | None]:
         )
         data = resp.json()
     except (requests.RequestException, ValueError):
-        return False, _("Couldn't reach Cloudflare to check the challenge.")
+        return False, _("Could not reach Cloudflare to check the challenge.")
     if data.get("success"):
         return True, None
     codes = data.get("error-codes") or []
@@ -125,7 +125,7 @@ def enable():
         if not secret_key:
             refuse(_("Enter the secret key."))
     if len(site_key) > 200 or len(secret_key) > 200:
-        refuse(_("That doesn't look like a Turnstile key."))
+        refuse(_("That does not look like a Turnstile key."))
     ok, why = siteverify(secret_key, data.get("token") or "")
     if not ok:
         refuse(why)

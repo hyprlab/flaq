@@ -22,10 +22,10 @@ def row(page, username):
 def test_registration(page, api, server):
     console(page, "settings")
     page.locator("#reg-open").uncheck()
-    expect(page.locator("#toast")).to_have_text("Registration is closed")
+    expect(page.locator("#toast")).to_have_text("Sign-up is closed")
     assert Api(server).get("/.well-known/flaq")["registration"] == "closed"
     page.locator("#reg-open").check()
-    expect(page.locator("#toast")).to_have_text("Registration is open")
+    expect(page.locator("#toast")).to_have_text("Sign-up is open")
 
 
 def test_instance_settings(page, api):

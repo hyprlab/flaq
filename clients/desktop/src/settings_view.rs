@@ -49,7 +49,7 @@ impl Settings {
                     .gap(px(6.))
                     .child(label(p, tr!("Email")))
                     .child(div().text_size(px(15.)).child(self.me.email.clone().unwrap_or_default()))
-                    .child(hint(p, tr!("You sign in with it. It can't be changed here."))),
+                    .child(hint(p, tr!("You sign in with it. It cannot be changed here."))),
             )
             .child(
                 div().flex().child(

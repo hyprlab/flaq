@@ -37,7 +37,7 @@ MAX_GROUP = 5000
 MAX_HASHES = 30000  # every group together, so one search stays one query
 PER_PAGE = 30
 MAX_PAGE = 100
-MALFORMED = N_("That search is malformed. Reload the page.")
+MALFORMED = N_("That search could not be read.")
 
 
 def _mine():

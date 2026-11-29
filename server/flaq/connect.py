@@ -136,7 +136,7 @@ def _clean_hosts(value) -> list[str]:
     found = list(dict.fromkeys(h.lower().removeprefix("https://").rstrip("/") for h in found if h))
     for host in found:
         if not HOST_RE.match(host):
-            refuse(_("%(host)s isn't a host name, such as connect.example.com.") % {"host": host})
+            refuse(_("%(host)s is not a host name, such as connect.example.com.") % {"host": host})
     if len(found) > MOST_CONNECTS:
         refuse(
             ngettext(
@@ -168,7 +168,7 @@ def save():
         if chosen and (not NAME_RE.match(chosen) or chosen in RESERVED):
             refuse(
                 _(
-                    "A name has 3 to 32 lower-case letters, digits and single hyphens, and isn't a word Connects keep."
+                    "A name has 3 to 32 lower-case letters, digits and single hyphens, and is not a word Connects keep."
                 )
             )
         set_setting("connect_name", chosen)

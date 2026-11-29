@@ -2,10 +2,11 @@
 {% block page %}
     <p class="setting-label">Cloudflare Turnstile</p>
     {% set dashboard %}<a class="link" href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">{{ _("Cloudflare dashboard") }}</a>{% endset %}
-    <p class="hint">{{ _("Adds a Cloudflare challenge to the admin console's sign-in page, "
-      "which stops most automated password guessing. The apps' sign-in and sign-up "
-      "can't show it, so they are limited by attempts from each address instead. It needs a "
-      "free widget from the %(dashboard)s with this site's hostname in its list.", dashboard=dashboard) }}</p>
+    <p class="hint">{{ _("Adds a Cloudflare challenge to the admin console's sign-in page, which "
+      "stops most automated password guessing. The apps' sign-in and sign-up "
+      "cannot show it, so they are limited by attempts from each address "
+      "instead. It needs a free widget from the %(dashboard)s with this site's "
+      "hostname in its list.", dashboard=dashboard) }}</p>
 
     <div class="ts-status" id="ts-status">
       {# Translators: whether Turnstile is turned on. #}
