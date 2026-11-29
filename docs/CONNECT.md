@@ -247,7 +247,9 @@ the listing changes, and an empty name releases it.
 
 This takes the place of Connect accounts signed in by emailed link: the
 server's key proves who owns a name better than an email address does, and
-a Connect needs no mail server and keeps no accounts.
+a Connect needs no mail server and keeps no accounts. Accounts for people, with a
+Connect as their home, are a separate and optional plan:
+[IDENTITY.md](IDENTITY.md).
 
 ## Punching through
 
