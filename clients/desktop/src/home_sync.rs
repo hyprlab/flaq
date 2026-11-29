@@ -8,11 +8,12 @@ use std::time::Duration;
 use flaq_core::api::ApiError;
 use flaq_core::home::{self, Home, Listed};
 use flaq_core::session::Saved;
+use gpui_kit::prelude::*;
 use gpui_kit::{Context, Window};
 
 use crate::app::FlaqApp;
 use crate::io::io;
-use crate::sign_in::device_name;
+use crate::sign_in::{Cancelled, Mode, Moved, SignIn, device_name};
 
 /// How often sessions made with a passport are looked at.
 const RENEW_EVERY: Duration = Duration::from_secs(3600);
@@ -71,6 +72,39 @@ impl FlaqApp {
             self.app_settings = None;
             self.start_adding(window, cx);
         }
+        cx.notify();
+    }
+
+    /// App settings > Servers: moving the account to another home, which is
+    /// made with a new account there.
+    pub(crate) fn start_moving(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(old) = self.vault.home.clone() else { return };
+        let view = cx.new(|cx| {
+            let mut view = SignIn::new(None, None, true, window, cx);
+            view.moving = Some(old);
+            view.mode = Mode::SignUp;
+            view.notice = Some(tr!(
+                "Make your account at the new home. Your keys, your security code and your list of servers come with it."
+            ));
+            view
+        });
+        cx.subscribe_in(&view, window, |this, _, ev: &Moved, window, cx| this.moved(ev, window, cx)).detach();
+        cx.subscribe_in(&view, window, |this, _, _: &Cancelled, _, cx| {
+            this.adding = None;
+            cx.notify();
+        })
+        .detach();
+        (self.app_settings, self.adding) = (None, Some(view));
+        cx.notify();
+    }
+
+    fn moved(&mut self, ev: &Moved, window: &mut Window, cx: &mut Context<Self>) {
+        self.vault.home = Some(ev.0.clone());
+        self.save();
+        for (session, saved) in ev.1.clone() {
+            self.add_session(session, saved, false, window, cx);
+        }
+        self.adding = None;
         cx.notify();
     }
 

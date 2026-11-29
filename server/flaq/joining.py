@@ -113,12 +113,31 @@ def _keys(user: User, body: dict) -> None:
     epochs.needed(convs)
 
 
-def _member(body: dict) -> User:
-    """The account here: as it joined before, as an admin added it, or new."""
+def _moved(user: User, body: dict, proof) -> None:
+    """The account moved to another home: its own key signed the new handle,
+    and the passport carries the keys this server knows for it."""
+    keys = body["keys"]
+    same = (keys["ecdh"], keys["sign"], body["keys_version"]) == (
+        user.public_key,
+        user.signing_key,
+        user.keys_version,
+    )
+    try:
+        passports.move_check(user.signing_key or "", user.account_id, body["handle"], str(proof))
+    except passports.Refused:
+        same = False
+    if not same:
+        refuse(_("This account is already here under another handle."), 409)
+    user.home, user.home_name = passports.parse_handle(body["handle"])[::-1]
+
+
+def _member(body: dict, move=None) -> User:
+    """The account here: as it joined before, perhaps from a home it has
+    moved from, as an admin added it, or new."""
     name, domain = passports.parse_handle(body["handle"])
     user = User.query.filter_by(account_id=body["account"]).first()
     if user is not None and (user.home, user.home_name) != (domain, name):
-        refuse(_("This account is already here under another handle."), 409)
+        _moved(user, body, move)
     if user is None:
         user = User.query.filter_by(home=domain, home_name=name, account_id=None).first()
     if user is None:
@@ -159,7 +178,7 @@ def join():
         )
     except (BadSignature, passports.Refused, KeyError):
         refuse(_("That sign-in did not check out, or took too long. Try again."), 401)
-    user = _member(body)
+    user = _member(body, data.get("move"))
     if not user.is_active:
         refuse(_(DEACTIVATED), 403)
     throttle.clear(key)

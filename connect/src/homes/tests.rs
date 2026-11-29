@@ -192,3 +192,20 @@ async fn a_listed_servers_subdomain_answers_as_its_home() {
     let (status, _) = call_at(&c, "GET", "/.well-known/flaq", "", None, "nobody.connect.test").await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn a_new_account_takes_an_identity_moving_in_from_another_home() {
+    let c = home(true);
+    let token = sign_up(&c).await;
+    let signing = new_key();
+    let keys = json!({"public_key": spki(&new_key().public_key()), "signing_key": spki(&signing.public_key()), "key_backup": "eA"});
+    let to = |handle: &str| account::move_proof(&signing, &"a".repeat(26), &account::Handle::parse(handle).unwrap());
+    let mut bad = keys.clone();
+    bad["moving"] = json!({"account": "a".repeat(26), "keys_version": 3, "proof": to("@ana@elsewhere.test")});
+    assert_eq!(call(&c, "PUT", "/api/v1/keys/identity", &token, Some(bad)).await.0, StatusCode::BAD_REQUEST);
+    let mut good = keys;
+    good["moving"] = json!({"account": "a".repeat(26), "keys_version": 3, "proof": to("@ana@connect.test")});
+    let (status, made) = call(&c, "PUT", "/api/v1/keys/identity", &token, Some(good)).await;
+    assert_eq!((status, made["keys_version"].as_i64()), (StatusCode::OK, Some(3)));
+    assert_eq!(people::find(&c.store, "ana").unwrap().account.as_deref(), Some("a".repeat(26).as_str()));
+}

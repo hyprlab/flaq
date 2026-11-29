@@ -1,11 +1,10 @@
 # Accounts across servers
 
-**Built, but for moving homes**: every server is a home and takes accounts
-from others, a Connect can be a home with its own email, and the desktop app
-signs in once and joins the account's servers (steps 1 to 5 of "Building
-it" below). Moving homes is still a design. This page is the
-specification, as [CONNECT.md](CONNECT.md) is for Connect; the formats are
-in `crates/flaq-proto/src/account.rs` and `server/flaq/passports.py`, checked
+**Built**: every server is a home and takes accounts from others, a Connect
+can be a home with its own email, the desktop app signs in once and joins
+the account's servers, and an account can move to another home. This page
+is the specification, as [CONNECT.md](CONNECT.md) is for Connect; the
+formats are in `crates/flaq-proto/src/account.rs` and `server/flaq/passports.py`, checked
 against each other both ways (`tools/proto-vectors.py`).
 
 Today an account belongs to one server: a person on three servers has three
@@ -169,14 +168,30 @@ issuing passports, and its accounts stay its own.
   and member servers keep the person's past messages as they would for anyone
   deactivated.
 
-## Moving homes (later)
+## Moving homes
 
-An account can move, for example from a Connect to a server of its own. The
-new home issues a passport for the same account id, and the account's signing
-key signs `"flaq/move|" ‖ account id ‖ new handle`. A member server seeing the
-new handle with that proof updates it, so the person keeps their account,
-messages and verified status. The old home can't stop a move, and a new home
-can't claim an account without its key.
+An account can move, for example from a Connect to a server of its own
+(App settings > Servers > Move to another home).
+
+1. **A new account at the new home takes the identity**, instead of making
+   one: `PUT /api/v1/keys/identity` carries the same public keys, the backup
+   sealed under the new password, and `moving: {account, keys_version,
+   proof}`, where `proof` is the identity's signature over
+   `"flaq/move|" ‖ account id ‖ new handle`. The home keeps the account id
+   and the version, so its passports name the same account with the same
+   keys.
+2. **The list of servers moves** to the new home, sealed under the new
+   password's key.
+3. **Each server on it is joined again** with a passport from the new home
+   and `"move": proof` beside it. A server that knows the account under
+   another handle follows it only when the proof checks out against the keys
+   it already holds for the account, and the passport carries those keys at
+   that version.
+
+The person keeps their account on each server, their messages and their
+verified status. Neither home can make or stop a move: the old one isn't
+asked, and a new one can't claim an account without its key. Only a new
+account at the new home takes an identity this way.
 
 ## A Connect as a home
 

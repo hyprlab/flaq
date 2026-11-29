@@ -161,6 +161,8 @@ impl FlaqApp {
             ghost(p, "sign-out-home", tr!("Sign out"))
                 .on_click(cx.listener(|this, _, window, cx| this.sign_out_home(window, cx)))
         });
+        let move_away = ghost(p, "move-home", tr!("Move to another home"))
+            .on_click(cx.listener(|this, _, window, cx| this.start_moving(window, cx)));
         Some(
             div()
                 .flex()
@@ -176,6 +178,7 @@ impl FlaqApp {
                         .child(div().text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).child(home.handle.clone()))
                         .child(hint(p, tr!("Your account: you sign in to it once, and join servers that take it."))),
                 )
+                .child(move_away)
                 .children(sign_out),
         )
     }

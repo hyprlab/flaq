@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 13:38+0000\n"
+"POT-Creation-Date: 2026-11-29 13:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -302,27 +302,35 @@ msgstr ""
 msgid "A device"
 msgstr ""
 
-#: connect/src/homes/api.rs:257
+#: connect/src/homes/api.rs:268
+msgid "Only a new account here can take keys from another home."
+msgstr ""
+
+#: connect/src/homes/api.rs:271
+msgid "That move did not check out."
+msgstr ""
+
+#: connect/src/homes/api.rs:279
 msgid "This account already has its keys."
 msgstr ""
 
-#: connect/src/homes/api.rs:261
+#: connect/src/homes/api.rs:283
 msgid "Those keys could not be read."
 msgstr ""
 
-#: connect/src/homes/api.rs:275
+#: connect/src/homes/api.rs:302
 msgid "Confirm your email address first: the link is in your inbox."
 msgstr ""
 
-#: connect/src/homes/api.rs:278
+#: connect/src/homes/api.rs:305
 msgid "Set up your keys first, by signing in to the app."
 msgstr ""
 
-#: connect/src/homes/api.rs:294
+#: connect/src/homes/api.rs:321
 msgid "That list of servers could not be read."
 msgstr ""
 
-#: connect/src/homes/api.rs:319
+#: connect/src/homes/api.rs:346
 msgid "Your current password is not right."
 msgstr ""
 

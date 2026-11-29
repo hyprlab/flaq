@@ -249,6 +249,28 @@ pub struct Identity {
     public_key: String,
     signing_key: String,
     key_backup: String,
+    /// An identity moving in from another home (docs/IDENTITY.md#moving-homes).
+    moving: Option<Moving>,
+}
+
+#[derive(Deserialize)]
+pub struct Moving {
+    account: String,
+    keys_version: i64,
+    proof: String,
+}
+
+/// A new account taking an identity from another home: its own key signed
+/// the new handle, which the servers it is on check against the keys they know.
+fn moving_in(c: &Connect, me: &Person, f: &Identity) -> Result<Option<(String, i64)>, (StatusCode, String)> {
+    let Some(m) = &f.moving else { return Ok(None) };
+    if me.keys_version != 0 || m.keys_version < 1 {
+        return Err((StatusCode::CONFLICT, tr!("Only a new account here can take keys from another home.")));
+    }
+    if account::move_check(&f.signing_key, &m.account, &handle(c, me), &m.proof).is_err() {
+        return Err((StatusCode::BAD_REQUEST, tr!("That move did not check out.")));
+    }
+    Ok(Some((m.account.clone(), m.keys_version)))
 }
 
 /// The first identity, or the next after a reset; one in place is never replaced.
@@ -260,9 +282,14 @@ pub async fn make_identity(State(c): Shared, me: Me, Json(f): Json<Identity>) ->
     if checked.is_err() || f.key_backup.is_empty() || f.key_backup.len() > 4000 {
         return refuse(StatusCode::BAD_REQUEST, &tr!("Those keys could not be read."));
     }
-    let Ok(account) = account_id(&f.signing_key) else { return failed() };
+    let moved = match moving_in(&c, &me.person, &f) {
+        Ok(moved) => moved,
+        Err((status, why)) => return refuse(status, &why),
+    };
+    let Ok(first) = account_id(&f.signing_key) else { return failed() };
+    let (account, version) = moved.clone().unwrap_or((first, 0));
     let keys = [f.public_key.as_str(), f.signing_key.as_str(), f.key_backup.as_str()];
-    match people::set_identity(&c.store, me.person.id, keys, &account) {
+    match people::set_identity(&c.store, me.person.id, keys, &account, moved.is_some(), version) {
         Ok(_) => people::by_id(&c.store, me.person.id).map_or_else(failed, |p| Json(identity_json(&p)).into_response()),
         Err(_) => failed(),
     }

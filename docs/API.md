@@ -95,6 +95,12 @@ it each day with `POST /api/v1/auth/renew {"passport"}`.
 | `POST /api/v1/auth/passport` | Join, or sign in again. 403 when the server doesn't take accounts from that home, or isn't taking new accounts and no admin added this one; 401 when the passport or the proof doesn't check out; 409 when the keys aren't the ones known for this account |
 | `POST /api/v1/auth/renew` | `{"passport"}`, a fresh one: the token now lasts as long as it |
 
+An account that moved home ([IDENTITY.md](IDENTITY.md#moving-homes)) joins
+with `"move"` beside the passport: its signature over its new handle, which
+the server checks against the keys it holds before following it. The new
+account at its new home took the identity with `PUT /api/v1/keys/identity`
+and `"moving": {"account", "keys_version", "proof"}`.
+
 The admin console is the only part of a server a browser uses. It signs in
 at `/admin/login` with the same derived secret, holds a session cookie, and
 sends the session's token as `X-CSRF`.

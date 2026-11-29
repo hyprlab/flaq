@@ -10,7 +10,7 @@ from flask_login import current_user, login_required
 
 from . import connect, passports, serverkey
 from .i18n import _
-from .models import db, get_setting
+from .models import User, db, get_setting
 from .validation import json_body, refuse
 
 bp = Blueprint("home", __name__, url_prefix="/api/v1/me")
@@ -51,6 +51,25 @@ def home_json() -> dict | None:
         return None
     key = passports.b64e(serverkey.public_spki())
     return {"domain": domain, "key": key, "passports": may_leave()}
+
+
+def move_in(user, moving) -> None:
+    """A new account taking an identity from another home: the account id
+    and identity version come with it, vouched for by the identity's own
+    key, which signed the new handle (passports.move_proof). The servers the
+    account is on check the same signature, against the keys they know."""
+    handle = full_handle(user)
+    if user.keys_version != 1 or user.home or handle is None or not isinstance(moving, dict):
+        refuse(_("Only a new account here can take keys from another home."), 409)
+    account, version = moving.get("account"), moving.get("keys_version")
+    try:
+        passports.move_check(user.signing_key, str(account), handle, str(moving.get("proof")))
+    except passports.Refused:
+        refuse(_("That move did not check out."), 400)
+    elsewhere = User.query.filter(User.account_id == account, User.id != user.id).first()
+    if not isinstance(version, int) or version < 1 or elsewhere:
+        refuse(_("That account is on this server already, or its keys are not ones it had."), 409)
+    user.account_id, user.keys_version = account, version
 
 
 @bp.post("/passport")

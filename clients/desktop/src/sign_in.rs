@@ -10,7 +10,7 @@
 use std::sync::Arc;
 
 use flaq_core::api::Client;
-use flaq_core::home::{Home, join};
+use flaq_core::home::{Home, join, move_home};
 use flaq_core::models::ServerInfo;
 use flaq_core::reach::find;
 use flaq_core::session::{Saved, Session, password_problem, sign_in, sign_up};
@@ -27,6 +27,9 @@ pub struct SignedIn(pub Session, pub Saved, pub Option<Home>, pub bool);
 
 /// Adding a server, the person changed their mind.
 pub struct Cancelled;
+
+/// The account moved to a new home: it, and the servers joined from it.
+pub struct Moved(pub Home, pub Vec<(Session, Saved)>);
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Mode {
@@ -62,11 +65,14 @@ pub struct SignIn {
     pub own_account: bool,
     /// What happened, said quietly: not an error.
     pub notice: Option<String>,
+    /// Moving the account away from this home: the new one is being made.
+    pub moving: Option<Home>,
     _subs: Vec<Subscription>,
 }
 
 impl EventEmitter<SignedIn> for SignIn {}
 impl EventEmitter<Cancelled> for SignIn {}
+impl EventEmitter<Moved> for SignIn {}
 
 /// `@name@home` typed where an address goes: the home is asked, and the
 /// handle signed in with.
@@ -128,6 +134,7 @@ impl SignIn {
             home: flaq_core::vault::load().home,
             own_account: false,
             notice: None,
+            moving: None,
             _subs: subs,
         };
         if server.is_some() {
@@ -172,7 +179,7 @@ impl SignIn {
 
     /// Whether the card offers only joining as the home's account.
     pub fn joining_only(&self) -> bool {
-        self.joinable().is_some() && !self.own_account
+        self.joinable().is_some() && !self.own_account && self.moving.is_none()
     }
 
     pub fn set_mode(&mut self, mode: Mode, cx: &mut Context<Self>) {
@@ -209,6 +216,10 @@ impl SignIn {
     }
 
     fn found_server(&mut self, origin: String, info: ServerInfo, cx: &mut Context<Self>) {
+        if self.moving.is_some() && (info.home.is_none() || !info.takes_accounts()) {
+            self.error = Some(tr!("That address does not take new accounts for people to move to."));
+            return;
+        }
         // A server you're signing in to again, or one that takes no one new,
         // starts at Sign in; one you're adding that does, at Create account.
         self.mode = if info.takes_accounts() && !self.known { Mode::SignUp } else { Mode::SignIn };
@@ -254,6 +265,9 @@ impl SignIn {
         let password = self.password.read(cx).value().to_string();
         self.busy = true;
         cx.notify();
+        if let Some(old) = self.moving.clone() {
+            return self.move_to(old, server, [name, email, password], cx);
+        }
         cx.spawn(async move |this, cx| {
             let result = io(async move {
                 match mode {
@@ -329,6 +343,26 @@ impl SignIn {
                             "If that address has an account here, a link to set a new password is on its way."
                         ))
                     }
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+impl SignIn {
+    /// Makes the account at the new home, which takes this one's keys, and
+    /// moves the list of servers there (flaq_core::home::move_home).
+    fn move_to(&mut self, old: Home, server: String, [name, email, password]: [String; 3], cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            let result =
+                io(async move { move_home(&old, &server, &name, &email, &password, &device_name()).await }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.busy = false;
+                match result {
+                    Ok((home, joined)) => cx.emit(Moved(home, joined)),
                     Err(err) => this.error = Some(err.message),
                 }
                 cx.notify();

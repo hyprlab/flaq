@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 12:53+0000\n"
+"POT-Creation-Date: 2026-11-29 13:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -564,24 +564,36 @@ msgstr ""
 msgid "Enter the relay's address and the access key its operator gave you first."
 msgstr ""
 
-#: server/flaq/home.py:62
+#: server/flaq/home.py:63
+msgid "Only a new account here can take keys from another home."
+msgstr ""
+
+#: server/flaq/home.py:68
+msgid "That move did not check out."
+msgstr ""
+
+#: server/flaq/home.py:71
+msgid "That account is on this server already, or its keys are not ones it had."
+msgstr ""
+
+#: server/flaq/home.py:81
 #, python-format
 msgid "Your passports come from your home, %(home)s."
 msgstr ""
 
-#: server/flaq/home.py:64
+#: server/flaq/home.py:83
 msgid "This server's accounts cannot join other servers."
 msgstr ""
 
-#: server/flaq/home.py:67
+#: server/flaq/home.py:86
 msgid "This server has no address for handles yet. Its admin sets one up first."
 msgstr ""
 
-#: server/flaq/home.py:69
+#: server/flaq/home.py:88
 msgid "Set up your keys first, by signing in to the app."
 msgstr ""
 
-#: server/flaq/home.py:87
+#: server/flaq/home.py:106
 msgid "That list of servers could not be read."
 msgstr ""
 
@@ -626,19 +638,19 @@ msgstr ""
 msgid "That passport is older than one this server has seen."
 msgstr ""
 
-#: server/flaq/joining.py:121
+#: server/flaq/joining.py:130
 msgid "This account is already here under another handle."
 msgstr ""
 
-#: server/flaq/joining.py:126 server/flaq/templates/site/index.html:19 server/flaq/tokens.py:72
+#: server/flaq/joining.py:145 server/flaq/templates/site/index.html:19 server/flaq/tokens.py:72
 msgid "This server is not taking new accounts. Ask its admin to add you."
 msgstr ""
 
-#: server/flaq/joining.py:161
+#: server/flaq/joining.py:180
 msgid "That sign-in did not check out, or took too long. Try again."
 msgstr ""
 
-#: server/flaq/joining.py:177
+#: server/flaq/joining.py:196
 msgid "That passport is for another account."
 msgstr ""
 
@@ -654,11 +666,11 @@ msgstr ""
 msgid "This account already has its keys."
 msgstr ""
 
-#: server/flaq/keys.py:155
+#: server/flaq/keys.py:158
 msgid "Your keys are not set up yet. Sign in again."
 msgstr ""
 
-#: server/flaq/keys.py:158
+#: server/flaq/keys.py:161
 msgid "Say which epoch this is."
 msgstr ""
 

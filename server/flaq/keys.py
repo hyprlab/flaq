@@ -7,7 +7,7 @@ import json
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
-from . import access, epochs, passports, people_status
+from . import access, epochs, home, passports, people_status
 from .i18n import _
 from .models import ConversationKey, Membership, UserKey, db
 from .validation import json_body, refuse
@@ -74,8 +74,11 @@ def make_identity():
     user.signing_key = epochs.clean_public_key(data.get("signing_key"))
     user.key_backup = clean_backup(data.get("key_backup"))
     user.keys_version += 1
-    # The account's permanent id comes from its first signing key (docs/IDENTITY.md).
+    # The account's permanent id comes from its first signing key, or moves
+    # in with it from another home (docs/IDENTITY.md).
     user.account_id = user.account_id or passports.account_id(user.signing_key)
+    if data.get("moving"):
+        home.move_in(user, data["moving"])
     db.session.add(
         UserKey(
             user_id=user.id,

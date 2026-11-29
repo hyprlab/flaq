@@ -104,7 +104,12 @@ impl Home {
         let mut list = self.servers().await?;
         list.retain(|s| s.id != server.id);
         list.push(server);
-        let plain = serde_json::to_vec(&list).expect("the list serializes");
+        self.keep_servers(&list).await
+    }
+
+    /// The whole list, sealed and kept at the home.
+    async fn keep_servers(&self, list: &[Listed]) -> ApiResult<()> {
+        let plain = serde_json::to_vec(list).expect("the list serializes");
         let sealed = seal_servers(&list_key(&self.listk)?, &self.account, &plain);
         self.client().act(Method::PUT, "/api/v1/me/servers", Some(&json!({"servers": sealed}))).await
     }
@@ -114,6 +119,13 @@ impl Home {
 /// passport from the home, and the account's signature over the server's
 /// challenge. No password is needed, or sent anywhere.
 pub async fn join(home: &Home, server: &str, device: &str) -> ApiResult<(Session, Saved)> {
+    join_moving(home, server, device, None).await
+}
+
+/// As `join`, for an account that moved to `home`: `moved` is its own
+/// signature over its new handle, which the server checks against the keys
+/// it knows before following it.
+async fn join_moving(home: &Home, server: &str, device: &str, moved: Option<&str>) -> ApiResult<(Session, Saved)> {
     let passport = home.passport().await?;
     let anon = Client::new(server, None);
     let asked: Challenge = anon.get("/api/v1/auth/passport").await?;
@@ -121,6 +133,7 @@ pub async fn join(home: &Home, server: &str, device: &str) -> ApiResult<(Session
     let proof = join_proof(&load_private(&home.sign)?, &asked.server_id, &asked.nonce)?;
     let body = json!({
         "passport": passport, "nonce": asked.nonce, "ticket": asked.ticket, "proof": proof, "device": device,
+        "move": moved,
     });
     let signed: Signed = anon.post("/api/v1/auth/passport", &body).await?;
     let version = signed.identity.keys_version.unwrap_or(home.keys_version);
@@ -148,6 +161,36 @@ pub async fn renew(home: &Home, saved: &Saved, device: &str) -> ApiResult<(Sessi
         Err(err) if err.is(401) => join(home, &saved.server, device).await,
         Err(err) => Err(err),
     }
+}
+
+/// Moves the account from `old` to a new home at `server`: a new account
+/// there takes this identity, with the account's signature over its new
+/// handle; the list of servers moves with it; and each server on it is
+/// joined again from the new home, following the account there
+/// (docs/IDENTITY.md#moving-homes). Neither home can make or stop a move:
+/// only the account's own key signs one.
+pub async fn move_home(
+    old: &Home,
+    server: &str,
+    name: &str,
+    email: &str,
+    password: &str,
+    device: &str,
+) -> ApiResult<(Home, Vec<(Session, Saved)>)> {
+    let identity = Identity::import(&old.ecdh, &old.sign)?;
+    let (new, at_home) = crate::session::move_in(server, name, email, password, device, old, &identity).await?;
+    let list = old.servers().await?;
+    new.keep_servers(&list).await?;
+    let handle = flaq_proto::account::Handle::parse(&new.handle)?;
+    let moved = flaq_proto::account::move_proof(&identity.signing, &new.account, &handle);
+    let mut joined: Vec<_> = at_home.into_iter().collect();
+    for listed in &list {
+        // One not reached now follows the next time this app joins it.
+        if let Ok(done) = join_moving(&new, &listed.address, device, Some(&moved)).await {
+            joined.push(done);
+        }
+    }
+    Ok((new, joined))
 }
 
 #[cfg(test)]

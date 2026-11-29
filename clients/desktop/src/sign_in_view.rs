@@ -60,7 +60,9 @@ impl SignIn {
     }
 
     fn address_step(&self, p: &Palette, card: Div) -> Div {
-        let intro = if self.adding {
+        let intro = if self.moving.is_some() {
+            tr!("Your new home's address: a Flaq server that takes new accounts, or a Flaq Connect.")
+        } else if self.adding {
             tr!("Add a server by its address or invite link.")
         } else {
             tr!("Enter your server's address or invite link.")
@@ -81,7 +83,7 @@ impl SignIn {
         if self.joining_only() {
             return card.children(self.join_choice(p, cx));
         }
-        let card = card.when(open, |c| c.child(self.tabs(p, cx)));
+        let card = card.when(open && self.moving.is_none(), |c| c.child(self.tabs(p, cx)));
         let card = match self.mode {
             Mode::SignUp => card
                 .child(field(p, tr!("Full name"), &self.name))

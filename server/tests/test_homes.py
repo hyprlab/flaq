@@ -10,15 +10,11 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from flaq import joining, passports, serverkey
 from flaq.models import ApiToken, KnownHome, User, db
 
-from .core_support import team
+from . import home_people
+from .home_people import HOME, Visitor
 
-HOME = "home.example"
-
-
-@pytest.fixture()
-def people(app):
-    app.config["PUBLIC_URL"] = "http://chat.example"  # https:// would send the test clients there
-    return team(app, 2)
+# The fixtures, shared with test_moving.py.
+people, visitor = home_people.people, home_people.visitor
 
 
 def test_accounts_get_their_id_from_their_first_signing_key(app, people):
@@ -62,39 +58,6 @@ def test_the_server_list_is_kept_sealed_and_whole(people):
 
 
 # ———— taking accounts from another home ————
-
-
-class Visitor:
-    """An account at another home: its keys, and the home's key."""
-
-    def __init__(self, name="jo", home=HOME):
-        self.home_key = ec.generate_private_key(ec.SECP256R1())
-        self.sign, self.ecdh = (
-            ec.generate_private_key(ec.SECP256R1()),
-            ec.generate_private_key(ec.SECP256R1()),
-        )
-        self.handle, self.version = f"@{name}@{home}", 1
-        self.account = passports.account_id(passports.spki(self.sign.public_key()))
-
-    def passport(self, **kw):
-        keys = {
-            "ecdh": passports.spki(self.ecdh.public_key()),
-            "sign": passports.spki(self.sign.public_key()),
-        }
-        return passports.issue(self.home_key, self.handle, self.account, keys, self.version, **kw)
-
-    def join(self, client, passport=None):
-        asked = client.get("/api/v1/auth/passport").get_json()
-        proof = passports.join_proof(self.sign, asked["server_id"], asked["nonce"])
-        body = {"passport": passport or self.passport(), "nonce": asked["nonce"], "ticket": asked["ticket"]}
-        return client.post("/api/v1/auth/passport", json=body | {"proof": proof, "device": "Laptop"})
-
-
-@pytest.fixture()
-def visitor(monkeypatch):
-    jo = Visitor()
-    monkeypatch.setattr(joining, "fetch_key", lambda domain: passports.spki(jo.home_key.public_key()))
-    return jo
 
 
 def test_a_server_takes_only_its_own_accounts_until_its_admin_says(app, people, visitor):

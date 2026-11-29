@@ -180,13 +180,22 @@ pub fn close_devices(store: &Store, person: i64, only: Option<i64>, keep: Option
     Ok(())
 }
 
-/// The first identity, or the next after a reset: its version.
-pub fn set_identity(store: &Store, id: i64, keys: [&str; 3], account: &str) -> anyhow::Result<i64> {
+/// The first identity, or the next after a reset: its version. One moving
+/// in from another home brings its account id and version (`moved`).
+pub fn set_identity(
+    store: &Store,
+    id: i64,
+    keys: [&str; 3],
+    account: &str,
+    moved: bool,
+    version: i64,
+) -> anyhow::Result<i64> {
     let db = store.db();
     db.execute(
-        "UPDATE people SET public_key = ?1, signing_key = ?2, key_backup = ?3, keys_version = keys_version + 1,
-         account = COALESCE(account, ?4) WHERE id = ?5",
-        params![keys[0], keys[1], keys[2], account, id],
+        "UPDATE people SET public_key = ?1, signing_key = ?2, key_backup = ?3,
+         keys_version = CASE WHEN ?6 THEN ?7 ELSE keys_version + 1 END,
+         account = CASE WHEN ?6 THEN ?4 ELSE COALESCE(account, ?4) END WHERE id = ?5",
+        params![keys[0], keys[1], keys[2], account, id, moved, version],
     )?;
     Ok(db.query_row("SELECT keys_version FROM people WHERE id = ?1", [id], |r| r.get(0))?)
 }

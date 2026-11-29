@@ -168,6 +168,61 @@ pub async fn sign_up(server: &str, name: &str, email: &str, password: &str, devi
     opened(anon, signed, &derived).await
 }
 
+/// A new account at `server` that takes `identity`, moving from `old`
+/// (crate::home::move_home): its keys sealed under the new password, its
+/// account id and identity version kept, vouched for by its own signature
+/// over the new handle.
+pub(crate) async fn move_in(
+    server: &str,
+    name: &str,
+    email: &str,
+    password: &str,
+    device: &str,
+    old: &Home,
+    identity: &Identity,
+) -> ApiResult<(Home, Option<(Session, Saved)>)> {
+    let anon = Client::new(server, None);
+    let derived = derive_full(&anon, email, password).await?;
+    let body = json!({"name": name.trim(), "email": email.trim(), "auth": derived.auth, "device": device});
+    let signed: Signed = anon.post("/api/v1/auth/register", &body).await?;
+    let client = anon.with_token(signed.token.clone());
+    let info = server_info(&client).await.unwrap_or_default();
+    let domain = info
+        .home
+        .as_ref()
+        .map(|h| h.domain.clone())
+        .ok_or_else(|| ApiError::new(tr!("That address is not a home for accounts.")))?;
+    let handle = flaq_proto::account::Handle::parse(&format!("@{}@{domain}", signed.user.handle))?;
+    let proof = flaq_proto::account::move_proof(&identity.signing, &old.account, &handle);
+    let moving = json!({"account": old.account, "keys_version": old.keys_version, "proof": proof});
+    let body = json!({
+        "public_key": identity.public_key(),
+        "signing_key": identity.signing_key(),
+        "key_backup": identity.backup(&derived.backupk, signed.user.id),
+        "moving": moving,
+    });
+    let _: IdentityInfo = client.put("/api/v1/keys/identity", &body).await?;
+    let home = Home {
+        server: client.server().to_owned(),
+        token: signed.token.clone(),
+        handle: handle.to_string(),
+        domain,
+        account: old.account.clone(),
+        listk: b64e(&derived.listk),
+        ecdh: old.ecdh.clone(),
+        sign: old.sign.clone(),
+        keys_version: old.keys_version,
+    };
+    // A Messaging Server as the new home is one to talk on too.
+    let server_id = Some(info.id.clone()).filter(|id| !id.is_empty());
+    let session = if info.is_home_only() {
+        None
+    } else {
+        Some(finish(client, signed, identity, old.keys_version, server_id, None)?)
+    };
+    Ok((home, session))
+}
+
 /// Asks a Connect that is a home to email a link that sets a new password
 /// (docs/IDENTITY.md#email). The answer is the same whether or not the
 /// address has an account there.
