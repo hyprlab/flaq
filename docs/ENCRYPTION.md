@@ -204,19 +204,22 @@ both sides.
 
 **The security code.** Two people compare a code made from both their
 current identities, in person or on a call; a substituted key changes it.
-For each of the two, in ascending order of user id:
+For each of the two, in ascending order of account id, the id an account
+keeps on every server ([IDENTITY.md](IDENTITY.md)), so two people have one
+code wherever they meet:
 
 ```
-digest = SHA-256("flaq/safety|<user id>|" ‖ ecdh SPKI ‖ signing SPKI)
+digest = SHA-256("flaq/safety|<account id>|" ‖ ecdh SPKI ‖ signing SPKI)
 groups = for i in 0..5: uint40_be(digest[5i .. 5i+5]) mod 100000, as 5 decimal digits
 ```
 
-The code is the lower id's six groups followed by the higher id's six:
+The code is the lower account id's six groups followed by the higher one's six:
 twelve groups of five digits, the same on both sides. Each person's half is
 the same in every code they are part of. When they match, an app may record
 the pair as verified; the record holds the code, so it lapses by itself
 when either person's identity changes. Verifying after a warning accepts the
-identities the server lists now.
+identities the server lists now. A server too old to send account ids gets the user id in their place, in
+decimal: the code its apps always made.
 
 ## What this does not protect against
 

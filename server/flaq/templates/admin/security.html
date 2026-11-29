@@ -46,4 +46,28 @@
 
     {% set command %}<code>docker exec {{ app_package }} flask turnstile off</code>{% endset %}
     <p class="hint ts-recovery">{{ _("Locked out of sign-in anyway? On the server, %(command)s turns it off.", command=command) }}</p>
+
+    <p class="setting-label setting-label--spaced">{{ _("Accounts from other servers") }}</p>
+    <p class="hint">{{ _("People with an account on another Flaq server, or on a Flaq Connect, can join this "
+      "server with it, signing in once at their home. Sign-up still decides who may join: when it is off, "
+      "add them by handle on the People page.") }}</p>
+    {% for value, label in [("local", _("This server's own accounts only")),
+                            ("list", _("These homes too")),
+                            ("any", _("Any Flaq home"))] %}
+    <label class="check pref-row">
+      <input type="radio" name="homes-policy" value="{{ value }}" {{ 'checked' if homes.policy == value }}>
+      <span><b>{{ label }}</b></span>
+    </label>
+    {% endfor %}
+    <label class="field" id="homes-list-field" {% if homes.policy != 'list' %}hidden{% endif %}>
+      <span class="field-label">{{ _("Homes, one per line") }}</span>
+      <textarea id="homes-list" rows="3" spellcheck="false" placeholder="connect.flaq.dev">{{ homes.homes|join("\n") }}</textarea>
+    </label>
+
+    <label class="check pref-row">
+      <input type="checkbox" id="homes-leave" {{ 'checked' if homes.may_leave }}>
+      <span><b>{{ _("Let this server's accounts join other servers") }}</b>
+        {%- if homes.domain %} {{ _("Their handles end in @%(domain)s.", domain=homes.domain) }}
+        {%- else %} {{ _("This server has no domain for handles yet: set PUBLIC_URL, or list it on Flaq Connect with a name.") }}{% endif %}</span>
+    </label>
 {% endblock %}

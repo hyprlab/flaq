@@ -9,6 +9,7 @@ use flaq_core::identity::{Identity, derive};
 use flaq_core::message::{Sender, keys_for, seal};
 use flaq_core::safety::{Person, safety_code};
 use flaq_core::search::{index_tokens, query_token, query_words};
+use flaq_proto::account::account_id;
 use serde_json::json;
 
 const TEXT: &str = "Café <@7> déjà-vu, naïve RÉSUMÉ 2026 ok a";
@@ -36,9 +37,10 @@ fn main() {
         })
         .collect();
     let (apk, ask, bpk, bsk) = (alice.public_key(), alice.signing_key(), bob.public_key(), bob.signing_key());
+    let (aid, bid) = (account_id(&ask).unwrap(), account_id(&bsk).unwrap());
     let safety = safety_code(
-        &Person { id: ALICE, public_key: &apk, signing_key: &ask },
-        &Person { id: BOB, public_key: &bpk, signing_key: &bsk },
+        &Person { id: &aid, public_key: &apk, signing_key: &ask },
+        &Person { id: &bid, public_key: &bpk, signing_key: &bsk },
     )
     .unwrap();
     let out = json!({

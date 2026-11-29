@@ -20,6 +20,7 @@ pub struct SecurityCode {
     keyring: Arc<Keyring>,
     user_id: i64,
     name: String,
+    accounts: (String, String),
     trust: Option<Trust>,
     error: Option<String>,
     busy: bool,
@@ -85,10 +86,17 @@ fn digits(p: &Palette, code: &[String], mono: gpui_kit::SharedString) -> Div {
 }
 
 impl SecurityCode {
-    pub fn new(keyring: Arc<Keyring>, user_id: i64, name: String, cx: &mut Context<Self>) -> Self {
-        let k = keyring.clone();
+    /// `accounts` is (mine, theirs), as `User::account_label` gives them.
+    pub fn new(
+        keyring: Arc<Keyring>,
+        user_id: i64,
+        name: String,
+        accounts: (String, String),
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let (k, ids) = (keyring.clone(), accounts.clone());
         cx.spawn(async move |this, cx| {
-            let got = io(async move { k.trust_in(user_id).await }).await;
+            let got = io(async move { k.trust_in(user_id, (&ids.0, &ids.1)).await }).await;
             let _ = this.update(cx, |this, cx| {
                 match got {
                     Ok(t) => this.trust = Some(t),
@@ -99,7 +107,7 @@ impl SecurityCode {
         })
         .detach();
         let focus = cx.focus_handle();
-        Self { keyring, user_id, name, trust: None, error: None, busy: false, focus }
+        Self { keyring, user_id, name, accounts, trust: None, error: None, busy: false, focus }
     }
 
     fn verify(&mut self, cx: &mut Context<Self>) {
@@ -109,11 +117,11 @@ impl SecurityCode {
         }
         self.busy = true;
         cx.notify();
-        let (keyring, user_id) = (self.keyring.clone(), self.user_id);
+        let (keyring, user_id, ids) = (self.keyring.clone(), self.user_id, self.accounts.clone());
         cx.spawn(async move |this, cx| {
             let done = io(async move {
                 keyring.mark_verified(user_id, &code).await?;
-                keyring.trust_in(user_id).await
+                keyring.trust_in(user_id, (&ids.0, &ids.1)).await
             })
             .await;
             let _ = this.update(cx, |this, cx| {

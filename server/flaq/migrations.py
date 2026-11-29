@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from flask import Flask
 from sqlalchemy import text
 
-from . import system_events
+from . import passports, system_events
 from .models import db
 
 SCHEMA_LOCK = 0x7461636B  # "flaq"
@@ -28,6 +28,23 @@ def schema_lock():
         finally:
             conn.execute(text("SELECT pg_advisory_unlock(:k)"), {"k": SCHEMA_LOCK})
             conn.commit()
+
+
+def _events_from_lines() -> None:
+    """Each system line's event, read back from its English (system_events.py)."""
+    for row in db.session.execute(text("SELECT id, text FROM messages WHERE kind = 'system'")).all():
+        if (said := system_events.parse(row.text)) is not None:
+            said = {"e": json.dumps(said), "id": row.id}
+            db.session.execute(text("UPDATE messages SET event = :e WHERE id = :id"), said)
+
+
+def _account_ids() -> None:
+    """Each account's id, from the signing key of its first identity."""
+    rows = db.session.execute(text("SELECT user_id, signing_key FROM user_keys ORDER BY version DESC")).all()
+    first = {row.user_id: row.signing_key for row in rows}  # the lowest version is written last
+    for user_id, key in first.items():
+        said = {"a": passports.account_id(key), "id": user_id}
+        db.session.execute(text("UPDATE users SET account_id = :a WHERE id = :id"), said)
 
 
 def migrate(app: Flask) -> None:
@@ -72,10 +89,22 @@ def migrate(app: Flask) -> None:
     # 1.0: channel events as data, so each app words them in its reader's language.
     if "event" not in columns("messages"):
         db.session.execute(text("ALTER TABLE messages ADD COLUMN event TEXT"))
-        for row in db.session.execute(text("SELECT id, text FROM messages WHERE kind = 'system'")).all():
-            if (said := system_events.parse(row.text)) is not None:
-                said = {"e": json.dumps(said), "id": row.id}
-                db.session.execute(text("UPDATE messages SET event = :e WHERE id = :id"), said)
+        _events_from_lines()
         db.session.commit()
         app.logger.info("migrated: added messages.event")
+
+    # 1.0: accounts across servers: each account's id, from its first signing key.
+    if "account_id" not in columns("users"):
+        for column in ("account_id VARCHAR(26)", "home VARCHAR(260)", "home_name VARCHAR(40)", "server_list TEXT"):
+            db.session.execute(text(f"ALTER TABLE users ADD COLUMN {column}"))
+        db.session.execute(text("CREATE UNIQUE INDEX ix_users_account_id ON users (account_id)"))
+        _account_ids()
+        db.session.commit()
+        app.logger.info("migrated: added users.account_id, home, home_name and server_list")
+
+    # 1.0: a token from another home's passport ends with it.
+    if "expires_at" not in columns("api_tokens"):
+        db.session.execute(text("ALTER TABLE api_tokens ADD COLUMN expires_at TIMESTAMP"))
+        db.session.commit()
+        app.logger.info("migrated: added api_tokens.expires_at")
     # fmt: on

@@ -19,6 +19,13 @@ answers `{"kind": "server", "id", "name", "icon_url", "registration"}`:
 Create account beside Sign in) and `"closed"` when it doesn't. A server from
 before 2.0 answers 404; `GET /api/v1/server` then has its name and icon.
 
+It also says, for accounts across servers ([IDENTITY.md](IDENTITY.md)),
+`home`: `{domain, key, passports}` when the server is a home (it has a
+domain for handles; `key` is the server key's SPKI, which signs passports;
+`passports` is false when its admin keeps its accounts from joining other
+servers), or null; and `accounts_from`: `{policy, homes}`, which homes it
+takes accounts from: `local` (its own only), `list` (and `homes`), or `any`.
+
 ## Signing in
 
 An app derives the sign-in secret from the password
@@ -61,6 +68,33 @@ sent as it is, rather than derived, is refused. Repeated wrong passwords and
 sign-ups from one address are throttled (429). A deactivated account's tokens
 stop working.
 
+### Accounts from other homes
+
+An account from another home ([IDENTITY.md](IDENTITY.md)) signs in with a
+passport from its home and a proof that it holds the passport's signing key,
+instead of a password:
+
+```
+POST /api/v1/me/passport   (at the home, signed in)   → {"passport": {body, sig}, "handle": "@ana@home.example"}
+GET  /api/v1/auth/passport (at the member server)     → {"nonce", "ticket", "server_id"}
+POST /api/v1/auth/passport {"passport", "nonce", "ticket", "proof", "device"}
+→ 201, the answer /api/v1/auth/token gives, with "expires_at"
+```
+
+`proof` is the account's signature over `"flaq/join|" ‖ server_id ‖ nonce`,
+within five minutes of asking. The server checks the passport against its
+home's key, fetched from the home's `/.well-known/flaq` the first time and
+pinned after. A token made this way ends with the passport: the app renews
+it each day with `POST /api/v1/auth/renew {"passport"}`.
+
+| Route | |
+| --- | --- |
+| `POST /api/v1/me/passport` | At the home: a passport for this account, valid for a day. 403 for an account from elsewhere, or when the admin keeps accounts from leaving; 409 before the server has a domain for handles, or the account has keys |
+| `GET /api/v1/me/servers`, `PUT /api/v1/me/servers` | At the home: `{"servers": "<sealed>"}`, the account's list of servers, sealed by the app; the server keeps it whole and can't read it |
+| `GET /api/v1/auth/passport` | A challenge for the proof |
+| `POST /api/v1/auth/passport` | Join, or sign in again. 403 when the server doesn't take accounts from that home, or isn't taking new accounts and no admin added this one; 401 when the passport or the proof doesn't check out; 409 when the keys aren't the ones known for this account |
+| `POST /api/v1/auth/renew` | `{"passport"}`, a fresh one: the token now lasts as long as it |
+
 The admin console is the only part of a server a browser uses. It signs in
 at `/admin/login` with the same derived secret, holds a session cookie, and
 sends the session's token as `X-CSRF`.
@@ -99,7 +133,10 @@ Then open the socket ([Events](#events)). After a reconnect, fetch
 `is_admin`, `is_active`, `avatar_url` (or null for initials), `status`
 `{emoji, text, expires_at}`, `away`, `dnd_until` (notifications paused until),
 `timezone`, and the current identity: `public_key`, `signing_key`,
-`keys_version` (null keys until the person's first sign-in). **Me** adds `email`, `theme`, `notify` (`all`, `mentions`,
+`keys_version` (null keys until the person's first sign-in), `account` (the
+permanent id the security code is made from, null until the first identity),
+and for an account from another home, `home` and `home_name` (both null for
+the server's own). **Me** adds `email`, `theme`, `notify` (`all`, `mentions`,
 `none`), `notify_sound`, `enter_sends`, `compact`.
 
 **Conversation**: `id`, `kind` (`channel`, `private`, `dm`, `group`), `name`

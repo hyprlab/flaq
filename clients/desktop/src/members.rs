@@ -46,8 +46,8 @@ impl Workspace {
     /// The security code with one person.
     pub fn open_security(&mut self, user_id: i64, window: &mut Window, cx: &mut Context<Self>) {
         let name = self.user(user_id).map_or_else(|| tr!("this person"), |u| u.display_name.clone());
-        let keyring = self.keyring.clone();
-        let view = cx.new(|cx| SecurityCode::new(keyring, user_id, name, cx));
+        let (keyring, accounts) = (self.keyring.clone(), self.accounts(user_id));
+        let view = cx.new(|cx| SecurityCode::new(keyring, user_id, name, accounts, cx));
         self.show_dialog(view, window, cx);
     }
 
@@ -63,6 +63,12 @@ impl Workspace {
 }
 
 impl Workspace {
+    /// (mine, theirs): what the security code with `them` names each by.
+    pub fn accounts(&self, them: i64) -> (String, String) {
+        let theirs = self.user(them).map_or_else(|| them.to_string(), |u| u.account_label());
+        (self.me.account_label(), theirs)
+    }
+
     /// The other person in the direct message `conv_id`, if it is one.
     pub fn dm_partner(&self, conv_id: i64) -> Option<i64> {
         let conv = self.convs.get(&conv_id).filter(|c| c.kind == "dm")?;
@@ -73,9 +79,9 @@ impl Workspace {
     /// their direct message opens.
     pub fn check_trust(&mut self, conv_id: i64, cx: &mut Context<Self>) {
         let Some(them) = self.dm_partner(conv_id) else { return };
-        let keyring = self.keyring.clone();
+        let (keyring, ids) = (self.keyring.clone(), self.accounts(them));
         cx.spawn(async move |this, cx| {
-            let _ = io(async move { keyring.trust_in(them).await }).await;
+            let _ = io(async move { keyring.trust_in(them, (&ids.0, &ids.1)).await }).await;
             let _ = this.update(cx, |_, cx| cx.notify());
         })
         .detach();

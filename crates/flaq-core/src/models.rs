@@ -34,6 +34,12 @@ pub struct User {
     pub public_key: Option<String>,
     pub signing_key: Option<String>,
     pub keys_version: Option<i64>,
+    /// The permanent account id the security code is made from
+    /// (docs/IDENTITY.md); none from a server too old to send it.
+    pub account: Option<String>,
+    /// For an account from another home: that home, and its name there.
+    pub home: Option<String>,
+    pub home_name: Option<String>,
     // Me only.
     pub email: Option<String>,
     pub theme: Option<String>,
@@ -74,6 +80,14 @@ pub struct Conversation {
     pub membership: Option<Membership>,
     pub current_epoch: i64,
     pub needs_rotation: bool,
+}
+
+impl User {
+    /// What the security code names this person by: the account id, or on
+    /// a server too old to send one, the user id, as codes were made there.
+    pub fn account_label(&self) -> String {
+        self.account.clone().unwrap_or_else(|| self.id.to_string())
+    }
 }
 
 impl Conversation {

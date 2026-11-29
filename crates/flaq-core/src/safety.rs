@@ -5,9 +5,11 @@ use sha2::{Digest, Sha256};
 use crate::Result;
 use crate::codec::b64d;
 
-/// One person: their id, ECDH SPKI and signing SPKI.
+/// One person: their account id (docs/IDENTITY.md), ECDH SPKI and signing
+/// SPKI. On a server too old to send account ids, both apps use the user id
+/// in decimal, which makes the code that server's apps always made.
 pub struct Person<'a> {
-    pub id: i64,
+    pub id: &'a str,
     pub public_key: &'a str,
     pub signing_key: &'a str,
 }
@@ -26,7 +28,7 @@ fn half(p: &Person) -> Result<Vec<String>> {
         .collect())
 }
 
-/// Twelve groups of five digits, the lower user id's half first.
+/// Twelve groups of five digits, the lower account id's half first.
 pub fn safety_code(a: &Person, b: &Person) -> Result<Vec<String>> {
     let (first, second) = if a.id <= b.id { (a, b) } else { (b, a) };
     Ok([half(first)?, half(second)?].concat())

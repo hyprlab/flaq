@@ -3,6 +3,7 @@
  * list itself is admin-people.js. */
 import { addPerson, loadPeople } from "./admin-people.js";
 import "./admin-connect.js";
+import "./admin-homes.js";
 import "./admin-server.js";
 import "./turnstile.js";
 import { api } from "./api.js";
@@ -49,22 +50,26 @@ function showAddForm(show) {
 
 // The admin's browser turns the password they chose into the new account's
 // sign-in secret (docs/ENCRYPTION.md): the password itself is never sent.
+// Someone from another home is added by handle alone (docs/IDENTITY.md).
+var HANDLE = /^@[^@\s]+@[^@\s]+$/;
+
+async function accountBody(email, password) {
+  var name = document.getElementById("au-name").value.trim();
+  if (HANDLE.test(email)) return { name: name, handle: email };
+  var keys = await derive(email, password);
+  return { name: name, username: email, auth: keys.auth, is_admin: document.getElementById("au-admin").checked };
+}
+
 async function createAccount(e) {
   e.preventDefault();
   var email = document.getElementById("au-email").value.trim();
   var password = document.getElementById("au-password").value;
   var error = document.getElementById("au-error"), btn = addForm.querySelector('[type="submit"]');
-  formError(error, newPasswordProblem(password));
+  formError(error, HANDLE.test(email) ? null : newPasswordProblem(password));
   if (!error.hidden || btn.disabled) return;
   working(btn, _("Creating…"));
   try {
-    var keys = await derive(email, password);
-    var data = await api("/admin/users", {
-      name: document.getElementById("au-name").value.trim(),
-      username: email,
-      auth: keys.auth,
-      is_admin: document.getElementById("au-admin").checked
-    });
+    var data = await api("/admin/users", await accountBody(email, password));
     addPerson(data.user);
     toast(_("Account created for %(email)s", { email: data.user.email }));
     showAddForm(false);

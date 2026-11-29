@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 10:52+0000\n"
+"POT-Creation-Date: 2026-11-29 12:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -242,7 +242,7 @@ msgid ""
 "after: and on: narrow it."
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:296
+#: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
 #: clients/desktop/src/settings_view.rs:187 clients/desktop/src/views.rs:160
 msgid "Loading…"
 msgstr ""
@@ -315,43 +315,43 @@ msgstr ""
 msgid "this person"
 msgstr ""
 
-#: clients/desktop/src/members.rs:89
+#: clients/desktop/src/members.rs:95
 msgid "This person"
 msgstr ""
 
-#: clients/desktop/src/members.rs:92
+#: clients/desktop/src/members.rs:98
 #, python-brace-format
 msgid "{name}'s keys changed in a way that is not expected. Check your security code with them."
 msgstr ""
 
-#: clients/desktop/src/members.rs:99 clients/desktop/src/security_dialog.rs:42
+#: clients/desktop/src/members.rs:105 clients/desktop/src/security_dialog.rs:43
 #, python-brace-format
 msgid "{name}'s security code changed, usually because their password was reset."
 msgstr ""
 
-#: clients/desktop/src/members.rs:149
+#: clients/desktop/src/members.rs:155
 msgid "Add someone by name or @handle"
 msgstr ""
 
-#: clients/desktop/src/members.rs:244
+#: clients/desktop/src/members.rs:250
 msgid "Owner"
 msgstr ""
 
-#: clients/desktop/src/members.rs:246
+#: clients/desktop/src/members.rs:252
 msgid "Admin"
 msgstr ""
 
-#: clients/desktop/src/members.rs:266 clients/desktop/src/views.rs:173
+#: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:173
 #: clients/desktop/src/workspace.rs:215
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
 
-#: clients/desktop/src/members.rs:303
+#: clients/desktop/src/members.rs:309
 msgid "Add people"
 msgstr ""
 
-#: clients/desktop/src/members.rs:307
+#: clients/desktop/src/members.rs:313
 msgid "Members"
 msgstr ""
 
@@ -521,7 +521,7 @@ msgstr[1] ""
 msgid "{name}: {message}"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:61 clients/desktop/src/security_dialog.rs:162
+#: clients/desktop/src/pane.rs:61 clients/desktop/src/security_dialog.rs:170
 msgid "Security code"
 msgstr ""
 
@@ -544,39 +544,39 @@ msgstr ""
 msgid "private-channel"
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:34
+#: clients/desktop/src/security_dialog.rs:35
 #, python-brace-format
 msgid ""
 "{name}'s keys changed in a way that is not expected. Compare this code with them before trusting "
 "new messages."
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:40
+#: clients/desktop/src/security_dialog.rs:41
 #, python-brace-format
 msgid "You and {name} compared this code and it matched."
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:95
+#: clients/desktop/src/security_dialog.rs:103
 #, python-brace-format
 msgid "Could not make the code: {error}"
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:138
+#: clients/desktop/src/security_dialog.rs:146
 #, python-brace-format
 msgid ""
 "Compare this code with {name} in person or on a call. If it is the same on both screens, nobody "
 "else can read what you send each other, not even the server."
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:150
+#: clients/desktop/src/security_dialog.rs:158
 msgid "Making the code…"
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:155
+#: clients/desktop/src/security_dialog.rs:163
 msgid "Close"
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:158
+#: clients/desktop/src/security_dialog.rs:166
 msgid "Mark as verified"
 msgstr ""
 
@@ -1243,7 +1243,7 @@ msgstr ""
 msgid "{name} unarchived the channel"
 msgstr ""
 
-#: crates/flaq-core/src/trust.rs:159
+#: crates/flaq-core/src/trust.rs:160
 msgid "They have no keys yet."
 msgstr ""
 

@@ -52,7 +52,8 @@ def write(path: str) -> None:
         "file_key": fc.b64e(filekey),
         "files": {str(n): fc.b64e(fc.seal_file(_file_data(n), filekey)) for n in FILE_SIZES},
         "safety": fc.safety_code(
-            (ALICE, alice.public_key, alice.signing_key), (BOB, bob.public_key, bob.signing_key)
+            (fc.account_id(alice.signing_key), alice.public_key, alice.signing_key),
+            (fc.account_id(bob.signing_key), bob.public_key, bob.signing_key),
         ),
     }
     Path(path).write_text(json.dumps(vectors, indent=1) + "\n")
@@ -74,10 +75,11 @@ def check(path: str) -> None:
     filekey = base64.urlsafe_b64decode(v["file_key"] + "==")
     for size, blob in v["files"].items():
         assert fc.open_file(fc.b64d(blob), filekey) == _file_data(int(size)), f"file of {size} differs"
-    expected = fc.safety_code(
-        (ALICE, v["alice"]["public_key"], v["alice"]["signing_key"]),
-        (BOB, v["bob"]["public_key"], v["bob"]["signing_key"]),
-    )
+    people = [
+        (fc.account_id(v[w]["signing_key"]), v[w]["public_key"], v[w]["signing_key"])
+        for w in ("alice", "bob")
+    ]
+    expected = fc.safety_code(*people)
     assert v["safety"] == expected, "security code differs"
     print(f"{path}: the reference opens everything")
 

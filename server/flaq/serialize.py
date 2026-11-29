@@ -33,6 +33,12 @@ def user_json(u: User) -> dict:
         # until the person's first sign-in (docs/ENCRYPTION.md).
         "public_key": u.public_key,
         "signing_key": u.signing_key,
+        # Accounts across servers (docs/IDENTITY.md): the permanent id the
+        # security code is made from, and for an account from another home,
+        # that home and the account's name there.
+        "account": u.account_id,
+        "home": u.home,
+        "home_name": u.home_name,
         "keys_version": u.keys_version,
     }
 

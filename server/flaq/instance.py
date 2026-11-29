@@ -9,7 +9,7 @@ from pathlib import Path
 
 from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
 
-from . import serverkey
+from . import home, joining, serverkey
 from .auth import registration_open
 from .i18n import _, ngettext
 from .models import get_setting, int_setting, set_setting
@@ -38,6 +38,10 @@ def server_json() -> dict:
         "icon_url": icon,
         "id": serverkey.server_id(),
         "registration": "open" if registration_open() else "closed",
+        # Accounts across servers (docs/IDENTITY.md): this server as a home,
+        # and the homes it takes accounts from.
+        "home": home.home_json(),
+        "accounts_from": joining.accepts_json(),
     }
 
 

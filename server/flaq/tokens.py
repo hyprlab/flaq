@@ -41,12 +41,13 @@ def create():
     if not user.is_active:
         refuse(_(DEACTIVATED), 403)
     throttle.clear(key)
-    return _issue(user, data)
+    return issue(user, data)
 
 
-def _issue(user: User, data: dict):
+def issue(user: User, data: dict, expires_at=None):
     """A new token for this app, shown only in this answer, with the route
-    secret it reaches the server by through Flaq Connect (docs/CONNECT.md)."""
+    secret it reaches the server by through Flaq Connect (docs/CONNECT.md).
+    One made from a passport ends with it (docs/IDENTITY.md)."""
     token = "flaq_" + secrets.token_urlsafe(32)
     route = b64e(secrets.token_bytes(32))
     made = ApiToken(
@@ -54,11 +55,13 @@ def _issue(user: User, data: dict):
         token_hash=ApiToken.digest(token),
         name=str(data.get("device") or "")[:120],
         route_secret=route,
+        expires_at=expires_at,
     )
     db.session.add(made)
     db.session.commit()
     body = {"token": token, "user": me_json(user), "identity": identity_json(user)}
-    return jsonify(body | {"device_id": made.id, "route_secret": route}), 201
+    extra = {"device_id": made.id, "route_secret": route, "expires_at": iso(expires_at)}
+    return jsonify(body | extra), 201
 
 
 @bp.post("/register")
@@ -80,7 +83,7 @@ def register():
         refuse(problem, 409 if problem == _(EMAIL_TAKEN) else 400)
     user = User.create(email, clean_auth(data.get("auth")), name=name, is_admin=User.query.count() == 0)
     people_status.publish_user(user)
-    return _issue(user, data)
+    return issue(user, data)
 
 
 @bp.get("/prelogin")

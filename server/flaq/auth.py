@@ -96,9 +96,9 @@ def load_from_token(req):
     if not token:
         return None
     row = ApiToken.query.filter_by(token_hash=ApiToken.digest(token)).first()
-    if row is None or not row.user.is_active:
-        return None
     now = utcnow()
+    if row is None or not row.user.is_active or (row.expires_at is not None and row.expires_at <= now):
+        return None
     if row.last_used_at is None or (now - row.last_used_at).total_seconds() > 300:
         row.last_used_at = now
         db.session.commit()

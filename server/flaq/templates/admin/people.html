@@ -9,12 +9,13 @@
     <form class="adduser" id="admin-adduser" hidden>
       <label class="field"><span class="field-label">{{ _("Full name") }}</span>
         <input type="text" id="au-name" autocomplete="off" maxlength="120"></label>
-      <label class="field"><span class="field-label">{{ _("Email") }}</span>
-        <input type="email" id="au-email" autocomplete="off" spellcheck="false" maxlength="80" required></label>
-      <label class="field"><span class="field-label">{{ _("Temporary password") }}</span>
-        <input type="text" id="au-password" autocomplete="off" spellcheck="false" minlength="8" required></label>
+      <label class="field"><span class="field-label">{{ _("Email, or handle from another server") }}</span>
+        <input type="text" id="au-email" autocomplete="off" spellcheck="false" maxlength="300" required></label>
+      <label class="field" id="au-password-field"><span class="field-label">{{ _("Temporary password") }}</span>
+        <input type="text" id="au-password" autocomplete="off" spellcheck="false" minlength="8"></label>
       <label class="check adduser-admin"><input type="checkbox" id="au-admin"><span>{{ _("Make them an admin") }}</span></label>
-      <p class="hint adduser-hint">{{ _("Give them the email address and password. They can change the password in Account settings, in the menu under their name.") }}</p>
+      <p class="hint adduser-hint">{{ _("Give them the email address and password. They can change the password in Account settings, in the menu under their name.") }}
+        {{ _("Someone from another server needs only their handle, such as @ana@connect.flaq.dev: they sign in at their home.") }}</p>
       <p class="form-error" id="au-error" hidden></p>
       <div class="adduser-actions">
         <button class="btn btn--ghost" type="button" id="au-cancel">{{ _("Cancel") }}</button>

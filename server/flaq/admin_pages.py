@@ -6,12 +6,12 @@ in admin.py and turnstile.py, so apps and scripts can use them too.
     /admin            the overview: the numbers and how the server runs
     /admin/people     accounts: add, deactivate, reset a password, make admin
     /admin/settings   sign-up, the largest upload, background work
-    /admin/security   Cloudflare Turnstile on the console's sign-in
+    /admin/security   Cloudflare Turnstile on the console's sign-in, and accounts from other homes
 """
 
 from flask import Blueprint, current_app, render_template, url_for
 
-from . import admin, instance, serverkey, turnstile
+from . import admin, home, instance, serverkey, turnstile
 from . import connect as connect_settings
 from .auth import registration_open
 from .i18n import N_, _
@@ -88,4 +88,5 @@ def connect():
 @bp.get("/security")
 @admin_required
 def security():
-    return _page("security", turnstile=turnstile.status())
+    homes = admin.homes_json() | {"domain": home.home_domain()}
+    return _page("security", turnstile=turnstile.status(), homes=homes)

@@ -28,6 +28,30 @@ def test_registration(page, api, server):
     expect(page.locator("#toast")).to_have_text("Sign-up is open")
 
 
+def test_accounts_from_other_homes(page, api, server):
+    console(page, "security")
+    expect(page.locator("#homes-list-field")).to_be_hidden()
+    page.locator('input[name="homes-policy"][value="list"]').check()
+    expect(page.locator("#toast")).to_have_text("Saved")
+    page.fill("#homes-list", "connect.flaq.dev\nhttps://Other.example/")
+    page.locator("#homes-list").press("Tab")
+    expect(page.locator("#toast")).to_have_text("Homes saved")
+    expect(page.locator("#homes-list")).to_have_value("connect.flaq.dev\nother.example")
+    said = Api(server).get("/.well-known/flaq")["accounts_from"]
+    assert said == {"policy": "list", "homes": ["connect.flaq.dev", "other.example"]}
+    page.locator("#homes-leave").uncheck()
+    expect(page.locator("#toast")).to_have_text("Accounts stay on this server")
+
+
+def test_adding_someone_from_another_home(page, api):
+    console(page, "people")
+    page.click("#admin-add-toggle")
+    page.fill("#au-name", "Jo")
+    page.fill("#au-email", "@jo@connect.flaq.dev")
+    page.click('#admin-adduser [type="submit"]')
+    expect(page.locator("#toast")).to_have_text("Account created for @jo@connect.flaq.dev")
+
+
 def test_instance_settings(page, api):
     console(page, "settings")
     page.fill("#inst-worker", "30")

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 10:52+0000\n"
+"POT-Creation-Date: 2026-11-29 12:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -73,19 +73,42 @@ msgstr ""
 msgid "That is not a message."
 msgstr ""
 
-#: server/flaq/admin.py:32 server/flaq/setup.py:95
+#: server/flaq/admin.py:34 server/flaq/setup.py:95
 msgid "The background interval"
 msgstr ""
 
-#: server/flaq/admin.py:33 server/flaq/setup.py:100
+#: server/flaq/admin.py:35 server/flaq/setup.py:100
 msgid "The largest upload"
 msgstr ""
 
-#: server/flaq/admin.py:129
+#: server/flaq/admin.py:113
+msgid "Give a handle such as @ana@connect.flaq.dev."
+msgstr ""
+
+#: server/flaq/admin.py:115
+#, python-format
+msgid "@%(name)s@%(home)s is already here."
+msgstr ""
+
+#: server/flaq/admin.py:140
+#, python-format
+msgid "Only their home, %(home)s, can reset their password."
+msgstr ""
+
+#: server/flaq/admin.py:157
+msgid "Choose which homes to take accounts from."
+msgstr ""
+
+#: server/flaq/admin.py:163
+#, python-format
+msgid "%(home)s is not a host name, such as connect.flaq.dev."
+msgstr ""
+
+#: server/flaq/admin.py:177
 msgid "You cannot change your own admin status."
 msgstr ""
 
-#: server/flaq/admin.py:141
+#: server/flaq/admin.py:189
 msgid "You cannot deactivate your own account."
 msgstr ""
 
@@ -541,16 +564,83 @@ msgstr ""
 msgid "Enter the relay's address and the access key its operator gave you first."
 msgstr ""
 
-#: server/flaq/instance.py:71
-msgid "Give the server a name."
+#: server/flaq/home.py:62
+#, python-format
+msgid "Your passports come from your home, %(home)s."
+msgstr ""
+
+#: server/flaq/home.py:64
+msgid "This server's accounts cannot join other servers."
+msgstr ""
+
+#: server/flaq/home.py:67
+msgid "This server has no address for handles yet. Its admin sets one up first."
+msgstr ""
+
+#: server/flaq/home.py:69
+msgid "Set up your keys first, by signing in to the app."
+msgstr ""
+
+#: server/flaq/home.py:87
+msgid "That list of servers could not be read."
 msgstr ""
 
 #: server/flaq/instance.py:75
+msgid "Give the server a name."
+msgstr ""
+
+#: server/flaq/instance.py:79
 #, python-format
 msgid "A server name has at most %(n)s character."
 msgid_plural "A server name has at most %(n)s characters."
 msgstr[0] ""
 msgstr[1] ""
+
+#: server/flaq/joining.py:55
+#, python-format
+msgid "%(home)s could not be reached, or is not a Flaq home."
+msgstr ""
+
+#: server/flaq/joining.py:86
+msgid "That passport could not be read."
+msgstr ""
+
+#: server/flaq/joining.py:88
+msgid "This is your home. Sign in here with your password."
+msgstr ""
+
+#: server/flaq/joining.py:90
+#, python-format
+msgid "This server does not take accounts from %(home)s."
+msgstr ""
+
+#: server/flaq/joining.py:94
+msgid "Your passport did not check out. Sign in at your home again."
+msgstr ""
+
+#: server/flaq/joining.py:103
+msgid "These keys are not the ones this server knows for this account."
+msgstr ""
+
+#: server/flaq/joining.py:106
+msgid "That passport is older than one this server has seen."
+msgstr ""
+
+#: server/flaq/joining.py:121
+msgid "This account is already here under another handle."
+msgstr ""
+
+#: server/flaq/joining.py:126 server/flaq/templates/site/index.html:19 server/flaq/tokens.py:72
+msgid "This server is not taking new accounts. Ask its admin to add you."
+msgstr ""
+
+#: server/flaq/joining.py:161
+msgid "That sign-in did not check out, or took too long. Try again."
+msgstr ""
+
+#: server/flaq/joining.py:177
+msgid "That passport is for another account."
+msgstr ""
 
 #: server/flaq/keys.py:32
 msgid "That key backup could not be read."
@@ -564,11 +654,11 @@ msgstr ""
 msgid "This account already has its keys."
 msgstr ""
 
-#: server/flaq/keys.py:153
+#: server/flaq/keys.py:155
 msgid "Your keys are not set up yet. Sign in again."
 msgstr ""
 
-#: server/flaq/keys.py:156
+#: server/flaq/keys.py:158
 msgid "Say which epoch this is."
 msgstr ""
 
@@ -735,10 +825,6 @@ msgstr ""
 #: server/flaq/templating.py:96
 #, python-format
 msgid "%(n)sd ago"
-msgstr ""
-
-#: server/flaq/templates/site/index.html:19 server/flaq/tokens.py:69
-msgid "This server is not taking new accounts. Ask its admin to add you."
 msgstr ""
 
 #: server/flaq/turnstile.py:23
@@ -1081,9 +1167,8 @@ msgstr ""
 msgid "Full name"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:12 server/flaq/templates/auth/login.html:6
-#: server/flaq/templates/setup.html:41
-msgid "Email"
+#: server/flaq/templates/admin/people.html:12
+msgid "Email, or handle from another server"
 msgstr ""
 
 #: server/flaq/templates/admin/people.html:14
@@ -1100,27 +1185,33 @@ msgid ""
 "the menu under their name."
 msgstr ""
 
-#: server/flaq/static/js/admin-people.js:150 server/flaq/templates/admin/people.html:20
+#: server/flaq/templates/admin/people.html:18
+msgid ""
+"Someone from another server needs only their handle, such as @ana@connect.flaq.dev: they sign in "
+"at their home."
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:150 server/flaq/templates/admin/people.html:21
 msgid "Cancel"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:22
+#: server/flaq/templates/admin/people.html:23
 msgid "Create account"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:59 server/flaq/templates/admin/people.html:23
+#: server/flaq/static/js/admin.js:70 server/flaq/templates/admin/people.html:24
 msgid "Creating…"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:29
+#: server/flaq/templates/admin/people.html:30
 msgid "Search by name or email"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:29
+#: server/flaq/templates/admin/people.html:30
 msgid "Search people"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:32
+#: server/flaq/templates/admin/people.html:33
 msgid "No one matches that search."
 msgstr ""
 
@@ -1195,6 +1286,46 @@ msgstr ""
 msgid "Locked out of sign-in anyway? On the server, %(command)s turns it off."
 msgstr ""
 
+#: server/flaq/templates/admin/security.html:50
+msgid "Accounts from other servers"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:51
+msgid ""
+"People with an account on another Flaq server, or on a Flaq Connect, can join this server with "
+"it, signing in once at their home. Sign-up still decides who may join: when it is off, add them "
+"by handle on the People page."
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:54
+msgid "This server's own accounts only"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:55
+msgid "These homes too"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:56
+msgid "Any Flaq home"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:63
+msgid "Homes, one per line"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:69
+msgid "Let this server's accounts join other servers"
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:70
+#, python-format
+msgid "Their handles end in @%(domain)s."
+msgstr ""
+
+#: server/flaq/templates/admin/security.html:71
+msgid "This server has no domain for handles yet: set PUBLIC_URL, or list it on Flaq Connect with a name."
+msgstr ""
+
 #: server/flaq/templates/admin/settings.html:11
 msgid "Server name"
 msgstr ""
@@ -1248,6 +1379,10 @@ msgstr ""
 
 #: server/flaq/templates/auth/login.html:3
 msgid "Sign in to the admin console."
+msgstr ""
+
+#: server/flaq/templates/auth/login.html:6 server/flaq/templates/setup.html:41
+msgid "Email"
 msgstr ""
 
 #: server/flaq/templates/auth/login.html:12 server/flaq/templates/setup.html:45
@@ -1443,7 +1578,7 @@ msgstr ""
 msgid "Contact saved"
 msgstr ""
 
-#: server/flaq/static/js/admin-connect.js:38
+#: server/flaq/static/js/admin-connect.js:38 server/flaq/static/js/admin-homes.js:23
 msgid "Saved"
 msgstr ""
 
@@ -1469,6 +1604,18 @@ msgstr ""
 
 #: server/flaq/static/js/admin-connect.js:68
 msgid "Invite link reset. Earlier links no longer work."
+msgstr ""
+
+#: server/flaq/static/js/admin-homes.js:25
+msgid "Homes saved"
+msgstr ""
+
+#: server/flaq/static/js/admin-homes.js:28
+msgid "Accounts can join other servers"
+msgstr ""
+
+#: server/flaq/static/js/admin-homes.js:28
+msgid "Accounts stay on this server"
 msgstr ""
 
 #: server/flaq/static/js/admin-people.js:22
@@ -1566,23 +1713,23 @@ msgstr ""
 msgid "Icon removed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:20
+#: server/flaq/static/js/admin.js:21
 msgid "Sign-up is open"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:20
+#: server/flaq/static/js/admin.js:21
 msgid "Sign-up is closed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:28
+#: server/flaq/static/js/admin.js:29
 msgid "Background interval saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:29
+#: server/flaq/static/js/admin.js:30
 msgid "Largest upload saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:69
+#: server/flaq/static/js/admin.js:74
 #, python-format
 msgid "Account created for %(email)s"
 msgstr ""
