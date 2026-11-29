@@ -249,7 +249,8 @@ This takes the place of Connect accounts signed in by emailed link: the
 server's key proves who owns a name better than an email address does, and
 a Connect needs no mail server and keeps no accounts. Accounts for people, with a
 Connect as their home, are a separate and optional plan:
-[IDENTITY.md](IDENTITY.md).
+[IDENTITY.md](IDENTITY.md); a Connect that turns them on keeps accounts and
+sends email.
 
 ## Punching through
 

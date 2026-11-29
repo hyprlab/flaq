@@ -147,6 +147,11 @@ such as `connect.flaq.dev`), or **any Flaq home**.
 An admin can deactivate a person from elsewhere, which removes them from this
 server only. Only their home can reset their password.
 
+**Leaving is on by default.** A server's own accounts can join other servers
+that accept them, without asking. Its admin can turn that off on the same
+page ("Let this server's accounts join other servers"); the server then stops
+issuing passports, and its accounts stay its own.
+
 ## Staying signed in, and signing out
 
 - A member server's token lasts only as long as the passport it was issued
@@ -190,6 +195,33 @@ Connect keeps no accounts": a Connect with home accounts keeps them. The
 console gets an Accounts page, and sign-ups are limited per address, as on
 the Messaging Server.
 
+### Email
+
+A Connect with home accounts sends email, so it needs an SMTP server, and it
+won't start with `CONNECT_ACCOUNTS=on` until one is set:
+
+| Setting | Meaning |
+| --- | --- |
+| `SMTP_HOST`, `SMTP_PORT` | The mail server; the port defaults to 587 |
+| `SMTP_SECURITY` | `starttls` (the default), `tls` for port 465, or `none` for a relay on the same machine |
+| `SMTP_USERNAME`, `SMTP_PASSWORD` | Its sign-in, if it asks for one |
+| `SMTP_FROM` | The sender, such as `Flaq Connect <no-reply@connect.flaq.dev>` |
+
+It sends three kinds of mail, each in the language of the person who asked
+for it, with a link that works once and for an hour:
+
+- **Confirming an address**, at sign-up and when it changes. An account can
+  sign in before it confirms, but gets no passport, so it can't join a server
+  until it does.
+- **A forgotten password.** Nobody else can reset it, since a Connect has no
+  admin who knows its people. The link sets a new password and, as any reset
+  does, starts a new identity: the old backup only the old password opens.
+  The page says so before it does it.
+- **A new device signed in**, with a link to sign every device out.
+
+The console's Settings page sends a test message, and says what the mail
+server answered when one fails.
+
 ## What this doesn't protect against
 
 - **A dishonest home** can issue a passport for a handle on a server the
@@ -200,13 +232,6 @@ the Messaging Server.
   keys, which it needs. It never gets the password or the backup.
 - **Linking.** Servers that share a person can tell, by handle and by keys.
 
-## Open questions
-
-- Whether a Connect with home accounts checks email addresses. It has no mail
-  server today.
-- Whether a server's own accounts may join other servers by default, or only
-  once their admin allows it.
-
 ## Building it
 
 1. The account id, handles, passports and the sealed server list in
@@ -215,5 +240,6 @@ the Messaging Server.
    route, and the new security code.
 3. Joining with a passport, with the admin's choice of homes.
 4. The app signing in once and joining its servers by itself.
-5. Home accounts on Connect, and handles for servers with no domain.
+5. Home accounts on Connect, with its email, and handles for servers with no
+   domain.
 6. Moving homes.
