@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 10:32+0000\n"
+"POT-Creation-Date: 2026-11-29 10:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -222,7 +222,7 @@ msgstr[1] ""
 msgid "One of those people is not on this server anymore."
 msgstr ""
 
-#: server/flaq/channels.py:187
+#: server/flaq/channels.py:185
 #, python-format
 msgid "#%(name)s is where everyone is. It cannot be archived."
 msgstr ""
@@ -616,15 +616,15 @@ msgstr ""
 msgid "Mentions must be people."
 msgstr ""
 
-#: server/flaq/messaging.py:211
+#: server/flaq/messaging.py:219
 msgid "You can only edit your own messages."
 msgstr ""
 
-#: server/flaq/messaging.py:213
+#: server/flaq/messaging.py:221
 msgid "That message was deleted."
 msgstr ""
 
-#: server/flaq/messaging.py:227
+#: server/flaq/messaging.py:235
 msgid "You can only delete your own messages."
 msgstr ""
 

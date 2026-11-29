@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 10:31+0000\n"
+"POT-Creation-Date: 2026-11-29 10:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -198,7 +198,7 @@ msgid "Mentioned you"
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
-#: clients/desktop/src/messages.rs:92 clients/desktop/src/messages.rs:141
+#: clients/desktop/src/messages.rs:93 clients/desktop/src/messages.rs:145
 #: clients/desktop/src/notifications.rs:62
 msgid "Someone"
 msgstr ""
@@ -387,31 +387,31 @@ msgstr ""
 msgid "Save {name} to Downloads"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:51 clients/desktop/src/messages.rs:205
+#: clients/desktop/src/messages.rs:52 clients/desktop/src/messages.rs:209
 #, python-brace-format
 msgid "{n} reply"
 msgid_plural "{n} replies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/messages.rs:52
+#: clients/desktop/src/messages.rs:53
 #, python-brace-format
 msgid "Last reply {when}"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:83
+#: clients/desktop/src/messages.rs:84
 msgid "This message will appear when another member's app is online to share its key."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:85
+#: clients/desktop/src/messages.rs:86
 msgid "This message could not be verified, so it is not shown."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:86
+#: clients/desktop/src/messages.rs:87
 msgid "This message was deleted."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:152
+#: clients/desktop/src/messages.rs:156
 msgid "(edited)"
 msgstr ""
 
@@ -1125,6 +1125,78 @@ msgstr ""
 
 #: crates/flaq-core/src/session.rs:170
 msgid "Your current password is not right."
+msgstr ""
+
+#. {name} is the person, drawn in bold, wherever it goes in the sentence.
+#: crates/flaq-core/src/system_line.rs:29
+#, python-brace-format
+msgid "{name} joined"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:30
+#, python-brace-format
+msgid "{name} left"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:31
+#, python-brace-format
+msgid "{name} was removed"
+msgstr ""
+
+#. {channel} is the channel's new name, after the #.
+#: crates/flaq-core/src/system_line.rs:33
+#, python-brace-format
+msgid "{name} renamed the channel to #{channel}"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:34
+#, python-brace-format
+msgid "{name} cleared the channel topic"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:35
+#, python-brace-format
+msgid "{name} set the channel topic: {topic}"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:36
+#, python-brace-format
+msgid "{name} cleared the conversation topic"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:37
+#, python-brace-format
+msgid "{name} set the conversation topic: {topic}"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:38
+#, python-brace-format
+msgid "{name} cleared the channel description"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:40
+#, python-brace-format
+msgid "{name} set the channel description: {description}"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:42
+#, python-brace-format
+msgid "{name} cleared the conversation description"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:44
+#, python-brace-format
+msgid "{name} set the conversation description: {description}"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:46
+#, python-brace-format
+msgid "{name} archived the channel"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:47
+#, python-brace-format
+msgid "{name} unarchived the channel"
 msgstr ""
 
 #: crates/flaq-core/src/trust.rs:159

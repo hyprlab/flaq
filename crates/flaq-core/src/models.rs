@@ -125,7 +125,10 @@ pub struct Message {
     pub broadcast: bool,
     pub kind: String,
     pub cipher: Option<Cipher>,
+    /// A system line in English, for a line from before `event`.
     pub text: String,
+    /// What a system line says happened, for the app to word.
+    pub event: Option<Event>,
     pub mention_all: Option<String>,
     pub mentions: Vec<i64>,
     pub created_at: String,
@@ -137,6 +140,18 @@ pub struct Message {
     pub pinned: bool,
     pub reactions: Vec<Reaction>,
     pub files: Vec<FileInfo>,
+}
+
+/// A channel event: `joined`, `left`, `removed`, `renamed` (with `name`),
+/// `topic` and `description` (with `value`, empty when cleared), `archived`
+/// and `unarchived`.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Event {
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub name: String,
+    pub value: String,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]

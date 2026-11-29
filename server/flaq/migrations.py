@@ -1,10 +1,12 @@
 """Schema changes for databases created by older versions."""
 
+import json
 from contextlib import contextmanager
 
 from flask import Flask
 from sqlalchemy import text
 
+from . import system_events
 from .models import db
 
 SCHEMA_LOCK = 0x7461636B  # "flaq"
@@ -66,4 +68,14 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("ALTER TABLE api_tokens ADD COLUMN route_secret VARCHAR(64) NOT NULL DEFAULT ''"))
         db.session.commit()
         app.logger.info("migrated: added api_tokens.route_secret")
+
+    # 1.0: channel events as data, so each app words them in its reader's language.
+    if "event" not in columns("messages"):
+        db.session.execute(text("ALTER TABLE messages ADD COLUMN event TEXT"))
+        for row in db.session.execute(text("SELECT id, text FROM messages WHERE kind = 'system'")).all():
+            if (said := system_events.parse(row.text)) is not None:
+                said = {"e": json.dumps(said), "id": row.id}
+                db.session.execute(text("UPDATE messages SET event = :e WHERE id = :id"), said)
+        db.session.commit()
+        app.logger.info("migrated: added messages.event")
     # fmt: on

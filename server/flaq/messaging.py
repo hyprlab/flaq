@@ -11,7 +11,7 @@ import re
 
 from flask_login import current_user
 
-from . import events, storage
+from . import events, storage, system_events
 from .i18n import _
 from .models import (
     Conversation,
@@ -182,9 +182,17 @@ def post(conv: Conversation, author: Membership, data: dict) -> Message:
     return msg
 
 
-def post_system(conv: Conversation, user_id: int, text: str) -> Message:
+def post_system(conv: Conversation, user_id: int, event: dict) -> Message:
     """ "joined", "set the topic: ..." and the like, in the conversation's history."""
-    msg = Message(conversation_id=conv.id, user_id=user_id, kind="system", text=text, created_at=utcnow())
+    text = system_events.english(event, conv.is_channel)
+    msg = Message(
+        conversation_id=conv.id,
+        user_id=user_id,
+        kind="system",
+        text=text[:400],
+        event=json.dumps(event),
+        created_at=utcnow(),
+    )
     db.session.add(msg)
     db.session.flush()
     conv.last_message_id, conv.last_message_at = msg.id, msg.created_at

@@ -114,8 +114,12 @@ and `needs_rotation` (someone left: the next sender makes a new epoch).
 **Message**: `id`, `conversation_id`, `user_id`, `thread_id` (null for a
 top-level message), `broadcast` (a reply also shown in the channel), `kind`
 (`text` or `system`), `cipher` (the sealed message, null for system lines and
-deleted messages), `text` (system lines only: "joined", "renamed the channel
-to #x"), `mention_all` (`here`, `channel` or null), `mentions` (the ids it calls on,
+deleted messages), `text` (system lines only, in English: "joined", "renamed
+the channel to #x"), `event` (system lines only: what happened, for the app
+to word in its reader's language: `{"type": "joined"}`, `left`, `removed`,
+`{"type": "renamed", "name": "x"}`, `{"type": "topic", "value": "…"}` and
+`description` likewise, an empty `value` when it was cleared, `archived`,
+`unarchived`; null for a line from before events, which shows `text`), `mention_all` (`here`, `channel` or null), `mentions` (the ids it calls on,
 @channel and @here expanded, so a badge can count it before the text opens),
 `created_at`,
 `edited_at`, `deleted`, `reply_count`, `last_reply_at`, `reply_user_ids`,

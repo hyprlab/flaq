@@ -96,7 +96,7 @@ def add_members(conv: Conversation, ids: list[int], announce: bool = True) -> li
         epochs.needed([conv.id], present)
         if announce:
             for uid in added:
-                messaging.post_system(conv, uid, "joined")
+                messaging.post_system(conv, uid, {"type": "joined"})
     return added
 
 
@@ -110,7 +110,7 @@ def remove_member(conv: Conversation, user_id: int, by_self: bool = True) -> Non
     conv.needs_rotation = True  # what follows must be sealed under a key they don't hold
     db.session.commit()
     events.to_user(user_id, {"type": "conversation.removed", "conversation_id": conv.id})
-    messaging.post_system(conv, user_id, "left" if by_self else "was removed")
+    messaging.post_system(conv, user_id, {"type": "left" if by_self else "removed"})
     conversation_event(conv)
 
 
@@ -164,7 +164,7 @@ def rename(conv: Conversation, raw) -> None:
     _name_free(name, conv.id)
     conv.name = name
     db.session.commit()
-    messaging.post_system(conv, current_user.id, f"renamed the channel to #{name}")
+    messaging.post_system(conv, current_user.id, {"type": "renamed", "name": name})
     conversation_event(conv)
 
 
@@ -175,10 +175,8 @@ def set_text(conv: Conversation, field: str, raw) -> None:
         return
     setattr(conv, field, value)
     db.session.commit()
-    label = {"topic": "topic", "purpose": "description"}[field]
-    noun = "channel" if conv.is_channel else "conversation"
-    said = f"set the {noun} {label}: {value}" if value else f"cleared the {noun} {label}"
-    messaging.post_system(conv, current_user.id, said)
+    kind = {"topic": "topic", "purpose": "description"}[field]
+    messaging.post_system(conv, current_user.id, {"type": kind, "value": value})
     conversation_event(conv)
 
 
@@ -190,9 +188,7 @@ def archive(conv: Conversation, archived: bool) -> None:
     if not archived:
         conv.archived_at = None
         db.session.commit()
-    messaging.post_system(
-        conv, current_user.id, "archived the channel" if archived else "unarchived the channel"
-    )
+    messaging.post_system(conv, current_user.id, {"type": "archived" if archived else "unarchived"})
     if archived:
         conv.archived_at = utcnow()
         db.session.commit()

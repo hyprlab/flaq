@@ -4,6 +4,7 @@
 //! toolbar under the pointer (msgbar.rs).
 
 use flaq_core::conversation::Body;
+use flaq_core::system_line;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, Div, FontWeight, Stateful, div, px, relative, rgb};
 
@@ -88,9 +89,11 @@ pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
     }
 }
 
-fn system_line(ws: &Workspace, row: &Row, p: &Palette, cx: &App) -> Div {
+fn system_line(ws: &Workspace, row: &Row, p: &Palette) -> Div {
     let name = row.m.user_id.and_then(|id| ws.user(id)).map_or_else(|| tr!("Someone"), |u| u.display_name.clone());
     let when = time::parse(&row.m.created_at).map(|t| time::clock(&t)).unwrap_or_default();
+    let channel = ws.convs.get(&row.m.conversation_id).is_some_and(|c| c.is_channel());
+    let (before, after) = system_line::sentence(&row.m, channel);
     div()
         .flex()
         .items_baseline()
@@ -100,8 +103,9 @@ fn system_line(ws: &Workspace, row: &Row, p: &Palette, cx: &App) -> Div {
         .pl(px(66.))
         .text_size(px(13.5))
         .text_color(p.muted)
+        .children((!before.is_empty()).then(|| div().child(before)))
         .child(div().font_weight(FontWeight::BOLD).text_color(p.ink).child(name))
-        .child(content(ws, row, cx))
+        .child(div().child(after))
         .child(div().ml(px(3.)).text_size(px(12.)).text_color(p.faint).child(when))
 }
 
@@ -186,7 +190,7 @@ pub fn render_row(ws: &Workspace, t: &Timeline, ix: usize, in_thread: bool, cx: 
         day_divider(&p, time::day(date))
     });
     let item = if row.m.kind == "system" {
-        system_line(ws, row, &p, cx).into_any_element()
+        system_line(ws, row, &p).into_any_element()
     } else {
         let continued = row.continues(prev) && divider.is_none() && !(in_thread && ix == 1);
         message(ws, row, continued, in_thread, cx)

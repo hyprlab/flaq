@@ -153,12 +153,30 @@ pub fn ngettext<'a>(domain: &str, one: &'a str, other: &'a str, n: u64) -> Cow<'
     lookup_plural(catalog(domain), one, other, n)
 }
 
-/// `text` with each `{name}` replaced by its value.
+/// `text` with each `{name}` replaced by its value, in one pass: a value
+/// that itself holds `{name}`, such as a topic someone typed, stays as it is.
 pub fn fill(text: &str, args: &[(&str, String)]) -> String {
-    let mut out = text.to_owned();
-    for (name, value) in args {
-        out = out.replace(&format!("{{{name}}}"), value);
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(open) = rest.find('{') {
+        out.push_str(&rest[..open]);
+        let after = &rest[open + 1..];
+        let found = after.find('}').and_then(|close| {
+            let value = args.iter().find(|(name, _)| *name == &after[..close])?;
+            Some((close, &value.1))
+        });
+        match found {
+            Some((close, value)) => {
+                out.push_str(value);
+                rest = &after[close + 1..];
+            }
+            None => {
+                out.push('{');
+                rest = after;
+            }
+        }
     }
+    out.push_str(rest);
     out
 }
 
@@ -222,6 +240,8 @@ mod tests {
         assert_eq!(normalize("sr_RS@latin"), "sr_RS");
         assert_eq!(normalize("FR"), "fr");
         assert_eq!(fill("{n} of {total}", &[("n", "2".into()), ("total", "5".into())]), "2 of 5");
+        let typed = [("name", "Ada".into()), ("topic", "{name} {x}".into())];
+        assert_eq!(fill("{name} set the topic: {topic} {", &typed), "Ada set the topic: {name} {x} {");
     }
 
     #[test]
