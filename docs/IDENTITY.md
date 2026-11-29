@@ -176,7 +176,8 @@ can't claim an account without its key.
 
 ## A Connect as a home
 
-Off by default: `CONNECT_ACCOUNTS=on` turns it on. Then the Connect also
+Off by default. An admin turns it on with the Home accounts switch on the
+console's Settings page, which takes effect at once. Then the Connect also
 holds, for each account:
 
 - the handle and email address;
@@ -216,6 +217,11 @@ Email is optional for Connect to start, with or without home accounts. While
 none is set, a Connect with home accounts turned on takes no sign-ups and
 sends no mail; people already signed up keep signing in and using their
 passports. The console's Overview says so until a mail server is set.
+
+**Turning it off** stops sign-ups, sign-ins and passports, so within a day
+its accounts' sessions on member servers lapse. The accounts stay in the
+database, and turning it on again brings them back as they were. The switch
+says this before it turns off.
 
 It sends three kinds of mail, each in the language of the person who asked
 for it, with a link that works once and for an hour:
