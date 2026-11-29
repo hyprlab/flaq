@@ -1,0 +1,23 @@
+{# The people whose home is this Connect (homes/). #}
+{% extends "shell.html" %}
+{% from "macros.html" import action %}
+{% block page %}
+    {% if not on %}
+    <p class="hint">{{ _("Home accounts are off. Turn them on in Settings.") }}</p>
+    {% elif not mail %}
+    <p class="hint">{{ _("No one can sign up until a mail server is set in Settings, to confirm their addresses.") }}</p>
+    {% endif %}
+    <ul class="manage-list">
+      {% for p in people %}
+      <li class="manage-item">
+        <div class="manage-meta">
+          <span class="manage-title">@{{ p.name }}@{{ host }}{% if not p.confirmed %} <span class="chip chip--muted">{{ _("not confirmed") }}</span>{% endif %}</span>
+          <span class="manage-sub">{{ p.email }} · {{ _("joined %(when)s", when=p.created_at | when) }} · {{ ngettext("%(num)s device", "%(num)s devices", p.devices) }}</span>
+        </div>
+        <div class="person-actions">{{ action(_("Delete"), "/admin/accounts/" ~ p.id ~ "/delete", confirm=_("Delete the account?"), done=_("Account deleted")) }}</div>
+      </li>
+      {% else %}
+      <li class="hint">{{ _("No one has an account here yet.") }}</li>
+      {% endfor %}
+    </ul>
+{% endblock %}

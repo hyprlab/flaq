@@ -12,9 +12,9 @@ use flaq_i18n::{formats, tr, tr_dyn, tr_noop};
 use minijinja::{Environment, Value, context};
 
 use super::{Signed, accounts, catalog, data, token};
-use crate::Connect;
 use crate::pages::Face;
 use crate::stats;
+use crate::{Connect, homes};
 
 include!(concat!(env!("OUT_DIR"), "/icons.rs"));
 
@@ -31,6 +31,8 @@ const TEMPLATES: &[(&str, &str)] = &[
     ("servers.html", include_str!("templates/servers.html")),
     ("names.html", include_str!("templates/names.html")),
     ("settings.html", include_str!("templates/settings.html")),
+    ("accounts.html", include_str!("templates/accounts.html")),
+    ("reset.html", include_str!("templates/reset.html")),
 ];
 
 /// The rail: (address, section, label, icon).
@@ -38,6 +40,7 @@ const NAV: &[(&str, &str, &str, &str)] = &[
     ("/admin", "overview", tr_noop!("Overview"), "activity"),
     ("/admin/servers", "servers", tr_noop!("Servers"), "devices"),
     ("/admin/names", "names", tr_noop!("Names"), "at"),
+    ("/admin/accounts", "accounts", tr_noop!("Accounts"), "people"),
     ("/admin/settings", "settings", tr_noop!("Settings"), "settings"),
 ];
 
@@ -68,7 +71,7 @@ static ENV: LazyLock<Environment<'static>> = LazyLock::new(|| {
     env
 });
 
-fn render(name: &str, ctx: Value) -> Response {
+pub(crate) fn render(name: &str, ctx: Value) -> Response {
     let ctx = context! { catalog => catalog::for_scripts().map(Value::from_safe_string), ..ctx };
     let Ok(html) = ENV.get_template(name).and_then(|t| t.render(ctx)) else {
         return (StatusCode::INTERNAL_SERVER_ERROR, tr!("This page could not be shown.")).into_response();
@@ -161,10 +164,20 @@ pub async fn names(State(c): Shared, me: Signed) -> Response {
     page("names", &me, "names", &tr!("Names"), &lede, context! { names => rows })
 }
 
+pub async fn accounts(State(c): Shared, me: Signed) -> Response {
+    let (on, mail) = (homes::on(&c.store), homes::mail::smtp(&c.store).is_some());
+    let ctx = context! { people => homes::people::all(&c.store), host => c.config.host, on, mail };
+    let lede = tr!("The people whose home is this Connect: they sign in here, and join servers with it.");
+    page("accounts", &me, "accounts", &tr!("Accounts"), &lede, ctx)
+}
+
 pub async fn settings(State(c): Shared, me: Signed) -> Response {
     let face = Face::of(&c);
+    let get = |key: &str| c.store.setting(key).unwrap_or_default();
+    let smtp = context! { host => get("smtp_host"), port => get("smtp_port"), security => get("smtp_security"),
+    username => get("smtp_username"), from => get("smtp_from"), has_password => !get("smtp_password").is_empty() };
     let ctx = context! { operator => face.operator, policy_url => face.policy_url, download_url => face.download_url,
-    admins => accounts::list(&c.store) };
+    admins => accounts::list(&c.store), homes_on => homes::on(&c.store), smtp, host => c.config.host };
     let lede = tr!("What this Connect says about itself, and who runs it.");
     page("settings", &me, "settings", &tr!("Settings"), &lede, ctx)
 }

@@ -10,3 +10,4 @@
 .person-actions { gap: 6px; }
 /* The server's people list indents actions under an avatar; these rows have none. */
 @media (max-width: 700px) { .person-actions { padding-left: 0; } .person-actions .btn:first-child { margin-left: 0; } }
+.connect-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

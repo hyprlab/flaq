@@ -47,6 +47,7 @@ const TEMPLATES: &[(&str, &str)] = &[
     ("page.html", include_str!("page.html")),
     ("home.html", include_str!("home.html")),
     ("invite.html", include_str!("invite.html")),
+    ("message.html", include_str!("message.html")),
 ];
 
 static PAGES: LazyLock<Environment<'static>> = LazyLock::new(|| crate::i18n::environment(TEMPLATES));
@@ -66,7 +67,8 @@ fn page(status: StatusCode, name: &str, title: String, ctx: Value) -> Response {
         return (StatusCode::INTERNAL_SERVER_ERROR, tr!("This page could not be shown.")).into_response();
     };
     let mut resp = (status, Html(html)).into_response();
-    let policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'";
+    let policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; \
+                  form-action 'self'";
     resp.headers_mut().insert(header::CONTENT_SECURITY_POLICY, HeaderValue::from_static(policy));
     resp.headers_mut().insert(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
     resp
@@ -84,6 +86,12 @@ pub fn home(config: &Face) -> Response {
 pub fn invite(config: &Face, id: &str) -> Response {
     let ctx = context! { id => safe(id), host => safe(&config.host), download => safe(&config.download_url) };
     page(StatusCode::OK, "invite.html", tr!("Join a Flaq server"), ctx)
+}
+
+/// A page that says `heading` and `why`, with a button that posts back
+/// to the same address when there is an `action` to confirm.
+pub fn message(status: StatusCode, heading: &str, why: &str, action: Option<&str>) -> Response {
+    page(status, "message.html", heading.to_owned(), context! { heading, why, action })
 }
 
 /// A 404 for a person, saying `why`.

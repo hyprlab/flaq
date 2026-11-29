@@ -5,12 +5,12 @@
 //! Signed in by a session cookie; every change is a JSON POST carrying the
 //! session's CSRF token (static/js/api.js sends it as X-CSRF).
 
-mod accounts;
+pub(crate) mod accounts;
 mod actions;
 mod assets;
 mod catalog;
 mod data;
-mod views;
+pub(crate) mod views;
 
 use std::sync::Arc;
 
@@ -44,6 +44,11 @@ pub fn router() -> Router<Arc<Connect>> {
         .route("/admins/{id}/remove", post(actions::remove_admin))
         .route("/servers/{id}/{action}", post(actions::server))
         .route("/names/{name}/{action}", post(actions::name))
+        .route("/accounts", get(views::accounts))
+        .route("/accounts/{id}/delete", post(actions::delete_account))
+        .route("/homes/{state}", post(actions::homes))
+        .route("/mail", post(actions::mail))
+        .route("/mail/test", post(actions::mail_test))
         .route("/static/{*path}", get(assets::serve))
 }
 
@@ -120,4 +125,4 @@ fn signed_in(store: &Store, admin: i64) -> Response {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

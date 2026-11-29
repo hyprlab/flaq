@@ -528,6 +528,19 @@ pub async fn find(typed: &str, connects: &[String]) -> crate::api::ApiResult<(St
     let probed = probe(typed).await?;
     let label = match probed.answer {
         WellKnown::Server(info) => return Ok((probed.origin, info)),
+        // A Connect's own address, when it keeps accounts: signing in there (docs/IDENTITY.md).
+        WellKnown::Connect { home: Some(home), sign_ups, .. } if probed.path.trim_matches('/').is_empty() => {
+            let registration = if sign_ups { "open" } else { "closed" }.to_owned();
+            let name = tr!("Flaq Connect");
+            let info = crate::models::ServerInfo {
+                kind: "connect".into(),
+                name,
+                home: Some(home),
+                registration,
+                ..Default::default()
+            };
+            return Ok((probed.origin, info));
+        }
         WellKnown::Connect { .. } => {
             label(&join(&probed.origin, &probed.path, probed.fragment.as_deref()).await.map_err(ApiError::new)?)
         }

@@ -382,6 +382,14 @@ gate is turned away. Admins sign in with an email and a password (PBKDF2,
 written to the log at a start with no admin, the rest from the console or
 `flaq-connect admin link`.
 
+The console's Settings page also turns on home accounts
+([IDENTITY.md](IDENTITY.md#a-connect-as-a-home)) and sets the mail server
+they need, with a test message; its Accounts page lists the people whose
+home it is. For the handles of servers listed by name to work,
+`@ana@anas-place.connect.example`, the Connect needs a wildcard DNS record
+and a certificate that also covers `*.<host>`: it answers
+`/.well-known/flaq` at `<name>.<host>` with the listed server's key.
+
 The gate and the apps trust the system's certificate authorities. For a
 development Connect with a certificate of its own, `FLAQ_CONNECT_ROOTS`
 names a PEM file of roots to trust besides them, for both.

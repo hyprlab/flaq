@@ -57,6 +57,23 @@ impl FlaqApp {
         .detach();
     }
 
+    /// Signs out of a home that is not on the rail, a Connect: servers
+    /// joined with it stay until their day runs out.
+    pub(crate) fn sign_out_home(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(home) = self.vault.home.take() else { return };
+        self.save();
+        let client = flaq_core::api::Client::new(&home.server, Some(home.token.clone()));
+        cx.spawn(async move |_, _| {
+            let _ = io(async move { flaq_core::session::sign_out(&client).await }).await;
+        })
+        .detach();
+        if self.accounts.is_empty() {
+            self.app_settings = None;
+            self.start_adding(window, cx);
+        }
+        cx.notify();
+    }
+
     /// Looks at sessions made with a passport now and every hour after.
     pub(crate) fn keep_renewing(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.renew_due(window, cx);

@@ -142,6 +142,7 @@ impl FlaqApp {
             .flex()
             .flex_col()
             .gap(px(8.))
+            .children(self.home_row(p, cx))
             .child(hint(p, tr!("The Flaq servers this app is signed in to, in the rail's order.")))
             .child(div().flex().flex_col().children(rows))
             .child(div().pt(px(8.)).flex().child(ghost(p, "settings-add-server", tr!("Add a server")).on_click(
@@ -150,6 +151,33 @@ impl FlaqApp {
                     this.start_adding(window, cx);
                 }),
             )))
+    }
+
+    /// The account's home, when there is one: where the app signs in once.
+    fn home_row(&self, p: &Palette, cx: &mut Context<Self>) -> Option<Div> {
+        let home = self.vault.home.as_ref()?;
+        let on_rail = self.accounts.iter().any(|a| a.server == home.server);
+        let sign_out = (!on_rail).then(|| {
+            ghost(p, "sign-out-home", tr!("Sign out"))
+                .on_click(cx.listener(|this, _, window, cx| this.sign_out_home(window, cx)))
+        });
+        Some(
+            div()
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .pb(px(8.))
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .flex_1()
+                        .gap(px(2.))
+                        .child(div().text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).child(home.handle.clone()))
+                        .child(hint(p, tr!("Your account: you sign in to it once, and join servers that take it."))),
+                )
+                .children(sign_out),
+        )
     }
 
     fn about_app(&self, p: &Palette) -> Div {

@@ -77,7 +77,7 @@ impl SignIn {
         let card = card
             .child(div().flex().justify_center().child(face(&name, &found.origin, found.icon.clone(), 56., 16.)))
             .child(title(p, name))
-            .child(subtitle(p, whereabouts(&found.origin)));
+            .child(subtitle(p, self.whereabouts(found)));
         if self.joining_only() {
             return card.children(self.join_choice(p, cx));
         }
@@ -92,9 +92,13 @@ impl SignIn {
                 card.child(field(p, tr!("Email"), &self.email)).child(field(p, tr!("Password"), &self.password))
             }
         };
+        let forgot = (found.info.is_home_only() && self.mode == Mode::SignIn).then(|| {
+            ghost(p, "forgot", tr!("Forgot your password?")).on_click(cx.listener(|this, _, _, cx| this.forgot(cx)))
+        });
         card.when(!open && !found.info.registration.is_empty(), |c| {
             c.child(div().text_size(px(13.5)).text_color(p.muted).child(tr_dyn!(CLOSED)))
         })
+        .children(forgot.map(|f| div().flex().child(f)))
     }
 
     /// With a home this server takes accounts from: join as that account,
@@ -117,6 +121,16 @@ impl SignIn {
         )
     }
 
+    /// Where the card is: a server's address, or for a Connect that is a
+    /// home, what signing in there is for.
+    fn whereabouts(&self, found: &Found) -> String {
+        if found.info.is_home_only() {
+            let host = whereabouts(&found.origin);
+            return tr!("Your Flaq account at {host}: sign in once, and join servers with it.", host = host);
+        }
+        whereabouts(&found.origin)
+    }
+
     fn button_label(&self) -> String {
         match (self.found.is_some(), self.mode, self.busy) {
             (false, _, false) => tr!("Continue"),
@@ -135,6 +149,7 @@ impl Render for SignIn {
         let button = primary_button(&p, "sign-in", self.button_label(), self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
         let error = self.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e));
+        let notice = self.notice.clone().map(|n| div().text_size(px(13.5)).text_color(p.muted).child(n));
         let card = div()
             .w(px(400.))
             .flex()
@@ -157,6 +172,7 @@ impl Render for SignIn {
             .adding
             .then(|| ghost(&p, "cancel-add", tr!("Cancel")).on_click(cx.listener(|_, _, _, cx| cx.emit(Cancelled))));
         let card = card
+            .children(notice)
             .children(error)
             .when(!self.joining_only() || self.found.is_none(), |c| c.child(button))
             .child(div().flex().justify_center().gap(px(8.)).children(back).children(cancel));

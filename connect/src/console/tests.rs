@@ -21,7 +21,7 @@ use crate::store::Store;
 
 const PASSWORD: &str = "a long enough password";
 
-fn connect() -> Arc<Connect> {
+pub(crate) fn connect() -> Arc<Connect> {
     behind_proxy(false)
 }
 

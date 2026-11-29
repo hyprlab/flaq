@@ -59,11 +59,33 @@ fn error(status: StatusCode, text: &str) -> Response {
     (status, Json(json!({"error": text}))).into_response()
 }
 
-async fn well_known(State(c): Shared) -> Response {
+async fn well_known(State(c): Shared, headers: axum::http::HeaderMap) -> Response {
+    if let Some(listed) = listed_home(&c, &headers) {
+        return listed;
+    }
     let face = pages::Face::of(&c);
     Json(json!({"kind": "connect", "version": 1, "quic_port": c.config.quic_port, "operator": face.operator,
-                "policy_url": face.policy_url}))
+                "policy_url": face.policy_url, "home": crate::homes::home_json(&c),
+                "sign_ups": crate::homes::taking(&c.store)}))
     .into_response()
+}
+
+/// At `<name>.<host>`: the server listed under that name, as the home of
+/// its accounts' handles (docs/IDENTITY.md#handles), with the key its
+/// record carries, which signs their passports.
+fn listed_home(c: &Connect, headers: &axum::http::HeaderMap) -> Option<Response> {
+    let asked = headers.get("host")?.to_str().ok()?.to_lowercase();
+    let host = asked.split(':').next()?;
+    let name = host.strip_suffix(&format!(".{}", c.config.host))?;
+    let now = chrono::Utc::now();
+    let found = names::lookup(&c.store, name)
+        .and_then(|id| c.store.record(&id))
+        .and_then(|(record, _)| flaq_proto::record::open(&record, &Default::default(), now).ok());
+    let Some(body) = found else {
+        return Some(error(StatusCode::NOT_FOUND, &tr!("No server goes by that name here now.")));
+    };
+    let home = json!({"domain": host, "key": body.key, "passports": true});
+    Some(Json(json!({"kind": "listed", "id": body.id, "name": body.name, "home": home})).into_response())
 }
 
 async fn record(State(c): Shared, Path(id): Path<String>) -> Response {
@@ -148,6 +170,7 @@ pub fn router(connect: Arc<Connect>) -> Router {
         .route("/v1/names/{name}", get(name))
         .route("/s/{id}", get(invite))
         .nest("/admin", crate::console::router())
+        .merge(crate::homes::router())
         .route("/{name}", get(named))
         .fallback(|| async { pages::not_found(&tr!("There is no page at this address.")) })
         .layer(DefaultBodyLimit::max(8 * 1024))

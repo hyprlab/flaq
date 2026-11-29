@@ -168,6 +168,13 @@ pub async fn sign_up(server: &str, name: &str, email: &str, password: &str, devi
     opened(anon, signed, &derived).await
 }
 
+/// Asks a Connect that is a home to email a link that sets a new password
+/// (docs/IDENTITY.md#email). The answer is the same whether or not the
+/// address has an account there.
+pub async fn forgot(home: &str, email: &str) -> ApiResult<()> {
+    Client::new(home, None).act(Method::POST, "/api/v1/auth/forgot", Some(&json!({"email": email.trim()}))).await
+}
+
 /// The same keys under a new password: the backup is opened with the
 /// current one and sealed with the new one here, and so is the list of the
 /// account's servers; the server sees only the two sign-in secrets and what

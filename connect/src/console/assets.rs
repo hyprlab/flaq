@@ -30,6 +30,9 @@ const FILES: &[(&str, &[u8], &str)] = &[
     ("js/api.js", server!("js/api.js"), JS),
     ("js/toast.js", server!("js/toast.js"), JS),
     ("js/i18n.js", server!("js/i18n.js"), JS),
+    ("js/e2e-codec.js", server!("js/e2e-codec.js"), JS),
+    ("js/e2e-identity.js", server!("js/e2e-identity.js"), JS),
+    ("js/reset.js", include_bytes!("static/reset.js"), JS),
     ("js/console.js", include_bytes!("static/console.js"), JS),
     ("js/theme.js", include_bytes!("static/theme.js"), JS),
 ];

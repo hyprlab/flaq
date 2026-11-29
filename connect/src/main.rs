@@ -9,6 +9,7 @@
 mod config;
 mod console;
 mod gates;
+mod homes;
 mod http;
 mod i18n;
 mod names;

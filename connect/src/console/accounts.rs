@@ -45,7 +45,7 @@ pub struct Listed {
     pub seen_at: String,
 }
 
-fn fingerprint(token: &str) -> String {
+pub(crate) fn fingerprint(token: &str) -> String {
     digest::digest(&digest::SHA256, token.as_bytes()).as_ref().iter().map(|b| format!("{b:02x}")).collect()
 }
 
@@ -61,7 +61,7 @@ pub fn hash_password(password: &str) -> String {
     format!("pbkdf2-sha256${ROUNDS}${}${}", b64e(&salt), b64e(&out))
 }
 
-fn password_holds(password: &str, stored: &str) -> bool {
+pub(crate) fn password_holds(password: &str, stored: &str) -> bool {
     let parts: Vec<&str> = stored.split('$').collect();
     let [_, rounds, salt, hash] = parts[..] else { return false };
     let (Ok(rounds), Ok(salt), Ok(hash)) = (rounds.parse::<u32>(), b64d(salt), b64d(hash)) else { return false };

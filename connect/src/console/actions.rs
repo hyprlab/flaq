@@ -145,3 +145,74 @@ pub async fn name(State(c): Shared, _me: Signed, Path((name, action)): Path<(Str
         Err(why) => refuse(StatusCode::BAD_REQUEST, &why),
     }
 }
+
+/// Home accounts on or off (homes/): their data stays either way.
+pub async fn homes(State(c): Shared, _me: Signed, Path(state): Path<String>) -> Response {
+    let value = match state.as_str() {
+        "on" => "1",
+        "off" => "0",
+        _ => return refuse(StatusCode::NOT_FOUND, &tr!("There is no such action.")),
+    };
+    match c.store.set_setting(crate::homes::ON, value) {
+        Ok(()) => done(),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Could not save. Try again.")),
+    }
+}
+
+#[derive(Deserialize)]
+pub struct Smtp {
+    smtp_host: String,
+    smtp_port: String,
+    smtp_security: String,
+    smtp_username: String,
+    smtp_password: String,
+    smtp_from: String,
+}
+
+/// The mail server; a password left empty keeps the one saved.
+pub async fn mail(State(c): Shared, _me: Signed, Json(f): Json<Smtp>) -> Response {
+    let port = f.smtp_port.trim();
+    if !port.is_empty() && port.parse::<u16>().is_err() {
+        return refuse(StatusCode::BAD_REQUEST, &tr!("The port is a number, such as 587."));
+    }
+    if !["starttls", "tls", "none"].contains(&f.smtp_security.as_str()) {
+        return refuse(StatusCode::BAD_REQUEST, &tr!("Choose how to reach the mail server."));
+    }
+    let from = f.smtp_from.trim();
+    if !from.is_empty() && from.parse::<lettre::message::Mailbox>().is_err() {
+        return refuse(StatusCode::BAD_REQUEST, &tr!("The sender is not an email address."));
+    }
+    let mut values = vec![
+        ("smtp_host", f.smtp_host.trim()),
+        ("smtp_port", port),
+        ("smtp_security", f.smtp_security.as_str()),
+        ("smtp_username", f.smtp_username.trim()),
+        ("smtp_from", from),
+    ];
+    if !f.smtp_password.is_empty() {
+        values.push(("smtp_password", f.smtp_password.as_str()));
+    }
+    match values.iter().try_for_each(|(key, value)| c.store.set_setting(key, value)) {
+        Ok(()) => done(),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Could not save. Try again.")),
+    }
+}
+
+/// A message to the admin asking, through the mail server as saved.
+pub async fn mail_test(State(c): Shared, me: Signed) -> Response {
+    let Some(smtp) = crate::homes::mail::smtp(&c.store) else {
+        return refuse(StatusCode::BAD_REQUEST, &tr!("Set a mail server and a sender first."));
+    };
+    let (subject, body) = crate::homes::mail::Mail::Test.words();
+    match crate::homes::mail::send(&smtp, &me.admin.email, &subject, body).await {
+        Ok(()) => done(),
+        Err(why) => refuse(StatusCode::BAD_GATEWAY, &tr!("The mail server said: {why}", why = why)),
+    }
+}
+
+pub async fn delete_account(State(c): Shared, _me: Signed, Path(id): Path<i64>) -> Response {
+    match crate::homes::people::delete(&c.store, id) {
+        Ok(()) => done(),
+        Err(_) => refuse(StatusCode::INTERNAL_SERVER_ERROR, &tr!("Could not do that. Try again.")),
+    }
+}

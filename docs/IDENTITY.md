@@ -1,11 +1,11 @@
 # Accounts across servers
 
-**Partly built**: every server is a home and takes accounts from others,
-and the desktop app signs in once and joins the account's servers (steps 1
-to 4 of "Building it" below). A Connect as a home, and moving homes, are
-still a design. This page is the specification, as
-[CONNECT.md](CONNECT.md) is for Connect; the formats are in
-`crates/flaq-proto/src/account.rs` and `server/flaq/passports.py`, checked
+**Built, but for moving homes**: every server is a home and takes accounts
+from others, a Connect can be a home with its own email, and the desktop app
+signs in once and joins the account's servers (steps 1 to 5 of "Building
+it" below). Moving homes is still a design. This page is the
+specification, as [CONNECT.md](CONNECT.md) is for Connect; the formats are
+in `crates/flaq-proto/src/account.rs` and `server/flaq/passports.py`, checked
 against each other both ways (`tools/proto-vectors.py`).
 
 Today an account belongs to one server: a person on three servers has three
@@ -199,6 +199,17 @@ Turning this on also changes the [Names](CONNECT.md#names) section's "a
 Connect keeps no accounts": a Connect with home accounts keeps them. The
 console gets an Accounts page, and sign-ups are limited per address, as on
 the Messaging Server.
+
+A Connect that is a home answers the Messaging Server's account routes
+([API.md](API.md#signing-in)): prelogin, register, token, the identity,
+`/api/v1/me/passport`, `/api/v1/me/servers` and `/api/v1/me/password`, so
+the apps sign in there as they do at a server. `POST /api/v1/auth/forgot
+{"email"}` emails the link that sets a new password, and answers the same
+whether or not the address has an account. Its links open pages at
+`/account/confirm/<token>`, `/account/sign-out/<token>` and
+`/account/reset/<token>`; the last derives the new sign-in secret in the
+browser, as the apps do. Its people are listed on the console's Accounts
+page, where an admin can delete one.
 
 ### Email
 

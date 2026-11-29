@@ -1,8 +1,9 @@
 //! What Connect keeps, in SQLite: each server's record as signed, with its
 //! `seq`, the names servers are listed under (names.rs), the servers the
 //! operator blocked, the console's settings, its accounts and sessions
-//! (console/accounts.rs), and counts of what Connect did by the hour
-//! (stats.rs). Never an address.
+//! (console/accounts.rs), counts of what Connect did by the hour
+//! (stats.rs), and when it is a home, its people, their devices and the
+//! links it emails them (homes/). Never an address.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -57,6 +58,37 @@ impl Store {
                  expires_at TEXT NOT NULL
              );
              CREATE TABLE IF NOT EXISTS links (token TEXT PRIMARY KEY, expires_at TEXT NOT NULL);
+             CREATE TABLE IF NOT EXISTS people (
+                 id INTEGER PRIMARY KEY,
+                 name TEXT NOT NULL UNIQUE,
+                 email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                 display TEXT NOT NULL DEFAULT '',
+                 salt TEXT NOT NULL,
+                 iterations INTEGER NOT NULL,
+                 hash TEXT NOT NULL,
+                 account TEXT UNIQUE,
+                 public_key TEXT,
+                 signing_key TEXT,
+                 key_backup TEXT,
+                 keys_version INTEGER NOT NULL DEFAULT 0,
+                 servers TEXT,
+                 confirmed INTEGER NOT NULL DEFAULT 0,
+                 created_at TEXT NOT NULL
+             );
+             CREATE TABLE IF NOT EXISTS devices (
+                 id INTEGER PRIMARY KEY,
+                 token TEXT NOT NULL UNIQUE,
+                 person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+                 name TEXT NOT NULL DEFAULT '',
+                 created_at TEXT NOT NULL,
+                 seen_at TEXT NOT NULL DEFAULT ''
+             );
+             CREATE TABLE IF NOT EXISTS mail_links (
+                 token TEXT PRIMARY KEY,
+                 person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE,
+                 kind TEXT NOT NULL,
+                 expires_at TEXT NOT NULL
+             );
              PRAGMA foreign_keys = ON;",
         )?;
         Ok(Self(Mutex::new(db)))

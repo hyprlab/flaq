@@ -18,7 +18,9 @@ aws-lc-rs = "1"
 axum = "0.8"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 minijinja = "2"
+p256 = { version = "0.13", features = ["ecdsa", "pkcs8"] }
 hyper-util = { version = "0.1", features = ["server-auto", "service", "tokio"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "hostname", "tokio1", "tokio1-rustls", "aws-lc-rs", "webpki-roots"] }
 quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"] }
 rusqlite = { version = "0.43", features = ["bundled"] }
 rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }

@@ -227,6 +227,9 @@ pub struct UserReply {
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct ServerInfo {
+    /// "connect" for a Flaq Connect that is a home, signed in to for its
+    /// accounts alone; empty for a Messaging Server.
+    pub kind: String,
     pub name: String,
     pub icon_url: Option<String>,
     /// The server's id, from its key (docs/CONNECT.md); empty from a server
@@ -258,6 +261,11 @@ pub struct AccountsFrom {
 }
 
 impl ServerInfo {
+    /// A Connect that is a home, not a server to talk on.
+    pub fn is_home_only(&self) -> bool {
+        self.kind == "connect"
+    }
+
     pub fn takes_accounts(&self) -> bool {
         self.registration == "open"
     }
@@ -279,6 +287,12 @@ pub enum WellKnown {
     Connect {
         #[serde(default)]
         version: i64,
+        /// When the Connect keeps accounts (docs/IDENTITY.md): it is a home.
+        #[serde(default)]
+        home: Option<HomeInfo>,
+        /// Whether it takes new accounts now.
+        #[serde(default)]
+        sign_ups: bool,
     },
 }
 

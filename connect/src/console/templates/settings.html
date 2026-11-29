@@ -13,6 +13,39 @@
       <div>{{ submit(_("Save"), _("Saving…"), wide=false) }}</div>
     </form>
 
+    <p class="setting-label setting-label--spaced">{{ _("Home accounts") }}</p>
+    <div class="connect-form">
+      <p class="hint">{{ _("People can make an account here, @name@%(host)s, sign in once, and join any server that takes accounts from this Connect. It keeps their email address, a check of their password and their keys, sealed so only their password opens them; never their messages, or which servers they use.", host=host) }}</p>
+      {% if homes_on %}
+      <p class="hint">{{ _("On. Turning it off stops sign-ups and sign-ins; within a day people's sessions on their servers end. Their accounts stay, and come back as they were if it is turned on again.") }}</p>
+      <div>{{ action(_("Turn home accounts off"), "/admin/homes/off", confirm=_("Turn them off?"), done=_("Home accounts are off")) }}</div>
+      {% else %}
+      <div>{{ action(_("Turn home accounts on"), "/admin/homes/on", done=_("Home accounts are on")) }}</div>
+      {% endif %}
+    </div>
+
+    <p class="setting-label setting-label--spaced">{{ _("Email") }}</p>
+    <form class="stack connect-form" data-post="/admin/mail" data-done="{{ _("Mail server saved") }}">
+      <p class="hint">{{ _("Home accounts need email: to confirm addresses, to set a new password, and to say when a new device signs in. Until a mail server is set, no one can sign up.") }}</p>
+      {{ field(_("Mail server"), "smtp_host", value=smtp.host, required=false, hint=_("Its host name, such as smtp.example.com.")) }}
+      {{ field(_("Port"), "smtp_port", value=smtp.port, required=false, hint=_("587 if empty.")) }}
+      <label class="field">
+        <span class="field-label">{{ _("Security") }}</span>
+        <select name="smtp_security">
+          {% for value, label in [("starttls", "STARTTLS"), ("tls", "TLS"), ("none", _("None, for a mail server on this machine"))] %}
+          <option value="{{ value }}" {{ 'selected' if smtp.security == value or (not smtp.security and value == 'starttls') }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {{ field(_("Username"), "smtp_username", value=smtp.username, required=false) }}
+      {{ field(_("Password"), "smtp_password", type="password", required=false, autocomplete="new-password",
+               hint=_("Saved. Leave it empty to keep it.") if smtp.has_password else "") }}
+      {{ field(_("Sender"), "smtp_from", value=smtp.from, required=false, hint=_("The address mail comes from, such as no-reply@%(host)s, with a name before it if you like.", host=host)) }}
+      <p class="form-error" role="alert" hidden></p>
+      <div class="connect-actions">{{ submit(_("Save"), _("Saving…"), wide=false) }}
+        {%- if smtp.host %} {{ action(_("Send me a test message"), "/admin/mail/test", done=_("Test message sent")) }}{% endif %}</div>
+    </form>
+
     <p class="setting-label setting-label--spaced">{{ _("Admins") }}</p>
     <ul class="manage-list">
       {% for a in admins %}

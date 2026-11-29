@@ -126,7 +126,17 @@ impl FlaqApp {
         cx: &mut Context<Self>,
     ) -> Entity<SignIn> {
         let adding = server.is_none() && !self.accounts.is_empty();
-        let view = cx.new(|cx| SignIn::new(server, error, adding, window, cx));
+        let signed_in_as = self.vault.home.as_ref().filter(|_| server.is_none()).map(|h| {
+            tr!(
+                "Signed in as {handle}. Add a server, and join it as you where it takes your account.",
+                handle = h.handle
+            )
+        });
+        let view = cx.new(|cx| {
+            let mut view = SignIn::new(server, error, adding, window, cx);
+            view.notice = signed_in_as;
+            view
+        });
         cx.subscribe_in(&view, window, |this, _, ev: &SignedIn, window, cx| this.signed_in(ev, window, cx)).detach();
         cx.subscribe_in(&view, window, |this, _, _: &Cancelled, _, cx| {
             this.adding = None;
@@ -151,6 +161,12 @@ impl FlaqApp {
     }
 
     fn signed_in(&mut self, ev: &SignedIn, window: &mut Window, cx: &mut Context<Self>) {
+        if let (true, Some(home)) = (ev.3, ev.2.clone()) {
+            // A Connect that is a home: no conversations there, so not on the rail.
+            self.keep_home(home, window, cx);
+            self.adding = Some(self.sign_in_view(None, None, window, cx));
+            return cx.notify();
+        }
         self.add_session(ev.0.clone(), ev.1.clone(), true, window, cx);
         if ev.1.home.is_some() {
             self.list_server(&ev.1, cx);

@@ -20,9 +20,10 @@ use gpui_kit::{Context, Entity, EventEmitter, Image, ImageFormat, Subscription, 
 
 use crate::io::io;
 
-/// Signed in: the session, what to keep, and the account's home when the
-/// server is one.
-pub struct SignedIn(pub Session, pub Saved, pub Option<Home>);
+/// Signed in: the session, what to keep, the account's home when the
+/// server is one, and whether that is all it is: a Connect, which keeps
+/// accounts but has no conversations.
+pub struct SignedIn(pub Session, pub Saved, pub Option<Home>, pub bool);
 
 /// Adding a server, the person changed their mind.
 pub struct Cancelled;
@@ -59,11 +60,19 @@ pub struct SignIn {
     pub home: Option<Home>,
     /// Chose to use an account on the server rather than the home's.
     pub own_account: bool,
+    /// What happened, said quietly: not an error.
+    pub notice: Option<String>,
     _subs: Vec<Subscription>,
 }
 
 impl EventEmitter<SignedIn> for SignIn {}
 impl EventEmitter<Cancelled> for SignIn {}
+
+/// `@name@home` typed where an address goes: the home is asked, and the
+/// handle signed in with.
+fn typed_handle(typed: &str) -> Option<flaq_proto::account::Handle> {
+    typed.starts_with('@').then(|| flaq_proto::account::Handle::parse(typed).ok()).flatten()
+}
 
 pub fn device_name() -> String {
     let host = std::fs::read_to_string("/etc/hostname").ok().map(|h| h.trim().to_owned()).filter(|h| !h.is_empty());
@@ -118,6 +127,7 @@ impl SignIn {
             known: server.is_some(),
             home: flaq_core::vault::load().home,
             own_account: false,
+            notice: None,
             _subs: subs,
         };
         if server.is_some() {
@@ -136,6 +146,10 @@ impl SignIn {
             return;
         }
         if self.found.is_none() {
+            let typed = Self::value(&self.server, cx);
+            if typed_handle(&typed).is_some() {
+                self.email.update(cx, |input, cx| input.set_value(typed, window, cx));
+            }
             return self.ask(cx);
         }
         if self.joining_only() {
@@ -166,9 +180,13 @@ impl SignIn {
         cx.notify();
     }
 
-    /// Step one: what is at this address?
+    /// Step one: what is at this address? A handle, `@name@home`, asks its
+    /// home, and fills itself in to sign in with.
     fn ask(&mut self, cx: &mut Context<Self>) {
-        let typed = Self::value(&self.server, cx);
+        let mut typed = Self::value(&self.server, cx);
+        if let Some(handle) = typed_handle(&typed) {
+            typed = handle.home;
+        }
         if typed.is_empty() {
             self.error = Some(tr!("Enter your server's address."));
             return cx.notify();
@@ -231,7 +249,7 @@ impl SignIn {
             return cx.notify();
         }
         let Some(found) = &self.found else { return };
-        let (server, mode) = (found.origin.clone(), self.mode);
+        let (server, mode, home_only) = (found.origin.clone(), self.mode, found.info.is_home_only());
         let (name, email) = (Self::value(&self.name, cx), Self::value(&self.email, cx));
         let password = self.password.read(cx).value().to_string();
         self.busy = true;
@@ -247,7 +265,7 @@ impl SignIn {
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match result {
-                    Ok(signed) => cx.emit(SignedIn(signed.session, signed.saved, signed.home)),
+                    Ok(signed) => cx.emit(SignedIn(signed.session, signed.saved, signed.home, home_only)),
                     Err(err) => this.error = Some(err.message),
                 }
                 cx.notify();
@@ -280,7 +298,37 @@ impl SignIn {
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match result {
-                    Ok((session, saved)) => cx.emit(SignedIn(session, saved, None)),
+                    Ok((session, saved)) => cx.emit(SignedIn(session, saved, None, false)),
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+impl SignIn {
+    /// At a Connect that is a home: a link to set a new password, emailed.
+    pub fn forgot(&mut self, cx: &mut Context<Self>) {
+        let (Some(found), email) = (self.found.as_ref(), Self::value(&self.email, cx)) else { return };
+        if email.is_empty() {
+            self.error = Some(tr!("Enter your email address first."));
+            return cx.notify();
+        }
+        let home = found.origin.clone();
+        (self.busy, self.error, self.notice) = (true, None, None);
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let result = io(async move { flaq_core::session::forgot(&home, &email).await }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.busy = false;
+                match result {
+                    Ok(()) => {
+                        this.notice = Some(tr!(
+                            "If that address has an account here, a link to set a new password is on its way."
+                        ))
+                    }
                     Err(err) => this.error = Some(err.message),
                 }
                 cx.notify();
