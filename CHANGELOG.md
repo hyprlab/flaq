@@ -8,7 +8,7 @@ version. The format follows
 
 ## Unreleased
 
-## [1.0.0-beta.1] — 2026-11-28
+## [1.0.0-beta.2] — 2026-11-29
 
 ### Added
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
@@ -36,3 +36,4 @@ version. The format follows
 - Desktop app: signing in at your home server signs you in to every server you joined with that account, and a server that takes your home's accounts offers Join as @you@home, with no password. Type a Flaq Connect's address, or your handle, to sign in to an account there
 - Desktop app: moving your account to another home, a Flaq server or a Connect, from App settings > Servers: your keys, security code and servers come with it, and each server follows you to the new handle
 - Flaq can be translated: the desktop app, the Messaging Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. Channel events such as "Ada renamed the channel" and dates, times, numbers and file sizes follow each reader's language too. English is the only language so far; docs/TRANSLATING.md says how to add one
+
