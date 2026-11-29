@@ -69,8 +69,9 @@ verified on every server you share.
 - **The account id** is `base32(SHA-256(first signing SPKI)[0..16])`, lower
   case, like a server id, made when the account is. It stays when the keys
   change.
-- **The backup** is sealed as now, with the account id in place of the
-  server's user id: `aad "flaq/backup|<account id>"`. Only the home stores it.
+- **The backup** is sealed exactly as now, with the account's user id at its
+  home, so every backup made before this still opens. Only the home stores
+  it.
 - **The security code** uses the account id in place of the per-server user
   id: `SHA-256("flaq/safety|<account id>|" ‖ ecdh SPKI ‖ signing SPKI)`, with the
   two halves in ascending order of account id. Codes verified before the

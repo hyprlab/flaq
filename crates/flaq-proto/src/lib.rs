@@ -1,8 +1,10 @@
 //! What every Flaq program shares: the cryptographic building blocks
 //! (`codec`), and Flaq Connect's protocol from docs/CONNECT.md, byte for byte
 //! as `tools/flaqproto.py` does it: a server's id, its signed record,
-//! admission, and the messages between a gate and a Connect.
+//! admission, and the messages between a gate and a Connect; and accounts
+//! across servers from docs/IDENTITY.md.
 
+pub mod account;
 pub mod admit;
 pub mod codec;
 pub mod control;
