@@ -46,6 +46,8 @@ DOMAINS = {
         # The console shares these with the server's (connect/src/console/assets.rs).
         ("server/flaq/static/js/api.js", "javascript"),
         ("server/flaq/static/js/toast.js", "javascript"),
+        ("server/flaq/static/js/e2e-form.js", "javascript"),
+        ("server/flaq/static/js/reset.js", "javascript"),
     ],
 }
 

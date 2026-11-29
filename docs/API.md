@@ -23,8 +23,11 @@ It also says, for accounts across servers ([IDENTITY.md](IDENTITY.md)),
 `home`: `{domain, key, passports}` when the server is a home (it has a
 domain for handles; `key` is the server key's SPKI, which signs passports;
 `passports` is false when its admin keeps its accounts from joining other
-servers), or null; and `accounts_from`: `{policy, homes}`, which homes it
+servers), or null. A Connect's `home` also has `server`, the address the
+apps sign in at, for handles at a domain other than its own; and `accounts_from`: `{policy, homes}`, which homes it
 takes accounts from: `local` (its own only), `list` (and `homes`), or `any`.
+`email_resets` is true when the server emails a link for a forgotten
+password, so the app offers "Forgot your password?".
 
 ## Signing in
 
@@ -59,6 +62,7 @@ with `PUT /api/v1/keys/identity`), `keys_version`.
 | `DELETE /api/v1/auth/tokens/<id>` | Sign one of them out |
 | `POST /api/v1/auth/register` | `{name, email, auth, device}` → 201, the same answer as `/api/v1/auth/token`, for a new account; 403 when the server isn't taking new accounts, 409 when the email has one. The first account on a server is its admin |
 | `POST /api/v1/me/password` | `{current, new, key_backup}`: both secrets derived from the passwords, and the key backup sealed again under the new one ([ENCRYPTION.md](ENCRYPTION.md#passwords-and-the-identity)). The account's other apps are signed out |
+| `POST /api/v1/auth/forgot` | `{email}`: emails a link that sets a new password, when the address has an account here; the same answer either way. 409 when the server has no mail server set. The link opens `/account/reset/<token>`, a page that derives the new secret in the browser; it works once, within an hour, and starts a new identity, as an admin's reset does |
 | `POST /api/v1/admin/session` | For an admin: `{"url"}`, a link that signs the browser in to the admin console. It works once, within a minute |
 
 Signing up derives `auth` the same way as signing in, from the salt
@@ -101,7 +105,8 @@ the server checks against the keys it holds before following it. The new
 account at its new home took the identity with `PUT /api/v1/keys/identity`
 and `"moving": {"account", "keys_version", "proof"}`.
 
-The admin console is the only part of a server a browser uses. It signs in
+The admin console is the only part of a server a browser uses, besides the
+page an emailed link opens to set a new password. The console signs in
 at `/admin/login` with the same derived secret, holds a session cookie, and
 sends the session's token as `X-CSRF`.
 

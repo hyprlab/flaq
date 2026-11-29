@@ -94,7 +94,7 @@ impl SignIn {
                 card.child(field(p, tr!("Email"), &self.email)).child(field(p, tr!("Password"), &self.password))
             }
         };
-        let forgot = (found.info.is_home_only() && self.mode == Mode::SignIn).then(|| {
+        let forgot = (found.info.resets_by_email() && self.mode == Mode::SignIn).then(|| {
             ghost(p, "forgot", tr!("Forgot your password?")).on_click(cx.listener(|this, _, _, cx| this.forgot(cx)))
         });
         card.when(!open && !found.info.registration.is_empty(), |c| {

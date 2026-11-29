@@ -13,7 +13,7 @@ use tower::ServiceExt;
 
 use super::people;
 use crate::Connect;
-use crate::console::tests::connect;
+use crate::console::tests::{configured, connect};
 
 const AUTH: &str = "an-auth-secret-derived-from-a-password-by-the-app";
 
@@ -44,7 +44,10 @@ async fn call_at(
 }
 
 fn home(on: bool) -> Arc<Connect> {
-    let c = connect();
+    turn_on(connect(), on)
+}
+
+fn turn_on(c: Arc<Connect>, on: bool) -> Arc<Connect> {
     if on {
         c.store.set_setting(super::ON, "1").unwrap();
         for (key, value) in
@@ -129,6 +132,29 @@ async fn a_passport_waits_for_the_keys_and_a_confirmed_address() {
     let passport: account::Passport = serde_json::from_value(got["passport"].clone()).unwrap();
     let (body, _) = account::open(&passport, known["home"]["key"].as_str().unwrap(), chrono::Utc::now()).unwrap();
     assert_eq!((body.account, body.keys.sign), (account::account_id(&sign).unwrap(), sign));
+}
+
+#[tokio::test]
+async fn handles_can_name_another_domain_than_the_connects_own() {
+    let c = turn_on(configured(|config| config.handle_domain = "example.test".into()), true);
+    let (_, known) = call(&c, "GET", "/.well-known/flaq", "", None).await;
+    assert_eq!(
+        (known["home"]["domain"].as_str(), known["home"]["server"].as_str()),
+        (Some("example.test"), Some("https://connect.test")),
+        "the handles' domain, and where the apps sign in"
+    );
+    let token = sign_up(&c).await;
+    let (ecdh, sign) = (spki(&new_key().public_key()), spki(&new_key().public_key()));
+    let keys = json!({"public_key": ecdh, "signing_key": sign, "key_backup": "c2VhbGVk"});
+    call(&c, "PUT", "/api/v1/keys/identity", &token, Some(keys)).await;
+    let ana = people::find(&c.store, "@ana@example.test").unwrap();
+    let link = people::new_link(&c.store, ana.id, "confirm").unwrap();
+    call(&c, "GET", &format!("/account/confirm/{link}"), "", None).await;
+    let (_, got) = call(&c, "POST", "/api/v1/me/passport", &token, Some(json!({}))).await;
+    assert_eq!(got["handle"].as_str(), Some("@ana@example.test"));
+    let passport: account::Passport = serde_json::from_value(got["passport"].clone()).unwrap();
+    let (body, _) = account::open(&passport, known["home"]["key"].as_str().unwrap(), chrono::Utc::now()).unwrap();
+    assert_eq!(body.handle, "@ana@example.test");
 }
 
 #[tokio::test]

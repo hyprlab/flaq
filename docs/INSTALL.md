@@ -20,8 +20,9 @@ People use the **Flaq app** (the desktop app for Linux, from the
 only for setup and the admin console.
 
 > **While Flaq 1.0.0 is in beta**, the images exist only as `:beta` and
-> versions such as `:1.0.0-beta.1`. Set `IMAGE_TAG=beta` in each `.env`
-> below until the stable 1.0.0 is out, then set it back to `latest`.
+> versions such as `:1.0.0-beta.1`, so the compose files and `.env.example`
+> files below use `IMAGE_TAG=beta`. Once the stable 1.0.0 is out, set it to
+> `latest` to follow stable releases.
 
 ## Before you start
 
@@ -151,6 +152,13 @@ and which ways in it could check, and the **invite link** is ready to share. A
 There is nothing else to set up for encryption: each person's keys are sealed
 by their own password ([ENCRYPTION.md](ENCRYPTION.md)).
 
+**Email is optional.** With a mail server set under Server settings > Email
+in the console, people who forget their password ask the app for a link
+that sets a new one; send yourself the test message there to check it.
+Links in the email open the address the console was open at when you saved
+it, so save it from the server's public address. Without a mail server, an
+admin sets a new password on the People page.
+
 ### 5. Check it and keep it
 
 ```sh
@@ -271,6 +279,7 @@ fill in `.env`:
 | `CONNECT_HOST` | Its host name. Invite links name it, and servers prove their keys to it by name, so choose it for good |
 | `CONNECT_OPERATOR`, `CONNECT_POLICY_URL` | Who runs it and its policy, for anyone who asks (optional; the console can change them later) |
 | `CONNECT_DOWNLOAD_URL` | Where invite links send people without the app; Flaq's releases page by default |
+| `CONNECT_HANDLE_DOMAIN` | For home accounts at another domain than the host, such as `@ana@example.com` on `connect.example.com`: that domain's web server must pass `/.well-known/flaq` on to the Connect (optional; choose it before the first account) |
 
 ```sh
 docker compose up -d

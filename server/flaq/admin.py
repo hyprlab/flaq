@@ -8,7 +8,7 @@ from flask import Blueprint, current_app, jsonify
 from flask_login import current_user
 from sqlalchemy import func
 
-from . import connect, epochs, events, home, joining, passports, people_status
+from . import connect, epochs, events, forgot, home, joining, passports, people_status
 from .formats import file_size
 from .i18n import N_, _
 from .models import ApiToken, Conversation, File, Membership, Message, User, db, set_setting
@@ -138,11 +138,7 @@ def reset_password(user_id):
     user = db.get_or_404(User, user_id)
     if user.home:
         refuse(_("Only their home, %(home)s, can reset their password.") % {"home": user.home})
-    user.set_password(clean_auth(json_body().get("auth")))
-    user.forget_identity()
-    ApiToken.query.filter_by(user_id=user.id).delete()
-    db.session.commit()
-    people_status.publish_user(user)
+    forgot.start_over(user, clean_auth(json_body().get("auth")))
     return jsonify(ok=True)
 
 

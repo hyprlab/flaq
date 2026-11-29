@@ -13,10 +13,11 @@ use axum::http::StatusCode;
 use axum::http::request::Parts;
 use axum::response::{IntoResponse, Response};
 use flaq_i18n::tr;
-use flaq_proto::account::{self, Handle, Keys, account_id};
+use flaq_proto::account::{self, Keys, account_id};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use super::handle;
 use super::people::{self, Person};
 use super::{key, mail, on, taking};
 use crate::Connect;
@@ -62,10 +63,6 @@ impl FromRequestParts<Arc<Connect>> for Me {
             None => Err(refuse(StatusCode::UNAUTHORIZED, &tr!("You are signed out. Sign in again."))),
         }
     }
-}
-
-fn handle(c: &Connect, p: &Person) -> Handle {
-    Handle { name: p.name.clone(), home: c.config.host.clone() }
 }
 
 fn user_json(p: &Person) -> Value {

@@ -1,5 +1,5 @@
 //! The console's files, built into the binary. The stylesheets, fonts,
-//! icons and the api.js and toast.js modules are the Messaging Server's own
+//! icons, the api.js and toast.js modules and the reset page's script are the Messaging Server's own
 //! (server/flaq/static), so both consoles look and work alike; console.js,
 //! theme.js and connect.css are the console's.
 
@@ -32,7 +32,9 @@ const FILES: &[(&str, &[u8], &str)] = &[
     ("js/i18n.js", server!("js/i18n.js"), JS),
     ("js/e2e-codec.js", server!("js/e2e-codec.js"), JS),
     ("js/e2e-identity.js", server!("js/e2e-identity.js"), JS),
-    ("js/reset.js", include_bytes!("static/reset.js"), JS),
+    ("js/dom.js", server!("js/dom.js"), JS),
+    ("js/e2e-form.js", server!("js/e2e-form.js"), JS),
+    ("js/reset.js", server!("js/reset.js"), JS),
     ("js/console.js", include_bytes!("static/console.js"), JS),
     ("js/theme.js", include_bytes!("static/theme.js"), JS),
 ];
@@ -52,4 +54,28 @@ pub async fn serve(Path(path): Path<String>) -> Response {
     resp.headers_mut().insert(header::CONTENT_TYPE, HeaderValue::from_static(kind));
     resp.headers_mut().insert(header::CACHE_CONTROL, HeaderValue::from_static("public, max-age=3600"));
     resp
+}
+
+#[cfg(test)]
+mod tests {
+    use super::FILES;
+
+    /// What `text` imports: each `from "..."` and bare `import "..."`.
+    fn imports(text: &str) -> Vec<&str> {
+        let starts = text.match_indices("from \"").chain(text.match_indices("import \""));
+        starts.filter_map(|(at, word)| text[at + word.len()..].split('"').next()).collect()
+    }
+
+    /// Every module a served script imports is served too, so a shared
+    /// script that gains an import can't break a console page.
+    #[test]
+    fn every_import_is_served() {
+        for (path, body, _) in FILES.iter().filter(|(p, _, _)| p.ends_with(".js")) {
+            for spec in imports(std::str::from_utf8(body).unwrap()) {
+                let name = spec.trim_start_matches("/admin/static/").trim_start_matches("./");
+                let wanted = if name.starts_with("js/") { name.to_owned() } else { format!("js/{name}") };
+                assert!(FILES.iter().any(|(p, _, _)| *p == wanted), "{path} imports {spec}, which is not served");
+            }
+        }
+    }
 }

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
 
-from . import home, joining, serverkey
+from . import home, joining, mail, serverkey
 from .auth import registration_open
 from .i18n import _, ngettext
 from .models import get_setting, int_setting, set_setting
@@ -42,6 +42,8 @@ def server_json() -> dict:
         # and the homes it takes accounts from.
         "home": home.home_json(),
         "accounts_from": joining.accepts_json(),
+        # Whether "Forgot your password?" emails a link (forgot.py).
+        "email_resets": mail.offers_resets(),
     }
 
 

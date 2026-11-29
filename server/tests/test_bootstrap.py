@@ -36,7 +36,15 @@ def test_bootstrap_contents(app):
     assert boot["presence"] == {"active": []}
     assert boot["limits"]["upload_mb"] > 0
     assert any(c["name"] == "shrug" for c in boot["commands"])
-    assert set(boot["server"]) == {"name", "icon_url", "id", "registration", "home", "accounts_from"}
+    assert set(boot["server"]) == {
+        "name",
+        "icon_url",
+        "id",
+        "registration",
+        "home",
+        "accounts_from",
+        "email_resets",
+    }
 
 
 def test_signed_out(app, admin):

@@ -77,6 +77,19 @@ PY
     python3 tools/check-docs.py
 else
     tools/bump-version.sh "$VERSION"
+    # Until the first stable there is no :latest, so the compose files and
+    # .env.example files default to beta; the first stable puts latest back.
+    if [ -z "$(git tag -l 'v[0-9]*' | grep -v -- -)" ]; then
+        sed -i 's/^IMAGE_TAG=beta$/IMAGE_TAG=latest/; /^# beta until Flaq 1.0.0 is out/d' {server,connect,relay}/.env.example
+        sed -i 's/\${IMAGE_TAG:-beta}/${IMAGE_TAG:-latest}/' {server,connect,relay}/docker-compose.yml
+        sed -i 's/^| `IMAGE_TAG` | `beta` until 1.0.0, then `latest` |/| `IMAGE_TAG` | `latest` |/' docs/DOCUMENTATION.md
+        python3 - <<'PY'
+import pathlib, re
+p = pathlib.Path("docs/INSTALL.md")
+p.write_text(re.sub(r"^> \*\*While Flaq 1\.0\.0 is in beta\*\*.*?\n\n", "", p.read_text(), flags=re.M | re.S))
+PY
+        git add {server,connect,relay}/.env.example {server,connect,relay}/docker-compose.yml docs/DOCUMENTATION.md docs/INSTALL.md
+    fi
 fi
 
 # The tests run on the release as it will be tagged: its changelog section

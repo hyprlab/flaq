@@ -5,7 +5,7 @@ name: flaq
 services:
   flaq:
     # IMAGE_TAG=beta follows the beta channel; a version (1.4.0) pins one.
-    image: hyprlab/flaq:${IMAGE_TAG:-latest}
+    image: hyprlab/flaq:${IMAGE_TAG:-beta}
     container_name: flaq
     ports:
       # host:container. Change the left side if 8105 is taken on your host.

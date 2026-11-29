@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 13:47+0000\n"
+"POT-Creation-Date: 2026-11-29 23:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -72,7 +72,7 @@ msgstr ""
 msgid "Servers"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:30 crates/flaq-core/src/reach.rs:534
+#: clients/desktop/src/app_settings.rs:30 crates/flaq-core/src/reach.rs:545
 msgid "Flaq Connect"
 msgstr ""
 
@@ -798,11 +798,11 @@ msgstr ""
 msgid "Enter your password."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:330
+#: clients/desktop/src/sign_in.rs:331
 msgid "Enter your email address first."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:342
+#: clients/desktop/src/sign_in.rs:343
 msgid "If that address has an account here, a link to set a new password is on its way."
 msgstr ""
 
@@ -1210,12 +1210,12 @@ msgstr ""
 msgid "That is not an invite link: it should end in a server's name, or /s/ and its id."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:526
+#: crates/flaq-core/src/reach.rs:537
 #, python-brace-format
 msgid "None of your Flaq Connects lists a server called {name}."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:550
+#: crates/flaq-core/src/reach.rs:561
 msgid "That invite led to another Connect, not a Flaq server."
 msgstr ""
 

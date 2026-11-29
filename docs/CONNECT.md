@@ -358,6 +358,7 @@ It is set up by its environment:
 | Variable | |
 | --- | --- |
 | `CONNECT_HOST` | Its host name, as gates' proofs and invite links name it (required) |
+| `CONNECT_HANDLE_DOMAIN` | The domain in its home accounts' handles, the host by default ([IDENTITY.md](IDENTITY.md#handles)) |
 | `CONNECT_CERT`, `CONNECT_KEY` | PEM files: the certificate for the host with its chain, and its key (required) |
 | `CONNECT_HTTPS` | Where the API listens, `0.0.0.0:443` by default |
 | `CONNECT_QUIC` | Where gates' control connections arrive (UDP), `0.0.0.0:443` by default |

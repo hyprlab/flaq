@@ -49,7 +49,7 @@ all), then `docker compose up -d` to apply.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `IMAGE_TAG` | `latest` | The image to run: `latest` for stable, `beta`, or a version to pin |
+| `IMAGE_TAG` | `beta` until 1.0.0, then `latest` | The image to run: `latest` for stable, `beta`, or a version to pin |
 | `APP_NAME` | `Flaq` | What the app calls itself |
 | `APP_TAGLINE` | `Private messaging on your own server, end-to-end encrypted.` | The line under the name on the sign-in page and in About |
 | `POSTGRES_PASSWORD` | `flaq` | The database password, used by both containers |

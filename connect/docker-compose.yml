@@ -12,7 +12,7 @@ name: flaq-connect
 services:
   connect:
     # IMAGE_TAG=beta follows the beta channel; a version (1.4.0) pins one.
-    image: hyprlab/flaq-connect:${IMAGE_TAG:-latest}
+    image: hyprlab/flaq-connect:${IMAGE_TAG:-beta}
     container_name: flaq-connect
     ports:
       # Its HTTPS API and invite pages (TCP). Behind a reverse proxy, set
@@ -27,6 +27,7 @@ services:
       - CONNECT_KEY=/certs/privkey.pem
       - CONNECT_OPERATOR=${CONNECT_OPERATOR:-}
       - CONNECT_POLICY_URL=${CONNECT_POLICY_URL:-}
+      - CONNECT_HANDLE_DOMAIN=${CONNECT_HANDLE_DOMAIN:-}
       - CONNECT_DOWNLOAD_URL=${CONNECT_DOWNLOAD_URL:-https://github.com/hyprlab/flaq/releases}
       # 1 behind a reverse proxy: who is asking comes from its X-Forwarded-For.
       - CONNECT_TRUST_PROXY=${CONNECT_TRUST_PROXY:-0}

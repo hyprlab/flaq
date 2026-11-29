@@ -10,7 +10,7 @@ Inside the container:
 (The image sets FLASK_APP, so no --app is needed inside the container.)
 
 ``reset-password`` is the way back in for an admin locked out of the only admin
-account; there is no email-based reset, because the app sends no email.
+account, when the server has no mail server set to email a link (forgot.py).
 ``turnstile off`` is the way back in when a Turnstile widget stops working
 (its hostname list changed, Cloudflare is unreachable) and nobody can sign in.
 """
