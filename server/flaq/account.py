@@ -11,6 +11,7 @@ from flask_login import current_user, login_required
 
 from . import people_status
 from .auth import bearer_token
+from .i18n import _
 from .models import HANDLE_RE, ApiToken, User, db
 from .passwords import clean_auth
 from .validation import clean_name, json_body, refuse
@@ -27,10 +28,12 @@ RESERVED_HANDLES = ("channel", "here", "everyone")
 def _handle(raw) -> str:
     handle = (raw or "").strip().lstrip("@").lower() if isinstance(raw, str) else ""
     if not HANDLE_RE.match(handle):
-        refuse("Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40.")
+        refuse(
+            _("Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40 characters.")
+        )
     clash = User.query.filter(User.handle == handle, User.id != current_user.id).first()
     if clash is not None or handle in RESERVED_HANDLES:
-        refuse(f"@{handle} is taken.", 409)
+        refuse(_("@%(handle)s is taken.") % {"handle": handle}, 409)
     return handle
 
 
@@ -42,7 +45,7 @@ def _timezone(raw) -> str:
     try:
         ZoneInfo(zone)
     except (ZoneInfoNotFoundError, ValueError):
-        refuse("Choose a time zone from the list.")
+        refuse(_("Choose a time zone from the list."))
     return zone[:64]
 
 
@@ -50,7 +53,7 @@ def _profile(user: User, data: dict) -> None:
     if "name" in data:
         name = clean_name(data.get("name") if isinstance(data.get("name"), str) else "")
         if name is None:
-            refuse("Enter your full name.")
+            refuse(_("Enter your full name."))
         user.name = name
     if "title" in data:
         user.title = str(data.get("title") or "").strip()[:120]
@@ -85,7 +88,7 @@ def change_password():
     other apps are signed out; the one asking carries on."""
     data = json_body()
     if not current_user.check_password(clean_auth(data.get("current"))):
-        refuse("Your current password isn't right.", 403)
+        refuse(_("Your current password is not right."), 403)
     new = clean_auth(data.get("new"))
     user = current_user._get_current_object()
     if user.public_key is not None:

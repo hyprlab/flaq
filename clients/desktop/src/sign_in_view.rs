@@ -10,7 +10,8 @@ use crate::servers::{face, label, whereabouts};
 use crate::sign_in::{Cancelled, Found, Mode, SignIn};
 use crate::ui::{field, ghost, mark, primary_button};
 
-const CLOSED: &str = "This server isn't taking new accounts. If you don't have one, ask its admin to add you.";
+const CLOSED: &str =
+    tr_noop!("This server is not taking new accounts. If you do not have one, ask its admin to add you.");
 
 fn title(p: &Palette, text: String) -> Div {
     div()
@@ -28,6 +29,7 @@ fn subtitle(p: &Palette, text: impl Into<SharedString>) -> Div {
 }
 
 impl SignIn {
+    /// `text` is marked with tr_noop!, and is the tab's id as it is.
     fn tab(&self, p: &Palette, mode: Mode, text: &'static str, cx: &mut Context<Self>) -> Stateful<Div> {
         let on = self.mode == mode;
         div()
@@ -43,7 +45,7 @@ impl SignIn {
             .text_color(if on { p.ink } else { p.muted })
             .when(on, |d| d.bg(p.surface).shadow_sm())
             .on_click(cx.listener(move |this, _, _, cx| this.set_mode(mode, cx)))
-            .child(text)
+            .child(tr_dyn!(text))
     }
 
     fn tabs(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
@@ -53,20 +55,22 @@ impl SignIn {
             .p(px(4.))
             .rounded(px(12.))
             .bg(p.hover)
-            .child(self.tab(p, Mode::SignUp, "Create account", cx))
-            .child(self.tab(p, Mode::SignIn, "Sign in", cx))
+            .child(self.tab(p, Mode::SignUp, tr_noop!("Create account"), cx))
+            .child(self.tab(p, Mode::SignIn, tr_noop!("Sign in"), cx))
     }
 
     fn address_step(&self, p: &Palette, card: Div) -> Div {
-        let intro = if self.adding {
-            "Add a server by its address or invite link."
+        let intro = if self.moving.is_some() {
+            tr!("Your new home's address: a Flaq server that takes new accounts, or a Flaq Connect.")
+        } else if self.adding {
+            tr!("Add a server by its address or invite link.")
         } else {
-            "Enter your server's address or invite link."
+            tr!("Enter your server's address or invite link.")
         };
         card.child(div().flex().justify_center().child(mark(44.)))
             .child(title(p, "Flaq".into()))
             .child(subtitle(p, intro))
-            .child(field(p, "SERVER", &self.server))
+            .child(field(p, tr!("Server"), &self.server))
     }
 
     fn account_step(&self, p: &Palette, found: &Found, card: Div, cx: &mut Context<Self>) -> Div {
@@ -75,29 +79,68 @@ impl SignIn {
         let card = card
             .child(div().flex().justify_center().child(face(&name, &found.origin, found.icon.clone(), 56., 16.)))
             .child(title(p, name))
-            .child(subtitle(p, whereabouts(&found.origin)))
-            .when(open, |c| c.child(self.tabs(p, cx)));
+            .child(subtitle(p, self.whereabouts(found)));
+        if self.joining_only() {
+            return card.children(self.join_choice(p, cx));
+        }
+        let card = card.when(open && self.moving.is_none(), |c| c.child(self.tabs(p, cx)));
         let card = match self.mode {
             Mode::SignUp => card
-                .child(field(p, "FULL NAME", &self.name))
-                .child(field(p, "EMAIL", &self.email))
-                .child(field(p, "PASSWORD", &self.password))
-                .child(field(p, "PASSWORD AGAIN", &self.again)),
-            Mode::SignIn => card.child(field(p, "EMAIL", &self.email)).child(field(p, "PASSWORD", &self.password)),
+                .child(field(p, tr!("Full name"), &self.name))
+                .child(field(p, tr!("Email"), &self.email))
+                .child(field(p, tr!("Password"), &self.password))
+                .child(field(p, tr!("Password again"), &self.again)),
+            Mode::SignIn => {
+                card.child(field(p, tr!("Email"), &self.email)).child(field(p, tr!("Password"), &self.password))
+            }
         };
+        let forgot = (found.info.is_home_only() && self.mode == Mode::SignIn).then(|| {
+            ghost(p, "forgot", tr!("Forgot your password?")).on_click(cx.listener(|this, _, _, cx| this.forgot(cx)))
+        });
         card.when(!open && !found.info.registration.is_empty(), |c| {
-            c.child(div().text_size(px(13.5)).text_color(p.muted).child(CLOSED))
+            c.child(div().text_size(px(13.5)).text_color(p.muted).child(tr_dyn!(CLOSED)))
         })
+        .children(forgot.map(|f| div().flex().child(f)))
     }
 
-    fn button_label(&self) -> &'static str {
+    /// With a home this server takes accounts from: join as that account,
+    /// no password needed, or use an account on the server instead.
+    fn join_choice(&self, p: &Palette, cx: &mut Context<Self>) -> Option<Div> {
+        let home = self.joinable()?;
+        let label = if self.busy { tr!("Joining…") } else { tr!("Join as {handle}", handle = home.handle) };
+        let button = primary_button(p, "join-as-home", label, self.busy)
+            .on_click(cx.listener(|this, _, _, cx| this.join_as_home(cx)));
+        let other = ghost(p, "own-account", tr!("Use an account on this server"))
+            .on_click(cx.listener(|this, _, _, cx| this.use_own_account(cx)));
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(12.))
+                .child(subtitle(p, tr!("This server takes accounts from {home}.", home = home.domain)))
+                .child(button)
+                .child(div().flex().justify_center().child(other)),
+        )
+    }
+
+    /// Where the card is: a server's address, or for a Connect that is a
+    /// home, what signing in there is for.
+    fn whereabouts(&self, found: &Found) -> String {
+        if found.info.is_home_only() {
+            let host = whereabouts(&found.origin);
+            return tr!("Your Flaq account at {host}: sign in once, and join servers with it.", host = host);
+        }
+        whereabouts(&found.origin)
+    }
+
+    fn button_label(&self) -> String {
         match (self.found.is_some(), self.mode, self.busy) {
-            (false, _, false) => "Continue",
-            (false, _, true) => "Looking…",
-            (true, Mode::SignIn, false) => "Sign in",
-            (true, Mode::SignIn, true) => "Signing in…",
-            (true, Mode::SignUp, false) => "Create account",
-            (true, Mode::SignUp, true) => "Creating your account…",
+            (false, _, false) => tr!("Continue"),
+            (false, _, true) => tr!("Finding the server…"),
+            (true, Mode::SignIn, false) => tr!("Sign in"),
+            (true, Mode::SignIn, true) => tr!("Signing in…"),
+            (true, Mode::SignUp, false) => tr!("Create account"),
+            (true, Mode::SignUp, true) => tr!("Creating your account…"),
         }
     }
 }
@@ -108,6 +151,7 @@ impl Render for SignIn {
         let button = primary_button(&p, "sign-in", self.button_label(), self.busy)
             .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
         let error = self.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e));
+        let notice = self.notice.clone().map(|n| div().text_size(px(13.5)).text_color(p.muted).child(n));
         let card = div()
             .w(px(400.))
             .flex()
@@ -123,15 +167,16 @@ impl Render for SignIn {
             None => self.address_step(&p, card),
         };
         let back = self.found.is_some().then(|| {
-            ghost(&p, "change-server", "Use another server")
+            ghost(&p, "change-server", tr!("Use another server"))
                 .on_click(cx.listener(|this, _, _, cx| this.change_server(cx)))
         });
         let cancel = self
             .adding
-            .then(|| ghost(&p, "cancel-add", "Cancel").on_click(cx.listener(|_, _, _, cx| cx.emit(Cancelled))));
+            .then(|| ghost(&p, "cancel-add", tr!("Cancel")).on_click(cx.listener(|_, _, _, cx| cx.emit(Cancelled))));
         let card = card
+            .children(notice)
             .children(error)
-            .child(button)
+            .when(!self.joining_only() || self.found.is_none(), |c| c.child(button))
             .child(div().flex().justify_center().gap(px(8.)).children(back).children(cancel));
         div().size_full().flex().items_center().justify_center().child(card)
     }

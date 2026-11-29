@@ -4,6 +4,7 @@
 //! toolbar under the pointer (msgbar.rs).
 
 use flaq_core::conversation::Body;
+use flaq_core::system_line;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, Div, FontWeight, Stateful, div, px, relative, rgb};
 
@@ -40,7 +41,7 @@ fn day_divider(p: &Palette, label: String) -> Div {
 }
 
 /// What stands in for text the app can't show.
-fn stand_in(p: &Palette, text: &'static str) -> Div {
+fn stand_in(p: &Palette, text: String) -> Div {
     div().text_size(px(15.)).line_height(px(22.5)).italic().text_color(p.faint).child(text)
 }
 
@@ -48,8 +49,8 @@ fn thread_summary(ws: &Workspace, row: &Row, p: &Palette) -> Stateful<Div> {
     let m = &row.m;
     let (conv, root, weak) = (m.conversation_id, m.id, ws.weak.clone());
     let faces = m.reply_user_ids.iter().take(4).map(|id| avatar(ws.user(*id), *id, 22.));
-    let count = if m.reply_count == 1 { "1 reply".to_owned() } else { format!("{} replies", m.reply_count) };
-    let when = m.last_reply_at.as_deref().and_then(time::parse).map(|t| format!("Last reply {}", time::ago(&t)));
+    let count = trn!("{n} reply", "{n} replies", m.reply_count);
+    let when = m.last_reply_at.as_deref().and_then(time::parse).map(|t| tr!("Last reply {when}", when = time::ago(&t)));
     div()
         .id(("thread", m.id as u64))
         .flex()
@@ -79,16 +80,20 @@ pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
             let text = body(format!("m{}", row.m.id), &row.blocks, &names, cx);
             if *me { text.italic() } else { text }
         }
-        Body::Locked => stand_in(&p, "This message will appear when another member's app is online to share its key."),
-        Body::Broken => stand_in(&p, "This message couldn't be verified, so it isn't shown."),
-        Body::Deleted => stand_in(&p, "This message was deleted."),
+        Body::Locked => {
+            stand_in(&p, tr!("This message will appear when another member's app is online to share its key."))
+        }
+        Body::Broken => stand_in(&p, tr!("This message could not be verified, so it is not shown.")),
+        Body::Deleted => stand_in(&p, tr!("This message was deleted.")),
         Body::System(text) => div().child(text.clone()),
     }
 }
 
-fn system_line(ws: &Workspace, row: &Row, p: &Palette, cx: &App) -> Div {
-    let name = row.m.user_id.and_then(|id| ws.user(id)).map_or("Someone".to_owned(), |u| u.display_name.clone());
+fn system_line(ws: &Workspace, row: &Row, p: &Palette) -> Div {
+    let name = row.m.user_id.and_then(|id| ws.user(id)).map_or_else(|| tr!("Someone"), |u| u.display_name.clone());
     let when = time::parse(&row.m.created_at).map(|t| time::clock(&t)).unwrap_or_default();
+    let channel = ws.convs.get(&row.m.conversation_id).is_some_and(|c| c.is_channel());
+    let (before, after) = system_line::sentence(&row.m, channel);
     div()
         .flex()
         .items_baseline()
@@ -98,8 +103,9 @@ fn system_line(ws: &Workspace, row: &Row, p: &Palette, cx: &App) -> Div {
         .pl(px(66.))
         .text_size(px(13.5))
         .text_color(p.muted)
+        .children((!before.is_empty()).then(|| div().child(before)))
         .child(div().font_weight(FontWeight::BOLD).text_color(p.ink).child(name))
-        .child(content(ws, row, cx))
+        .child(div().child(after))
         .child(div().ml(px(3.)).text_size(px(12.)).text_color(p.faint).child(when))
 }
 
@@ -136,7 +142,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
                 .text_size(px(15.))
                 .font_weight(FontWeight::BOLD)
                 .text_color(p.ink)
-                .child(ws.user(sender).map_or("Someone".to_owned(), |u| u.display_name.clone())),
+                .child(ws.user(sender).map_or_else(|| tr!("Someone"), |u| u.display_name.clone())),
         )
         .child(div().text_size(px(12.)).text_color(p.faint).child(when));
     let main = div()
@@ -147,7 +153,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         .when(!continued, |d| d.child(head))
         .child(content(ws, row, cx))
         .when(m.edited_at.is_some() && !m.deleted, |d| {
-            d.child(div().text_size(px(12.)).text_color(p.faint).child("(edited)"))
+            d.child(div().text_size(px(12.)).text_color(p.faint).child(tr!("(edited)")))
         })
         .children(crate::message_files::files(ws, row, &p))
         .children(crate::reactions::chips(ws, m, &p))
@@ -184,7 +190,7 @@ pub fn render_row(ws: &Workspace, t: &Timeline, ix: usize, in_thread: bool, cx: 
         day_divider(&p, time::day(date))
     });
     let item = if row.m.kind == "system" {
-        system_line(ws, row, &p, cx).into_any_element()
+        system_line(ws, row, &p).into_any_element()
     } else {
         let continued = row.continues(prev) && divider.is_none() && !(in_thread && ix == 1);
         message(ws, row, continued, in_thread, cx)
@@ -200,7 +206,7 @@ pub fn render_row(ws: &Workspace, t: &Timeline, ix: usize, in_thread: bool, cx: 
             .py(px(6.))
             .text_size(px(12.5))
             .text_color(p.muted)
-            .child(if n == 1 { "1 reply".to_owned() } else { format!("{n} replies") })
+            .child(trn!("{n} reply", "{n} replies", n))
             .child(div().flex_1().h(px(1.)).bg(p.line))
     });
     let last = ix + 1 == t.rows.len();

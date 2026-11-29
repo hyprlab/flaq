@@ -60,6 +60,7 @@ sh = 300
 [tool.flaq.checks.exceptions]
 # "path" (over its line budget), "path:function" (over a function budget) or
 # "path:duplicates" (left out of the duplicate search) = "why".
+"server/flaq/migrations.py:migrate" = "one step per schema change, run in order and kept byte for byte as it shipped, so it grows with each release and can't be split"
 
 [tool.coverage.run]
 source = ["flaq"]

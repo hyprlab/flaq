@@ -12,7 +12,7 @@ use flaq_core::session::sign_in;
 async fn main() {
     let args: Vec<String> = std::env::args().collect();
     let (server, email, password) = (&args[1], &args[2], &args[3]);
-    let (session, _) = sign_in(server, email, password, "smoke test").await.expect("signs in");
+    let session = sign_in(server, email, password, "smoke test").await.expect("signs in").session;
     let boot: Bootstrap = session.client.get("/api/v1/bootstrap").await.expect("bootstrap");
     session.keyring.load_envelopes().await.expect("envelopes");
     println!("signed in as {} ({} conversations)", boot.me.display_name, boot.conversations.len());

@@ -6,6 +6,7 @@
  * blindly would lock everyone out of sign-in. */
 import { api, setBusy } from "./api.js";
 import { formError } from "./dom.js";
+import { _ } from "./i18n.js";
 import { toast, toastError } from "./toast.js";
 
 var tsForm = document.getElementById("ts-form");
@@ -22,7 +23,7 @@ function loadTurnstile() {
       s.onload = function () { resolve(window.turnstile); };
       s.onerror = function () {
         tsScript = null;
-        reject(new Error("Couldn't load Cloudflare's challenge. Check the server's connection."));
+        reject(new Error(_("Could not load Cloudflare's challenge. Check the server's connection.")));
       };
       document.head.appendChild(s);
     });
@@ -33,29 +34,30 @@ function loadTurnstile() {
 // The widget's own failure codes, for the ones an admin can act on.
 function turnstileWidgetError(code) {
   code = String(code || "");
-  if (code.indexOf("1101") === 0) return "Cloudflare doesn't recognize that site key.";
-  if (code === "110200") return "This address isn't in the widget's hostname list. Add " + location.hostname + " to it in the Cloudflare dashboard.";
-  if (code.indexOf("300") === 0 || code.indexOf("600") === 0) return "The challenge failed in this browser (error " + code + "). Try again.";
-  return "The challenge failed to load (error " + code + ").";
+  if (code.indexOf("1101") === 0) return _("Cloudflare does not recognize that site key.");
+  if (code === "110200") return _("This address is not in the widget's hostname list. Add %(host)s to it in the Cloudflare dashboard.", { host: location.hostname });
+  if (code.indexOf("300") === 0 || code.indexOf("600") === 0) return _("The challenge failed in this browser (error %(code)s). Try again.", { code: code });
+  return _("The challenge failed to load (error %(code)s).", { code: code });
 }
 
 function setTurnstileStatus(status) {
   var chip = document.getElementById("ts-chip");
-  chip.textContent = status.on ? "On" : "Off";
+  // Translators: whether Turnstile is turned on.
+  chip.textContent = status.on ? _("On") : _("Off");
   chip.classList.toggle("chip--muted", !status.on);
   document.getElementById("ts-status-text").textContent = status.on
     ? (status.source === "environment"
-        ? "From the TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY environment variables. Keys saved here take over from them."
-        : "The admin console's sign-in shows a challenge.")
-    : "The admin console's sign-in has no challenge.";
+        ? _("From the TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY environment variables. Keys saved here take over from them.")
+        : _("The admin console's sign-in shows a challenge."))
+    : _("The admin console's sign-in has no challenge.");
   document.getElementById("ts-off").hidden = !status.on;
   tsForm.querySelector("#ts-verify .btn-label").textContent =
-    status.on ? "Verify and save the keys" : "Verify and turn on";
+    status.on ? _("Verify and save the keys") : _("Verify and turn on");
   var secret = document.getElementById("ts-secret");
   secret.value = "";
   secret.placeholder = status.secret_hint
-    ? "Saved, ends in " + status.secret_hint + ". Leave empty to keep it."
-    : "From the same widget";
+    ? _("Saved, ends in %(hint)s. Leave empty to keep it.", { hint: status.secret_hint })
+    : _("From the same widget");
   tsForm.setAttribute("data-has-secret", status.secret_hint ? "1" : "0");
 }
 
@@ -83,7 +85,7 @@ function saveKeys(siteKey, secretKey, token) {
       clearTurnstileWidget();
       setTurnstileStatus(data.status);
       setBusy(verifyButton(), false);
-      toast("Turnstile is on");
+      toast(_("Turnstile is on"));
     })
     .catch(function (err) { failed(err.message); });
 }
@@ -99,7 +101,7 @@ function renderChallenge(turnstile, siteKey, secretKey) {
       failed(turnstileWidgetError(code));
       return true;   // handled: don't let the widget retry on its own
     },
-    "expired-callback": function () { failed("The challenge expired. Press the button again."); }
+    "expired-callback": function () { failed(_("The challenge expired. Press the button again.")); }
   });
 }
 
@@ -108,9 +110,9 @@ function onSubmit(e) {
   showTsError("");
   var siteKey = document.getElementById("ts-site").value.trim();
   var secretKey = document.getElementById("ts-secret").value.trim();
-  if (!siteKey) { showTsError("Enter the site key."); return; }
+  if (!siteKey) { showTsError(_("Enter the site key.")); return; }
   if (!secretKey && tsForm.getAttribute("data-has-secret") !== "1") {
-    showTsError("Enter the secret key."); return;
+    showTsError(_("Enter the secret key.")); return;
   }
   setBusy(verifyButton(), true);
   loadTurnstile().then(function (turnstile) {
@@ -128,7 +130,7 @@ if (tsForm) {
     clearTurnstileWidget();
     api("/admin/turnstile/disable").then(function (data) {
       setTurnstileStatus(data.status);
-      toast("Turnstile is off");
+      toast(_("Turnstile is off"));
     }).catch(toastError);
   });
 }

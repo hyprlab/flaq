@@ -49,7 +49,7 @@ pub fn on_escape(el: Div, focus: &FocusHandle, close: impl Fn(&mut Window, &mut 
 /// A titled card with a close button around `body`, on the scrim.
 pub fn frame(
     p: &Palette,
-    title: &'static str,
+    title: impl Into<gpui_kit::SharedString>,
     focus: &FocusHandle,
     close: impl Fn(&mut Window, &mut App) + Clone + 'static,
     body: impl IntoElement,
@@ -64,7 +64,7 @@ pub fn frame(
         .pr(px(12.))
         .border_b_1()
         .border_color(p.line)
-        .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).child(title))
+        .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).child(title.into()))
         .child(
             clickable(iconbtn(p, "dialog-close", "close", 20.), p.hover)
                 .on_click(move |_, window, cx| button(window, cx)),

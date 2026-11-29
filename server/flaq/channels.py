@@ -11,6 +11,7 @@ import re
 from flask_login import current_user
 
 from . import epochs, events, messaging
+from .i18n import N_, _, ngettext
 from .models import Conversation, Membership, User, db, utcnow
 from .serialize import conversation_json
 from .validation import refuse
@@ -23,14 +24,17 @@ def clean_name(raw) -> str:
     """Channel names as Slack has them: lower case, dashes for spaces."""
     name = re.sub(r"\s+", "-", (raw or "").strip().lower().lstrip("#")) if isinstance(raw, str) else ""
     if not NAME_RE.match(name):
-        refuse("Channel names use lower-case letters, numbers, dashes and underscores, up to 80.")
+        refuse(
+            _("Channel names use lower-case letters, numbers, dashes and underscores, up to 80 characters.")
+        )
     return name
 
 
-def id_list(raw, problem: str = "Choose who to add.") -> list[int]:
-    """A list of user ids as the client sends it, or a refusal."""
+def id_list(raw, problem: str = N_("Choose who to add.")) -> list[int]:
+    """A list of user ids as the client sends it, or a refusal with
+    `problem`, a message marked with N_."""
     if not isinstance(raw, list) or not all(type(i) is int for i in raw):
-        refuse(problem)
+        refuse(_(problem))
     return raw
 
 
@@ -41,7 +45,7 @@ def _name_free(name: str, except_id: int | None = None) -> None:
     if except_id:
         clash = clash.filter(Conversation.id != except_id)
     if clash.first() is not None:
-        refuse(f"There is already a channel named #{name}.", 409)
+        refuse(_("There is already a channel named #%(name)s.") % {"name": name}, 409)
 
 
 def conversation_event(conv: Conversation, user_ids=None, kind: str = "conversation.updated") -> None:
@@ -92,7 +96,7 @@ def add_members(conv: Conversation, ids: list[int], announce: bool = True) -> li
         epochs.needed([conv.id], present)
         if announce:
             for uid in added:
-                messaging.post_system(conv, uid, "joined")
+                messaging.post_system(conv, uid, {"type": "joined"})
     return added
 
 
@@ -101,12 +105,12 @@ def remove_member(conv: Conversation, user_id: int, by_self: bool = True) -> Non
     if mine is None:
         return
     if conv.is_default and by_self:
-        refuse(f"Everyone is in #{conv.name}. It can't be left.")
+        refuse(_("Everyone is in #%(name)s. It cannot be left.") % {"name": conv.name})
     db.session.delete(mine)
     conv.needs_rotation = True  # what follows must be sealed under a key they don't hold
     db.session.commit()
     events.to_user(user_id, {"type": "conversation.removed", "conversation_id": conv.id})
-    messaging.post_system(conv, user_id, "left" if by_self else "was removed")
+    messaging.post_system(conv, user_id, {"type": "left" if by_self else "removed"})
     conversation_event(conv)
 
 
@@ -122,12 +126,19 @@ def join_default_channels(user: User) -> None:
 def open_direct(people) -> Conversation:
     """The direct (two people, or yourself) or group conversation of exactly
     these people and the current user, made if it doesn't exist yet."""
-    ids = sorted(set(id_list(people, "Choose who to message.")) | {current_user.id})
+    ids = sorted(set(id_list(people, N_("Choose who to message."))) | {current_user.id})
     if len(ids) > MAX_GROUP:
-        refuse(f"Group messages hold up to {MAX_GROUP} people. Make a private channel instead.")
+        refuse(
+            ngettext(
+                "Group messages hold up to %(n)s person. Create a private channel instead.",
+                "Group messages hold up to %(n)s people. Create a private channel instead.",
+                MAX_GROUP,
+            )
+            % {"n": MAX_GROUP}
+        )
     found = User.query.filter(User.id.in_(ids), User.is_active.is_(True)).count()
     if found != len(ids):
-        refuse("One of those people isn't on this server any more.", 404)
+        refuse(_("One of those people is not on this server anymore."), 404)
     key = ":".join(str(i) for i in ids)
     conv = Conversation.query.filter_by(dm_key=key).first()
     if conv is None:
@@ -153,7 +164,7 @@ def rename(conv: Conversation, raw) -> None:
     _name_free(name, conv.id)
     conv.name = name
     db.session.commit()
-    messaging.post_system(conv, current_user.id, f"renamed the channel to #{name}")
+    messaging.post_system(conv, current_user.id, {"type": "renamed", "name": name})
     conversation_event(conv)
 
 
@@ -164,24 +175,20 @@ def set_text(conv: Conversation, field: str, raw) -> None:
         return
     setattr(conv, field, value)
     db.session.commit()
-    label = {"topic": "topic", "purpose": "description"}[field]
-    noun = "channel" if conv.is_channel else "conversation"
-    said = f"set the {noun} {label}: {value}" if value else f"cleared the {noun} {label}"
-    messaging.post_system(conv, current_user.id, said)
+    kind = {"topic": "topic", "purpose": "description"}[field]
+    messaging.post_system(conv, current_user.id, {"type": kind, "value": value})
     conversation_event(conv)
 
 
 def archive(conv: Conversation, archived: bool) -> None:
     if conv.is_default and archived:
-        refuse(f"#{conv.name} is where everyone is. It can't be archived.")
+        refuse(_("#%(name)s is where everyone is. It cannot be archived.") % {"name": conv.name})
     if archived == (conv.archived_at is not None):
         return
     if not archived:
         conv.archived_at = None
         db.session.commit()
-    messaging.post_system(
-        conv, current_user.id, "archived the channel" if archived else "unarchived the channel"
-    )
+    messaging.post_system(conv, current_user.id, {"type": "archived" if archived else "unarchived"})
     if archived:
         conv.archived_at = utcnow()
         db.session.commit()

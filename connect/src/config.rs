@@ -26,6 +26,9 @@ pub struct Config {
     /// Check addresses inside private networks too: for testing on one
     /// machine or in a lab, never for a Connect on the internet.
     pub probe_private: bool,
+    /// Behind a reverse proxy: take who is asking from the X-Forwarded-For
+    /// it adds, not from the connection, which is the proxy's.
+    pub trust_proxy: bool,
 }
 
 fn addr(name: &str, fallback: &str) -> anyhow::Result<SocketAddr> {
@@ -58,6 +61,7 @@ impl Config {
             download_url: var("CONNECT_DOWNLOAD_URL")
                 .unwrap_or_else(|| "https://github.com/hyprlab/flaq/releases".into()),
             probe_private: var("CONNECT_PROBE_PRIVATE").is_some_and(|v| v == "1"),
+            trust_proxy: var("CONNECT_TRUST_PROXY").is_some_and(|v| v == "1"),
         })
     }
 }

@@ -5,7 +5,7 @@ from flask import Blueprint, current_app, jsonify
 from flask_login import current_user, login_required
 
 from . import conversations, emoji, instance, unreads
-from .commands import COMMANDS
+from .commands import listed as listed_commands
 from .messages import saved_ids
 from .models import User, int_setting
 from .realtime import presence_map
@@ -23,7 +23,7 @@ def bootstrap() -> dict:
         "saved_ids": saved_ids(current_user.id),
         "thread_unreads": unreads.thread_unreads(current_user.id),
         "custom_emoji": emoji.custom_emoji_json(),
-        "commands": [{"name": n, "usage": u, "description": d} for n, u, d in COMMANDS],
+        "commands": listed_commands(),
         "limits": {"upload_mb": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"])},
         "server": instance.server_json(),
     }

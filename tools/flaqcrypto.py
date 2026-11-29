@@ -11,22 +11,47 @@ ciphertext.
     cipher = seal({"text": "hi"}, secret, 3, 1, alice_id, alice, alice_version)
 """
 
-import base64
 import hashlib
 import hmac
+import importlib.util
 import json
 import os
 import re
 import struct
+import sys
 import unicodedata
 from dataclasses import dataclass
+from pathlib import Path
 
-from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature, encode_dss_signature
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+
+def _passports():
+    """server/flaq/passports.py: the server's own module where the server is
+    importable, as in its tests, so there is one copy loaded; otherwise
+    loaded from its file, which needs `cryptography` and nothing of the
+    server, so the tools run where Flask isn't installed."""
+    try:
+        from flaq import passports
+
+        return passports
+    except ImportError:
+        pass
+    if "flaq_passports" not in sys.modules:
+        path = Path(__file__).resolve().parent.parent / "server" / "flaq" / "passports.py"
+        spec = importlib.util.spec_from_file_location("flaq_passports", path)
+        sys.modules["flaq_passports"] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules["flaq_passports"])
+    return sys.modules["flaq_passports"]
+
+
+# The encodings and signatures every format shares, from the server's copy.
+passports = _passports()
+Refused, account_id, b64d, b64e = passports.Refused, passports.account_id, passports.b64d, passports.b64e
+load_public, sign, spki, verify = passports.load_public, passports.sign, passports.spki, passports.verify
 
 CHUNK = 65536
 FILE_MAGIC = b"FLAQE1"
@@ -37,19 +62,7 @@ MARKUP_RE = re.compile(r"<[@#!][^>]*>")
 WORD_RE = re.compile(r"[^\W_]+")
 
 
-class Refused(Exception):
-    """A signature or a ciphertext that doesn't check out."""
-
-
 # ———— encoding and derivation ————
-
-
-def b64e(data: bytes) -> str:
-    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
-
-
-def b64d(text: str) -> bytes:
-    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
 
 
 def hkdf(ikm: bytes, info: str, length: int = 32) -> bytes:
@@ -60,6 +73,11 @@ def derive(password: str, salt: bytes, iterations: int) -> tuple[str, bytes]:
     """(auth, backupk): the sign-in secret as sent, and the backup key."""
     master = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations, 32)
     return b64e(hkdf(master, "flaq/auth")), hkdf(master, "flaq/backup")
+
+
+def list_key(password: str, salt: bytes, iterations: int) -> bytes:
+    """listk, which seals the list of an account's servers (docs/IDENTITY.md)."""
+    return hkdf(hashlib.pbkdf2_hmac("sha256", password.encode(), salt, iterations, 32), "flaq/servers")
 
 
 def _gcm_seal(key: bytes, plain: bytes, aad: bytes) -> tuple[bytes, bytes]:
@@ -75,32 +93,6 @@ def _gcm_open(key: bytes, nonce: bytes, ct: bytes, aad: bytes) -> bytes:
 
 
 # ———— keys and signatures ————
-
-
-def spki(public) -> str:
-    return b64e(
-        public.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
-    )
-
-
-def load_public(text: str):
-    return serialization.load_der_public_key(b64d(text))
-
-
-def sign(private, data: bytes) -> str:
-    r, s = decode_dss_signature(private.sign(data, ec.ECDSA(hashes.SHA256())))
-    return b64e(r.to_bytes(32, "big") + s.to_bytes(32, "big"))
-
-
-def verify(public_text: str, data: bytes, sig: str) -> None:
-    raw = b64d(sig)
-    if len(raw) != 64:
-        raise Refused("bad signature length")
-    der = encode_dss_signature(int.from_bytes(raw[:32], "big"), int.from_bytes(raw[32:], "big"))
-    try:
-        load_public(public_text).verify(der, data, ec.ECDSA(hashes.SHA256()))
-    except InvalidSignature as err:
-        raise Refused("bad signature") from err
 
 
 @dataclass
@@ -280,15 +272,17 @@ def open_file(blob: bytes, filekey: bytes) -> bytes:
 # ———— trust ————
 
 
-def _safety_half(user_id: int, public_key: str, signing_key: str) -> list[str]:
+def _safety_half(account: str, public_key: str, signing_key: str) -> list[str]:
     digest = hashlib.sha256(
-        f"flaq/safety|{user_id}|".encode() + b64d(public_key) + b64d(signing_key)
+        f"flaq/safety|{account}|".encode() + b64d(public_key) + b64d(signing_key)
     ).digest()
     return [f"{int.from_bytes(digest[5 * i : 5 * i + 5], 'big') % 100000:05d}" for i in range(6)]
 
 
-def safety_code(a: tuple[int, str, str], b: tuple[int, str, str]) -> list[str]:
+def safety_code(a: tuple[str, str, str], b: tuple[str, str, str]) -> list[str]:
     """Two people's security code: twelve groups of five digits, the lower
-    user id's half first. Each argument is (user id, ecdh SPKI, signing SPKI)."""
+    account id's half first. Each argument is (account id, ecdh SPKI,
+    signing SPKI); the account id is the same on every server
+    (docs/IDENTITY.md)."""
     first, second = sorted([a, b], key=lambda p: p[0])
     return _safety_half(*first) + _safety_half(*second)

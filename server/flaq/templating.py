@@ -11,7 +11,8 @@ from pathlib import Path
 
 from flask import Flask, current_app, request, url_for
 
-from . import auth, icons, turnstile
+from . import auth, formats, i18n, icons, turnstile
+from .i18n import _
 from .models import utcnow
 from .security import csrf_token
 
@@ -80,22 +81,28 @@ def server_address() -> str:
 def ago(dt: datetime) -> str:
     seconds = int((utcnow() - dt).total_seconds())
     if seconds < 60:
-        return "now"
+        return _("now")
     minutes = seconds // 60
     if minutes < 60:
-        return f"{minutes}m ago"
+        # Translators: minutes ago, abbreviated: 5m ago.
+        return _("%(n)sm ago") % {"n": minutes}
     hours = minutes // 60
     if hours < 24:
-        return f"{hours}h ago"
+        # Translators: hours ago, abbreviated: 3h ago.
+        return _("%(n)sh ago") % {"n": hours}
     days = hours // 24
     if days < 7:
-        return f"{days}d ago"
-    if days < 365:
-        return dt.strftime("%b %-d")
-    return dt.strftime("%b %-d, %Y")
+        # Translators: days ago, abbreviated: 2d ago.
+        return _("%(n)sd ago") % {"n": days}
+    return formats.short_date(dt, year=days >= 365)
 
 
 def init_app(app: Flask, version: str) -> None:
+    i18n.init_app(app)
+
+    # A variable, not app.config[...] inside _(), which the extractor would take for text.
+    tagline = app.config["APP_TAGLINE"]
+
     @app.context_processor
     def inject_globals():
         return {
@@ -103,7 +110,7 @@ def init_app(app: Flask, version: str) -> None:
             "turnstile_site_key": (turnstile.config() or {}).get("site_key", ""),
             "allow_registration": auth.registration_open(),
             "app_name": app.config["APP_NAME"],
-            "app_tagline": app.config["APP_TAGLINE"],
+            "app_tagline": _(tagline),
             "source_url": app.config["SOURCE_URL"],
             "app_version": version,
             # The package name, which is also the container name in compose.
@@ -117,3 +124,4 @@ def init_app(app: Flask, version: str) -> None:
     app.add_template_global(js_import_map)
     app.add_template_global(server_address)
     app.add_template_filter(ago)
+    app.add_template_filter(formats.number, "number")

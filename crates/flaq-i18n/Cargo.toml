@@ -1,0 +1,18 @@
+[package]
+name = "flaq-i18n"
+description = "Flaq's translations for its Rust parts: gettext catalogs (locale/), built in"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# A language per task, for a server answering each request in its asker's.
+tokio = ["dep:tokio"]
+# Dates and numbers in the language messages are shown in.
+formats = ["dep:chrono", "dep:pure-rust-locales"]
+
+[dependencies]
+tokio = { version = "1", default-features = false, features = ["rt"], optional = true }
+chrono = { version = "0.4", default-features = false, features = ["std", "alloc", "unstable-locales"], optional = true }
+pure-rust-locales = { version = "0.8", optional = true }

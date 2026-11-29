@@ -27,6 +27,8 @@ COPY server/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY server/flaq ./flaq
+# The translations, read by flaq/i18n.py (docs/TRANSLATING.md).
+COPY locale ./locale
 COPY server/run.py server/gunicorn.conf.py server/start.sh LICENSE CHANGELOG.md ./
 COPY --from=gate /flaq-gate /usr/local/bin/flaq-gate
 

@@ -7,11 +7,16 @@
 //! address down: gates' addresses live in memory for their connection's life.
 
 mod config;
+mod console;
 mod gates;
+mod homes;
 mod http;
+mod i18n;
 mod names;
+mod pages;
 mod punch;
 mod quic;
+mod stats;
 mod store;
 
 use std::sync::Arc;
@@ -21,6 +26,9 @@ use anyhow::Context;
 use crate::config::Config;
 use crate::gates::Gates;
 use crate::store::Store;
+
+/// The catalog tr! reads: locale/<lang>/LC_MESSAGES/connect.po (docs/TRANSLATING.md).
+const I18N_DOMAIN: &str = "connect";
 
 pub struct Connect {
     pub config: Config,
@@ -34,10 +42,8 @@ pub struct Connect {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    if args.first().is_some_and(|a| a == "names") {
-        // The operator's commands: only the database is needed.
-        let db = std::env::var("CONNECT_DB").unwrap_or_else(|_| "/data/connect.db".into());
-        return names::command(&Store::open(db.as_ref())?, &args[1..]);
+    if let Some(command) = args.first().filter(|a| *a == "names" || *a == "admin") {
+        return operator(command, &args[1..]);
     }
     let config = Config::from_env()?;
     let store = Store::open(&config.db).context("opening the database")?;
@@ -47,8 +53,33 @@ async fn main() -> anyhow::Result<()> {
         .context("a socket to check addresses from")?;
     let connect = Arc::new(Connect { config, store, gates: Gates::default(), endpoint, prober });
     eprintln!("flaq-connect: {} on UDP {}", connect.config.host, connect.config.quic_bind);
+    if let Some(link) = console::first_link(&connect.store, &connect.config.host)? {
+        eprintln!("flaq-connect: no admin yet. Make the first one at {link} (it works once, for a day)");
+    }
     tokio::spawn(quic::serve(connect.clone()));
     tokio::spawn(http::serve(connect.clone()));
     tokio::signal::ctrl_c().await?;
+    Ok(())
+}
+
+/// The operator's commands, run with `docker exec`: only the database is needed.
+fn operator(command: &str, args: &[String]) -> anyhow::Result<()> {
+    let db = std::env::var("CONNECT_DB").unwrap_or_else(|_| "/data/connect.db".into());
+    let store = Store::open(db.as_ref())?;
+    if command == "names" {
+        return names::command(&store, args);
+    }
+    match args {
+        [what] if what == "link" => {
+            let host = std::env::var("CONNECT_HOST").context("CONNECT_HOST, this Connect's host name")?;
+            println!("{}", console::new_link(&store, &host)?);
+        }
+        [what] if what == "list" => {
+            for admin in console::admins(&store) {
+                println!("{}\t{}\tlast signed in {}", admin.email, admin.name, admin.seen_at);
+            }
+        }
+        _ => anyhow::bail!("flaq-connect admin [link | list]: a one-time link that makes an admin, or the admins"),
+    }
     Ok(())
 }

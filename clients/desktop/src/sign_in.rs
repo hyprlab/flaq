@@ -2,12 +2,15 @@
 //! address is asked what it is (`/.well-known/flaq`, docs/CONNECT.md); a
 //! server that takes new accounts offers Create account beside Sign in, one
 //! that doesn't offers Sign in alone. The password never leaves this
-//! computer; only what is derived from it does (flaq_core::session). The
-//! view is sign_in_view.rs.
+//! computer; only what is derived from it does (flaq_core::session). With a
+//! home (docs/IDENTITY.md), a server that takes its accounts offers to join
+//! as that account instead, with no password at all. The view is
+//! sign_in_view.rs.
 
 use std::sync::Arc;
 
 use flaq_core::api::Client;
+use flaq_core::home::{Home, join, move_home};
 use flaq_core::models::ServerInfo;
 use flaq_core::reach::find;
 use flaq_core::session::{Saved, Session, password_problem, sign_in, sign_up};
@@ -17,10 +20,16 @@ use gpui_kit::{Context, Entity, EventEmitter, Image, ImageFormat, Subscription, 
 
 use crate::io::io;
 
-pub struct SignedIn(pub Session, pub Saved);
+/// Signed in: the session, what to keep, the account's home when the
+/// server is one, and whether that is all it is: a Connect, which keeps
+/// accounts but has no conversations.
+pub struct SignedIn(pub Session, pub Saved, pub Option<Home>, pub bool);
 
 /// Adding a server, the person changed their mind.
 pub struct Cancelled;
+
+/// The account moved to a new home: it, and the servers joined from it.
+pub struct Moved(pub Home, pub Vec<(Session, Saved)>);
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Mode {
@@ -50,15 +59,30 @@ pub struct SignIn {
     pub adding: bool,
     /// A server already on the rail, asked about again to sign back in.
     known: bool,
+    /// The account's home, to join servers that take its accounts.
+    pub home: Option<Home>,
+    /// Chose to use an account on the server rather than the home's.
+    pub own_account: bool,
+    /// What happened, said quietly: not an error.
+    pub notice: Option<String>,
+    /// Moving the account away from this home: the new one is being made.
+    pub moving: Option<Home>,
     _subs: Vec<Subscription>,
 }
 
 impl EventEmitter<SignedIn> for SignIn {}
 impl EventEmitter<Cancelled> for SignIn {}
+impl EventEmitter<Moved> for SignIn {}
 
-fn device_name() -> String {
+/// `@name@home` typed where an address goes: the home is asked, and the
+/// handle signed in with.
+fn typed_handle(typed: &str) -> Option<flaq_proto::account::Handle> {
+    typed.starts_with('@').then(|| flaq_proto::account::Handle::parse(typed).ok()).flatten()
+}
+
+pub fn device_name() -> String {
     let host = std::fs::read_to_string("/etc/hostname").ok().map(|h| h.trim().to_owned()).filter(|h| !h.is_empty());
-    format!("Flaq desktop on {}", host.unwrap_or_else(|| std::env::consts::OS.to_owned()))
+    tr!("Flaq desktop on {computer}", computer = host.unwrap_or_else(|| std::env::consts::OS.to_owned()))
 }
 
 impl SignIn {
@@ -71,7 +95,7 @@ impl SignIn {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let input = |placeholder: &'static str, masked: bool, window: &mut Window, cx: &mut Context<Self>| {
+        let input = |placeholder: String, masked: bool, window: &mut Window, cx: &mut Context<Self>| {
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).masked(masked))
         };
         let server_input = cx.new(|cx| {
@@ -81,10 +105,11 @@ impl SignIn {
                 None => state,
             }
         });
-        let name = input("Ada Lovelace", false, window, cx);
-        let email = input("you@example.com", false, window, cx);
-        let password = input("", true, window, cx);
-        let again = input("", true, window, cx);
+        // Translators: an example of a person's full name.
+        let name = input(tr!("Ada Lovelace"), false, window, cx);
+        let email = input("you@example.com".into(), false, window, cx);
+        let password = input(String::new(), true, window, cx);
+        let again = input(String::new(), true, window, cx);
         let subs = [&server_input, &name, &email, &password, &again]
             .map(|input| {
                 cx.subscribe_in(input, window, |this, _, ev: &InputEvent, window, cx| {
@@ -106,6 +131,10 @@ impl SignIn {
             error: None,
             adding,
             known: server.is_some(),
+            home: flaq_core::vault::load().home,
+            own_account: false,
+            notice: None,
+            moving: None,
             _subs: subs,
         };
         if server.is_some() {
@@ -124,15 +153,33 @@ impl SignIn {
             return;
         }
         if self.found.is_none() {
+            let typed = Self::value(&self.server, cx);
+            if typed_handle(&typed).is_some() {
+                self.email.update(cx, |input, cx| input.set_value(typed, window, cx));
+            }
             return self.ask(cx);
+        }
+        if self.joining_only() {
+            return self.join_as_home(cx);
         }
         self.account(window, cx);
     }
 
     /// Back to the address, to try another server.
     pub fn change_server(&mut self, cx: &mut Context<Self>) {
-        (self.found, self.error) = (None, None);
+        (self.found, self.error, self.own_account) = (None, None, false);
         cx.notify();
+    }
+
+    /// An account on the server instead of the home's.
+    pub fn use_own_account(&mut self, cx: &mut Context<Self>) {
+        (self.own_account, self.error) = (true, None);
+        cx.notify();
+    }
+
+    /// Whether the card offers only joining as the home's account.
+    pub fn joining_only(&self) -> bool {
+        self.joinable().is_some() && !self.own_account && self.moving.is_none()
     }
 
     pub fn set_mode(&mut self, mode: Mode, cx: &mut Context<Self>) {
@@ -140,11 +187,15 @@ impl SignIn {
         cx.notify();
     }
 
-    /// Step one: what is at this address?
+    /// Step one: what is at this address? A handle, `@name@home`, asks its
+    /// home, and fills itself in to sign in with.
     fn ask(&mut self, cx: &mut Context<Self>) {
-        let typed = Self::value(&self.server, cx);
+        let mut typed = Self::value(&self.server, cx);
+        if let Some(handle) = typed_handle(&typed) {
+            typed = handle.home;
+        }
         if typed.is_empty() {
-            self.error = Some("Enter your server's address.".into());
+            self.error = Some(tr!("Enter your server's address."));
             return cx.notify();
         }
         (self.busy, self.error) = (true, None);
@@ -165,6 +216,10 @@ impl SignIn {
     }
 
     fn found_server(&mut self, origin: String, info: ServerInfo, cx: &mut Context<Self>) {
+        if self.moving.is_some() && (info.home.is_none() || !info.takes_accounts()) {
+            self.error = Some(tr!("That address does not take new accounts for people to move to."));
+            return;
+        }
         // A server you're signing in to again, or one that takes no one new,
         // starts at Sign in; one you're adding that does, at Create account.
         self.mode = if info.takes_accounts() && !self.known { Mode::SignUp } else { Mode::SignIn };
@@ -187,13 +242,13 @@ impl SignIn {
     fn problem(&self, cx: &Context<Self>) -> Option<String> {
         let (email, password) = (Self::value(&self.email, cx), self.password.read(cx).value().to_string());
         if self.mode == Mode::SignUp && Self::value(&self.name, cx).is_empty() {
-            return Some("Enter your full name.".into());
+            return Some(tr!("Enter your full name."));
         }
         if email.is_empty() {
-            return Some("Enter your email.".into());
+            return Some(tr!("Enter your email."));
         }
         if self.mode == Mode::SignIn {
-            return password.is_empty().then(|| "Enter your password.".into());
+            return password.is_empty().then(|| tr!("Enter your password."));
         }
         password_problem(&password, &self.again.read(cx).value())
     }
@@ -205,11 +260,14 @@ impl SignIn {
             return cx.notify();
         }
         let Some(found) = &self.found else { return };
-        let (server, mode) = (found.origin.clone(), self.mode);
+        let (server, mode, home_only) = (found.origin.clone(), self.mode, found.info.is_home_only());
         let (name, email) = (Self::value(&self.name, cx), Self::value(&self.email, cx));
         let password = self.password.read(cx).value().to_string();
         self.busy = true;
         cx.notify();
+        if let Some(old) = self.moving.clone() {
+            return self.move_to(old, server, [name, email, password], cx);
+        }
         cx.spawn(async move |this, cx| {
             let result = io(async move {
                 match mode {
@@ -221,7 +279,90 @@ impl SignIn {
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match result {
-                    Ok((session, saved)) => cx.emit(SignedIn(session, saved)),
+                    Ok(signed) => cx.emit(SignedIn(signed.session, signed.saved, signed.home, home_only)),
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+impl SignIn {
+    /// The home whose accounts the server found takes, unless it is that home.
+    pub fn joinable(&self) -> Option<&Home> {
+        let found = self.found.as_ref()?;
+        let home = self.home.as_ref()?;
+        let itself = found.info.home.as_ref().is_some_and(|h| h.domain == home.domain);
+        (found.info.accepts(&home.domain) && !itself).then_some(home)
+    }
+
+    /// Joins the server as the home's account: no password.
+    pub fn join_as_home(&mut self, cx: &mut Context<Self>) {
+        let (Some(home), Some(found)) = (self.joinable().cloned(), self.found.as_ref()) else { return };
+        if self.busy {
+            return;
+        }
+        let server = found.origin.clone();
+        (self.busy, self.error) = (true, None);
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let result = io(async move { join(&home, &server, &device_name()).await }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.busy = false;
+                match result {
+                    Ok((session, saved)) => cx.emit(SignedIn(session, saved, None, false)),
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+impl SignIn {
+    /// At a Connect that is a home: a link to set a new password, emailed.
+    pub fn forgot(&mut self, cx: &mut Context<Self>) {
+        let (Some(found), email) = (self.found.as_ref(), Self::value(&self.email, cx)) else { return };
+        if email.is_empty() {
+            self.error = Some(tr!("Enter your email address first."));
+            return cx.notify();
+        }
+        let home = found.origin.clone();
+        (self.busy, self.error, self.notice) = (true, None, None);
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let result = io(async move { flaq_core::session::forgot(&home, &email).await }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.busy = false;
+                match result {
+                    Ok(()) => {
+                        this.notice = Some(tr!(
+                            "If that address has an account here, a link to set a new password is on its way."
+                        ))
+                    }
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+}
+
+impl SignIn {
+    /// Makes the account at the new home, which takes this one's keys, and
+    /// moves the list of servers there (flaq_core::home::move_home).
+    fn move_to(&mut self, old: Home, server: String, [name, email, password]: [String; 3], cx: &mut Context<Self>) {
+        cx.spawn(async move |this, cx| {
+            let result =
+                io(async move { move_home(&old, &server, &name, &email, &password, &device_name()).await }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.busy = false;
+                match result {
+                    Ok((home, joined)) => cx.emit(Moved(home, joined)),
                     Err(err) => this.error = Some(err.message),
                 }
                 cx.notify();

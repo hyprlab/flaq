@@ -34,6 +34,12 @@ pub struct User {
     pub public_key: Option<String>,
     pub signing_key: Option<String>,
     pub keys_version: Option<i64>,
+    /// The permanent account id the security code is made from
+    /// (docs/IDENTITY.md); none from a server too old to send it.
+    pub account: Option<String>,
+    /// For an account from another home: that home, and its name there.
+    pub home: Option<String>,
+    pub home_name: Option<String>,
     // Me only.
     pub email: Option<String>,
     pub theme: Option<String>,
@@ -74,6 +80,14 @@ pub struct Conversation {
     pub membership: Option<Membership>,
     pub current_epoch: i64,
     pub needs_rotation: bool,
+}
+
+impl User {
+    /// What the security code names this person by: the account id, or on
+    /// a server too old to send one, the user id, as codes were made there.
+    pub fn account_label(&self) -> String {
+        self.account.clone().unwrap_or_else(|| self.id.to_string())
+    }
 }
 
 impl Conversation {
@@ -125,7 +139,10 @@ pub struct Message {
     pub broadcast: bool,
     pub kind: String,
     pub cipher: Option<Cipher>,
+    /// A system line in English, for a line from before `event`.
     pub text: String,
+    /// What a system line says happened, for the app to word.
+    pub event: Option<Event>,
     pub mention_all: Option<String>,
     pub mentions: Vec<i64>,
     pub created_at: String,
@@ -137,6 +154,18 @@ pub struct Message {
     pub pinned: bool,
     pub reactions: Vec<Reaction>,
     pub files: Vec<FileInfo>,
+}
+
+/// A channel event: `joined`, `left`, `removed`, `renamed` (with `name`),
+/// `topic` and `description` (with `value`, empty when cleared), `archived`
+/// and `unarchived`.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Event {
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub name: String,
+    pub value: String,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -198,6 +227,9 @@ pub struct UserReply {
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct ServerInfo {
+    /// "connect" for a Flaq Connect that is a home, signed in to for its
+    /// accounts alone; empty for a Messaging Server.
+    pub kind: String,
     pub name: String,
     pub icon_url: Option<String>,
     /// The server's id, from its key (docs/CONNECT.md); empty from a server
@@ -205,11 +237,44 @@ pub struct ServerInfo {
     pub id: String,
     /// "open" when it takes new accounts, "closed" when it doesn't.
     pub registration: String,
+    /// This server as a home for its accounts (docs/IDENTITY.md), if it is one.
+    pub home: Option<HomeInfo>,
+    /// The homes it takes accounts from.
+    pub accounts_from: Option<AccountsFrom>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct HomeInfo {
+    pub domain: String,
+    pub key: String,
+    /// Whether its accounts may join other servers.
+    pub passports: bool,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct AccountsFrom {
+    /// "local", "list" or "any".
+    pub policy: String,
+    pub homes: Vec<String>,
 }
 
 impl ServerInfo {
+    /// A Connect that is a home, not a server to talk on.
+    pub fn is_home_only(&self) -> bool {
+        self.kind == "connect"
+    }
+
     pub fn takes_accounts(&self) -> bool {
         self.registration == "open"
+    }
+
+    /// Whether an account from `domain` may join this server.
+    pub fn accepts(&self, domain: &str) -> bool {
+        self.accounts_from
+            .as_ref()
+            .is_some_and(|a| a.policy == "any" || (a.policy == "list" && a.homes.iter().any(|h| h == domain)))
     }
 }
 
@@ -222,6 +287,12 @@ pub enum WellKnown {
     Connect {
         #[serde(default)]
         version: i64,
+        /// When the Connect keeps accounts (docs/IDENTITY.md): it is a home.
+        #[serde(default)]
+        home: Option<HomeInfo>,
+        /// Whether it takes new accounts now.
+        #[serde(default)]
+        sign_ups: bool,
     },
 }
 

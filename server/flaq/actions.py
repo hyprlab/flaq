@@ -4,6 +4,7 @@ saving for later, and read positions."""
 from flask_login import current_user
 
 from . import events, messaging
+from .i18n import _
 from .models import Membership, Message, Reaction, SavedItem, ThreadFollow, db, utcnow
 from .validation import refuse
 
@@ -14,7 +15,7 @@ MAX_DISTINCT_REACTIONS = 50
 def clean_emoji(raw) -> str:
     emoji = (raw or "").strip() if isinstance(raw, str) else ""
     if not emoji or len(emoji) > MAX_EMOJI_LENGTH or any(c.isspace() for c in emoji):
-        refuse("Choose an emoji.")
+        refuse(_("Choose an emoji."))
     return emoji
 
 
@@ -22,13 +23,13 @@ def react(msg: Message, emoji: str, add: bool) -> None:
     """Add or take back the user's reaction. Doing what is already done is
     not an error: two devices may race."""
     if msg.deleted_at is not None or msg.kind == "system":
-        refuse("That message can't take reactions.")
+        refuse(_("That message cannot take reactions."))
     mine = Reaction.query.filter_by(message_id=msg.id, user_id=current_user.id, emoji=emoji).first()
     if add == (mine is not None):
         return
     if add:
         if len({r.emoji for r in msg.reactions} | {emoji}) > MAX_DISTINCT_REACTIONS:
-            refuse("That message has as many different reactions as it can take.")
+            refuse(_("That message has as many different reactions as it can take."))
         db.session.add(Reaction(message_id=msg.id, user_id=current_user.id, emoji=emoji))
     else:
         db.session.delete(mine)
@@ -48,7 +49,7 @@ def react(msg: Message, emoji: str, add: bool) -> None:
 
 def pin(msg: Message, pinned: bool) -> None:
     if msg.deleted_at is not None or msg.kind == "system":
-        refuse("That message can't be pinned.")
+        refuse(_("That message cannot be pinned."))
     if pinned == (msg.pinned_at is not None):
         return
     msg.pinned_at, msg.pinned_by = (utcnow(), current_user.id) if pinned else (None, None)
@@ -72,7 +73,7 @@ def mark_read(mine: Membership, message_id: int) -> None:
     """Move the read position to message_id: forward to read, back to mark
     unread. Every device of the person follows."""
     if message_id < 0:
-        refuse("That is not a message.")
+        refuse(_("That is not a message."))
     if mine.last_read_id == message_id:
         return
     mine.last_read_id = message_id

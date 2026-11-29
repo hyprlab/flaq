@@ -72,7 +72,7 @@ and a Connect answers:
 {"kind": "connect", "version": 1, "quic_port": 443, "operator": "...", "policy_url": "..."}
 ```
 
-Anything else is "That isn't a Flaq server or a Flaq Connect address." A
+Anything else is "That is not a Flaq server or a Flaq Connect address." A
 Connect URL's path is then resolved to a record (below). In a browser, the
 same Connect URL is an invite page that opens the app (`flaq://join/<id>?via=
 <connect host>#k=<secret>`, the fragment copied by the page's script on the
@@ -247,7 +247,10 @@ the listing changes, and an empty name releases it.
 
 This takes the place of Connect accounts signed in by emailed link: the
 server's key proves who owns a name better than an email address does, and
-a Connect needs no mail server and keeps no accounts.
+a Connect needs no mail server and keeps no accounts. Accounts for people, with a
+Connect as their home, are a separate and optional plan:
+[IDENTITY.md](IDENTITY.md); a Connect that turns them on keeps accounts and
+sends email.
 
 ## Punching through
 
@@ -363,6 +366,29 @@ It is set up by its environment:
 | `CONNECT_OPERATOR`, `CONNECT_POLICY_URL` | Who runs it and its policy, in its `/.well-known/flaq` |
 | `CONNECT_DOWNLOAD_URL` | Where the invite page sends people without the app |
 | `CONNECT_PROBE_PRIVATE` | `1` checks addresses in private networks too: for a test on one machine or in a lab only |
+| `CONNECT_TRUST_PROXY` | `1` behind a reverse proxy: who is asking comes from the last `X-Forwarded-For` address, for the limits on admissions and sign-ins |
+
+### The console
+
+`/admin` is the operator's console: an overview with counts of what
+Connect did by the hour (apps let in or refused, punches), the servers
+listed, online or not, the names, and the settings (`CONNECT_OPERATOR`,
+`CONNECT_POLICY_URL` and `CONNECT_DOWNLOAD_URL` until changed there) and
+admins. It never shows, and Connect never keeps, where a server or an app
+connects from. An admin can remove a listing, which the server's gate sends
+again within minutes, or block a server: its record and names go and its
+gate is turned away. Admins sign in with an email and a password (PBKDF2,
+600,000 rounds); a one-time link makes each admin account, the first one
+written to the log at a start with no admin, the rest from the console or
+`flaq-connect admin link`.
+
+The console's Settings page also turns on home accounts
+([IDENTITY.md](IDENTITY.md#a-connect-as-a-home)) and sets the mail server
+they need, with a test message; its Accounts page lists the people whose
+home it is. For the handles of servers listed by name to work,
+`@ana@anas-place.connect.example`, the Connect needs a wildcard DNS record
+and a certificate that also covers `*.<host>`: it answers
+`/.well-known/flaq` at `<name>.<host>` with the listed server's key.
 
 The gate and the apps trust the system's certificate authorities. For a
 development Connect with a certificate of its own, `FLAQ_CONNECT_ROOTS`

@@ -23,6 +23,7 @@ from sqlalchemy import and_, exists, false, or_, select
 from sqlalchemy.orm import aliased
 
 from . import events
+from .i18n import N_, _
 from .models import Conversation, File, Membership, Message, SearchToken, db
 from .searchquery import Query, conversation_id, parse, time_range, user_id
 from .serialize import conversation_json, message_json
@@ -36,7 +37,7 @@ MAX_GROUP = 5000
 MAX_HASHES = 30000  # every group together, so one search stays one query
 PER_PAGE = 30
 MAX_PAGE = 100
-MALFORMED = "That search is malformed. Reload the page."
+MALFORMED = N_("That search could not be read.")
 
 
 def _mine():
@@ -71,9 +72,9 @@ HAS = {
 def clean_group(group) -> list[str]:
     """One word's hashes, as the app computed them, each once."""
     if not isinstance(group, list) or len(group) > MAX_GROUP:
-        refuse(MALFORMED)
+        refuse(_(MALFORMED))
     if not all(isinstance(t, str) and TOKEN_RE.match(t) for t in group):
-        refuse(MALFORMED)
+        refuse(_(MALFORMED))
     return sorted(set(group))
 
 
@@ -82,9 +83,9 @@ def clean_groups(raw) -> list[list[str]]:
     if raw is None:
         return []
     if not isinstance(raw, list):
-        refuse(MALFORMED)
+        refuse(_(MALFORMED))
     if len(raw) > MAX_GROUPS:
-        refuse("Search for at most ten words at a time.")
+        refuse(_("Search for at most ten words at a time."))
     return [clean_group(g) for g in raw]
 
 
@@ -97,7 +98,7 @@ def read_hashes(data: dict) -> dict:
         "link": clean_group(data.get("link") if data.get("link") is not None else []),
     }
     if sum(map(len, hashes["words"] + hashes["exclude"])) + len(hashes["link"]) > MAX_HASHES:
-        refuse("That search is too long. Search for fewer words.")
+        refuse(_("That search is too long. Search for fewer words."))
     return hashes
 
 

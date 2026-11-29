@@ -40,8 +40,14 @@ pub async fn app(connect: Arc<Connect>, conn: quinn::Connection) {
         Message::Error { error: "Too many attempts. Wait a minute and try again.".into() }
     } else {
         match connect.gates.punch(&id, from, ticket).await {
-            Some(addr) => Message::PunchGo { addr: addr.to_string() },
-            None => Message::Error { error: "The server didn't agree to it, or is offline.".into() },
+            Some(addr) => {
+                crate::stats::count(&connect.store, crate::stats::PUNCHED);
+                Message::PunchGo { addr: addr.to_string() }
+            }
+            None => {
+                crate::stats::count(&connect.store, crate::stats::PUNCH_FAILED);
+                Message::Error { error: "The server didn't agree to it, or is offline.".into() }
+            }
         }
     };
     let _ = send(&mut tx, &reply).await;

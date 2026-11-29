@@ -25,12 +25,14 @@ pub struct Listed {
     pub rows: Vec<Row>,
 }
 
-fn empty_text(view: View) -> &'static str {
+fn empty_text(view: View) -> String {
     match view {
-        View::Threads => "Threads you start or reply to show here.",
-        View::Activity => "Mentions of you and reactions to your messages show here.",
-        View::Search => "Nothing found. Searches look at messages your keys open: words, and the beginnings of words.",
-        _ => "Messages you save show here.",
+        View::Threads => tr!("Threads you start or reply to show here."),
+        View::Activity => tr!("Mentions of you and reactions to your messages show here."),
+        View::Search => {
+            tr!("Nothing found. Search covers the messages you can read and matches whole words and their beginnings.")
+        }
+        _ => tr!("Messages you save show here."),
     }
 }
 
@@ -74,15 +76,14 @@ impl Workspace {
     /// Why it's listed, and the emoji of a reaction, drawn after the words.
     fn why_text(&self, why: &Why) -> (String, Option<String>) {
         let text = match why {
-            Why::Saved => "Saved".into(),
-            Why::Mention => "Mentioned you".into(),
+            Why::Saved => tr!("Saved"),
+            Why::Mention => tr!("Mentioned you"),
             Why::Reaction { emoji, user_id } => {
-                let who = self.user(*user_id).map_or("Someone", |u| u.display_name.as_str());
-                return (format!("{who} reacted"), Some(emoji.clone()));
+                let who = self.user(*user_id).map_or_else(|| tr!("Someone"), |u| u.display_name.clone());
+                return (tr!("{name} reacted", name = who), Some(emoji.clone()));
             }
-            Why::Thread { unread: 0 } => "Thread".into(),
-            Why::Thread { unread: 1 } => "1 new reply".into(),
-            Why::Thread { unread } => format!("{unread} new replies"),
+            Why::Thread { unread: 0 } => tr!("Thread"),
+            Why::Thread { unread } => trn!("{n} new reply", "{n} new replies", *unread),
             Why::Found => String::new(),
         };
         (text, None)
@@ -90,7 +91,7 @@ impl Workspace {
 
     fn listed_message(&self, p: &Palette, row: &Row, reply: bool, cx: &mut Context<Self>) -> Div {
         let sender = row.m.user_id.unwrap_or_default();
-        let name = self.user(sender).map_or("Someone".to_owned(), |u| u.display_name.clone());
+        let name = self.user(sender).map_or_else(|| tr!("Someone"), |u| u.display_name.clone());
         let when = time::parse(&row.m.created_at).map(|t| time::clock(&t)).unwrap_or_default();
         div()
             .flex()
@@ -192,7 +193,10 @@ impl Workspace {
 
     pub fn render_found(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         if self.searched.is_none() {
-            let hint = "Type what to find and press Enter. Words match their beginnings too; from:, in:, has:, before:, after: and on: narrow it.";
+            // Translators: from:, in:, has:, before:, after: and on: are typed as they are, in any language.
+            let hint = tr!(
+                "Type what to find and press Enter. Words match their beginnings too; from:, in:, has:, before:, after: and on: narrow it."
+            );
             return div().p(px(14.)).text_color(p.muted).child(hint);
         }
         self.render_list(p, View::Search, "", cx)
@@ -200,7 +204,7 @@ impl Workspace {
 
     pub fn render_list(&self, p: &Palette, view: View, typed: &str, cx: &mut Context<Self>) -> Div {
         let Some(listing) = &self.listing else {
-            return div().p(px(14.)).text_color(p.muted).child("Loading…");
+            return div().p(px(14.)).text_color(p.muted).child(tr!("Loading…"));
         };
         let says = |row: &Row| matches!(&row.body, Body::Text { text, .. } if text.to_lowercase().contains(typed));
         let cards: Vec<_> = listing
@@ -210,7 +214,7 @@ impl Workspace {
             .map(|(ix, item)| self.listed_card(p, ix, item, cx).into_any_element())
             .collect();
         let empty = cards.is_empty().then(|| {
-            let text = if typed.is_empty() { empty_text(view) } else { "Nothing matches." };
+            let text = if typed.is_empty() { empty_text(view) } else { tr!("Nothing matches.") };
             div().p(px(14.)).text_color(p.muted).child(text)
         });
         div().flex().flex_col().gap(px(10.)).pt(px(4.)).children(cards).children(empty)

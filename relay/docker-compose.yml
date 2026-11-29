@@ -1,0 +1,36 @@
+# Flaq Relay: carries the packets of servers whose admins turned on Hide my
+# home address, so the apps see the relay's address instead of the home's
+# (docs/CONNECT.md#the-relay). docs/INSTALL.md#flaq-relay walks through it.
+#
+#   mkdir flaq-relay && cd flaq-relay
+#   curl -O https://raw.githubusercontent.com/hyprlab/flaq/main/relay/docker-compose.yml
+#   curl -o .env https://raw.githubusercontent.com/hyprlab/flaq/main/relay/.env.example
+#   # edit .env, put the certificate in ./certs, then:
+#   docker compose up -d
+name: flaq-relay
+
+services:
+  relay:
+    # IMAGE_TAG=beta follows the beta channel; a version (1.4.0) pins one.
+    image: hyprlab/flaq-relay:${IMAGE_TAG:-latest}
+    container_name: flaq-relay
+    # The relay hands each server a UDP port of its own on the machine's
+    # public address, so it uses the host's network: RELAY_PUBLIC must be an
+    # address on one of the machine's own network interfaces.
+    network_mode: host
+    environment:
+      - RELAY_PUBLIC=${RELAY_PUBLIC:?set RELAY_PUBLIC in .env}
+      - RELAY_BIND=0.0.0.0:${RELAY_PORT:-7443}
+      - RELAY_PORTS=${RELAY_PORTS:-40000-40999}
+      - RELAY_KEYS=${RELAY_KEYS:?set RELAY_KEYS in .env}
+      - RELAY_CERT=/certs/fullchain.pem
+      - RELAY_KEY=/certs/privkey.pem
+    volumes:
+      # The certificate for the relay's host name, readable by uid 1000.
+      - ./certs:/certs:ro
+      # Each access key's traffic this month.
+      - relay-data:/data
+    restart: unless-stopped
+
+volumes:
+  relay-data:

@@ -2,11 +2,18 @@
 //! in docs/ENCRYPTION.md, byte for byte as `tools/flaqcrypto.py` does it, and
 //! the client for the API in docs/API.md.
 
+#[macro_use]
+extern crate flaq_i18n;
+
+/// The catalog this crate's messages are in, the desktop app's (docs/TRANSLATING.md).
+const I18N_DOMAIN: &str = "desktop";
+
 pub mod api;
 pub mod conversation;
 pub mod emoji;
 pub mod envelope;
 pub mod file;
+pub mod home;
 pub mod identity;
 pub mod keyring;
 pub mod lists;
@@ -21,6 +28,7 @@ pub mod safety;
 pub mod search;
 pub mod session;
 pub mod socket;
+pub mod system_line;
 pub mod trust;
 pub mod uploads;
 pub mod vault;

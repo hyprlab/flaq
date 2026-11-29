@@ -41,7 +41,7 @@ def test_me_and_shrug_are_the_apps_to_carry_out(app):
     (ada,) = team(app, 1)
     general = ada.channel("general")["id"]
     for name in ("me", "shrug", "/Me"):
-        assert "isn't a command" in error(ada, general, f"/{name} waves")
+        assert "is not a command" in error(ada, general, f"/{name} waves")
     root = ada.say(general, "root")
     reply = ada.say(general, "nods", kind="me", thread_id=root["id"])
     assert (reply["thread_id"], reply["kind"], reply["text"]) == (root["id"], "me", "nods")
@@ -52,10 +52,10 @@ def test_unknown_commands(app):
     (ada,) = team(app, 1)
     general = ada.channel("general")["id"]
     assert error(ada, general, "/frobnicate now") == (
-        "/frobnicate isn't a command. To send it as a message, start it with a space."
+        "/frobnicate is not a command. To send it as a message, start it with a space."
     )
     for body in ({"name": None}, {"name": 5, "args": ["x"]}, {}):
-        assert "isn't a command" in ada.refused("POST", f"/api/v1/conversations/{general}/commands", body)
+        assert "is not a command" in ada.refused("POST", f"/api/v1/conversations/{general}/commands", body)
     assert ok(ada, general, "/MUTE")["command"] == "mute"
 
 
@@ -107,7 +107,7 @@ def test_join_and_leave(app):
     assert grace.channel("team")["id"] == team_id
     assert ok(grace, team_id, "/leave") == {"ok": True, "command": "leave"}
     assert ok(grace, general, f"/join <#{team_id}>")["conversation_id"] == team_id
-    assert "can't be left" in error(grace, general, "/leave")
+    assert "cannot be left" in error(grace, general, "/leave")
     ada.ok("POST", "/api/v1/channels", {"name": "hidden", "private": True})
     assert error(grace, general, "/join hidden") == "There is no public channel by that name."
     assert error(grace, general, "/join #nope") == "There is no public channel by that name."
@@ -133,9 +133,9 @@ def test_mute_toggles(app):
 def test_away_toggles(app):
     (ada,) = team(app, 1)
     general = ada.channel("general")["id"]
-    assert ok(ada, general, "/away")["notice"] == "You're set away."
+    assert ok(ada, general, "/away")["notice"] == "You are set away."
     assert me(app, ada).away is True
-    assert ok(ada, general, "/away")["notice"] == "You're active."
+    assert ok(ada, general, "/away")["notice"] == "You are active."
     assert me(app, ada).away is False
 
 

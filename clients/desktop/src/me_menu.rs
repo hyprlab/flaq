@@ -1,7 +1,8 @@
 //! The menu from your name in the sidebar's foot: your face,
 //! name and presence; setting or clearing your status; away or active;
-//! pausing notifications; and the way to your profile, the app's
-//! preferences and, for an admin, the server's admin console.
+//! pausing notifications; and the way to your account's settings on this
+//! server and, for an admin, the server's admin console. The app's own
+//! settings are the gear at the rail's foot, not here.
 
 use chrono::{Duration, Local, NaiveTime};
 use flaq_core::models::UserReply;
@@ -15,7 +16,7 @@ use crate::palette::{Palette, palette};
 use crate::status_dialog::StatusDialog;
 use crate::time;
 use crate::ui::{avatar, clickable, icon, presence};
-use crate::workspace::{OpenAppSettings, Workspace};
+use crate::workspace::Workspace;
 
 /// Minutes until 9:00 tomorrow, and that time as shown.
 fn tomorrow_morning() -> (i64, String) {
@@ -106,7 +107,11 @@ impl Workspace {
                             .truncate()
                             .child(self.me.display_name.clone()),
                     )
-                    .child(div().text_size(px(13.5)).text_color(p.muted).child(if away { "Away" } else { "Active" })),
+                    .child(div().text_size(px(13.5)).text_color(p.muted).child(if away {
+                        tr!("Away")
+                    } else {
+                        tr!("Active")
+                    })),
             )
     }
 
@@ -117,7 +122,7 @@ impl Workspace {
         } else {
             crate::emoji::glyph(s.emoji.clone(), 16.).into_any_element()
         };
-        let text = if s.text.is_empty() { "Set a status…".to_owned() } else { s.text.clone() };
+        let text = if s.text.is_empty() { tr!("Set a status…") } else { s.text.clone() };
         clickable(div().id("me-status"), p.hover)
             .flex()
             .items_center()
@@ -138,13 +143,13 @@ impl Workspace {
     fn pause_options(&self, p: &Palette, paused: bool, cx: &mut Context<Self>) -> Vec<Stateful<Div>> {
         let (morning, at) = tomorrow_morning();
         let mut choices: Vec<(&'static str, String, Option<i64>)> = vec![
-            ("pause-30", "30 minutes".into(), Some(30)),
-            ("pause-60", "1 hour".into(), Some(60)),
-            ("pause-120", "2 hours".into(), Some(120)),
-            ("pause-morning", format!("Until tomorrow, {at}"), Some(morning)),
+            ("pause-30", tr!("30 minutes"), Some(30)),
+            ("pause-60", tr!("1 hour"), Some(60)),
+            ("pause-120", tr!("2 hours"), Some(120)),
+            ("pause-morning", tr!("Until tomorrow, {time}", time = at), Some(morning)),
         ];
         if paused {
-            choices.insert(0, ("pause-resume", "Resume notifications".into(), None));
+            choices.insert(0, ("pause-resume", tr!("Resume notifications"), None));
         }
         choices
             .into_iter()
@@ -170,8 +175,8 @@ impl Workspace {
         let me = &self.me;
         let paused_until = me.dnd_until.as_deref().and_then(time::parse).filter(|t| *t > Local::now());
         let pause_label = match paused_until {
-            Some(t) => format!("Paused until {}", time::clock(&t)),
-            None => "Pause notifications".into(),
+            Some(t) => tr!("Paused until {time}", time = time::clock(&t)),
+            None => tr!("Pause notifications"),
         };
         let away = me.away;
         let pause = option(p, "me-pause", if paused_until.is_some() { "bell-off" } else { "bell" }, pause_label)
@@ -181,7 +186,7 @@ impl Workspace {
                 cx.notify();
             }));
         let admin = me.is_admin.then(|| {
-            option(p, "me-admin", "admin", "Server admin".into()).on_click(cx.listener(|this, _, _, cx| {
+            option(p, "me-admin", "admin", tr!("Server admin")).on_click(cx.listener(|this, _, _, cx| {
                 this.close_me_menu(cx);
                 this.open_admin(cx);
             }))
@@ -193,7 +198,7 @@ impl Workspace {
             .child(self.head(p))
             .child(self.status_button(p, cx))
             .when(!me.status.text.is_empty() || !me.status.emoji.is_empty(), |d| {
-                d.child(option(p, "me-clear-status", "close", "Clear status".into()).on_click(
+                d.child(option(p, "me-clear-status", "close", tr!("Clear status")).on_click(
                     cx.listener(|this, _, _, cx| {
                         this.put_me("/api/v1/me/status", json!({"emoji": "", "text": ""}), cx)
                     }),
@@ -205,7 +210,7 @@ impl Workspace {
                     p,
                     "me-away",
                     if away { "tick" } else { "moon" },
-                    if away { "Set yourself active" } else { "Set yourself away" }.into(),
+                    if away { tr!("Set yourself active") } else { tr!("Set yourself away") },
                 )
                 .on_click(
                     cx.listener(move |this, _, _, cx| this.put_me("/api/v1/me/away", json!({"away": !away}), cx)),
@@ -214,14 +219,10 @@ impl Workspace {
             .child(pause)
             .when(pause_open, |d| d.children(self.pause_options(p, paused_until.is_some(), cx)))
             .child(separator(p))
-            .child(option(p, "me-profile", "account", "Profile".into()).on_click(cx.listener(|this, _, window, cx| {
-                this.close_me_menu(cx);
-                this.open_settings(window, cx);
-            })))
-            .child(option(p, "me-preferences", "settings", "Preferences".into()).on_click(cx.listener(
-                |this, _, _, cx| {
+            .child(option(p, "me-settings", "settings", tr!("Account settings")).on_click(cx.listener(
+                |this, _, window, cx| {
                     this.close_me_menu(cx);
-                    cx.emit(OpenAppSettings);
+                    this.open_settings(window, cx);
                 },
             )))
             .children(admin)

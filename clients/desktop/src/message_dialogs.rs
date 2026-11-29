@@ -73,7 +73,7 @@ impl EditMessage {
             return;
         }
         if typed.is_empty() && self.files.is_empty() {
-            self.form.error = Some("A message needs some text. To remove it, delete it instead.".into());
+            self.form.error = Some(tr!("A message needs some text. To remove it, delete it instead."));
             return cx.notify();
         }
         (self.form.busy, self.form.error) = (true, None);
@@ -106,9 +106,10 @@ impl Render for EditMessage {
         let p = palette(cx);
         let close = closer(cx);
         let cancel =
-            ghost(&p, "edit-cancel", "Cancel").on_click(cx.listener(|_, _, _, cx| cx.emit(DialogEvent::Close)));
-        let save = primary_button(&p, "edit-save", if self.form.busy { "Saving…" } else { "Save" }, self.form.busy)
-            .on_click(cx.listener(|this, _, _, cx| this.save(cx)));
+            ghost(&p, "edit-cancel", tr!("Cancel")).on_click(cx.listener(|_, _, _, cx| cx.emit(DialogEvent::Close)));
+        let save =
+            primary_button(&p, "edit-save", if self.form.busy { tr!("Saving…") } else { tr!("Save") }, self.form.busy)
+                .on_click(cx.listener(|this, _, _, cx| this.save(cx)));
         let body = div()
             .flex()
             .flex_col()
@@ -124,7 +125,7 @@ impl Render for EditMessage {
             )
             .children(error(&p, &self.form))
             .child(buttons(div().child(cancel), save));
-        frame(&p, "Edit message", &self.focus, close, body)
+        frame(&p, tr!("Edit message"), &self.focus, close, body)
     }
 }
 
@@ -175,8 +176,8 @@ impl Render for DeleteMessage {
             let _ = this.update(cx, |_, cx| cx.emit(DialogEvent::Close));
         };
         let cancel =
-            ghost(&p, "delete-cancel", "Cancel").on_click(cx.listener(|_, _, _, cx| cx.emit(DialogEvent::Close)));
-        let label = if self.form.busy { "Deleting…" } else { "Delete" };
+            ghost(&p, "delete-cancel", tr!("Cancel")).on_click(cx.listener(|_, _, _, cx| cx.emit(DialogEvent::Close)));
+        let label = if self.form.busy { tr!("Deleting…") } else { tr!("Delete") };
         let delete = primary_button(&p, "delete-confirm", label, self.form.busy)
             .bg(p.danger)
             .on_click(cx.listener(|this, _, _, cx| this.delete(cx)));
@@ -184,9 +185,9 @@ impl Render for DeleteMessage {
             .flex()
             .flex_col()
             .gap(px(16.))
-            .child(div().text_size(px(15.)).child("Delete this message for everyone? This can't be undone."))
+            .child(div().text_size(px(15.)).child(tr!("Delete this message for everyone? This cannot be undone.")))
             .children(error(&p, &self.form))
             .child(buttons(div().child(cancel), delete));
-        frame(&p, "Delete message", &self.focus, close, body)
+        frame(&p, tr!("Delete message"), &self.focus, close, body)
     }
 }

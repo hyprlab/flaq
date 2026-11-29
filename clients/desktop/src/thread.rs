@@ -31,7 +31,7 @@ impl Workspace {
         }
         self.thread = Some(Thread { conv_id, root_id, timeline: Timeline::new(), following: false });
         self.thread_composer.update(cx, |c, cx| {
-            c.set_placeholder("Reply…".into(), cx);
+            c.set_placeholder(tr!("Reply…"), cx);
             c.focus(window, cx);
         });
         let (client, keyring) = (self.client.clone(), self.keyring.clone());
@@ -118,7 +118,7 @@ impl Workspace {
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(p.muted)
             .on_click(cx.listener(|this, _, _, cx| this.toggle_follow(cx)))
-            .child(if thread.following { "Following" } else { "Follow" });
+            .child(if thread.following { tr!("Following") } else { tr!("Follow") });
         let close = clickable(iconbtn(&p, "thread-close", "close", 20.), p.hover)
             .on_click(cx.listener(|this, _, window, cx| this.close_thread(window, cx)));
         let head = div()
@@ -135,7 +135,7 @@ impl Workspace {
                     .flex_col()
                     .flex_1()
                     .min_w_0()
-                    .child(div().text_size(px(16.)).font_weight(FontWeight::BOLD).child("Thread"))
+                    .child(div().text_size(px(16.)).font_weight(FontWeight::BOLD).child(tr!("Thread")))
                     .child(div().text_size(px(12.5)).text_color(p.muted).truncate().child(title)),
             )
             .child(follow)

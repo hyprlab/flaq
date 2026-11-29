@@ -11,8 +11,11 @@ import os
 import secrets
 from pathlib import Path
 
+from .i18n import N_
+
 BASE_DIR = Path(__file__).resolve().parent.parent
-TAGLINE = "Private messaging on your own server, end-to-end encrypted."
+# Translated where it is shown (templating.py), unless APP_TAGLINE replaces it.
+TAGLINE = N_("Private messaging on your own server, end-to-end encrypted.")
 
 
 def write_once(path: Path, data: bytes) -> bytes:

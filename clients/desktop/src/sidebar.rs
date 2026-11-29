@@ -94,9 +94,9 @@ impl Workspace {
                 .text_size(px(14.))
                 .font_weight(FontWeight::MEDIUM)
                 .child(icon(icon_name, 18., p.muted))
-                .child(name)
+                .child(tr_dyn!(name))
         });
-        let section = |title: &'static str, id: &'static str, cx: &mut Context<Self>| {
+        let section = |title: String, id: &'static str, cx: &mut Context<Self>| {
             let add = clickable(iconbtn(&p, id, "plus", 17.), p.hover).size(px(26.)).on_click(cx.listener(
                 move |this, _, window, cx| {
                     if id == "new-channel" { this.open_new_channel(window, cx) } else { this.open_new_dm(window, cx) }
@@ -120,9 +120,9 @@ impl Workspace {
             .mx(px(-10.))
             .px(px(10.))
             .child(div().flex().flex_col().gap(px(2.)).children(views))
-            .child(section("Channels", "new-channel", cx))
+            .child(section(tr!("Channels"), "new-channel", cx))
             .children(channels.into_iter().map(|c| self.conversation_row(c, cx)))
-            .child(section("Direct messages", "new-dm", cx))
+            .child(section(tr!("Direct messages"), "new-dm", cx))
             .children(dms.into_iter().map(|c| self.conversation_row(c, cx)));
         div()
             .w(px(276.))
@@ -222,10 +222,6 @@ impl Workspace {
                     .on_click(cx.listener(|this, _, window, cx| this.toggle_me_menu(window, cx)))
                     .child(face)
                     .child(meta),
-            )
-            .child(
-                clickable(iconbtn(&p, "settings", "settings", 20.), p.hover)
-                    .on_click(cx.listener(|this, _, window, cx| this.open_settings(window, cx))),
             )
             .child(
                 clickable(iconbtn(&p, "sign-out", "sign-out", 20.), p.hover)

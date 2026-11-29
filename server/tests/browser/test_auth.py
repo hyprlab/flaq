@@ -22,7 +22,7 @@ def wizard_account(page):
     page.fill("#wiz-password", "password1")
     page.fill("#wiz-confirm", "password2")
     step.get_by_role("button", name="Continue").click()
-    expect(page.locator("#wiz-error-1")).to_have_text("Passwords don't match.")
+    expect(page.locator("#wiz-error-1")).to_have_text("Passwords do not match.")
     page.fill("#wiz-confirm", "password1")
     step.get_by_role("button", name="Continue").click()
     expect(page.locator("#wiz-error-1")).to_be_hidden()

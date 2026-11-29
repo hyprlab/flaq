@@ -2,11 +2,14 @@
    sets `entry` (admin.js, e2e-auth.js, wizard.js) and gets that module and
    what it imports, preloaded; a page without one runs no script. #}
 <!doctype html>
-<html lang="en" data-theme-pref="{{ current_user.theme if current_user.is_authenticated else 'system' }}">
+<html lang="{{ language()|replace('_', '-') }}" data-theme-pref="{{ current_user.theme if current_user.is_authenticated else 'system' }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="csrf" content="{{ csrf_token() }}">
+  {# The page's language for its scripts (i18n.js); English needs none. #}
+  {% set catalog = js_catalog() %}
+  {% if catalog %}<script type="application/json" id="i18n">{{ catalog|tojson }}</script>{% endif %}
   <meta name="theme-color" content="#EFEFEF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
   <title>{% block title %}{{ app_name }}{% endblock %}</title>

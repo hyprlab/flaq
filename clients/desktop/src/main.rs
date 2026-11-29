@@ -1,6 +1,12 @@
 //! Flaq for the desktop, drawn natively with GPUI, on the same API and end-to-end encryption (docs/API.md,
 //! docs/ENCRYPTION.md).
 
+#[macro_use]
+extern crate flaq_i18n;
+
+/// The catalog the app's text is in (docs/TRANSLATING.md).
+const I18N_DOMAIN: &str = "desktop";
+
 mod app;
 mod app_connects;
 mod app_settings;
@@ -11,6 +17,7 @@ mod composer_files;
 mod dialog;
 mod emoji;
 mod emoji_picker;
+mod home_sync;
 mod io;
 mod lists_view;
 mod live;
@@ -48,6 +55,8 @@ use gpui_kit::{AppContext, Bounds, TitlebarOptions, WindowBounds, WindowDecorati
 
 fn main() {
     flaq_core::api::set_user_agent(concat!("Flaq-Desktop/", env!("CARGO_PKG_VERSION")).into());
+    // The computer's language, for the app's text and the servers' answers.
+    flaq_i18n::set_language(&flaq_i18n::system_language());
     gpui_kit::application().with_assets(assets::Assets).run(|cx| {
         gpui_kit::init(cx);
         assets::load_fonts(cx);

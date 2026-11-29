@@ -13,6 +13,7 @@ import hmac
 
 from flask import current_app
 
+from .i18n import _
 from .validation import refuse
 
 AUTH_LENGTH = 43  # 32 bytes, unpadded base64url
@@ -47,7 +48,7 @@ def clean_auth(raw) -> str:
     as is (an outdated app) is refused, never hashed."""
     auth = raw.strip() if isinstance(raw, str) else ""
     if len(auth) != AUTH_LENGTH or not all(c.isalnum() or c in "-_" for c in auth):
-        refuse("This app is out of date. Reload the page.", 400)
+        refuse(_("This app is out of date. Please update it."), 400)
     return auth
 
 

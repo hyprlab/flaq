@@ -168,7 +168,7 @@ def test_before_setup_everything_goes_to_the_wizard(client, method, url):
 )
 def test_before_setup_the_apps_are_told_so(client, method, url):
     resp = getattr(client, method)(url)
-    assert resp.status_code == 503 and "isn't set up yet" in resp.get_json()["error"]
+    assert resp.status_code == 503 and "is not set up yet" in resp.get_json()["error"]
 
 
 def test_before_setup_static_files_and_health_are_served(client):

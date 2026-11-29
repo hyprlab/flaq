@@ -152,14 +152,16 @@ pub struct Trust {
 
 impl Keyring {
     /// The security code with a person, from their newest identity as the
-    /// server lists it now, and what was noticed about their keys.
-    pub async fn trust_in(&self, user_id: i64) -> ApiResult<Trust> {
+    /// server lists it now, and what was noticed about their keys. `accounts`
+    /// is (mine, theirs), as `User::account_label` gives them.
+    pub async fn trust_in(&self, user_id: i64, accounts: (&str, &str)) -> ApiResult<Trust> {
         let history = self.history(user_id, true).await?;
-        let them = history.iter().max_by_key(|k| k.version).ok_or_else(|| ApiError::new("They have no keys yet."))?;
+        let them =
+            history.iter().max_by_key(|k| k.version).ok_or_else(|| ApiError::new(tr!("They have no keys yet.")))?;
         let me = self.identity();
         let (mine, signing) = (me.public_key(), me.signing_key());
-        let a = Person { id: self.user_id, public_key: &mine, signing_key: &signing };
-        let b = Person { id: user_id, public_key: &them.public_key, signing_key: &them.signing_key };
+        let a = Person { id: accounts.0, public_key: &mine, signing_key: &signing };
+        let b = Person { id: accounts.1, public_key: &them.public_key, signing_key: &them.signing_key };
         let code = safety_code(&a, &b)?;
         let pins = self.pins.lock().unwrap();
         let joined = code.concat();

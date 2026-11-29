@@ -68,7 +68,7 @@ def test_a_password_sent_as_is_is_refused(stranger):
         "/admin/login", json={"username": "admin@example.com", "auth": "password1"}, headers={"X-CSRF": token}
     )
     assert resp.status_code == 400
-    assert resp.get_json()["error"] == "This app is out of date. Reload the page."
+    assert resp.get_json()["error"] == "This app is out of date. Please update it."
 
 
 def test_a_plain_form_post_says_javascript_is_needed(stranger):

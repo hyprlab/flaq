@@ -1,0 +1,24 @@
+{# What Connect is doing: counts only, never which server or app. #}
+{% extends "shell.html" %}
+{% block page %}
+    <dl class="admin-stats">
+      {% for label, value in tiles %}
+      <div class="admin-stat"><dt>{{ label }}</dt><dd>{{ value|number }}</dd></div>
+      {% endfor %}
+    </dl>
+
+    <p class="setting-label setting-label--spaced">{{ _("The last day, and the last week") }}</p>
+    <dl class="admin-facts">
+      {% for label, day, week in activity %}
+      {# Translators: after the last day's count, the same count for the last week. #}
+      <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ day|number }} <span class="connect-week">· {{ ngettext("%(num)s this week", "%(num)s this week", week, num=week|number) }}</span></dd></div>
+      {% endfor %}
+    </dl>
+
+    <p class="setting-label setting-label--spaced">{{ _("This Connect") }}</p>
+    <dl class="admin-facts">
+      {% for label, value in facts %}
+      <div class="admin-fact"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+    </dl>
+{% endblock %}

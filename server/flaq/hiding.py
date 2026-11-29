@@ -9,6 +9,7 @@ import re
 
 from flask import Blueprint, jsonify
 
+from .i18n import _
 from .models import get_setting, set_setting
 from .security import admin_required
 from .validation import json_body, refuse
@@ -41,15 +42,15 @@ def save():
     if "addr" in data:
         addr = str(data["addr"] or "").strip().lower().removeprefix("https://").rstrip("/")
         if addr and not ADDR_RE.match(addr):
-            refuse("Give the relay's address as its host and port, such as relay.example.com:7443.")
+            refuse(_("Give the relay's address as its host and port, such as relay.example.com:7443."))
         set_setting("relay_addr", addr)
     if data.get("key"):
         key = str(data["key"]).strip()
         if len(key) > 200:
-            refuse("That access key is too long.")
+            refuse(_("That access key is too long."))
         set_setting("relay_key", key)
     if "on" in data:
         if data["on"] and not (get_setting("relay_addr") and get_setting("relay_key")):
-            refuse("Enter the relay's address and the access key its operator gave you first.")
+            refuse(_("Enter the relay's address and the access key its operator gave you first."))
         set_setting("relay_on", "1" if data["on"] else "0")
     return jsonify(relay=state_json())

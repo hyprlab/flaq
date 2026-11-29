@@ -7,6 +7,7 @@ from flask import Blueprint, Response, abort, jsonify, request
 from flask_login import current_user, login_required
 
 from . import account, people_status
+from .i18n import _
 from .models import User, db
 from .realtime import presence_map
 from .serialize import me_json, user_json
@@ -36,7 +37,7 @@ def status():
     data = json_body()
     minutes = data.get("minutes")
     if minutes is not None and (not isinstance(minutes, int) or minutes < 0):
-        refuse("Choose when the status clears.")
+        refuse(_("Choose when the status clears."))
     user = people_status.set_status(str(data.get("emoji") or ""), str(data.get("text") or ""), minutes)
     return jsonify(user=me_json(user))
 
@@ -52,7 +53,7 @@ def away():
 def dnd():
     minutes = json_body().get("minutes")
     if minutes is not None and not isinstance(minutes, int):
-        refuse("Choose for how long.")
+        refuse(_("Choose for how long."))
     return jsonify(user=me_json(people_status.set_dnd(minutes)))
 
 
@@ -93,7 +94,7 @@ def uploaded_image() -> bytes:
     upload = request.files.get("file")
     data = upload.read(MAX_AVATAR_BYTES + 1) if upload else b""
     if not data or len(data) > MAX_AVATAR_BYTES:
-        refuse("Choose an image of up to 10 MB.")
+        refuse(_("Choose an image of up to 10 MB."))
     return square_webp(data)
 
 
@@ -104,7 +105,7 @@ def square_webp(data: bytes, size: int = AVATAR_SIZE) -> bytes:
     try:
         img = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        refuse("That isn't an image Flaq can read. Try a PNG, JPEG, GIF or WebP.")
+        refuse(_("That is not an image Flaq can read. Try a PNG, JPEG, GIF or WebP."))
     img = ImageOps.fit(img.convert("RGBA"), (size, size), Image.LANCZOS)
     out = io.BytesIO()
     img.save(out, "WEBP", quality=88)

@@ -16,6 +16,7 @@ pub fn hint(p: &Palette, text: impl Into<SharedString>) -> Div {
 }
 
 /// A section's row in the rail; the caller makes it `clickable` or `unbuilt`.
+/// `text` is marked with tr_noop!, and is the row's id as it is.
 pub fn nav_row(p: &Palette, text: &'static str, icon_name: &'static str, active: bool) -> Stateful<Div> {
     div()
         .id(text)
@@ -30,7 +31,7 @@ pub fn nav_row(p: &Palette, text: &'static str, icon_name: &'static str, active:
         .text_color(if active { p.ink } else { p.muted })
         .when(active, |d| d.bg(p.selected))
         .child(icon(icon_name, 18., p.muted))
-        .child(text)
+        .child(tr_dyn!(text))
 }
 
 /// The rail, headed by `title` and, smaller, `subtitle`; the caller adds the rows.
@@ -61,7 +62,7 @@ pub fn rail(p: &Palette, title: String, subtitle: Option<String>) -> Div {
 
 /// The chosen section: its title, a refusal to show over it, and its body.
 pub struct Pane {
-    pub title: &'static str,
+    pub title: String,
     pub error: Option<String>,
     pub body: Div,
 }

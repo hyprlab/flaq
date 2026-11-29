@@ -2,17 +2,22 @@
 only. Every route is behind ``admin_required``, which checks before the view
 looks anything up."""
 
+import secrets
+
 from flask import Blueprint, current_app, jsonify
 from flask_login import current_user
 from sqlalchemy import func
 
-from . import connect, epochs, events, people_status
+from . import connect, epochs, events, home, joining, passports, people_status
+from .formats import file_size
+from .i18n import N_, _
 from .models import ApiToken, Conversation, File, Membership, Message, User, db, set_setting
 from .models.base import iso
 from .passwords import clean_auth
 from .security import admin_required
 from .serialize import user_json
 from .validation import (
+    EMAIL_TAKEN,
     bounded_int,
     check,
     clean_email,
@@ -25,17 +30,10 @@ from .validation import (
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 INSTANCE_SETTINGS = {
-    # key: (lowest, highest, how the error names it)
-    "worker_minutes": (0, 1440, "The background interval"),
-    "max_upload_mb": (1, 4096, "The largest upload"),
+    # key: (lowest, highest, how the error names it; bounded_int translates it)
+    "worker_minutes": (0, 1440, N_("The background interval")),
+    "max_upload_mb": (1, 4096, N_("The largest upload")),
 }
-
-
-def file_size(n: int) -> str:
-    """Bytes as a person reads them: 0 MB, 12.4 MB, 3.1 GB."""
-    if n >= 1024**3:
-        return f"{n / 1024**3:.1f} GB"
-    return f"{round(n / 1024**2, 1):g} MB"
 
 
 def stats() -> dict:
@@ -53,7 +51,8 @@ def stats() -> dict:
 def person_json(user: User, messages: int = 0) -> dict:
     """A row of the people list: the public profile, the email, and more."""
     data = user_json(user)
-    data.update(email=user.username, created_at=iso(user.created_at), messages=messages)
+    email = f"@{user.home_name}@{user.home}" if user.home else user.username
+    data.update(email=email, created_at=iso(user.created_at), messages=messages)
     return data
 
 
@@ -93,20 +92,39 @@ def registration():
 @admin_required
 def create_user():
     data = json_body()
+    if data.get("handle"):
+        return _add_from_elsewhere(data)
     username = clean_email(data.get("username"))
     check(email_problem(username))
     auth = clean_auth(data.get("auth"))  # the admin's page derived it from the password they chose
     if User.find(username):
-        refuse("An account with that email already exists.", 409)
+        refuse(_(EMAIL_TAKEN), 409)
     user = User.create(username, auth, name=clean_name(data.get("name")), is_admin=bool(data.get("is_admin")))
     people_status.publish_user(user)
     return jsonify(ok=True, id=user.id, user=person_json(user))
 
 
+def _add_from_elsewhere(data: dict):
+    """Someone from another home, by handle, so a server not taking new
+    accounts lets them join: their first passport fills in the rest."""
+    try:
+        name, domain = passports.parse_handle(data["handle"])
+    except passports.Refused:
+        refuse(_("Give a handle such as @ana@connect.flaq.dev."))
+    if User.query.filter_by(home=domain, home_name=name).first():
+        refuse(_("@%(name)s@%(home)s is already here.") % {"name": name, "home": domain}, 409)
+    user = User(username=f"{secrets.token_hex(8)}@passport", handle=User.free_handle(name), home=domain)
+    user.home_name, user.name, user.password_hash, user.kdf_salt = name, clean_name(data.get("name")), "!", ""
+    db.session.add(user)
+    db.session.commit()
+    return jsonify(ok=True, id=user.id, user=person_json(user))
+
+
 def _someone_else(user_id: int, refusal: str) -> User:
+    """The user, unless it is the admin asking; `refusal` is marked with N_."""
     user = db.get_or_404(User, user_id)
     if user.id == current_user.id:
-        refuse(refusal)
+        refuse(_(refusal))
     return user
 
 
@@ -118,6 +136,8 @@ def reset_password(user_id):
     old key backup without the old password, so the identity goes too: the
     next sign-in makes a new one, and other members' apps share keys with it."""
     user = db.get_or_404(User, user_id)
+    if user.home:
+        refuse(_("Only their home, %(home)s, can reset their password.") % {"home": user.home})
     user.set_password(clean_auth(json_body().get("auth")))
     user.forget_identity()
     ApiToken.query.filter_by(user_id=user.id).delete()
@@ -126,10 +146,35 @@ def reset_password(user_id):
     return jsonify(ok=True)
 
 
+@bp.post("/homes")
+@admin_required
+def homes():
+    """{policy, homes, may_leave}: which homes this server takes accounts
+    from, and whether its own may join other servers (docs/IDENTITY.md)."""
+    data = json_body()
+    if "policy" in data:
+        if data["policy"] not in joining.POLICIES:
+            refuse(_("Choose which homes to take accounts from."))
+        set_setting("accept_homes", data["policy"])
+    if "homes" in data:
+        found = [h.lower().removeprefix("https://").rstrip("/") for h in str(data["homes"] or "").split()]
+        bad = next((h for h in found if not passports.home_ok(h)), None)
+        if bad:
+            refuse(_("%(home)s is not a host name, such as connect.flaq.dev.") % {"home": bad})
+        set_setting("accept_list", " ".join(dict.fromkeys(found)))
+    if "may_leave" in data:
+        set_setting("accounts_may_leave", "1" if data["may_leave"] else "0")
+    return jsonify(homes=homes_json())
+
+
+def homes_json() -> dict:
+    return joining.accepts_json() | {"may_leave": home.may_leave()}
+
+
 @bp.post("/users/<int:user_id>/toggle-admin")
 @admin_required
 def toggle_admin(user_id):
-    user = _someone_else(user_id, "You can't change your own admin status.")
+    user = _someone_else(user_id, N_("You cannot change your own admin status."))
     user.is_admin = not user.is_admin
     db.session.commit()
     people_status.publish_user(user)
@@ -141,7 +186,7 @@ def toggle_admin(user_id):
 def set_active(user_id):
     """Deactivate or reactivate. A deactivated account can't sign in, its
     apps are signed out, and its messages stay, as in Slack."""
-    user = _someone_else(user_id, "You can't deactivate your own account.")
+    user = _someone_else(user_id, N_("You cannot deactivate your own account."))
     user.is_active = bool(json_body().get("active"))
     if not user.is_active:
         ApiToken.query.filter_by(user_id=user.id).delete()

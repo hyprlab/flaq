@@ -45,9 +45,9 @@ impl EventEmitter<DialogEvent> for Members {}
 impl Workspace {
     /// The security code with one person.
     pub fn open_security(&mut self, user_id: i64, window: &mut Window, cx: &mut Context<Self>) {
-        let name = self.user(user_id).map_or_else(|| "this person".to_owned(), |u| u.display_name.clone());
-        let keyring = self.keyring.clone();
-        let view = cx.new(|cx| SecurityCode::new(keyring, user_id, name, cx));
+        let name = self.user(user_id).map_or_else(|| tr!("this person"), |u| u.display_name.clone());
+        let (keyring, accounts) = (self.keyring.clone(), self.accounts(user_id));
+        let view = cx.new(|cx| SecurityCode::new(keyring, user_id, name, accounts, cx));
         self.show_dialog(view, window, cx);
     }
 
@@ -63,6 +63,12 @@ impl Workspace {
 }
 
 impl Workspace {
+    /// (mine, theirs): what the security code with `them` names each by.
+    pub fn accounts(&self, them: i64) -> (String, String) {
+        let theirs = self.user(them).map_or_else(|| them.to_string(), |u| u.account_label());
+        (self.me.account_label(), theirs)
+    }
+
     /// The other person in the direct message `conv_id`, if it is one.
     pub fn dm_partner(&self, conv_id: i64) -> Option<i64> {
         let conv = self.convs.get(&conv_id).filter(|c| c.kind == "dm")?;
@@ -73,9 +79,9 @@ impl Workspace {
     /// their direct message opens.
     pub fn check_trust(&mut self, conv_id: i64, cx: &mut Context<Self>) {
         let Some(them) = self.dm_partner(conv_id) else { return };
-        let keyring = self.keyring.clone();
+        let (keyring, ids) = (self.keyring.clone(), self.accounts(them));
         cx.spawn(async move |this, cx| {
-            let _ = io(async move { keyring.trust_in(them).await }).await;
+            let _ = io(async move { keyring.trust_in(them, (&ids.0, &ids.1)).await }).await;
             let _ = this.update(cx, |_, cx| cx.notify());
         })
         .detach();
@@ -86,14 +92,17 @@ impl Workspace {
     pub fn trust_banner(&self, p: &Palette, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
         let them = self.dm_partner(self.active?)?;
         let (changed, renewed) = self.keyring.flags(them);
-        let name = self.user(them).map_or("This person", |u| u.display_name.as_str());
+        let name = self.user(them).map_or_else(|| tr!("This person"), |u| u.display_name.clone());
         let (text, color) = if changed {
             (
-                format!("{name}'s keys changed in a way that isn't expected. Check your security code with them."),
+                tr!(
+                    "{name}'s keys changed in a way that is not expected. Check your security code with them.",
+                    name = name
+                ),
                 p.danger,
             )
         } else if renewed {
-            (format!("{name}'s security code changed, usually because their password was reset."), p.muted)
+            (tr!("{name}'s security code changed, usually because their password was reset.", name = name), p.muted)
         } else {
             return None;
         };
@@ -143,7 +152,7 @@ impl Members {
         cx: &mut Context<Self>,
     ) -> Self {
         people.sort_by_key(|u| u.display_name.to_lowercase());
-        let query = cx.new(|cx| InputState::new(window, cx).placeholder("Add someone by name or @handle"));
+        let query = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("Add someone by name or @handle")));
         let sub = cx.subscribe_in(&query, window, |_, _, _: &InputEvent, _, cx| cx.notify());
         let focus = cx.focus_handle();
         let mut this = Self { client, keyring, conv, me, people, listed: None, query, error: None, focus, _sub: sub };
@@ -238,11 +247,11 @@ impl Members {
         let (id, me) = (m.user.id, m.user.id == self.me.id);
         let changed = !me && self.keyring.flags(id).0;
         let part = if m.role == "owner" {
-            "Owner"
+            tr!("Owner")
         } else if m.user.is_admin {
-            "Admin"
+            tr!("Admin")
         } else {
-            ""
+            String::new()
         };
         let button = |name: &'static str, glyph: &'static str| {
             clickable(div().id((name, id as u64)), p.hover)
@@ -260,7 +269,7 @@ impl Members {
         let out = (removable && !me).then(|| {
             button("remove", "close").on_click(cx.listener(move |this, _, w, cx| this.change(id, false, w, cx)))
         });
-        let name = if me { format!("{} (you)", m.user.display_name) } else { m.user.display_name.clone() };
+        let name = if me { tr!("{name} (you)", name = m.user.display_name) } else { m.user.display_name.clone() };
         div()
             .flex()
             .items_center()
@@ -290,17 +299,17 @@ impl Render for Members {
         let adders: Vec<_> = self.offered(cx).into_iter().map(|u| self.adder(&p, u, cx).into_any_element()).collect();
         let rows: Vec<_> = match &self.listed {
             Some(list) => list.iter().map(|m| self.row(&p, m, removable, cx).into_any_element()).collect(),
-            None => vec![div().px(px(10.)).text_color(p.muted).child("Loading…").into_any_element()],
+            None => vec![div().px(px(10.)).text_color(p.muted).child(tr!("Loading…")).into_any_element()],
         };
         let body = div()
             .flex()
             .flex_col()
             .gap(px(12.))
             .when(self.can_add(), |d| {
-                d.child(field(&p, "ADD PEOPLE", &self.query)).child(div().flex().flex_col().children(adders))
+                d.child(field(&p, tr!("Add people"), &self.query)).child(div().flex().flex_col().children(adders))
             })
             .children(self.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e)))
             .child(div().flex().flex_col().children(rows));
-        frame(&p, "Members", &self.focus, closer(cx), body)
+        frame(&p, tr!("Members"), &self.focus, closer(cx), body)
     }
 }

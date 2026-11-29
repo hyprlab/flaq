@@ -1,0 +1,13 @@
+/* What Connect's console adds to the Messaging Server's stylesheets. */
+.connect-form { display: grid; gap: 14px; max-width: 520px; }
+.connect-form .field .hint { display: block; margin-top: 6px; }
+.connect-form + .setting-label, .connect-note + .setting-label { margin-top: 28px; }
+.connect-note { margin-top: 12px; }
+.connect-week { color: var(--muted); font-weight: 500; }
+.connect-me { padding: 6px 12px; font-size: 12.5px; color: var(--muted); }
+.manage-title code, .manage-sub code { font-family: var(--mono); font-size: .92em; }
+.manage-title { flex-wrap: wrap; }
+.person-actions { gap: 6px; }
+/* The server's people list indents actions under an avatar; these rows have none. */
+@media (max-width: 700px) { .person-actions { padding-left: 0; } .person-actions .btn:first-child { margin-left: 0; } }
+.connect-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }

@@ -1,45 +1,49 @@
 {% extends "admin/base.html" %}
-{% block lede %}<p class="admin-lede">Changes save as you make them.</p>{% endblock %}
+{% block lede %}<p class="admin-lede">{{ _("Changes save as you make them.") }}</p>{% endblock %}
 {% block page %}
-    <p class="setting-label">This server</p>
+    <p class="setting-label">{{ _("This server") }}</p>
     <div class="server-identity">
       <span class="server-icon" id="server-icon">
         {%- if server.icon_url %}<img src="{{ server.icon_url }}" alt="">{% else %}{{ server.name[:1] | upper }}{% endif -%}
       </span>
       <div class="server-identity-body">
         <label class="field">
-          <span class="field-label">Server name</span>
+          <span class="field-label">{{ _("Server name") }}</span>
           <input id="server-name" maxlength="60" required value="{{ server.name }}">
         </label>
         <div class="profile-photo-actions">
           <label class="btn btn--ghost btn--xs profile-upload">
-            {{ icon("camera") }}<span id="server-icon-label">Upload an icon</span>
+            {{ icon("camera") }}<span id="server-icon-label">{{ _("Upload an icon") }}</span>
             <input type="file" id="server-icon-file" accept="image/png,image/jpeg,image/gif,image/webp" class="visually-hidden">
           </label>
-          <button type="button" class="btn btn--ghost btn--xs" id="server-icon-remove" {% if not server.icon_url %}hidden{% endif %}>Remove</button>
+          <button type="button" class="btn btn--ghost btn--xs" id="server-icon-remove" {% if not server.icon_url %}hidden{% endif %}>{{ _("Remove") }}</button>
         </div>
       </div>
     </div>
-    <p class="hint">The apps show these to tell your servers apart: the desktop app lists each server
-      it's signed in to by its icon. PNG, JPEG, GIF or WebP, up to 10 MB, cropped to a square.</p>
-    <p class="setting-label setting-label--spaced">Sign-up</p>
+    <p class="hint">{{ _("The apps show these to tell your servers apart: the desktop app lists "
+      "each server it is signed in to by its icon. PNG, JPEG, GIF or WebP, up "
+      "to 10 MB, cropped to a square.") }}</p>
+    <p class="setting-label setting-label--spaced">{{ _("Sign-up") }}</p>
     <label class="check pref-row">
       <input type="checkbox" id="reg-open" {{ 'checked' if allow_registration }}>
-      <span><b>Open registration</b> Anyone who can reach this server can create an account in the
-        {{ app_name }} app, at <code>{{ server_address() }}</code>. Off, people sign in only with an account
-        added on the People page.</span>
+      {% set address %}<code>{{ server_address() }}</code>{% endset %}
+      <span><b>{{ _("Open sign-up") }}</b> {{ _("Anyone who can reach this server can create an "
+        "account in the %(app)s app, at %(address)s. When "
+        "it is off, only people added on the People page "
+        "can sign in.", app=app_name, address=address) }}</span>
     </label>
-    <p class="setting-label setting-label--spaced">Limits</p>
+    <p class="setting-label setting-label--spaced">{{ _("Limits") }}</p>
     <div class="inst-grid">
       <label class="field">
-        <span class="field-label">Largest upload (MB)</span>
+        <span class="field-label">{{ _("Largest upload (MB)") }}</span>
         <input type="number" id="inst-upload" min="1" max="4096" step="1" value="{{ inst_upload }}">
       </label>
       <label class="field">
-        <span class="field-label">Background work every (minutes)</span>
+        <span class="field-label">{{ _("Background work every (minutes)") }}</span>
         <input type="number" id="inst-worker" min="0" max="1440" step="1" value="{{ inst_worker }}">
       </label>
     </div>
-    <p class="hint">Background work clears statuses whose time is up and removes files that were
-      uploaded but never sent. 0 pauses it; a change takes effect after the current wait.</p>
+    <p class="hint">{{ _("Background work clears statuses whose time is up and removes files that "
+      "were uploaded but never sent. 0 turns it off. A change takes effect "
+      "after the current wait.") }}</p>
 {% endblock %}

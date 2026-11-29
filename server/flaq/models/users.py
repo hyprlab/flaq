@@ -39,6 +39,14 @@ class User(UserMixin, db.Model):
     signing_key = db.Column(db.Text)
     key_backup = db.Column(db.Text)
     keys_version = db.Column(db.Integer, nullable=False, default=0)
+    # Accounts across servers (docs/IDENTITY.md): the account's permanent id,
+    # from its first signing key; for an account from another home, that
+    # home's domain and its name there (both null for this server's own).
+    account_id = db.Column(db.String(26), unique=True, index=True)
+    home = db.Column(db.String(260))
+    home_name = db.Column(db.String(40))
+    # This server's own accounts: the sealed list of the servers each is on.
+    server_list = db.Column(db.Text)
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
     is_active = db.Column(db.Boolean, default=True, nullable=False)  # False: deactivated
     avatar = db.Column(db.LargeBinary)  # a 256px WebP, or none for initials
@@ -135,6 +143,8 @@ class ApiToken(db.Model):
     name = db.Column(db.String(120), default="", nullable=False)  # the device, as the app names it
     # What the app proves to reach the server through Flaq Connect (docs/CONNECT.md).
     route_secret = db.Column(db.String(64), default="", nullable=False)
+    # An account from another home: when its passport ends, unless renewed.
+    expires_at = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
     last_used_at = db.Column(db.DateTime)
 
@@ -169,4 +179,16 @@ class UserKey(db.Model):
     version = db.Column(db.Integer, nullable=False)
     public_key = db.Column(db.Text, nullable=False)
     signing_key = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class KnownHome(db.Model):
+    """Each home this server has taken an account from, with the key it
+    signed with the first time: a home answering later with another key is
+    refused (docs/IDENTITY.md)."""
+
+    __tablename__ = "known_homes"
+
+    domain = db.Column(db.String(260), primary_key=True)
+    key = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)

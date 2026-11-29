@@ -33,6 +33,12 @@ def user_json(u: User) -> dict:
         # until the person's first sign-in (docs/ENCRYPTION.md).
         "public_key": u.public_key,
         "signing_key": u.signing_key,
+        # Accounts across servers (docs/IDENTITY.md): the permanent id the
+        # security code is made from, and for an account from another home,
+        # that home and the account's name there.
+        "account": u.account_id,
+        "home": u.home,
+        "home_name": u.home_name,
         "keys_version": u.keys_version,
     }
 
@@ -124,6 +130,7 @@ def message_json(m: Message) -> dict:
         # A person's message is ciphertext; only system lines have text.
         "cipher": None if deleted or not m.cipher else json.loads(m.cipher),
         "text": "" if deleted else m.text,
+        "event": json.loads(m.event) if m.event and not deleted else None,
         "mention_all": m.mention_all,
         "mentions": [] if deleted else sorted(r.user_id for r in m.mention_rows),
         "created_at": iso(m.created_at),

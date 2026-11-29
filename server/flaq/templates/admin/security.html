@@ -1,47 +1,73 @@
 {% extends "admin/base.html" %}
 {% block page %}
     <p class="setting-label">Cloudflare Turnstile</p>
-    <p class="hint">Adds a Cloudflare challenge to the admin console's sign-in page,
-      which stops most automated password guessing. The apps' sign-in and sign-up
-      can't show it, so they are limited by attempts from each address instead. It needs a
-      free widget from the <a class="link" href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">Cloudflare dashboard</a>
-      with this site's hostname in its list.</p>
+    {% set dashboard %}<a class="link" href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">{{ _("Cloudflare dashboard") }}</a>{% endset %}
+    <p class="hint">{{ _("Adds a Cloudflare challenge to the admin console's sign-in page, which "
+      "stops most automated password guessing. The apps' sign-in and sign-up "
+      "cannot show it, so they are limited by attempts from each address "
+      "instead. It needs a free widget from the %(dashboard)s with this site's "
+      "hostname in its list.", dashboard=dashboard) }}</p>
 
     <div class="ts-status" id="ts-status">
-      <span class="chip {{ '' if turnstile.on else 'chip--muted' }}" id="ts-chip">{{ 'On' if turnstile.on else 'Off' }}</span>
+      {# Translators: whether Turnstile is turned on. #}
+      <span class="chip {{ '' if turnstile.on else 'chip--muted' }}" id="ts-chip">{{ _("On") if turnstile.on else _("Off") }}</span>
       <span class="hint" id="ts-status-text">
-        {%- if turnstile.source == 'environment' %}From the TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY environment variables. Keys saved here take over from them.
-        {%- elif turnstile.on %}The admin console's sign-in shows a challenge.
-        {%- else %}The admin console's sign-in has no challenge.{% endif -%}
+        {%- if turnstile.source == 'environment' %}{{ _("From the TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY environment variables. Keys saved here take over from them.") }}
+        {%- elif turnstile.on %}{{ _("The admin console's sign-in shows a challenge.") }}
+        {%- else %}{{ _("The admin console's sign-in has no challenge.") }}{% endif -%}
       </span>
     </div>
 
     <form id="ts-form" class="stack" autocomplete="off"
           data-on="{{ '1' if turnstile.on else '0' }}" data-has-secret="{{ '1' if turnstile.secret_hint else '0' }}">
       <label class="field">
-        <span class="field-label">Site key</span>
+        <span class="field-label">{{ _("Site key") }}</span>
         <input id="ts-site" value="{{ turnstile.site_key }}" spellcheck="false" maxlength="200" placeholder="0x4AAAAAAA…">
       </label>
       <label class="field">
-        <span class="field-label">Secret key</span>
+        <span class="field-label">{{ _("Secret key") }}</span>
         <input id="ts-secret" type="password" spellcheck="false" maxlength="200"
-               placeholder="{{ 'Saved, ends in ' ~ turnstile.secret_hint ~ '. Leave empty to keep it.' if turnstile.secret_hint else 'From the same widget' }}">
+               placeholder="{{ _("Saved, ends in %(hint)s. Leave empty to keep it.", hint=turnstile.secret_hint) if turnstile.secret_hint else _("From the same widget") }}">
       </label>
       <div class="ts-challenge" id="ts-challenge" hidden>
-        <p class="hint">Complete the challenge. It proves the keys belong together
-          and work on this address before anyone is asked to pass it.</p>
+        <p class="hint">{{ _("Complete the challenge. It proves the keys belong together "
+          "and work on this address before anyone is asked to pass it.") }}</p>
         <div id="ts-widget"></div>
       </div>
       <p class="form-error" id="ts-error" hidden></p>
       <div class="ts-actions">
         <button class="btn btn--primary" type="submit" id="ts-verify">
-          <span class="btn-label">{{ 'Verify and save the keys' if turnstile.on else 'Verify and turn on' }}</span>
-          <span class="btn-busy" hidden>Checking…</span>
+          <span class="btn-label">{{ _("Verify and save the keys") if turnstile.on else _("Verify and turn on") }}</span>
+          <span class="btn-busy" hidden>{{ _("Checking…") }}</span>
         </button>
-        <button class="btn btn--ghost" type="button" id="ts-off" {% if not turnstile.on %}hidden{% endif %}>Turn off</button>
+        <button class="btn btn--ghost" type="button" id="ts-off" {% if not turnstile.on %}hidden{% endif %}>{{ _("Turn off") }}</button>
       </div>
     </form>
 
-    <p class="hint ts-recovery">Locked out of sign-in anyway? On the server,
-      <code>docker exec {{ app_package }} flask turnstile off</code> turns it off.</p>
+    {% set command %}<code>docker exec {{ app_package }} flask turnstile off</code>{% endset %}
+    <p class="hint ts-recovery">{{ _("Locked out of sign-in anyway? On the server, %(command)s turns it off.", command=command) }}</p>
+
+    <p class="setting-label setting-label--spaced">{{ _("Accounts from other servers") }}</p>
+    <p class="hint">{{ _("People with an account on another Flaq server, or on a Flaq Connect, can join this "
+      "server with it, signing in once at their home. Sign-up still decides who may join: when it is off, "
+      "add them by handle on the People page.") }}</p>
+    {% for value, label in [("local", _("This server's own accounts only")),
+                            ("list", _("These homes too")),
+                            ("any", _("Any Flaq home"))] %}
+    <label class="check pref-row">
+      <input type="radio" name="homes-policy" value="{{ value }}" {{ 'checked' if homes.policy == value }}>
+      <span><b>{{ label }}</b></span>
+    </label>
+    {% endfor %}
+    <label class="field" id="homes-list-field" {% if homes.policy != 'list' %}hidden{% endif %}>
+      <span class="field-label">{{ _("Homes, one per line") }}</span>
+      <textarea id="homes-list" rows="3" spellcheck="false" placeholder="connect.flaq.dev">{{ homes.homes|join("\n") }}</textarea>
+    </label>
+
+    <label class="check pref-row">
+      <input type="checkbox" id="homes-leave" {{ 'checked' if homes.may_leave }}>
+      <span><b>{{ _("Let this server's accounts join other servers") }}</b>
+        {%- if homes.domain %} {{ _("Their handles end in @%(domain)s.", domain=homes.domain) }}
+        {%- else %} {{ _("This server has no domain for handles yet: set PUBLIC_URL, or list it on Flaq Connect with a name.") }}{% endif %}</span>
+    </label>
 {% endblock %}

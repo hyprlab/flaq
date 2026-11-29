@@ -1,0 +1,41 @@
+{# Every listed server, with removing a listing and blocking a server. #}
+{% extends "shell.html" %}
+{% from "macros.html" import action, search %}
+{% block page %}
+{% if servers %}{{ search("servers", _("Search by id or name")) }}{% endif %}
+    <ul class="manage-list" id="servers">
+      {% for s in servers %}
+      <li class="manage-item">
+        <div class="manage-meta">
+          <span class="manage-title"><code>{{ s.id }}</code>
+            {% if s.name %}<span class="chip chip--muted">{{ s.name }}</span>{% endif %}
+            <span class="chip{% if not s.online %} chip--muted{% endif %}">{{ _("Online") if s.online else _("Offline") }}</span></span>
+          <span class="manage-sub">{{ _("Its record last refreshed %(when)s", when=s.refreshed | when) }}</span>
+        </div>
+        <div class="person-actions">
+          {# Translators: buttons: Remove forgets a listing here and removes an admin in Settings; Block keeps a server off this Connect. #}
+          {{ action(_("Remove"), "/admin/servers/" ~ s.id ~ "/remove", confirm=_("Remove?"), done=_("Listing removed")) }}
+          {{ action(_("Block"), "/admin/servers/" ~ s.id ~ "/block", done=_("Blocked")) }}
+        </div>
+      </li>
+      {% else %}
+      <li class="manage-item hint">{{ _("No server is listed here yet.") }}</li>
+      {% endfor %}
+    </ul>
+    <p class="hint connect-note">{{ _("Remove forgets a listing, which will come back the next time a server sends its record. Block keeps a server off this Connect and releases its name.") }}</p>
+
+    {% if blocked %}
+    <p class="setting-label setting-label--spaced">{{ _("Blocked") }}</p>
+    <ul class="manage-list">
+      {% for b in blocked %}
+      <li class="manage-item">
+        <div class="manage-meta">
+          <span class="manage-title"><code>{{ b.id }}</code></span>
+          <span class="manage-sub">{{ _("Blocked %(when)s", when=b.blocked_at | when) }}</span>
+        </div>
+        <div class="person-actions">{{ action(_("Unblock"), "/admin/servers/" ~ b.id ~ "/unblock", done=_("Unblocked")) }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+{% endblock %}

@@ -20,21 +20,23 @@ use crate::settings::SettingsEvent;
 use crate::time;
 use crate::ui::{clickable, ghost, label, primary_button};
 
+/// The emoji, the status (marked with tr_noop!), when it clears, and that said (marked).
 const PRESETS: [(&str, &str, &str, &str); 5] = [
-    ("🍽️", "Having a meal", "60", "1 hour"),
-    ("🚗", "On the road", "30", "30 minutes"),
-    ("🎮", "Gaming", "240", "4 hours"),
-    ("🤒", "Under the weather", "today", "Today"),
-    ("🌴", "On vacation", "never", "Don't clear"),
+    ("🍽️", tr_noop!("Having a meal"), "60", tr_noop!("1 hour")),
+    ("🚗", tr_noop!("On the road"), "30", tr_noop!("30 minutes")),
+    ("🎮", tr_noop!("Gaming"), "240", tr_noop!("4 hours")),
+    ("🤒", tr_noop!("Under the weather"), "today", tr_noop!("Today")),
+    ("🌴", tr_noop!("On vacation"), "never", tr_noop!("Do not clear")),
 ];
 
+/// When a status clears, and that said (marked with tr_noop!).
 const CLEARS: [(&str, &str); 6] = [
-    ("never", "Don't clear"),
-    ("30", "30 minutes"),
-    ("60", "1 hour"),
-    ("240", "4 hours"),
-    ("today", "Today"),
-    ("week", "This week"),
+    ("never", tr_noop!("Do not clear")),
+    ("30", tr_noop!("30 minutes")),
+    ("60", tr_noop!("1 hour")),
+    ("240", tr_noop!("4 hours")),
+    ("today", tr_noop!("Today")),
+    ("week", tr_noop!("This week")),
 ];
 
 /// Minutes from now until the end of today, or of this week (Sunday).
@@ -64,7 +66,8 @@ impl StatusDialog {
     pub fn new(client: Client, status: &Status, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let (emoji_now, text_now) = (status.emoji.clone(), status.text.clone());
         let emoji = cx.new(|cx| InputState::new(window, cx).placeholder("🙂").default_value(emoji_now));
-        let text = cx.new(|cx| InputState::new(window, cx).placeholder("What's your status?").default_value(text_now));
+        let text =
+            cx.new(|cx| InputState::new(window, cx).placeholder(tr!("What's your status?")).default_value(text_now));
         let subs = [&emoji, &text]
             .map(|input| {
                 cx.subscribe(input, |this: &mut Self, _, ev: &InputEvent, cx| {
@@ -80,7 +83,7 @@ impl StatusDialog {
             .as_deref()
             .and_then(time::parse)
             .filter(|_| !status.text.is_empty())
-            .map(|t| (((t - Local::now()).num_seconds() / 60).max(1), format!("Until {}", time::clock(&t))));
+            .map(|t| (((t - Local::now()).num_seconds() / 60).max(1), tr!("Until {time}", time = time::clock(&t))));
         let clear = if keep.is_some() { "keep" } else { "never" };
         let focus = cx.focus_handle();
         Self { client, emoji, text, clear, keep, busy: false, error: None, focus, _subs: subs }
@@ -99,7 +102,7 @@ impl StatusDialog {
     fn preset(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         let (emoji, text, clear, _) = PRESETS[ix];
         self.emoji.update(cx, |e, cx| e.set_value(emoji, window, cx));
-        self.text.update(cx, |t, cx| t.set_value(text, window, cx));
+        self.text.update(cx, |t, cx| t.set_value(tr_dyn!(text), window, cx));
         self.clear = clear;
         cx.notify();
     }
@@ -146,15 +149,15 @@ impl StatusDialog {
                 .text_size(px(14.))
                 .on_click(cx.listener(move |this, _, window, cx| this.preset(ix, window, cx)))
                 .child(div().w(px(22.)).child(crate::emoji::glyph(*emoji, 16.)))
-                .child(div().flex_1().child(*text))
-                .child(div().text_size(px(13.)).text_color(p.muted).child(*when))
+                .child(div().flex_1().child(tr_dyn!(text)))
+                .child(div().text_size(px(13.)).text_color(p.muted).child(tr_dyn!(when)))
         });
-        div().flex().flex_col().gap(px(2.)).child(div().pb(px(4.)).child(label(p, "For example"))).children(rows)
+        div().flex().flex_col().gap(px(2.)).child(div().pb(px(4.)).child(label(p, tr!("For example")))).children(rows)
     }
 
     fn clears(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         let keep = self.keep.as_ref().map(|(_, text)| ("keep", text.clone()));
-        let choices = keep.into_iter().chain(CLEARS.iter().map(|(v, t)| (*v, (*t).to_owned()))).map(|(value, text)| {
+        let choices = keep.into_iter().chain(CLEARS.iter().map(|(v, t)| (*v, tr_dyn!(t)))).map(|(value, text)| {
             let chosen = self.clear == value;
             clickable(div().id(value), p.hover)
                 .px(px(12.))
@@ -176,14 +179,14 @@ impl StatusDialog {
             .flex()
             .flex_col()
             .gap(px(8.))
-            .child(label(p, "Clear after"))
+            .child(label(p, tr!("Clear after")))
             .child(div().flex().flex_wrap().gap(px(6.)).children(choices))
     }
 
     fn body(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         let field =
             |input: &Entity<InputState>| Input::new(input).h(px(45.)).bg(p.field).rounded(px(10.)).text_size(px(15.));
-        let saving = if self.busy { "Saving…" } else { "Save" };
+        let saving = if self.busy { tr!("Saving…") } else { tr!("Save") };
         div()
             .flex()
             .flex_col()
@@ -204,7 +207,9 @@ impl StatusDialog {
                     .justify_end()
                     .items_center()
                     .gap(px(8.))
-                    .child(ghost(p, "status-cancel", "Cancel").on_click(cx.listener(|this, _, _, cx| this.close(cx))))
+                    .child(
+                        ghost(p, "status-cancel", tr!("Cancel")).on_click(cx.listener(|this, _, _, cx| this.close(cx))),
+                    )
                     .child(
                         primary_button(p, "status-save", saving, self.busy)
                             .on_click(cx.listener(|this, _, _, cx| this.save(cx))),
@@ -222,6 +227,6 @@ impl Render for StatusDialog {
         let close = move |_: &mut Window, cx: &mut App| {
             let _ = this.update(cx, |this, cx| this.close(cx));
         };
-        frame(&p, "Set a status", &self.focus, close, body)
+        frame(&p, tr!("Set a status"), &self.focus, close, body)
     }
 }

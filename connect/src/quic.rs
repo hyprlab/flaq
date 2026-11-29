@@ -27,7 +27,7 @@ const PROBE_WITHIN: Duration = Duration::from_secs(5);
 const MOST_PROBES: usize = 16;
 
 pub fn bind(config: &crate::config::Config) -> anyhow::Result<quinn::Endpoint> {
-    let tls = tls::server(config.certs[0].clone(), config.key.clone_key(), &[ALPN, PUNCH_ALPN]);
+    let tls = tls::server(config.certs.clone(), config.key.clone_key(), &[ALPN, PUNCH_ALPN]);
     let crypto = quinn::crypto::rustls::QuicServerConfig::try_from(tls)?;
     let mut server = quinn::ServerConfig::with_crypto(Arc::new(crypto));
     let mut transport = quinn::TransportConfig::default();
@@ -75,6 +75,10 @@ async fn introduce(
         send(tx, &Message::Error { error: "That key isn't the server's id.".into() }).await?;
         bail!("a key that isn't its id");
     }
+    if connect.store.blocked(&id) {
+        send(tx, &Message::Error { error: "This server can't be listed on this Connect.".into() }).await?;
+        bail!("a blocked server");
+    }
     let nonce = b64e(&random::<16>());
     send(tx, &Message::Challenge { nonce: nonce.clone() }).await?;
     let Message::Proof { sig } = receive(rx).await? else { bail!("no proof") };
@@ -99,8 +103,7 @@ async fn gate(connect: Arc<Connect>, conn: quinn::Connection) -> anyhow::Result<
             }
         }
     });
-    let seen = SocketAddr::new(from.ip().to_canonical(), from.port());
-    let link = connect.gates.add(&id, key, seen, out);
+    let link = connect.gates.add(&id, key, &conn, out);
     let result = converse(&connect, &id, &link, &mut rx).await;
     connect.gates.remove(&id, link.serial);
     writer.abort();

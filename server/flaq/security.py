@@ -9,6 +9,7 @@ from flask import Flask, abort, current_app, redirect, request, session
 from flask_login import current_user, login_required
 
 from .errors import json_error
+from .i18n import _
 
 
 def csrf_token() -> str:
@@ -39,7 +40,7 @@ def to_public_url():
 
 
 # Routes a request with no session may POST to: the native apps' sign-in.
-CSRF_EXEMPT = {"tokens.create", "tokens.register"}
+CSRF_EXEMPT = {"tokens.create", "tokens.register", "joining.join"}
 
 
 def check_csrf():
@@ -52,7 +53,7 @@ def check_csrf():
     sent = request.headers.get("X-CSRF") or request.form.get("_csrf") or ""
     expected = session.get("_csrf", "")
     if not expected or not secrets.compare_digest(sent, expected):
-        return json_error("Your session expired. Reload the page and try again.", 400)
+        return json_error(_("Your session expired. Reload the page and try again."), 400)
     return None
 
 

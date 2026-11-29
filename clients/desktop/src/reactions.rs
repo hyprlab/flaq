@@ -31,7 +31,7 @@ pub fn chips(ws: &Workspace, m: &Message, p: &Palette) -> Option<Div> {
         let mine = r.user_ids.contains(&me);
         let (weak, id, emoji) = (ws.weak.clone(), m.id, r.emoji.clone());
         let who: Vec<String> = r.user_ids.iter().filter_map(|u| ws.user(*u)).map(|u| u.display_name.clone()).collect();
-        let tip = format!("{} reacted with {}", who.join(", "), r.emoji);
+        let tip = tr!("{names} reacted with {emoji}", names = who.join(", "), emoji = r.emoji);
         div()
             .id(gpui_kit::ElementId::Name(format!("reaction-{id}-{}", r.emoji).into()))
             .flex()
@@ -95,7 +95,7 @@ impl Workspace {
     }
 
     pub fn open_reactions(&mut self, m: Message, window: &mut Window, cx: &mut Context<Self>) {
-        let view = cx.new(|cx| EmojiPicker::new("Add a reaction", window, cx));
+        let view = cx.new(|cx| EmojiPicker::new(tr!("Add a reaction"), window, cx));
         let (id, mine): (i64, Vec<String>) =
             (m.id, m.reactions.iter().filter(|r| r.user_ids.contains(&self.me.id)).map(|r| r.emoji.clone()).collect());
         let picked = cx.subscribe_in(&view, window, move |this, _, ev: &Picked, window, cx| {
@@ -108,7 +108,7 @@ impl Workspace {
 
     /// The composer's emoji button: the picker, then the emoji at its cursor.
     pub fn pick_emoji_for(&mut self, composer: Entity<Composer>, window: &mut Window, cx: &mut Context<Self>) {
-        let view = cx.new(|cx| EmojiPicker::new("Insert an emoji", window, cx));
+        let view = cx.new(|cx| EmojiPicker::new(tr!("Insert an emoji"), window, cx));
         let picked = cx.subscribe_in(&view, window, move |this, _, ev: &Picked, window, cx| {
             this.close_overlay(window, cx);
             composer.update(cx, |c, cx| c.insert(&ev.0, window, cx));

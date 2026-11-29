@@ -62,11 +62,13 @@ fn piece(span: &Span, names: &Names, p: &Palette, mono: &SharedString) -> Piece 
             Piece { text: url.clone(), run: r, link: Some(url.clone()) }
         }
         Atom::User(id) => {
-            let name = names.users.get(id).map_or("someone", |u| u.display_name.as_str());
+            // Translators: a mention of someone this app doesn't know, after an @.
+            let name = names.users.get(id).map_or_else(|| tr!("someone"), |u| u.display_name.clone());
             mention(format!("@{name}"), *id == names.me)
         }
         Atom::Channel(id) => {
-            let name = names.convs.get(id).map_or("private-channel", |c| c.name.as_str());
+            // Translators: a link to a channel you can't see, after a #, written as a channel's name is.
+            let name = names.convs.get(id).map_or_else(|| tr!("private-channel"), |c| c.name.clone());
             mention(format!("#{name}"), false)
         }
         Atom::All(word) => mention(format!("@{word}"), true),

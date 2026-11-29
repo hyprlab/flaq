@@ -1,0 +1,15 @@
+{# Signing in to the console. With no admin yet, it says where the link that
+   makes the first one is. #}
+{% extends "card.html" %}
+{% from "macros.html" import field, submit %}
+{% block card %}
+    <form class="auth-form" data-post="/admin/login" data-then="/admin">
+      {{ field(_("Email"), "email", type="email", autocomplete="username") }}
+      {{ field(_("Password"), "password", type="password", autocomplete="current-password") }}
+      <p class="form-error" role="alert" hidden></p>
+      {{ submit(_("Sign in"), _("Signing in…")) }}
+    </form>
+    {% if not has_admins %}
+    <p class="auth-alt">{{ _("There is no admin yet. The installer wrote a one-time link to its log. Use that to create the admin: <code>docker compose logs connect</code>") }}</p>
+    {% endif %}
+{% endblock %}

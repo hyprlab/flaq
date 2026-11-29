@@ -4,7 +4,6 @@ crates/flaq-proto does them. tools/proto-vectors.py holds the two to each
 other. Built on tools/flaqcrypto.py's building blocks.
 """
 
-import base64
 import hashlib
 import hmac
 import json
@@ -15,13 +14,20 @@ import flaqcrypto as fc
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
+# The server's copy is the reference for these (server/flaq/passports.py).
+P = fc.passports
+account_id, id_for, join_check, join_proof = P.account_id, P.id_for, P.join_check, P.join_proof
+move_check, move_proof, open_passport, parse_handle = (
+    P.move_check,
+    P.move_proof,
+    P.open_passport,
+    P.parse_handle,
+)
+issue_passport = P.issue
+
 RECORD_LABEL = b"flaq/record|"
 RECORD_MOST_BYTES = 4096
 LONGEST = timedelta(hours=24)
-
-
-def id_for(spki_der: bytes) -> str:
-    return base64.b32encode(hashlib.sha256(spki_der).digest()[:16]).decode().rstrip("=").lower()
 
 
 def _stamp(t: datetime) -> str:
@@ -141,3 +147,18 @@ def pkcs8(key) -> str:
 
 def load_pkcs8(text: str):
     return serialization.load_der_private_key(fc.b64d(text), password=None)
+
+
+# ———— accounts across servers (docs/IDENTITY.md) ————
+# The server's own copy (server/flaq/passports.py) is the reference for
+# handles, passports and proofs; only the app seals the server list.
+
+
+def seal_servers(listk: bytes, account: str, plain: bytes) -> str:
+    nonce, ct = fc._gcm_seal(listk, plain, f"flaq/servers|{account}".encode())
+    return fc.b64e(nonce + ct)
+
+
+def open_servers(listk: bytes, account: str, sealed: str) -> bytes:
+    raw = fc.b64d(sealed)
+    return fc._gcm_open(listk, raw[:12], raw[12:], f"flaq/servers|{account}".encode())

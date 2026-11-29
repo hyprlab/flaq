@@ -8,9 +8,10 @@ use flaq_core::{session::sign_in, vault};
 async fn main() {
     let args: Vec<String> = std::env::args().collect();
     let (server, email, password) = (&args[1], &args[2], &args[3]);
-    let (_, saved) = sign_in(server, email, password, "Flaq desktop (dev)").await.expect("signs in");
+    let signed = sign_in(server, email, password, "Flaq desktop (dev)").await.expect("signs in");
     let mut accounts = vault::load();
-    accounts.put(saved);
+    accounts.put(signed.saved);
+    accounts.home = signed.home.or(accounts.home);
     vault::save(&accounts).expect("the session saves");
     println!("signed in to {server} as {email}");
 }

@@ -82,7 +82,7 @@ def test_anyone_can_join_and_leave_a_public_channel(ada, grace):
 
 
 def test_the_default_channel_cannot_be_left_and_dms_cannot_be_left(ada, grace):
-    assert "can't be left" in grace.refused("POST", f"/conversations/{general(grace)['id']}/leave")
+    assert "cannot be left" in grace.refused("POST", f"/conversations/{general(grace)['id']}/leave")
     dm = grace.ok("POST", "/dms", {"user_ids": [ada.id]})["conversation"]
     assert "closed, not left" in grace.refused("POST", f"/conversations/{dm['id']}/leave")
 
@@ -177,6 +177,6 @@ def test_archiving_stops_posting_until_it_is_undone(ada, grace):
 
 
 def test_the_default_channel_cannot_be_archived(ada):
-    assert "can't be archived" in ada.refused(
+    assert "cannot be archived" in ada.refused(
         "PATCH", f"/conversations/{general(ada)['id']}", {"archived": True}
     )

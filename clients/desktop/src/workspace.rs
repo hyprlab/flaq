@@ -30,8 +30,9 @@ use crate::views::View;
 /// Asks the app to show the sign-in screen again.
 pub struct SignedOut;
 
-/// Asks the app to show its own settings (the menu's Preferences).
-pub struct OpenAppSettings;
+/// The password changed on this server, which may be the account's home:
+/// the new key for its list of servers (docs/IDENTITY.md).
+pub struct HomeKey(pub String);
 
 pub struct Workspace {
     pub client: Client,
@@ -72,7 +73,7 @@ pub struct Workspace {
 }
 
 impl EventEmitter<SignedOut> for Workspace {}
-impl EventEmitter<OpenAppSettings> for Workspace {}
+impl EventEmitter<HomeKey> for Workspace {}
 
 impl Workspace {
     pub fn new(session: Session, boot: Bootstrap, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -216,7 +217,7 @@ impl Workspace {
             .filter(|id| **id != self.me.id)
             .filter_map(|id| self.users.get(id).map(|u| u.display_name.as_str()))
             .collect();
-        if others.is_empty() { format!("{} (you)", self.me.display_name) } else { others.join(", ") }
+        if others.is_empty() { tr!("{name} (you)", name = self.me.display_name) } else { others.join(", ") }
     }
 
     pub fn open(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
@@ -226,7 +227,11 @@ impl Workspace {
             self.thread = None;
         }
         let placeholder = self.convs.get(&conv_id).map(|c| {
-            if c.is_channel() { format!("Message #{}", c.name) } else { format!("Message {}", self.title(c)) }
+            if c.is_channel() {
+                tr!("Message #{channel}", channel = c.name)
+            } else {
+                tr!("Message {name}", name = self.title(c))
+            }
         });
         self.composer.update(cx, |composer, cx| {
             composer.set_placeholder(placeholder.unwrap_or_default(), cx);
@@ -348,6 +353,7 @@ impl Workspace {
                 this.take_me((**user).clone());
                 cx.notify();
             }
+            SettingsEvent::ListKey(listk) => cx.emit(HomeKey(listk.clone())),
         });
         self.overlay = Some((view.into(), sub));
         cx.notify();

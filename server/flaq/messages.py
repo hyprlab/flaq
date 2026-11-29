@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import or_
 
 from . import access, actions, commands, messaging
+from .i18n import _
 from .models import Message, SavedItem, ThreadFollow, db
 from .serialize import message_json
 from .validation import json_body, refuse
@@ -136,7 +137,7 @@ def thread_read(msg_id):
     root, _conv, _mine = access.visible_message(msg_id)
     raw = json_body().get("message_id")
     if not isinstance(raw, int):
-        refuse("Say which reply was read.")
+        refuse(_("Say which reply was read."))
     actions.mark_thread_read(root, raw)
     return jsonify(ok=True)
 

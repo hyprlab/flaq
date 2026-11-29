@@ -72,7 +72,7 @@ def test_avatar_becomes_a_square_webp(app):
 
 def test_bad_avatars_are_refused(app):
     ada, _grace = team(app)
-    readable = "That isn't an image Flaq can read. Try a PNG, JPEG, GIF or WebP."
+    readable = "That is not an image Flaq can read. Try a PNG, JPEG, GIF or WebP."
     for data in (b"not an image", image_bytes("PNG", (800, 800))[:300]):
         resp = send_avatar(ada, data)
         assert resp.status_code == 400 and resp.get_json()["error"] == readable

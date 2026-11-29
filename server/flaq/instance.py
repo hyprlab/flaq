@@ -9,8 +9,9 @@ from pathlib import Path
 
 from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
 
-from . import serverkey
+from . import home, joining, serverkey
 from .auth import registration_open
+from .i18n import _, ngettext
 from .models import get_setting, int_setting, set_setting
 from .people import uploaded_image
 from .security import admin_required
@@ -37,6 +38,10 @@ def server_json() -> dict:
         "icon_url": icon,
         "id": serverkey.server_id(),
         "registration": "open" if registration_open() else "closed",
+        # Accounts across servers (docs/IDENTITY.md): this server as a home,
+        # and the homes it takes accounts from.
+        "home": home.home_json(),
+        "accounts_from": joining.accepts_json(),
     }
 
 
@@ -67,9 +72,16 @@ def icon():
 def rename():
     name = " ".join(str(json_body().get("name") or "").split())
     if not name:
-        refuse("Give the server a name.")
+        refuse(_("Give the server a name."))
     if len(name) > MAX_SERVER_NAME:
-        refuse(f"A server name has at most {MAX_SERVER_NAME} characters.")
+        refuse(
+            ngettext(
+                "A server name has at most %(n)s character.",
+                "A server name has at most %(n)s characters.",
+                MAX_SERVER_NAME,
+            )
+            % {"n": MAX_SERVER_NAME}
+        )
     set_setting("server_name", name)
     return jsonify(server=server_json())
 

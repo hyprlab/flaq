@@ -2,5 +2,19 @@
 !Cargo.toml
 !Cargo.lock
 !crates/flaq-proto
+!crates/flaq-i18n
+!locale
 **/target
 !connect
+# The console's look is the Messaging Server's own (connect/src/console/assets.rs).
+!server/flaq/icons.py
+!server/flaq/static/css
+!server/flaq/static/fonts
+!server/flaq/static/img/icon-64.png
+!server/flaq/static/img/icon-128.png
+!server/flaq/static/js/api.js
+!server/flaq/static/js/toast.js
+!server/flaq/static/js/i18n.js
+# The page that sets a new password derives it as the server's console does.
+!server/flaq/static/js/e2e-codec.js
+!server/flaq/static/js/e2e-identity.js

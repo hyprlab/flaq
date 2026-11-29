@@ -175,7 +175,7 @@ impl Render for Composer {
                         .justify_center()
                         .when(on, |d| d.child(icon("tick", 12., p.accent_ink))),
                 )
-                .child("Also send to the conversation")
+                .child(tr!("Also send to the conversation"))
         });
         div()
             .flex()

@@ -8,21 +8,21 @@
         {%- if server.icon_url %}<img src="{{ server.icon_url }}" alt="">{% else %}{{ server.name[:1]|upper }}{% endif -%}
       </span>
       <h1 class="wordmark">{{ server.name }}</h1>
-      <p class="auth-tag">A {{ app_name }} server: private messaging, end-to-end encrypted.</p>
+      <p class="auth-tag">{{ _("A %(app)s server: private messaging, end-to-end encrypted.", app=app_name) }}</p>
     </div>
     <div class="site-join">
-      <p class="site-step">To join, get the {{ app_name }} app and add this server by its address:</p>
+      <p class="site-step">{{ _("To join, get the %(app)s app and add this server by its address:", app=app_name) }}</p>
       <code class="site-address">{{ server_address() }}</code>
       <p class="site-step">{% if server.registration == "open" -%}
-        You can create your account in the app.
+        {{ _("You can create your account in the app.") }}
       {%- else -%}
-        This server isn't taking new accounts. Ask its admin to add you.
+        {{ _("This server is not taking new accounts. Ask its admin to add you.") }}
       {%- endif %}</p>
     </div>
     <div class="site-actions">
-      <a class="btn btn--primary btn--block" href="{{ download_url }}">Get the {{ app_name }} app</a>
-      <a class="btn btn--ghost btn--block" href="{{ url_for('admin_pages.overview') }}">Admin console</a>
+      <a class="btn btn--primary btn--block" href="{{ download_url }}">{{ _("Get the %(app)s app", app=app_name) }}</a>
+      <a class="btn btn--ghost btn--block" href="{{ url_for('admin_pages.overview') }}">{{ _("Admin console") }}</a>
     </div>
-    <p class="site-note">Messages and files are end-to-end encrypted: only the people in a
-      conversation can read it, not the server or its admins.</p>
+    <p class="site-note">{{ _("Messages and files are end-to-end encrypted: only the people in a "
+      "conversation can read it, not the server or its admins.") }}</p>
 {% endblock %}

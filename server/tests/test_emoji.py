@@ -70,8 +70,8 @@ def test_names_are_checked(add):
     assert add(":Shipit:").status_code == 201  # colons and case are forgiven
     cases = {
         "": "Give the emoji a name.",
-        "no spaces": "Names use lower case letters",
-        "x" * 65: "Names use lower case letters",
+        "no spaces": "Emoji names use lower-case letters",
+        "x" * 65: "Emoji names use lower-case letters",
         "tada": ":tada: is already a standard emoji",
         "+1": ":+1: is already a standard emoji",
         "shipit": "There is already a custom emoji called :shipit:",
@@ -88,7 +88,7 @@ def test_images_are_checked(add):
     assert missing.get_json()["error"] == "Choose an image for the emoji."
     junk = add("junk", b"not an image at all")
     assert junk.status_code == 400
-    assert "isn't an image" in junk.get_json()["error"]
+    assert "is not an image" in junk.get_json()["error"]
 
 
 def test_only_the_adder_or_an_admin_removes_one(client, csrf, add, grace):

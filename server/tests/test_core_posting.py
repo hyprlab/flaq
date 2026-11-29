@@ -41,7 +41,7 @@ def test_what_isnt_sealed_is_refused(app):
     general = ada.channel("general")["id"]
     assert "new key" in ada.refused("POST", url(general), {"text": "plain"}, 409)  # no epoch yet
     ada.say(general, "makes the first epoch")
-    assert "isn't sealed" in ada.refused("POST", url(general), {"text": "plain words"})
+    assert "is not sealed" in ada.refused("POST", url(general), {"text": "plain words"})
     bad = (("v", 2), ("v", True), ("epoch", True), ("kv", 1.0), ("iv", ""), ("sig", None), ("ct", 5))
     for field, value in bad:
         body = ada.sealed(general, "x")
@@ -203,5 +203,5 @@ def test_a_body_that_is_not_an_object_is_refused_not_a_crash(app):
     (ada,) = team(app, 1)
     general = ada.channel("general")["id"]
     ada.say(general, "makes the first epoch")
-    assert "isn't sealed" in ada.refused("POST", url(general), [1, 2])
-    assert "isn't sealed" in ada.refused("POST", url(general), "text")
+    assert "is not sealed" in ada.refused("POST", url(general), [1, 2])
+    assert "is not sealed" in ada.refused("POST", url(general), "text")

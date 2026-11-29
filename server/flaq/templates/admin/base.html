@@ -2,21 +2,21 @@
    the page. Each section's template extends this and fills "page". #}
 {% extends "base.html" %}
 {% set entry = "admin.js" %}
-{% block title %}{{ title }} · Admin · {{ app_name }}{% endblock %}
+{% block title %}{{ title }} · {{ _("Admin") }} · {{ app_name }}{% endblock %}
 {% block bodyclass %}admin-body{% endblock %}
 {% block body %}
 {{ sprite() }}
 <div class="admin-shell">
-  <nav class="admin-rail" aria-label="Server admin">
+  <nav class="admin-rail" aria-label="{{ _("Server admin") }}">
     <div class="admin-rail-head">
       <a class="brand admin-brand" href="{{ url_for('admin_pages.overview') }}">
         {% include "partials/mark.html" %}
         <span class="wordmark">{{ app_name }}</span>
-        <span class="chip chip--muted">Admin</span>
+        <span class="chip chip--muted">{{ _("Admin") }}</span>
       </a>
       <form method="post" action="{{ url_for('auth.logout') }}" class="admin-back">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-        <button class="btn btn--ghost" type="submit">{{ icon("sign-out") }}<span>Sign out</span></button>
+        <button class="btn btn--ghost" type="submit">{{ icon("sign-out") }}<span>{{ _("Sign out") }}</span></button>
       </form>
     </div>
     <div class="nav-primary admin-nav">
@@ -28,7 +28,7 @@
       {% endfor %}
     </div>
     <div class="admin-rail-foot">
-      <a class="navitem" href="{{ url_for('site.index') }}">{{ icon("external") }}<span>Public page</span></a>
+      <a class="navitem" href="{{ url_for('site.index') }}">{{ icon("external") }}<span>{{ _("Public page") }}</span></a>
     </div>
   </nav>
   <main class="admin-main">

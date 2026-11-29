@@ -39,7 +39,7 @@ impl NewDm {
     pub fn new(client: Client, mut people: Vec<User>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         people.retain(|u| u.is_active);
         people.sort_by_key(|u| u.display_name.to_lowercase());
-        let query = cx.new(|cx| InputState::new(window, cx).placeholder("A name or @handle"));
+        let query = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("A name or @handle")));
         let sub = cx.subscribe_in(&query, window, |this, _, ev: &InputEvent, _, cx| match ev {
             InputEvent::PressEnter { .. } => this.start(cx),
             _ => cx.notify(),
@@ -104,22 +104,22 @@ impl NewDm {
         let chosen: Vec<&User> = self.chosen.iter().filter_map(|id| self.people.iter().find(|u| u.id == *id)).collect();
         let too_many = self.chosen.len() > MOST;
         let note = if too_many {
-            Some("A group message has at most nine people, you included.".to_owned())
+            Some(tr!("A group message has at most nine people, you included."))
         } else {
             self.state.error.clone()
         };
-        let label = if self.state.busy { "Opening…" } else { "Start" };
+        let label = if self.state.busy { tr!("Opening…") } else { tr!("Start") };
         let rows: Vec<_> = chosen.iter().map(|u| self.person(p, u, true, cx).into_any_element()).collect();
         let found: Vec<_> =
             self.matches(cx).into_iter().map(|u| self.person(p, u, false, cx).into_any_element()).collect();
         let typed = !self.query.read(cx).value().trim().is_empty();
         let nobody = (typed && found.is_empty())
-            .then(|| div().px(px(10.)).text_size(px(13.5)).text_color(p.muted).child("No one matches."));
+            .then(|| div().px(px(10.)).text_size(px(13.5)).text_color(p.muted).child(tr!("No one matches.")));
         div()
             .flex()
             .flex_col()
             .gap(px(12.))
-            .child(field(p, "TO", &self.query))
+            .child(field(p, tr!("To"), &self.query))
             .child(div().flex().flex_col().children(rows))
             .child(div().flex().flex_col().children(found).children(nobody))
             .children(note.map(|n| div().text_size(px(13.5)).text_color(p.danger).child(n)))
@@ -138,6 +138,6 @@ impl Render for NewDm {
         keep_focus(&self.focus, window, cx);
         let p = palette(cx);
         let body = self.body(&p, cx);
-        frame(&p, "New message", &self.focus, closer(cx), body)
+        frame(&p, tr!("New message"), &self.focus, closer(cx), body)
     }
 }

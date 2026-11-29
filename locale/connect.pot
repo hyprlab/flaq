@@ -1,0 +1,1037 @@
+# Translations template for Flaq.
+# Copyright (C) 2026 Hyprlab
+# This file is distributed under the same license as the Flaq project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Flaq VERSION\n"
+"Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
+"POT-Creation-Date: 2026-11-29 13:47+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.17.0\n"
+
+#: connect/src/console/accounts.rs:75
+#, python-brace-format
+msgid "Give your name, up to {n} character."
+msgid_plural "Give your name, up to {n} characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: connect/src/console/accounts.rs:77 connect/src/homes/mail.rs:54
+msgid "That is not an email address."
+msgstr ""
+
+#: connect/src/console/accounts.rs:85
+#, python-brace-format
+msgid "Use a password of at least {n} character."
+msgid_plural "Use a password of at least {n} characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: connect/src/console/accounts.rs:131
+msgid "There is already an admin with that email."
+msgstr ""
+
+#: connect/src/console/accounts.rs:134
+msgid "This link has been used, or is more than a day old. Ask for a new one."
+msgstr ""
+
+#: connect/src/console/accounts.rs:199
+msgid "That is not your current password."
+msgstr ""
+
+#: connect/src/console/accounts.rs:223
+msgid "You cannot remove yourself. Another admin can."
+msgstr ""
+
+#: connect/src/console/accounts.rs:227
+msgid "There is no such admin."
+msgstr ""
+
+#: connect/src/console/actions.rs:30
+msgid "Sign in from this Connect's own page."
+msgstr ""
+
+#: connect/src/console/actions.rs:33 connect/src/homes/api.rs:182
+msgid "Too many attempts. Wait 15 minutes and try again."
+msgstr ""
+
+#: connect/src/console/actions.rs:40
+msgid "That email and password do not match an admin here."
+msgstr ""
+
+#: connect/src/console/actions.rs:55
+msgid "Open the link in a browser."
+msgstr ""
+
+#: connect/src/console/actions.rs:90
+msgid "Could not make a link. Try again."
+msgstr ""
+
+#: connect/src/console/actions.rs:111
+msgid "Give a link that starts with https:// or http://."
+msgstr ""
+
+#: connect/src/console/actions.rs:119 connect/src/console/actions.rs:158
+#: connect/src/console/actions.rs:197
+msgid "Could not save. Try again."
+msgstr ""
+
+#: connect/src/console/actions.rs:128 connect/src/console/actions.rs:141
+#: connect/src/console/actions.rs:154
+msgid "There is no such action."
+msgstr ""
+
+#: connect/src/console/actions.rs:132 connect/src/console/actions.rs:216
+msgid "Could not do that. Try again."
+msgstr ""
+
+#: connect/src/console/actions.rs:176
+msgid "The port is a number, such as 587."
+msgstr ""
+
+#: connect/src/console/actions.rs:179
+msgid "Choose how to reach the mail server."
+msgstr ""
+
+#: connect/src/console/actions.rs:183 connect/src/homes/mail.rs:53
+msgid "The sender is not an email address."
+msgstr ""
+
+#: connect/src/console/actions.rs:204
+msgid "Set a mail server and a sender first."
+msgstr ""
+
+#: connect/src/console/actions.rs:209
+#, python-brace-format
+msgid "The mail server said: {why}"
+msgstr ""
+
+#: connect/src/console/mod.rs:104 connect/src/homes/api.rs:62
+msgid "You are signed out. Sign in again."
+msgstr ""
+
+#: connect/src/console/mod.rs:109
+msgid "Reload the page and try again."
+msgstr ""
+
+#: connect/src/console/mod.rs:123
+msgid "Could not sign you in. Try again."
+msgstr ""
+
+#: connect/src/console/views.rs:40 connect/src/console/views.rs:148
+msgid "Overview"
+msgstr ""
+
+#: connect/src/console/views.rs:41 connect/src/console/views.rs:154
+msgid "Servers"
+msgstr ""
+
+#: connect/src/console/views.rs:42 connect/src/console/views.rs:120 connect/src/console/views.rs:164
+msgid "Names"
+msgstr ""
+
+#: connect/src/console/views.rs:43 connect/src/console/views.rs:171
+msgid "Accounts"
+msgstr ""
+
+#: connect/src/console/views.rs:44 connect/src/console/views.rs:182
+msgid "Settings"
+msgstr ""
+
+#. a date and time, as strftime lays it out: "28 Nov 2026, 21:40 UTC". Keep UTC.
+#: connect/src/console/views.rs:55
+#, python-format
+msgid "%-d %b %Y, %H:%M UTC"
+msgstr ""
+
+#: connect/src/console/views.rs:57
+msgid "never"
+msgstr ""
+
+#: connect/src/console/views.rs:77 connect/src/pages.rs:67
+msgid "This page could not be shown."
+msgstr ""
+
+#: connect/src/console/templates/login.html:10 connect/src/console/views.rs:104
+msgid "Sign in"
+msgstr ""
+
+#: connect/src/console/views.rs:109
+msgid "Create an admin account"
+msgstr ""
+
+#. the number of servers listed here.
+#: connect/src/console/views.rs:118
+msgid "Listed"
+msgstr ""
+
+#: connect/src/console/views.rs:119
+msgid "Online now"
+msgstr ""
+
+#: connect/src/console/views.rs:121
+msgid "Let in today"
+msgstr ""
+
+#: connect/src/console/views.rs:122
+msgid "Punched today"
+msgstr ""
+
+#: connect/src/console/views.rs:125
+msgid "Apps let in"
+msgstr ""
+
+#: connect/src/console/views.rs:126
+msgid "Apps refused"
+msgstr ""
+
+#: connect/src/console/views.rs:127
+msgid "Asked for a server that was offline"
+msgstr ""
+
+#: connect/src/console/views.rs:128
+msgid "Punched through"
+msgstr ""
+
+#: connect/src/console/views.rs:129
+msgid "Punches that failed"
+msgstr ""
+
+#: connect/src/console/views.rs:135
+msgid "unknown"
+msgstr ""
+
+#: connect/src/console/views.rs:137
+msgid "From the proxy's X-Forwarded-For"
+msgstr ""
+
+#: connect/src/console/views.rs:137
+msgid "From each connection"
+msgstr ""
+
+#: connect/src/console/views.rs:139
+msgid "Version"
+msgstr ""
+
+#: connect/src/console/views.rs:140
+msgid "Host"
+msgstr ""
+
+#: connect/src/console/views.rs:141
+msgid "QUIC port"
+msgstr ""
+
+#: connect/src/console/views.rs:142
+msgid "Certificate valid until"
+msgstr ""
+
+#: connect/src/console/views.rs:143
+msgid "Where askers' addresses come from"
+msgstr ""
+
+#: connect/src/console/views.rs:144
+msgid "Blocked servers"
+msgstr ""
+
+#: connect/src/console/views.rs:147
+msgid ""
+"What this Connect is doing. It counts what it does, never who: no server's or app's address is "
+"kept."
+msgstr ""
+
+#: connect/src/console/views.rs:152
+msgid "Every server listed here. Online means it is connected now."
+msgstr ""
+
+#: connect/src/console/views.rs:163
+msgid "The names servers are listed under, first come, first served."
+msgstr ""
+
+#: connect/src/console/views.rs:170
+msgid "The people whose home is this Connect: they sign in here, and join servers with it."
+msgstr ""
+
+#: connect/src/console/views.rs:181
+msgid "What this Connect says about itself, and who runs it."
+msgstr ""
+
+#: connect/src/homes/api.rs:38
+msgid "This Connect does not keep accounts."
+msgstr ""
+
+#: connect/src/homes/api.rs:42 connect/src/homes/links.rs:93
+msgid "Something went wrong here. Try again."
+msgstr ""
+
+#: connect/src/homes/api.rs:89
+msgid "Flaq Connect"
+msgstr ""
+
+#: connect/src/homes/api.rs:142
+msgid "This Connect is not taking new accounts yet."
+msgstr ""
+
+#: connect/src/homes/api.rs:145 connect/src/homes/api.rs:228
+msgid "Too many attempts. Wait a few minutes and try again."
+msgstr ""
+
+#: connect/src/homes/api.rs:149
+msgid "Enter a valid email address."
+msgstr ""
+
+#: connect/src/homes/api.rs:152
+msgid "This app is out of date. Please update it."
+msgstr ""
+
+#: connect/src/homes/api.rs:155
+msgid "That email address has an account here already."
+msgstr ""
+
+#: connect/src/homes/api.rs:188
+msgid "Wrong email or password."
+msgstr ""
+
+#: connect/src/homes/api.rs:192
+msgid "A device"
+msgstr ""
+
+#: connect/src/homes/api.rs:268
+msgid "Only a new account here can take keys from another home."
+msgstr ""
+
+#: connect/src/homes/api.rs:271
+msgid "That move did not check out."
+msgstr ""
+
+#: connect/src/homes/api.rs:279
+msgid "This account already has its keys."
+msgstr ""
+
+#: connect/src/homes/api.rs:283
+msgid "Those keys could not be read."
+msgstr ""
+
+#: connect/src/homes/api.rs:302
+msgid "Confirm your email address first: the link is in your inbox."
+msgstr ""
+
+#: connect/src/homes/api.rs:305
+msgid "Set up your keys first, by signing in to the app."
+msgstr ""
+
+#: connect/src/homes/api.rs:321
+msgid "That list of servers could not be read."
+msgstr ""
+
+#: connect/src/homes/api.rs:346
+msgid "Your current password is not right."
+msgstr ""
+
+#: connect/src/homes/links.rs:27
+msgid "This link was used already, or is more than an hour old. Ask for a new one in the app."
+msgstr ""
+
+#: connect/src/homes/links.rs:28
+msgid "This link has run out"
+msgstr ""
+
+#: connect/src/homes/links.rs:41
+#, python-brace-format
+msgid "You can join servers as {handle} now."
+msgstr ""
+
+#: connect/src/homes/links.rs:42
+msgid "Address confirmed"
+msgstr ""
+
+#: connect/src/homes/links.rs:47
+#, python-brace-format
+msgid "Every app signed in as {handle} is signed out, this one's too."
+msgstr ""
+
+#: connect/src/homes/links.rs:48
+msgid "Sign every device out?"
+msgstr ""
+
+#: connect/src/homes/links.rs:48
+msgid "Sign every device out"
+msgstr ""
+
+#: connect/src/homes/links.rs:58
+msgid ""
+"If someone else may know your password, ask the app for a new one: Forgot your password, at sign-"
+"in."
+msgstr ""
+
+#: connect/src/homes/links.rs:59
+msgid "Every device is signed out"
+msgstr ""
+
+#: connect/src/homes/links.rs:64
+msgid "Set a new password"
+msgstr ""
+
+#: connect/src/homes/links.rs:78
+msgid "This link was used already, or is more than an hour old."
+msgstr ""
+
+#: connect/src/homes/links.rs:81
+msgid "This page is out of date. Reload it."
+msgstr ""
+
+#: connect/src/homes/mail.rs:75
+msgid "Confirm your email address for Flaq"
+msgstr ""
+
+#: connect/src/homes/mail.rs:76
+#, python-brace-format
+msgid ""
+"Someone, probably you, made the Flaq account {handle} with this email address.\n"
+"\n"
+"Confirm it here: {link}\n"
+"\n"
+"The link works once, within an hour. If it was not you, ignore this message."
+msgstr ""
+
+#: connect/src/homes/mail.rs:85
+msgid "Set a new password for Flaq"
+msgstr ""
+
+#: connect/src/homes/mail.rs:86
+#, python-brace-format
+msgid ""
+"Someone, probably you, asked to set a new password for {handle}.\n"
+"\n"
+"Set it here: {link}\n"
+"\n"
+"Your old password is the only key to your keys, so a new one starts a new identity: the people "
+"you talk with share their conversations with it again, and see that your security code changed. "
+"The link works once, within an hour. If it was not you, ignore this message."
+msgstr ""
+
+#: connect/src/homes/mail.rs:98
+msgid "A new device signed in to your Flaq account"
+msgstr ""
+
+#: connect/src/homes/mail.rs:99
+#, python-brace-format
+msgid ""
+"{device} signed in to {handle}.\n"
+"\n"
+"If it was not you, sign every device out here, then change your password: {link}\n"
+"\n"
+"The link works once, within an hour."
+msgstr ""
+
+#: connect/src/homes/mail.rs:109
+msgid "A test message from Flaq Connect"
+msgstr ""
+
+#: connect/src/homes/mail.rs:110
+msgid "This Connect can send email. People who make an account here get their messages."
+msgstr ""
+
+#: connect/src/http.rs:85
+msgid "No server goes by that name here now."
+msgstr ""
+
+#: connect/src/http.rs:94 connect/src/http.rs:134
+msgid "No server with that id is listed here."
+msgstr ""
+
+#: connect/src/http.rs:112
+msgid "The request is for another server."
+msgstr ""
+
+#: connect/src/http.rs:115
+msgid "Too many attempts. Wait a minute and try again."
+msgstr ""
+
+#: connect/src/http.rs:128
+msgid "That invite link no longer works, or this app may no longer reach the server."
+msgstr ""
+
+#: connect/src/http.rs:131
+msgid "That server is offline."
+msgstr ""
+
+#: connect/src/http.rs:141
+msgid "No server goes by that name here."
+msgstr ""
+
+#: connect/src/http.rs:148
+msgid "No server goes by that name here. Check the invite link you were given."
+msgstr ""
+
+#: connect/src/http.rs:155
+msgid "That is not a Flaq invite link."
+msgstr ""
+
+#: connect/src/http.rs:175
+msgid "There is no page at this address."
+msgstr ""
+
+#: connect/src/names.rs:78
+#, python-brace-format
+msgid "No server is listed as {name}."
+msgstr ""
+
+#: connect/src/pages.rs:88
+msgid "Join a Flaq server"
+msgstr ""
+
+#: connect/src/pages.rs:99
+msgid "Not found"
+msgstr ""
+
+#: connect/src/console/templates/accounts.html:6
+msgid "Home accounts are off. Turn them on in Settings."
+msgstr ""
+
+#: connect/src/console/templates/accounts.html:8
+msgid "No one can sign up until a mail server is set in Settings, to confirm their addresses."
+msgstr ""
+
+#: connect/src/console/templates/accounts.html:14
+msgid "not confirmed"
+msgstr ""
+
+#: connect/src/console/templates/accounts.html:15
+#, python-format
+msgid "joined %(when)s"
+msgstr ""
+
+#: connect/src/console/templates/accounts.html:15
+#, python-format
+msgid "%(num)s device"
+msgid_plural "%(num)s devices"
+msgstr[0] ""
+msgstr[1] ""
+
+#: connect/src/console/templates/accounts.html:17
+msgid "Delete"
+msgstr ""
+
+#: connect/src/console/templates/accounts.html:17
+msgid "Delete the account?"
+msgstr ""
+
+#: connect/src/console/templates/accounts.html:17
+msgid "Account deleted"
+msgstr ""
+
+#: connect/src/console/templates/accounts.html:20
+msgid "No one has an account here yet."
+msgstr ""
+
+#: connect/src/console/templates/login.html:7 connect/src/console/templates/settings.html:27
+#: connect/src/console/templates/setup.html:9
+msgid "Email"
+msgstr ""
+
+#: connect/src/console/templates/login.html:8 connect/src/console/templates/settings.html:41
+#: connect/src/console/templates/setup.html:10
+msgid "Password"
+msgstr ""
+
+#: connect/src/console/templates/login.html:10
+msgid "Signing in…"
+msgstr ""
+
+#: connect/src/console/templates/login.html:13
+msgid ""
+"There is no admin yet. The installer wrote a one-time link to its log. Use that to create the "
+"admin: <code>docker compose logs connect</code>"
+msgstr ""
+
+#: connect/src/console/templates/names.html:5
+msgid "Search by name, id or contact"
+msgstr ""
+
+#: connect/src/console/templates/names.html:11 connect/src/console/templates/names.html:19
+msgid "Suspended"
+msgstr ""
+
+#: connect/src/console/templates/names.html:12 connect/src/console/templates/servers.html:12
+msgid "Online"
+msgstr ""
+
+#: connect/src/console/templates/names.html:12 connect/src/console/templates/servers.html:12
+msgid "Offline"
+msgstr ""
+
+#: connect/src/console/templates/names.html:13
+#, python-format
+msgid "claimed %(when)s"
+msgstr ""
+
+#. buttons on a name: let it lead to its server again, make it lead nowhere, free it.
+#: connect/src/console/templates/names.html:18
+msgid "Restore"
+msgstr ""
+
+#: connect/src/console/templates/names.html:18
+msgid "Restored"
+msgstr ""
+
+#: connect/src/console/templates/names.html:19
+msgid "Suspend"
+msgstr ""
+
+#: connect/src/console/templates/names.html:20
+msgid "Release"
+msgstr ""
+
+#: connect/src/console/templates/names.html:20
+msgid "Release?"
+msgstr ""
+
+#: connect/src/console/templates/names.html:20
+msgid "Released"
+msgstr ""
+
+#: connect/src/console/templates/names.html:24
+msgid "No server has claimed a name here yet."
+msgstr ""
+
+#: connect/src/console/templates/names.html:27
+msgid "A suspended name leads nowhere and stays taken. A released one is free for any server to claim."
+msgstr ""
+
+#: connect/src/console/templates/overview.html:10
+msgid "The last day, and the last week"
+msgstr ""
+
+#. after the last day's count, the same count for the last week.
+#: connect/src/console/templates/overview.html:14
+#, python-format
+msgid "%(num)s this week"
+msgid_plural "%(num)s this week"
+msgstr[0] ""
+msgstr[1] ""
+
+#: connect/src/console/templates/overview.html:18
+msgid "This Connect"
+msgstr ""
+
+#: connect/src/console/templates/reset.html:6
+#, python-format
+msgid "A new password for %(handle)s."
+msgstr ""
+
+#: connect/src/console/templates/reset.html:7
+msgid ""
+"Your old password is the only key to your messages, so a new one starts a new identity: the "
+"people you talk with share their conversations with it again, and see that your security code "
+"changed. Every device is signed out."
+msgstr ""
+
+#: connect/src/console/templates/reset.html:11 connect/src/console/templates/settings.html:76
+msgid "New password"
+msgstr ""
+
+#: connect/src/console/templates/reset.html:12 connect/src/console/templates/settings.html:79
+msgid "New password again"
+msgstr ""
+
+#: connect/src/console/templates/reset.html:14
+msgid "Set the password"
+msgstr ""
+
+#: connect/src/console/templates/reset.html:16
+msgid "Done. Sign in with the new password in the app."
+msgstr ""
+
+#: connect/src/console/templates/servers.html:5
+msgid "Search by id or name"
+msgstr ""
+
+#: connect/src/console/templates/servers.html:13
+#, python-format
+msgid "Its record last refreshed %(when)s"
+msgstr ""
+
+#. buttons: Remove forgets a listing here and removes an admin in Settings; Block keeps a server off
+#. this Connect.
+#: connect/src/console/templates/servers.html:17 connect/src/console/templates/settings.html:58
+msgid "Remove"
+msgstr ""
+
+#: connect/src/console/templates/servers.html:17 connect/src/console/templates/settings.html:58
+msgid "Remove?"
+msgstr ""
+
+#: connect/src/console/templates/servers.html:17
+msgid "Listing removed"
+msgstr ""
+
+#: connect/src/console/templates/servers.html:18
+msgid "Block"
+msgstr ""
+
+#: connect/src/console/templates/servers.html:18 connect/src/console/templates/servers.html:28
+msgid "Blocked"
+msgstr ""
+
+#: connect/src/console/templates/servers.html:22
+msgid "No server is listed here yet."
+msgstr ""
+
+#: connect/src/console/templates/servers.html:25
+msgid ""
+"Remove forgets a listing, which will come back the next time a server sends its record. Block "
+"keeps a server off this Connect and releases its name."
+msgstr ""
+
+#: connect/src/console/templates/servers.html:34
+#, python-format
+msgid "Blocked %(when)s"
+msgstr ""
+
+#: connect/src/console/templates/servers.html:36
+msgid "Unblock"
+msgstr ""
+
+#: connect/src/console/templates/servers.html:36
+msgid "Unblocked"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:5
+msgid "Settings saved"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:6
+msgid "Who runs it"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:7
+msgid "Shown on the home page and in /.well-known/flaq."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:8 connect/src/home.html:7
+msgid "Its policy"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:9
+msgid "A link to how this Connect treats what it sees. Optional."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:10
+msgid "Where to get Flaq"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:11
+msgid "Where invite links send people who do not have the app yet."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:13 connect/src/console/templates/settings.html:45
+msgid "Save"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:13 connect/src/console/templates/settings.html:45
+msgid "Saving…"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:16
+msgid "Home accounts"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:18
+#, python-format
+msgid ""
+"People can make an account here, @name@%(host)s, sign in once, and join any server that takes "
+"accounts from this Connect. It keeps their email address, a check of their password and their "
+"keys, sealed so only their password opens them; never their messages, or which servers they use."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:20
+msgid ""
+"On. Turning it off stops sign-ups and sign-ins; within a day people's sessions on their servers "
+"end. Their accounts stay, and come back as they were if it is turned on again."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:21
+msgid "Turn home accounts off"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:21
+msgid "Turn them off?"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:21
+msgid "Home accounts are off"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:23
+msgid "Turn home accounts on"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:23
+msgid "Home accounts are on"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:28
+msgid "Mail server saved"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:29
+msgid ""
+"Home accounts need email: to confirm addresses, to set a new password, and to say when a new "
+"device signs in. Until a mail server is set, no one can sign up."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:30
+msgid "Mail server"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:30
+msgid "Its host name, such as smtp.example.com."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:31
+msgid "Port"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:31
+msgid "587 if empty."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:33
+msgid "Security"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:35
+msgid "None, for a mail server on this machine"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:40
+msgid "Username"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:42
+msgid "Saved. Leave it empty to keep it."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:43
+msgid "Sender"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:43
+#, python-format
+msgid "The address mail comes from, such as no-reply@%(host)s, with a name before it if you like."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:46
+msgid "Send me a test message"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:46
+msgid "Test message sent"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:49
+msgid "Admins"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:54
+msgid "you"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:55
+#, python-format
+msgid "added %(when)s"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:55
+#, python-format
+msgid "last signed in %(when)s"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:58
+msgid "Admin removed"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:64
+msgid "A new admin gets a one-time link that makes their account, good for a day."
+msgstr ""
+
+#: connect/src/console/templates/settings.html:65
+msgid "Make a link for a new admin"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:65 connect/src/console/templates/setup.html:14
+msgid "Making it…"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:67
+msgid "The new admin's link"
+msgstr ""
+
+#. a button that copies the link to the clipboard.
+#: connect/src/console/templates/settings.html:69
+msgid "Copy"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:73
+msgid "Your password"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:74
+msgid "Password changed"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:75
+msgid "Current password"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:77
+#, python-format
+msgid "At least %(num)s character. Your other sessions end."
+msgid_plural "At least %(num)s characters. Your other sessions end."
+msgstr[0] ""
+msgstr[1] ""
+
+#: connect/src/console/templates/settings.html:81
+msgid "Change password"
+msgstr ""
+
+#: connect/src/console/templates/settings.html:81
+msgid "Changing it…"
+msgstr ""
+
+#: connect/src/console/templates/setup.html:6
+msgid "Create an admin account for this Connect."
+msgstr ""
+
+#: connect/src/console/templates/setup.html:8
+msgid "Your name"
+msgstr ""
+
+#: connect/src/console/templates/setup.html:11
+#, python-format
+msgid "At least %(num)s character."
+msgid_plural "At least %(num)s characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: connect/src/console/templates/setup.html:12
+msgid "Password again"
+msgstr ""
+
+#: connect/src/console/templates/setup.html:14
+msgid "Create the account"
+msgstr ""
+
+#: connect/src/console/templates/setup.html:16
+msgid "The link that opened this page works once, for a day."
+msgstr ""
+
+#: connect/src/console/templates/shell.html:6
+msgid "Connect admin"
+msgstr ""
+
+#: connect/src/console/templates/shell.html:11
+msgid "Admin"
+msgstr ""
+
+#: connect/src/console/templates/shell.html:14
+msgid "Sign out"
+msgstr ""
+
+#: connect/src/console/templates/shell.html:24
+#, python-format
+msgid "Signed in as %(name)s"
+msgstr ""
+
+#: connect/src/console/templates/shell.html:25
+msgid "Public page"
+msgstr ""
+
+#: connect/src/home.html:5
+#, python-format
+msgid ""
+"%(host)s helps the Flaq app find Flaq servers that have no domain of their own. It never carries "
+"messages or files, and it keeps no server's address."
+msgstr ""
+
+#: connect/src/home.html:6
+#, python-format
+msgid "Run by %(operator)s."
+msgstr ""
+
+#: connect/src/home.html:8
+#, python-format
+msgid ""
+"To join a server listed here, open its invite link in the Flaq app. It looks like "
+"<code>https://%(host)s/a-name#k=…</code>."
+msgstr ""
+
+#: connect/src/home.html:9
+msgid "Get Flaq"
+msgstr ""
+
+#: connect/src/invite.html:4
+msgid "You are invited to a Flaq server"
+msgstr ""
+
+#: connect/src/invite.html:5
+msgid "Flaq is end-to-end encrypted. Open this invite in the Flaq app to join."
+msgstr ""
+
+#: connect/src/invite.html:6
+msgid "Open in Flaq"
+msgstr ""
+
+#: connect/src/invite.html:7
+#, python-format
+msgid ""
+"Do not have the app? <a href=\"%(download)s\">Get Flaq</a>, then paste this page's address into "
+"it."
+msgstr ""
+
+#: connect/src/page.html:23
+msgid "Nothing here"
+msgstr ""
+
+#: connect/src/console/static/console.js:27
+msgid "Saved"
+msgstr ""
+
+#: connect/src/console/static/console.js:55 connect/src/console/static/reset.js:15
+msgid "Passwords do not match."
+msgstr ""
+
+#: connect/src/console/static/console.js:85
+msgid "Copied"
+msgstr ""
+
+#: connect/src/console/static/reset.js:13
+#, python-format
+msgid "Passwords need at least %(n)s character."
+msgid_plural "Passwords need at least %(n)s characters."
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/static/js/api.js:38
+msgid "The upload failed."
+msgstr ""
+
+#: server/flaq/static/js/api.js:40 server/flaq/static/js/api.js:58
+msgid "Cannot reach the server."
+msgstr ""
+
+#: server/flaq/static/js/api.js:41
+msgid "The upload was canceled."
+msgstr ""
+
+#: server/flaq/static/js/api.js:51
+msgid "Something went wrong."
+msgstr ""
+

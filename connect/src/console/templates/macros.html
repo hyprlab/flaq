@@ -1,0 +1,30 @@
+{# What the console's pages are made of: a labeled field, a submit button
+   with its busy state, a small action button, and a list's search. #}
+{% macro field(label, name, type="text", value="", autocomplete="off", hint="", required=true) %}
+<label class="field">
+  <span class="field-label">{{ label }}</span>
+  <input name="{{ name }}" type="{{ type }}" value="{{ value }}" autocomplete="{{ autocomplete }}" spellcheck="false"
+    {%- if required %} required{% endif %}>
+  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro submit(label, busy, wide=true) %}
+<button class="btn btn--primary{% if wide %} btn--block{% endif %}" type="submit">
+  <span class="btn-label">{{ label }}</span>
+  <span class="btn-busy" hidden><span class="btn-busy-text">{{ busy }}</span></span>
+</button>
+{% endmacro %}
+
+{% macro action(label, url, confirm="", done="") %}
+<button class="btn btn--ghost btn--xs" type="button" data-post="{{ url }}"
+  {%- if confirm %} data-confirm="{{ confirm }}"{% endif %}{% if done %} data-done="{{ done }}"{% endif %}>{{ label }}</button>
+{% endmacro %}
+
+{% macro search(list, placeholder) %}
+<label class="people-search">
+  {{ icon("search") }}
+  <input type="search" data-filter="{{ list }}" placeholder="{{ placeholder }}" aria-label="{{ placeholder }}"
+    autocomplete="off" spellcheck="false">
+</label>
+{% endmacro %}

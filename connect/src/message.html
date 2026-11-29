@@ -1,0 +1,4 @@
+{% extends "page.html" %}
+{% block body %}<main><h1>{{ heading }}</h1><p>{{ why }}</p>
+{%- if action %}<form method="post"><button class="open" type="submit">{{ action }}</button></form>{% endif %}</main>
+{% endblock %}

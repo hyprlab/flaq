@@ -71,7 +71,7 @@ pub fn transport() -> quinn::TransportConfig {
 }
 
 fn bind(config: &Config) -> anyhow::Result<quinn::Endpoint> {
-    let tls = tls::server(config.certs[0].clone(), config.key.clone_key(), &[RELAY_ALPN]);
+    let tls = tls::server(config.certs.clone(), config.key.clone_key(), &[RELAY_ALPN]);
     let crypto = quinn::crypto::rustls::QuicServerConfig::try_from(tls)?;
     let mut server = quinn::ServerConfig::with_crypto(Arc::new(crypto));
     server.transport_config(Arc::new(transport()));

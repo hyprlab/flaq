@@ -1,35 +1,14 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Join a Flaq server</title>
-<style>
-  :root { color-scheme: light dark; --ink: #16151a; --muted: #6b6875; --bg: #f6f5f8; --card: #fff; --line: #e4e2ea; --accent: #6a3df0; }
-  @media (prefers-color-scheme: dark) { :root { --ink: #f2f0f6; --muted: #a29fae; --bg: #121116; --card: #1c1b22; --line: #2d2b35; } }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink);
-         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 440px; margin: 16px; padding: 32px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; }
-  h1 { margin: 0 0 10px; font-size: 22px; }
-  p { margin: 0 0 16px; color: var(--muted); }
-  .open { display: inline-block; padding: 11px 20px; border-radius: 12px; background: var(--accent); color: #fff;
-          font-weight: 600; text-decoration: none; }
-  a { color: var(--accent); }
-  code { font-size: 13px; word-break: break-all; }
-</style>
-</head>
-<body>
+{% extends "page.html" %}
+{% block body %}
 <main>
-  <h1>You're invited to a Flaq server</h1>
-  <p>Flaq is private messaging. Open this invite in the Flaq app to join. Messages go straight between the app
-    and the server, never through this page.</p>
-  <p><a class="open" id="open" href="#">Open in Flaq</a></p>
-  <p>Don't have the app? <a href="{{download}}">Get Flaq</a>, then paste this page's address into it.</p>
+  <h1>{{ _("You are invited to a Flaq server") }}</h1>
+  <p>{{ _("Flaq is end-to-end encrypted. Open this invite in the Flaq app to join.") }}</p>
+  <p><a class="open" id="open" href="#">{{ _("Open in Flaq") }}</a></p>
+  <p>{{ _("Do not have the app? <a href=\"%(download)s\">Get Flaq</a>, then paste this page's address into it.", download=download) }}</p>
 </main>
 <script>
   // The invite's secret is after the #, which the browser never sends here.
   document.getElementById("open").href =
-    "flaq://join/{{id}}?via=" + encodeURIComponent("{{host}}") + location.hash;
+    "flaq://join/{{ id }}?via=" + encodeURIComponent("{{ host }}") + location.hash;
 </script>
-</body>
-</html>
+{% endblock %}

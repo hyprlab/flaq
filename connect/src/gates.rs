@@ -3,7 +3,7 @@
 //! Held in memory only; a gate's address is never kept beyond its
 //! connection, and given out only to an app the gate admitted.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -29,6 +29,8 @@ pub struct Link {
     /// Where the gate is seen from: what an app punching through is told.
     pub addr: SocketAddr,
     pub out: mpsc::Sender<Message>,
+    /// The connection itself, for the operator to end.
+    conn: quinn::Connection,
     pending: Mutex<HashMap<u64, oneshot::Sender<Reply>>>,
 }
 
@@ -46,9 +48,11 @@ pub enum Admitted {
 }
 
 impl Gates {
-    pub fn add(&self, id: &str, key: String, addr: SocketAddr, out: mpsc::Sender<Message>) -> Arc<Link> {
+    pub fn add(&self, id: &str, key: String, conn: &quinn::Connection, out: mpsc::Sender<Message>) -> Arc<Link> {
         let serial = self.next.fetch_add(1, Ordering::Relaxed);
-        let link = Arc::new(Link { serial, key, addr, out, pending: Mutex::default() });
+        let from = conn.remote_address();
+        let addr = SocketAddr::new(from.ip().to_canonical(), from.port());
+        let link = Arc::new(Link { serial, key, addr, out, conn: conn.clone(), pending: Mutex::default() });
         self.links.lock().unwrap().insert(id.to_owned(), link.clone());
         link
     }
@@ -62,6 +66,18 @@ impl Gates {
 
     pub fn link(&self, id: &str) -> Option<Arc<Link>> {
         self.links.lock().unwrap().get(id).cloned()
+    }
+
+    /// The servers whose gates are connected now: their ids, never where from.
+    pub fn online(&self) -> HashSet<String> {
+        self.links.lock().unwrap().keys().cloned().collect()
+    }
+
+    /// Ends server `id`'s control connection, once the operator blocked it.
+    pub fn close(&self, id: &str) {
+        if let Some(link) = self.link(id) {
+            link.conn.close(0u32.into(), b"blocked");
+        }
     }
 
     /// Asks the gate for server `id` something, and waits for its reply.

@@ -51,6 +51,7 @@ static() {
     step "ruff format --check";   "$py" -m ruff format --check --no-cache .
     step "check-code";            "$py" tools/check-code.py
     step "check-docs";            "$py" tools/check-docs.py
+    step "translation templates"; "$py" tools/i18n.py check
     step "commit messages";       commit_messages
 }
 
@@ -113,7 +114,7 @@ desktop() {
     command -v cargo >/dev/null || { echo "The desktop stage needs Rust: see docs/DESKTOP.md" >&2; return 1; }
     step "cargo fmt --check";       cargo fmt --all --check
     step "cargo clippy";            cargo clippy --locked --all-targets -- -D warnings
-    step "cargo test";              cargo test --locked -q -p flaq-proto -p flaq-core -p flaq-gate -p flaq-connect -p flaq-relay
+    step "cargo test";              cargo test --locked -q -p flaq-i18n -p flaq-proto -p flaq-core -p flaq-gate -p flaq-connect -p flaq-relay
     made_in_rust flaq-core seal-vectors crypto-vectors.py && made_in_rust flaq-proto proto-vectors proto-vectors.py
 }
 

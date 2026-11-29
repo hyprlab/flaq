@@ -118,7 +118,7 @@ impl Gate {
         let key = SecretKey::from_pkcs8_pem(&pem).context("reading the server key")?;
         let token = wait_for(&config.data_dir.join(TOKEN_FILE)).await?.trim().to_owned();
         let (cert, private) = tls::certificate(&key);
-        let tls = tls::server(cert, private, &[flaq_proto::control::APP_ALPN]);
+        let tls = tls::server(vec![cert], private, &[flaq_proto::control::APP_ALPN]);
         let crypto = quinn::crypto::rustls::QuicServerConfig::try_from(tls).context("QUIC's TLS")?;
         let mut server = quinn::ServerConfig::with_crypto(Arc::new(crypto));
         server.transport_config(Arc::new(small_packets()));

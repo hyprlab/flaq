@@ -24,6 +24,9 @@ class Message(db.Model):
     # JSON {v, epoch, iv, ct, sig}. Only system lines ("joined") have text.
     cipher = db.Column(db.Text)
     text = db.Column(db.String(400), nullable=False, default="")
+    # A system line's event as JSON, {"type": "renamed", "name": "plans"}: the
+    # apps word it in their reader's language (system_events.py).
+    event = db.Column(db.Text)
     # Who it calls on, as the sender's app declared: "here", "channel", or none.
     mention_all = db.Column(db.String(10))
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)

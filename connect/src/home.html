@@ -1,0 +1,11 @@
+{% extends "page.html" %}
+{% block body %}
+<main>
+  <h1>Flaq Connect</h1>
+  <p>{{ _("%(host)s helps the Flaq app find Flaq servers that have no domain of their own. It never carries messages or files, and it keeps no server's address.", host=host) }}</p>
+  {% if operator %}<p>{{ _("Run by %(operator)s.", operator=operator) }}</p>{% endif %}
+  {% if policy_url %}<p><a href="{{ policy_url }}">{{ _("Its policy") }}</a></p>{% endif %}
+  <p>{{ _("To join a server listed here, open its invite link in the Flaq app. It looks like <code>https://%(host)s/a-name#k=…</code>.", host=host) }}</p>
+  <p><a class="open" href="{{ download }}">{{ _("Get Flaq") }}</a></p>
+</main>
+{% endblock %}

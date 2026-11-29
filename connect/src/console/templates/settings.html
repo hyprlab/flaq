@@ -1,0 +1,83 @@
+{# What this Connect says about itself, the admins, and your password. #}
+{% extends "shell.html" %}
+{% from "macros.html" import action, field, submit %}
+{% block page %}
+    <form class="stack connect-form" data-post="/admin/settings" data-done="{{ _("Settings saved") }}">
+      {{ field(_("Who runs it"), "operator", value=operator, required=false,
+               hint=_("Shown on the home page and in /.well-known/flaq.")) }}
+      {{ field(_("Its policy"), "policy_url", type="url", value=policy_url, required=false,
+               hint=_("A link to how this Connect treats what it sees. Optional.")) }}
+      {{ field(_("Where to get Flaq"), "download_url", type="url", value=download_url,
+               hint=_("Where invite links send people who do not have the app yet.")) }}
+      <p class="form-error" role="alert" hidden></p>
+      <div>{{ submit(_("Save"), _("Saving…"), wide=false) }}</div>
+    </form>
+
+    <p class="setting-label setting-label--spaced">{{ _("Home accounts") }}</p>
+    <div class="connect-form">
+      <p class="hint">{{ _("People can make an account here, @name@%(host)s, sign in once, and join any server that takes accounts from this Connect. It keeps their email address, a check of their password and their keys, sealed so only their password opens them; never their messages, or which servers they use.", host=host) }}</p>
+      {% if homes_on %}
+      <p class="hint">{{ _("On. Turning it off stops sign-ups and sign-ins; within a day people's sessions on their servers end. Their accounts stay, and come back as they were if it is turned on again.") }}</p>
+      <div>{{ action(_("Turn home accounts off"), "/admin/homes/off", confirm=_("Turn them off?"), done=_("Home accounts are off")) }}</div>
+      {% else %}
+      <div>{{ action(_("Turn home accounts on"), "/admin/homes/on", done=_("Home accounts are on")) }}</div>
+      {% endif %}
+    </div>
+
+    <p class="setting-label setting-label--spaced">{{ _("Email") }}</p>
+    <form class="stack connect-form" data-post="/admin/mail" data-done="{{ _("Mail server saved") }}">
+      <p class="hint">{{ _("Home accounts need email: to confirm addresses, to set a new password, and to say when a new device signs in. Until a mail server is set, no one can sign up.") }}</p>
+      {{ field(_("Mail server"), "smtp_host", value=smtp.host, required=false, hint=_("Its host name, such as smtp.example.com.")) }}
+      {{ field(_("Port"), "smtp_port", value=smtp.port, required=false, hint=_("587 if empty.")) }}
+      <label class="field">
+        <span class="field-label">{{ _("Security") }}</span>
+        <select name="smtp_security">
+          {% for value, label in [("starttls", "STARTTLS"), ("tls", "TLS"), ("none", _("None, for a mail server on this machine"))] %}
+          <option value="{{ value }}" {{ 'selected' if smtp.security == value or (not smtp.security and value == 'starttls') }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {{ field(_("Username"), "smtp_username", value=smtp.username, required=false) }}
+      {{ field(_("Password"), "smtp_password", type="password", required=false, autocomplete="new-password",
+               hint=_("Saved. Leave it empty to keep it.") if smtp.has_password else "") }}
+      {{ field(_("Sender"), "smtp_from", value=smtp.from, required=false, hint=_("The address mail comes from, such as no-reply@%(host)s, with a name before it if you like.", host=host)) }}
+      <p class="form-error" role="alert" hidden></p>
+      <div class="connect-actions">{{ submit(_("Save"), _("Saving…"), wide=false) }}
+        {%- if smtp.host %} {{ action(_("Send me a test message"), "/admin/mail/test", done=_("Test message sent")) }}{% endif %}</div>
+    </form>
+
+    <p class="setting-label setting-label--spaced">{{ _("Admins") }}</p>
+    <ul class="manage-list">
+      {% for a in admins %}
+      <li class="manage-item">
+        <div class="manage-meta">
+          <span class="manage-title">{{ a.name }}{% if a.id == me.id %} <span class="chip chip--muted">{{ _("you") }}</span>{% endif %}</span>
+          <span class="manage-sub">{{ a.email }} · {{ _("added %(when)s", when=a.created_at | when) }} · {{ _("last signed in %(when)s", when=a.seen_at | when) }}</span>
+        </div>
+        {% if a.id != me.id %}
+        <div class="person-actions">{{ action(_("Remove"), "/admin/admins/" ~ a.id ~ "/remove", confirm=_("Remove?"), done=_("Admin removed")) }}</div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <form class="connect-form" data-post="/admin/admins">
+      <p class="hint">{{ _("A new admin gets a one-time link that makes their account, good for a day.") }}</p>
+      <div>{{ submit(_("Make a link for a new admin"), _("Making it…"), wide=false) }}</div>
+      <div class="invite-row" data-link hidden>
+        <input readonly aria-label="{{ _("The new admin's link") }}">
+        {# Translators: a button that copies the link to the clipboard. #}
+        <button class="btn btn--ghost" type="button" data-copy>{{ icon("link") }}<span>{{ _("Copy") }}</span></button>
+      </div>
+    </form>
+
+    <p class="setting-label setting-label--spaced">{{ _("Your password") }}</p>
+    <form class="stack connect-form" data-post="/admin/password" data-done="{{ _("Password changed") }}">
+      {{ field(_("Current password"), "current", type="password", autocomplete="current-password") }}
+      {{ field(_("New password"), "password", type="password", autocomplete="new-password",
+               hint=ngettext("At least %(num)s character. Your other sessions end.",
+                             "At least %(num)s characters. Your other sessions end.", shortest_password)) }}
+      {{ field(_("New password again"), "confirm", type="password", autocomplete="new-password") }}
+      <p class="form-error" role="alert" hidden></p>
+      <div>{{ submit(_("Change password"), _("Changing it…"), wide=false) }}</div>
+    </form>
+{% endblock %}

@@ -6,12 +6,30 @@ use serde::{Deserialize, Serialize};
 use crate::codec::{b64d, b64e, gcm_open, gcm_seal, hkdf, load_private, new_key, pkcs8, spki};
 use crate::{Refused, Result};
 
-/// (auth, backupk): the sign-in secret as sent, and the key the backup is
-/// sealed with, which never leaves the app.
-pub fn derive(password: &str, salt: &[u8], iterations: u32) -> (String, [u8; 32]) {
+/// What a password gives: the sign-in secret as sent, and two keys that
+/// never leave the app, for the key backup and for the sealed list of the
+/// account's servers (docs/IDENTITY.md).
+pub struct Derived {
+    pub auth: String,
+    pub backupk: [u8; 32],
+    pub listk: [u8; 32],
+}
+
+pub fn derive_all(password: &str, salt: &[u8], iterations: u32) -> Derived {
     let mut master = [0u8; 32];
     pbkdf2::pbkdf2_hmac::<sha2::Sha256>(password.as_bytes(), salt, iterations, &mut master);
-    (b64e(&hkdf(&master, "flaq/auth")), hkdf(&master, "flaq/backup"))
+    Derived {
+        auth: b64e(&hkdf(&master, "flaq/auth")),
+        backupk: hkdf(&master, "flaq/backup"),
+        listk: hkdf(&master, "flaq/servers"),
+    }
+}
+
+/// (auth, backupk): the sign-in secret as sent, and the key the backup is
+/// sealed with.
+pub fn derive(password: &str, salt: &[u8], iterations: u32) -> (String, [u8; 32]) {
+    let d = derive_all(password, salt, iterations);
+    (d.auth, d.backupk)
 }
 
 /// A person's two key pairs: ECDH for receiving keys, ECDSA for signing.

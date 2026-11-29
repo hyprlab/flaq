@@ -15,6 +15,7 @@ from flask import Blueprint, Response, abort, current_app, jsonify, request, str
 from flask_login import current_user, login_required
 
 from . import access, storage
+from .i18n import _
 from .models import File, Message, db, int_setting
 from .serialize import file_json, message_json
 from .validation import refuse
@@ -35,7 +36,7 @@ def _limit_bytes() -> int:
 
 def _too_large():
     mb = int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"])
-    refuse(f"Files are limited to {mb:,} MB on this server.", 413)
+    refuse(_("Files are limited to %(mb)s MB on this server.") % {"mb": f"{mb:,}"}, 413)
 
 
 @bp.post("/api/v1/files")
@@ -51,7 +52,7 @@ def upload():
     db.session.rollback()
     upload = request.files.get("file")
     if upload is None:
-        refuse("Choose a file to upload.")
+        refuse(_("Choose a file to upload."))
     kind = request.form.get("kind") if request.form.get("kind") in KINDS else "file"
     key = storage.new_key()
     try:
@@ -70,9 +71,9 @@ def discard(file_id):
     """Take back an upload that hasn't been sent: removed from the composer."""
     f = db.session.get(File, file_id)
     if f is None or f.user_id != current_user.id:
-        refuse("That file is gone.", 404)
+        refuse(_("That file is gone."), 404)
     if f.message_id is not None:
-        refuse("That file was sent. Delete the message to remove it.", 409)
+        refuse(_("That file was sent. Delete the message to remove it."), 409)
     key = f.storage_key
     db.session.delete(f)
     db.session.commit()

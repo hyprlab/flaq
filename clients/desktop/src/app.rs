@@ -4,7 +4,7 @@
 //! fills the window.
 
 use flaq_core::models::ServerInfo;
-use flaq_core::session::{Session, restore};
+use flaq_core::session::{Saved, Session, restore};
 use flaq_core::vault::{self, Accounts};
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, Context, Div, Entity, FocusHandle, FontWeight, Window, div, px};
@@ -15,7 +15,7 @@ use crate::palette::{Palette, palette};
 use crate::servers::{Entry, label};
 use crate::sign_in::{Cancelled, SignIn, SignedIn};
 use crate::ui::ghost;
-use crate::workspace::{OpenAppSettings, SignedOut, Workspace, start};
+use crate::workspace::{HomeKey, SignedOut, Workspace, start};
 
 pub enum State {
     Opening,
@@ -106,6 +106,7 @@ impl FlaqApp {
         if this.accounts.is_empty() {
             this.start_adding(window, cx);
         }
+        this.keep_renewing(window, cx);
         this
     }
 
@@ -125,7 +126,17 @@ impl FlaqApp {
         cx: &mut Context<Self>,
     ) -> Entity<SignIn> {
         let adding = server.is_none() && !self.accounts.is_empty();
-        let view = cx.new(|cx| SignIn::new(server, error, adding, window, cx));
+        let signed_in_as = self.vault.home.as_ref().filter(|_| server.is_none()).map(|h| {
+            tr!(
+                "Signed in as {handle}. Add a server, and join it as you where it takes your account.",
+                handle = h.handle
+            )
+        });
+        let view = cx.new(|cx| {
+            let mut view = SignIn::new(server, error, adding, window, cx);
+            view.notice = signed_in_as;
+            view
+        });
         cx.subscribe_in(&view, window, |this, _, ev: &SignedIn, window, cx| this.signed_in(ev, window, cx)).detach();
         cx.subscribe_in(&view, window, |this, _, _: &Cancelled, _, cx| {
             this.adding = None;
@@ -150,19 +161,48 @@ impl FlaqApp {
     }
 
     fn signed_in(&mut self, ev: &SignedIn, window: &mut Window, cx: &mut Context<Self>) {
-        let server = ev.1.server.clone();
-        self.vault.put(ev.1.clone());
+        if let (true, Some(home)) = (ev.3, ev.2.clone()) {
+            // A Connect that is a home: no conversations there, so not on the rail.
+            self.keep_home(home, window, cx);
+            self.adding = Some(self.sign_in_view(None, None, window, cx));
+            return cx.notify();
+        }
+        self.add_session(ev.0.clone(), ev.1.clone(), true, window, cx);
+        if ev.1.home.is_some() {
+            self.list_server(&ev.1, cx);
+        }
+        if let Some(home) = ev.2.clone() {
+            self.keep_home(home, window, cx);
+        }
+    }
+
+    /// A server signed in to goes on the rail, and on screen when `show`.
+    pub(crate) fn add_session(
+        &mut self,
+        session: Session,
+        saved: Saved,
+        show: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let server = saved.server.clone();
+        if show {
+            self.vault.put(saved);
+            self.adding = None;
+        } else {
+            self.vault.keep(saved);
+        }
         self.save();
         if self.index(&server).is_none() {
             self.accounts.push(Account { server: server.clone(), state: State::Opening });
         }
-        self.active = self.index(&server).unwrap_or(0);
-        self.adding = None;
-        let session = ev.0.clone();
+        if show {
+            self.active = self.index(&server).unwrap_or(0);
+        }
         self.open(session, window, cx);
     }
 
-    fn open(&mut self, session: Session, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn open(&mut self, session: Session, window: &mut Window, cx: &mut Context<Self>) {
         let server = session.client.server().to_owned();
         if let Some(ix) = self.index(&server) {
             self.accounts[ix].state = State::Opening;
@@ -190,15 +230,19 @@ impl FlaqApp {
                 let gone = server.to_owned();
                 cx.subscribe_in(&ws, window, move |this, _, _: &SignedOut, window, cx| this.remove(&gone, window, cx))
                     .detach();
-                cx.subscribe_in(&ws, window, |this, _, _: &OpenAppSettings, window, cx| {
-                    this.open_app_settings(AppSection::Appearance, window, cx)
+                let home_of = server.to_owned();
+                cx.subscribe(&ws, move |this, _, key: &HomeKey, _| {
+                    if let Some(home) = this.vault.home.as_mut().filter(|h| h.server == home_of) {
+                        home.listk = key.0.clone();
+                        this.save();
+                    }
                 })
                 .detach();
                 self.pin_id(server, &ws.read(cx).server.id);
                 self.accounts[ix].state = State::Ready(ws);
             }
-            Err(err) if err.to_string().contains("signed out") => {
-                self.ask_again(server, Some("This server signed you out. Sign in again.".into()), window, cx);
+            Err(err) if err.downcast_ref::<flaq_core::api::ApiError>().is_some_and(|e| e.is(401)) => {
+                self.ask_again(server, Some(tr!("This server signed you out. Sign in again.")), window, cx);
             }
             Err(err) => self.accounts[ix].state = State::Failed(err.to_string()),
         }
@@ -268,12 +312,17 @@ impl FlaqApp {
         match &account.state {
             State::Ready(ws) => (ws.clone().into_any_element(), false),
             State::SignIn(view) => (view.clone().into_any_element(), true),
-            State::Opening => (notice(p, "Opening your messages…".into()).into_any_element(), true),
+            State::Opening => (notice(p, tr!("Opening your messages…")).into_any_element(), true),
             State::Failed(err) => {
                 let ix = self.active;
-                let retry = ghost(p, "retry", "Try again")
+                let retry = ghost(p, "retry", tr!("Try again"))
                     .on_click(cx.listener(move |this, _, window, cx| this.retry(ix, window, cx)));
-                (notice(p, format!("Couldn't open {}: {err}", account.server)).child(retry).into_any_element(), true)
+                (
+                    notice(p, tr!("Could not open {server}: {err}", server = account.server, err = err))
+                        .child(retry)
+                        .into_any_element(),
+                    true,
+                )
             }
         }
     }

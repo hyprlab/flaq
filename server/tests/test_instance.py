@@ -47,7 +47,7 @@ def test_an_admin_sets_and_removes_the_icon(app):
 
 def test_an_icon_must_be_an_image(app):
     (ada,) = team(app, 1)
-    assert "isn't an image" in send_icon(ada, b"not an image").get_json()["error"]
+    assert "is not an image" in send_icon(ada, b"not an image").get_json()["error"]
 
 
 def test_the_well_known_answer(app):

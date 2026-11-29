@@ -81,7 +81,7 @@ def test_what_is_checked_before_the_challenge(page):
 def test_a_wrong_secret_is_refused_and_the_widget_removed(page):
     security(page)
     turn_on(page, secret="wrong-secret")
-    expect(page.locator("#ts-error")).to_have_text("Cloudflare doesn't recognize that secret key.")
+    expect(page.locator("#ts-error")).to_have_text("Cloudflare does not recognize that secret key.")
     expect(page.locator("#ts-challenge")).to_be_hidden()
     expect(page.locator("#ts-verify")).to_be_enabled()
     expect(page.locator("#ts-chip")).to_have_text("Off")
@@ -93,10 +93,10 @@ def test_the_widget_s_own_errors_in_words(page, server):
     page.evaluate("window.__turnstileMode = 'error:110200'")
     turn_on(page)
     expect(page.locator("#ts-error")).to_have_text(
-        "This address isn't in the widget's hostname list. Add 127.0.0.1 to it in the Cloudflare dashboard."
+        "This address is not in the widget's hostname list. Add 127.0.0.1 to it in the Cloudflare dashboard."
     )
     for code, message in [
-        ("110100", "Cloudflare doesn't recognize that site key."),
+        ("110100", "Cloudflare does not recognize that site key."),
         ("300010", "The challenge failed in this browser (error 300010). Try again."),
         ("600010", "The challenge failed in this browser (error 600010). Try again."),
         ("999", "The challenge failed to load (error 999)."),
@@ -116,7 +116,7 @@ def test_cloudflare_out_of_reach(page):
     security(page)
     turn_on(page)
     expect(page.locator("#ts-error")).to_have_text(
-        "Couldn't load Cloudflare's challenge. Check the server's connection."
+        "Could not load Cloudflare's challenge. Check the server's connection."
     )
     expect(page.locator("#ts-verify")).to_be_enabled()
 
@@ -155,7 +155,7 @@ def test_a_refused_challenge_blocks_sign_in(page, new_page, server):
     stranger.fill('input[name="password"]', ADMIN["password"])
     stranger.get_by_role("button", name="Sign in").click()
     error = stranger.locator(".auth-form .form-error")
-    expect(error).to_have_text("The check that you're a person didn't go through. Try again.")
+    expect(error).to_have_text("The check that you are a person did not go through. Try again.")
     # Its answer is spent: the widget is asked for a new one.
     assert any(call[0] == "reset" for call in stranger.evaluate("window.__turnstileCalls"))
 

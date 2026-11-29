@@ -59,18 +59,20 @@ impl Workspace {
             return;
         }
         let Some(conv) = self.convs.get(&m.conversation_id) else { return };
-        let sender = m.user_id.and_then(|id| self.user(id)).map_or("Someone", |u| u.display_name.as_str());
+        let sender = m.user_id.and_then(|id| self.user(id)).map_or_else(|| tr!("Someone"), |u| u.display_name.clone());
         let title = if conv.is_channel() { format!("#{}", conv.name) } else { self.title(conv) };
         let names = self.users.values().map(|u| (u.id, u.display_name.clone())).collect();
         let channels = self.convs.values().filter(|c| c.is_channel()).map(|c| (c.id, c.name.clone())).collect();
         let mut said = editable(text, &names, &channels);
         if said.trim().is_empty() && !files.is_empty() {
-            said = if files.len() == 1 { "Shared a file".into() } else { format!("Shared {} files", files.len()) };
+            said = trn!("Shared a file", "Shared {n} files", files.len());
         }
         if said.chars().count() > LONGEST {
             said = said.chars().take(LONGEST).collect::<String>() + "…";
         }
-        let shown = if conv.is_channel() || conv.kind == "group" { format!("{sender}: {said}") } else { said };
+        let many = conv.is_channel() || conv.kind == "group";
+        // Translators: a notification's text, in a conversation of more than two: who said what.
+        let shown = if many { tr!("{name}: {message}", name = sender, message = said) } else { said };
         // notify-rust blocks on its D-Bus call, which stalls inside GPUI's
         // executor: a thread of its own.
         std::thread::spawn(move || {

@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import func, select
 
 from . import access, actions, channels, events, unreads
+from .i18n import _
 from .models import Conversation, Membership, User, db
 from .serialize import conversation_json, user_json
 from .validation import json_body, refuse
@@ -118,7 +119,7 @@ def update(conv_id):
     if texts:
         access.member_conversation(conv_id)
         if conv.archived_at:
-            refuse("This channel is archived.", 403)
+            refuse(_("This channel is archived."), 403)
     if "name" in data or "archived" in data:
         access.require_manage(conv, mine)
     if "name" in data:
@@ -135,9 +136,9 @@ def update(conv_id):
 def join(conv_id):
     conv, mine = access.visible_conversation(conv_id)
     if conv.kind != "channel":
-        refuse("Only public channels can be joined. Ask someone in it to add you.", 403)
+        refuse(_("Only public channels can be joined. Ask someone in it to add you."), 403)
     if conv.archived_at:
-        refuse("This channel is archived.", 403)
+        refuse(_("This channel is archived."), 403)
     if mine is None:
         channels.add_members(conv, [current_user.id])
     return jsonify(conversation=_json(conv, access.membership(conv.id)))
@@ -148,7 +149,7 @@ def join(conv_id):
 def leave(conv_id):
     conv, _mine = access.member_conversation(conv_id)
     if conv.is_direct:
-        refuse("Direct messages can be closed, not left.")
+        refuse(_("Direct messages can be closed, not left."))
     channels.remove_member(conv, current_user.id)
     return jsonify(ok=True)
 
@@ -172,10 +173,10 @@ def members(conv_id):
 def invite(conv_id):
     conv, _mine = access.writable_conversation(conv_id)
     if conv.is_direct:
-        refuse("Start a new group message to add people.")
+        refuse(_("Start a new group message to add people."))
     ids = channels.id_list(json_body().get("user_ids"))
     if not ids:
-        refuse("Choose who to add.")
+        refuse(_("Choose who to add."))
     return jsonify(added=channels.add_members(conv, ids))
 
 
@@ -184,10 +185,10 @@ def invite(conv_id):
 def remove(conv_id, user_id):
     conv, mine = access.visible_conversation(conv_id)
     if user_id == current_user.id:
-        refuse("Leave the channel instead.")
+        refuse(_("Leave the channel instead."))
     access.require_manage(conv, mine)
     if conv.is_default:
-        refuse(f"Everyone is in #{conv.name}.")
+        refuse(_("Everyone is in #%(name)s.") % {"name": conv.name})
     channels.remove_member(conv, user_id, by_self=False)
     return jsonify(ok=True)
 
@@ -215,6 +216,6 @@ def read(conv_id):
     _conv, mine = access.member_conversation(conv_id)
     raw = json_body().get("message_id")
     if not isinstance(raw, int):
-        refuse("Say which message was read.")
+        refuse(_("Say which message was read."))
     actions.mark_read(mine, raw)
     return jsonify(ok=True)

@@ -2,6 +2,7 @@
 //! `tools/proto-vectors.py write`) checks out here too.
 
 use chrono::{DateTime, Duration};
+use flaq_proto::account::{self, Handle, Passport, account_id, join_check, move_check, open_servers};
 use flaq_proto::admit::{Answer, Pending, Request, Route, Sealed, proven};
 use flaq_proto::codec::{load_private, spki};
 use flaq_proto::control::check;
@@ -17,6 +18,11 @@ struct Vectors {
     eph: String,
     answer: Sealed,
     control_sig: String,
+    account_sign_key: String,
+    passport: Passport,
+    join_sig: String,
+    move_sig: String,
+    servers: String,
 }
 
 #[test]
@@ -43,4 +49,17 @@ fn the_reference_vectors_check_out() {
 
     let nonce = flaq_proto::codec::b64e(&(16..32).collect::<Vec<u8>>());
     assert!(check(&key, "connect.example", &nonce, &v.control_sig).is_ok());
+
+    let sign = spki(&load_private(&v.account_sign_key).unwrap().public_key());
+    let acct = account_id(&sign).unwrap();
+    let (body, handle) = account::open(&v.passport, &key, now).unwrap();
+    assert_eq!(
+        (handle.to_string(), &body.account, &body.keys.sign, body.keys_version),
+        ("@ana@home.example".into(), &acct, &sign, 3)
+    );
+    assert!(join_check(&sign, &id, &nonce, &v.join_sig).is_ok());
+    assert!(move_check(&sign, &acct, &Handle::parse("@ana@new.example").unwrap(), &v.move_sig).is_ok());
+    let listk: [u8; 32] = (64..96).collect::<Vec<u8>>().try_into().unwrap();
+    let list = open_servers(&listk, &acct, &v.servers).unwrap();
+    assert_eq!(list, br#"[{"id":"q3k7m2","address":"https://chat.example"}]"#);
 }

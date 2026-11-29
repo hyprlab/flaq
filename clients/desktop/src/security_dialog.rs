@@ -20,6 +20,7 @@ pub struct SecurityCode {
     keyring: Arc<Keyring>,
     user_id: i64,
     name: String,
+    accounts: (String, String),
     trust: Option<Trust>,
     error: Option<String>,
     busy: bool,
@@ -31,14 +32,15 @@ impl EventEmitter<DialogEvent> for SecurityCode {}
 /// The line over the code: verified, a warning, or a quiet notice.
 fn standing(p: &Palette, name: &str, t: &Trust) -> Option<Div> {
     let (glyph, color, text) = if t.changed {
-        let said = format!(
-            "{name}'s keys changed in a way that isn't expected. Compare this code with them before trusting new messages."
+        let said = tr!(
+            "{name}'s keys changed in a way that is not expected. Compare this code with them before trusting new messages.",
+            name = name
         );
         ("alert", p.danger, said)
     } else if t.verified {
-        ("shield-check", p.online, format!("You and {name} compared this code and it matched."))
+        ("shield-check", p.online, tr!("You and {name} compared this code and it matched.", name = name))
     } else if t.renewed {
-        ("info", p.muted, format!("{name}'s security code changed, usually because their password was reset."))
+        ("info", p.muted, tr!("{name}'s security code changed, usually because their password was reset.", name = name))
     } else {
         return None;
     };
@@ -84,21 +86,28 @@ fn digits(p: &Palette, code: &[String], mono: gpui_kit::SharedString) -> Div {
 }
 
 impl SecurityCode {
-    pub fn new(keyring: Arc<Keyring>, user_id: i64, name: String, cx: &mut Context<Self>) -> Self {
-        let k = keyring.clone();
+    /// `accounts` is (mine, theirs), as `User::account_label` gives them.
+    pub fn new(
+        keyring: Arc<Keyring>,
+        user_id: i64,
+        name: String,
+        accounts: (String, String),
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let (k, ids) = (keyring.clone(), accounts.clone());
         cx.spawn(async move |this, cx| {
-            let got = io(async move { k.trust_in(user_id).await }).await;
+            let got = io(async move { k.trust_in(user_id, (&ids.0, &ids.1)).await }).await;
             let _ = this.update(cx, |this, cx| {
                 match got {
                     Ok(t) => this.trust = Some(t),
-                    Err(err) => this.error = Some(format!("Couldn't make the code: {}", err.message)),
+                    Err(err) => this.error = Some(tr!("Could not make the code: {error}", error = err.message)),
                 }
                 cx.notify();
             });
         })
         .detach();
         let focus = cx.focus_handle();
-        Self { keyring, user_id, name, trust: None, error: None, busy: false, focus }
+        Self { keyring, user_id, name, accounts, trust: None, error: None, busy: false, focus }
     }
 
     fn verify(&mut self, cx: &mut Context<Self>) {
@@ -108,11 +117,11 @@ impl SecurityCode {
         }
         self.busy = true;
         cx.notify();
-        let (keyring, user_id) = (self.keyring.clone(), self.user_id);
+        let (keyring, user_id, ids) = (self.keyring.clone(), self.user_id, self.accounts.clone());
         cx.spawn(async move |this, cx| {
             let done = io(async move {
                 keyring.mark_verified(user_id, &code).await?;
-                keyring.trust_in(user_id).await
+                keyring.trust_in(user_id, (&ids.0, &ids.1)).await
             })
             .await;
             let _ = this.update(cx, |this, cx| {
@@ -134,8 +143,9 @@ impl Render for SecurityCode {
         let p = palette(cx);
         let mono = gpui_kit::component::theme::Theme::global(cx).mono_font_family.clone();
         let name = self.name.as_str();
-        let about = format!(
-            "Compare this code with {name} in person or on a call. If it's the same on both screens, nobody else can read what you send each other, not even the server."
+        let about = tr!(
+            "Compare this code with {name} in person or on a call. If it is the same on both screens, nobody else can read what you send each other, not even the server.",
+            name = name
         );
         let mut body = div().flex().flex_col().gap(px(14.));
         match &self.trust {
@@ -145,18 +155,18 @@ impl Render for SecurityCode {
                     .child(digits(&p, &t.code, mono))
                     .child(div().text_size(px(13.5)).text_color(p.muted).child(about));
             }
-            None if self.error.is_none() => body = body.child(div().text_color(p.muted).child("Making the code…")),
+            None if self.error.is_none() => body = body.child(div().text_color(p.muted).child(tr!("Making the code…"))),
             None => {}
         }
         body = body.children(self.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e)));
         let done =
-            ghost(&p, "security-close", "Close").on_click(cx.listener(|_, _, _, cx| cx.emit(DialogEvent::Close)));
+            ghost(&p, "security-close", tr!("Close")).on_click(cx.listener(|_, _, _, cx| cx.emit(DialogEvent::Close)));
         let can_verify = self.trust.as_ref().is_some_and(|t| !t.verified || t.changed);
         let verify = can_verify.then(|| {
-            primary_button(&p, "security-verify", "Mark as verified", self.busy)
+            primary_button(&p, "security-verify", tr!("Mark as verified"), self.busy)
                 .on_click(cx.listener(|this, _, _, cx| this.verify(cx)))
         });
         body = body.child(div().flex().justify_end().items_center().gap(px(8.)).child(done).children(verify));
-        frame(&p, "Security code", &self.focus, closer(cx), body)
+        frame(&p, tr!("Security code"), &self.focus, closer(cx), body)
     }
 }

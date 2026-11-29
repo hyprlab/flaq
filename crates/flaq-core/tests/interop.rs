@@ -5,10 +5,11 @@
 use flaq_core::codec::{b64d, key32};
 use flaq_core::envelope::{Envelope, unwrap};
 use flaq_core::file::open_file;
-use flaq_core::identity::{Identity, derive};
+use flaq_core::identity::{Identity, derive, derive_all};
 use flaq_core::message::{Cipher, keys_for, open};
 use flaq_core::safety::{Person, safety_code};
 use flaq_core::search::{index_tokens, query_token, query_words};
+use flaq_proto::account::{account_id, open_servers};
 use serde_json::Value;
 
 const PASSWORD: &str = "correct horse battery staple";
@@ -67,14 +68,21 @@ fn opens_everything_the_reference_sealed() {
         assert_eq!(plain, file_data(size.parse().unwrap()), "file of {size}");
     }
 
-    let person = |id, who: &str| (id, s(&v, &[who, "public_key"]).to_owned(), s(&v, &[who, "signing_key"]).to_owned());
-    let (a, b) = (person(ALICE, "alice"), person(BOB, "bob"));
+    let person = |who: &str| {
+        let signing = s(&v, &[who, "signing_key"]).to_owned();
+        (account_id(&signing).unwrap(), s(&v, &[who, "public_key"]).to_owned(), signing)
+    };
+    let (a, b) = (person("alice"), person("bob"));
     let code = safety_code(
-        &Person { id: b.0, public_key: &b.1, signing_key: &b.2 },
-        &Person { id: a.0, public_key: &a.1, signing_key: &a.2 },
+        &Person { id: &b.0, public_key: &b.1, signing_key: &b.2 },
+        &Person { id: &a.0, public_key: &a.1, signing_key: &a.2 },
     )
     .unwrap();
     assert_eq!(code, serde_json::from_value::<Vec<String>>(v["safety"].clone()).unwrap());
+
+    let listk = derive_all(PASSWORD, &salt(), ITERATIONS).listk;
+    let list = open_servers(&listk, &a.0, s(&v, &["servers"])).expect("the server list opens");
+    assert_eq!(list, br#"[{"id":"q3k7m2","address":"https://chat.example"}]"#);
 }
 
 #[test]

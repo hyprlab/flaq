@@ -8,6 +8,7 @@ from datetime import timedelta
 from flask_login import current_user
 
 from . import events
+from .i18n import _, ngettext
 from .models import User, db, utcnow
 from .serialize import user_json
 from .validation import refuse
@@ -39,11 +40,11 @@ def set_status(emoji: str, text: str, minutes: int | None = None) -> User:
 def from_command(rest: str) -> dict:
     if not rest:
         set_status("", "")
-        return {"ok": True, "command": "status", "notice": "Status cleared."}
+        return {"ok": True, "command": "status", "notice": _("Status cleared.")}
     match = EMOJI_RE.match(rest)
     emoji, text = (match.group(1), match.group(2) or "") if match else ("💬", rest)
     set_status(emoji, text)
-    return {"ok": True, "command": "status", "notice": "Status set."}
+    return {"ok": True, "command": "status", "notice": _("Status set.")}
 
 
 def set_away(away: bool) -> User:
@@ -59,13 +60,17 @@ def set_away(away: bool) -> User:
 
 def toggle_away() -> dict:
     user = set_away(not _me().away)
-    return {"ok": True, "command": "away", "notice": "You're set away." if user.away else "You're active."}
+    return {
+        "ok": True,
+        "command": "away",
+        "notice": _("You are set away.") if user.away else _("You are active."),
+    }
 
 
 def set_dnd(minutes: int | None) -> User:
     user = _me()
     if minutes is not None and not 0 <= minutes <= MAX_DND_MINUTES:
-        refuse("Notifications can be paused for up to a week.")
+        refuse(_("Notifications can be paused for up to a week."))
     user.dnd_until = utcnow() + timedelta(minutes=minutes) if minutes else None
     db.session.commit()
     publish_user(user)
@@ -79,14 +84,15 @@ def dnd_command(rest: str) -> dict:
         return {
             "ok": True,
             "command": "dnd",
-            "notice": "Notifications resumed." if on else "Paused for an hour.",
+            "notice": _("Notifications resumed.") if on else _("Paused for an hour."),
         }
     try:
         minutes = int(rest.split()[0].rstrip("m"))
     except ValueError:
-        refuse("Say for how many minutes: /dnd 30")
+        refuse(_("Say for how many minutes: /dnd 30"))
     set_dnd(minutes)
-    return {"ok": True, "command": "dnd", "notice": f"Paused for {minutes} minutes."}
+    paused = ngettext("Paused for %(n)s minute.", "Paused for %(n)s minutes.", minutes) % {"n": minutes}
+    return {"ok": True, "command": "dnd", "notice": paused}
 
 
 def expire_statuses() -> int:
