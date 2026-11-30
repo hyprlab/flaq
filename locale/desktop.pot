@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 20:45+0000\n"
+"POT-Creation-Date: 2026-11-30 20:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,7 +38,8 @@ msgstr ""
 msgid "Could not open {server}: {err}"
 msgstr ""
 
-#: clients/desktop/src/app_connects.rs:21 clients/desktop/src/settings_view.rs:55
+#: clients/desktop/src/app_connects.rs:21 clients/desktop/src/settings_emoji.rs:100
+#: clients/desktop/src/settings_view.rs:55
 msgid "Remove"
 msgstr ""
 
@@ -198,15 +199,15 @@ msgstr ""
 msgid "Uploading…"
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:70
+#: clients/desktop/src/emoji_picker.rs:108
 msgid "Search emoji"
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:137
+#: clients/desktop/src/emoji_picker.rs:180
 msgid "No emoji match that."
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:147 clients/desktop/src/settings.rs:47
+#: clients/desktop/src/emoji_picker.rs:190 clients/desktop/src/settings.rs:47
 msgid "Emoji"
 msgstr ""
 
@@ -371,8 +372,8 @@ msgid ""
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
-#: clients/desktop/src/popover.rs:187 clients/desktop/src/settings_view.rs:252
-#: clients/desktop/src/views.rs:161
+#: clients/desktop/src/popover.rs:187 clients/desktop/src/settings_emoji.rs:108
+#: clients/desktop/src/settings_view.rs:252 clients/desktop/src/views.rs:161
 msgid "Loading…"
 msgstr ""
 
@@ -467,7 +468,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:259
+#: clients/desktop/src/workspace.rs:286
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -561,7 +562,7 @@ msgstr ""
 msgid "Reply in thread"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:48 clients/desktop/src/reactions.rs:98
+#: clients/desktop/src/msgbar.rs:48 clients/desktop/src/reactions.rs:112
 msgid "Add a reaction"
 msgstr ""
 
@@ -610,7 +611,7 @@ msgstr ""
 msgid "Create channel"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:109
+#: clients/desktop/src/new_channel.rs:109 clients/desktop/src/settings_emoji.rs:124
 msgid "Name"
 msgstr ""
 
@@ -723,22 +724,22 @@ msgstr ""
 msgid "Save Message"
 msgstr ""
 
-#: clients/desktop/src/reactions.rs:34
+#: clients/desktop/src/reactions.rs:40
 #, python-brace-format
 msgid "{names} reacted with {emoji}"
 msgstr ""
 
-#: clients/desktop/src/reactions.rs:111
+#: clients/desktop/src/reactions.rs:126
 msgid "Insert an emoji"
 msgstr ""
 
 #. a mention of someone this app doesn't know, after an @.
-#: clients/desktop/src/rich.rs:66
+#: clients/desktop/src/rich.rs:76
 msgid "someone"
 msgstr ""
 
 #. a link to a channel you can't see, after a #, written as a channel's name is.
-#: clients/desktop/src/rich.rs:71
+#: clients/desktop/src/rich.rs:81
 msgid "private-channel"
 msgstr ""
 
@@ -799,16 +800,38 @@ msgstr ""
 msgid "Devices"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:90
+#: clients/desktop/src/settings.rs:93
 msgid "A few words about you"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:217
+#: clients/desktop/src/settings.rs:94
+msgid "party_parrot"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:226
 msgid "Enter your current password."
 msgstr ""
 
-#: clients/desktop/src/settings.rs:234
+#: clients/desktop/src/settings.rs:243
 msgid "Password changed. Your other apps were signed out."
+msgstr ""
+
+#: clients/desktop/src/settings_emoji.rs:34
+msgid "Give the emoji a name first."
+msgstr ""
+
+#: clients/desktop/src/settings_emoji.rs:109
+msgid "No one has added an emoji here yet."
+msgstr ""
+
+#: clients/desktop/src/settings_emoji.rs:119
+msgid ""
+"Anyone on this server can add an emoji for everyone here to use in messages and reactions as "
+":name:. A PNG, JPEG, GIF or WebP; animated ones stay animated."
+msgstr ""
+
+#: clients/desktop/src/settings_emoji.rs:125
+msgid "Choose image…"
 msgstr ""
 
 #: clients/desktop/src/settings_view.rs:33
@@ -1439,12 +1462,12 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:283
+#: clients/desktop/src/workspace.rs:310
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:285
+#: clients/desktop/src/workspace.rs:312
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""

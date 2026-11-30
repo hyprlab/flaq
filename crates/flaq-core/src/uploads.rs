@@ -157,6 +157,26 @@ pub async fn set_avatar(client: &Client, image: Option<Vec<u8>>) -> ApiResult<cr
     Ok(reply.user)
 }
 
+/// Every custom emoji on this server, by name.
+pub async fn custom_emoji(client: &Client) -> ApiResult<Vec<crate::models::CustomEmoji>> {
+    #[derive(serde::Deserialize)]
+    struct Listing {
+        emoji: Vec<crate::models::CustomEmoji>,
+    }
+    Ok(client.get::<Listing>("/api/v1/emoji").await?.emoji)
+}
+
+/// Adds a custom emoji from an image file's bytes; the server scales it.
+pub async fn add_emoji(client: &Client, name: &str, image: Vec<u8>) -> ApiResult<()> {
+    let part = reqwest::multipart::Part::bytes(image).file_name("emoji");
+    let form = reqwest::multipart::Form::new().text("name", name.to_owned()).part("image", part);
+    client.upload::<serde_json::Value>("/api/v1/emoji", form).await.map(|_| ())
+}
+
+pub async fn remove_emoji(client: &Client, name: &str) -> ApiResult<()> {
+    client.act(crate::api::Method::DELETE, &format!("/api/v1/emoji/{name}"), None).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

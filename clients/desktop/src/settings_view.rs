@@ -275,7 +275,8 @@ impl Settings {
             Section::Devices => self.devices(p, cx),
             Section::Account => self.account(p, cx),
             Section::Notifications => self.notifications(p, cx),
-            _ => self.profile(p, cx),
+            Section::Emoji => self.emoji_pane(p, cx),
+            Section::Profile => self.profile(p, cx),
         }
     }
 }

@@ -45,6 +45,7 @@ mod rich;
 mod security_dialog;
 mod servers;
 mod settings;
+mod settings_emoji;
 mod settings_frame;
 mod settings_view;
 mod sidebar;

@@ -71,8 +71,10 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   `typing` events, which this app sends too while you type.
 - Reactions (`reactions.rs`): chips under a message, yours outlined, a click
   adding or taking back yours; the emoji picker (`emoji_picker.rs`) with a
-  search, the usual few, and every emoji from the server's
-  `static/emoji/emoji.json`.
+  search, the usual few, the server's custom emoji, and every emoji from the
+  server's `static/emoji/emoji.json`. A `:shortcode:` in text shows its
+  emoji, or a custom one's picture (`rich.rs`), large in a line of nothing
+  else.
 - Files (`composer_files.rs`, `message_files.rs`): attached from the
   composer's paperclip with the system's file chooser, each sealed and
   uploaded at once with a preview for a picture (flaq-core's `uploads`), and
@@ -110,8 +112,9 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   server's (`settings.rs`): your profile there (picture, name, username, title), your password
   (Account: the keys stay the same, their backup sealed again under the new
   one, and your other apps are signed out), and the apps signed in to your
-  account (signing one out); Notifications and Emoji are listed but not
-  built.
+  account (signing one out); Notifications; and the server's Emoji
+  (`settings_emoji.rs`), added from an image and removed by whoever added
+  one or an admin.
 - For an admin, Server admin opens the admin console in the browser, already
   signed in (`POST /api/v1/admin/session`).
 - Trusting keys (docs/ENCRYPTION.md#trusting-keys): flaq-core's `trust`
@@ -128,7 +131,7 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   keys changed marked, adding people to a channel, and removing someone for
   the channel's owner or an admin.
 
-Emoji settings are next. Controls for what isn't built yet are drawn in place without a hover or hand
+Controls for what isn't built yet are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet
 (`ui::unbuilt`); a working control goes through `ui::clickable`.
 

@@ -84,6 +84,7 @@ impl Workspace {
             }
             "reaction.added" | "reaction.removed" => self.on_reaction(e, e["type"] == "reaction.added"),
             "typing" => self.on_typing(e, cx),
+            "emoji.changed" => self.reload_custom_emoji(cx),
             "keys.needed" => self.share_soon(cx),
             "conversation.epoch" => self.keyring.note_epoch(id("conversation_id"), id("epoch")),
             "conversation.rotate" => self.keyring.note_rotate(id("conversation_id")),

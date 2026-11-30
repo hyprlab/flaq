@@ -76,7 +76,7 @@ pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
     let p = palette(cx);
     match &row.body {
         Body::Text { me, .. } => {
-            let names = Names { users: &ws.users, convs: &ws.convs, me: ws.me.id };
+            let names = Names { users: &ws.users, convs: &ws.convs, me: ws.me.id, emoji: &ws.custom_emoji };
             let text = body(format!("m{}", row.m.id), &row.blocks, &names, cx);
             if *me { text.italic() } else { text }
         }
@@ -156,7 +156,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
             d.child(div().text_size(px(12.)).text_color(p.faint).child(tr!("(edited)")))
         })
         .children(crate::message_files::files(ws, row, &p))
-        .children(crate::reactions::chips(ws, m, &p))
+        .children(crate::reactions::chips(ws, m, &p, cx))
         .when(m.reply_count > 0 && !in_thread, |d| d.child(thread_summary(ws, row, &p, cx)));
     let hover = p.msg_hover;
     let (weak, menu_for) = (ws.weak.clone(), m.clone());

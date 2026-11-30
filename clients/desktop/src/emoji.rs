@@ -41,3 +41,13 @@ pub fn with_emoji_font(text: &str, runs: Vec<TextRun>) -> Vec<TextRun> {
 pub fn glyph(text: impl Into<gpui_kit::SharedString>, size: f32) -> Div {
     div().font_family(FAMILY).text_size(px(size)).line_height(px(size * 1.25)).child(text.into())
 }
+
+/// A custom emoji's picture, `size` square, from its full address
+/// (pictures.rs); an empty square of that size until it has arrived.
+pub fn custom(url: &str, size: f32, cx: &gpui_kit::App) -> Div {
+    let square = div().size(px(size)).flex_none();
+    match crate::pictures::picture(url, cx) {
+        Some(image) => square.child(gpui_kit::img(image).size(px(size)).object_fit(gpui_kit::ObjectFit::Contain)),
+        None => square,
+    }
+}

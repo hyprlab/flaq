@@ -44,7 +44,7 @@ impl Section {
             Section::Notifications => (tr_noop!("Notifications"), "bell", true),
             Section::Account => (tr_noop!("Account"), "key", true),
             Section::Devices => (tr_noop!("Devices"), "devices", true),
-            Section::Emoji => (tr_noop!("Emoji"), "emoji", false),
+            Section::Emoji => (tr_noop!("Emoji"), "emoji", true),
         }
     }
 }
@@ -67,6 +67,9 @@ pub struct Settings {
     pub handle: Entity<InputState>,
     pub title: Entity<InputState>,
     pub devices: Option<Vec<Device>>,
+    /// Emoji: the server's own, once fetched, and the name for a new one.
+    pub emoji: Option<Vec<flaq_core::models::CustomEmoji>>,
+    pub emoji_name: Entity<InputState>,
     /// Account: the current password, the new one, and the new one again.
     pub passwords: [Entity<InputState>; 3],
     pub busy: bool,
@@ -84,10 +87,11 @@ impl Settings {
             let value = value.to_owned();
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).default_value(value))
         };
-        let (name, handle, title) = (
+        let (name, handle, title, emoji_name) = (
             input(&me.name, String::new()),
             input(&me.handle, String::new()),
             input(&me.title, tr!("A few words about you")),
+            input("", tr!("party_parrot")),
         );
         let passwords = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx).masked(true)));
         let focus = cx.focus_handle();
@@ -102,6 +106,8 @@ impl Settings {
             handle,
             title,
             devices: None,
+            emoji: None,
+            emoji_name,
             passwords,
             busy: false,
             error: None,
@@ -121,6 +127,9 @@ impl Settings {
         (self.error, self.notice) = (None, None);
         if section == Section::Devices {
             self.load_devices(cx);
+        }
+        if section == Section::Emoji {
+            self.load_emoji(cx);
         }
         cx.notify();
     }

@@ -82,6 +82,8 @@ pub struct Workspace {
     pub saved: HashSet<i64>,
     /// A message just jumped to, lit for a moment.
     pub flash: Option<i64>,
+    /// The server's own emoji: name and picture's full address.
+    pub custom_emoji: HashMap<String, String>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -154,6 +156,7 @@ impl Workspace {
             popover: None,
             saved: HashSet::new(),
             flash: None,
+            custom_emoji: HashMap::new(),
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
@@ -190,6 +193,30 @@ impl Workspace {
         }
         self.presence = boot.presence.active.into_iter().collect();
         self.saved = boot.saved_ids.into_iter().collect();
+        self.take_custom_emoji(boot.custom_emoji, cx);
+    }
+
+    /// The server's own emoji, their pictures fetched.
+    pub fn take_custom_emoji(&mut self, list: Vec<flaq_core::models::CustomEmoji>, cx: &mut Context<Self>) {
+        self.custom_emoji.clear();
+        for e in list {
+            let url = self.full_address(&e.url);
+            self.fetch_picture(&url, cx);
+            self.custom_emoji.insert(e.name, url);
+        }
+    }
+
+    /// Someone added or removed an emoji: the list again.
+    pub fn reload_custom_emoji(&mut self, cx: &mut Context<Self>) {
+        let client = self.client.clone();
+        cx.spawn(async move |this, cx| {
+            let Ok(list) = io(async move { flaq_core::uploads::custom_emoji(&client).await }).await else { return };
+            let _ = this.update(cx, |this, cx| {
+                this.take_custom_emoji(list, cx);
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// The admin console in the browser, signed in already where the server

@@ -177,6 +177,17 @@ pub struct Presence {
     pub active: Vec<i64>,
 }
 
+/// A custom emoji, `:name:` in text and reactions (docs/API.md#custom-emoji).
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct CustomEmoji {
+    pub name: String,
+    /// The image, a path on the server.
+    pub url: String,
+    pub user_id: Option<i64>,
+    pub created_at: String,
+}
+
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Bootstrap {
@@ -188,6 +199,7 @@ pub struct Bootstrap {
     pub saved_ids: Vec<i64>,
     pub thread_unreads: HashMap<String, i64>,
     pub limits: Value,
+    pub custom_emoji: Vec<CustomEmoji>,
 }
 
 /// A thread (GET /api/v1/messages/<id>/replies).

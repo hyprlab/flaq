@@ -20,6 +20,7 @@ version. The format follows
 - Message links: copied from a message's menu, a link jumps to that message in the desktop app, and opened in a browser it offers to open the app
 - Desktop app: "is typing..." under the composer, drafts kept with each conversation, and Up to edit your last message
 - Desktop app: people's pictures in place of their initials, and changing or removing yours in Account settings > Profile
+- Desktop app: custom emoji, drawn as pictures in messages and reactions, large in a message of nothing else, and in the emoji picker; added and removed in Account settings > Emoji. Standard shortcodes such as `:tada:` show their emoji
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app
 - The admin console at `/admin`, with its own sign-in: an overview of the server, People, Server settings with the server's own name and icon, Security, and Flaq Connect

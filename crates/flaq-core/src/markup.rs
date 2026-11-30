@@ -1,7 +1,7 @@
 //! Message text to a structure the app draws, Slack's way, by Flaq's
-//! formatting rules: ```blocks```, `code`, links and the <@7>
-//! <#3> <!here> tokens are lifted out first, so nothing inside them is
-//! formatted; then *bold*, _italic_ and ~strike~; then > quotes.
+//! formatting rules: ```blocks```, `code`, links, the <@7> <#3> <!here>
+//! tokens and :emoji: shortcodes are lifted out first, so nothing inside them
+//! is formatted; then *bold*, _italic_ and ~strike~; then > quotes.
 
 use std::sync::LazyLock;
 
@@ -16,6 +16,9 @@ pub enum Atom {
     Channel(i64),
     /// @here, @channel, @everyone.
     All(String),
+    /// `:name:`, a shortcode: a custom emoji, a standard one, or neither,
+    /// as the app knows them.
+    Emoji(String),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -52,6 +55,7 @@ static PRE: LazyLock<Regex> = LazyLock::new(|| re(r"```\n?([\s\S]*?)```\n?"));
 static CODE: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`\n]+)`"));
 static URL: LazyLock<Regex> = LazyLock::new(|| re(r#"\bhttps?://[^\s<]+[^\s<.,:;"')\]!?*_~]"#));
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| re(r"<(@|#)(\d+)>|<!(here|channel|everyone)>"));
+static SHORTCODE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w:]):([a-z0-9_+-]{1,64}):(?![\w:])"));
 static EMPHASIS: LazyLock<[Regex; 3]> = LazyLock::new(|| {
     let (edge, end) = (r"(^|[\s(>\x{0}])", r"(?=$|[\s).,!?:;<\x{0}])");
     ['*', '_', '~'].map(|c| re(&format!(r"{edge}\{c}(?!\s)([^\{c}\n]+?)\{c}{end}")))
@@ -158,6 +162,7 @@ pub fn parse(text: &str) -> Vec<Block> {
             let lifted = lift(before, &CODE, &mut holes, |c| Atom::Code(c[1].to_owned()));
             let lifted = lift(&lifted, &URL, &mut holes, |c| Atom::Link(c[0].to_owned()));
             let lifted = lift(&lifted, &TOKEN, &mut holes, token);
+            let lifted = lift(&lifted, &SHORTCODE, &mut holes, |c| Atom::Emoji(c[1].to_owned()));
             prose(&emphasize(&lifted), &holes, &mut out);
         }
         if let Some(c) = caps {
@@ -202,6 +207,15 @@ mod tests {
         let blocks = parse("> one\n>two\nafter");
         assert!(matches!(&blocks[0], Block::Quote(lines) if lines.len() == 2));
         assert!(matches!(&blocks[1], Block::Line(_)));
+    }
+
+    #[test]
+    fn shortcodes_are_lifted_but_not_times() {
+        let blocks = parse(":party_parrot: at 10:30:45, :+1:");
+        let Block::Line(line) = &blocks[0] else { panic!("a line") };
+        assert_eq!(line[0].atom, Atom::Emoji("party_parrot".into()));
+        assert_eq!(line[1], text(" at 10:30:45, ", Style::default()));
+        assert_eq!(line[2].atom, Atom::Emoji("+1".into()));
     }
 
     #[test]
