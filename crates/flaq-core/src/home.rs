@@ -172,13 +172,11 @@ pub async fn renew(home: &Home, saved: &Saved, device: &str) -> ApiResult<(Sessi
 pub async fn move_home(
     old: &Home,
     server: &str,
-    name: &str,
-    email: &str,
-    password: &str,
+    account: &crate::session::NewAccount<'_>,
     device: &str,
 ) -> ApiResult<(Home, Vec<(Session, Saved)>)> {
     let identity = Identity::import(&old.ecdh, &old.sign)?;
-    let (new, at_home) = crate::session::move_in(server, name, email, password, device, old, &identity).await?;
+    let (new, at_home) = crate::session::move_in(server, account, device, old, &identity).await?;
     let list = old.servers().await?;
     new.keep_servers(&list).await?;
     let handle = flaq_proto::account::Handle::parse(&new.handle)?;

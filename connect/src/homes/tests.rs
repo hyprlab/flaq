@@ -135,6 +135,26 @@ async fn a_passport_waits_for_the_keys_and_a_confirmed_address() {
 }
 
 #[tokio::test]
+async fn people_choose_their_handle_when_they_sign_up() {
+    let c = home(true);
+    let body = |email: &str, handle: &str| json!({"email": email, "handle": handle, "auth": AUTH});
+    let (status, said) = call(&c, "POST", "/api/v1/auth/register", "", Some(body("ana@example.com", "@Ana.B"))).await;
+    assert_eq!((status, said["user"]["handle"].as_str()), (StatusCode::CREATED, Some("ana.b")), "{said}");
+    let (status, said) = call(&c, "POST", "/api/v1/auth/register", "", Some(body("bo@example.com", "ana.b"))).await;
+    assert_eq!((status, said["error"].as_str()), (StatusCode::CONFLICT, Some("@ana.b is taken.")));
+    assert_eq!(
+        call(&c, "POST", "/api/v1/auth/register", "", Some(body("bo@example.com", "here"))).await.0,
+        StatusCode::CONFLICT
+    );
+    for bad in ["bo b", ".bo", "bö", &"b".repeat(41)] {
+        let (status, _) = call(&c, "POST", "/api/v1/auth/register", "", Some(body("bo@example.com", bad))).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{bad}");
+    }
+    let (_, said) = call(&c, "POST", "/api/v1/auth/register", "", Some(body("bo@example.com", ""))).await;
+    assert_eq!(said["user"]["handle"].as_str(), Some("bo"), "an app too old to ask gets one from the address");
+}
+
+#[tokio::test]
 async fn handles_can_name_another_domain_than_the_connects_own() {
     let c = turn_on(configured(|config| config.handle_domain = "example.test".into()), true);
     let (_, known) = call(&c, "GET", "/.well-known/flaq", "", None).await;

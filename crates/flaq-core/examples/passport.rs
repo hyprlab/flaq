@@ -7,7 +7,7 @@
 use std::time::Duration;
 
 use flaq_core::home::{Listed, join, renew};
-use flaq_core::session::{sign_in, sign_up};
+use flaq_core::session::{NewAccount, sign_in, sign_up};
 
 #[tokio::main]
 async fn main() {
@@ -17,7 +17,8 @@ async fn main() {
         _ => panic!("usage: passport HOME EMAIL PASSWORD SERVER [sign-up]"),
     };
     let signed = if args.len() == 5 {
-        sign_up(home_at, "Ana", email, password, "passport example").await.expect("signs up at the home")
+        let account = NewAccount { name: "Ana", handle: "", email, password };
+        sign_up(home_at, &account, "passport example").await.expect("signs up at the home")
     } else {
         sign_in(home_at, email, password, "passport example").await.expect("signs in at the home")
     };

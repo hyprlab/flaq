@@ -49,6 +49,17 @@ def test_signing_up_makes_keys_and_reads_history_once_shared(ada, people):
     assert grace.history(general)[-1] == "Said before Grace came"
 
 
+def test_people_choose_their_username_when_they_sign_up(app, stranger):
+    resp = register(stranger, handle="@Grace.H")
+    assert resp.status_code == 201 and resp.get_json()["user"]["handle"] == "grace.h"
+    taken = register(stranger, email="other@example.com", handle="grace.h")
+    assert taken.status_code == 409 and taken.get_json()["error"] == "@grace.h is taken."
+    assert register(stranger, email="other@example.com", handle="here").status_code == 409
+    assert register(stranger, email="other@example.com", handle="no spaces").status_code == 400
+    made = register(stranger, email="other@example.com").get_json()
+    assert made["user"]["handle"] == "other", "without one, the address gives it"
+
+
 @pytest.mark.parametrize("name", ["", "   "])
 def test_sign_up_needs_a_full_name(app, stranger, name):
     resp = register(stranger, name=name)

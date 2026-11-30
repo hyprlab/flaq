@@ -4,6 +4,7 @@
 
 use aws_lc_rs::hmac;
 use chrono::{Duration, Utc};
+use flaq_i18n::tr;
 use flaq_proto::codec::{b64e, random};
 use rusqlite::{OptionalExtension, Row, params};
 use serde::Serialize;
@@ -99,6 +100,26 @@ pub fn salt_for(store: &Store, who: &str) -> String {
     b64e(&hmac::sign(&key, who.trim().to_lowercase().as_bytes()).as_ref()[..16])
 }
 
+/// Names a handle can't take: on a server they already mean a group of people.
+const RESERVED: [&str; 3] = ["channel", "here", "everyone"];
+
+/// Why a handle someone chose can't be theirs: the Messaging Server's rules
+/// for usernames, and free here. None when it can.
+pub fn name_problem(store: &Store, name: &str) -> Option<(bool, String)> {
+    let mut chars = name.chars();
+    let first = chars.next().is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit());
+    let rest = chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "._-".contains(c));
+    if !first || !rest || name.len() > 40 {
+        let rules =
+            tr!("Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40 characters.");
+        return Some((false, rules));
+    }
+    if RESERVED.contains(&name) || one(store, "name = ?1", &name).is_some() {
+        return Some((true, tr!("@{handle} is taken.", handle = name)));
+    }
+    None
+}
+
 /// A name for the handle, from `wanted`, made free with a number if taken.
 pub fn free_name(store: &Store, wanted: &str) -> String {
     let base: String = wanted
@@ -115,8 +136,10 @@ pub fn free_name(store: &Store, wanted: &str) -> String {
     (1..).map(|n| if n == 1 { base.clone() } else { format!("{base}{n}") }).find(|n| find(store, n).is_none()).unwrap()
 }
 
-pub fn create(store: &Store, email: &str, display: &str, auth: &str) -> anyhow::Result<i64> {
-    let name = free_name(store, email);
+/// A new account, with the handle its person chose, or one made from the
+/// email address for an app too old to ask.
+pub fn create(store: &Store, email: &str, chosen: Option<&str>, display: &str, auth: &str) -> anyhow::Result<i64> {
+    let name = chosen.map(str::to_owned).unwrap_or_else(|| free_name(store, email));
     let salt = salt_for(store, email);
     let db = store.db();
     db.execute(

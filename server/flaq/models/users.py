@@ -83,12 +83,21 @@ class User(UserMixin, db.Model):
         return candidate
 
     @classmethod
-    def create(cls, username: str, auth: str, name: str | None = None, is_admin: bool = False) -> "User":
+    def create(
+        cls,
+        username: str,
+        auth: str,
+        name: str | None = None,
+        is_admin: bool = False,
+        handle: str | None = None,
+    ) -> "User":
         """An account, with the sign-in secret its app derived from the
-        password and the salt passwords.salt_for() gives for this address."""
+        password and the salt passwords.salt_for() gives for this address,
+        and the handle chosen or one made from the address."""
         from ..passwords import iterations, salt_for
 
-        user = cls(username=username, name=name, is_admin=is_admin, handle=cls.free_handle(username))
+        handle = handle or cls.free_handle(username)
+        user = cls(username=username, name=name, is_admin=is_admin, handle=handle)
         user.kdf_salt, user.kdf_iterations = salt_for(username), iterations()
         user.set_password(auth)
         db.session.add(user)
