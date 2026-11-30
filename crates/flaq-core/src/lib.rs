@@ -30,6 +30,7 @@ pub mod search;
 pub mod session;
 pub mod socket;
 pub mod system_line;
+pub mod threads;
 pub mod trust;
 pub mod uploads;
 pub mod vault;

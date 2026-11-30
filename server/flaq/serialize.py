@@ -88,6 +88,7 @@ def conversation_json(c: Conversation, mine: Membership | None, member_ids=None,
         "category_id": c.category_id,
         "position": c.position,
         "channel_type": c.channel_type,
+        "forum_tags": json.loads(c.forum_tags or "[]"),
         "membership": membership_json(mine),
         "unread": unread,
         "mentions": mentions,
@@ -146,4 +147,20 @@ def message_json(m: Message) -> dict:
         "pinned_by": m.pinned_by,
         "reactions": [] if deleted else reactions_json(m),
         "files": [] if deleted else [file_json(f) for f in m.files],
+        "thread": thread_json(m),
+    }
+
+
+def thread_json(m: Message) -> dict | None:
+    """A message that starts a thread: the thread's sealed name, who gave it,
+    whether it is archived, after how many quiet minutes it archives itself,
+    and a forum post's tags. None for a reply."""
+    if m.thread_id is not None:
+        return None
+    return {
+        "name": json.loads(m.thread_name) if m.thread_name else None,
+        "by": m.thread_by,
+        "archived": m.thread_archived_at is not None,
+        "archive_after": m.thread_archive_after,
+        "tag_ids": json.loads(m.tag_ids or "[]"),
     }

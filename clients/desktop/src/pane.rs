@@ -101,6 +101,14 @@ impl Workspace {
             )
             .children(members)
             .children(security)
+            .children(conv.filter(|c| c.is_channel()).map(|_| {
+                clickable(iconbtn(&p, "threads", "thread", 20.), p.hover)
+                    .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(tr!("Threads")).build(window, cx))
+                    .on_click(cx.listener(|this, ev: &gpui_kit::ClickEvent, window, cx| {
+                        let at = ev.position() + gpui_kit::point(px(18.), px(24.));
+                        this.open_threads_list(at, window, cx);
+                    }))
+            }))
             .children(conv.map(|_| {
                 clickable(iconbtn(&p, "pins", "pin", 20.), p.hover)
                     .tooltip(|window, cx| {

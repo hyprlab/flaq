@@ -72,7 +72,12 @@ impl Workspace {
             let _ = this.update(cx, |this, cx| {
                 let Some(t) = this.timelines.get_mut(&conv_id).filter(|t| t.token == token) else { return };
                 match fetched {
-                    Ok((rows, page)) => put(t, rows, &page),
+                    Ok((rows, page)) => {
+                        let started: Vec<_> =
+                            rows.iter().filter(|r| r.m.thread.is_some()).map(|r| r.m.clone()).collect();
+                        put(t, rows, &page);
+                        this.note_threads(&started, cx);
+                    }
                     Err(err) => {
                         (t.loading_older, t.loading_newer) = (false, false);
                         this.error = Some(err.message);

@@ -86,7 +86,7 @@ pub struct Outgoing {
 }
 
 /// The cipher and the facts beside it that a new message and an edit share.
-async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str, files: &[FileEntry]) -> ApiResult<Value> {
+pub(crate) async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str, files: &[FileEntry]) -> ApiResult<Value> {
     let (epoch, keys) = keyring.send_key(conv_id).await?;
     let me = Sender { id: keyring.user_id, version: keyring.version, identity: keyring.identity() };
     let cipher = seal(&json!({"text": text, "kind": "text", "files": files}), &keys, conv_id, epoch, &me);

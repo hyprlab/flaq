@@ -20,6 +20,7 @@ here.
 | End-to-end encrypted | Visible to the server |
 | --- | --- |
 | Message text, edits included | Who is in which conversation, who wrote when, thread structure |
+| Threads' names and forum posts' titles | Whether a thread is archived; a forum's tags and which a post has |
 | File contents, names, types, image previews and dimensions | A file's size and kind (image, video, audio, file) |
 | Search terms (a blind index the server can't reverse) | Who a message mentions, so it can badge and notify them |
 | Each person's private keys (a backup sealed by their password) | Reactions, pins, saves, read positions |
@@ -136,12 +137,16 @@ sign-in.
 ## Messages
 
 ```
-payload = JSON {"text": ..., "kind": "text"|"me", "files": [file entries]}
+payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries]}
 aad     = "flaq/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
 ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
 sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)
 cipher  = {"v": 1, "epoch": epoch, "kv": sender keys_version, "iv": nonce, "ct": ct, "sig": sig}
 ```
+
+A thread's name, and a forum post's title, is sealed the same way with
+`"kind": "thread"` and its text, by whoever names it; the app checks it
+against that person's signature (the thread's `by`).
 
 Text uses the tokens in [API.md](API.md#message-text) for mentions. The app
 also sends, beside the cipher, who the message mentions (`mentions`,

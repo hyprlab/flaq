@@ -34,6 +34,10 @@ max-line-length = 120
 [tool.ruff.lint.per-file-ignores]
 # SVG path data reads better as one line per icon.
 "server/flaq/icons.py" = ["E501"]
+# One guarded step per schema change, kept as it shipped: migrate() grows a
+# branch with each, and can't be split (the same exception as in
+# [tool.flaq.checks.exceptions]).
+"server/flaq/migrations.py" = ["C901"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 10

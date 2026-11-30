@@ -249,6 +249,8 @@ can't. `:shortcode:` emoji are drawn by the app. Up to 40,000 characters.
 | `POST /api/v1/conversations/<id>/read` | `{message_id}`: the read position; an earlier id marks unread |
 | `GET /api/v1/conversations/<id>/pins` | Pinned messages |
 | `GET /api/v1/conversations/<id>/files` | `{messages, more}`: the messages with files, newest first, `?before=<id>` |
+| `GET /api/v1/conversations/<id>/threads` | `{messages}`: the thread roots, the most recently active first; `?archived=1` for the archived; a forum's posts |
+| `PUT /api/v1/conversations/<id>/tags` | `{tags: [{id?, name, emoji}]}` (the owner or an admin): a forum's tags in order; one without an id is new |
 | `GET /api/v1/layout` | `{categories: [{id, name, position}], channels: [{id, category_id, position}]}`: the channels you may see |
 | `PUT /api/v1/layout` | `{categories: [{id, channel_ids}], uncategorized: [ids]}` (admins): the categories in this order, each with its channels in order |
 | `POST /api/v1/categories` | `{name}` (admins) → 201 `{category}`, last |
@@ -258,7 +260,12 @@ A channel's `channel_type` says what it is for: `text`; `announcement`,
 where only its owner or an admin starts a conversation and everyone else
 replies in threads; `forum`; or `media`. Channels carry `category_id` and
 `position`, their place in the sidebar; the bootstrap carries the
-`categories`.
+`categories`. A forum or media channel carries its `forum_tags`
+(`[{id, name, emoji}]`), and every message posted in it starts a post: it
+needs `thread_name` beside its cipher, the title sealed as a thread's name,
+and may have `tag_ids`. A message that can start a thread carries `thread`:
+`{name, by, archived, archive_after, tag_ids}`, `name` the sealed name or
+null.
 
 ## Messages
 
@@ -275,6 +282,8 @@ replies in threads; `forum`; or `media`. Channels carry `category_id` and
 | `POST /api/v1/messages/<id>/follow` | `{following}` |
 | `POST`, `DELETE /api/v1/messages/<id>/reactions` | `{emoji}`: the character, or `:name:` for a custom one |
 | `POST`, `DELETE /api/v1/messages/<id>/pin` | |
+| `POST /api/v1/messages/<id>/thread` | `{cipher, archive_after}`: names the thread it starts, sealed with `kind: "thread"` ([ENCRYPTION.md](ENCRYPTION.md#messages)); whoever named it, the owner or an admin renames it |
+| `PATCH /api/v1/messages/<id>/thread` | `{archived, archive_after, tag_ids}`: `archive_after` is 60, 1440, 4320 or 10080 minutes without a reply; a reply undoes archiving |
 | `POST`, `DELETE /api/v1/messages/<id>/save` | |
 | `GET /api/v1/commands` | The slash commands |
 

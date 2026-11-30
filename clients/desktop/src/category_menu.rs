@@ -50,6 +50,8 @@ pub enum Naming {
     NewCategory,
     /// A category's new name: its id, and the name it has.
     Category(i64, String),
+    /// A thread's name: the message it starts from, and the name it has.
+    Thread(Box<flaq_core::models::Message>, String),
 }
 
 pub struct Named(pub String);
@@ -68,7 +70,7 @@ impl EventEmitter<Named> for NameDialog {}
 impl NameDialog {
     pub fn new(naming: Naming, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let now = match &naming {
-            Naming::Category(_, name) => name.clone(),
+            Naming::Category(_, name) | Naming::Thread(_, name) => name.clone(),
             Naming::NewCategory => String::new(),
         };
         let input = cx.new(|cx| InputState::new(window, cx).default_value(now));
@@ -93,11 +95,13 @@ impl Render for NameDialog {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         keep_focus(&self.focus, window, cx);
         let p = palette(cx);
-        let (title, button) = match self.naming {
-            Naming::NewCategory => (tr!("Create Category"), tr!("Create")),
-            Naming::Category(..) => (tr!("Rename Category"), tr!("Save")),
+        let (title, button, what) = match &self.naming {
+            Naming::NewCategory => (tr!("Create Category"), tr!("Create"), tr!("Category name")),
+            Naming::Category(..) => (tr!("Rename Category"), tr!("Save"), tr!("Category name")),
+            Naming::Thread(_, now) if now.is_empty() => (tr!("Create Thread"), tr!("Create"), tr!("Thread name")),
+            Naming::Thread(..) => (tr!("Rename Thread"), tr!("Save"), tr!("Thread name")),
         };
-        let body = div().flex().flex_col().gap(px(16.)).child(field(&p, tr!("Category name"), &self.input)).child(
+        let body = div().flex().flex_col().gap(px(16.)).child(field(&p, what, &self.input)).child(
             div().flex().justify_end().child(
                 primary_button(&p, "name-done", button, false).on_click(cx.listener(|this, _, _, cx| this.done(cx))),
             ),
@@ -111,11 +115,13 @@ impl Workspace {
         let view = cx.new(|cx| NameDialog::new(naming.clone(), window, cx));
         let named = cx.subscribe_in(&view, window, move |this, _, ev: &Named, window, cx| {
             let (client, name) = (this.client.clone(), ev.0.clone());
-            match naming {
+            match &naming {
                 Naming::NewCategory => this.run(async move { layout::add_category(&client, &name).await }, cx),
                 Naming::Category(id, _) => {
+                    let id = *id;
                     this.run(async move { layout::rename_category(&client, id, &name).await }, cx)
                 }
+                Naming::Thread(root, _) => this.rename_thread((**root).clone(), name, cx),
             }
             this.close_overlay(window, cx);
         });

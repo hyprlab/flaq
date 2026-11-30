@@ -118,4 +118,18 @@ def migrate(app: Flask) -> None:
             db.session.execute(text(f"ALTER TABLE conversations ADD COLUMN {column}"))
         db.session.commit()
         app.logger.info("migrated: added conversations.category_id, position and channel_type")
+
+    # 1.1: threads with names that archive themselves, forum posts' tags.
+    if "thread_name" not in columns("messages"):
+        for column in (
+            "thread_name TEXT",
+            "thread_by INTEGER REFERENCES users(id) ON DELETE SET NULL",
+            "thread_archived_at TIMESTAMP",
+            "thread_archive_after INTEGER NOT NULL DEFAULT 4320",
+            "tag_ids VARCHAR(200) NOT NULL DEFAULT '[]'",
+        ):
+            db.session.execute(text(f"ALTER TABLE messages ADD COLUMN {column}"))
+        db.session.execute(text("ALTER TABLE conversations ADD COLUMN forum_tags TEXT NOT NULL DEFAULT '[]'"))
+        db.session.commit()
+        app.logger.info("migrated: added threads' names, archiving and tags")
     # fmt: on

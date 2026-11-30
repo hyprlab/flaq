@@ -6,7 +6,7 @@
 use flaq_core::conversation::Body;
 use flaq_core::system_line;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Div, FontWeight, MouseButton, Stateful, div, px, relative, rgb};
+use gpui_kit::{AnyElement, App, Div, FontWeight, MouseButton, div, px, relative, rgb};
 
 use crate::msgbar::toolbar;
 use crate::palette::{Palette, palette};
@@ -45,32 +45,6 @@ fn stand_in(p: &Palette, text: String) -> Div {
     div().text_size(px(15.)).line_height(px(22.5)).italic().text_color(p.faint).child(text)
 }
 
-fn thread_summary(ws: &Workspace, row: &Row, p: &Palette, cx: &App) -> Stateful<Div> {
-    let m = &row.m;
-    let (conv, root, weak) = (m.conversation_id, m.id, ws.weak.clone());
-    let faces = m.reply_user_ids.iter().take(4).map(|id| avatar(ws.user(*id), *id, 22., cx));
-    let count = trn!("{n} reply", "{n} replies", m.reply_count);
-    let when = m.last_reply_at.as_deref().and_then(time::parse).map(|t| tr!("Last reply {when}", when = time::ago(&t)));
-    div()
-        .id(("thread", m.id as u64))
-        .flex()
-        .items_center()
-        .gap(px(8.))
-        .mt(px(4.))
-        .py(px(4.))
-        .pl(px(4.))
-        .pr(px(8.))
-        .rounded(px(8.))
-        .cursor_pointer()
-        .hover(|s| s.bg(p.surface))
-        .on_click(move |_, window, cx| {
-            let _ = weak.update(cx, |ws, cx| ws.open_thread(conv, root, window, cx));
-        })
-        .child(div().flex().gap(px(3.)).children(faces))
-        .child(div().text_size(px(13.)).font_weight(FontWeight::BOLD).text_color(p.mention_ink).child(count))
-        .children(when.map(|w| div().text_size(px(12.5)).text_color(p.faint).child(w)))
-}
-
 /// A message's text, or what stands in for it.
 pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
     let p = palette(cx);
@@ -107,6 +81,11 @@ fn system_line(ws: &Workspace, row: &Row, p: &Palette) -> Div {
         .child(div().font_weight(FontWeight::BOLD).text_color(p.ink).child(name))
         .child(div().child(after))
         .child(div().ml(px(3.)).text_size(px(12.)).text_color(p.faint).child(when))
+}
+
+/// Whether a message has a thread to show: replies, or a name.
+fn starts_thread(ws: &Workspace, m: &flaq_core::models::Message) -> bool {
+    m.reply_count > 0 || ws.thread_name(m.id).is_some()
 }
 
 fn mentions_me(ws: &Workspace, row: &Row) -> bool {
@@ -157,7 +136,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         })
         .children(crate::message_files::files(ws, row, &p))
         .children(crate::reactions::chips(ws, m, &p, cx))
-        .when(m.reply_count > 0 && !in_thread, |d| d.child(thread_summary(ws, row, &p, cx)));
+        .when(starts_thread(ws, m) && !in_thread, |d| d.child(crate::threads_ui::thread_chip(ws, row, &p, cx)));
     let hover = p.msg_hover;
     let (weak, menu_for) = (ws.weak.clone(), m.clone());
     let flash = ws.flash == Some(m.id);

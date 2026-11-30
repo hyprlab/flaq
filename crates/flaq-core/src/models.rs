@@ -88,6 +88,8 @@ pub struct Conversation {
     pub category_id: Option<i64>,
     pub position: i64,
     pub channel_type: String,
+    /// A forum's tags.
+    pub forum_tags: Vec<ForumTag>,
 }
 
 /// A named group of channels in the sidebar.
@@ -176,6 +178,30 @@ pub struct Message {
     pub pinned: bool,
     pub reactions: Vec<Reaction>,
     pub files: Vec<FileInfo>,
+    /// A message that can start a thread: that thread; none for a reply.
+    pub thread: Option<ThreadInfo>,
+}
+
+/// A thread as Discord has them (docs/API.md#messages): its name, sealed by
+/// whoever gave it (`by`), whether it is archived and after how many quiet
+/// minutes it archives itself, and a forum post's tags.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct ThreadInfo {
+    pub name: Option<Cipher>,
+    pub by: Option<i64>,
+    pub archived: bool,
+    pub archive_after: i64,
+    pub tag_ids: Vec<i64>,
+}
+
+/// One of a forum's tags.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct ForumTag {
+    pub id: i64,
+    pub name: String,
+    pub emoji: String,
 }
 
 /// A channel event: `joined`, `left`, `removed`, `renamed` (with `name`),

@@ -51,9 +51,11 @@ impl Workspace {
                 let Some(thread) = this.thread.as_mut().filter(|t| t.root_id == root_id) else { return };
                 match fetched {
                     Ok((following, all, bodies)) => {
+                        let root = all.first().cloned();
                         thread.following = following;
                         let rows = all.into_iter().zip(bodies).map(|(m, b)| Row::new(m, b)).collect();
                         thread.timeline.replace(rows, false);
+                        this.note_threads(root.as_ref(), cx);
                     }
                     Err(err) => this.error = Some(err.message),
                 }
@@ -109,6 +111,27 @@ impl Workspace {
         let thread = self.thread.as_ref()?;
         let p = palette(cx);
         let title = self.convs.get(&thread.conv_id).map(|c| self.title(c)).unwrap_or_default();
+        let name = self.thread_name(thread.root_id).map_or_else(|| tr!("Thread"), str::to_owned);
+        let root = thread.timeline.rows.first().map(|r| r.m.clone());
+        let archived = root.as_ref().and_then(|m| m.thread.as_ref()).is_some_and(|t| t.archived);
+        let tools = root.map(|root| {
+            let (named, id) = (self.thread_name(root.id).map(str::to_owned).unwrap_or_default(), root.id);
+            let rename = clickable(iconbtn(&p, "thread-rename", "edit", 18.), p.hover)
+                .tooltip(|window, cx| {
+                    gpui_kit::component::tooltip::Tooltip::new(tr!("Name the thread")).build(window, cx)
+                })
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let naming = crate::category_menu::Naming::Thread(Box::new(root.clone()), named.clone());
+                    this.ask_name(naming, window, cx);
+                }));
+            let archive = clickable(iconbtn(&p, "thread-archive", "archive", 18.), p.hover)
+                .tooltip(move |window, cx| {
+                    let tip = if archived { tr!("Unarchive") } else { tr!("Archive") };
+                    gpui_kit::component::tooltip::Tooltip::new(tip).build(window, cx)
+                })
+                .on_click(cx.listener(move |this, _, _, cx| this.set_archived(id, !archived, cx)));
+            div().flex().items_center().child(rename).child(archive)
+        });
         let follow = clickable(owns_press(div().id("thread-follow")), p.hover)
             .px(px(10.))
             .py(px(5.))
@@ -136,9 +159,10 @@ impl Workspace {
                     .flex_col()
                     .flex_1()
                     .min_w_0()
-                    .child(div().text_size(px(16.)).font_weight(FontWeight::BOLD).child(tr!("Thread")))
+                    .child(div().text_size(px(16.)).font_weight(FontWeight::BOLD).truncate().child(name))
                     .child(div().text_size(px(12.5)).text_color(p.muted).truncate().child(title)),
             )
+            .children(tools)
             .child(follow)
             .child(close);
         let weak = cx.entity().downgrade();

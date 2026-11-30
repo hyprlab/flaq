@@ -28,6 +28,8 @@ pub enum Popover {
     Pins { at: Point<Pixels>, rows: Option<Vec<Row>> },
     /// A conversation's menu, from a right click on it in the sidebar.
     Conversation { conv_id: i64, at: Point<Pixels> },
+    /// A channel's threads, active or archived; None while they load.
+    Threads { conv_id: i64, at: Point<Pixels>, archived: bool, list: Option<Vec<Message>> },
     /// A category's menu (category_menu.rs); 0 is the "Channels" header.
     Category { id: i64, at: Point<Pixels> },
 }
@@ -77,6 +79,9 @@ impl Workspace {
         let (panel, at, corner) = match popover {
             Popover::Message { m, at, in_thread } => (self.message_menu(m, *in_thread, &p, cx), *at, Anchor::TopLeft),
             Popover::Pins { at, rows, .. } => (self.pins_panel(rows.as_deref(), &p, cx), *at, Anchor::TopRight),
+            Popover::Threads { at, archived, list, .. } => {
+                (self.threads_panel(*archived, list.as_deref(), &p, cx), *at, Anchor::TopRight)
+            }
             Popover::Category { id, at } => (crate::category_menu::menu(self, *id, &p, cx)?, *at, Anchor::TopLeft),
             Popover::Conversation { conv_id, at } => {
                 (crate::conversation_menu::menu(self, *conv_id, &p, window, cx)?, *at, Anchor::TopLeft)
@@ -149,7 +154,17 @@ impl Workspace {
                 d.child(item("m-edit", "edit", tr!("Edit Message"), false).on_click(act(Action::Edit, m)))
             })
             .when(!in_thread && m.thread_id.is_none(), |d| {
-                d.child(item("m-thread", "thread", tr!("Reply in Thread"), false).on_click(act(Action::Reply, m)))
+                let root = m.clone();
+                let start = item("m-new-thread", "thread", tr!("Create Thread"), false).on_click(cx.listener(
+                    move |this, _, window, cx| {
+                        this.close_popover(cx);
+                        this.open_thread(root.conversation_id, root.id, window, cx);
+                        let naming = crate::category_menu::Naming::Thread(Box::new(root.clone()), String::new());
+                        this.ask_name(naming, window, cx);
+                    },
+                ));
+                let reply = item("m-thread", "message", tr!("Reply in Thread"), false).on_click(act(Action::Reply, m));
+                d.when(m.thread.as_ref().is_none_or(|t| t.name.is_none()), |d| d.child(start)).child(reply)
             })
             .child(
                 item("m-pin", if m.pinned { "unpin" } else { "pin" }, pin_label(m.pinned), false)

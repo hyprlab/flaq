@@ -58,6 +58,7 @@ mod sign_in_view;
 mod status_dialog;
 mod switcher;
 mod thread;
+mod threads_ui;
 mod time;
 mod timeline;
 mod typing;

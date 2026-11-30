@@ -173,8 +173,13 @@ def post(conv: Conversation, author: Membership, data: dict) -> Message:
     files = data.get("file_ids")
     _attach(msg, conv, files if isinstance(files, list) else [])
     mentioned = _mentions(msg, conv, data.get("mentions"), data.get("mention_all"))
+    from . import threads
+
+    if root is None and conv.channel_type in threads.FORUMS:
+        threads.start_post(msg, conv, data)
     if root is not None:
         _after_reply(msg, root, mentioned)
+        threads.reopened(root)
     _touch_conversation(conv, msg, author)
     index(msg, tokens)
     db.session.commit()

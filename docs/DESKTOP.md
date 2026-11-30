@@ -52,9 +52,13 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   formatting, mentions, quotes, code, links, day dividers and thread
   summaries; messages whose key hasn't arrived yet open by themselves when it
   does.
-- Threads (`thread.rs`): a pane beside the conversation with the first
-  message and every reply, opened from a message's reply count or its
-  toolbar; replying, with "Also send to the conversation"; following.
+- Threads (`thread.rs`, `threads_ui.rs`): a pane beside the conversation
+  with the first message and every reply, opened from the card under the
+  message that starts one or from its menu (Create Thread asks for a name);
+  replying, with "Also send to the conversation"; following; naming it and
+  archiving it from the pane's bar. A thread's name is sealed like a message
+  (flaq-core's `threads`). The Threads button in a channel's bar lists its
+  threads, active or archived.
 - The toolbar over a message under the pointer (`msgbar.rs`): react, edit
   your own, reply in a thread, and More, which opens the message's menu,
   as a right click on it does (`popover.rs`): reactions, edit, reply in a

@@ -51,6 +51,9 @@ class Conversation(db.Model):
     category_id = db.Column(db.Integer, db.ForeignKey("categories.id", ondelete="SET NULL"))
     position = db.Column(db.Integer, default=0, nullable=False)
     channel_type = db.Column(db.String(12), default="text", nullable=False)  # CHANNEL_TYPES
+    # A forum's tags, JSON [{id, name, emoji}]: names its managers chose,
+    # server-visible like the channel's own name.
+    forum_tags = db.Column(db.Text, default="[]", nullable=False)
 
     memberships = db.relationship("Membership", backref="conversation", cascade="all, delete-orphan")
 

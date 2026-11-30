@@ -38,6 +38,15 @@ class Message(db.Model):
     reply_users = db.Column(db.String(200), default="[]", nullable=False)  # JSON: up to 5 recent repliers
     pinned_at = db.Column(db.DateTime)
     pinned_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+    # A thread as Discord has them (threads.py): its name, sealed by whoever
+    # named it like a message (thread_by signs it), when it was archived, after
+    # how many minutes without a reply it archives itself, and a forum post's
+    # tags (ids of its channel's forum_tags, JSON).
+    thread_name = db.Column(db.Text)
+    thread_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+    thread_archived_at = db.Column(db.DateTime)
+    thread_archive_after = db.Column(db.Integer, default=4320, nullable=False)
+    tag_ids = db.Column(db.String(200), default="[]", nullable=False)
 
     reactions = db.relationship("Reaction", backref="message", cascade="all, delete-orphan", lazy="selectin")
     # Who the message calls on, as its app declared: what badges count while

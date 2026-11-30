@@ -120,6 +120,7 @@ impl Workspace {
                 if new {
                     this.notify(&m, &body, cx);
                 }
+                this.note_threads([&m], cx);
                 if this.in_open_thread(&m)
                     && let Some(thread) = this.thread.as_mut()
                 {

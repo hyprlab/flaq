@@ -86,6 +86,9 @@ pub struct Workspace {
     pub custom_emoji: HashMap<String, String>,
     /// The picture viewer, while open.
     pub viewer: Option<crate::viewer::Viewer>,
+    /// Threads' names, opened: by the thread's first message, with the
+    /// sealed name's nonce, to notice a rename.
+    pub thread_names: HashMap<i64, (String, String)>,
     /// The sidebar's categories, and those folded away.
     pub categories: Vec<flaq_core::models::Category>,
     pub collapsed: HashSet<i64>,
@@ -163,6 +166,7 @@ impl Workspace {
             flash: None,
             custom_emoji: HashMap::new(),
             viewer: None,
+            thread_names: HashMap::new(),
             categories: Vec::new(),
             collapsed: HashSet::new(),
             _tasks: Vec::new(),

@@ -125,3 +125,7 @@
 /api/v1/categories POST layout.create
 /api/v1/categories/<int:category_id> PATCH layout.rename
 /api/v1/categories/<int:category_id> DELETE layout.delete
+/api/v1/messages/<int:msg_id>/thread POST threads.name
+/api/v1/messages/<int:msg_id>/thread PATCH threads.change
+/api/v1/conversations/<int:conv_id>/threads GET threads.listing
+/api/v1/conversations/<int:conv_id>/tags PUT threads.set_tags
