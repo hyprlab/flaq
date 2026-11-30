@@ -217,12 +217,14 @@ pub fn render_row(ws: &Workspace, t: &Timeline, ix: usize, in_thread: bool, cx: 
     });
     let last = ix + 1 == t.rows.len();
     let new = (!in_thread && t.first_new(ws.me.id) == Some(row.m.id)).then(|| crate::history::new_line(&p));
+    let start = (!in_thread && ix == 0 && !t.more_before).then(|| ws.beginning(row.m.conversation_id, cx)).flatten();
     div()
         .w_full()
         .flex()
         .flex_col()
         .when(ix == 0, |d| d.pt(px(12.)))
         .when(last, |d| d.pb(px(6.)))
+        .children(start)
         .children(divider)
         .children(new)
         .child(item)

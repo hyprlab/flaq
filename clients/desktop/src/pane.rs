@@ -30,6 +30,7 @@ impl Workspace {
         let glyph = conv
             .filter(|c| c.is_channel())
             .map(|c| icon(if c.kind == "private" { "lock" } else { "hash" }, 19., p.muted));
+        let topic = conv.and_then(|c| c.topic.clone()).filter(|t| !t.trim().is_empty());
         let count = conv.and_then(|c| c.member_count.or_else(|| c.member_ids.as_ref().map(|m| m.len() as i64)));
         let members = count.filter(|_| conv.is_some_and(|c| c.kind != "dm")).map(|n| {
             clickable(owns_press(div().id("members")), p.hover)
@@ -71,9 +72,35 @@ impl Workspace {
             .h_full()
             .pl(px(36.))
             .pr(px(12.))
-            .child(div().flex().flex_1().min_w_0().items_center().gap(px(6.)).children(glyph).child(
-                div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).truncate().child(title),
-            ))
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .min_w_0()
+                    .items_center()
+                    .gap(px(6.))
+                    .children(glyph)
+                    .child(
+                        div()
+                            .flex_none()
+                            .text_size(px(17.))
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(p.ink)
+                            .truncate()
+                            .max_w(px(320.))
+                            .child(title),
+                    )
+                    .children(topic.map(|t| {
+                        div()
+                            .flex()
+                            .items_center()
+                            .min_w_0()
+                            .gap(px(10.))
+                            .ml(px(6.))
+                            .child(div().w(px(1.)).h(px(20.)).bg(p.line_strong))
+                            .child(div().min_w_0().truncate().text_size(px(13.5)).text_color(p.muted).child(t))
+                    })),
+            )
             .children(members)
             .children(security)
             .children(conv.map(|_| {
@@ -101,6 +128,10 @@ impl Workspace {
         let corner = if self.thread.is_some() { px(0.) } else { corner };
         let p = palette(cx);
         let messages = match self.active.and_then(|id| self.timelines.get(&id).map(|t| (id, t))) {
+            // Nothing said yet: the top of its history, at the bottom.
+            Some((conv_id, t)) if t.loaded && t.rows.is_empty() => {
+                div().flex().flex_col().flex_1().justify_end().children(self.beginning(conv_id, cx)).into_any_element()
+            }
             Some((conv_id, t)) => {
                 let weak = cx.entity().downgrade();
                 list(t.list.clone(), move |ix, _, cx| match weak.upgrade() {

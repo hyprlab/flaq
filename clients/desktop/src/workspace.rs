@@ -339,7 +339,7 @@ impl Workspace {
         self.fetch_page(conv_id, path, cx, |t, rows, page| t.replace(rows, page.more_before));
     }
 
-    fn mark_read(&mut self, conv_id: i64, cx: &mut Context<Self>) {
+    pub fn mark_read(&mut self, conv_id: i64, cx: &mut Context<Self>) {
         let Some(c) = self.convs.get_mut(&conv_id) else { return };
         let Some(last) = c.last_message_id else { return };
         if c.unread == 0 && c.mentions == 0 {

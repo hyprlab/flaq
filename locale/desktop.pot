@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 20:54+0000\n"
+"POT-Creation-Date: 2026-11-30 20:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -168,6 +168,59 @@ msgstr ""
 msgid "For every server"
 msgstr ""
 
+#: clients/desktop/src/channel_settings.rs:43
+msgid "What's being talked about now"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:44
+msgid "What this channel is for"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:85 clients/desktop/src/message_dialogs.rs:111
+#: clients/desktop/src/settings_view.rs:40 clients/desktop/src/status_dialog.rs:189
+msgid "Saving…"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:85 clients/desktop/src/settings_view.rs:40
+msgid "Save changes"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:87 clients/desktop/src/channel_settings.rs:93
+msgid "Channel name"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:95
+msgid "Only its owner or an admin can rename it."
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:105
+msgid "Archive"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:108
+msgid "Archiving hides the channel from everyone's sidebar and stops new messages. Its history stays."
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:111
+msgid "Archive channel"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:122
+msgid "Topic"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:123
+msgid "Description"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:142 clients/desktop/src/channel_settings.rs:145
+msgid "Overview"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:143
+msgid "Channel settings"
+msgstr ""
+
 #: clients/desktop/src/composer.rs:196
 msgid "Also send to the conversation"
 msgstr ""
@@ -199,15 +252,47 @@ msgstr ""
 msgid "Uploading…"
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:108
+#: clients/desktop/src/conversation_menu.rs:21
+msgid "Mark As Read"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:32
+msgid "Edit Channel"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:39
+msgid "Leave Channel"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:45
+msgid "Close Conversation"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:65
+msgid "Unmute Channel"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:66
+msgid "Mute Channel"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:67
+msgid "Unmute Conversation"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:68
+msgid "Mute Conversation"
+msgstr ""
+
+#: clients/desktop/src/emoji_picker.rs:107
 msgid "Search emoji"
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:180
+#: clients/desktop/src/emoji_picker.rs:179
 msgid "No emoji match that."
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:190 clients/desktop/src/settings.rs:47
+#: clients/desktop/src/emoji_picker.rs:189 clients/desktop/src/settings.rs:47
 msgid "Emoji"
 msgstr ""
 
@@ -223,7 +308,22 @@ msgstr ""
 msgid "Jump to present"
 msgstr ""
 
-#: clients/desktop/src/history.rs:206
+#: clients/desktop/src/history.rs:214
+#, python-brace-format
+msgid "Welcome to #{channel}!"
+msgstr ""
+
+#: clients/desktop/src/history.rs:215
+#, python-brace-format
+msgid "This is the start of the #{channel} channel."
+msgstr ""
+
+#: clients/desktop/src/history.rs:221
+#, python-brace-format
+msgid "This is the beginning of your conversation with {name}."
+msgstr ""
+
+#: clients/desktop/src/history.rs:251
 msgid "New"
 msgstr ""
 
@@ -344,7 +444,7 @@ msgstr ""
 
 #: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
 #: clients/desktop/src/messages.rs:93 clients/desktop/src/messages.rs:145
-#: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:226
+#: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:231
 msgid "Someone"
 msgstr ""
 
@@ -372,7 +472,7 @@ msgid ""
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
-#: clients/desktop/src/popover.rs:187 clients/desktop/src/settings_emoji.rs:108
+#: clients/desktop/src/popover.rs:192 clients/desktop/src/settings_emoji.rs:108
 #: clients/desktop/src/settings_view.rs:252 clients/desktop/src/views.rs:161
 msgid "Loading…"
 msgstr ""
@@ -488,11 +588,6 @@ msgstr ""
 #: clients/desktop/src/message_dialogs.rs:109 clients/desktop/src/message_dialogs.rs:179
 #: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/status_dialog.rs:211
 msgid "Cancel"
-msgstr ""
-
-#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/settings_view.rs:40
-#: clients/desktop/src/status_dialog.rs:189
-msgid "Saving…"
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/msgbar.rs:52
@@ -660,67 +755,67 @@ msgstr[1] ""
 msgid "{name}: {message}"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:61 clients/desktop/src/security_dialog.rs:170
+#: clients/desktop/src/pane.rs:62 clients/desktop/src/security_dialog.rs:170
 msgid "Security code"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:82 clients/desktop/src/popover.rs:184
+#: clients/desktop/src/pane.rs:109 clients/desktop/src/popover.rs:189
 msgid "Pinned Messages"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:138
+#: clients/desktop/src/popover.rs:143
 msgid "Add Reaction"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:141
+#: clients/desktop/src/popover.rs:146
 msgid "Edit Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:144
+#: clients/desktop/src/popover.rs:149
 msgid "Reply in Thread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:156
+#: clients/desktop/src/popover.rs:161
 msgid "Copy Text"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:161
+#: clients/desktop/src/popover.rs:166
 msgid "Mark Unread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:162
+#: clients/desktop/src/popover.rs:167
 msgid "Copy Message Link"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:170
+#: clients/desktop/src/popover.rs:175
 msgid "Delete Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:188
+#: clients/desktop/src/popover.rs:193
 msgid "Nothing is pinned here yet. Pin a message from its menu to keep it here."
 msgstr ""
 
-#: clients/desktop/src/popover.rs:253
+#: clients/desktop/src/popover.rs:258
 msgid "Jump"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:264
+#: clients/desktop/src/popover.rs:269
 msgid "Unpin"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:288
+#: clients/desktop/src/popover.rs:293
 msgid "Unpin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:288
+#: clients/desktop/src/popover.rs:293
 msgid "Pin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:292
+#: clients/desktop/src/popover.rs:297
 msgid "Remove from Saved"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:292
+#: clients/desktop/src/popover.rs:297
 msgid "Save Message"
 msgstr ""
 
@@ -840,10 +935,6 @@ msgstr ""
 
 #: clients/desktop/src/settings_view.rs:35
 msgid "This server"
-msgstr ""
-
-#: clients/desktop/src/settings_view.rs:40
-msgid "Save changes"
 msgstr ""
 
 #: clients/desktop/src/settings_view.rs:50

@@ -169,6 +169,7 @@ impl Workspace {
             FontWeight::NORMAL
         };
         let mentions = if active { 0 } else { c.mentions };
+        let muted = c.membership.as_ref().is_some_and(|m| m.muted);
         clickable(row(&p, ("conv", c.id as u64), active), p.hover)
             .gap(px(10.))
             .px(px(10.))
@@ -176,8 +177,16 @@ impl Workspace {
             .mt(px(2.))
             .text_size(px(13.5))
             .font_weight(weight)
-            .when(unread, |d| d.text_color(p.ink))
+            .when(unread && !muted, |d| d.text_color(p.ink))
+            .when(muted && !active, |d| d.opacity(0.55))
             .on_click(cx.listener(move |this, _, window, cx| this.open(id, window, cx)))
+            .on_mouse_down(
+                gpui_kit::MouseButton::Right,
+                cx.listener(move |this, ev: &gpui_kit::MouseDownEvent, window, cx| {
+                    let menu = crate::popover::Popover::Conversation { conv_id: id, at: ev.position };
+                    this.show_popover(menu, window, cx);
+                }),
+            )
             .child(face)
             .child(div().flex_1().min_w_0().truncate().child(self.title(c)))
             .when(mentions > 0, |d| d.child(badge(&p, mentions)))

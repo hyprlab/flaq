@@ -193,6 +193,58 @@ impl Workspace {
     }
 }
 
+impl Workspace {
+    /// The top of a conversation's history, above its first message: what
+    /// it is, and that nothing came before.
+    pub fn beginning(&self, conv_id: i64, cx: &gpui_kit::App) -> Option<Div> {
+        let c = self.convs.get(&conv_id)?;
+        let p = crate::palette::palette(cx);
+        let (face, title, line) = if c.is_channel() {
+            let glyph = if c.kind == "private" { "lock" } else { "hash" };
+            let face = div()
+                .size(px(68.))
+                .rounded_full()
+                .bg(p.surface)
+                .border_1()
+                .border_color(p.line)
+                .flex()
+                .items_center()
+                .justify_center()
+                .child(icon(glyph, 38., p.ink));
+            let title = tr!("Welcome to #{channel}!", channel = c.name);
+            let line = tr!("This is the start of the #{channel} channel.", channel = c.name);
+            (face, title, line)
+        } else {
+            let other = c.member_ids.iter().flatten().copied().find(|u| *u != self.me.id).unwrap_or(self.me.id);
+            let face = crate::ui::avatar(self.user(other), other, 68., cx);
+            let name = self.title(c);
+            let line = tr!("This is the beginning of your conversation with {name}.", name = name);
+            (face, name, line)
+        };
+        let about = c.purpose.clone().filter(|s| !s.trim().is_empty());
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(6.))
+                .px(px(20.))
+                .pt(px(24.))
+                .pb(px(12.))
+                .child(face)
+                .child(
+                    div()
+                        .mt(px(8.))
+                        .text_size(px(28.))
+                        .font_weight(FontWeight::EXTRA_BOLD)
+                        .text_color(p.ink)
+                        .child(title),
+                )
+                .child(div().text_size(px(15.)).text_color(p.muted).child(line))
+                .children(about.map(|a| div().text_size(px(15.)).text_color(p.muted).child(a))),
+        )
+    }
+}
+
 /// The line above the first message that arrived since you last read.
 pub fn new_line(p: &Palette) -> Div {
     div().flex().items_center().gap(px(8.)).mx(px(20.)).my(px(6.)).child(div().flex_1().h(px(1.)).bg(p.accent)).child(

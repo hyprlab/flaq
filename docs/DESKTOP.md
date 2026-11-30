@@ -62,7 +62,12 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   any message (`links.rs`), loading the messages around it; opened in a
   browser, the server's page for it offers to open the app (`site.py`).
 - Pinned messages from the pin in the conversation's bar, each with Jump
-  and Unpin.
+  and Unpin. The bar shows a channel's topic.
+- A conversation's menu in the sidebar, from a right click
+  (`conversation_menu.rs`): mark it read, mute it, Edit Channel
+  (`channel_settings.rs`: the name and archiving for its owner or an admin,
+  the topic and description for any member), leave a channel, or close a
+  direct message. The top of a conversation's history says what it is.
 - Drafts: what you typed and didn't send stays with its conversation.
 - People's pictures (`pictures.rs`), fetched once each with the server's
   sign-in and drawn wherever their initials were; yours is changed or
