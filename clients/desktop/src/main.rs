@@ -1,6 +1,9 @@
 //! Flaq for the desktop, drawn natively with GPUI, on the same API and end-to-end encryption (docs/API.md,
 //! docs/ENCRYPTION.md).
 
+// A window app on Windows, with no console window beside it.
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+
 #[macro_use]
 extern crate flaq_i18n;
 
@@ -20,6 +23,7 @@ mod emoji_picker;
 mod home_sync;
 mod home_view;
 mod io;
+mod links;
 mod lists_view;
 mod live;
 mod me_menu;
@@ -48,6 +52,7 @@ mod thread;
 mod time;
 mod timeline;
 mod ui;
+mod updates;
 mod views;
 mod welcome;
 mod workspace;
@@ -56,11 +61,19 @@ use gpui_kit::component::TitleBar;
 use gpui_kit::{AppContext, Bounds, TitlebarOptions, WindowBounds, WindowDecorations, WindowOptions, px, size};
 
 fn main() {
+    // A copy already running takes the link, or just comes forward (links.rs).
+    let link = links::from_args();
+    if links::hand_over(link.as_deref()) {
+        return;
+    }
     flaq_core::api::set_user_agent(concat!("Flaq-Desktop/", env!("CARGO_PKG_VERSION")).into());
     // The computer's language, for the app's text and the servers' answers.
     flaq_i18n::set_language(&flaq_i18n::system_language());
     gpui_kit::application().with_assets(assets::Assets).run(|cx| {
         gpui_kit::init(cx);
+        // Windows' name for the app: the taskbar groups its windows by it,
+        // and its toasts carry it (notifications.rs).
+        cx.set_app_identity("org.hyprlab.Flaq", "Flaq");
         assets::load_fonts(cx);
         // The app draws its own title bar and window controls (chrome.rs),
         // as GNOME and other Wayland desktops expect of an app.
@@ -75,10 +88,14 @@ fn main() {
         gpui_kit::open_window(options, cx, |window, cx| {
             palette::apply(window, cx);
             window.observe_window_appearance(palette::apply).detach();
-            cx.new(|cx| app::FlaqApp::new(window, cx))
+            let app = cx.new(|cx| app::FlaqApp::new(window, cx));
+            let later = links::listen();
+            app.update(cx, |app, cx| app.follow_links(link, later, window, cx));
+            app
         })
         .expect("the window opens");
         cx.on_window_closed(|cx, _| cx.quit()).detach();
+        updates::start(cx);
         cx.activate(true);
     });
 }

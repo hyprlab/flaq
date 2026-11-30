@@ -134,6 +134,7 @@ clients/desktop/          the GPUI app; assets/ holds Inter (static weights made
                           the app icon
   packaging/linux/        the build container, the AppImage's layout, the
                           desktop entry and the AppStream metadata
+  packaging/windows/      the installer (WiX), its build script and the icon
   dev/                    a seeded throwaway server, a script that sends a
                           message as someone else, and headless runners: Xvfb,
                           and GNOME Shell for the window's own frame
@@ -171,20 +172,65 @@ that moves the window, maximizes it on a double click and opens the window
 menu on a right click; and round minimize, maximize and close buttons where
 the desktop's button layout puts them. The round corners are part of the
 design on every desktop, so the macOS and Windows builds keep them; macOS
-keeps its own window buttons.
+keeps its own window buttons. On Windows the system draws the corners and
+works the round buttons as its own caption buttons, so snap layouts and
+dragging behave as in any Windows app.
+
+## Windows
+
+The app builds on Windows with Rust's MSVC toolchain (the Visual Studio
+Build Tools' C++ workload) and, for the installer, the WiX 5 tool (`dotnet
+tool install --global wix --version 5.0.2`, on .NET 8; version 5 because
+later ones ask companies for a fee). On a Windows machine, from the root:
+
+```
+cargo run -p flaq-desktop
+powershell -ExecutionPolicy Bypass -File clients\desktop\packaging\windows\build-msi.ps1
+```
+
+The second leaves `clients/desktop/dist/Flaq-<version>-x86_64.msi`. A release
+builds it from the tag with `tools/build-windows.sh` over ssh
+([RELEASING.md](RELEASING.md#the-desktop-app)).
+
+- **The installer** (`flaq.wxs`) installs for the one user, with no
+  administrator, to `%LOCALAPPDATA%\Programs\Flaq`: the app, WinSparkle, a
+  Start menu entry carrying the app's identity (`org.hyprlab.Flaq`, which its
+  toasts and taskbar button use), and the `flaq:` links. It closes a running
+  copy, installs, and opens the app again. Its version is the release's
+  numbers only, so same-version upgrades are allowed for the betas.
+- **Updates** come from flaq.dev through WinSparkle (`updates.rs`): a beta
+  follows the beta feed, a stable the stable one, and each installer must be
+  signed by flaq.dev's key, built into the app. A copy run from cargo has no
+  WinSparkle beside it and doesn't update.
+- **Notifications** are Windows toasts (GPUI's); a click opens the
+  conversation.
+- **The app's files** (accounts, keys, pinned security codes) are in
+  `%LOCALAPPDATA%\Hyprlab\Flaq\config`, the local folder, never the roaming one.
+- **Builds aren't signed yet**, so SmartScreen warns on the first run.
+
+## Links and one copy
+
+`flaq://` and a server's address opens the app on that server, as if the
+address had been pasted on the welcome or behind the rail's plus: an invite
+page offers "Open in Flaq" with `flaq://<host>/invite/<code>` (`links.rs`).
+The Windows installer and the Linux desktop entry register the scheme. Only
+one copy runs: a second one, started from a link or the menu, hands its link
+to the first through a local socket (its port and a random token in the
+config folder) and quits, and the first comes forward.
 
 ## Versions and releases
 
 The desktop app is released with the rest of Flaq, on the same version
 (the Cargo workspace's, kept equal to the server's by `tools/version.py`),
-and its AppImage is attached to each release. A change to the app adds its
+and its AppImage and Windows installer are attached to each release. A change to the app adds its
 line to [CHANGELOG.md](../CHANGELOG.md), starting "Desktop app:".
 [RELEASING.md](RELEASING.md#the-desktop-app) has the steps.
 
 `tools/check.sh desktop` runs everything CI checks here: `cargo fmt`, clippy
 with warnings as errors, the core's tests, and the encryption both ways
 against the reference. CI runs it whenever `clients/desktop/` or `crates/flaq-core/` changes, and skips the
-server's jobs when nothing else did.
+server's jobs when nothing else did; a second job runs clippy and the app's
+own tests on Windows.
 
 ## Testing against the reference
 

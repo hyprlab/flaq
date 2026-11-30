@@ -138,6 +138,15 @@ def test_a_usable_link_opens_a_page_that_says_how_to_join(app, post, admin):
     assert "invite.js" in html
 
 
+def test_the_page_opens_the_app_on_the_link_over_https(app, post, admin):
+    made = make(post)
+    assert "flaq://" not in app.test_client().get(f"/invite/{made['code']}").data.decode()
+    app.config["PUBLIC_URL"] = "https://chat.example"
+    page = app.test_client().get(f"/invite/{made['code']}", base_url="https://chat.example")
+    html = page.data.decode()
+    assert f'href="flaq://chat.example/invite/{made["code"]}">Open in Flaq</a>' in html
+
+
 def test_the_apps_look_a_usable_link_up(app, post, admin):
     made = make(post, days=None)
     resp = app.test_client().get(f"/api/v1/invites/{made['code']}")

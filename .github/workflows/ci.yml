@@ -144,3 +144,31 @@ jobs:
         run: tools/check.sh desktop
         env:
           PYTHON: python
+
+  # The desktop app's Windows side (its window frame, toasts, links and
+  # WinSparkle updates) compiles only there: lints, and the app's own tests.
+  desktop-windows:
+    needs: static
+    if: needs.static.outputs.desktop == 'true'
+    runs-on: windows-latest
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: desktop-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: desktop-${{ runner.os }}-
+      - name: Lints and the app's tests, on Windows
+        run: |
+          cargo clippy --locked -p flaq-desktop -p flaq-i18n --all-targets -- -D warnings
+          cargo test --locked -q -p flaq-desktop -p flaq-i18n

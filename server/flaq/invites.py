@@ -182,13 +182,23 @@ def page(code):
         return _not_usable(*refusal)
     until = short_date(invite.expires_at, year=True) if invite.expires_at else None
     download = current_app.config["APP_DOWNLOAD_URL"]
+    address = link(invite)
     return render_template(
         "site/invite.html",
         server=instance.server_json(),
-        link=link(invite),
+        link=address,
+        app_link=app_link(address),
         until=until,
         download_url=download,
     )
+
+
+def app_link(address: str) -> str | None:
+    """The link that opens the app on this invite: flaq:// and the address
+    without its https:// (the desktop app's links.rs). None over plain
+    HTTP, which the apps don't sign in over."""
+    rest = address.removeprefix("https://")
+    return None if rest == address else f"flaq://{rest}"
 
 
 @bp.get("/api/v1/invites/<code>")

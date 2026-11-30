@@ -2,14 +2,16 @@
 //! (libadwaita): round corners, square only when the window fills the
 //! screen; a bar along the top that moves the window; and round buttons for
 //! minimize, maximize and close at the ends the desktop asks for. The
-//! corners stay the same on every desktop the app is built for.
+//! corners stay the same on every desktop the app is built for. On Windows
+//! the system draws the corners (round, square when maximized) and works
+//! the round buttons itself, as its own caption buttons.
 
 use std::cell::Cell;
 
 use gpui_kit::prelude::*;
 use gpui_kit::{
     AnyElement, App, Decorations, Div, Hsla, MAX_BUTTONS_PER_SIDE, MouseButton, MouseMoveEvent, Pixels, Stateful,
-    StyleRefinement, Window, WindowButton, WindowButtonLayout, div, px,
+    StyleRefinement, Window, WindowButton, WindowButtonLayout, WindowControlArea, div, px,
 };
 
 use crate::palette::palette;
@@ -20,6 +22,12 @@ pub const RADIUS: f32 = 12.;
 
 fn drawn_by_app(window: &Window) -> bool {
     matches!(window.window_decorations(), Decorations::Client { .. })
+}
+
+/// Whether the app draws the window controls: on Windows, where the window
+/// has no title bar of the system's, and wherever it draws the frame.
+fn draws_controls(window: &Window) -> bool {
+    cfg!(target_os = "windows") || (cfg!(not(target_os = "macos")) && drawn_by_app(window))
 }
 
 /// The window's corner radius right now: square only when it is maximized
@@ -41,8 +49,10 @@ thread_local! {
 
 /// A region that moves the window once a press on it moves, maximizes it on
 /// a double click and opens the window menu on a right click. Controls in it
-/// keep their own presses with `owns_press`.
+/// keep their own presses with `owns_press`. On Windows the system moves
+/// the window, so it does all this itself.
 pub fn drag_region(el: Div) -> Div {
+    let el = if cfg!(target_os = "windows") { el.window_control_area(WindowControlArea::Drag) } else { el };
     el.on_mouse_down(MouseButton::Left, |ev, window: &mut Window, _| {
         if window.default_prevented() {
             return;
@@ -66,7 +76,9 @@ pub fn drag_region(el: Div) -> Div {
 }
 
 /// A press on a control inside a drag region is the control's, not a drag.
+/// On Windows the control also hides the region under it from the system.
 pub fn owns_press(el: Stateful<Div>) -> Stateful<Div> {
+    let el = if cfg!(target_os = "windows") { el.occlude() } else { el };
     el.on_mouse_down(MouseButton::Left, |_, window: &mut Window, _| window.prevent_default())
 }
 
@@ -122,7 +134,7 @@ impl RenderOnce for WindowBar {
 
 /// One end's window controls. On macOS the system draws its own.
 fn controls(buttons: [Option<WindowButton>; MAX_BUTTONS_PER_SIDE], window: &Window, cx: &App) -> Option<Div> {
-    if cfg!(target_os = "macos") || !drawn_by_app(window) {
+    if !draws_controls(window) {
         return None;
     }
     let supported = window.window_controls();
@@ -141,13 +153,15 @@ fn controls(buttons: [Option<WindowButton>; MAX_BUTTONS_PER_SIDE], window: &Wind
 }
 
 /// One round button as libadwaita draws it: a 24px disc of the text color
-/// at 10%, 15% under the pointer and 30% pressed, in a 34px target.
+/// at 10%, 15% under the pointer and 30% pressed, in a 34px target. On
+/// Windows the system works it through the hit test, as its own caption
+/// buttons (snap layouts on maximize included), and its click never arrives.
 fn control(button: WindowButton, maximized: bool, ink: Hsla) -> Stateful<Div> {
-    let glyph = match button {
-        WindowButton::Minimize => "window-minimize",
-        WindowButton::Maximize if maximized => "window-restore",
-        WindowButton::Maximize => "window-maximize",
-        WindowButton::Close => "window-close",
+    let (glyph, area) = match button {
+        WindowButton::Minimize => ("window-minimize", WindowControlArea::Min),
+        WindowButton::Maximize if maximized => ("window-restore", WindowControlArea::Max),
+        WindowButton::Maximize => ("window-maximize", WindowControlArea::Max),
+        WindowButton::Close => ("window-close", WindowControlArea::Close),
     };
     let disc = div()
         .id("disc")
@@ -160,7 +174,9 @@ fn control(button: WindowButton, maximized: bool, ink: Hsla) -> Stateful<Div> {
         .group_hover(glyph, |s| s.bg(ink.opacity(0.15)))
         .group_active(glyph, |s| s.bg(ink.opacity(0.3)))
         .child(icon(glyph, 16., ink));
-    owns_press(div().id(glyph))
+    let target = owns_press(div().id(glyph));
+    let target = if cfg!(target_os = "windows") { target.window_control_area(area) } else { target };
+    target
         .group(glyph)
         .size(px(34.))
         .flex()

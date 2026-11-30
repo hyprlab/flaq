@@ -9,9 +9,12 @@ version. The format follows
 ## Unreleased
 
 ### Added
--- Invite links, made on the admin console's People page: each can run out after a day, a week or a month, or never, and after a number of uses, and be revoked. Opened in a browser, a link shows the server's name and how to join; pasted into the app, it lets someone create an account even when sign-up is closed, or join with an account from another server this one accepts
+- Invite links, made on the admin console's People page: each can run out after a day, a week or a month, or never, and after a number of uses, and be revoked. Opened in a browser, a link shows the server's name and how to join; pasted into the app, it lets someone create an account even when sign-up is closed, or join with an account from another server this one accepts
 - Desktop app: pasting a server's invite link offers Create account even where sign-up is closed
- The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
+- Desktop app for Windows: an installer for one user, with no administrator needed, a Start menu entry, Windows notifications that open their conversation, and updates from flaq.dev
+- Desktop app: `flaq://` links open the app on a server, and opening the app again brings its window forward instead of starting a second copy
+- An invite link's page has an Open in Flaq button, which opens the desktop app on the link
+- The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app
 - The admin console at `/admin`, with its own sign-in: an overview of the server, People, Server settings with the server's own name and icon, Security, and Flaq Connect
 - Signing up from the apps when the server takes new accounts, limited by `SIGN_UPS_PER_HOUR` from each address; Turnstile protects the admin console's sign-in

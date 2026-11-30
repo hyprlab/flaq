@@ -48,13 +48,36 @@ pub fn normalize(tag: &str) -> String {
     }
 }
 
-/// The language the system is set to (LC_ALL, LC_MESSAGES, then LANG), or English.
+/// The language the system is set to (LC_ALL, LC_MESSAGES, then LANG; on
+/// Windows, which has none of those, the display language), or English.
 pub fn system_language() -> String {
     ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
         .filter_map(|var| std::env::var(var).ok())
         .find(|v| !v.is_empty() && v != "C" && v != "POSIX" && !v.starts_with("C."))
+        .or_else(windows_language)
         .map_or_else(|| "en".into(), |v| normalize(&v))
+}
+
+/// Windows' display language for this user, such as `de-DE`.
+#[cfg(windows)]
+fn windows_language() -> Option<String> {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetUserDefaultUILanguage() -> u16;
+        fn LCIDToLocaleName(locale: u32, name: *mut u16, length: i32, flags: u32) -> i32;
+    }
+    let mut name = [0u16; 85];
+    // SAFETY: the buffer is as long as the length given, and Windows writes
+    // at most that many characters, the terminating zero included.
+    let written = unsafe { LCIDToLocaleName(u32::from(GetUserDefaultUILanguage()), name.as_mut_ptr(), 85, 0) };
+    let written = usize::try_from(written).ok().filter(|&n| n > 1)?;
+    Some(String::from_utf16_lossy(&name[..written - 1]))
+}
+
+#[cfg(not(windows))]
+fn windows_language() -> Option<String> {
+    None
 }
 
 pub fn set_language(tag: &str) {

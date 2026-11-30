@@ -1,5 +1,6 @@
-{# An invite link's page (invites.py): which server it is, and how to join
-   it from the app with this link. invite.js copies the address. #}
+{# An invite link's page (invites.py): which server it is, a button that
+   opens the app on it (flaq://), and how to join from the app by hand with
+   this link. invite.js copies the address. #}
 {% extends "card.html" %}
 {% set entry = "invite.js" %}
 {% block title %}{{ _("Join %(server)s", server=server.name) }}{% endblock %}
@@ -11,6 +12,12 @@
       <h1 class="wordmark">{{ server.name }}</h1>
       <p class="auth-tag">{{ _("You're invited to join %(server)s on %(app)s.", server=server.name, app=app_name) }}</p>
     </div>
+    {% if app_link %}
+    <div class="site-actions">
+      <a class="btn btn--primary btn--block" href="{{ app_link }}">{{ _("Open in %(app)s", app=app_name) }}</a>
+    </div>
+    <p class="site-note">{{ _("If the app isn't on this device yet, or doesn't open:") }}</p>
+    {% endif %}
     <ol class="invite-steps">
       <li><a class="link" href="{{ download_url }}">{{ _("Get the %(app)s app", app=app_name) }}</a></li>
       {% set choice %}<b>{{ _("I have an invite link") }}</b>{% endset %}

@@ -61,12 +61,16 @@ impl Accounts {
     }
 }
 
-/// The app's config directory, where everything it keeps lives.
+/// The app's config directory, where everything it keeps lives. On Windows
+/// it is the local one, never the roaming one a network may copy elsewhere:
+/// the keys in it belong to this computer. Elsewhere the two are the same.
 pub fn config_dir() -> Option<PathBuf> {
-    Some(directories::ProjectDirs::from("org", "Hyprlab", "Flaq")?.config_dir().to_path_buf())
+    Some(directories::ProjectDirs::from("org", "Hyprlab", "Flaq")?.config_local_dir().to_path_buf())
 }
 
-/// Writes `bytes` to `path` so only this user can read it.
+/// Writes `bytes` to `path` so only this user can read it. On Windows the
+/// file takes its folder's access list, which in the user's AppData already
+/// leaves out everyone but the user, the system and administrators.
 pub fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut options = fs::OpenOptions::new();
     options.write(true).create(true).truncate(true);

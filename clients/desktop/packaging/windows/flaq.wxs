@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flaq's Windows installer, for WiX 5 (build-msi.ps1 passes the defines).
+
+     Per user, with no administrator: the app goes to
+     %LOCALAPPDATA%\Programs\Flaq, so its updates install without asking.
+     It adds a Start menu entry carrying the app's identity (its toasts and
+     taskbar button, main.rs), registers flaq: links (links.rs), and puts
+     WinSparkle beside the app for its updates (updates.rs). The
+     upgrade code never changes. The MSI version is the release's numbers
+     only, so a beta and the stable of one version are the same to Windows:
+     same-version upgrades are allowed. The account files in
+     %LOCALAPPDATA%\Hyprlab are the person's and stay on uninstall. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Flaq" Manufacturer="Hyprlab" Version="$(MsiVersion)" Language="1033"
+           UpgradeCode="D482B452-BD11-4801-A405-268C5C0380FC" Scope="perUser" Compressed="yes">
+    <SummaryInformation Description="Flaq $(Version)" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Flaq is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="flaq.ico" SourceFile="$(Icon)" />
+    <Property Id="ARPPRODUCTICON" Value="flaq.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://flaq.dev" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Flaq" />
+      </Directory>
+    </StandardDirectory>
+
+    <!-- In a per-user install each part is kept track of by a value under
+         HKCU, as Windows Installer asks. -->
+    <ComponentGroup Id="App" Directory="INSTALLFOLDER">
+      <Component Id="Exe" Guid="DE9DBFA6-E244-4E9B-8EFB-ED0296A1BBBD">
+        <File Id="FlaqExe" Source="$(Exe)" Name="flaq.exe" />
+        <File Id="FlaqIco" Source="$(Icon)" Name="flaq.ico" />
+        <RegistryValue Root="HKCU" Key="Software\Hyprlab\Flaq" Name="InstallFolder" Value="[INSTALLFOLDER]"
+                       Type="string" KeyPath="yes" />
+        <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveUserPrograms" Directory="UserPrograms" On="uninstall" />
+      </Component>
+      <Component Id="Updates" Guid="6AF66266-D914-47AC-B533-11A044C582EF">
+        <File Id="WinSparkleDll" Source="$(WinSparkle)\WinSparkle.dll" Name="WinSparkle.dll" />
+        <File Id="WinSparkleCopying" Source="$(WinSparkle)\COPYING" Name="WinSparkle-COPYING.txt" />
+        <RegistryValue Root="HKCU" Key="Software\Hyprlab\Flaq" Name="Updates" Type="integer" Value="1"
+                       KeyPath="yes" />
+      </Component>
+      <Component Id="Links">
+        <RegistryKey Root="HKCU" Key="Software\Classes\flaq">
+          <RegistryValue Type="string" Value="URL:Flaq" KeyPath="yes" />
+          <RegistryValue Name="URL Protocol" Type="string" Value="" />
+          <RegistryValue Key="DefaultIcon" Type="string" Value="&quot;[INSTALLFOLDER]flaq.exe&quot;,0" />
+          <RegistryValue Key="shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]flaq.exe&quot; &quot;%1&quot;" />
+        </RegistryKey>
+      </Component>
+      <Component Id="Identity">
+        <RegistryKey Root="HKCU" Key="Software\Classes\AppUserModelId\org.hyprlab.Flaq">
+          <RegistryValue Name="DisplayName" Type="string" Value="Flaq" KeyPath="yes" />
+          <RegistryValue Name="IconUri" Type="string" Value="[INSTALLFOLDER]flaq.ico" />
+        </RegistryKey>
+      </Component>
+    </ComponentGroup>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenu">
+        <Shortcut Id="StartMenuShortcut" Name="Flaq" Description="Private messaging, end-to-end encrypted"
+                  Target="[INSTALLFOLDER]flaq.exe" WorkingDirectory="INSTALLFOLDER" Icon="flaq.ico">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="org.hyprlab.Flaq" />
+        </Shortcut>
+        <RegistryValue Root="HKCU" Key="Software\Hyprlab\Flaq" Name="StartMenu" Type="integer" Value="1"
+                       KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <ComponentGroupRef Id="App" />
+      <ComponentRef Id="StartMenu" />
+    </Feature>
+
+    <!-- Opened with a window (a double click, or an update run /passive),
+         the app starts once it is in; a silent install (/qn) leaves it. -->
+    <CustomAction Id="LaunchFlaq" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]flaq.exe&quot;"
+                  Return="asyncNoWait" Impersonate="yes" />
+    <InstallExecuteSequence>
+      <Custom Action="LaunchFlaq" After="InstallFinalize" Condition="UILevel &gt; 2 AND NOT (REMOVE~=&quot;ALL&quot;)" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>
