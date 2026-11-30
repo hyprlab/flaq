@@ -62,6 +62,8 @@ all), then `docker compose up -d` to apply.
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | empty | Cloudflare Turnstile keys; see [Turnstile](#turnstile). Usually set in the app instead |
 | `ALLOW_REGISTRATION` | `1` | Whether anyone can create an account from an app |
 | `SIGN_UPS_PER_HOUR` | `10` | New accounts the apps may make from one address in an hour |
+| `APP_DOWNLOAD_URL` | `https://flaq.dev/#install` | Where an invite link's page sends people who don't have the app yet |
+| `FLAQ_CONNECT` | `0` | `1` shows the console's Flaq Connect page, to list the server on a Connect. Flaq Connect is paused ([CONNECT.md](CONNECT.md)) |
 | `MAX_UPLOAD_MB` | `1024` | The largest file anyone can send |
 | `DATABASE_URL` | set by compose | `postgresql://...`; without it, SQLite in the data volume |
 | `REDIS_URL` | set by compose | Without it, the app runs one worker and keeps events in process |
@@ -119,6 +121,26 @@ For testing, Cloudflare publishes
 [dummy keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
 that always pass: site key `1x00000000000000000000AA`, secret
 `1x0000000000000000000000000000000AA`.
+
+## Invite links
+
+An invite link lets someone create an account in the app even while sign-up
+is closed. Make one on the People page in the console, under Invite links,
+with **New link**: an optional label to tell links apart, when it expires
+(after a day, 7 days, 30 days or never) and, optionally, how many accounts it
+may make. The list shows each link that is not revoked, how many times it has
+been used, and when it expires; **Copy** copies it, and **Revoke** stops it at
+once, with Undo for a moment after. A link that expired or was used up stays
+in the list, marked, until it is revoked.
+
+The link is the server's address (`PUBLIC_URL` when it is set) followed by
+`/invite/` and the link's code. Opened in a browser, it shows the server's
+name and icon and how to join: get the app (`APP_DOWNLOAD_URL`), choose "I have
+an invite link" on its welcome, or the plus at the top of the server rail for
+someone who uses Flaq already, and paste the link. A link that no longer works
+says why. An invite also lets in an account from another home, but only from
+the homes the server takes accounts from (Security in the console). Accounts
+already made stay when a link is revoked.
 
 ## Channels
 

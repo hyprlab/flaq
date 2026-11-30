@@ -9,7 +9,7 @@ in admin.py and turnstile.py, so apps and scripts can use them too.
     /admin/security   Cloudflare Turnstile on the console's sign-in, and accounts from other homes
 """
 
-from flask import Blueprint, current_app, render_template, url_for
+from flask import Blueprint, abort, current_app, render_template, url_for
 
 from . import admin, home, instance, mail, serverkey, turnstile
 from . import connect as connect_settings
@@ -34,7 +34,8 @@ SECTIONS = (
 
 def _page(section: str, **context):
     title = next(_(label) for name, label, _icon in SECTIONS if name == section)
-    nav = [(url_for(f"{bp.name}.{name}"), name, _(label), icon) for name, label, icon in SECTIONS]
+    shown = [s for s in SECTIONS if s[0] != "connect" or connect_settings.offered()]
+    nav = [(url_for(f"{bp.name}.{name}"), name, _(label), icon) for name, label, icon in shown]
     return render_template(f"admin/{section}.html", nav=nav, section=section, title=title, **context)
 
 
@@ -49,7 +50,7 @@ def _runtime() -> list[tuple[str, str]]:
             _("Sign-up"),
             _("Open: anyone with the address can create an account in the app")
             if registration_open()
-            else _("Closed: admins add people"),
+            else _("Closed: people join by invite link, or admins add them"),
         ),
         # Translators: Turnstile is Cloudflare's product name; On and Off say whether it is in use.
         ("Turnstile", _("On") if turnstile.status()["on"] else _("Off")),
@@ -83,6 +84,8 @@ def settings():
 @bp.get("/connect")
 @admin_required
 def connect():
+    if not connect_settings.offered():
+        abort(404)
     return _page("connect", connect=connect_settings.state_json())
 
 

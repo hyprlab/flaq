@@ -1,9 +1,10 @@
 /* The admin console's Server settings and People pages (/admin/settings,
  * /admin/people): the instance's settings, and adding a person. The people
- * list itself is admin-people.js. */
+ * list itself is admin-people.js, the invite links admin-invites.js. */
 import { addPerson, loadPeople } from "./admin-people.js";
 import "./admin-connect.js";
 import "./admin-homes.js";
+import "./admin-invites.js";
 import "./admin-mail.js";
 import "./admin-server.js";
 import "./turnstile.js";

@@ -11,8 +11,8 @@ from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from . import epochs, home, passports, people_status, serverkey
-from .auth import DEACTIVATED, THROTTLED, bearer_token, registration_open
+from . import epochs, home, invites, passports, people_status, serverkey
+from .auth import DEACTIVATED, THROTTLED, bearer_token
 from .channels import join_default_channels
 from .i18n import _
 from .models import ApiToken, KnownHome, Membership, User, UserKey, db, get_setting
@@ -131,9 +131,10 @@ def _moved(user: User, body: dict, proof) -> None:
     user.home, user.home_name = passports.parse_handle(body["handle"])[::-1]
 
 
-def _member(body: dict, move=None) -> User:
+def _member(body: dict, move=None, invite=None) -> User:
     """The account here: as it joined before, perhaps from a home it has
-    moved from, as an admin added it, or new."""
+    moved from, as an admin added it, or new, which takes sign-up being
+    open or an invite (invites.py)."""
     name, domain = passports.parse_handle(body["handle"])
     user = User.query.filter_by(account_id=body["account"]).first()
     if user is not None and (user.home, user.home_name) != (domain, name):
@@ -141,8 +142,7 @@ def _member(body: dict, move=None) -> User:
     if user is None:
         user = User.query.filter_by(home=domain, home_name=name, account_id=None).first()
     if user is None:
-        if not registration_open():
-            refuse(_("This server is not taking new accounts. Ask its admin to add you."), 403)
+        invites.count(invites.door(invite))
         user = User(username=f"{body['account']}@passport", handle=User.free_handle(name), home=domain)
         user.home_name, user.password_hash, user.kdf_salt = name, "!", ""
         db.session.add(user)
@@ -161,8 +161,8 @@ def _expiry(body: dict) -> datetime:
 
 @bp.post("/passport")
 def join():
-    """{passport, nonce, ticket, proof, device}: signs in an account from
-    another home, joining this server the first time."""
+    """{passport, nonce, ticket, proof, device, invite}: signs in an
+    account from another home, joining this server the first time."""
     data = json_body()
     throttle = current_app.extensions["sign_in_throttle"]
     key = (request.remote_addr or "?", "passport")
@@ -178,7 +178,7 @@ def join():
         )
     except (BadSignature, passports.Refused, KeyError):
         refuse(_("That sign-in did not check out, or took too long. Try again."), 401)
-    user = _member(body, data.get("move"))
+    user = _member(body, data.get("move"), data.get("invite"))
     if not user.is_active:
         refuse(_(DEACTIVATED), 403)
     throttle.clear(key)

@@ -38,6 +38,8 @@ services:
       - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-1024}
       # New accounts the apps may create from one address in an hour.
       - SIGN_UPS_PER_HOUR=${SIGN_UPS_PER_HOUR:-10}
+      # Where an invite link's page sends people who don't have the app yet.
+      - APP_DOWNLOAD_URL=${APP_DOWNLOAD_URL:-https://flaq.dev/#install}
       # 0 leaves out the gate, which lists the server on Flaq Connect.
       - FLAQ_GATE=${FLAQ_GATE:-1}
     volumes:

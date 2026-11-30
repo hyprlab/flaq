@@ -70,6 +70,20 @@
 }
 .adduser-admin, .adduser-hint, .adduser .form-error, .adduser-actions { grid-column: 1 / -1; }
 .adduser-actions { display: flex; justify-content: flex-end; gap: 8px; }
+/* People: invite links, above the people themselves */
+.invites { padding: 14px 16px 6px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.invites-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.invites-head .setting-label { margin: 0; }
+.invites .manage-item:first-child { margin-top: 6px; border-top: 1px solid var(--line); }
+.invite-new { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px 14px; margin: 14px 0 4px; }
+.invite-new .form-error, .invite-new .adduser-actions { grid-column: 1 / -1; }
+.invite-link { width: 100%; margin-top: 4px; }
+.invite-link input {
+  padding: 6px 10px; color: var(--ink); background: var(--field);
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+}
+.invite.is-spent .manage-name, .invite.is-spent .invite-link input { opacity: .55; }
+.invites-empty { padding: 10px 0 8px; }
 .people-search { position: relative; display: block; margin-bottom: 4px; }
 .people-search svg { position: absolute; left: 11px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
 .people-search input {
@@ -99,7 +113,7 @@
 .people-empty { padding: 18px 0; text-align: center; }
 @media (max-width: 700px) {
   /* Phones: fields stack, the numbers wrap, a person's actions go under them. */
-  .inst-grid, .adduser { grid-template-columns: 1fr; }
+  .inst-grid, .adduser, .invite-new { grid-template-columns: 1fr; }
   .admin-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .person-actions { width: 100%; padding-left: 46px; }
   .person-reset { padding-left: 0; }

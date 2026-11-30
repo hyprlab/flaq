@@ -60,7 +60,7 @@ with `PUT /api/v1/keys/identity`), `keys_version`.
 | `DELETE /api/v1/auth/token` | Sign this app out: the token it sent stops working |
 | `GET /api/v1/auth/tokens` | The person's signed-in apps: `id`, `name`, `created_at`, `last_used_at`, and `current`, true for the app asking |
 | `DELETE /api/v1/auth/tokens/<id>` | Sign one of them out |
-| `POST /api/v1/auth/register` | `{name, handle, email, auth, device}` → 201, the same answer as `/api/v1/auth/token`, for a new account; 403 when the server isn't taking new accounts, 409 when the email or the handle is taken, 400 when the handle breaks the username rules. Without `handle`, one is made from the email address. The first account on a server is its admin. A Connect that is a home answers the same |
+| `POST /api/v1/auth/register` | `{name, handle, email, auth, device, invite}` → 201, the same answer as `/api/v1/auth/token`, for a new account; 403 when the server isn't taking new accounts and no `invite` was sent, 404 or 410 when the invite doesn't work ([Invite links](#invite-links)), 409 when the email or the handle is taken, 400 when the handle breaks the username rules. Without `handle`, one is made from the email address. The first account on a server is its admin. A Connect that is a home answers the same, without invites |
 | `POST /api/v1/me/password` | `{current, new, key_backup}`: both secrets derived from the passwords, and the key backup sealed again under the new one ([ENCRYPTION.md](ENCRYPTION.md#passwords-and-the-identity)). The account's other apps are signed out |
 | `POST /api/v1/auth/forgot` | `{email}`: emails a link that sets a new password, when the address has an account here; the same answer either way. 409 when the server has no mail server set. The link opens `/account/reset/<token>`, a page that derives the new secret in the browser; it works once, within an hour, and starts a new identity, as an admin's reset does |
 | `POST /api/v1/admin/session` | For an admin: `{"url"}`, a link that signs the browser in to the admin console. It works once, within a minute |
@@ -97,7 +97,7 @@ it each day with `POST /api/v1/auth/renew {"passport"}`.
 | `POST /api/v1/me/confirm` | At a Connect that is a home: emails the link that confirms the address again → `{"confirmed": false, "sent": true}`, or `{"confirmed": true}` once it is. `GET /api/v1/me` there says `confirmed` too |
 | `GET /api/v1/me/servers`, `PUT /api/v1/me/servers` | At the home: `{"servers": "<sealed>"}`, the account's list of servers, sealed by the app; the server keeps it whole and can't read it |
 | `GET /api/v1/auth/passport` | A challenge for the proof |
-| `POST /api/v1/auth/passport` | Join, or sign in again. 403 when the server doesn't take accounts from that home, or isn't taking new accounts and no admin added this one; 401 when the passport or the proof doesn't check out; 409 when the keys aren't the ones known for this account |
+| `POST /api/v1/auth/passport` | Join, or sign in again. 403 when the server doesn't take accounts from that home, or isn't taking new accounts, no admin added this one and no `invite` was sent; 404 or 410 when an account new here sends an invite that doesn't work; 401 when the passport or the proof doesn't check out; 409 when the keys aren't the ones known for this account |
 | `POST /api/v1/auth/renew` | `{"passport"}`, a fresh one: the token now lasts as long as it |
 
 An account that moved home ([IDENTITY.md](IDENTITY.md#moving-homes)) joins
@@ -106,10 +106,47 @@ the server checks against the keys it holds before following it. The new
 account at its new home took the identity with `PUT /api/v1/keys/identity`
 and `"moving": {"account", "keys_version", "proof"}`.
 
+### Invite links
+
+An admin makes invite links on the People page. Each lets people make an
+account while sign-up is closed, until it expires, is used up or is revoked;
+it does not change which homes the server takes accounts from. A link is the
+server's address, `/invite/` and a code of 22 url-safe characters:
+`https://chat.example.com/invite/2_OZRvGUYfHa4BAQTIt8Qw`. Opened in a
+browser, it is a page that says how to join from the app. An app given one
+looks it up, then sends the code as `invite` with
+`POST /api/v1/auth/register`, or with `POST /api/v1/auth/passport` for an
+account from another home; the whole link is taken there too. Making an
+account with it counts one use; signing in again with a passport doesn't.
+
+```
+GET /api/v1/invites/2_OZRvGUYfHa4BAQTIt8Qw   → {"name": "Ana's place", "expires_at": "2026-12-07T10:00:00.000Z"}
+                                             → 410 {"error": "This invite link has expired."}
+```
+
+| Route | |
+| --- | --- |
+| `GET /api/v1/invites/<code>` | No sign-in. `{name, expires_at}`: the server's name, and when the link stops working, or null for never. 410 when it expired, was used up or was revoked, 404 when there is no such link, each with its reason as `error`; 429 after too many codes that match nothing from one address |
+| `GET /invite/<code>` | The page a link opens: the server's name and icon, and how to join with the link from the app. 410 or 404, with the reason, when it doesn't work |
+
+The admin console's People page uses these, signed in as an admin with the
+session's `X-CSRF` (a bearer token works too):
+
+| Route | |
+| --- | --- |
+| `GET /admin/invites` | `{"invites": [invite]}`, every link not revoked, newest first, those that ran out included |
+| `POST /admin/invites` | `{label, days, max_uses}` → 201 `{"invite": invite}`. `days` is 1, 7 (when left out) or 30, or null for never; `max_uses` is 1 to 10000, or null or left out for no limit; `label` is cut to 60 characters |
+| `POST /admin/invites/<id>/revoke` | `{revoked}`: true, or left out, stops the link at once; false brings it back → `{"invite": invite}` |
+
+**Invite**: `id`, `code`, `link` (the whole link, at `PUBLIC_URL` when it is
+set), `label`, `created_by` (a user id) and `created_by_name`, `created_at`,
+`expires_at` (null for never), `max_uses` (null for no limit), `uses`, and
+`state`: `usable`, `expired`, `used_up` or `revoked`.
+
 The admin console is the only part of a server a browser uses, besides the
-page an emailed link opens to set a new password. The console signs in
-at `/admin/login` with the same derived secret, holds a session cookie, and
-sends the session's token as `X-CSRF`.
+page an emailed link opens to set a new password and the page an invite link
+opens. The console signs in at `/admin/login` with the same derived secret,
+holds a session cookie, and sends the session's token as `X-CSRF`.
 
 ## Errors
 

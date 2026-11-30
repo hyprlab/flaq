@@ -18,7 +18,7 @@ def test_the_public_page_needs_no_account(app, admin):
 def test_the_public_page_says_when_no_one_new_is_taken(app, post, admin):
     post("/admin/registration", {"open": False})
     html = app.test_client().get("/").data.decode()
-    assert "This server is not taking new accounts. Ask its admin to add you." in html
+    assert "This server is not taking new accounts. Ask its admin for an invite link." in html
 
 
 def test_the_public_page_shows_the_servers_own_name(app, post, admin):
