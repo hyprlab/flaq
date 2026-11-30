@@ -169,6 +169,7 @@ screen:
 | `saved_ids` | Message ids saved for later |
 | `thread_unreads` | `{thread id: unread replies}` for followed threads |
 | `custom_emoji` | `[{"name", "url"}]` |
+| `categories` | `[{"id", "name", "position"}]`: the sidebar's categories, in order |
 | `commands` | The slash commands, for autocomplete |
 | `limits` | `{"upload_mb": 1024}` |
 | `server` | The server's own name, icon and id: `{name, icon_url, id, registration}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console |
@@ -235,7 +236,7 @@ can't. `:shortcode:` emoji are drawn by the app. Up to 40,000 characters.
 | --- | --- |
 | `GET /api/v1/conversations` | Yours, with unread counts |
 | `GET /api/v1/channels?q=&archived=1` | Public channels, and private ones you're in |
-| `POST /api/v1/channels` | `{name, purpose, private, member_ids}` → 201 |
+| `POST /api/v1/channels` | `{name, purpose, private, member_ids, channel_type, category_id}` → 201; it goes last in its category |
 | `POST /api/v1/dms` | `{user_ids}`: the direct or group message with exactly those people (up to 9 with you), made if new |
 | `GET /api/v1/conversations/<id>` | One |
 | `PATCH /api/v1/conversations/<id>` | `{topic, purpose}` (members); `{name, archived}` (the owner or an admin) |
@@ -248,6 +249,16 @@ can't. `:shortcode:` emoji are drawn by the app. Up to 40,000 characters.
 | `POST /api/v1/conversations/<id>/read` | `{message_id}`: the read position; an earlier id marks unread |
 | `GET /api/v1/conversations/<id>/pins` | Pinned messages |
 | `GET /api/v1/conversations/<id>/files` | `{messages, more}`: the messages with files, newest first, `?before=<id>` |
+| `GET /api/v1/layout` | `{categories: [{id, name, position}], channels: [{id, category_id, position}]}`: the channels you may see |
+| `PUT /api/v1/layout` | `{categories: [{id, channel_ids}], uncategorized: [ids]}` (admins): the categories in this order, each with its channels in order |
+| `POST /api/v1/categories` | `{name}` (admins) → 201 `{category}`, last |
+| `PATCH`, `DELETE /api/v1/categories/<id>` | `{name}` (admins); deleting leaves its channels outside any category |
+
+A channel's `channel_type` says what it is for: `text`; `announcement`,
+where only its owner or an admin starts a conversation and everyone else
+replies in threads; `forum`; or `media`. Channels carry `category_id` and
+`position`, their place in the sidebar; the bootstrap carries the
+`categories`.
 
 ## Messages
 
@@ -387,6 +398,7 @@ a ping of your own or ignore it.
 | `presence` | `user_id`, `presence` (`active` or `away`) |
 | `user.updated` | `user` |
 | `emoji.changed` | Custom emoji were added or removed: fetch them again |
+| `layout.changed` | Categories or the order of channels changed: fetch `GET /api/v1/layout` |
 | `keys.added` | `conversation_id`, `epoch`, `envelope`: a key for you, from a rotation or another member sharing |
 | `keys.needed` | Someone lacks keys your app may hold: ask `GET /api/v1/keys/requests` |
 | `conversation.epoch` | `conversation_id`, `epoch`: messages are now sealed under this epoch |

@@ -9,10 +9,11 @@ do in Slack, and every change is published to the people it concerns.
 import re
 
 from flask_login import current_user
+from sqlalchemy import func
 
 from . import epochs, events, messaging
 from .i18n import N_, _, ngettext
-from .models import Conversation, Membership, User, db, utcnow
+from .models import CHANNEL_TYPES, Category, Conversation, Membership, User, db, utcnow
 from .serialize import conversation_json
 from .validation import refuse
 
@@ -58,12 +59,33 @@ def conversation_event(conv: Conversation, user_ids=None, kind: str = "conversat
         events.to_user(m.user_id, {"type": kind, "conversation": data})
 
 
+def _placing(channel_type, category_id) -> tuple[str, int | None, int]:
+    """What a new channel is for, and its category and place at the end of it."""
+    if channel_type not in CHANNEL_TYPES:
+        refuse(_("That is not a kind of channel."))
+    if category_id is not None and (
+        type(category_id) is not int or db.session.get(Category, category_id) is None
+    ):
+        refuse(_("That category does not exist."), 404)
+    last = db.session.query(func.max(Conversation.position)).filter(Conversation.category_id == category_id)
+    return channel_type, category_id, (last.scalar() or 0) + 1
+
+
 def create_channel(
-    name: str, purpose: str = "", private: bool = False, default: bool = False
+    name: str,
+    purpose: str = "",
+    private: bool = False,
+    default: bool = False,
+    channel_type: str = "text",
+    category_id: int | None = None,
 ) -> Conversation:
     name = clean_name(name)
     _name_free(name)
+    channel_type, category_id, position = _placing(channel_type, category_id)
     conv = Conversation(
+        channel_type=channel_type,
+        category_id=category_id,
+        position=position,
         kind="private" if private else "channel",
         name=name,
         purpose=purpose.strip()[:250] if isinstance(purpose, str) else "",

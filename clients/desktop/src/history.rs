@@ -200,7 +200,7 @@ impl Workspace {
         let c = self.convs.get(&conv_id)?;
         let p = crate::palette::palette(cx);
         let (face, title, line) = if c.is_channel() {
-            let glyph = if c.kind == "private" { "lock" } else { "hash" };
+            let glyph = crate::categories::channel_icon(c);
             let face = div()
                 .size(px(68.))
                 .rounded_full()

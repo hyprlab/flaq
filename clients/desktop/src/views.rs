@@ -226,7 +226,7 @@ impl Workspace {
             .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).child(tr_dyn!(name)));
         let new_channel = (view == View::Channels).then(|| {
             owns_press(ghost(&p, "view-new-channel", tr!("New channel")))
-                .on_click(cx.listener(|this, _, window, cx| this.open_new_channel(window, cx)))
+                .on_click(cx.listener(|this, _, window, cx| this.open_new_channel_in(None, window, cx)))
         });
         let content =
             div().flex().flex_1().items_center().h_full().pl(px(36.)).pr(px(12.)).child(title).children(new_channel);

@@ -83,6 +83,20 @@ pub struct Conversation {
     pub membership: Option<Membership>,
     pub current_epoch: i64,
     pub needs_rotation: bool,
+    /// Channels: their category, their place in it, and what they are for
+    /// ("text", "announcement", "forum" or "media"; empty from an older server).
+    pub category_id: Option<i64>,
+    pub position: i64,
+    pub channel_type: String,
+}
+
+/// A named group of channels in the sidebar.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Category {
+    pub id: i64,
+    pub name: String,
+    pub position: i64,
 }
 
 impl User {
@@ -96,6 +110,11 @@ impl User {
 impl Conversation {
     pub fn is_channel(&self) -> bool {
         self.kind == "channel" || self.kind == "private"
+    }
+
+    /// What the channel is for: "text" unless the server says otherwise.
+    pub fn channel_type(&self) -> &str {
+        if self.channel_type.is_empty() { "text" } else { &self.channel_type }
     }
 }
 
@@ -200,6 +219,7 @@ pub struct Bootstrap {
     pub thread_unreads: HashMap<String, i64>,
     pub limits: Value,
     pub custom_emoji: Vec<CustomEmoji>,
+    pub categories: Vec<Category>,
 }
 
 /// A thread (GET /api/v1/messages/<id>/replies).

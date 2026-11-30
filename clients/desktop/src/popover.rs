@@ -28,6 +28,8 @@ pub enum Popover {
     Pins { at: Point<Pixels>, rows: Option<Vec<Row>> },
     /// A conversation's menu, from a right click on it in the sidebar.
     Conversation { conv_id: i64, at: Point<Pixels> },
+    /// A category's menu (category_menu.rs); 0 is the "Channels" header.
+    Category { id: i64, at: Point<Pixels> },
 }
 
 impl Workspace {
@@ -75,6 +77,7 @@ impl Workspace {
         let (panel, at, corner) = match popover {
             Popover::Message { m, at, in_thread } => (self.message_menu(m, *in_thread, &p, cx), *at, Anchor::TopLeft),
             Popover::Pins { at, rows, .. } => (self.pins_panel(rows.as_deref(), &p, cx), *at, Anchor::TopRight),
+            Popover::Category { id, at } => (crate::category_menu::menu(self, *id, &p, cx)?, *at, Anchor::TopLeft),
             Popover::Conversation { conv_id, at } => {
                 (crate::conversation_menu::menu(self, *conv_id, &p, window, cx)?, *at, Anchor::TopLeft)
             }

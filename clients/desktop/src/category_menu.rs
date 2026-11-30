@@ -1,0 +1,125 @@
+//! A category's menu, from a right click on its header (admins): a channel
+//! in it, a new category, renaming it, and removing it, which leaves its
+//! channels outside any category. On the "Channels" header (id 0) only the
+//! first two. Names are asked for in a small dialog (NameDialog).
+
+use flaq_core::layout;
+use gpui_kit::component::input::{InputEvent, InputState};
+use gpui_kit::prelude::*;
+use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Subscription, Window, div, px};
+
+use crate::dialog::{DialogEvent, closer, frame, keep_focus};
+use crate::palette::{Palette, palette};
+use crate::ui::{field, menu_item, menu_panel, menu_separator, primary_button};
+use crate::workspace::Workspace;
+
+pub fn menu(ws: &Workspace, id: i64, p: &Palette, cx: &mut Context<Workspace>) -> Option<Div> {
+    let named = ws.category(id).map(|c| c.name.clone());
+    let item =
+        |key: &'static str, glyph: &'static str, text: String, danger: bool| menu_item(p, key, glyph, text, danger);
+    let create =
+        item("cat-channel", "plus", tr!("Create Channel"), false).on_click(cx.listener(move |this, _, window, cx| {
+            this.close_popover(cx);
+            this.open_new_channel_in((id != 0).then_some(id), window, cx);
+        }));
+    let add = item("cat-new", "list", tr!("Create Category"), false).on_click(cx.listener(|this, _, window, cx| {
+        this.close_popover(cx);
+        this.ask_name(Naming::NewCategory, window, cx);
+    }));
+    let own = named.map(|name| {
+        let rename = item("cat-rename", "edit", tr!("Rename Category"), false).on_click(cx.listener(
+            move |this, _, window, cx| {
+                this.close_popover(cx);
+                this.ask_name(Naming::Category(id, name.clone()), window, cx);
+            },
+        ));
+        let remove =
+            item("cat-delete", "delete", tr!("Delete Category"), true).on_click(cx.listener(move |this, _, _, cx| {
+                this.close_popover(cx);
+                let client = this.client.clone();
+                this.run(async move { layout::remove_category(&client, id).await }, cx);
+            }));
+        div().flex().flex_col().gap(px(2.)).child(menu_separator(p)).child(rename).child(remove)
+    });
+    Some(menu_panel(p, 230.).flex().flex_col().gap(px(2.)).child(create).child(add).children(own))
+}
+
+/// What a name is asked for.
+#[derive(Clone)]
+pub enum Naming {
+    NewCategory,
+    /// A category's new name: its id, and the name it has.
+    Category(i64, String),
+}
+
+pub struct Named(pub String);
+
+/// One name, asked for: a field and a button.
+pub struct NameDialog {
+    naming: Naming,
+    input: Entity<InputState>,
+    focus: FocusHandle,
+    _sub: Subscription,
+}
+
+impl EventEmitter<DialogEvent> for NameDialog {}
+impl EventEmitter<Named> for NameDialog {}
+
+impl NameDialog {
+    pub fn new(naming: Naming, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let now = match &naming {
+            Naming::Category(_, name) => name.clone(),
+            Naming::NewCategory => String::new(),
+        };
+        let input = cx.new(|cx| InputState::new(window, cx).default_value(now));
+        let sub = cx.subscribe(&input, |this, _, ev: &InputEvent, cx| {
+            if let InputEvent::PressEnter { .. } = ev {
+                this.done(cx);
+            }
+        });
+        input.update(cx, |i, cx| i.focus(window, cx));
+        Self { naming, input, focus: cx.focus_handle(), _sub: sub }
+    }
+
+    fn done(&mut self, cx: &mut Context<Self>) {
+        let name = self.input.read(cx).value().trim().to_owned();
+        if !name.is_empty() {
+            cx.emit(Named(name));
+        }
+    }
+}
+
+impl Render for NameDialog {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        keep_focus(&self.focus, window, cx);
+        let p = palette(cx);
+        let (title, button) = match self.naming {
+            Naming::NewCategory => (tr!("Create Category"), tr!("Create")),
+            Naming::Category(..) => (tr!("Rename Category"), tr!("Save")),
+        };
+        let body = div().flex().flex_col().gap(px(16.)).child(field(&p, tr!("Category name"), &self.input)).child(
+            div().flex().justify_end().child(
+                primary_button(&p, "name-done", button, false).on_click(cx.listener(|this, _, _, cx| this.done(cx))),
+            ),
+        );
+        frame(&p, title, &self.focus, closer(cx), body)
+    }
+}
+
+impl Workspace {
+    pub fn ask_name(&mut self, naming: Naming, window: &mut Window, cx: &mut Context<Self>) {
+        let view = cx.new(|cx| NameDialog::new(naming.clone(), window, cx));
+        let named = cx.subscribe_in(&view, window, move |this, _, ev: &Named, window, cx| {
+            let (client, name) = (this.client.clone(), ev.0.clone());
+            match naming {
+                Naming::NewCategory => this.run(async move { layout::add_category(&client, &name).await }, cx),
+                Naming::Category(id, _) => {
+                    this.run(async move { layout::rename_category(&client, id, &name).await }, cx)
+                }
+            }
+            this.close_overlay(window, cx);
+        });
+        named.detach();
+        self.show_dialog(view, window, cx);
+    }
+}

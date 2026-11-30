@@ -89,7 +89,13 @@ def browse():
 def create():
     data = json_body()
     ids = channels.id_list(data["member_ids"]) if data.get("member_ids") else []
-    conv = channels.create_channel(data.get("name"), data.get("purpose", ""), bool(data.get("private")))
+    conv = channels.create_channel(
+        data.get("name"),
+        data.get("purpose", ""),
+        bool(data.get("private")),
+        channel_type=data.get("channel_type") or "text",
+        category_id=data.get("category_id"),
+    )
     if ids:
         channels.add_members(conv, ids, announce=False)
     return jsonify(conversation=_json(conv, access.membership(conv.id))), 201

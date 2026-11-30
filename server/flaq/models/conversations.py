@@ -6,7 +6,22 @@ from .base import db, utcnow
 # channel: public, anyone may join. private: by invitation. dm: two people
 # (or one, the note-to-self). group: three to nine people, fixed.
 KINDS = ("channel", "private", "dm", "group")
+# What a channel is for (docs/API.md#conversations): text; announcement, where
+# only its owner or an admin starts a conversation; forum, whose every message
+# starts a post, a thread with a title; media, a forum shown as pictures.
+CHANNEL_TYPES = ("text", "announcement", "forum", "media")
 NOTIFY_LEVELS = ("default", "all", "mentions", "none")
+
+
+class Category(db.Model):
+    """A named group of channels in the sidebar, in the order of position."""
+
+    __tablename__ = "categories"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    position = db.Column(db.Integer, default=0, nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
 
 
 class Conversation(db.Model):
@@ -32,6 +47,10 @@ class Conversation(db.Model):
     # to send makes a new epoch they don't hold.
     current_epoch = db.Column(db.Integer, default=0, nullable=False)
     needs_rotation = db.Column(db.Boolean, default=False, nullable=False)
+    # Channels: their category, if any, and their order within it.
+    category_id = db.Column(db.Integer, db.ForeignKey("categories.id", ondelete="SET NULL"))
+    position = db.Column(db.Integer, default=0, nullable=False)
+    channel_type = db.Column(db.String(12), default="text", nullable=False)  # CHANNEL_TYPES
 
     memberships = db.relationship("Membership", backref="conversation", cascade="all, delete-orphan")
 

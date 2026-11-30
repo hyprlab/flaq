@@ -1,5 +1,7 @@
-//! A new channel: its name, what it's for, and whether only
-//! the people added can find it. It opens once made.
+//! A new channel, as Discord asks for one: what kind (text, announcement,
+//! forum or media), its name, what it's for, and whether only the people
+//! added can find it; in the category whose plus opened it. It opens once
+//! made.
 
 use flaq_core::api::Client;
 use gpui_kit::component::input::{InputEvent, InputState};
@@ -13,8 +15,24 @@ use crate::dialog::{DialogEvent, Form, FormState, closer, create, frame, keep_fo
 use crate::palette::{Palette, palette};
 use crate::ui::{clickable, field, icon, primary_button};
 
+/// The kinds a channel can be: the server's name, the icon, what it's
+/// called and what it is for (marked with tr_noop!).
+const TYPES: [(&str, &str, &str, &str); 4] = [
+    ("text", "hash", tr_noop!("Text"), tr_noop!("Messages, pictures and files, and threads")),
+    (
+        "announcement",
+        "announce",
+        tr_noop!("Announcement"),
+        tr_noop!("Only its owner and admins post; everyone replies in threads"),
+    ),
+    ("forum", "forum", tr_noop!("Forum"), tr_noop!("Every message starts a post with a title, its replies under it")),
+    ("media", "image", tr_noop!("Media"), tr_noop!("A forum of pictures and videos, shown as a grid")),
+];
+
 pub struct NewChannel {
     client: Client,
+    category: Option<i64>,
+    channel_type: &'static str,
     name: Entity<InputState>,
     purpose: Entity<InputState>,
     private: bool,
@@ -32,7 +50,7 @@ impl Form for NewChannel {
 }
 
 impl NewChannel {
-    pub fn new(client: Client, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(client: Client, category: Option<i64>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         // Translators: an example of a channel's name, in lower case.
         let name = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("plans")));
         let purpose = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("What it is for (optional)")));
@@ -47,7 +65,8 @@ impl NewChannel {
             .into();
         name.update(cx, |n, cx| n.focus(window, cx));
         let focus = cx.focus_handle();
-        Self { client, name, purpose, private: false, state: FormState::default(), focus, _subs: subs }
+        let state = FormState::default();
+        Self { client, category, channel_type: "text", name, purpose, private: false, state, focus, _subs: subs }
     }
 
     fn submit(&mut self, cx: &mut Context<Self>) {
@@ -57,7 +76,14 @@ impl NewChannel {
             self.state.error = Some(tr!("Give the channel a name."));
             return cx.notify();
         }
-        let body = json!({"name": name, "purpose": text(&self.purpose), "private": self.private, "member_ids": []});
+        let body = json!({
+            "name": name,
+            "purpose": text(&self.purpose),
+            "private": self.private,
+            "member_ids": [],
+            "channel_type": self.channel_type,
+            "category_id": self.category,
+        });
         let client = self.client.clone();
         create(self, &client, "/api/v1/channels", body, cx);
     }
@@ -100,12 +126,43 @@ impl NewChannel {
             )
     }
 
+    fn kinds(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        let rows = TYPES.map(|(kind, glyph, name, about)| {
+            let chosen = self.channel_type == kind;
+            clickable(div().id(kind), p.hover)
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .px(px(12.))
+                .py(px(9.))
+                .rounded(px(10.))
+                .border_1()
+                .border_color(if chosen { p.accent } else { p.line })
+                .when(chosen, |d| d.bg(p.wash))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.channel_type = kind;
+                    cx.notify();
+                }))
+                .child(icon(glyph, 20., p.muted))
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .min_w_0()
+                        .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).child(tr_dyn!(name)))
+                        .child(div().text_size(px(12.5)).text_color(p.muted).child(tr_dyn!(about))),
+                )
+        });
+        div().flex().flex_col().gap(px(6.)).children(rows)
+    }
+
     fn body(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         let label = if self.state.busy { tr!("Creating…") } else { tr!("Create channel") };
         div()
             .flex()
             .flex_col()
             .gap(px(16.))
+            .child(self.kinds(p, cx))
             .child(field(p, tr!("Name"), &self.name))
             .child(field(p, tr!("Purpose"), &self.purpose))
             .child(self.privacy(p, cx))

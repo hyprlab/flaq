@@ -14,6 +14,8 @@ mod app;
 mod app_connects;
 mod app_settings;
 mod assets;
+mod categories;
+mod category_menu;
 mod channel_settings;
 mod chrome;
 mod composer;

@@ -27,9 +27,7 @@ impl Workspace {
         let p = palette(cx);
         let conv = self.active.and_then(|id| self.convs.get(&id));
         let title = conv.map(|c| self.title(c)).unwrap_or_default();
-        let glyph = conv
-            .filter(|c| c.is_channel())
-            .map(|c| icon(if c.kind == "private" { "lock" } else { "hash" }, 19., p.muted));
+        let glyph = conv.filter(|c| c.is_channel()).map(|c| icon(crate::categories::channel_icon(c), 19., p.muted));
         let topic = conv.and_then(|c| c.topic.clone()).filter(|t| !t.trim().is_empty());
         let count = conv.and_then(|c| c.member_count.or_else(|| c.member_ids.as_ref().map(|m| m.len() as i64)));
         let members = count.filter(|_| conv.is_some_and(|c| c.kind != "dm")).map(|n| {
@@ -203,9 +201,36 @@ impl Workspace {
                 div()
                     .flex_none()
                     .px(px(20.))
-                    .child(self.composer.clone())
+                    .child(self.composer_or_notice(&p))
                     .child(self.typing_line((self.active.unwrap_or_default(), None), &p)),
             )
+            .into_any_element()
+    }
+}
+
+impl Workspace {
+    /// The composer, or in an announcement channel for someone who can't
+    /// post there, why not.
+    fn composer_or_notice(&self, p: &crate::palette::Palette) -> gpui_kit::AnyElement {
+        let conv = self.active.and_then(|id| self.convs.get(&id));
+        let closed = conv.is_some_and(|c| c.channel_type() == "announcement" && !self.can_manage(c));
+        if !closed {
+            return self.composer.clone().into_any_element();
+        }
+        div()
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .px(px(16.))
+            .py(px(14.))
+            .rounded(px(14.))
+            .bg(p.surface)
+            .border_1()
+            .border_color(p.line)
+            .text_size(px(14.))
+            .text_color(p.muted)
+            .child(icon("announce", 18., p.muted))
+            .child(tr!("Only this channel's owner and admins post here. Reply to a post in its thread."))
             .into_any_element()
     }
 }

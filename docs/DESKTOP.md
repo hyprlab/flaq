@@ -35,7 +35,15 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   mention counts on the others, which stay connected; and a plus to sign in
   to one more. Signing out of a server takes it off the rail.
 - The sidebar: the server's name and icon, channels, direct messages,
-  unread and mention counts, and presence.
+  unread and mention counts, and presence. Channels sit as Discord lays
+  them out (`categories.rs`): those outside any category, then each
+  category, which folds away but for the channel on screen and any unread.
+  Admins drag channels and categories into order, add a channel to a
+  category from its plus, and rename or remove a category from its menu
+  (`category_menu.rs`); the server keeps the order (flaq-core's `layout`).
+  A new channel is text, announcement, forum or media (`new_channel.rs`),
+  each with its icon; in an announcement channel only its owner and admins
+  post.
 - The menu from your name in the sidebar's foot (`me_menu.rs`, like the web
   app's): your presence, setting or clearing a status (`status_dialog.rs`),
   away or active, pausing notifications, your account's settings on that

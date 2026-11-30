@@ -86,6 +86,9 @@ pub struct Workspace {
     pub custom_emoji: HashMap<String, String>,
     /// The picture viewer, while open.
     pub viewer: Option<crate::viewer::Viewer>,
+    /// The sidebar's categories, and those folded away.
+    pub categories: Vec<flaq_core::models::Category>,
+    pub collapsed: HashSet<i64>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -160,6 +163,8 @@ impl Workspace {
             flash: None,
             custom_emoji: HashMap::new(),
             viewer: None,
+            categories: Vec::new(),
+            collapsed: HashSet::new(),
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
@@ -196,6 +201,7 @@ impl Workspace {
         }
         self.presence = boot.presence.active.into_iter().collect();
         self.saved = boot.saved_ids.into_iter().collect();
+        self.categories = boot.categories;
         self.take_custom_emoji(boot.custom_emoji, cx);
     }
 
@@ -267,8 +273,7 @@ impl Workspace {
     /// (channels, direct messages) as the sidebar lists them.
     pub fn sidebar_order(&self) -> (Vec<&Conversation>, Vec<&Conversation>) {
         let visible = |c: &&Conversation| c.membership.as_ref().is_some_and(|m| !m.hidden) && !c.archived;
-        let mut channels: Vec<_> = self.convs.values().filter(|c| c.is_channel()).filter(visible).collect();
-        channels.sort_by(|a, b| a.name.cmp(&b.name));
+        let channels: Vec<_> = self.channel_sections().into_iter().flat_map(|(_, list)| list).collect();
         let mut dms: Vec<_> = self.convs.values().filter(|c| !c.is_channel()).filter(visible).collect();
         dms.sort_by(|a, b| b.last_message_at.cmp(&a.last_message_at));
         (channels, dms)
@@ -465,9 +470,10 @@ impl Workspace {
         self.show_dialog(view, window, cx);
     }
 
-    pub fn open_new_channel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// A new channel, in `category` if one is given.
+    pub fn open_new_channel_in(&mut self, category: Option<i64>, window: &mut Window, cx: &mut Context<Self>) {
         let client = self.client.clone();
-        let view = cx.new(|cx| NewChannel::new(client, window, cx));
+        let view = cx.new(|cx| NewChannel::new(client, category, window, cx));
         self.show_dialog(view, window, cx);
     }
 

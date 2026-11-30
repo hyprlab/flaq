@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 22:10+0000\n"
+"POT-Creation-Date: 2026-11-30 22:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -166,6 +166,39 @@ msgstr ""
 
 #: clients/desktop/src/app_settings.rs:218
 msgid "For every server"
+msgstr ""
+
+#: clients/desktop/src/categories.rs:137 clients/desktop/src/views.rs:38
+msgid "Channels"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:21
+msgid "Create Channel"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:25 clients/desktop/src/category_menu.rs:97
+msgid "Create Category"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:30 clients/desktop/src/category_menu.rs:98
+msgid "Rename Category"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:37
+msgid "Delete Category"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:97
+msgid "Create"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:98 clients/desktop/src/message_dialogs.rs:111
+#: clients/desktop/src/msgbar.rs:52 clients/desktop/src/status_dialog.rs:189
+msgid "Save"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:100
+msgid "Category name"
 msgstr ""
 
 #: clients/desktop/src/channel_settings.rs:43
@@ -450,7 +483,7 @@ msgstr ""
 
 #: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
 #: clients/desktop/src/messages.rs:93 clients/desktop/src/messages.rs:145
-#: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:231
+#: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:234
 msgid "Someone"
 msgstr ""
 
@@ -478,7 +511,7 @@ msgid ""
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
-#: clients/desktop/src/popover.rs:192 clients/desktop/src/settings_emoji.rs:108
+#: clients/desktop/src/popover.rs:195 clients/desktop/src/settings_emoji.rs:108
 #: clients/desktop/src/settings_view.rs:252 clients/desktop/src/views.rs:161
 msgid "Loading…"
 msgstr ""
@@ -574,7 +607,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:289
+#: clients/desktop/src/workspace.rs:294
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -594,11 +627,6 @@ msgstr ""
 #: clients/desktop/src/message_dialogs.rs:109 clients/desktop/src/message_dialogs.rs:179
 #: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/status_dialog.rs:211
 msgid "Cancel"
-msgstr ""
-
-#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/msgbar.rs:52
-#: clients/desktop/src/status_dialog.rs:189
-msgid "Save"
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:128
@@ -683,44 +711,76 @@ msgstr ""
 msgid "More"
 msgstr ""
 
+#: clients/desktop/src/new_channel.rs:21
+msgid "Text"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:21
+msgid "Messages, pictures and files, and threads"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:25
+msgid "Announcement"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:26
+msgid "Only its owner and admins post; everyone replies in threads"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:28
+msgid "Forum"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:28
+msgid "Every message starts a post with a title, its replies under it"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:29
+msgid "Media"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:29
+msgid "A forum of pictures and videos, shown as a grid"
+msgstr ""
+
 #. an example of a channel's name, in lower case.
-#: clients/desktop/src/new_channel.rs:37
+#: clients/desktop/src/new_channel.rs:55
 msgid "plans"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:38
+#: clients/desktop/src/new_channel.rs:56
 msgid "What it is for (optional)"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:57
+#: clients/desktop/src/new_channel.rs:76
 msgid "Give the channel a name."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:93
+#: clients/desktop/src/new_channel.rs:119
 msgid "Private"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:98
+#: clients/desktop/src/new_channel.rs:124
 msgid "Only the people added can find it and read it."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:104
+#: clients/desktop/src/new_channel.rs:160
 msgid "Creating…"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:104
+#: clients/desktop/src/new_channel.rs:160
 msgid "Create channel"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:109 clients/desktop/src/settings_emoji.rs:124
+#: clients/desktop/src/new_channel.rs:166 clients/desktop/src/settings_emoji.rs:124
 msgid "Name"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:110
+#: clients/desktop/src/new_channel.rs:167
 msgid "Purpose"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:127 clients/desktop/src/views.rs:228
+#: clients/desktop/src/new_channel.rs:184 clients/desktop/src/views.rs:228
 msgid "New channel"
 msgstr ""
 
@@ -761,67 +821,71 @@ msgstr[1] ""
 msgid "{name}: {message}"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:62 clients/desktop/src/security_dialog.rs:170
+#: clients/desktop/src/pane.rs:60 clients/desktop/src/security_dialog.rs:170
 msgid "Security code"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:109 clients/desktop/src/popover.rs:189
+#: clients/desktop/src/pane.rs:107 clients/desktop/src/popover.rs:192
 msgid "Pinned Messages"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:143
-msgid "Add Reaction"
+#: clients/desktop/src/pane.rs:233
+msgid "Only this channel's owner and admins post here. Reply to a post in its thread."
 msgstr ""
 
 #: clients/desktop/src/popover.rs:146
-msgid "Edit Message"
+msgid "Add Reaction"
 msgstr ""
 
 #: clients/desktop/src/popover.rs:149
+msgid "Edit Message"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:152
 msgid "Reply in Thread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:161
+#: clients/desktop/src/popover.rs:164
 msgid "Copy Text"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:166
+#: clients/desktop/src/popover.rs:169
 msgid "Mark Unread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:167
+#: clients/desktop/src/popover.rs:170
 msgid "Copy Message Link"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:175
+#: clients/desktop/src/popover.rs:178
 msgid "Delete Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:193
+#: clients/desktop/src/popover.rs:196
 msgid "Nothing is pinned here yet. Pin a message from its menu to keep it here."
 msgstr ""
 
-#: clients/desktop/src/popover.rs:258
+#: clients/desktop/src/popover.rs:261
 msgid "Jump"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:269
+#: clients/desktop/src/popover.rs:272
 msgid "Unpin"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:293
+#: clients/desktop/src/popover.rs:296
 msgid "Unpin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:293
+#: clients/desktop/src/popover.rs:296
 msgid "Pin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:297
+#: clients/desktop/src/popover.rs:300
 msgid "Remove from Saved"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:297
+#: clients/desktop/src/popover.rs:300
 msgid "Save Message"
 msgstr ""
 
@@ -1067,11 +1131,7 @@ msgstr ""
 msgid "The apps signed in to your account. Signing one out removes its keys from it."
 msgstr ""
 
-#: clients/desktop/src/sidebar.rs:123 clients/desktop/src/views.rs:38
-msgid "Channels"
-msgstr ""
-
-#: clients/desktop/src/sidebar.rs:125
+#: clients/desktop/src/sidebar.rs:122
 msgid "Direct messages"
 msgstr ""
 
@@ -1624,12 +1684,12 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:313
+#: clients/desktop/src/workspace.rs:318
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:315
+#: clients/desktop/src/workspace.rs:320
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""

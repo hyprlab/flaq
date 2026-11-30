@@ -120,3 +120,8 @@
 /setup GET setup.wizard
 /setup POST setup.submit
 /static/<path:filename> GET static
+/api/v1/layout GET layout.layout
+/api/v1/layout PUT layout.arrange
+/api/v1/categories POST layout.create
+/api/v1/categories/<int:category_id> PATCH layout.rename
+/api/v1/categories/<int:category_id> DELETE layout.delete

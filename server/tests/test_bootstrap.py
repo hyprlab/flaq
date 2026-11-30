@@ -22,6 +22,7 @@ def test_bootstrap_contents(app):
         "saved_ids",
         "thread_unreads",
         "custom_emoji",
+        "categories",
         "commands",
         "limits",
         "server",

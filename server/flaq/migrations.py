@@ -107,4 +107,15 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("ALTER TABLE api_tokens ADD COLUMN expires_at TIMESTAMP"))
         db.session.commit()
         app.logger.info("migrated: added api_tokens.expires_at")
+
+    # 1.1: categories, the order of channels, and what each channel is for.
+    if "category_id" not in columns("conversations"):
+        for column in (
+            "category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL",
+            "position INTEGER NOT NULL DEFAULT 0",
+            "channel_type VARCHAR(12) NOT NULL DEFAULT 'text'",
+        ):
+            db.session.execute(text(f"ALTER TABLE conversations ADD COLUMN {column}"))
+        db.session.commit()
+        app.logger.info("migrated: added conversations.category_id, position and channel_type")
     # fmt: on

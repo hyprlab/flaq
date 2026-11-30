@@ -67,7 +67,14 @@ def send(conv_id):
     """A sealed message (docs/ENCRYPTION.md#messages): cipher, mentions,
     mention_all, tokens, thread_id, broadcast, file_ids, local_id."""
     conv, mine = access.writable_conversation(conv_id)
-    msg = messaging.post(conv, mine, json_body())
+    data = json_body()
+    if (
+        conv.channel_type == "announcement"
+        and not data.get("thread_id")
+        and not access.can_manage(conv, mine)
+    ):
+        refuse(_("Only this channel's owner or an admin can post here. You can reply in a thread."), 403)
+    msg = messaging.post(conv, mine, data)
     return jsonify(message=message_json(msg)), 201
 
 

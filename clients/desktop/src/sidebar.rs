@@ -41,7 +41,7 @@ fn badge(p: &Palette, n: i64) -> Div {
 }
 
 /// An icon button's shape; `clickable` or `unbuilt` says whether it works.
-pub fn iconbtn(p: &Palette, id: &'static str, name: &str, size: f32) -> Stateful<Div> {
+pub fn iconbtn(p: &Palette, id: impl Into<gpui_kit::ElementId>, name: &str, size: f32) -> Stateful<Div> {
     owns_press(div().id(id))
         .size(px(34.))
         .flex()
@@ -55,7 +55,7 @@ impl Workspace {
     /// Beside the server rail, so its left corners are square.
     pub fn render_sidebar(&self, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
-        let (channels, dms) = self.sidebar_order();
+        let (_, dms) = self.sidebar_order();
         let server = self.client.server();
         let (name, logo) = (server_label(&self.server, server), self.server_icon.clone());
         let head = drag_region(div())
@@ -97,11 +97,9 @@ impl Workspace {
                 .child(tr_dyn!(name))
         });
         let section = |title: String, id: &'static str, cx: &mut Context<Self>| {
-            let add = clickable(iconbtn(&p, id, "plus", 17.), p.hover).size(px(26.)).on_click(cx.listener(
-                move |this, _, window, cx| {
-                    if id == "new-channel" { this.open_new_channel(window, cx) } else { this.open_new_dm(window, cx) }
-                },
-            ));
+            let add = clickable(iconbtn(&p, id, "plus", 17.), p.hover)
+                .size(px(26.))
+                .on_click(cx.listener(move |this, _, window, cx| this.open_new_dm(window, cx)));
             div()
                 .flex()
                 .items_center()
@@ -120,8 +118,7 @@ impl Workspace {
             .mx(px(-10.))
             .px(px(10.))
             .child(div().flex().flex_col().gap(px(2.)).children(views))
-            .child(section(tr!("Channels"), "new-channel", cx))
-            .children(channels.into_iter().map(|c| self.conversation_row(c, cx)))
+            .children(self.render_channels(cx))
             .child(section(tr!("Direct messages"), "new-dm", cx))
             .children(dms.into_iter().map(|c| self.conversation_row(c, cx)));
         div()
@@ -141,17 +138,13 @@ impl Workspace {
             .child(self.account_row(cx))
     }
 
-    fn conversation_row(&self, c: &Conversation, cx: &mut Context<Self>) -> Stateful<Div> {
+    pub fn conversation_row(&self, c: &Conversation, cx: &mut Context<Self>) -> Stateful<Div> {
         let p = palette(cx);
         let active = self.view.is_none() && self.active == Some(c.id);
         let unread = c.unread > 0 && !active;
         let id = c.id;
         let face = if c.is_channel() {
-            div().w(px(20.)).flex().justify_center().child(icon(
-                if c.kind == "private" { "lock" } else { "hash" },
-                16.,
-                p.muted,
-            ))
+            div().w(px(20.)).flex().justify_center().child(icon(crate::categories::channel_icon(c), 16., p.muted))
         } else {
             let other = c.member_ids.iter().flatten().copied().find(|u| *u != self.me.id).unwrap_or(self.me.id);
             avatar(self.user(other), other, 20., cx).relative().child(presence(
