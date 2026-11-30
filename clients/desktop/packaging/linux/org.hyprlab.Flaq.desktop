@@ -8,4 +8,5 @@ Icon=org.hyprlab.Flaq
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
 Keywords=chat;messages;encrypted;
+MimeType=x-scheme-handler/flaq;
 StartupWMClass=org.hyprlab.Flaq

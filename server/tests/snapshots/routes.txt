@@ -14,6 +14,9 @@
 /admin/enter GET auth.enter
 /admin/homes POST admin.homes
 /admin/instance POST admin.instance
+/admin/invites GET invites.listing
+/admin/invites POST invites.create
+/admin/invites/<int:invite_id>/revoke POST invites.revoke
 /admin/login GET,POST auth.login
 /admin/logout POST auth.logout
 /admin/mail POST mail.save
@@ -70,6 +73,7 @@
 /api/v1/emoji/<name> DELETE emoji.delete
 /api/v1/files POST files.upload
 /api/v1/files/<int:file_id> DELETE files.discard
+/api/v1/invites/<code> GET invites.lookup
 /api/v1/keys GET keys.mine
 /api/v1/keys/identity GET keys.identity
 /api/v1/keys/identity PUT keys.make_identity
@@ -111,6 +115,7 @@
 /healthz GET health.healthz
 /internal/gate/device/<int:token_id> GET gate_api.device
 /internal/gate/state GET gate_api.state
+/invite/<code> GET invites.page
 /setup GET setup.wizard
 /setup POST setup.submit
 /static/<path:filename> GET static

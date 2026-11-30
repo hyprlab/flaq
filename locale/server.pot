@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 00:12+0000\n"
+"POT-Creation-Date: 2026-11-30 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -82,7 +82,7 @@ msgid "The largest upload"
 msgstr ""
 
 #: server/flaq/admin.py:113
-msgid "Give a handle such as @ana@connect.flaq.dev."
+msgid "Give a handle such as @ana@chat.example.org."
 msgstr ""
 
 #: server/flaq/admin.py:115
@@ -101,7 +101,7 @@ msgstr ""
 
 #: server/flaq/admin.py:159
 #, python-format
-msgid "%(home)s is not a host name, such as connect.flaq.dev."
+msgid "%(home)s is not a host name, such as chat.example.org."
 msgstr ""
 
 #: server/flaq/admin.py:173
@@ -132,42 +132,42 @@ msgstr ""
 msgid "Security"
 msgstr ""
 
-#: server/flaq/admin_pages.py:46
+#: server/flaq/admin_pages.py:47
 msgid "Database"
 msgstr ""
 
-#: server/flaq/admin_pages.py:47
+#: server/flaq/admin_pages.py:48
 msgid "Live updates"
 msgstr ""
 
-#: server/flaq/admin_pages.py:47
+#: server/flaq/admin_pages.py:48
 msgid "Shared through Redis"
 msgstr ""
 
-#: server/flaq/admin_pages.py:47
+#: server/flaq/admin_pages.py:48
 msgid "Within one process"
 msgstr ""
 
-#: server/flaq/admin_pages.py:49 server/flaq/templates/admin/settings.html:26
+#: server/flaq/admin_pages.py:50 server/flaq/templates/admin/settings.html:26
 msgid "Sign-up"
 msgstr ""
 
-#: server/flaq/admin_pages.py:50
+#: server/flaq/admin_pages.py:51
 msgid "Open: anyone with the address can create an account in the app"
 msgstr ""
 
-#: server/flaq/admin_pages.py:52
-msgid "Closed: admins add people"
+#: server/flaq/admin_pages.py:53
+msgid "Closed: people join by invite link, or admins add them"
 msgstr ""
 
 #. Turnstile is Cloudflare's product name; On and Off say whether it is in use.
 #. whether Turnstile is turned on.
-#: server/flaq/admin_pages.py:55 server/flaq/static/js/turnstile.js:46
+#: server/flaq/admin_pages.py:56 server/flaq/static/js/turnstile.js:46
 #: server/flaq/templates/admin/security.html:13
 msgid "On"
 msgstr ""
 
-#: server/flaq/admin_pages.py:55 server/flaq/static/js/turnstile.js:46
+#: server/flaq/admin_pages.py:56 server/flaq/static/js/turnstile.js:46
 #: server/flaq/templates/admin/security.html:13
 msgid "Off"
 msgstr ""
@@ -371,31 +371,31 @@ msgstr ""
 msgid "Private messaging on your own server, end-to-end encrypted."
 msgstr ""
 
-#: server/flaq/connect.py:134
+#: server/flaq/connect.py:145
 msgid "List the Connects as host names."
 msgstr ""
 
-#: server/flaq/connect.py:139
+#: server/flaq/connect.py:150
 #, python-format
 msgid "%(host)s is not a host name, such as connect.example.com."
 msgstr ""
 
-#: server/flaq/connect.py:143
+#: server/flaq/connect.py:154
 #, python-format
 msgid "List this server on at most %(n)s Connect."
 msgid_plural "List this server on at most %(n)s Connects."
 msgstr[0] ""
 msgstr[1] ""
 
-#: server/flaq/connect.py:160 server/flaq/connect.py:179
+#: server/flaq/connect.py:171 server/flaq/connect.py:190
 msgid "Name at least one Connect to list this server on."
 msgstr ""
 
-#: server/flaq/connect.py:164
+#: server/flaq/connect.py:175
 msgid "Choose invite links only or anyone with the name."
 msgstr ""
 
-#: server/flaq/connect.py:171
+#: server/flaq/connect.py:182
 msgid "A name has 3 to 32 lower-case letters, digits and single hyphens, and is not a word Connects keep."
 msgstr ""
 
@@ -641,6 +641,47 @@ msgid_plural "A server name has at most %(n)s characters."
 msgstr[0] ""
 msgstr[1] ""
 
+#: server/flaq/invites.py:30 server/flaq/templates/site/index.html:19
+msgid "This server is not taking new accounts. Ask its admin for an invite link."
+msgstr ""
+
+#: server/flaq/invites.py:33
+msgid "This invite link was revoked."
+msgstr ""
+
+#: server/flaq/invites.py:34
+msgid "This invite link has expired."
+msgstr ""
+
+#: server/flaq/invites.py:35
+msgid "This invite link has been used up."
+msgstr ""
+
+#: server/flaq/invites.py:36
+msgid "This invite link isn't valid."
+msgstr ""
+
+#: server/flaq/invites.py:87
+msgid "used_up"
+msgstr ""
+
+#: server/flaq/invites.py:129
+msgid "Choose when the link stops working."
+msgstr ""
+
+#: server/flaq/invites.py:135
+msgid "The number of uses"
+msgstr ""
+
+#: server/flaq/invites.py:170
+msgid "Ask whoever sent it for a new one."
+msgstr ""
+
+#: server/flaq/invites.py:171 server/flaq/static/js/admin-invites.js:48
+#: server/flaq/static/js/admin-invites.js:60 server/flaq/templates/admin/connect.html:12
+msgid "Invite link"
+msgstr ""
+
 #: server/flaq/joining.py:55
 #, python-format
 msgid "%(home)s could not be reached, or is not a Flaq home."
@@ -673,10 +714,6 @@ msgstr ""
 
 #: server/flaq/joining.py:130
 msgid "This account is already here under another handle."
-msgstr ""
-
-#: server/flaq/joining.py:145 server/flaq/templates/site/index.html:19 server/flaq/tokens.py:74
-msgid "This server is not taking new accounts. Ask its admin to add you."
 msgstr ""
 
 #: server/flaq/joining.py:180
@@ -1025,11 +1062,9 @@ msgid ""
 "never stores its address."
 msgstr ""
 
-#: server/flaq/templates/admin/connect.html:12
-msgid "Invite link"
-msgstr ""
-
+#: server/flaq/static/js/admin-invites.js:50 server/flaq/static/js/invite.js:11
 #: server/flaq/templates/admin/connect.html:15 server/flaq/templates/setup.html:100
+#: server/flaq/templates/site/invite.html:31
 msgid "Copy"
 msgstr ""
 
@@ -1231,63 +1266,123 @@ msgstr ""
 msgid "Server id"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:4
-msgid "Everyone with an account on this server."
+#: server/flaq/templates/admin/people.html:5 server/flaq/templates/admin/people.html:33
+msgid "Invite links"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:6
-msgid "Add a person"
+#: server/flaq/templates/admin/people.html:7
+msgid "New link"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:10 server/flaq/templates/setup.html:36
-msgid "Full name"
+#: server/flaq/templates/admin/people.html:10
+msgid ""
+"Anyone with a link can create an account in the app, even while sign-up is closed, until the link"
+" expires, is used up or you revoke it."
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:12
-msgid "Email, or handle from another server"
+#: server/flaq/templates/admin/people.html:13
+msgid "Label (optional)"
 msgstr ""
 
 #: server/flaq/templates/admin/people.html:14
-msgid "Temporary password"
+msgid "Book club"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:16
-msgid "Make them an admin"
+#: server/flaq/templates/admin/people.html:15
+msgid "Expires"
 msgstr ""
 
 #: server/flaq/templates/admin/people.html:17
+msgid "After a day"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:18
+msgid "After 7 days"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:19
+msgid "After 30 days"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:20
+msgid "Never"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:22
+msgid "Uses (optional)"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:23
+msgid "No limit"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:150 server/flaq/templates/admin/people.html:26
+#: server/flaq/templates/admin/people.html:54
+msgid "Cancel"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:28
+msgid "Create link"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:100 server/flaq/static/js/admin.js:72
+#: server/flaq/templates/admin/people.html:29 server/flaq/templates/admin/people.html:57
+msgid "Creating…"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:34
+msgid "No invite links yet."
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:37
+msgid "Everyone with an account on this server."
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:39
+msgid "Add a person"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:43 server/flaq/templates/setup.html:36
+msgid "Full name"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:45
+msgid "Email, or handle from another server"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:47
+msgid "Temporary password"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:49
+msgid "Make them an admin"
+msgstr ""
+
+#: server/flaq/templates/admin/people.html:50
 msgid ""
 "Give them the email address and password. They can change the password in Account settings, in "
 "the menu under their name."
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:18
+#: server/flaq/templates/admin/people.html:51
 msgid ""
-"Someone from another server needs only their handle, such as @ana@connect.flaq.dev: they sign in "
+"Someone from another server needs only their handle, such as @ana@chat.example.org: they sign in "
 "at their home."
 msgstr ""
 
-#: server/flaq/static/js/admin-people.js:150 server/flaq/templates/admin/people.html:21
-msgid "Cancel"
-msgstr ""
-
-#: server/flaq/templates/admin/people.html:23
+#: server/flaq/templates/admin/people.html:56
 msgid "Create account"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:71 server/flaq/templates/admin/people.html:24
-msgid "Creating…"
-msgstr ""
-
-#: server/flaq/templates/admin/people.html:30
+#: server/flaq/templates/admin/people.html:63
 msgid "Search by name or email"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:30
+#: server/flaq/templates/admin/people.html:63
 msgid "Search people"
 msgstr ""
 
-#: server/flaq/templates/admin/people.html:33
+#: server/flaq/templates/admin/people.html:66
 msgid "No one matches that search."
 msgstr ""
 
@@ -1692,7 +1787,7 @@ msgstr ""
 msgid "You can create your account in the app."
 msgstr ""
 
-#: server/flaq/templates/site/index.html:23
+#: server/flaq/templates/site/index.html:23 server/flaq/templates/site/invite.html:22
 #, python-format
 msgid "Get the %(app)s app"
 msgstr ""
@@ -1705,6 +1800,46 @@ msgstr ""
 msgid ""
 "Messages and files are end-to-end encrypted: only the people in a conversation can read it, not "
 "the server or its admins."
+msgstr ""
+
+#: server/flaq/templates/site/invite.html:6
+#, python-format
+msgid "Join %(server)s"
+msgstr ""
+
+#: server/flaq/templates/site/invite.html:13
+#, python-format
+msgid "You're invited to join %(server)s on %(app)s."
+msgstr ""
+
+#: server/flaq/templates/site/invite.html:17
+#, python-format
+msgid "Open in %(app)s"
+msgstr ""
+
+#: server/flaq/templates/site/invite.html:19
+msgid "If the app isn't on this device yet, or doesn't open:"
+msgstr ""
+
+#: server/flaq/templates/site/invite.html:23
+msgid "I have an invite link"
+msgstr ""
+
+#. %(choice)s is the app's button "I have an invite link", in bold.
+#: server/flaq/templates/site/invite.html:25
+#, python-format
+msgid ""
+"Open it and choose %(choice)s on its welcome. If you use %(app)s already, press the plus at the "
+"top of the server rail instead."
+msgstr ""
+
+#: server/flaq/templates/site/invite.html:27
+msgid "Paste this page's address:"
+msgstr ""
+
+#: server/flaq/templates/site/invite.html:36
+#, python-format
+msgid "This link works until %(date)s."
 msgstr ""
 
 #: server/flaq/static/js/admin-connect.js:25
@@ -1735,7 +1870,7 @@ msgstr ""
 msgid "Saved"
 msgstr ""
 
-#: server/flaq/static/js/admin-connect.js:41
+#: server/flaq/static/js/admin-connect.js:41 server/flaq/static/js/admin-invites.js:51
 msgid "Invite link copied"
 msgstr ""
 
@@ -1769,6 +1904,59 @@ msgstr ""
 
 #: server/flaq/static/js/admin-homes.js:28
 msgid "Accounts stay on this server"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:16
+msgid "expired"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:16
+msgid "used up"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:19
+#, python-format
+msgid "%(n)s use"
+msgid_plural "%(n)s uses"
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/static/js/admin-invites.js:21
+#, python-format
+msgid "%(n)s of %(max)s use"
+msgid_plural "%(n)s of %(max)s uses"
+msgstr[0] ""
+msgstr[1] ""
+
+#: server/flaq/static/js/admin-invites.js:25
+msgid "never expires"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:27
+#, python-format
+msgid "expired %(when)s"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:27
+#, python-format
+msgid "expires %(when)s"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:32
+#, python-format
+msgid "made by %(name)s"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:52
+msgid "Revoke"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:78
+msgid "Invite link revoked"
+msgstr ""
+
+#: server/flaq/static/js/admin-invites.js:78 server/flaq/static/js/admin-people.js:103
+msgid "Undo"
 msgstr ""
 
 #: server/flaq/static/js/admin-mail.js:39
@@ -1841,10 +2029,6 @@ msgstr ""
 msgid "Deactivated %(name)s"
 msgstr ""
 
-#: server/flaq/static/js/admin-people.js:103
-msgid "Undo"
-msgstr ""
-
 #: server/flaq/static/js/admin-people.js:114 server/flaq/static/js/admin-people.js:115
 #, python-format
 msgid "New password for %(who)s"
@@ -1882,23 +2066,23 @@ msgstr ""
 msgid "Icon removed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:22
+#: server/flaq/static/js/admin.js:23
 msgid "Sign-up is open"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:22
+#: server/flaq/static/js/admin.js:23
 msgid "Sign-up is closed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:30
+#: server/flaq/static/js/admin.js:31
 msgid "Background interval saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:31
+#: server/flaq/static/js/admin.js:32
 msgid "Largest upload saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:75
+#: server/flaq/static/js/admin.js:76
 #, python-format
 msgid "Account created for %(email)s"
 msgstr ""
@@ -1938,6 +2122,14 @@ msgstr ""
 msgid "Passwords do not match."
 msgstr ""
 
+#: server/flaq/static/js/invite.js:17 server/flaq/static/js/wizard.js:92
+msgid "Copied"
+msgstr ""
+
+#: server/flaq/static/js/invite.js:18
+msgid "Select it and copy it by hand"
+msgstr ""
+
 #: server/flaq/static/js/reset.js:18
 msgid "Setting it…"
 msgstr ""
@@ -1975,10 +2167,6 @@ msgstr ""
 
 #: server/flaq/static/js/turnstile.js:133
 msgid "Turnstile is off"
-msgstr ""
-
-#: server/flaq/static/js/wizard.js:92
-msgid "Copied"
 msgstr ""
 
 #: server/flaq/static/js/wizard.js:94

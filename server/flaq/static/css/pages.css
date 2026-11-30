@@ -26,6 +26,13 @@
 .auth-tag { font-size: 14px; color: var(--muted); text-wrap: balance; }
 /* The public landing page at / */
 .site-actions { display: flex; flex-direction: column; gap: 10px; }
+/* An invite link's page at /invite/<code>: numbered steps, the address to paste */
+.invite-steps { display: flex; flex-direction: column; gap: 14px; margin: 0; padding-left: 22px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.invite-steps li { padding-left: 4px; }
+.invite-steps li::marker { font-weight: 750; color: var(--ink); }
+.invite-steps b { color: var(--ink); font-weight: 620; }
+.invite-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; }
+.invite-copy .site-address { display: block; width: 100%; font-size: 13px; user-select: all; }
 .site-note { margin-top: 22px; text-align: center; font-size: 13px; line-height: 1.5; color: var(--faint); text-wrap: balance; }
 .auth-form { display: flex; flex-direction: column; gap: 15px; }
 .auth-card > .hint + .auth-form { margin-top: 16px; }

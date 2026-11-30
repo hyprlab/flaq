@@ -136,6 +136,7 @@ impl FlaqApp {
             this.refresh_home(window, cx);
         }
         this.keep_renewing(window, cx);
+        this.open_notified(window, cx);
         this
     }
 

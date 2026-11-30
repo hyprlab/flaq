@@ -61,7 +61,7 @@
     {% endfor %}
     <label class="field" id="homes-list-field" {% if homes.policy != 'list' %}hidden{% endif %}>
       <span class="field-label">{{ _("Homes, one per line") }}</span>
-      <textarea id="homes-list" rows="3" spellcheck="false" placeholder="connect.flaq.dev">{{ homes.homes|join("\n") }}</textarea>
+      <textarea id="homes-list" rows="3" spellcheck="false" placeholder="chat.example.org">{{ homes.homes|join("\n") }}</textarea>
     </label>
 
     <label class="check pref-row">

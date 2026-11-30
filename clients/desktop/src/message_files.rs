@@ -24,9 +24,29 @@ pub enum Fetch {
     Keep,
 }
 
+/// A file name someone else chose, made safe to save on every system: no
+/// folders (`/`, and on Windows `\` and a drive's `:`), none of the
+/// characters Windows refuses, none of its device names (CON, NUL, COM1),
+/// and no dots or spaces at the end, which Windows drops.
+fn safe_name(name: &str) -> String {
+    let clean: String =
+        name.chars().map(|c| if c.is_control() || "/\\:*?\"<>|".contains(c) { '_' } else { c }).collect();
+    let clean = clean.trim_end_matches(['.', ' ']);
+    let stem = clean.split('.').next().unwrap_or_default().trim_end().to_ascii_uppercase();
+    let device = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || (stem.len() == 4
+            && (stem.starts_with("COM") || stem.starts_with("LPT"))
+            && stem.ends_with(|c: char| c.is_ascii_digit()));
+    match clean {
+        "" => "file".to_owned(),
+        c if device => format!("_{c}"),
+        c => c.to_owned(),
+    }
+}
+
 /// A name for `name` in `dir` that doesn't overwrite anything there.
 fn free_path(dir: PathBuf, name: &str) -> PathBuf {
-    let clean: String = name.chars().map(|c| if c == '/' || c == '\0' { '_' } else { c }).collect();
+    let clean = safe_name(name);
     let (stem, ext) = match clean.rsplit_once('.') {
         Some((s, e)) if !s.is_empty() => (s.to_owned(), format!(".{e}")),
         _ => (clean.clone(), String::new()),
@@ -42,7 +62,7 @@ fn place_for(entry: &FileEntry, fetch: Fetch) -> PathBuf {
         Fetch::View => {
             let dir = std::env::temp_dir().join("flaq-files");
             let _ = std::fs::create_dir_all(&dir);
-            dir.join(format!("{}-{}", entry.id, entry.name.replace('/', "_")))
+            dir.join(format!("{}-{}", entry.id, safe_name(&entry.name)))
         }
         Fetch::Keep => {
             let dir = directories::UserDirs::new()
@@ -160,4 +180,23 @@ pub fn files(ws: &Workspace, row: &Row, p: &Palette) -> Option<Div> {
     }
     let items = files.iter().map(|f| picture(ws, row, f).unwrap_or_else(|| card(ws, f, p)));
     Some(div().flex().flex_col().gap(px(6.)).mt(px(6.)).children(items))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::safe_name;
+
+    #[test]
+    fn names_stay_in_their_folder() {
+        assert_eq!(safe_name("report.pdf"), "report.pdf");
+        assert_eq!(safe_name("../../.bashrc"), ".._.._.bashrc");
+        assert_eq!(safe_name("..\\..\\evil.exe"), ".._.._evil.exe");
+        assert_eq!(safe_name("C:\\Windows\\x.dll"), "C__Windows_x.dll");
+        assert_eq!(safe_name("a<b>c?.txt"), "a_b_c_.txt");
+        assert_eq!(safe_name("notes. . "), "notes");
+        assert_eq!(safe_name(".."), "file");
+        assert_eq!(safe_name("con.txt"), "_con.txt");
+        assert_eq!(safe_name("COM1"), "_COM1");
+        assert_eq!(safe_name("company.txt"), "company.txt");
+    }
 }

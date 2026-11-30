@@ -122,7 +122,11 @@ impl FlaqApp {
             "welcome-sign-in",
             "key",
             tr!("I already have an account"),
-            tr!("Sign in with your handle, or on your server."),
+            if flaq_core::reach::CONNECT {
+                tr!("Sign in with your handle, or on your server.")
+            } else {
+                tr!("Sign in on the server your account is on.")
+            },
         )
         .on_click(cx.listener(|this, _, window, cx| this.begin(Purpose::Account, None, window, cx)));
         scrolls(
@@ -133,7 +137,17 @@ impl FlaqApp {
                     p,
                     tr!("Private messaging for your group, end-to-end encrypted. Conversations live on servers that people run for their groups: to start, join one."),
                 ))
-                .child(div().pt(px(8.)).flex().flex_col().gap(px(10.)).child(invited).child(create).child(existing))
+                .child(
+                    div()
+                        .pt(px(8.))
+                        .flex()
+                        .flex_col()
+                        .gap(px(10.))
+                        .child(invited)
+                        // Flaq accounts live at Flaq Connect, paused for now.
+                        .when(flaq_core::reach::CONNECT, |d| d.child(create))
+                        .child(existing),
+                )
                 .child(lede(p, tr!("Not sure? Ask whoever invited you which one to choose."))),
         )
     }

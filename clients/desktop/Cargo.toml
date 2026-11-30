@@ -19,7 +19,14 @@ flaq-i18n = { path = "../../crates/flaq-i18n", features = ["formats"] }
 flaq-proto = { path = "../../crates/flaq-proto" }
 gpui-kit = "0.11"
 notify-rust = "4"
+rand_core = { version = "0.6", features = ["getrandom"] }
 rust-embed = "8"
 serde = "1"
 serde_json = "1"
 tokio = { version = "1", features = ["fs", "rt-multi-thread", "sync"] }
+
+[target.'cfg(windows)'.dependencies]
+libloading = "0.8"
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"

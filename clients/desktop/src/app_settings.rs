@@ -190,6 +190,13 @@ impl FlaqApp {
     }
 
     fn about_app(&self, p: &Palette) -> Div {
+        // Where the app updates itself through WinSparkle (updates.rs).
+        let check = crate::updates::available().then(|| {
+            div().mt(px(10.)).flex().child(
+                crate::ui::ghost(p, "check-updates", tr!("Check for updates"))
+                    .on_click(|_, _, _| crate::updates::check_now()),
+            )
+        });
         div()
             .flex()
             .flex_col()
@@ -200,6 +207,7 @@ impl FlaqApp {
             )
             .child(hint(p, tr!("Version {version}", version = env!("CARGO_PKG_VERSION"))))
             .child(hint(p, tr!("Free software under the GNU AGPL-3.0. Built by Hyprlab.")))
+            .children(check)
     }
 
     /// The app's settings over the whole window, when open.
@@ -210,7 +218,8 @@ impl FlaqApp {
         let rail = rail(&p, tr!("App settings"), Some(tr!("For every server")))
             .child(self.nav(&p, AppSection::Appearance, cx))
             .child(self.nav(&p, AppSection::Servers, cx))
-            .child(self.nav(&p, AppSection::Connects, cx))
+            // The Connects the app asks, while Flaq Connect is paused: none.
+            .when(flaq_core::reach::CONNECT, |d| d.child(self.nav(&p, AppSection::Connects, cx)))
             .child(div().flex_1())
             .child(self.nav(&p, AppSection::About, cx));
         let body = match section {

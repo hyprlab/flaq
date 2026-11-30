@@ -37,11 +37,11 @@ class Visitor:
         }
         return passports.issue(self.home_key, self.handle, self.account, keys, self.version, **kw)
 
-    def join(self, client, passport=None):
+    def join(self, client, passport=None, **extra):
         asked = client.get("/api/v1/auth/passport").get_json()
         proof = passports.join_proof(self.sign, asked["server_id"], asked["nonce"])
         body = {"passport": passport or self.passport(), "nonce": asked["nonce"], "ticket": asked["ticket"]}
-        return client.post("/api/v1/auth/passport", json=body | {"proof": proof, "device": "Laptop"})
+        return client.post("/api/v1/auth/passport", json=body | {"proof": proof, "device": "Laptop"} | extra)
 
 
 @pytest.fixture()

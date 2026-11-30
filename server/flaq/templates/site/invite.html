@@ -1,0 +1,37 @@
+{# An invite link's page (invites.py): which server it is, a button that
+   opens the app on it (flaq://), and how to join from the app by hand with
+   this link. invite.js copies the address. #}
+{% extends "card.html" %}
+{% set entry = "invite.js" %}
+{% block title %}{{ _("Join %(server)s", server=server.name) }}{% endblock %}
+{% block card %}
+    <div class="auth-mark">
+      <span class="site-face">
+        {%- if server.icon_url %}<img src="{{ server.icon_url }}" alt="">{% else %}{{ server.name[:1]|upper }}{% endif -%}
+      </span>
+      <h1 class="wordmark">{{ server.name }}</h1>
+      <p class="auth-tag">{{ _("You're invited to join %(server)s on %(app)s.", server=server.name, app=app_name) }}</p>
+    </div>
+    {% if app_link %}
+    <div class="site-actions">
+      <a class="btn btn--primary btn--block" href="{{ app_link }}">{{ _("Open in %(app)s", app=app_name) }}</a>
+    </div>
+    <p class="site-note">{{ _("If the app isn't on this device yet, or doesn't open:") }}</p>
+    {% endif %}
+    <ol class="invite-steps">
+      <li><a class="link" href="{{ download_url }}">{{ _("Get the %(app)s app", app=app_name) }}</a></li>
+      {% set choice %}<b>{{ _("I have an invite link") }}</b>{% endset %}
+      {# Translators: %(choice)s is the app's button "I have an invite link", in bold. #}
+      <li>{{ _("Open it and choose %(choice)s on its welcome. If you use %(app)s already, "
+        "press the plus at the top of the server rail instead.", choice=choice, app=app_name) }}</li>
+      <li>{{ _("Paste this page's address:") }}
+        <span class="invite-copy">
+          <code class="site-address" data-invite-link>{{ link }}</code>
+          <button class="btn btn--ghost btn--xs" type="button" data-copy hidden>
+            {{ icon("link") }}<span>{{ _("Copy") }}</span>
+          </button>
+        </span>
+      </li>
+    </ol>
+    {% if until %}<p class="site-note">{{ _("This link works until %(date)s.", date=until) }}</p>{% endif %}
+{% endblock %}

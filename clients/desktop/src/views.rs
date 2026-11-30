@@ -10,6 +10,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, Pixels, Window, div, px};
 use serde_json::{Value, json};
 
+use crate::chrome::owns_press;
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::pane::pane_bar;
@@ -219,7 +220,7 @@ impl Workspace {
             .child(icon(glyph, 19., p.muted))
             .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).child(tr_dyn!(name)));
         let new_channel = (view == View::Channels).then(|| {
-            ghost(&p, "view-new-channel", tr!("New channel"))
+            owns_press(ghost(&p, "view-new-channel", tr!("New channel")))
                 .on_click(cx.listener(|this, _, window, cx| this.open_new_channel(window, cx)))
         });
         let content =

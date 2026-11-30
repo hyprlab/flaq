@@ -8,6 +8,7 @@ use flaq_core::outgoing::Names;
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, Pixels, Window, div, list, px};
 
+use crate::chrome::owns_press;
 use crate::io::io;
 use crate::messages::render_row;
 use crate::palette::palette;
@@ -108,7 +109,7 @@ impl Workspace {
         let thread = self.thread.as_ref()?;
         let p = palette(cx);
         let title = self.convs.get(&thread.conv_id).map(|c| self.title(c)).unwrap_or_default();
-        let follow = clickable(div().id("thread-follow"), p.hover)
+        let follow = clickable(owns_press(div().id("thread-follow")), p.hover)
             .px(px(10.))
             .py(px(5.))
             .rounded(px(8.))

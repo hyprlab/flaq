@@ -16,7 +16,7 @@ live, and end-to-end encrypted, so not even the server it runs on can read
 them. Nobody handles keys: a password unlocks everything on any device, and
 other members' apps quietly share what a newcomer needs to read the history.
 
-Flaq has three parts:
+Flaq has two parts:
 
 - **The Messaging Server** (`server/`) keeps a group's encrypted messages
   and files and passes them on live. It runs in Docker with PostgreSQL and
@@ -26,11 +26,10 @@ Flaq has three parts:
   (`clients/desktop/`, [DESKTOP.md](docs/DESKTOP.md)) comes first; phone apps
   follow on the same [API](docs/API.md). An app signs in to any number of
   servers, and creates an account on a server that takes new ones.
-- **Flaq Connect** is an optional directory for servers without a domain of
-  their own, such as one on a computer at home. It helps apps find and reach
-  them without any message passing through it
-  ([CONNECT.md](docs/CONNECT.md)). A server behind its own domain and reverse
-  proxy doesn't need it.
+
+Flaq Connect, a directory for servers without a domain, and Flaq Relay are
+paused: their code stays in `connect/`, `gate/` and `relay/`, built and
+tested, but they are not released ([CONNECT.md](docs/CONNECT.md)).
 
 ## Features
 
@@ -50,9 +49,10 @@ Flaq has three parts:
   sign-up, upload limits, the server's name and icon, Turnstile; a first-run
   wizard
 - **Several servers in one app**, like Discord's server list
-- **No domain needed**: a server at home can be listed on Flaq Connect, a
-  directory that helps the apps find it without any message passing through
-  it, and joined by an invite link ([CONNECT.md](docs/CONNECT.md))
+- **Invite links** the admin console makes, with an expiry and a limit on
+  uses, which let people in even when sign-up is closed
+- **One account on many servers**: a server can accept accounts from other
+  servers, which join with their handle and no new password
 
 The server and its API have all of these. The desktop app has them too, but
 for pins, formatting buttons and emoji settings
@@ -67,15 +67,9 @@ docker compose up -d
 
 Then open http://localhost:8105. The first visit opens the setup wizard;
 after it, `/` is the server's public page and `/admin` the admin console.
-People join by adding the server's address in the Flaq app. Serve it over
-HTTPS before anyone uses it, or list it on Flaq Connect to run it at home
-without a domain: [docs/INSTALL.md](docs/INSTALL.md) walks through both, and
-through running a Flaq Relay or a Flaq Connect of your own.
-
-No domain or reverse proxy? Turn on Flaq Connect in the admin console
-instead, uncomment the UDP 4433 port in the compose file and forward it on
-your router if it doesn't open it itself, and give people the invite link
-from that page ([CONNECT.md](docs/CONNECT.md)).
+People join by adding the server's address in the Flaq app, or with an
+invite link from the People page. Serve it over HTTPS at its own domain
+before anyone uses it: [docs/INSTALL.md](docs/INSTALL.md) walks through it.
 
 ## Documentation
 
@@ -85,7 +79,7 @@ from that page ([CONNECT.md](docs/CONNECT.md)).
 | [Architecture](docs/ARCHITECTURE.md) | How the pieces fit, and why |
 | [API](docs/API.md) | HTTP and WebSocket, for the native apps |
 | [Encryption](docs/ENCRYPTION.md) | What is encrypted, and what that protects against |
-| [Connect](docs/CONNECT.md) | Reaching a server with no domain, and who learns its address |
+| [Connect](docs/CONNECT.md) | Flaq Connect and the relay, paused: reaching a server with no domain |
 | [Desktop app](docs/DESKTOP.md) | What it does, building and packaging it |
 | [Contributing](docs/CONTRIBUTING.md) | Commits, prose style, tests |
 | [Releasing](docs/RELEASING.md) | Versions, the beta and stable channels |

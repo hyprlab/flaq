@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 01:15+0000\n"
+"POT-Creation-Date: 2026-11-30 16:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,24 +16,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: clients/desktop/src/app.rs:160
+#: clients/desktop/src/app.rs:161
 #, python-brace-format
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:281
+#: clients/desktop/src/app.rs:282
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:353
+#: clients/desktop/src/app.rs:354
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:356
+#: clients/desktop/src/app.rs:357
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:359
+#: clients/desktop/src/app.rs:360
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
@@ -72,7 +72,7 @@ msgstr ""
 msgid "Servers"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:30 crates/flaq-core/src/reach.rs:547
+#: clients/desktop/src/app_settings.rs:30 crates/flaq-core/src/reach.rs:575
 msgid "Flaq Connect"
 msgstr ""
 
@@ -142,24 +142,28 @@ msgstr ""
 msgid "Your account: you sign in to it once, and join servers that take it."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:199
+#: clients/desktop/src/app_settings.rs:196
+msgid "Check for updates"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:206
 msgid "Flaq for desktop"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:201
+#: clients/desktop/src/app_settings.rs:208
 #, python-brace-format
 msgid "Version {version}"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:202
+#: clients/desktop/src/app_settings.rs:209
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:210 clients/desktop/src/servers.rs:178
+#: clients/desktop/src/app_settings.rs:218 clients/desktop/src/servers.rs:178
 msgid "App settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:210
+#: clients/desktop/src/app_settings.rs:218
 msgid "For every server"
 msgstr ""
 
@@ -248,7 +252,7 @@ msgid ""
 "works for an hour."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:127 clients/desktop/src/views.rs:125
+#: clients/desktop/src/home_view.rs:127 clients/desktop/src/views.rs:126
 msgid "Join"
 msgstr ""
 
@@ -259,7 +263,7 @@ msgid ""
 "accounts lets you in as {handle}, with no new password."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:137 clients/desktop/src/sign_in_view.rs:89
+#: clients/desktop/src/home_view.rs:137 clients/desktop/src/sign_in_view.rs:98
 msgid "Invite link or address"
 msgstr ""
 
@@ -313,7 +317,7 @@ msgstr ""
 msgid "Messages you save show here."
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:36
+#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:37
 msgid "Saved"
 msgstr ""
 
@@ -323,7 +327,7 @@ msgstr ""
 
 #: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
 #: clients/desktop/src/messages.rs:93 clients/desktop/src/messages.rs:145
-#: clients/desktop/src/notifications.rs:62
+#: clients/desktop/src/notifications.rs:64
 msgid "Someone"
 msgstr ""
 
@@ -332,7 +336,7 @@ msgstr ""
 msgid "{name} reacted"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:138
+#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:139
 msgid "Thread"
 msgstr ""
 
@@ -351,7 +355,7 @@ msgid ""
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
-#: clients/desktop/src/settings_view.rs:232 clients/desktop/src/views.rs:160
+#: clients/desktop/src/settings_view.rs:232 clients/desktop/src/views.rs:161
 msgid "Loading…"
 msgstr ""
 
@@ -445,7 +449,7 @@ msgstr ""
 msgid "Admin"
 msgstr ""
 
-#: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:173
+#: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
 #: clients/desktop/src/workspace.rs:220
 #, python-brace-format
 msgid "{name} (you)"
@@ -464,7 +468,7 @@ msgid "A message needs some text. To remove it, delete it instead."
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:109 clients/desktop/src/message_dialogs.rs:179
-#: clients/desktop/src/sign_in_view.rs:248 clients/desktop/src/status_dialog.rs:211
+#: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/status_dialog.rs:211
 msgid "Cancel"
 msgstr ""
 
@@ -497,12 +501,12 @@ msgstr ""
 msgid "Delete message"
 msgstr ""
 
-#: clients/desktop/src/message_files.rs:73
+#: clients/desktop/src/message_files.rs:93
 #, python-brace-format
 msgid "Could not open the file: {error}"
 msgstr ""
 
-#: clients/desktop/src/message_files.rs:112
+#: clients/desktop/src/message_files.rs:132
 #, python-brace-format
 msgid "Save {name} to Downloads"
 msgstr ""
@@ -584,7 +588,7 @@ msgstr ""
 msgid "Purpose"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:127 clients/desktop/src/views.rs:222
+#: clients/desktop/src/new_channel.rs:127 clients/desktop/src/views.rs:223
 msgid "New channel"
 msgstr ""
 
@@ -600,7 +604,7 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: clients/desktop/src/new_dm.rs:117 clients/desktop/src/views.rs:205
+#: clients/desktop/src/new_dm.rs:117 clients/desktop/src/views.rs:206
 msgid "No one matches."
 msgstr ""
 
@@ -612,7 +616,7 @@ msgstr ""
 msgid "New message"
 msgstr ""
 
-#: clients/desktop/src/notifications.rs:68
+#: clients/desktop/src/notifications.rs:70
 #, python-brace-format
 msgid "Shared a file"
 msgid_plural "Shared {n} files"
@@ -620,7 +624,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. a notification's text, in a conversation of more than two: who said what.
-#: clients/desktop/src/notifications.rs:75
+#: clients/desktop/src/notifications.rs:77
 #, python-brace-format
 msgid "{name}: {message}"
 msgstr ""
@@ -729,11 +733,11 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:46 clients/desktop/src/sign_in_view.rs:113
+#: clients/desktop/src/settings_view.rs:46 clients/desktop/src/sign_in_view.rs:122
 msgid "Full name"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:47 clients/desktop/src/sign_in_view.rs:187
+#: clients/desktop/src/settings_view.rs:47 clients/desktop/src/sign_in_view.rs:196
 msgid "Username"
 msgstr ""
 
@@ -741,8 +745,8 @@ msgstr ""
 msgid "Title"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:54 clients/desktop/src/sign_in_view.rs:115
-#: clients/desktop/src/sign_in_view.rs:119
+#: clients/desktop/src/settings_view.rs:54 clients/desktop/src/sign_in_view.rs:124
+#: clients/desktop/src/sign_in_view.rs:128
 msgid "Email"
 msgstr ""
 
@@ -849,7 +853,7 @@ msgstr ""
 msgid "The apps signed in to your account. Signing one out removes its keys from it."
 msgstr ""
 
-#: clients/desktop/src/sidebar.rs:123 clients/desktop/src/views.rs:37
+#: clients/desktop/src/sidebar.rs:123 clients/desktop/src/views.rs:38
 msgid "Channels"
 msgstr ""
 
@@ -896,11 +900,11 @@ msgstr ""
 msgid "Enter your password."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:386
+#: clients/desktop/src/sign_in.rs:388
 msgid "Enter your email address first."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:398
+#: clients/desktop/src/sign_in.rs:400
 msgid "If that address has an account here, a link to set a new password is on its way."
 msgstr ""
 
@@ -912,12 +916,12 @@ msgstr ""
 msgid "This Flaq Connect is not taking new accounts right now."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:60 clients/desktop/src/sign_in_view.rs:215
+#: clients/desktop/src/sign_in_view.rs:60 clients/desktop/src/sign_in_view.rs:227
 msgid "Create account"
 msgstr ""
 
 #: clients/desktop/src/sign_in_view.rs:61 clients/desktop/src/sign_in_view.rs:72
-#: clients/desktop/src/sign_in_view.rs:213
+#: clients/desktop/src/sign_in_view.rs:76 clients/desktop/src/sign_in_view.rs:225
 msgid "Sign in"
 msgstr ""
 
@@ -933,109 +937,122 @@ msgstr ""
 msgid "Type your handle, such as @you@flaq.dev, or the address of the server your account is on."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:75 clients/desktop/src/welcome.rs:116
+#: clients/desktop/src/sign_in_view.rs:77
+msgid "Type the address of the server your account is on, such as chat.example.com, or your handle there."
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:81 clients/desktop/src/welcome.rs:116
 msgid "Create a Flaq account"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:75
+#: clients/desktop/src/sign_in_view.rs:81
 msgid "Flaq Connect could not be reached."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:78
+#: clients/desktop/src/sign_in_view.rs:84
 msgid "Your new home's address: a Flaq server that takes new accounts, or a Flaq Connect."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:80
+#: clients/desktop/src/sign_in_view.rs:87
+msgid "Your new home's address: a Flaq server that takes new accounts."
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:89
 msgid "Add a server by its address or invite link."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:81
+#: clients/desktop/src/sign_in_view.rs:90
 msgid "Enter your server's address or invite link."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:90
+#: clients/desktop/src/sign_in_view.rs:99
 msgid "Handle or server address"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:91
+#: clients/desktop/src/sign_in_view.rs:100
 msgid "Server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:116 clients/desktop/src/sign_in_view.rs:119
+#: clients/desktop/src/sign_in_view.rs:125 clients/desktop/src/sign_in_view.rs:128
 msgid "Password"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:117
+#: clients/desktop/src/sign_in_view.rs:126
 msgid "Password again"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:123
+#: clients/desktop/src/sign_in_view.rs:132
 msgid "Forgot your password?"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:136
+#: clients/desktop/src/sign_in_view.rs:145
 msgid "Joining…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:136
+#: clients/desktop/src/sign_in_view.rs:145
 #, python-brace-format
 msgid "Join as {handle}"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:139
+#: clients/desktop/src/sign_in_view.rs:148
 msgid "Use an account on this server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:146
+#: clients/desktop/src/sign_in_view.rs:155
 #, python-brace-format
 msgid "This server takes accounts from {home}."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:166
+#: clients/desktop/src/sign_in_view.rs:175
 msgid "Create a Flaq account instead"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:168
+#: clients/desktop/src/sign_in_view.rs:177
 msgid ""
 "This server also takes Flaq accounts. One works here and on every other server that takes them, "
 "with one password."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:193
+#: clients/desktop/src/sign_in_view.rs:202
 msgid "name"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:196
+#: clients/desktop/src/sign_in_view.rs:205
 #, python-brace-format
 msgid "Your handle: @{name}@{domain}"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:204
+#: clients/desktop/src/sign_in_view.rs:213
 #, python-brace-format
 msgid "Your Flaq account at {host}: sign in once, and join servers with it."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:211
+#: clients/desktop/src/sign_in_view.rs:216
+#, python-brace-format
+msgid "You're invited to join, at {host}."
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:223
 msgid "Continue"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:212
+#: clients/desktop/src/sign_in_view.rs:224
 msgid "Finding the server…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:214
+#: clients/desktop/src/sign_in_view.rs:226
 msgid "Signing in…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:216
+#: clients/desktop/src/sign_in_view.rs:228
 msgid "Creating your account…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:244
+#: clients/desktop/src/sign_in_view.rs:256
 msgid "Use another server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:248 clients/desktop/src/welcome.rs:145
+#: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/welcome.rs:159
 msgid "Back"
 msgstr ""
 
@@ -1097,15 +1114,15 @@ msgstr ""
 msgid "Set a status"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:34
+#: clients/desktop/src/thread.rs:35
 msgid "Reply…"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:121
+#: clients/desktop/src/thread.rs:122
 msgid "Following"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:121
+#: clients/desktop/src/thread.rs:122
 msgid "Follow"
 msgstr ""
 
@@ -1161,59 +1178,59 @@ msgstr ""
 msgid "Not in the desktop app yet"
 msgstr ""
 
-#: clients/desktop/src/views.rs:34
+#: clients/desktop/src/views.rs:35
 msgid "Threads"
 msgstr ""
 
-#: clients/desktop/src/views.rs:35
+#: clients/desktop/src/views.rs:36
 msgid "Activity"
 msgstr ""
 
-#: clients/desktop/src/views.rs:38
+#: clients/desktop/src/views.rs:39
 msgid "People"
 msgstr ""
 
-#: clients/desktop/src/views.rs:44
+#: clients/desktop/src/views.rs:45
 msgid "Search threads"
 msgstr ""
 
-#: clients/desktop/src/views.rs:45
+#: clients/desktop/src/views.rs:46
 msgid "Search activity"
 msgstr ""
 
-#: clients/desktop/src/views.rs:46
+#: clients/desktop/src/views.rs:47
 msgid "Search saved"
 msgstr ""
 
-#: clients/desktop/src/views.rs:47
+#: clients/desktop/src/views.rs:48
 msgid "Search channels"
 msgstr ""
 
-#: clients/desktop/src/views.rs:48
+#: clients/desktop/src/views.rs:49
 msgid "Search people"
 msgstr ""
 
 #. from:, in:, has: and before: are typed as they are, in any language.
-#: clients/desktop/src/views.rs:50
+#: clients/desktop/src/views.rs:51
 msgid "Words to find, and from:@name in:#channel has:file before:2026-01-01"
 msgstr ""
 
-#: clients/desktop/src/views.rs:123
+#: clients/desktop/src/views.rs:124
 msgid "Joined"
 msgstr ""
 
-#: clients/desktop/src/views.rs:154
+#: clients/desktop/src/views.rs:155
 #, python-brace-format
 msgid "{n} member"
 msgid_plural "{n} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/views.rs:167
+#: clients/desktop/src/views.rs:168
 msgid "No channels match."
 msgstr ""
 
-#: clients/desktop/src/views.rs:213
+#: clients/desktop/src/views.rs:214
 msgid "Search"
 msgstr ""
 
@@ -1233,61 +1250,65 @@ msgstr ""
 msgid "I already have an account"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:125
+#: clients/desktop/src/welcome.rs:126
 msgid "Sign in with your handle, or on your server."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:131
+#: clients/desktop/src/welcome.rs:128
+msgid "Sign in on the server your account is on."
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:135
 msgid "Welcome to Flaq"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:134
+#: clients/desktop/src/welcome.rs:138
 msgid ""
 "Private messaging for your group, end-to-end encrypted. Conversations live on servers that people"
 " run for their groups: to start, join one."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:137
+#: clients/desktop/src/welcome.rs:151
 msgid "Not sure? Ask whoever invited you which one to choose."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:142
+#: clients/desktop/src/welcome.rs:156
 msgid "Create my Flaq account"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:153
+#: clients/desktop/src/welcome.rs:167
 #, python-brace-format
 msgid "Then {server}"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:154
+#: clients/desktop/src/welcome.rs:168
 #, python-brace-format
 msgid "Once your account is made and your email confirmed, Flaq joins {server} with it."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:159
+#: clients/desktop/src/welcome.rs:173
 msgid "A Flaq account"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:160
+#: clients/desktop/src/welcome.rs:174
 msgid "Sign in once, and join servers without making an account on each."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:169
+#: clients/desktop/src/welcome.rs:183
 msgid "One account, many servers"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:170
+#: clients/desktop/src/welcome.rs:184
 msgid ""
 "A server that takes Flaq accounts lets you in as your handle, such as @you@flaq.dev, with no new "
 "password."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:174
+#: clients/desktop/src/welcome.rs:188
 msgid "Kept at Flaq Connect"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:175
+#: clients/desktop/src/welcome.rs:189
 #, python-brace-format
 msgid ""
 "It lives at {connect}, run by the makers of Flaq. It keeps your email address, a check of your "
@@ -1295,11 +1316,11 @@ msgid ""
 "on the servers you join."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:179
+#: clients/desktop/src/welcome.rs:193
 msgid "When you don't need one"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:180
+#: clients/desktop/src/welcome.rs:194
 msgid ""
 "If your group's server lets you make an account there, an account on that server is enough. You "
 "can make a Flaq account later."
@@ -1332,23 +1353,27 @@ msgstr ""
 msgid "The server's answer did not make sense. Is this a Flaq server?"
 msgstr ""
 
-#: crates/flaq-core/src/api.rs:212
+#: crates/flaq-core/src/api.rs:213
 msgid "That is not a Flaq server or a Flaq Connect address."
 msgstr ""
 
-#: crates/flaq-core/src/api.rs:259
-msgid "You have been signed out. Sign in again."
-msgstr ""
-
-#: crates/flaq-core/src/api.rs:260
-msgid "That is not there, or this is not a Flaq server."
-msgstr ""
-
-#: crates/flaq-core/src/api.rs:261
-msgid "Too many attempts. Wait a minute and try again."
+#: crates/flaq-core/src/api.rs:215
+msgid "That is not a Flaq server's address."
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:262
+msgid "You have been signed out. Sign in again."
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:263
+msgid "That is not there, or this is not a Flaq server."
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:264
+msgid "Too many attempts. Wait a minute and try again."
+msgstr ""
+
+#: crates/flaq-core/src/api.rs:265
 #, python-brace-format
 msgid "The server answered {status}."
 msgstr ""
@@ -1361,95 +1386,105 @@ msgstr ""
 msgid "This conversation's key did not open."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:45
+#: crates/flaq-core/src/reach.rs:51
 #, python-brace-format
 msgid "{host} is not a Flaq Connect."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:51
+#: crates/flaq-core/src/reach.rs:57
 #, python-brace-format
 msgid "Cannot reach {host}."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:148
+#: crates/flaq-core/src/reach.rs:154
 #, python-brace-format
 msgid "Could not open a local connection: {err}"
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:208
+#: crates/flaq-core/src/reach.rs:214
 msgid "The connection to the server dropped. Try again."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:250
+#: crates/flaq-core/src/reach.rs:256
 msgid "The server"
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:254
+#: crates/flaq-core/src/reach.rs:260
 msgid "The server's key could not be read."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:302
+#: crates/flaq-core/src/reach.rs:308
 #, python-brace-format
 msgid "Cannot reach {name} from this network."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:366
+#: crates/flaq-core/src/reach.rs:372
 #, python-brace-format
 msgid "Cannot reach {connect} to find {name}."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:370
+#: crates/flaq-core/src/reach.rs:376
 #, python-brace-format
 msgid "{name} is offline."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:372
+#: crates/flaq-core/src/reach.rs:378
 #, python-brace-format
 msgid "{name} takes people by invite only. Ask its admin for an invite link."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:374
+#: crates/flaq-core/src/reach.rs:380
 #, python-brace-format
 msgid "{name} did not let this app in."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:379
+#: crates/flaq-core/src/reach.rs:385
 msgid "The Connect's answer could not be read."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:380
+#: crates/flaq-core/src/reach.rs:386
 msgid "The answer did not come from the server."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:477
+#: crates/flaq-core/src/reach.rs:483
 #, python-brace-format
 msgid "No server goes by {name} on {connect}."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:484
+#: crates/flaq-core/src/reach.rs:490
 #, python-brace-format
 msgid "{connect} gave an answer this app cannot read."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:492
+#: crates/flaq-core/src/reach.rs:498
 #, python-brace-format
 msgid "{connect} does not list that server."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:496
+#: crates/flaq-core/src/reach.rs:502
 msgid "The server's record does not check out, so it cannot be trusted."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:503
+#: crates/flaq-core/src/reach.rs:509
 msgid "That is not an invite link: it should end in a server's name, or /s/ and its id."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:539
+#: crates/flaq-core/src/reach.rs:546
+msgid "Type the server's whole address, such as chat.example.com."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:554
 #, python-brace-format
 msgid "None of your Flaq Connects lists a server called {name}."
 msgstr ""
 
-#: crates/flaq-core/src/reach.rs:563
+#: crates/flaq-core/src/reach.rs:568
+msgid ""
+"That address is a Flaq Connect, which this version of Flaq doesn't use. Ask for the server's own "
+"address or invite link."
+msgstr ""
+
+#: crates/flaq-core/src/reach.rs:591
 msgid "That invite led to another Connect, not a Flaq server."
 msgstr ""
 
@@ -1478,11 +1513,11 @@ msgstr[1] ""
 msgid "Passwords do not match."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:206
+#: crates/flaq-core/src/session.rs:209
 msgid "That address is not a home for accounts."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:263
+#: crates/flaq-core/src/session.rs:266
 msgid "Your current password is not right."
 msgstr ""
 

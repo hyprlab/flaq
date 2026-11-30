@@ -45,8 +45,9 @@ def test_every_import_is_a_relative_path_to_a_module_here():
 
 
 ENTRIES = {"/setup": "wizard.js", "/admin/login": "e2e-auth.js", "/admin": "admin.js"}
-# The page an emailed link opens, which test_mail.py loads.
-LINKED = ("reset.js",)
+# The pages a link opens: an emailed one, which test_mail.py loads, and an
+# invite link's, which test_invites.py loads.
+LINKED = ("reset.js", "invite.js")
 
 
 def reachable_from(entry: str) -> list[str]:

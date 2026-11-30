@@ -2,14 +2,16 @@
 //! conversation's (flaq_core::notify): not while the window is in front with
 //! that conversation on screen, never for your own, and not while
 //! notifications are paused. The text is the message's, opened here; the
-//! server never sees it.
+//! server never sees it. On Windows they are GPUI's toasts, under the app's
+//! own identity, and a click opens the conversation.
 
 use flaq_core::conversation::Body;
 use flaq_core::models::Message;
 use flaq_core::notify::{Seen, level, wanted};
 use flaq_core::outgoing::editable;
-use gpui_kit::Context;
+use gpui_kit::{Context, SystemNotification, Window};
 
+use crate::app::{FlaqApp, State};
 use crate::time;
 use crate::workspace::Workspace;
 
@@ -53,7 +55,7 @@ impl Workspace {
     }
 
     /// Shows a notification for a new message, if it is wanted.
-    pub fn notify(&mut self, m: &Message, body: &Body, _: &mut Context<Self>) {
+    pub fn notify(&mut self, m: &Message, body: &Body, cx: &mut Context<Self>) {
         let Body::Text { text, files, .. } = body else { return };
         if !self.should_notify(m, text) {
             return;
@@ -73,6 +75,16 @@ impl Workspace {
         let many = conv.is_channel() || conv.kind == "group";
         // Translators: a notification's text, in a conversation of more than two: who said what.
         let shown = if many { tr!("{name}: {message}", name = sender, message = said) } else { said };
+        if cfg!(target_os = "windows") {
+            let tag = format!("{}#{}#{}", self.client.server(), m.conversation_id, m.id).into();
+            cx.show_system_notification(SystemNotification {
+                tag,
+                title: title.into(),
+                body: shown.into(),
+                actions: vec![],
+            });
+            return;
+        }
         // notify-rust blocks on its D-Bus call, which stalls inside GPUI's
         // executor: a thread of its own.
         std::thread::spawn(move || {
@@ -85,6 +97,29 @@ impl Workspace {
             if let Err(err) = shown {
                 eprintln!("flaq: couldn't show a notification: {err}");
             }
+        });
+    }
+}
+
+impl FlaqApp {
+    /// A click on one of the app's toasts brings the window forward on that
+    /// server and conversation (the tag is `server#conversation#message`).
+    pub fn open_notified(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let (app, handle) = (cx.entity().downgrade(), window.window_handle());
+        cx.on_system_notification_response(move |response, cx| {
+            let mut parts = response.tag.rsplitn(3, '#').skip(1);
+            let (Some(conv), Some(server)) = (parts.next(), parts.next()) else { return };
+            let Ok(conv_id) = conv.parse::<i64>() else { return };
+            let _ = handle.update(cx, |_, window, cx| {
+                window.activate_window();
+                let _ = app.update(cx, |app, cx| {
+                    let Some(ix) = app.accounts.iter().position(|a| a.server == server) else { return };
+                    app.select(ix, cx);
+                    if let State::Ready(ws) = &app.accounts[ix].state {
+                        ws.clone().update(cx, |ws, cx| ws.open(conv_id, window, cx));
+                    }
+                });
+            });
         });
     }
 }

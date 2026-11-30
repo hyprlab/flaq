@@ -59,6 +59,8 @@ class Server:
             "WORKER_MINUTES": "0",
             "KDF_ITERATIONS": "1000",  # the browser derives as many times as tests sign in
             "SIGN_UPS_PER_HOUR": "1000",
+            # Paused in releases, but its page stays tested (docs/CONNECT.md).
+            "FLAQ_CONNECT": "1",
             **env,
         }
 

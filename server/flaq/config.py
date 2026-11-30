@@ -90,8 +90,6 @@ def from_environment() -> type:
     class Config:
         APP_NAME = os.environ.get("APP_NAME", "Flaq")
         APP_TAGLINE = os.environ.get("APP_TAGLINE", TAGLINE)
-        # Where the About section's Source link points. Empty hides the link.
-        SOURCE_URL = os.environ.get("SOURCE_URL", "https://github.com/hyprlab/flaq")
 
         SECRET_KEY = _secret_key(data_dir)
         SQLALCHEMY_DATABASE_URI = _database_url(data_dir)
@@ -125,9 +123,19 @@ def from_environment() -> type:
         # The largest request Flask will read: the upload limit's ceiling.
         MAX_CONTENT_LENGTH = 4096 * 1024 * 1024
 
-    for key, value in _runtime(data_dir).items():
+    for key, value in (_links() | _runtime(data_dir)).items():
         setattr(Config, key, value)
     return Config
+
+
+def _links() -> dict:
+    """Where the pages send people off the server."""
+    return {
+        # Where the About section's Source link points. Empty hides the link.
+        "SOURCE_URL": os.environ.get("SOURCE_URL", "https://github.com/hyprlab/flaq"),
+        # Where an invite link's page sends people who don't have the app yet.
+        "APP_DOWNLOAD_URL": os.environ.get("APP_DOWNLOAD_URL", "https://flaq.dev/#install"),
+    }
 
 
 def _runtime(data_dir: Path) -> dict:
@@ -144,6 +152,9 @@ def _runtime(data_dir: Path) -> dict:
         # Redis fans events out between web workers and keeps presence. Unset,
         # everything stays in one process, which then must be the only one.
         "REDIS_URL": os.environ.get("REDIS_URL", ""),
+        # Flaq Connect is paused (docs/CONNECT.md): 1 shows its admin page,
+        # to list the server on a Connect, as before.
+        "FLAQ_CONNECT": _flag("FLAQ_CONNECT", "0"),
     }
 
 

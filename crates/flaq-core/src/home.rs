@@ -119,13 +119,31 @@ impl Home {
 /// passport from the home, and the account's signature over the server's
 /// challenge. No password is needed, or sent anywhere.
 pub async fn join(home: &Home, server: &str, device: &str) -> ApiResult<(Session, Saved)> {
-    join_moving(home, server, device, None).await
+    join_moving(home, server, device, None, None).await
+}
+
+/// As `join`, with the code of the server's own invite link
+/// (crate::models::ServerInfo::invite), which lets a new member in where
+/// the server takes no one new.
+pub async fn join_invited(
+    home: &Home,
+    server: &str,
+    device: &str,
+    invite: Option<&str>,
+) -> ApiResult<(Session, Saved)> {
+    join_moving(home, server, device, None, invite).await
 }
 
 /// As `join`, for an account that moved to `home`: `moved` is its own
 /// signature over its new handle, which the server checks against the keys
 /// it knows before following it.
-async fn join_moving(home: &Home, server: &str, device: &str, moved: Option<&str>) -> ApiResult<(Session, Saved)> {
+async fn join_moving(
+    home: &Home,
+    server: &str,
+    device: &str,
+    moved: Option<&str>,
+    invite: Option<&str>,
+) -> ApiResult<(Session, Saved)> {
     let passport = home.passport().await?;
     let anon = Client::new(server, None);
     let asked: Challenge = anon.get("/api/v1/auth/passport").await?;
@@ -133,7 +151,7 @@ async fn join_moving(home: &Home, server: &str, device: &str, moved: Option<&str
     let proof = join_proof(&load_private(&home.sign)?, &asked.server_id, &asked.nonce)?;
     let body = json!({
         "passport": passport, "nonce": asked.nonce, "ticket": asked.ticket, "proof": proof, "device": device,
-        "move": moved,
+        "move": moved, "invite": invite,
     });
     let signed: Signed = anon.post("/api/v1/auth/passport", &body).await?;
     let version = signed.identity.keys_version.unwrap_or(home.keys_version);
@@ -184,7 +202,7 @@ pub async fn move_home(
     let mut joined: Vec<_> = at_home.into_iter().collect();
     for listed in &list {
         // One not reached now follows the next time this app joins it.
-        if let Ok(done) = join_moving(&new, &listed.address, device, Some(&moved)).await {
+        if let Ok(done) = join_moving(&new, &listed.address, device, Some(&moved), None).await {
             joined.push(done);
         }
     }

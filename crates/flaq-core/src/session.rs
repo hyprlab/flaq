@@ -165,12 +165,15 @@ pub struct NewAccount<'a> {
     pub handle: &'a str,
     pub email: &'a str,
     pub password: &'a str,
+    /// The server's invite link code, where it takes no one new without one.
+    pub invite: Option<&'a str>,
 }
 
 impl NewAccount<'_> {
     fn body(&self, auth: &str, device: &str) -> serde_json::Value {
         let handle = self.handle.trim().trim_start_matches('@');
-        json!({"name": self.name.trim(), "handle": handle, "email": self.email.trim(), "auth": auth, "device": device})
+        json!({"name": self.name.trim(), "handle": handle, "email": self.email.trim(), "auth": auth, "device": device,
+               "invite": self.invite})
     }
 }
 

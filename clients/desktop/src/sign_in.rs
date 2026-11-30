@@ -10,7 +10,7 @@
 use std::sync::Arc;
 
 use flaq_core::api::Client;
-use flaq_core::home::{Home, join, move_home};
+use flaq_core::home::{Home, join_invited, move_home};
 use flaq_core::models::ServerInfo;
 use flaq_core::reach::find;
 use flaq_core::session::{NewAccount, Saved, Session, password_problem, sign_in, sign_up};
@@ -219,7 +219,7 @@ impl SignIn {
             .found
             .as_ref()
             .is_some_and(|f| !f.info.is_home_only() && f.info.accepts(flaq_core::reach::DEFAULT_HOME));
-        takes && self.home.is_none() && self.purpose == Purpose::Invite
+        flaq_core::reach::CONNECT && takes && self.home.is_none() && self.purpose == Purpose::Invite
     }
 
     /// Whether the card offers only joining as the home's account.
@@ -317,6 +317,7 @@ impl SignIn {
         let (name, handle, email) =
             (Self::value(&self.name, cx), Self::value(&self.handle, cx), Self::value(&self.email, cx));
         let password = self.password.read(cx).value().to_string();
+        let invite = found.info.invite.clone();
         self.busy = true;
         cx.notify();
         if let Some(old) = self.moving.clone() {
@@ -324,7 +325,8 @@ impl SignIn {
         }
         cx.spawn(async move |this, cx| {
             let result = io(async move {
-                let new = NewAccount { name: &name, handle: &handle, email: &email, password: &password };
+                let invite = invite.as_deref();
+                let new = NewAccount { name: &name, handle: &handle, email: &email, password: &password, invite };
                 match mode {
                     Mode::SignIn => sign_in(&server, &email, &password, &device_name()).await,
                     Mode::SignUp => sign_up(&server, &new, &device_name()).await,
@@ -359,11 +361,11 @@ impl SignIn {
         if self.busy {
             return;
         }
-        let server = found.origin.clone();
+        let (server, invite) = (found.origin.clone(), found.info.invite.clone());
         (self.busy, self.error) = (true, None);
         cx.notify();
         cx.spawn(async move |this, cx| {
-            let result = io(async move { join(&home, &server, &device_name()).await }).await;
+            let result = io(async move { join_invited(&home, &server, &device_name(), invite.as_deref()).await }).await;
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match result {
@@ -415,7 +417,7 @@ impl SignIn {
         cx.spawn(async move |this, cx| {
             let result = io(async move {
                 let [name, handle, email, password] = &fields;
-                let new = NewAccount { name, handle, email, password };
+                let new = NewAccount { name, handle, email, password, invite: None };
                 move_home(&old, &server, &new, &device_name()).await
             })
             .await;

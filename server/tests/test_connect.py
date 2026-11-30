@@ -34,6 +34,15 @@ def sign_in(app, email="admin@example.com"):
     return resp.get_json()
 
 
+def test_the_console_offers_connect_only_when_it_is_on(app, client, csrf, admin):
+    """Connect is paused in releases (docs/CONNECT.md): FLAQ_CONNECT=1 brings it back."""
+    assert 'href="/admin/connect"' in client.get("/admin/people").get_data(as_text=True)
+    app.config["FLAQ_CONNECT"] = False
+    assert 'href="/admin/connect"' not in client.get("/admin/people").get_data(as_text=True)
+    assert client.get("/admin/connect").status_code == 404
+    assert client.post("/admin/connect/invite/reset", headers={"X-CSRF": csrf}).status_code == 404
+
+
 def test_each_app_gets_its_own_route_secret(app, admin):
     first, second = sign_in(app), sign_in(app)
     assert len(fc.b64d(first["route_secret"])) == 32

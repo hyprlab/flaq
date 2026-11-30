@@ -8,6 +8,7 @@ apps and are stored as the ciphertext they are (docs/ENCRYPTION.md).
 from .base import Setting, db, get_setting, int_setting, set_setting, utcnow
 from .conversations import KINDS, NOTIFY_LEVELS, Conversation, ConversationKey, Membership
 from .files import File
+from .invites import Invite
 from .messages import Mention, Message, Reaction, SavedItem, SearchToken, ThreadFollow
 from .users import HANDLE_RE, ApiToken, CustomEmoji, KnownHome, User, UserKey
 
@@ -20,6 +21,7 @@ __all__ = [
     "ConversationKey",
     "CustomEmoji",
     "File",
+    "Invite",
     "KnownHome",
     "Membership",
     "Mention",

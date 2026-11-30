@@ -16,7 +16,7 @@ async fn main() {
     let (_, saved) = join(&old, server, "move example").await.expect("joins");
     let id = saved.server_id.clone().expect("an id");
     old.remember(Listed { id, address: server.clone() }).await.expect("listed");
-    let account = NewAccount { name: "Ana", handle: "", email: new_email, password };
+    let account = NewAccount { name: "Ana", handle: "", invite: None, email: new_email, password };
     let (new, joined) = move_home(&old, new_at, &account, "move example").await.expect("moves");
     println!("moved {} -> {} ({}), {} servers joined", old.handle, new.handle, new.account, joined.len());
     assert_eq!(new.account, old.account, "the account id moves with it");

@@ -12,9 +12,9 @@ import secrets
 from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 
-from . import passwords, people_status
+from . import invites, passwords, people_status
 from .account import checked_handle
-from .auth import DEACTIVATED, THROTTLED, bearer_token, registration_open, sign_up_problem
+from .auth import DEACTIVATED, THROTTLED, bearer_token, sign_up_problem
 from .connect import b64e
 from .i18n import _
 from .keys import identity_json
@@ -67,24 +67,25 @@ def issue(user: User, data: dict, expires_at=None):
 
 @bp.post("/register")
 def register():
-    """{name, handle, email, auth, device}: a new account, derived by the app
-    as for signing in, and signed in at once. The first account is the
-    admin's. Without a handle, one is made from the email address."""
-    if not registration_open():
-        refuse(_("This server is not taking new accounts. Ask its admin to add you."), 403)
+    """{name, handle, email, auth, device, invite}: a new account, derived
+    by the app as for signing in, and signed in at once. The first account
+    is the admin's. Without a handle, one is made from the email address.
+    An invite (invites.py) lets it in while sign-up is closed."""
     data = json_body()
-    # One address can't make accounts without end (SIGN_UPS_PER_HOUR).
+    # One address can't make accounts, or try invites, without end (SIGN_UPS_PER_HOUR).
     throttle = current_app.extensions["sign_up_throttle"]
     key = (request.remote_addr or "?", "")
     if throttle.too_many(key):
         refuse(_(THROTTLED), 429)
     throttle.record(key)
+    invite = invites.door(data.get("invite"))
     name, email = clean_name(data.get("name")), clean_email(data.get("email"))
     problem = sign_up_problem(name, email)
     if problem:
         refuse(problem, 409 if problem == _(EMAIL_TAKEN) else 400)
     handle = checked_handle(data["handle"]) if data.get("handle") else None
     first = User.query.count() == 0
+    invites.count(invite)
     user = User.create(email, clean_auth(data.get("auth")), name=name, handle=handle, is_admin=first)
     people_status.publish_user(user)
     return issue(user, data)

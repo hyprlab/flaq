@@ -86,7 +86,10 @@ def test_a_closed_server_takes_no_one_new(stranger, post):
     post("/admin/registration", {"open": False})
     resp = register(stranger)
     assert resp.status_code == 403
-    assert resp.get_json()["error"] == "This server is not taking new accounts. Ask its admin to add you."
+    assert (
+        resp.get_json()["error"]
+        == "This server is not taking new accounts. Ask its admin for an invite link."
+    )
 
 
 def test_one_address_cant_sign_up_without_end(app, stranger):

@@ -1,5 +1,38 @@
 {% extends "admin/base.html" %}
 {% block page %}
+    <section class="invites" aria-labelledby="invites-title">
+      <div class="invites-head">
+        <h2 class="setting-label" id="invites-title">{{ _("Invite links") }}</h2>
+        <button type="button" class="btn btn--ghost btn--xs" id="invite-toggle" aria-expanded="false" aria-controls="invite-new">
+          {{ icon("plus") }}<span>{{ _("New link") }}</span>
+        </button>
+      </div>
+      <p class="hint">{{ _("Anyone with a link can create an account in the app, even while sign-up is closed, "
+        "until the link expires, is used up or you revoke it.") }}</p>
+      <form class="invite-new" id="invite-new" hidden>
+        <label class="field"><span class="field-label">{{ _("Label (optional)") }}</span>
+          <input type="text" id="in-label" autocomplete="off" maxlength="60" placeholder="{{ _("Book club") }}"></label>
+        <label class="field"><span class="field-label">{{ _("Expires") }}</span>
+          <select id="in-days">
+            <option value="1">{{ _("After a day") }}</option>
+            <option value="7" selected>{{ _("After 7 days") }}</option>
+            <option value="30">{{ _("After 30 days") }}</option>
+            <option value="">{{ _("Never") }}</option>
+          </select></label>
+        <label class="field"><span class="field-label">{{ _("Uses (optional)") }}</span>
+          <input type="number" id="in-uses" min="1" max="10000" step="1" placeholder="{{ _("No limit") }}"></label>
+        <p class="form-error" id="in-error" hidden></p>
+        <div class="adduser-actions">
+          <button class="btn btn--ghost" type="button" id="in-cancel">{{ _("Cancel") }}</button>
+          <button class="btn btn--primary" type="submit">
+            <span class="btn-label">{{ _("Create link") }}</span>
+            <span class="btn-busy" hidden><span class="btn-busy-text">{{ _("Creating…") }}</span></span>
+          </button>
+        </div>
+      </form>
+      <ul class="manage-list" id="invite-list" aria-busy="true" aria-label="{{ _("Invite links") }}"></ul>
+      <p class="hint invites-empty" id="invite-empty" hidden>{{ _("No invite links yet.") }}</p>
+    </section>
     <div class="people-head">
       <p class="admin-lede">{{ _("Everyone with an account on this server.") }}</p>
       <button type="button" class="btn btn--ghost btn--xs" id="admin-add-toggle" aria-expanded="false" aria-controls="admin-adduser">
@@ -15,7 +48,7 @@
         <input type="text" id="au-password" autocomplete="off" spellcheck="false" minlength="8"></label>
       <label class="check adduser-admin"><input type="checkbox" id="au-admin"><span>{{ _("Make them an admin") }}</span></label>
       <p class="hint adduser-hint">{{ _("Give them the email address and password. They can change the password in Account settings, in the menu under their name.") }}
-        {{ _("Someone from another server needs only their handle, such as @ana@connect.flaq.dev: they sign in at their home.") }}</p>
+        {{ _("Someone from another server needs only their handle, such as @ana@chat.example.org: they sign in at their home.") }}</p>
       <p class="form-error" id="au-error" hidden></p>
       <div class="adduser-actions">
         <button class="btn btn--ghost" type="button" id="au-cancel">{{ _("Cancel") }}</button>

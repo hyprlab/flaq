@@ -44,13 +44,15 @@ call it, nothing else. The newest `CHANGELOG.md` section must match it
 | | Branch | Version | Docker tags | GitHub release |
 | --- | --- | --- | --- | --- |
 | Development | `main` | the last stable, plus `## Unreleased` in the changelog | none | none |
-| Beta | `beta` | `X.Y.0-beta.K` | `:X.Y.0-beta.K`, `:beta` | prerelease, with the AppImage |
-| Stable | `main` | `X.Y.Z` | `:X.Y.Z`, `:X.Y`, `:latest` | release, with the AppImage |
-| Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release, with the AppImage |
+| Beta | `beta` | `X.Y.0-beta.K` | `:X.Y.0-beta.K`, `:beta` | prerelease, with the AppImage and the MSI |
+| Stable | `main` | `X.Y.Z` | `:X.Y.Z`, `:X.Y`, `:latest` | release, with the AppImage and the MSI |
+| Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release, with the AppImage and the MSI |
 
-Every release pushes the same tags to three images: `hyprlab/flaq` (the
-Messaging Server, the gate inside), `hyprlab/flaq-connect` and
-`hyprlab/flaq-relay`.
+Every release pushes its tags to `hyprlab/flaq`, the Messaging Server (the
+gate inside). While Flaq Connect and the relay are paused
+([CONNECT.md](CONNECT.md)), `hyprlab/flaq-connect` and `hyprlab/flaq-relay`
+are pushed only with `WITH_CONNECT=1`; their code is still checked with
+every release.
 
 1. **Work lands on `main`.** Commits stay local until the maintainer says to
    push or ship. Every user-visible change adds a line under `## Unreleased`.
@@ -97,10 +99,11 @@ app from the tag ([The desktop app](#the-desktop-app)) and publish:
 
 ```sh
 BUILD_HOST=user@host tools/build-desktop.sh X.Y.0-beta.K
+WIN_HOST=user@host tools/build-windows.sh X.Y.0-beta.K
 git push origin main beta vX.Y.0-beta.K
 tools/release-notes.sh X.Y.0-beta.K > /tmp/notes.md
 gh release create vX.Y.0-beta.K --prerelease --title "vX.Y.0-beta.K" --notes-file /tmp/notes.md \
-    clients/desktop/dist/Flaq-X.Y.0-beta.K-x86_64.AppImage
+    clients/desktop/dist/Flaq-X.Y.0-beta.K-x86_64.AppImage clients/desktop/dist/Flaq-X.Y.0-beta.K-x86_64.msi
 tools/publish-image.sh X.Y.0-beta.K
 git checkout main
 ```
@@ -125,10 +128,11 @@ the desktop app from the tag and publish:
 
 ```sh
 BUILD_HOST=user@host tools/build-desktop.sh X.Y.Z
+WIN_HOST=user@host tools/build-windows.sh X.Y.Z
 git push origin main vX.Y.Z
 tools/release-notes.sh X.Y.Z > /tmp/notes.md
 gh release create vX.Y.Z --title "vX.Y.Z" --notes-file /tmp/notes.md \
-    clients/desktop/dist/Flaq-X.Y.Z-x86_64.AppImage
+    clients/desktop/dist/Flaq-X.Y.Z-x86_64.AppImage clients/desktop/dist/Flaq-X.Y.Z-x86_64.msi
 tools/publish-image.sh X.Y.Z
 docker compose pull && docker compose up -d     # the maintainer's own instance
 ```
@@ -142,15 +146,20 @@ superseded releases (below).
 ## The desktop app
 
 The desktop app ships in every release, beta and stable, at the release's
-version: its AppImage is attached to the GitHub release. A change to it adds
-its line to `CHANGELOG.md`, starting "Desktop app:".
+version: its AppImage and its Windows installer (`.msi`) are attached to the
+GitHub release, and both are uploaded to flaq.dev, where the apps update
+from. The MSI goes up with the release's version given (`-F
+version=X.Y.Z`), since Windows Installer keeps only its numbers. A change to
+the app adds its line to `CHANGELOG.md`, starting "Desktop app:".
 
 `tools/build-desktop.sh` takes the tag, not the working tree, as
 `publish-image.sh` does for the images: it runs `tools/check.sh desktop` on it
 (every Rust crate: the app, the gate, Connect and the relay) and builds the
 AppImage, here or on `BUILD_HOST` over ssh (a Linux machine with Rust, podman
-or docker, and Python's `cryptography`). It publishes nothing; push only once
-it passes. If it fails, fix on main, then delete the tag, drop the release
+or docker, and Python's `cryptography`). `tools/build-windows.sh` does the same
+for the MSI on `WIN_HOST`, a Windows machine with OpenSSH, Rust and WiX 5
+([DESKTOP.md](DESKTOP.md#windows)). Neither publishes anything; push only once
+both pass. If one fails, fix on main, then delete the tag, drop the release
 commit and prepare again.
 
 ## Urgent patches
@@ -219,7 +228,7 @@ first time this comes up in a project.
 
 ## Docker images
 
-`tools/publish-image.sh` builds the three images from the tag with `git
+`tools/publish-image.sh` builds the images from the tag with `git
 archive`, not from the working tree, so each image is exactly what was
 released. It pushes
 `linux/amd64` only; set `PLATFORMS=linux/amd64,linux/arm64` once the host's
