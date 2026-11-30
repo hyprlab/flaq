@@ -6,7 +6,7 @@ resolver = "3"
 members = ["crates/flaq-proto", "crates/flaq-i18n", "crates/flaq-core", "clients/desktop", "gate", "connect", "relay"]
 
 [workspace.package]
-version = "1.0.0-beta.5"
+version = "1.0.0-beta.6"
 edition = "2024"
 license = "AGPL-3.0-or-later"
 publish = false
