@@ -69,10 +69,7 @@ def test_who_may_read_history(app):
     ada.ok("POST", "/api/v1/channels", {"name": "secret", "private": True})
     public, secret = ada.channel("public")["id"], ada.channel("secret")["id"]
     ada.say(public, "open")
-    # Not a member yet: she sees that there is a message, but holds no key to it.
-    assert [(m["text"], m["locked"]) for m in grace.history(public)["messages"]] == [("", True)]
-    grace.ok("POST", f"/api/v1/conversations/{public}/join")
-    ada.keys.share_keys()
-    assert [m["text"] for m in grace.history(public)["messages"] if m["kind"] != "system"] == ["open"]
+    # Whoever may see a channel is in it, so its first key was sealed for her too.
+    assert [(m["text"], m["locked"]) for m in grace.history(public)["messages"]] == [("open", False)]
     grace.refused("GET", f"/api/v1/conversations/{secret}/messages", status=404)
     grace.refused("GET", "/api/v1/conversations/999/messages", status=404)

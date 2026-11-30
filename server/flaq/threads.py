@@ -12,7 +12,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import func
 
-from . import access, messaging
+from . import access, messaging, permissions
 from .i18n import _
 from .models import Conversation, Message, db, utcnow
 from .serialize import message_json
@@ -78,7 +78,9 @@ def _root(msg_id: int) -> tuple[Message, Conversation, object]:
 
 
 def _may_change(msg: Message, conv: Conversation, mine) -> None:
-    if msg.thread_by not in (None, current_user.id) and not access.can_manage(conv, mine):
+    if msg.thread_by not in (None, current_user.id) and not permissions.can(
+        current_user, conv, "manage_threads"
+    ):
         refuse(_("Only whoever started the thread, the channel's owner or an admin can change it."), 403)
 
 

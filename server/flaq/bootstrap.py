@@ -4,7 +4,7 @@ in one answer (docs/API.md, "Starting up")."""
 from flask import Blueprint, current_app, jsonify
 from flask_login import current_user, login_required
 
-from . import conversations, emoji, instance, layout, unreads
+from . import conversations, emoji, instance, layout, permissions, roles, unreads
 from .commands import listed as listed_commands
 from .messages import saved_ids
 from .models import User, int_setting
@@ -20,6 +20,8 @@ def bootstrap() -> dict:
         "users": [user_json(u) for u in User.query.order_by(User.id).all()],
         "conversations": conversations.mine_json(current_user.id),
         "categories": layout.categories_json(),
+        "roles": roles.roles_json(),
+        "permissions": permissions.server(current_user),
         "presence": presence_map(),
         "saved_ids": saved_ids(current_user.id),
         "thread_unreads": unreads.thread_unreads(current_user.id),

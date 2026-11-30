@@ -129,3 +129,11 @@
 /api/v1/messages/<int:msg_id>/thread PATCH threads.change
 /api/v1/conversations/<int:conv_id>/threads GET threads.listing
 /api/v1/conversations/<int:conv_id>/tags PUT threads.set_tags
+/api/v1/roles GET roles.listing
+/api/v1/roles POST roles.create
+/api/v1/roles/<int:role_id> PATCH roles.change
+/api/v1/roles/<int:role_id> DELETE roles.delete
+/api/v1/roles/order PUT roles.order
+/api/v1/users/<int:user_id>/roles PUT roles.assign
+/api/v1/conversations/<int:conv_id>/overwrites PUT roles.channel_overwrites
+/api/v1/categories/<int:category_id>/overwrites PUT roles.category_overwrites

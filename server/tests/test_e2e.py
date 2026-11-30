@@ -39,13 +39,12 @@ def test_a_newcomer_reads_the_history_once_a_member_shares_it(ada, people):
     assert "before you came" in alan.history(gen)
 
 
-def test_someone_who_leaves_cant_read_what_follows(ada, people):
+def test_someone_removed_cant_read_what_follows(ada, people):
     grace = people("grace@example.com")
-    room = ada.ok("POST", "/api/v1/channels", {"name": "room", "member_ids": [grace.id]})["conversation"][
-        "id"
-    ]
+    body = {"name": "room", "private": True, "member_ids": [grace.id]}
+    room = ada.ok("POST", "/api/v1/channels", body)["conversation"]["id"]
     ada.send(room, "both of us")
-    grace.ok("POST", f"/api/v1/conversations/{room}/leave")
+    ada.ok("DELETE", f"/api/v1/conversations/{room}/members/{grace.id}")
     info = ada.load_keys(room)
     assert info["needs_rotation"] is True
     ada.send(room, "only me now")

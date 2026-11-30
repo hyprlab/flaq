@@ -17,7 +17,7 @@ def test_admins_make_rename_and_remove_categories(app):
     )
     names = [c["name"] for c in grace.ok("GET", "/api/v1/bootstrap")["categories"]]
     assert names == ["Work", "Social"]
-    assert "Only an admin" in grace.refused("POST", "/api/v1/categories", {"name": "Mine"}, 403)
+    assert "Manage Channels" in grace.refused("POST", "/api/v1/categories", {"name": "Mine"}, 403)
     assert "a name" in ada.refused("POST", "/api/v1/categories", {"name": "  "})
     channel = made(ada, "plans", category_id=second["id"])
     ada.ok("DELETE", f"/api/v1/categories/{second['id']}")
@@ -41,7 +41,7 @@ def test_the_layout_puts_channels_in_order_and_tells_everyone(app):
     assert places[general["id"]] == (None, 1)
     assert "layout.changed" in types(conn)
     assert (grace.channel("general")["position"], ada.channel("plans")["position"]) == (1, 2)
-    assert "Only an admin" in grace.refused("PUT", "/api/v1/layout", body, 403)
+    assert "Manage Channels" in grace.refused("PUT", "/api/v1/layout", body, 403)
     assert "does not exist" in ada.refused("PUT", "/api/v1/layout", {"uncategorized": [999]}, 404)
 
 
@@ -67,9 +67,15 @@ def test_a_new_channel_goes_last_in_its_category(app):
 def test_only_the_owner_or_an_admin_posts_in_an_announcement_channel(app):
     ada, grace = team(app)
     news = made(ada, "news", channel_type="announcement")
-    grace.ok("POST", f"/api/v1/conversations/{news['id']}/join")
     post = ada.say(news["id"], "Version 2 is out")
     url = f"/api/v1/conversations/{news['id']}/messages"
-    assert "can post here" in grace.refused("POST", url, grace.sealed(news["id"], "me too"), 403)
+    assert "permission to post" in grace.refused("POST", url, grace.sealed(news["id"], "me too"), 403)
     reply = grace.say(news["id"], "Congratulations", thread_id=post["id"])
     assert reply["thread_id"] == post["id"]
+
+
+def test_the_layout_takes_only_what_it_knows(app):
+    (ada,) = team(app, 1)
+    assert "does not exist" in ada.refused("PATCH", "/api/v1/categories/99", {"name": "x"}, 404)
+    assert "as a list" in ada.refused("PUT", "/api/v1/layout", {"categories": "all"})
+    assert "list of ids" in ada.refused("PUT", "/api/v1/layout", {"uncategorized": ["general"]})

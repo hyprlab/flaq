@@ -67,18 +67,16 @@ def test_a_private_channel_does_not_exist_for_outsiders(ada, grace):
 # ————— Joining and leaving —————
 
 
-def test_anyone_can_join_and_leave_a_public_channel(ada, grace):
+def test_everyone_is_in_a_public_channel_and_leaving_hides_it(ada, grace):
     conv = ada.channel("lunch")
     url = f"/conversations/{conv['id']}"
-    preview = grace.get(url)["conversation"]
-    assert preview["membership"] is None
+    assert grace.get(url)["conversation"]["membership"]["hidden"] is False
     listed = next(c for c in grace.get("/channels")["channels"] if c["id"] == conv["id"])
-    assert listed["member_count"] == 1 and listed["membership"] is None
-    assert grace.ok("POST", url + "/join")["conversation"]["member_count"] == 2
-    assert system_texts(ada, conv["id"]) == ["joined"]
+    assert listed["member_count"] == 2
     grace.ok("POST", url + "/leave")
-    assert conv["id"] not in grace.mine()
-    assert system_texts(ada, conv["id"]) == ["joined", "left"]
+    assert grace.get(url)["conversation"]["membership"]["hidden"] is True
+    assert grace.ok("POST", url + "/join")["conversation"]["membership"]["hidden"] is False
+    assert system_texts(ada, conv["id"]) == []
 
 
 def test_the_default_channel_cannot_be_left_and_dms_cannot_be_left(ada, grace):
@@ -99,14 +97,14 @@ def test_an_archived_channel_cannot_be_joined(ada, grace):
 
 
 def test_members_invite_and_only_owners_or_admins_remove(ada, grace, alan):
-    conv = grace.channel("books")
+    conv = grace.channel("books", private=True)
     url = f"/conversations/{conv['id']}"
-    alan.refused("POST", url + "/members", {"user_ids": [ada.id]}, 403)  # not in it
+    alan.refused("POST", url + "/members", {"user_ids": [ada.id]}, 404)  # he can't see it
     grace.refused("POST", url + "/members", {"user_ids": []})
     assert grace.ok("POST", url + "/members", {"user_ids": [alan.id]})["added"] == [alan.id]
     assert grace.ok("POST", url + "/members", {"user_ids": [alan.id]})["added"] == []
     assert alan.ok("POST", url + "/members", {"user_ids": [ada.id]})["added"] == [ada.id]
-    assert "owner or an admin" in alan.refused("DELETE", f"{url}/members/{ada.id}", status=403)
+    assert "owner" in alan.refused("DELETE", f"{url}/members/{ada.id}", status=403)
     assert "Leave the channel" in alan.refused("DELETE", f"{url}/members/{alan.id}")
     grace.ok("DELETE", f"{url}/members/{alan.id}")
     assert conv["id"] not in alan.mine()
@@ -150,8 +148,6 @@ def test_a_refused_request_changes_nothing(ada, grace, alan):
 def test_members_set_the_topic_and_description(ada, grace):
     conv = ada.channel("plans")
     url = f"/conversations/{conv['id']}"
-    grace.refused("PATCH", url, {"topic": "Not yet a member"}, 403)
-    grace.ok("POST", url + "/join")
     data = grace.ok("PATCH", url, {"topic": " Ship on Friday ", "purpose": "Release planning"})[
         "conversation"
     ]

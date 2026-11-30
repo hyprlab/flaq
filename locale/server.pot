@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 22:31+0000\n"
+"POT-Creation-Date: 2026-11-30 23:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,19 +16,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: server/flaq/access.py:37
+#: server/flaq/access.py:50
 msgid "Join the channel first."
 msgstr ""
 
-#: server/flaq/access.py:44
+#: server/flaq/access.py:57
 msgid "This channel is archived. Nothing more can be posted in it."
 msgstr ""
 
-#: server/flaq/access.py:63
+#: server/flaq/access.py:78
 msgid "Direct messages have no settings to change."
 msgstr ""
 
-#: server/flaq/access.py:65
+#: server/flaq/access.py:80
 msgid "Only the channel's owner or an admin can do that."
 msgstr ""
 
@@ -216,7 +216,7 @@ msgstr ""
 msgid "Channel names use lower-case letters, numbers, dashes and underscores, up to 80 characters."
 msgstr ""
 
-#: server/flaq/channels.py:34 server/flaq/conversations.py:185
+#: server/flaq/channels.py:34 server/flaq/conversations.py:189
 msgid "Choose who to add."
 msgstr ""
 
@@ -229,31 +229,31 @@ msgstr ""
 msgid "That is not a kind of channel."
 msgstr ""
 
-#: server/flaq/channels.py:69 server/flaq/layout.py:60
+#: server/flaq/channels.py:69 server/flaq/layout.py:62 server/flaq/roles.py:227
 msgid "That category does not exist."
 msgstr ""
 
-#: server/flaq/channels.py:130
+#: server/flaq/channels.py:160
 #, python-format
 msgid "Everyone is in #%(name)s. It cannot be left."
 msgstr ""
 
-#: server/flaq/channels.py:151
+#: server/flaq/channels.py:181
 msgid "Choose who to message."
 msgstr ""
 
-#: server/flaq/channels.py:155
+#: server/flaq/channels.py:185
 #, python-format
 msgid "Group messages hold up to %(n)s person. Create a private channel instead."
 msgid_plural "Group messages hold up to %(n)s people. Create a private channel instead."
 msgstr[0] ""
 msgstr[1] ""
 
-#: server/flaq/channels.py:163
+#: server/flaq/channels.py:193
 msgid "One of those people is not on this server anymore."
 msgstr ""
 
-#: server/flaq/channels.py:207
+#: server/flaq/channels.py:237
 #, python-format
 msgid "#%(name)s is where everyone is. It cannot be archived."
 msgstr ""
@@ -415,24 +415,24 @@ msgstr ""
 msgid "Only public channels can be joined. Ask someone in it to add you."
 msgstr ""
 
-#: server/flaq/conversations.py:158
+#: server/flaq/conversations.py:162
 msgid "Direct messages can be closed, not left."
 msgstr ""
 
-#: server/flaq/conversations.py:182
+#: server/flaq/conversations.py:186
 msgid "Start a new group message to add people."
 msgstr ""
 
-#: server/flaq/conversations.py:194
+#: server/flaq/conversations.py:198
 msgid "Leave the channel instead."
 msgstr ""
 
-#: server/flaq/conversations.py:197
+#: server/flaq/conversations.py:201
 #, python-format
 msgid "Everyone is in #%(name)s."
 msgstr ""
 
-#: server/flaq/conversations.py:225
+#: server/flaq/conversations.py:229
 msgid "Say which message was read."
 msgstr ""
 
@@ -753,28 +753,28 @@ msgid "Say which epoch this is."
 msgstr ""
 
 #: server/flaq/layout.py:42
-msgid "Only an admin can arrange the channels."
+msgid "You need Manage Channels to arrange the channels."
 msgstr ""
 
-#: server/flaq/layout.py:53
+#: server/flaq/layout.py:55
 msgid "Give the category a name of up to 100 characters."
 msgstr ""
 
-#: server/flaq/layout.py:76
+#: server/flaq/layout.py:78
 #, python-format
 msgid "A server has at most %(n)d categories."
 msgstr ""
 
-#: server/flaq/layout.py:108
+#: server/flaq/layout.py:110
 #, python-format
 msgid "Send the %(what)s as a list of ids."
 msgstr ""
 
-#: server/flaq/layout.py:122
+#: server/flaq/layout.py:124
 msgid "Send the categories as a list."
 msgstr ""
 
-#: server/flaq/layout.py:132
+#: server/flaq/layout.py:134
 msgid "That channel does not exist."
 msgstr ""
 
@@ -809,12 +809,20 @@ msgstr ""
 msgid "The mail server said: %(why)s"
 msgstr ""
 
-#: server/flaq/messages.py:76
-msgid "Only this channel's owner or an admin can post here. You can reply in a thread."
+#: server/flaq/messages.py:73
+msgid "You don't have permission to post here."
 msgstr ""
 
-#: server/flaq/messages.py:147
+#: server/flaq/messages.py:144
 msgid "Say which reply was read."
+msgstr ""
+
+#: server/flaq/messages.py:165
+msgid "You can only add to the reactions already there."
+msgstr ""
+
+#: server/flaq/messages.py:179
+msgid "You don't have permission to pin messages here."
 msgstr ""
 
 #: server/flaq/messaging.py:42
@@ -849,23 +857,27 @@ msgstr ""
 msgid "System messages cannot be replied to."
 msgstr ""
 
-#: server/flaq/messaging.py:86 server/flaq/messaging.py:91
+#: server/flaq/messaging.py:86 server/flaq/messaging.py:93
 msgid "One of the files is gone. Upload it again."
 msgstr ""
 
-#: server/flaq/messaging.py:112
+#: server/flaq/messaging.py:90
+msgid "You don't have permission to attach files here."
+msgstr ""
+
+#: server/flaq/messaging.py:116
 msgid "Mentions must be people."
 msgstr ""
 
-#: server/flaq/messaging.py:224
+#: server/flaq/messaging.py:228
 msgid "You can only edit your own messages."
 msgstr ""
 
-#: server/flaq/messaging.py:226
+#: server/flaq/messaging.py:230
 msgid "That message was deleted."
 msgstr ""
 
-#: server/flaq/messaging.py:240
+#: server/flaq/messaging.py:244
 msgid "You can only delete your own messages."
 msgstr ""
 
@@ -923,6 +935,63 @@ msgid "Paused for %(n)s minute."
 msgid_plural "Paused for %(n)s minutes."
 msgstr[0] ""
 msgstr[1] ""
+
+#: server/flaq/roles.py:55 server/flaq/roles.py:224
+msgid "You need Manage Roles to do that."
+msgstr ""
+
+#: server/flaq/roles.py:62
+msgid "That role does not exist."
+msgstr ""
+
+#: server/flaq/roles.py:64 server/flaq/roles.py:118 server/flaq/roles.py:155
+msgid "You can only change roles below your highest."
+msgstr ""
+
+#: server/flaq/roles.py:71 server/flaq/roles.py:195
+msgid "Those are not permissions this server knows."
+msgstr ""
+
+#: server/flaq/roles.py:73
+msgid "You can't give a permission you don't have."
+msgstr ""
+
+#: server/flaq/roles.py:81
+msgid "A role's name has up to 100 characters; @everyone's can't change."
+msgstr ""
+
+#: server/flaq/roles.py:85
+msgid "A color is a number from 0 to 0xFFFFFF."
+msgstr ""
+
+#: server/flaq/roles.py:112
+#, python-format
+msgid "A server has at most %(n)d roles."
+msgstr ""
+
+#: server/flaq/roles.py:138
+msgid "@everyone can't be deleted."
+msgstr ""
+
+#: server/flaq/roles.py:152
+msgid "Send every role but @everyone, in order."
+msgstr ""
+
+#: server/flaq/roles.py:169
+msgid "Choose the roles for someone on this server."
+msgstr ""
+
+#: server/flaq/roles.py:187
+msgid "Send the overwrites as a list."
+msgstr ""
+
+#: server/flaq/roles.py:192
+msgid "Each overwrite is for one role or one person."
+msgstr ""
+
+#: server/flaq/roles.py:206
+msgid "You need Manage Roles in this channel to change who may do what in it."
+msgstr ""
 
 #: server/flaq/search.py:40
 msgid "That search could not be read."
@@ -995,24 +1064,24 @@ msgstr ""
 msgid "Only a message in the conversation itself can start a thread."
 msgstr ""
 
-#: server/flaq/threads.py:82
+#: server/flaq/threads.py:84
 msgid "Only whoever started the thread, the channel's owner or an admin can change it."
 msgstr ""
 
-#: server/flaq/threads.py:112
+#: server/flaq/threads.py:114
 msgid "Only a forum's posts have tags."
 msgstr ""
 
-#: server/flaq/threads.py:147
+#: server/flaq/threads.py:149
 msgid "Only a forum has tags."
 msgstr ""
 
-#: server/flaq/threads.py:150
+#: server/flaq/threads.py:152
 #, python-format
 msgid "A forum has up to %(n)d tags."
 msgstr ""
 
-#: server/flaq/threads.py:157
+#: server/flaq/threads.py:159
 msgid "A tag's name has up to 30 characters."
 msgstr ""
 

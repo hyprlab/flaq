@@ -11,7 +11,7 @@ import re
 
 from flask_login import current_user
 
-from . import events, storage, system_events
+from . import events, permissions, storage, system_events
 from .i18n import _
 from .models import (
     Conversation,
@@ -86,6 +86,8 @@ def _attach(msg: Message, conv: Conversation, file_ids) -> list[File]:
     ids = _ids(file_ids or [], _("One of the files is gone. Upload it again."))[:MAX_FILES]
     if not ids:
         return []
+    if conv.is_channel and not permissions.can(current_user, conv, "attach_files"):
+        refuse(_("You don't have permission to attach files here."), 403)
     files = File.query.filter(File.id.in_(ids), File.user_id == msg.user_id, File.message_id.is_(None)).all()
     if len(files) != len(set(ids)):
         refuse(_("One of the files is gone. Upload it again."))
@@ -105,6 +107,8 @@ def _mentions(msg: Message, conv: Conversation, named_raw, mention_all) -> set[i
     """Record who the message calls on, as its app declared (the server can't
     read the text). Direct messages call on everyone in them by being sent."""
     msg.mention_all = mention_all if mention_all in ("here", "channel") else None
+    if msg.mention_all and not permissions.can(current_user, conv, "mention_everyone"):
+        msg.mention_all = None  # it shows, as in Discord, but calls on no one
     if conv.is_direct:
         return set()
     members = set(events.member_ids(conv.id))
@@ -236,7 +240,7 @@ def edit(msg: Message, conv: Conversation, data: dict) -> Message:
 def delete(msg: Message, conv: Conversation) -> None:
     """Gone for everyone. A thread's first message stays as a placeholder
     while it has replies, so the thread can still be read."""
-    if msg.user_id != current_user.id and not current_user.is_admin:
+    if msg.user_id != current_user.id and not permissions.can(current_user, conv, "manage_messages"):
         refuse(_("You can only delete your own messages."), 403)
     if msg.deleted_at is not None:
         return

@@ -78,8 +78,8 @@ def test_membership_settings_are_each_persons_own(ada, grace):
     assert grace.ok("PATCH", url, {"notify": "loud"})["conversation"]["membership"]["notify"] == "mentions"
     theirs = general(ada)["membership"]
     assert (theirs["notify"], theirs["muted"], theirs["starred"]) == ("default", False, False)
-    other = ada.channel("elsewhere")
-    grace.refused("PATCH", f"/conversations/{other['id']}/membership", {"starred": True}, 403)
+    other = ada.channel("elsewhere", private=True)
+    grace.refused("PATCH", f"/conversations/{other['id']}/membership", {"starred": True}, 404)
 
 
 def test_read_positions_count_unread(ada, grace):
@@ -132,9 +132,9 @@ def test_activity_shows_mentions_and_reactions_to_you(ada, grace):
     assert grace.get("/activity")["items"] == []
 
 
-def test_activity_leaves_out_channels_you_left(ada, grace):
-    conv = ada.channel("gone", member_ids=[grace.id])
+def test_activity_leaves_out_channels_you_were_removed_from(ada, grace):
+    conv = grace.channel("gone", private=True, member_ids=[ada.id])
     grace.say(conv["id"], f"hey <@{ada.id}>")
     assert len(ada.get("/activity")["items"]) == 1
-    ada.ok("POST", f"/conversations/{conv['id']}/leave")
+    grace.ok("DELETE", f"/conversations/{conv['id']}/members/{ada.id}")
     assert ada.get("/activity")["items"] == []

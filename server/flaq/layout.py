@@ -8,7 +8,7 @@ from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 from sqlalchemy import func
 
-from . import events
+from . import events, permissions
 from .i18n import _
 from .models import Category, Conversation, Membership, db
 from .validation import json_body, refuse
@@ -38,13 +38,15 @@ def layout_json(user_id: int) -> dict:
 
 
 def _admin() -> None:
-    if not current_user.is_admin:
-        refuse(_("Only an admin can arrange the channels."), 403)
+    if not permissions.can(current_user, None, "manage_channels"):
+        refuse(_("You need Manage Channels to arrange the channels."), 403)
 
 
 def _changed() -> None:
     db.session.commit()
     events.publish(None, {"type": "layout.changed"})
+    # A channel moved into a category takes on its overwrites.
+    permissions.sync()
 
 
 def _name(raw) -> str:

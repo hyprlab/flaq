@@ -55,9 +55,9 @@ def test_only_the_author_edits(app):
 
 def test_system_and_deleted_messages_cannot_be_edited(app):
     ada, grace = team(app)
-    ada.ok("POST", "/api/v1/channels", {"name": "team", "member_ids": []})
+    ada.ok("POST", "/api/v1/channels", {"name": "team", "private": True})
     team_id = ada.channel("team")["id"]
-    grace.ok("POST", f"/api/v1/conversations/{team_id}/join")
+    ada.ok("POST", f"/api/v1/conversations/{team_id}/members", {"user_ids": [grace.id]})
     joined = grace.history(team_id)["messages"][-1]
     grace.refused("PATCH", msg_url(joined), grace.sealed(team_id, "x"), 403)
     msg = grace.say(team_id, "soon gone")

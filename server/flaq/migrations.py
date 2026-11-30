@@ -47,6 +47,21 @@ def _account_ids() -> None:
         db.session.execute(text("UPDATE users SET account_id = :a WHERE id = :id"), said)
 
 
+def _roles_from_private_channels() -> None:
+    """@everyone; each private channel's overwrites; then the members of
+    every channel exactly those who may see it, with nothing unread."""
+    from . import permissions
+    from .models import Conversation, Membership, Overwrite
+
+    base = permissions.everyone().id
+    for conv in Conversation.query.filter_by(kind="private"):
+        db.session.add(Overwrite(conversation_id=conv.id, role_id=base, allow=0, deny=permissions.VIEW))
+        for (uid,) in db.session.query(Membership.user_id).filter_by(conversation_id=conv.id):
+            db.session.add(Overwrite(conversation_id=conv.id, user_id=uid, allow=permissions.VIEW, deny=0))
+    db.session.commit()
+    permissions.sync(quiet=True)
+
+
 def migrate(app: Flask) -> None:
     """In-place migrations for databases created by older versions.
 
@@ -132,4 +147,12 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("ALTER TABLE conversations ADD COLUMN forum_tags TEXT NOT NULL DEFAULT '[]'"))
         db.session.commit()
         app.logger.info("migrated: added threads' names, archiving and tags")
+
+    # 1.1: roles and permissions. A private channel becomes one hidden from
+    # @everyone and shown to its members, and everyone joins every channel
+    # they may see, as in Discord.
+    if not db.session.execute(text("SELECT id FROM roles WHERE is_default")).first():
+        _roles_from_private_channels()
+        db.session.commit()
+        app.logger.info("migrated: roles, and everyone in the channels they may see")
     # fmt: on

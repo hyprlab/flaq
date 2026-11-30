@@ -12,7 +12,7 @@ from pathlib import Path
 from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
 from flask_login import current_user, login_required
 
-from . import events
+from . import events, permissions
 from .i18n import _
 from .models import CustomEmoji, db
 from .models.base import iso
@@ -133,7 +133,7 @@ def delete(name):
     e = db.session.get(CustomEmoji, name)
     if e is None:
         refuse(_("That emoji does not exist."), 404)
-    if e.user_id != current_user.id and not current_user.is_admin:
+    if e.user_id != current_user.id and not permissions.can(current_user, None, "manage_emoji"):
         refuse(_("Only the person who added this emoji, or an admin, can remove it."), 403)
     db.session.delete(e)
     db.session.commit()

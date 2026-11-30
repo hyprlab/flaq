@@ -5,6 +5,7 @@ import json
 from collections import defaultdict
 
 from flask import url_for
+from flask_login import current_user
 
 from .models import Conversation, File, Membership, Message, User
 from .models.base import iso, utcnow
@@ -19,6 +20,7 @@ def user_json(u: User) -> dict:
         "display_name": u.display_name,
         "title": u.title or "",
         "is_admin": u.is_admin,
+        "role_ids": sorted(r.role_id for r in u.member_roles),
         "is_active": u.is_active,
         "avatar_url": url_for("people.avatar", user_id=u.id, v=u.avatar_version) if u.avatar else None,
         "status": {
@@ -69,8 +71,17 @@ def membership_json(m: Membership | None) -> dict | None:
     }
 
 
+def overwrite_json(o) -> dict:
+    return {"role_id": o.role_id, "user_id": o.user_id, "allow": o.allow, "deny": o.deny}
+
+
 def conversation_json(c: Conversation, mine: Membership | None, member_ids=None, counts=None) -> dict:
+    from . import permissions
+    from .models import Overwrite
+
     unread, mentions = (counts or {}).get(c.id, (0, 0))
+    viewer = mine.user if mine is not None else current_user
+    overwrites = [] if c.is_direct else Overwrite.query.filter_by(conversation_id=c.id).all()
     data = {
         "id": c.id,
         "kind": c.kind,
@@ -90,6 +101,12 @@ def conversation_json(c: Conversation, mine: Membership | None, member_ids=None,
         "channel_type": c.channel_type,
         "forum_tags": json.loads(c.forum_tags or "[]"),
         "membership": membership_json(mine),
+        # What the person it is for may do in it, and the channel's overwrites
+        # (docs/API.md#roles).
+        "permissions": permissions.in_channel(viewer, c),
+        "overwrites": [
+            {"role_id": o.role_id, "user_id": o.user_id, "allow": o.allow, "deny": o.deny} for o in overwrites
+        ],
         "unread": unread,
         "mentions": mentions,
     }

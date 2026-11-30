@@ -31,6 +31,7 @@ version. The format follows
 - Threads as Discord has them: a name, sealed so the server never reads it, a card under the message that starts one, a Threads list in a channel's bar with the archived ones apart, and archiving by hand or after an hour, a day, three days or a week without a reply; a reply brings it back
 - Desktop app: forum channels list their posts as cards, with their tags, first lines and replies, and media channels as a grid of pictures; a new post is written at the top with its title and tags, and opens beside the list
 - Desktop app: admins change the server's name and icon in Account settings > Overview, and every app shows the change at once
+- Roles and permissions as Discord has them: roles with colors, an order and a set of permissions, given to people, and overwrites on a category or channel for a role or one person. A private channel is now a channel hidden from @everyone
 - Desktop app: custom emoji, drawn as pictures in messages and reactions, large in a message of nothing else, and in the emoji picker; added and removed in Account settings > Emoji. Standard shortcodes such as `:tada:` show their emoji
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app
@@ -66,6 +67,7 @@ version. The format follows
 
 ### Changed
 
+- Everyone is in every channel they may see, as in Discord, with nothing unread to start; leaving a channel hides it from the sidebar until it is joined again. Server admins don't see a private channel they aren't let into
 - Flaq Connect and Flaq Relay are paused: their images are no longer published, the admin console shows the Flaq Connect page only with `FLAQ_CONNECT=1`, and the desktop app offers no Flaq accounts, finds no server by name and follows no Connect invite links. Their code stays, so they can return. A server at its own domain makes its own invite links instead
 
 ### Fixed

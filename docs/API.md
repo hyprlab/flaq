@@ -365,6 +365,39 @@ message), `in:@a,@b` (the group message), `has:file`, `has:image`,
 zone name; the person's own time zone if not given). `conversations` are the
 ones the messages are in.
 
+## Roles
+
+Permissions are Discord's: a person's are @everyone's and their roles',
+together, and in a channel the category's overwrites, then the channel's,
+each for @everyone, then the person's roles, then the person. A server admin
+(`is_admin`), or anyone with `administrator`, has every permission but one:
+overwrites still decide whether they see a channel, so a private channel's
+keys never reach an admin outside it without anyone seeing them let in.
+Whoever may see a channel is in it: joining is automatic, and leaving one
+hides it (`membership.hidden`) until `join`.
+
+Permissions are bits, in this order from 1: `view_channel`,
+`send_messages`, `send_in_threads`, `create_threads`, `attach_files`,
+`add_reactions`, `mention_everyone`, `read_history`, `pin_messages`,
+`manage_messages`, `manage_threads`, `manage_channels`, `manage_roles`,
+`manage_emoji`, `manage_nicknames`, `change_nickname`, `create_invite`,
+`kick_members`, `ban_members`, `moderate_members`, `view_audit_log`,
+`manage_server`, `administrator`.
+
+| Route | |
+| --- | --- |
+| `GET /api/v1/roles` | `{roles}`: `[{id, name, color, position, hoist, mentionable, permissions, everyone}]`, highest first, @everyone last |
+| `POST /api/v1/roles` | `{name, color, hoist, mentionable, permissions}` (Manage Roles) → 201, just above @everyone |
+| `PATCH`, `DELETE /api/v1/roles/<id>` | Only roles below your highest, granting only permissions you have |
+| `PUT /api/v1/roles/order` | `{role_ids}`: every role but @everyone, highest first |
+| `PUT /api/v1/users/<id>/roles` | `{role_ids}`: the roles they hold |
+| `PUT /api/v1/conversations/<id>/overwrites` | `{overwrites: [{role_id or user_id, allow, deny}]}` (Manage Roles there; Manage Roles on the server reaches a channel hidden from you) |
+| `PUT /api/v1/categories/<id>/overwrites` | The same, for a category's channels |
+
+A person carries `role_ids`; a conversation carries `permissions`, what the
+person it is sent to may do in it, and its `overwrites`; the bootstrap
+carries the `roles` and your server `permissions`.
+
 ## Custom emoji
 
 | Route | |
@@ -408,6 +441,7 @@ a ping of your own or ignore it.
 | `user.updated` | `user` |
 | `emoji.changed` | Custom emoji were added or removed: fetch them again |
 | `server.updated` | `server`: the server's new name or icon |
+| `roles.changed` | Roles were made, changed, reordered or removed: fetch `GET /api/v1/roles` |
 | `layout.changed` | Categories or the order of channels changed: fetch `GET /api/v1/layout` |
 | `keys.added` | `conversation_id`, `epoch`, `envelope`: a key for you, from a rotation or another member sharing |
 | `keys.needed` | Someone lacks keys your app may hold: ask `GET /api/v1/keys/requests` |

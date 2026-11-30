@@ -90,7 +90,7 @@ def test_rename_is_for_owners_and_admins(app):
 
 def test_invite(app):
     ada, grace, alan, linus = team(app, 4)
-    team_id = ada.ok("POST", "/api/v1/channels", {"name": "team"})["conversation"]["id"]
+    team_id = ada.ok("POST", "/api/v1/channels", {"name": "team", "private": True})["conversation"]["id"]
     added = ok(ada, team_id, f"/invite @grace <@{alan.id}> @nobody")["added"]
     assert sorted(added) == [grace.id, alan.id]
     assert error(ada, team_id, "/invite nobody") == "Name who to invite: /invite @someone"
@@ -119,7 +119,9 @@ def test_join_refuses_an_archived_channel(app):
     old = ada.ok("POST", "/api/v1/channels", {"name": "old"})["conversation"]["id"]
     ada.ok("PATCH", f"/api/v1/conversations/{old}", {"archived": True})
     assert error(grace, general, "/join #old", 403) == "That channel is archived."
-    assert all(c["id"] != old for c in grace.ok("GET", "/api/v1/conversations")["conversations"])
+    assert all(
+        c["archived"] for c in grace.ok("GET", "/api/v1/conversations")["conversations"] if c["id"] == old
+    )
 
 
 def test_mute_toggles(app):

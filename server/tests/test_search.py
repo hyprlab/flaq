@@ -184,18 +184,21 @@ def test_only_what_the_person_may_read_whatever_hashes_are_sent(ada, people):
     ada.send(public, "launch codes public")
     ada.send(dm(ada, grace), "launch codes private")
     assert len(texts(ada, "launch")) == 3
-    assert sorted(texts(grace, "launch")) == ["launch codes private", "launch codes secret"]
-    # Alan holds none of these keys; Ada's hashes, sent as his, find only
-    # the public channel he may read without joining.
+    assert sorted(texts(grace, "launch")) == [
+        "launch codes private",
+        "launch codes public",
+        "launch codes secret",
+    ]
+    # Alan may see only the public channel, which he is in like everyone;
+    # Ada's hashes, sent as his, find nothing more than his own do.
     hold_all(ada)
     stolen = body(ada, "launch")
     found = alan.ok("POST", "/api/v1/search", stolen)
     assert [m["conversation_id"] for m in found["messages"]] == [public]
-    assert [c["membership"] for c in found["conversations"]] == [None]
     assert alan.ok("POST", "/api/v1/search", dict(stolen, q="in:#secret"))["messages"] == []
-    assert texts(alan, "launch") == []  # with his own keys, nothing
+    assert texts(alan, "launch") == ["launch codes public"]
     listed = alan.ok("POST", "/api/v1/search", {"q": f"from:<@{ada.id}>"})["messages"]
-    assert {m["conversation_id"] for m in listed} == {public}  # locked to him, but his to see
+    assert {m["conversation_id"] for m in listed} == {public}
 
 
 def test_a_newcomer_finds_history_once_a_member_shares_keys(ada, people):

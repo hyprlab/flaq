@@ -147,6 +147,10 @@ def join(conv_id):
         refuse(_("This channel is archived."), 403)
     if mine is None:
         channels.add_members(conv, [current_user.id])
+    elif mine.hidden:
+        mine.hidden = False
+        db.session.commit()
+        channels.conversation_event(conv, [current_user.id])
     return jsonify(conversation=_json(conv, access.membership(conv.id)))
 
 

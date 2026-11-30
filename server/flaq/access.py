@@ -8,6 +8,7 @@ channel or someone else's direct message exists is not theirs to learn.
 from flask import abort
 from flask_login import current_user
 
+from . import permissions
 from .i18n import _
 from .models import Conversation, Membership, Message, db
 from .validation import refuse
@@ -20,14 +21,26 @@ def membership(conversation_id: int, user_id: int | None = None) -> Membership |
 
 def visible_conversation(conversation_id: int) -> tuple[Conversation, Membership | None]:
     """The conversation and the user's membership, if they may read it: a
-    member of anything, or anyone for a public channel."""
+    member of a direct message, or anyone who may view a channel."""
     conv = db.session.get(Conversation, conversation_id)
     if conv is None:
         abort(404)
     mine = membership(conv.id)
-    if mine is None and conv.kind != "channel":
+    if conv.is_direct and mine is None:
+        abort(404)
+    if conv.is_channel and not permissions.can(current_user, conv, "view_channel"):
         abort(404)
     return conv, mine
+
+
+def manageable_conversation(conversation_id: int) -> Conversation:
+    """A channel someone with Manage Roles on the server may change even
+    when its overwrites hide it from them (permissions.py's note); for
+    anyone else, a channel they may see."""
+    conv = db.session.get(Conversation, conversation_id)
+    if conv is not None and conv.is_channel and permissions.can(current_user, None, "manage_roles"):
+        return conv
+    return visible_conversation(conversation_id)[0]
 
 
 def member_conversation(conversation_id: int) -> tuple[Conversation, Membership]:
@@ -54,8 +67,10 @@ def visible_message(message_id: int) -> tuple[Message, Conversation, Membership 
 
 
 def can_manage(conv: Conversation, mine: Membership | None) -> bool:
-    """Rename, archive and remove people: the channel's owner or an admin."""
-    return current_user.is_admin or (mine is not None and mine.role == "owner")
+    """Rename, archive and arrange: Manage Channels there, or its owner."""
+    return permissions.can(current_user, conv, "manage_channels") or (
+        mine is not None and mine.role == "owner"
+    )
 
 
 def require_manage(conv: Conversation, mine: Membership | None) -> None:

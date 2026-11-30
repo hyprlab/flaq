@@ -84,6 +84,13 @@ one other member of each conversation still has its keys.
 
 ## Conversation keys
 
+Who holds a channel's keys follows who may see it (docs/API.md#roles):
+giving someone a role or an overwrite that lets them see a channel makes them
+a member, and their apps are shared its keys; taking it away removes them and
+the next message goes under a new epoch. Unlike Discord's Administrator, a
+server admin outside a private channel doesn't see it until someone, perhaps
+the admin, lets them in where the channel's members can see it happen.
+
 Every conversation has numbered **epochs**, each with a random 32-byte
 `secret`. From it:
 

@@ -174,7 +174,7 @@ def test_threads_are_one_level_and_in_their_conversation(app):
 
 def test_system_messages_take_no_replies(app):
     ada, grace = team(app)
-    ada.ok("POST", "/api/v1/channels", {"name": "team"})
+    ada.ok("POST", "/api/v1/channels", {"name": "team", "private": True})
     team_id = ada.channel("team")["id"]
     ada.ok("POST", f"/api/v1/conversations/{team_id}/members", {"user_ids": [grace.id]})
     joined = ada.history(team_id)["messages"][-1]
@@ -191,10 +191,10 @@ def test_garbage_file_ids_are_refused_not_a_crash(app):
 
 def test_non_members_and_archived_channels(app):
     ada, grace = team(app)
-    ada.ok("POST", "/api/v1/channels", {"name": "quiet"})
+    ada.ok("POST", "/api/v1/channels", {"name": "quiet", "private": True})
     quiet = ada.channel("quiet")["id"]
     body = ada.sealed(quiet, "hi")
-    assert grace.refused("POST", url(quiet), body, 403) == "Join the channel first."
+    grace.refused("POST", url(quiet), body, 404)  # she can't see it
     ada.ok("PATCH", f"/api/v1/conversations/{quiet}", {"archived": True})
     assert "archived" in ada.refused("POST", url(quiet), body, 403)
 

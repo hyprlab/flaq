@@ -23,6 +23,8 @@ def test_bootstrap_contents(app):
         "thread_unreads",
         "custom_emoji",
         "categories",
+        "roles",
+        "permissions",
         "commands",
         "limits",
         "server",

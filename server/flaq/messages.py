@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import or_
 
-from . import access, actions, commands, messaging
+from . import access, actions, commands, messaging, permissions
 from .i18n import _
 from .models import Message, SavedItem, ThreadFollow, db
 from .serialize import message_json
@@ -68,12 +68,9 @@ def send(conv_id):
     mention_all, tokens, thread_id, broadcast, file_ids, local_id."""
     conv, mine = access.writable_conversation(conv_id)
     data = json_body()
-    if (
-        conv.channel_type == "announcement"
-        and not data.get("thread_id")
-        and not access.can_manage(conv, mine)
-    ):
-        refuse(_("Only this channel's owner or an admin can post here. You can reply in a thread."), 403)
+    need = "send_in_threads" if data.get("thread_id") else "send_messages"
+    if not permissions.can(current_user, conv, need):
+        refuse(_("You don't have permission to post here."), 403)
     msg = messaging.post(conv, mine, data)
     return jsonify(message=message_json(msg)), 201
 
@@ -162,7 +159,11 @@ def follow(msg_id):
 def reactions(msg_id):
     msg, conv, _mine = access.visible_message(msg_id)
     access.member_conversation(conv.id)
-    actions.react(msg, actions.clean_emoji(json_body().get("emoji")), request.method == "POST")
+    emoji = actions.clean_emoji(json_body().get("emoji"))
+    adding_new = request.method == "POST" and emoji not in {r.emoji for r in msg.reactions}
+    if adding_new and not permissions.can(current_user, conv, "add_reactions"):
+        refuse(_("You can only add to the reactions already there."), 403)
+    actions.react(msg, emoji, request.method == "POST")
     return jsonify(ok=True)
 
 
@@ -171,6 +172,11 @@ def reactions(msg_id):
 def pin(msg_id):
     msg, conv, _mine = access.visible_message(msg_id)
     access.writable_conversation(conv.id)
+    if not (
+        permissions.can(current_user, conv, "pin_messages")
+        or permissions.can(current_user, conv, "manage_messages")
+    ):
+        refuse(_("You don't have permission to pin messages here."), 403)
     actions.pin(msg, request.method == "POST")
     return jsonify(ok=True)
 

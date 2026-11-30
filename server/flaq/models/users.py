@@ -48,6 +48,8 @@ class User(UserMixin, db.Model):
     # This server's own accounts: the sealed list of the servers each is on.
     server_list = db.Column(db.Text)
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
+    # The roles held (permissions.py), loaded with the person.
+    member_roles = db.relationship("MemberRole", lazy="selectin", viewonly=True)
     is_active = db.Column(db.Boolean, default=True, nullable=False)  # False: deactivated
     avatar = db.Column(db.LargeBinary)  # a 256px WebP, or none for initials
     avatar_version = db.Column(db.Integer, default=0, nullable=False)

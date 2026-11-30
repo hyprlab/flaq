@@ -85,3 +85,28 @@ def test_a_forum_post_needs_a_title_and_takes_its_forums_tags(app):
     posts = grace.ok("GET", f"/api/v1/conversations/{forum['id']}/threads")["messages"]
     assert [p["id"] for p in posts] == [post["id"]]
     assert grace.channel("ideas")["forum_tags"][1] == {"id": 2, "name": "Idea", "emoji": "💡"}
+
+
+def test_what_a_thread_takes_is_checked(app):
+    ada, grace, alan = team(app, 3)
+    general = ada.channel("general")["id"]
+    root = grace.say(general, "Grace's topic")
+    url = f"/api/v1/messages/{root['id']}/thread"
+    grace.ok("POST", url, name_body(grace, general, "Hers", archive_after=1440))
+    assert "whoever started" in alan.refused("POST", url, name_body(alan, general, "Mine"), 403)
+    assert "Only a forum's" in grace.refused("PATCH", url, {"tag_ids": [1]})
+    assert "does not exist" in grace.refused("POST", "/api/v1/messages/999/thread", {}, 404)
+    forum = ada.ok("POST", "/api/v1/channels", {"name": "ideas", "channel_type": "forum"}, 201)[
+        "conversation"
+    ]
+    tags_url = f"/api/v1/conversations/{forum['id']}/tags"
+    for bad in ({"tags": "x"}, {"tags": [{"name": ""}]}, {"tags": [{"name": "x" * 31}]}, {"tags": [{}] * 21}):
+        ada.refused("PUT", tags_url, bad)
+    assert "Only a forum" in ada.refused("PUT", f"/api/v1/conversations/{general}/tags", {"tags": []})
+    ada.ok("PUT", tags_url, {"tags": [{"name": "Bug"}]})
+    body = grace.sealed(forum["id"], "First")
+    body["thread_name"] = grace.sealed(forum["id"], "Post", kind="thread")["cipher"]
+    post = grace.ok("POST", f"/api/v1/conversations/{forum['id']}/messages", body, 201)["message"]
+    assert post["thread"]["tag_ids"] == []
+    tagged = grace.ok("PATCH", f"/api/v1/messages/{post['id']}/thread", {"tag_ids": [1]})["message"]
+    assert tagged["thread"]["tag_ids"] == [1]

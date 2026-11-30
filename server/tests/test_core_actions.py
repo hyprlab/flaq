@@ -60,10 +60,10 @@ def test_distinct_reaction_limit(app):
 
 def test_reactions_need_membership_and_a_live_message(app):
     ada, grace = team(app)
-    ada.ok("POST", "/api/v1/channels", {"name": "quiet"})
+    ada.ok("POST", "/api/v1/channels", {"name": "quiet", "private": True})
     quiet = ada.channel("quiet")["id"]
     msg = ada.say(quiet, "x")
-    assert grace.refused("POST", react_url(msg), {"emoji": "👍"}, 403) == "Join the channel first."
+    grace.refused("POST", react_url(msg), {"emoji": "👍"}, 404)  # she can't see it
     ada.ok("DELETE", f"/api/v1/messages/{msg['id']}")
     assert "cannot take reactions" in ada.refused("POST", react_url(msg), {"emoji": "👍"})
 
@@ -89,9 +89,9 @@ def test_pins(app):
 
 def test_system_messages_cannot_be_pinned(app):
     ada, grace = team(app)
-    ada.ok("POST", "/api/v1/channels", {"name": "team"})
+    ada.ok("POST", "/api/v1/channels", {"name": "team", "private": True})
     team_id = ada.channel("team")["id"]
-    grace.ok("POST", f"/api/v1/conversations/{team_id}/join")
+    ada.ok("POST", f"/api/v1/conversations/{team_id}/members", {"user_ids": [grace.id]})
     joined = ada.history(team_id)["messages"][-1]
     assert "cannot be pinned" in ada.refused("POST", f"/api/v1/messages/{joined['id']}/pin")
 

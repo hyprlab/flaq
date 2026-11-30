@@ -15,7 +15,7 @@ from .e2e_client import tc
 
 
 def room(owner, *members) -> int:
-    body = {"name": "room", "member_ids": [m.id for m in members]}
+    body = {"name": "room", "private": True, "member_ids": [m.id for m in members]}
     return owner.ok("POST", "/api/v1/channels", body)["conversation"]["id"]
 
 
@@ -114,9 +114,9 @@ def test_a_share_never_replaces_a_working_key_or_comes_from_outside(app):
     before = grace.ok("GET", "/api/v1/keys")["keys"]
     assert ada.ok("POST", url, share_body(ada, conv, 1, grace.id)) == {"shared": 0}
     assert grace.ok("GET", "/api/v1/keys")["keys"] == before  # her envelope still opens
-    alan.ok("POST", f"/api/v1/conversations/{conv}/leave")
+    ada.ok("DELETE", f"/api/v1/conversations/{conv}/members/{alan.id}")
     ada.ok("POST", f"/api/v1/conversations/{conv}/members", {"user_ids": [linus.id]})
-    assert all(r[0] != conv for r in requests_of(alan))  # he left: not his to share
+    assert all(r[0] != conv for r in requests_of(alan))  # removed: not his to share
     assert "hold" in alan.refused("POST", url, share_body(alan, conv, 1, linus.id), 403)
     ada.ok("POST", f"/admin/users/{linus.id}/active", {"active": False})
     assert "is not in" in ada.refused("POST", url, share_body(ada, conv, 1, linus.id), 404)
