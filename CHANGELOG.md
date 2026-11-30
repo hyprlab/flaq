@@ -23,6 +23,9 @@ version. The format follows
 - Desktop app: a menu on each conversation in the sidebar, from a right click: mark it read, mute it, edit a channel, leave a channel or close a direct message; muted ones show dimmed
 - Desktop app: channel settings, with its name, topic and description, and archiving it; the topic shows in the conversation's bar
 - Desktop app: the start of a conversation's history says what it is, as "Welcome to #general!"
+- Desktop app: Ctrl+K switches to any conversation by name, Alt+Up and Alt+Down move through the sidebar (with Shift, to the next unread), and Ctrl+/ lists the keyboard shortcuts
+- Desktop app: files dropped on a conversation are attached, and so are pictures pasted into the message box
+- Desktop app: pictures open in a viewer over the window, as large as fits or at full size, with the conversation's other pictures a Left or Right away
 - Desktop app: custom emoji, drawn as pictures in messages and reactions, large in a message of nothing else, and in the emoji picker; added and removed in Account settings > Emoji. Standard shortcodes such as `:tada:` show their emoji
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app

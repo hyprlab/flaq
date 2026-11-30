@@ -81,10 +81,17 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   emoji, or a custom one's picture (`rich.rs`), large in a line of nothing
   else.
 - Files (`composer_files.rs`, `message_files.rs`): attached from the
-  composer's paperclip with the system's file chooser, each sealed and
-  uploaded at once with a preview for a picture (flaq-core's `uploads`), and
-  sent with the message; under a message, a picture's preview, opened in
-  the system's viewer, or a card that saves the file to Downloads.
+  composer's paperclip with the system's file chooser, dropped on the
+  conversation, or a picture pasted (GPUI reads pictures from the clipboard
+  under Wayland and on Windows, not under X11); each sealed and uploaded at
+  once with a preview for a picture (flaq-core's `uploads`), and sent with
+  the message. Under a message, a picture's preview opens the viewer
+  (`viewer.rs`: fitted or full size, Left and Right through the
+  conversation's pictures, open in another app, save), and a card saves any
+  other file to Downloads.
+- The keyboard (`switcher.rs`): Ctrl+K, the quick switcher; Alt+Up and
+  Alt+Down, the conversation above or below, with Shift the next unread;
+  Ctrl+/, the sheet of shortcuts.
 - The composer's emoji button opens the picker and puts the emoji at the
   cursor.
 - Search (the conversation bar's magnifier, `views.rs` and `lists_view.rs`):

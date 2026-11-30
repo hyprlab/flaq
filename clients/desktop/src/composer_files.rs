@@ -21,6 +21,12 @@ pub enum State {
     Failed(String),
 }
 
+/// Where an attached file's bytes come from.
+enum Source {
+    Path(PathBuf),
+    Bytes(Vec<u8>),
+}
+
 pub struct Upload {
     pub name: String,
     pub size: u64,
@@ -62,16 +68,39 @@ impl Composer {
         .detach();
     }
 
-    fn attach(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+    /// A file from this computer: chosen, or dropped on the conversation.
+    pub fn attach(&mut self, path: PathBuf, cx: &mut Context<Self>) {
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "file".into());
         let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or_default();
+        self.start_upload(name, size, Source::Path(path), cx);
+    }
+
+    /// A picture pasted from the clipboard.
+    pub fn attach_pasted(&mut self, image: gpui_kit::Image, cx: &mut Context<Self>) {
+        let ext = match image.format {
+            gpui_kit::ImageFormat::Jpeg => "jpg",
+            gpui_kit::ImageFormat::Gif => "gif",
+            gpui_kit::ImageFormat::Webp => "webp",
+            _ => "png",
+        };
+        // Translators: the name a pasted picture is sent with; {ext} is its kind, such as png.
+        let name = tr!("pasted-image.{ext}", ext = ext);
+        self.start_upload(name, image.bytes.len() as u64, Source::Bytes(image.bytes), cx);
+    }
+
+    fn start_upload(&mut self, name: String, size: u64, source: Source, cx: &mut Context<Self>) {
         let key = self.tray.iter().map(|u| u.key + 1).max().unwrap_or(0);
         self.tray.push(Upload { name: name.clone(), size, state: State::Uploading, key });
         cx.notify();
         let client = self.client.clone();
         cx.spawn(async move |this, cx| {
             let done = io(async move {
-                let data = tokio::fs::read(&path).await.map_err(|e| flaq_core::api::ApiError::new(e.to_string()))?;
+                let data = match source {
+                    Source::Path(path) => {
+                        tokio::fs::read(&path).await.map_err(|e| flaq_core::api::ApiError::new(e.to_string()))?
+                    }
+                    Source::Bytes(bytes) => bytes,
+                };
                 upload(&client, data, &name).await
             })
             .await;

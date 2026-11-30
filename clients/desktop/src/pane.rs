@@ -120,9 +120,9 @@ impl Workspace {
         pane_bar(&p, corner, (true, self.thread.is_none()), content)
     }
 
-    pub fn render_pane(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
+    pub fn render_pane(&self, corner: Pixels, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
         if let Some(view) = self.view {
-            return self.render_view(view, corner, cx);
+            return self.render_view(view, corner, cx).into_any_element();
         }
         // A thread beside it takes the window's right corners.
         let corner = if self.thread.is_some() { px(0.) } else { corner };
@@ -170,7 +170,9 @@ impl Workspace {
                 }))
                 .child(e)
         });
+        let drop = p.wash;
         div()
+            .id("pane")
             .flex()
             .flex_col()
             .flex_1()
@@ -179,6 +181,11 @@ impl Workspace {
             .bg(p.chat)
             .rounded_tr(corner)
             .rounded_br(corner)
+            .drag_over::<gpui_kit::ExternalPaths>(move |s, _, _, _| s.bg(drop))
+            .on_drop(cx.listener(|this, paths: &gpui_kit::ExternalPaths, _, cx| {
+                let paths = paths.paths().to_vec();
+                this.composer.update(cx, |c, cx| paths.into_iter().for_each(|path| c.attach(path, cx)));
+            }))
             .child(self.topbar(corner, cx))
             .children(self.trust_banner(&p, cx))
             .child(
@@ -199,6 +206,7 @@ impl Workspace {
                     .child(self.composer.clone())
                     .child(self.typing_line((self.active.unwrap_or_default(), None), &p)),
             )
+            .into_any_element()
     }
 }
 
@@ -209,11 +217,13 @@ impl Render for Workspace {
             .relative()
             .flex()
             .size_full()
+            .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .child(self.render_sidebar(cx))
             .child(self.render_pane(corner, cx))
             .children(if self.view.is_none() { self.render_thread(corner, cx) } else { None })
             .children(self.render_me_menu(cx))
             .children(self.render_popover(window, cx))
+            .children(self.render_viewer(window, cx))
             .children(self.overlay.as_ref().map(|(view, _)| view.clone()))
     }
 }

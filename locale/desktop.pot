@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 20:58+0000\n"
+"POT-Creation-Date: 2026-11-30 21:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -201,31 +201,31 @@ msgstr ""
 msgid "Archiving hides the channel from everyone's sidebar and stops new messages. Its history stays."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:111
+#: clients/desktop/src/channel_settings.rs:114
 msgid "Archive channel"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:122
+#: clients/desktop/src/channel_settings.rs:126
 msgid "Topic"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:123
+#: clients/desktop/src/channel_settings.rs:127
 msgid "Description"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:142 clients/desktop/src/channel_settings.rs:145
+#: clients/desktop/src/channel_settings.rs:146 clients/desktop/src/channel_settings.rs:149
 msgid "Overview"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:143
+#: clients/desktop/src/channel_settings.rs:147
 msgid "Channel settings"
 msgstr ""
 
-#: clients/desktop/src/composer.rs:196
+#: clients/desktop/src/composer.rs:217
 msgid "Also send to the conversation"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:35
+#: clients/desktop/src/composer_files.rs:41
 #, python-brace-format
 msgid "{n} byte"
 msgid_plural "{n} bytes"
@@ -233,54 +233,60 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. a file's size in kilobytes; {size} is the number.
-#: clients/desktop/src/composer_files.rs:44
+#: clients/desktop/src/composer_files.rs:50
 #, python-brace-format
 msgid "{size} KB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:45
+#: clients/desktop/src/composer_files.rs:51
 #, python-brace-format
 msgid "{size} MB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:46
+#: clients/desktop/src/composer_files.rs:52
 #, python-brace-format
 msgid "{size} GB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:115
+#. the name a pasted picture is sent with; {ext} is its kind, such as png.
+#: clients/desktop/src/composer_files.rs:87
+#, python-brace-format
+msgid "pasted-image.{ext}"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:144
 msgid "Uploading…"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:21
+#: clients/desktop/src/conversation_menu.rs:22
 msgid "Mark As Read"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:32
+#: clients/desktop/src/conversation_menu.rs:33
 msgid "Edit Channel"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:39
+#: clients/desktop/src/conversation_menu.rs:40
 msgid "Leave Channel"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:45
+#: clients/desktop/src/conversation_menu.rs:46
 msgid "Close Conversation"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:65
+#: clients/desktop/src/conversation_menu.rs:66
 msgid "Unmute Channel"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:66
+#: clients/desktop/src/conversation_menu.rs:67
 msgid "Mute Channel"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:67
+#: clients/desktop/src/conversation_menu.rs:68
 msgid "Unmute Conversation"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:68
+#: clients/desktop/src/conversation_menu.rs:69
 msgid "Mute Conversation"
 msgstr ""
 
@@ -323,7 +329,7 @@ msgstr ""
 msgid "This is the beginning of your conversation with {name}."
 msgstr ""
 
-#: clients/desktop/src/history.rs:251
+#: clients/desktop/src/history.rs:258
 msgid "New"
 msgstr ""
 
@@ -568,7 +574,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:286
+#: clients/desktop/src/workspace.rs:289
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -615,7 +621,7 @@ msgstr ""
 msgid "Delete message"
 msgstr ""
 
-#: clients/desktop/src/message_files.rs:93
+#: clients/desktop/src/message_files.rs:93 clients/desktop/src/viewer.rs:86
 #, python-brace-format
 msgid "Could not open the file: {error}"
 msgstr ""
@@ -1322,6 +1328,58 @@ msgstr ""
 msgid "Set a status"
 msgstr ""
 
+#: clients/desktop/src/switcher.rs:41
+msgid "Where would you like to go?"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:131
+msgid "Nothing here has that name."
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:148
+msgid "Go to"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:150
+msgid "Switch conversations"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:157
+msgid "Switch to another conversation"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:158
+msgid "The conversation above or below"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:159
+msgid "The unread conversation above or below"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:160
+msgid "Send"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:161
+msgid "A new line"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:162
+msgid "Edit your last message, in an empty message box"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:163
+msgid "Close a dialog or menu"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:164
+msgid "These shortcuts"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:216
+msgid "Keyboard shortcuts"
+msgstr ""
+
 #: clients/desktop/src/thread.rs:35
 msgid "Reply…"
 msgstr ""
@@ -1403,6 +1461,19 @@ msgstr ""
 
 #: clients/desktop/src/ui.rs:79
 msgid "Not in the desktop app yet"
+msgstr ""
+
+#: clients/desktop/src/viewer.rs:189
+#, python-brace-format
+msgid "{at} of {count}"
+msgstr ""
+
+#: clients/desktop/src/viewer.rs:192
+msgid "Open in another app"
+msgstr ""
+
+#: clients/desktop/src/viewer.rs:195
+msgid "Save to Downloads"
 msgstr ""
 
 #: clients/desktop/src/views.rs:35
@@ -1553,12 +1624,12 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:310
+#: clients/desktop/src/workspace.rs:313
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:312
+#: clients/desktop/src/workspace.rs:315
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""

@@ -84,6 +84,8 @@ pub struct Workspace {
     pub flash: Option<i64>,
     /// The server's own emoji: name and picture's full address.
     pub custom_emoji: HashMap<String, String>,
+    /// The picture viewer, while open.
+    pub viewer: Option<crate::viewer::Viewer>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -157,6 +159,7 @@ impl Workspace {
             saved: HashSet::new(),
             flash: None,
             custom_emoji: HashMap::new(),
+            viewer: None,
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();

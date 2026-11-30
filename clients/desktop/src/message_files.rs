@@ -1,5 +1,5 @@
 //! The files a message carries: a picture's preview (opened in the
-//! system's viewer on a click), and a card for any other file (saved to
+//! viewer on a click, viewer.rs), and a card for any other file (saved to
 //! Downloads on a click). Each is downloaded and opened with the key the
 //! message holds (flaq_core::uploads::download).
 
@@ -113,8 +113,8 @@ fn picture(ws: &Workspace, row: &Row, f: &FileEntry) -> Option<Div> {
                 .rounded(px(10.))
                 .overflow_hidden()
                 .cursor_pointer()
-                .on_click(move |_, _, cx: &mut App| {
-                    let _ = weak.update(cx, |ws, cx| ws.fetch_file(entry.clone(), Fetch::View, cx));
+                .on_click(move |_, window, cx: &mut App| {
+                    let _ = weak.update(cx, |ws, cx| ws.view_picture(entry.id, window, cx));
                 })
                 .child(img(image).size_full().rounded(px(10.)).object_fit(ObjectFit::Cover)),
         ),

@@ -90,6 +90,27 @@ impl Composer {
         });
     }
 
+    /// Up in an empty box edits your last message; a picture pasted is
+    /// attached, where text pasted goes into the box as usual.
+    fn key(&mut self, ev: &gpui_kit::KeyDownEvent, cx: &mut Context<Self>) {
+        let k = &ev.keystroke;
+        if k.key == "up" && k.modifiers.number_of_modifiers() == 0 && self.text(cx).is_empty() {
+            cx.emit(EditLast);
+            cx.stop_propagation();
+        } else if k.key == "v" && k.modifiers.secondary(cx) && !k.modifiers.shift {
+            let pasted = cx.read_from_clipboard().and_then(|item| {
+                item.into_entries().find_map(|e| match e {
+                    gpui_kit::ClipboardEntry::Image(image) => Some(image),
+                    _ => None,
+                })
+            });
+            if let Some(image) = pasted {
+                self.attach_pasted(image, cx);
+                cx.stop_propagation();
+            }
+        }
+    }
+
     /// What is typed now, sent or not.
     pub fn text(&self, cx: &gpui_kit::App) -> String {
         self.input.read(cx).value().to_string()
@@ -198,15 +219,7 @@ impl Render for Composer {
         div()
             .flex()
             .flex_col()
-            .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, _, cx| {
-                if ev.keystroke.key == "up"
-                    && ev.keystroke.modifiers.number_of_modifiers() == 0
-                    && this.text(cx).is_empty()
-                {
-                    cx.emit(EditLast);
-                    cx.stop_propagation();
-                }
-            }))
+            .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, _, cx| this.key(ev, cx)))
             .rounded(px(14.))
             .border_1()
             .border_color(if focused { p.accent.opacity(0.6) } else { p.line_strong })
