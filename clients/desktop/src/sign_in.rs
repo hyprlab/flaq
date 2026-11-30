@@ -13,7 +13,7 @@ use flaq_core::api::Client;
 use flaq_core::home::{Home, join, move_home};
 use flaq_core::models::ServerInfo;
 use flaq_core::reach::find;
-use flaq_core::session::{Saved, Session, password_problem, sign_in, sign_up};
+use flaq_core::session::{NewAccount, Saved, Session, password_problem, sign_in, sign_up};
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, EventEmitter, Image, ImageFormat, Subscription, Window};
@@ -47,6 +47,8 @@ pub struct Found {
 pub struct SignIn {
     pub server: Entity<InputState>,
     pub name: Entity<InputState>,
+    /// The new account's username: the name in its handle.
+    pub handle: Entity<InputState>,
     pub email: Entity<InputState>,
     pub password: Entity<InputState>,
     pub again: Entity<InputState>,
@@ -65,6 +67,8 @@ pub struct SignIn {
     pub own_account: bool,
     /// What happened, said quietly: not an error.
     pub notice: Option<String>,
+    /// Said under the address only: which account the app is signed in as.
+    pub intro: Option<String>,
     /// Moving the account away from this home: the new one is being made.
     pub moving: Option<Home>,
     _subs: Vec<Subscription>,
@@ -107,10 +111,12 @@ impl SignIn {
         });
         // Translators: an example of a person's full name.
         let name = input(tr!("Ada Lovelace"), false, window, cx);
+        // Translators: an example of a username, the name in a handle such as @ada@example.com.
+        let handle = input(tr!("ada"), false, window, cx);
         let email = input("you@example.com".into(), false, window, cx);
         let password = input(String::new(), true, window, cx);
         let again = input(String::new(), true, window, cx);
-        let subs = [&server_input, &name, &email, &password, &again]
+        let mut subs: Vec<Subscription> = [&server_input, &name, &handle, &email, &password, &again]
             .map(|input| {
                 cx.subscribe_in(input, window, |this, _, ev: &InputEvent, window, cx| {
                     if let InputEvent::PressEnter { .. } = ev {
@@ -119,9 +125,16 @@ impl SignIn {
                 })
             })
             .into();
+        // The handle it will make is shown as the username is typed.
+        subs.push(cx.subscribe(&handle, |_, _, ev: &InputEvent, cx| {
+            if let InputEvent::Change = ev {
+                cx.notify();
+            }
+        }));
         let mut this = Self {
             server: server_input,
             name,
+            handle,
             email,
             password,
             again,
@@ -134,6 +147,7 @@ impl SignIn {
             home: flaq_core::vault::load().home,
             own_account: false,
             notice: None,
+            intro: None,
             moving: None,
             _subs: subs,
         };
@@ -244,6 +258,9 @@ impl SignIn {
         if self.mode == Mode::SignUp && Self::value(&self.name, cx).is_empty() {
             return Some(tr!("Enter your full name."));
         }
+        if self.mode == Mode::SignUp && Self::value(&self.handle, cx).trim_start_matches('@').is_empty() {
+            return Some(tr!("Choose a username."));
+        }
         if email.is_empty() {
             return Some(tr!("Enter your email."));
         }
@@ -261,18 +278,20 @@ impl SignIn {
         }
         let Some(found) = &self.found else { return };
         let (server, mode, home_only) = (found.origin.clone(), self.mode, found.info.is_home_only());
-        let (name, email) = (Self::value(&self.name, cx), Self::value(&self.email, cx));
+        let (name, handle, email) =
+            (Self::value(&self.name, cx), Self::value(&self.handle, cx), Self::value(&self.email, cx));
         let password = self.password.read(cx).value().to_string();
         self.busy = true;
         cx.notify();
         if let Some(old) = self.moving.clone() {
-            return self.move_to(old, server, [name, email, password], cx);
+            return self.move_to(old, server, [name, handle, email, password], cx);
         }
         cx.spawn(async move |this, cx| {
             let result = io(async move {
+                let new = NewAccount { name: &name, handle: &handle, email: &email, password: &password };
                 match mode {
                     Mode::SignIn => sign_in(&server, &email, &password, &device_name()).await,
-                    Mode::SignUp => sign_up(&server, &name, &email, &password, &device_name()).await,
+                    Mode::SignUp => sign_up(&server, &new, &device_name()).await,
                 }
             })
             .await;
@@ -356,10 +375,14 @@ impl SignIn {
 impl SignIn {
     /// Makes the account at the new home, which takes this one's keys, and
     /// moves the list of servers there (flaq_core::home::move_home).
-    fn move_to(&mut self, old: Home, server: String, [name, email, password]: [String; 3], cx: &mut Context<Self>) {
+    fn move_to(&mut self, old: Home, server: String, fields: [String; 4], cx: &mut Context<Self>) {
         cx.spawn(async move |this, cx| {
-            let result =
-                io(async move { move_home(&old, &server, &name, &email, &password, &device_name()).await }).await;
+            let result = io(async move {
+                let [name, handle, email, password] = &fields;
+                let new = NewAccount { name, handle, email, password };
+                move_home(&old, &server, &new, &device_name()).await
+            })
+            .await;
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match result {

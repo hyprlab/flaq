@@ -33,6 +33,8 @@ pub enum Section {
 
 /// Yours on this server; then the server's own.
 pub const ACCOUNT: [Section; 4] = [Section::Profile, Section::Notifications, Section::Account, Section::Devices];
+/// An account at a Connect, which has no conversations: its password and devices.
+pub const HOME_ACCOUNT: [Section; 2] = [Section::Account, Section::Devices];
 
 impl Section {
     /// Its name (marked with tr_noop!), icon, and whether the desktop app has it yet.
@@ -58,6 +60,9 @@ pub struct Settings {
     pub server_label: String,
     pub me: User,
     pub section: Section,
+    /// The account at a Connect that is its home (docs/IDENTITY.md), with
+    /// no server around it: its handle, password and devices only.
+    pub home_handle: Option<String>,
     pub name: Entity<InputState>,
     pub handle: Entity<InputState>,
     pub title: Entity<InputState>,
@@ -92,6 +97,7 @@ impl Settings {
             server_label,
             me,
             section: Section::Profile,
+            home_handle: None,
             name,
             handle,
             title,
@@ -102,6 +108,12 @@ impl Settings {
             notice: None,
             focus,
         }
+    }
+
+    /// The settings of an account at a Connect: `handle` heads them.
+    pub fn for_home(mut self, handle: String) -> Self {
+        (self.home_handle, self.section) = (Some(handle), Section::Account);
+        self
     }
 
     pub fn show(&mut self, section: Section, cx: &mut Context<Self>) {

@@ -18,6 +18,7 @@ mod dialog;
 mod emoji;
 mod emoji_picker;
 mod home_sync;
+mod home_view;
 mod io;
 mod lists_view;
 mod live;
