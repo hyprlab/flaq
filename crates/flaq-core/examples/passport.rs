@@ -17,7 +17,7 @@ async fn main() {
         _ => panic!("usage: passport HOME EMAIL PASSWORD SERVER [sign-up]"),
     };
     let signed = if args.len() == 5 {
-        let account = NewAccount { name: "Ana", handle: "", email, password };
+        let account = NewAccount { name: "Ana", handle: "", invite: None, email, password };
         sign_up(home_at, &account, "passport example").await.expect("signs up at the home")
     } else {
         sign_in(home_at, email, password, "passport example").await.expect("signs in at the home")

@@ -26,6 +26,12 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
 
 /// Flaq's own Connect, which every app knows.
+/// Flaq Connect and Flaq Relay are paused (docs/CONNECT.md): the app offers
+/// no Flaq accounts, finds no server by its name and follows no Connect
+/// invite link. Their code stays, built and tested, for when they return;
+/// servers reached through a Connect before keep working.
+pub const CONNECT: bool = false;
+
 pub const DEFAULT_CONNECT: &str = "connect.flaq.dev";
 /// The domain in the handles of Flaq accounts made there (CONNECT_HANDLE_DOMAIN).
 pub const DEFAULT_HOME: &str = "flaq.dev";
@@ -511,6 +517,12 @@ pub async fn join(origin: &str, path: &str, fragment: Option<&str>) -> Result<Vi
     Ok(via)
 }
 
+/// The code in a server's own invite link, `https://chat.example.com/invite/<code>`.
+fn invite_code(path: &str) -> Option<&str> {
+    let code = path.trim_matches('/').strip_prefix("invite/")?;
+    (!code.is_empty() && code.chars().all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))).then_some(code)
+}
+
 /// Where to sign in at a home that answered from `asked`: the address it
 /// gives, when its handles' domain is not its own (docs/IDENTITY.md#handles),
 /// else `asked`.
@@ -530,6 +542,9 @@ pub async fn find(typed: &str, connects: &[String]) -> crate::api::ApiResult<(St
     use crate::api::{ApiError, Client, probe};
     use crate::models::WellKnown;
     let bare = typed.trim().to_lowercase();
+    if !CONNECT && !bare.contains('.') && !bare.contains("://") {
+        return Err(ApiError::new(tr!("Type the server's whole address, such as chat.example.com.")));
+    }
     if !bare.contains('.') && !bare.contains("://") && flaq_proto::names::problem(&bare).is_none() {
         for connect in connects {
             if named(connect, &bare).await.is_ok() {
@@ -540,7 +555,20 @@ pub async fn find(typed: &str, connects: &[String]) -> crate::api::ApiResult<(St
     }
     let probed = probe(typed).await?;
     let label = match probed.answer {
-        WellKnown::Server(info) => return Ok((probed.origin, info)),
+        WellKnown::Server(mut info) => {
+            if let Some(code) = invite_code(&probed.path) {
+                // The server says whether its link still works, in its own words.
+                let _: serde_json::Value =
+                    Client::new(&probed.origin, None).get(&format!("/api/v1/invites/{code}")).await?;
+                info.invite = Some(code.to_owned());
+            }
+            return Ok((probed.origin, info));
+        }
+        WellKnown::Connect { .. } if !CONNECT => {
+            return Err(ApiError::new(tr!(
+                "That address is a Flaq Connect, which this version of Flaq doesn't use. Ask for the server's own address or invite link."
+            )));
+        }
         // A Connect's own address, when it keeps accounts: signing in there (docs/IDENTITY.md).
         WellKnown::Connect { home: Some(home), sign_ups, .. } if probed.path.trim_matches('/').is_empty() => {
             let registration = if sign_ups { "open" } else { "closed" }.to_owned();
@@ -566,8 +594,17 @@ pub async fn find(typed: &str, connects: &[String]) -> crate::api::ApiResult<(St
 
 #[cfg(test)]
 mod tests {
-    use super::{Named, parse_invite, sign_in_at};
+    use super::{Named, invite_code, parse_invite, sign_in_at};
     use crate::models::HomeInfo;
+
+    #[test]
+    fn a_servers_own_invite_link_gives_its_code() {
+        assert_eq!(invite_code("/invite/Ab3_x-9"), Some("Ab3_x-9"));
+        assert_eq!(invite_code("invite/Ab3/"), Some("Ab3"));
+        for not in ["", "/invite/", "/invite/a/b", "/s/abc", "/invite/a b", "/anas-place"] {
+            assert_eq!(invite_code(not), None, "{not}");
+        }
+    }
 
     #[test]
     fn a_home_whose_handles_name_another_domain_says_where_to_sign_in() {

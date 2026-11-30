@@ -9,7 +9,9 @@ version. The format follows
 ## Unreleased
 
 ### Added
-- The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
+-- Invite links, made on the admin console's People page: each can run out after a day, a week or a month, or never, and after a number of uses, and be revoked. Opened in a browser, a link shows the server's name and how to join; pasted into the app, it lets someone create an account even when sign-up is closed, or join with an account from another server this one accepts
+- Desktop app: pasting a server's invite link offers Create account even where sign-up is closed
+ The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app
 - The admin console at `/admin`, with its own sign-in: an overview of the server, People, Server settings with the server's own name and icon, Security, and Flaq Connect
 - Signing up from the apps when the server takes new accounts, limited by `SIGN_UPS_PER_HOUR` from each address; Turnstile protects the admin console's sign-in
@@ -40,6 +42,10 @@ version. The format follows
 - Desktop app: a welcome the first time it opens, with three ways to start: an invite link, an account you already have, or a new Flaq account, which it explains first: one account for every server that takes Flaq accounts, kept at Flaq Connect, never your messages, and when you don't need one. A server from an invite that takes Flaq accounts offers to make one first
 - Desktop app: signed in at a Flaq Connect with no server yet, the window guides the next steps: confirm your email, with the email sent again if it didn't come, then join your first server by pasting its invite link. Account settings (your password and signed-in devices) and Use another account are there too, and the rail with App settings stays
 - Flaq can be translated: the desktop app, the Messaging Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. Channel events such as "Ada renamed the channel" and dates, times, numbers and file sizes follow each reader's language too. English is the only language so far; docs/TRANSLATING.md says how to add one
+
+### Changed
+
+- Flaq Connect and Flaq Relay are paused: their images are no longer published, the admin console shows the Flaq Connect page only with `FLAQ_CONNECT=1`, and the desktop app offers no Flaq accounts, finds no server by name and follows no Connect invite links. Their code stays, so they can return. A server at its own domain makes its own invite links instead
 
 ### Fixed
 

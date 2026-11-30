@@ -68,15 +68,24 @@ impl SignIn {
                 tr!("Join a server"),
                 tr!("Paste the invite link you were sent, or type the server's address, such as chat.example.com."),
             ),
-            Purpose::Account => (
+            Purpose::Account if flaq_core::reach::CONNECT => (
                 tr!("Sign in"),
                 tr!("Type your handle, such as @you@flaq.dev, or the address of the server your account is on."),
             ),
+            Purpose::Account => (
+                tr!("Sign in"),
+                tr!(
+                    "Type the address of the server your account is on, such as chat.example.com, or your handle there."
+                ),
+            ),
             Purpose::FlaqAccount => (tr!("Create a Flaq account"), tr!("Flaq Connect could not be reached.")),
-            Purpose::Add if self.moving.is_some() => (
+            Purpose::Add if self.moving.is_some() && flaq_core::reach::CONNECT => (
                 "Flaq".into(),
                 tr!("Your new home's address: a Flaq server that takes new accounts, or a Flaq Connect."),
             ),
+            Purpose::Add if self.moving.is_some() => {
+                ("Flaq".into(), tr!("Your new home's address: a Flaq server that takes new accounts."))
+            }
             Purpose::Add if self.adding => ("Flaq".into(), tr!("Add a server by its address or invite link.")),
             Purpose::Add => ("Flaq".into(), tr!("Enter your server's address or invite link.")),
         }
@@ -202,6 +211,9 @@ impl SignIn {
         if found.info.is_home_only() {
             let host = whereabouts(&found.origin);
             return tr!("Your Flaq account at {host}: sign in once, and join servers with it.", host = host);
+        }
+        if found.info.invite.is_some() {
+            return tr!("You're invited to join, at {host}.", host = whereabouts(&found.origin));
         }
         whereabouts(&found.origin)
     }

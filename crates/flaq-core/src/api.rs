@@ -209,7 +209,10 @@ pub struct Probed {
 }
 
 fn not_flaq() -> ApiError {
-    ApiError::new(tr!("That is not a Flaq server or a Flaq Connect address."))
+    if crate::reach::CONNECT {
+        return ApiError::new(tr!("That is not a Flaq server or a Flaq Connect address."));
+    }
+    ApiError::new(tr!("That is not a Flaq server's address."))
 }
 
 /// Asks an address what it is (docs/CONNECT.md, "The addresses people type").

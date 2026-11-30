@@ -15,7 +15,7 @@ import secrets
 import time
 from pathlib import Path
 
-from flask import Blueprint, current_app, jsonify
+from flask import Blueprint, abort, current_app, jsonify
 
 from . import hiding, serverkey
 from .i18n import _, ngettext
@@ -41,6 +41,17 @@ HOST_RE = re.compile(
 )
 
 bp = Blueprint("connect", __name__, url_prefix="/admin/connect")
+
+
+def offered() -> bool:
+    """Whether the console offers Flaq Connect, paused unless FLAQ_CONNECT=1."""
+    return bool(current_app.config.get("FLAQ_CONNECT"))
+
+
+@bp.before_request
+def _paused():
+    if not offered():
+        abort(404)
 
 
 def b64e(data: bytes) -> str:

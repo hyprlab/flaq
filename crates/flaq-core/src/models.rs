@@ -247,6 +247,11 @@ pub struct ServerInfo {
     /// Whether "Forgot your password?" emails a link from here.
     #[serde(default)]
     pub email_resets: bool,
+    /// The code of the server's own invite link the address came with
+    /// (docs/API.md, invites): it lets a new account in where sign-up is
+    /// closed. The app's, never the server's to say.
+    #[serde(skip)]
+    pub invite: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -282,7 +287,7 @@ impl ServerInfo {
     }
 
     pub fn takes_accounts(&self) -> bool {
-        self.registration == "open"
+        self.registration == "open" || self.invite.is_some()
     }
 
     /// Whether an account from `domain` may join this server.

@@ -110,7 +110,7 @@ def _add_from_elsewhere(data: dict):
     try:
         name, domain = passports.parse_handle(data["handle"])
     except passports.Refused:
-        refuse(_("Give a handle such as @ana@connect.flaq.dev."))
+        refuse(_("Give a handle such as @ana@chat.example.org."))
     if User.query.filter_by(home=domain, home_name=name).first():
         refuse(_("@%(name)s@%(home)s is already here.") % {"name": name, "home": domain}, 409)
     user = User(username=f"{secrets.token_hex(8)}@passport", handle=User.free_handle(name), home=domain)
@@ -156,7 +156,7 @@ def homes():
         found = [h.lower().removeprefix("https://").rstrip("/") for h in str(data["homes"] or "").split()]
         bad = next((h for h in found if not passports.home_ok(h)), None)
         if bad:
-            refuse(_("%(home)s is not a host name, such as connect.flaq.dev.") % {"home": bad})
+            refuse(_("%(home)s is not a host name, such as chat.example.org.") % {"home": bad})
         set_setting("accept_list", " ".join(dict.fromkeys(found)))
     if "may_leave" in data:
         set_setting("accounts_may_leave", "1" if data["may_leave"] else "0")

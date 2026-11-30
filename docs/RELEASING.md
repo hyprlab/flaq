@@ -48,9 +48,11 @@ call it, nothing else. The newest `CHANGELOG.md` section must match it
 | Stable | `main` | `X.Y.Z` | `:X.Y.Z`, `:X.Y`, `:latest` | release, with the AppImage |
 | Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release, with the AppImage |
 
-Every release pushes the same tags to three images: `hyprlab/flaq` (the
-Messaging Server, the gate inside), `hyprlab/flaq-connect` and
-`hyprlab/flaq-relay`.
+Every release pushes its tags to `hyprlab/flaq`, the Messaging Server (the
+gate inside). While Flaq Connect and the relay are paused
+([CONNECT.md](CONNECT.md)), `hyprlab/flaq-connect` and `hyprlab/flaq-relay`
+are pushed only with `WITH_CONNECT=1`; their code is still checked with
+every release.
 
 1. **Work lands on `main`.** Commits stay local until the maintainer says to
    push or ship. Every user-visible change adds a line under `## Unreleased`.
@@ -219,7 +221,7 @@ first time this comes up in a project.
 
 ## Docker images
 
-`tools/publish-image.sh` builds the three images from the tag with `git
+`tools/publish-image.sh` builds the images from the tag with `git
 archive`, not from the working tree, so each image is exactly what was
 released. It pushes
 `linux/amd64` only; set `PLATFORMS=linux/amd64,linux/arm64` once the host's

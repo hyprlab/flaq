@@ -210,7 +210,8 @@ impl FlaqApp {
         let rail = rail(&p, tr!("App settings"), Some(tr!("For every server")))
             .child(self.nav(&p, AppSection::Appearance, cx))
             .child(self.nav(&p, AppSection::Servers, cx))
-            .child(self.nav(&p, AppSection::Connects, cx))
+            // The Connects the app asks, while Flaq Connect is paused: none.
+            .when(flaq_core::reach::CONNECT, |d| d.child(self.nav(&p, AppSection::Connects, cx)))
             .child(div().flex_1())
             .child(self.nav(&p, AppSection::About, cx));
         let body = match section {

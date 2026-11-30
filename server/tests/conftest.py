@@ -45,6 +45,8 @@ def app(tmp_path, monkeypatch):
 
     class TestConfig(flaq.config.Config):
         TESTING = True
+        # Paused in releases, but its code stays tested (docs/CONNECT.md).
+        FLAQ_CONNECT = True
 
     app = flaq.create_app(TestConfig)
     yield app
