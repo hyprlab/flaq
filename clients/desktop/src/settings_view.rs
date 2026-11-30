@@ -34,6 +34,7 @@ impl Settings {
             .children(ACCOUNT.map(|s| self.nav(p, s, cx)))
             .child(div().px(px(10.)).pt(px(16.)).pb(px(4.)).child(label(p, tr!("This server"))))
             .when(self.me.is_admin, |d| d.child(self.nav(p, Section::Overview, cx)))
+            .when(self.can_roles, |d| d.child(self.nav(p, Section::Roles, cx)))
             .child(self.nav(p, Section::Emoji, cx))
     }
 
@@ -278,6 +279,7 @@ impl Settings {
             Section::Notifications => self.notifications(p, cx),
             Section::Emoji => self.emoji_pane(p, cx),
             Section::Overview => self.server_pane(p, cx),
+            Section::Roles => self.roles_pane(p, cx),
             Section::Profile => self.profile(p, cx),
         }
     }

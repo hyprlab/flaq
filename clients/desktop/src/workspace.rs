@@ -94,6 +94,9 @@ pub struct Workspace {
     /// Threads' names, opened: by the thread's first message, with the
     /// sealed name's nonce, to notice a rename.
     pub thread_names: HashMap<i64, (String, String)>,
+    /// The server's roles, and your permissions on it (perms.rs).
+    pub roles: Vec<flaq_core::models::Role>,
+    pub my_perms: Option<i64>,
     /// The sidebar's categories, and those folded away.
     pub categories: Vec<flaq_core::models::Category>,
     pub collapsed: HashSet<i64>,
@@ -183,6 +186,8 @@ impl Workspace {
             post_title,
             clear_title: false,
             thread_names: HashMap::new(),
+            roles: Vec::new(),
+            my_perms: None,
             categories: Vec::new(),
             collapsed: HashSet::new(),
             _tasks: Vec::new(),
@@ -222,6 +227,8 @@ impl Workspace {
         self.presence = boot.presence.active.into_iter().collect();
         self.saved = boot.saved_ids.into_iter().collect();
         self.categories = boot.categories;
+        self.roles = boot.roles;
+        self.my_perms = boot.permissions;
         self.take_custom_emoji(boot.custom_emoji, cx);
     }
 
@@ -454,7 +461,11 @@ impl Workspace {
         let name = crate::servers::label(&self.server, self.client.server());
         let view = cx.new(|cx| Settings::new(client, name, me, window, cx));
         let own = self.server.name.clone();
-        view.update(cx, |s, cx| s.server_name_is(&own, window, cx));
+        let (people, can_roles) = (self.users.values().cloned().collect(), self.can(None, "manage_roles"));
+        view.update(cx, |s, cx| {
+            s.server_name_is(&own, window, cx);
+            (s.people, s.can_roles) = (people, can_roles);
+        });
         self.show_account_view(view, window, cx);
     }
 

@@ -58,9 +58,15 @@ pub fn channel_icon(c: &Conversation) -> &'static str {
         "announcement" => "announce",
         "forum" => "forum",
         "media" => "image",
-        _ if c.kind == "private" => "lock",
+        _ if is_private(c) => "lock",
         _ => "hash",
     }
+}
+
+/// Hidden from a role (as from @everyone), so only some see it.
+pub fn is_private(c: &Conversation) -> bool {
+    let view = flaq_core::roles::bit("view_channel");
+    c.kind == "private" || c.overwrites.iter().any(|o| o.role_id.is_some() && o.deny & view != 0)
 }
 
 impl Workspace {
@@ -135,7 +141,7 @@ impl Workspace {
     fn loose_header(&self, cx: &mut Context<Self>) -> gpui_kit::Stateful<Div> {
         let p = palette(cx);
         header_row(label(&p, tr!("Channels"))).id("channels-header").child(self.add_button(&p, None, cx)).when(
-            self.me.is_admin,
+            self.can(None, "manage_channels"),
             |d| {
                 d.on_mouse_down(
                     MouseButton::Right,
@@ -157,7 +163,7 @@ impl Workspace {
 
     fn category_header(&self, c: &Category, folded: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let p = palette(cx);
-        let (id, admin) = (c.id, self.me.is_admin);
+        let (id, admin) = (c.id, self.can(None, "manage_channels"));
         let title = div()
             .id(("category", id as u64))
             .flex()
@@ -200,7 +206,7 @@ impl Workspace {
 
     /// A channel's row, which an admin can drag, and drop another on.
     fn draggable(&self, row: gpui_kit::Stateful<Div>, c: &Conversation, cx: &mut Context<Self>) -> AnyElement {
-        if !self.me.is_admin {
+        if !self.can(None, "manage_channels") {
             return row.into_any_element();
         }
         let (id, category) = (c.id, c.category_id.filter(|id| self.category(*id).is_some()));

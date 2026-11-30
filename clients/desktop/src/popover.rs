@@ -113,6 +113,8 @@ impl Workspace {
         let readable = row.is_some_and(|r| matches!(r.body, Body::Text { .. }));
         let mine = m.user_id == Some(self.me.id);
         let saved = self.saved.contains(&m.id);
+        let conv = self.convs.get(&m.conversation_id);
+        let can_pin = self.can(conv, "pin_messages") || self.can(conv, "manage_messages");
         let quick = div().flex().gap(px(4.)).p(px(4.)).children(QUICK.iter().take(5).map(|e| {
             let (emoji, id) = (e.to_string(), m.id);
             clickable(div().id(SharedString::from(format!("quick-{e}"))), p.hover)
@@ -166,10 +168,12 @@ impl Workspace {
                 let reply = item("m-thread", "message", tr!("Reply in Thread"), false).on_click(act(Action::Reply, m));
                 d.when(m.thread.as_ref().is_none_or(|t| t.name.is_none()), |d| d.child(start)).child(reply)
             })
-            .child(
-                item("m-pin", if m.pinned { "unpin" } else { "pin" }, pin_label(m.pinned), false)
-                    .on_click(act(Action::Pin, m)),
-            )
+            .when(can_pin, |d| {
+                d.child(
+                    item("m-pin", if m.pinned { "unpin" } else { "pin" }, pin_label(m.pinned), false)
+                        .on_click(act(Action::Pin, m)),
+                )
+            })
             .child(
                 item("m-save", if saved { "bookmark-filled" } else { "bookmark" }, save_label(saved), false)
                     .on_click(act(Action::Save, m)),
@@ -188,7 +192,7 @@ impl Workspace {
                     this.close_popover(cx);
                 },
             )))
-            .when(mine || self.me.is_admin, |d| {
+            .when(mine || self.can(self.convs.get(&m.conversation_id), "manage_messages"), |d| {
                 d.child(menu_separator(p))
                     .child(item("m-delete", "delete", tr!("Delete Message"), true).on_click(act(Action::Delete, m)))
             })

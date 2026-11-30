@@ -31,6 +31,7 @@ pub enum Section {
     Account,
     Devices,
     Overview,
+    Roles,
     Emoji,
 }
 
@@ -48,6 +49,7 @@ impl Section {
             Section::Account => (tr_noop!("Account"), "key", true),
             Section::Devices => (tr_noop!("Devices"), "devices", true),
             Section::Overview => (tr_noop!("Overview"), "settings", true),
+            Section::Roles => (tr_noop!("Roles"), "people", true),
             Section::Emoji => (tr_noop!("Emoji"), "emoji", true),
         }
     }
@@ -76,6 +78,14 @@ pub struct Settings {
     pub emoji_name: Entity<InputState>,
     /// Overview (admins): the server's name.
     pub server_name: Entity<InputState>,
+    /// Roles (Manage Roles): the server's roles once fetched, the one open,
+    /// its tab and name, everyone on the server, and whether you may.
+    pub roles: Option<Vec<flaq_core::models::Role>>,
+    pub role_open: Option<i64>,
+    pub role_tab: crate::settings_roles::RoleTab,
+    pub role_name: Entity<InputState>,
+    pub people: Vec<User>,
+    pub can_roles: bool,
     /// Account: the current password, the new one, and the new one again.
     pub passwords: [Entity<InputState>; 3],
     pub busy: bool,
@@ -93,12 +103,13 @@ impl Settings {
             let value = value.to_owned();
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).default_value(value))
         };
-        let (name, handle, title, emoji_name, server_name) = (
+        let (name, handle, title, emoji_name, server_name, role_name) = (
             input(&me.name, String::new()),
             input(&me.handle, String::new()),
             input(&me.title, tr!("A few words about you")),
             input("", tr!("party_parrot")),
             input(&server_label, String::new()),
+            input("", String::new()),
         );
         let passwords = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx).masked(true)));
         let focus = cx.focus_handle();
@@ -116,6 +127,12 @@ impl Settings {
             emoji: None,
             emoji_name,
             server_name,
+            roles: None,
+            role_open: None,
+            role_tab: Default::default(),
+            role_name,
+            people: Vec::new(),
+            can_roles: false,
             passwords,
             busy: false,
             error: None,
@@ -138,6 +155,9 @@ impl Settings {
         }
         if section == Section::Emoji {
             self.load_emoji(cx);
+        }
+        if section == Section::Roles {
+            self.load_roles(cx);
         }
         cx.notify();
     }

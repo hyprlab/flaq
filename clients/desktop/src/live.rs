@@ -86,6 +86,7 @@ impl Workspace {
             "typing" => self.on_typing(e, cx),
             "emoji.changed" => self.reload_custom_emoji(cx),
             "layout.changed" => self.reload_layout(cx),
+            "roles.changed" => self.reload_roles(cx),
             "server.updated" => {
                 if let Some(server) = parse(&e["server"]) {
                     self.take_server(server, cx);

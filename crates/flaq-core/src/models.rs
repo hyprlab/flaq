@@ -26,6 +26,8 @@ pub struct User {
     pub title: String,
     pub is_admin: bool,
     pub is_active: bool,
+    /// The roles they hold (docs/API.md#roles).
+    pub role_ids: Vec<i64>,
     /// At a Connect that is a home: whether the email address is confirmed,
     /// which joining servers waits for. A server doesn't say.
     pub confirmed: Option<bool>,
@@ -90,6 +92,36 @@ pub struct Conversation {
     pub channel_type: String,
     /// A forum's tags.
     pub forum_tags: Vec<ForumTag>,
+    /// What you may do in it, as bits (docs/API.md#roles); none from a
+    /// server older than roles.
+    pub permissions: Option<i64>,
+    pub overwrites: Vec<Overwrite>,
+}
+
+/// A role (docs/API.md#roles).
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Role {
+    pub id: i64,
+    pub name: String,
+    /// 0xRRGGBB; 0 for none.
+    pub color: i64,
+    pub position: i64,
+    pub hoist: bool,
+    pub mentionable: bool,
+    pub permissions: i64,
+    /// @everyone, which everyone holds.
+    pub everyone: bool,
+}
+
+/// What a category or channel allows and denies a role, or one person.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Overwrite {
+    pub role_id: Option<i64>,
+    pub user_id: Option<i64>,
+    pub allow: i64,
+    pub deny: i64,
 }
 
 /// A named group of channels in the sidebar.
@@ -246,6 +278,9 @@ pub struct Bootstrap {
     pub limits: Value,
     pub custom_emoji: Vec<CustomEmoji>,
     pub categories: Vec<Category>,
+    pub roles: Vec<Role>,
+    /// Your permissions on the server; none from a server older than roles.
+    pub permissions: Option<i64>,
 }
 
 /// A thread (GET /api/v1/messages/<id>/replies).

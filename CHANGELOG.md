@@ -32,6 +32,7 @@ version. The format follows
 - Desktop app: forum channels list their posts as cards, with their tags, first lines and replies, and media channels as a grid of pictures; a new post is written at the top with its title and tags, and opens beside the list
 - Desktop app: admins change the server's name and icon in Account settings > Overview, and every app shows the change at once
 - Roles and permissions as Discord has them: roles with colors, an order and a set of permissions, given to people, and overwrites on a category or channel for a role or one person. A private channel is now a channel hidden from @everyone
+- Desktop app: Account settings > Roles, for whoever may manage them: roles' names, colors, permissions and holders, and names drawn in their highest role's color; a channel's settings > Permissions sets it private or not, and what each role or person may do there
 - Desktop app: custom emoji, drawn as pictures in messages and reactions, large in a message of nothing else, and in the emoji picker; added and removed in Account settings > Emoji. Standard shortcodes such as `:tada:` show their emoji
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app

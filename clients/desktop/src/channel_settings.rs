@@ -17,23 +17,47 @@ use crate::palette::{Palette, palette};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::ui::{clickable, field, ghost, label, primary_button};
 
+/// The channel settings' sections.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ChannelSection {
+    Overview,
+    Permissions,
+}
+
 pub struct ChannelSettings {
-    client: Client,
-    conv: Conversation,
+    pub(crate) client: Client,
+    pub(crate) conv: Conversation,
+    section: ChannelSection,
+    /// Permissions (channel_perms.rs): the roles and people to name, you,
+    /// the channel's overwrites as they stand, the one open, and whether you
+    /// may change them.
+    pub(crate) roles: Vec<flaq_core::models::Role>,
+    pub(crate) people: Vec<flaq_core::models::User>,
+    pub(crate) me: i64,
+    pub(crate) overwrites: Vec<flaq_core::models::Overwrite>,
+    pub(crate) perm_target: Option<crate::channel_perms::Target>,
+    can_roles: bool,
     /// Its owner, or an admin: may rename and archive it.
     manage: bool,
     name: Entity<InputState>,
     topic: Entity<InputState>,
     purpose: Entity<InputState>,
     busy: bool,
-    error: Option<String>,
+    pub(crate) error: Option<String>,
     focus: FocusHandle,
 }
 
 impl EventEmitter<DialogEvent> for ChannelSettings {}
 
 impl ChannelSettings {
-    pub fn new(client: Client, conv: Conversation, manage: bool, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        client: Client,
+        conv: Conversation,
+        (manage, can_roles): (bool, bool),
+        names: crate::channel_perms::Names,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let mut input = |value: Option<&str>, placeholder: String| {
             let value = value.unwrap_or_default().to_owned();
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).default_value(value))
@@ -45,7 +69,25 @@ impl ChannelSettings {
         );
         let focus = cx.focus_handle();
         focus.focus(window, cx);
-        Self { client, conv, manage, name, topic, purpose, busy: false, error: None, focus }
+        let overwrites = conv.overwrites.clone();
+        Self {
+            client,
+            conv,
+            section: ChannelSection::Overview,
+            roles: names.roles,
+            people: names.people,
+            me: names.me,
+            overwrites,
+            perm_target: None,
+            can_roles,
+            manage,
+            name,
+            topic,
+            purpose,
+            busy: false,
+            error: None,
+            focus,
+        }
     }
 
     fn patch(&mut self, body: Value, then_close: bool, cx: &mut Context<Self>) {
@@ -143,10 +185,23 @@ impl Render for ChannelSettings {
         let close = move |_: &mut Window, cx: &mut gpui_kit::App| {
             let _ = this.update(cx, |_, cx| cx.emit(DialogEvent::Close));
         };
-        let overview = clickable(nav_row(&p, tr_noop!("Overview"), "settings", true), p.hover);
-        let rail = rail(&p, format!("#{}", self.conv.name), Some(tr!("Channel settings"))).child(overview);
-        let body = self.overview(&p, cx);
-        let pane = Pane { title: tr!("Overview"), error: self.error.clone(), body };
+        let section = self.section;
+        let nav = |which: ChannelSection, text: &'static str, glyph: &'static str, cx: &mut Context<Self>| {
+            clickable(nav_row(&p, text, glyph, section == which), p.hover).on_click(cx.listener(
+                move |this, _, _, cx| {
+                    this.section = which;
+                    cx.notify();
+                },
+            ))
+        };
+        let rail = rail(&p, format!("#{}", self.conv.name), Some(tr!("Channel settings")))
+            .child(nav(ChannelSection::Overview, tr_noop!("Overview"), "settings", cx))
+            .when(self.can_roles, |d| d.child(nav(ChannelSection::Permissions, tr_noop!("Permissions"), "lock", cx)));
+        let (title, body) = match section {
+            ChannelSection::Permissions => (tr!("Permissions"), self.permissions_pane(&p, cx)),
+            ChannelSection::Overview => (tr!("Overview"), self.overview(&p, cx)),
+        };
+        let pane = Pane { title, error: self.error.clone(), body };
         card(&p, "channel-settings", rail, pane, &self.focus, close)
     }
 }

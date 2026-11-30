@@ -120,7 +120,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
             div()
                 .text_size(px(15.))
                 .font_weight(FontWeight::BOLD)
-                .text_color(p.ink)
+                .text_color(ws.name_color(sender).unwrap_or(p.ink))
                 .child(ws.user(sender).map_or_else(|| tr!("Someone"), |u| u.display_name.clone())),
         )
         .child(div().text_size(px(12.)).text_color(p.faint).child(when));

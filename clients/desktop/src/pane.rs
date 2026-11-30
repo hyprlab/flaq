@@ -225,10 +225,11 @@ impl Workspace {
     /// post there, why not.
     fn composer_or_notice(&self, p: &crate::palette::Palette) -> gpui_kit::AnyElement {
         let conv = self.active.and_then(|id| self.convs.get(&id));
-        let closed = conv.is_some_and(|c| c.channel_type() == "announcement" && !self.can_manage(c));
+        let closed = conv.is_some_and(|c| !self.can(Some(c), "send_messages"));
         if !closed {
             return self.composer.clone().into_any_element();
         }
+        let announcing = conv.is_some_and(|c| c.channel_type() == "announcement");
         div()
             .flex()
             .items_center()
@@ -241,8 +242,12 @@ impl Workspace {
             .border_color(p.line)
             .text_size(px(14.))
             .text_color(p.muted)
-            .child(icon("announce", 18., p.muted))
-            .child(tr!("Only this channel's owner and admins post here. Reply to a post in its thread."))
+            .child(icon(if announcing { "announce" } else { "lock" }, 18., p.muted))
+            .child(if announcing {
+                tr!("Only some people post here. Reply to a post in its thread.")
+            } else {
+                tr!("You don't have permission to post in this channel.")
+            })
             .into_any_element()
     }
 }

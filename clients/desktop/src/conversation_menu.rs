@@ -71,15 +71,21 @@ fn mute_label(channel: bool, muted: bool) -> String {
 }
 
 impl Workspace {
-    /// Its owner, or an admin: may rename, archive and remove members.
+    /// May rename, archive and arrange it: Manage Channels there, or its owner.
     pub fn can_manage(&self, c: &Conversation) -> bool {
-        self.me.is_admin || c.membership.as_ref().is_some_and(|m| m.role == "owner")
+        self.can(Some(c), "manage_channels") || c.membership.as_ref().is_some_and(|m| m.role == "owner")
     }
 
     pub fn open_channel_settings(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = self.convs.get(&conv_id).cloned() else { return };
-        let (client, manage) = (self.client.clone(), self.can_manage(&c));
-        let view = cx.new(|cx| ChannelSettings::new(client, c, manage, window, cx));
+        let (client, manage, can_roles) =
+            (self.client.clone(), self.can_manage(&c), self.can(Some(&c), "manage_roles"));
+        let names = crate::channel_perms::Names {
+            roles: self.roles.clone(),
+            people: self.users.values().cloned().collect(),
+            me: self.me.id,
+        };
+        let view = cx.new(|cx| ChannelSettings::new(client, c, (manage, can_roles), names, window, cx));
         self.show_dialog(view, window, cx);
     }
 

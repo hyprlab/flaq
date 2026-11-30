@@ -140,7 +140,13 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   (`settings_emoji.rs`), added from an image and removed by whoever added
   one or an admin; and for an admin, the server's Overview
   (`settings_server.rs`): its name and icon, which every app hears of
-  (`server.updated`).
+  (`server.updated`); and for whoever may manage roles, Roles
+  (`settings_roles.rs`): each role's name, color, permissions and holders.
+  What the app offers follows the permissions the server sends with each
+  conversation (`perms.rs`); names take their highest role's color. A
+  channel's settings > Permissions (`channel_perms.rs`) makes it private or
+  not and sets, for each role or person, every permission to allow, deny or
+  their roles'.
 - For an admin, Server admin opens the admin console in the browser, already
   signed in (`POST /api/v1/admin/session`).
 - Trusting keys (docs/ENCRYPTION.md#trusting-keys): flaq-core's `trust`
