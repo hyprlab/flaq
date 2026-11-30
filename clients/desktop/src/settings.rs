@@ -20,6 +20,8 @@ pub enum SettingsEvent {
     Saved(Box<User>),
     /// A new password: the new key for the list of the account's servers.
     ListKey(String),
+    /// The server's new name or icon (an admin's change).
+    Server(Box<flaq_core::models::ServerInfo>),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -28,6 +30,7 @@ pub enum Section {
     Notifications,
     Account,
     Devices,
+    Overview,
     Emoji,
 }
 
@@ -44,6 +47,7 @@ impl Section {
             Section::Notifications => (tr_noop!("Notifications"), "bell", true),
             Section::Account => (tr_noop!("Account"), "key", true),
             Section::Devices => (tr_noop!("Devices"), "devices", true),
+            Section::Overview => (tr_noop!("Overview"), "settings", true),
             Section::Emoji => (tr_noop!("Emoji"), "emoji", true),
         }
     }
@@ -70,6 +74,8 @@ pub struct Settings {
     /// Emoji: the server's own, once fetched, and the name for a new one.
     pub emoji: Option<Vec<flaq_core::models::CustomEmoji>>,
     pub emoji_name: Entity<InputState>,
+    /// Overview (admins): the server's name.
+    pub server_name: Entity<InputState>,
     /// Account: the current password, the new one, and the new one again.
     pub passwords: [Entity<InputState>; 3],
     pub busy: bool,
@@ -87,11 +93,12 @@ impl Settings {
             let value = value.to_owned();
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).default_value(value))
         };
-        let (name, handle, title, emoji_name) = (
+        let (name, handle, title, emoji_name, server_name) = (
             input(&me.name, String::new()),
             input(&me.handle, String::new()),
             input(&me.title, tr!("A few words about you")),
             input("", tr!("party_parrot")),
+            input(&server_label, String::new()),
         );
         let passwords = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx).masked(true)));
         let focus = cx.focus_handle();
@@ -108,6 +115,7 @@ impl Settings {
             devices: None,
             emoji: None,
             emoji_name,
+            server_name,
             passwords,
             busy: false,
             error: None,

@@ -177,6 +177,29 @@ pub async fn remove_emoji(client: &Client, name: &str) -> ApiResult<()> {
     client.act(crate::api::Method::DELETE, &format!("/api/v1/emoji/{name}"), None).await
 }
 
+#[derive(serde::Deserialize)]
+struct ServerReply {
+    server: crate::models::ServerInfo,
+}
+
+/// Renames the server (an admin's): everyone sees it in the rail.
+pub async fn rename_server(client: &Client, name: &str) -> ApiResult<crate::models::ServerInfo> {
+    let body = serde_json::json!({"name": name});
+    Ok(client.call::<ServerReply>(crate::api::Method::POST, "/admin/server/name", Some(&body)).await?.server)
+}
+
+/// Sets the server's icon from an image file's bytes, or removes it.
+pub async fn set_server_icon(client: &Client, image: Option<Vec<u8>>) -> ApiResult<crate::models::ServerInfo> {
+    let reply: ServerReply = match image {
+        Some(data) => {
+            let part = reqwest::multipart::Part::bytes(data).file_name("icon");
+            client.upload("/admin/server/icon", reqwest::multipart::Form::new().part("file", part)).await?
+        }
+        None => client.call(crate::api::Method::DELETE, "/admin/server/icon", None).await?,
+    };
+    Ok(reply.server)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

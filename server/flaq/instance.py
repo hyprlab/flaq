@@ -9,7 +9,7 @@ from pathlib import Path
 
 from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
 
-from . import home, joining, mail, serverkey
+from . import events, home, joining, mail, serverkey
 from .auth import registration_open
 from .i18n import _, ngettext
 from .models import get_setting, int_setting, set_setting
@@ -85,7 +85,7 @@ def rename():
             % {"n": MAX_SERVER_NAME}
         )
     set_setting("server_name", name)
-    return jsonify(server=server_json())
+    return _changed()
 
 
 @bp.route("/admin/server/icon", methods=["POST", "DELETE"])
@@ -99,4 +99,11 @@ def set_icon():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(image)
     set_setting("server_icon_version", str(int_setting("server_icon_version", 0) + 1))
-    return jsonify(server=server_json())
+    return _changed()
+
+
+def _changed():
+    """Every app hears the server's new name or icon (server.updated)."""
+    data = server_json()
+    events.publish(None, {"type": "server.updated", "server": data})
+    return jsonify(server=data)

@@ -138,7 +138,9 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   one, and your other apps are signed out), and the apps signed in to your
   account (signing one out); Notifications; and the server's Emoji
   (`settings_emoji.rs`), added from an image and removed by whoever added
-  one or an admin.
+  one or an admin; and for an admin, the server's Overview
+  (`settings_server.rs`): its name and icon, which every app hears of
+  (`server.updated`).
 - For an admin, Server admin opens the admin console in the browser, already
   signed in (`POST /api/v1/admin/session`).
 - Trusting keys (docs/ENCRYPTION.md#trusting-keys): flaq-core's `trust`

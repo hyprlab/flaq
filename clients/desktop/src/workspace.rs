@@ -248,6 +248,15 @@ impl Workspace {
         .detach();
     }
 
+    /// The server's own name and icon, as it now has them.
+    pub fn take_server(&mut self, server: ServerInfo, cx: &mut Context<Self>) {
+        if server.icon_url != self.server.icon_url {
+            self.load_icon(server.icon_url.clone(), cx);
+        }
+        self.server = server;
+        cx.notify();
+    }
+
     /// The admin console in the browser, signed in already where the server
     /// can hand the app a link for that.
     pub fn open_admin(&mut self, cx: &mut Context<Self>) {
@@ -444,6 +453,8 @@ impl Workspace {
         let (client, me) = (self.client.clone(), self.me.clone());
         let name = crate::servers::label(&self.server, self.client.server());
         let view = cx.new(|cx| Settings::new(client, name, me, window, cx));
+        let own = self.server.name.clone();
+        view.update(cx, |s, cx| s.server_name_is(&own, window, cx));
         self.show_account_view(view, window, cx);
     }
 
@@ -468,6 +479,7 @@ impl Workspace {
                 cx.notify();
             }
             SettingsEvent::ListKey(listk) => cx.emit(HomeKey(listk.clone())),
+            SettingsEvent::Server(server) => this.take_server((**server).clone(), cx),
         });
         self.overlay = Some((view.into(), sub));
         cx.notify();

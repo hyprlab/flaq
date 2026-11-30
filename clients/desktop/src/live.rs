@@ -86,6 +86,11 @@ impl Workspace {
             "typing" => self.on_typing(e, cx),
             "emoji.changed" => self.reload_custom_emoji(cx),
             "layout.changed" => self.reload_layout(cx),
+            "server.updated" => {
+                if let Some(server) = parse(&e["server"]) {
+                    self.take_server(server, cx);
+                }
+            }
             "keys.needed" => self.share_soon(cx),
             "conversation.epoch" => self.keyring.note_epoch(id("conversation_id"), id("epoch")),
             "conversation.rotate" => self.keyring.note_rotate(id("conversation_id")),

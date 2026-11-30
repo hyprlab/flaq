@@ -30,6 +30,7 @@ version. The format follows
 - Kinds of channel: text, announcement (only its owner and admins post, everyone replies in threads), forum and media, chosen when making one; each shows its own icon
 - Threads as Discord has them: a name, sealed so the server never reads it, a card under the message that starts one, a Threads list in a channel's bar with the archived ones apart, and archiving by hand or after an hour, a day, three days or a week without a reply; a reply brings it back
 - Desktop app: forum channels list their posts as cards, with their tags, first lines and replies, and media channels as a grid of pictures; a new post is written at the top with its title and tags, and opens beside the list
+- Desktop app: admins change the server's name and icon in Account settings > Overview, and every app shows the change at once
 - Desktop app: custom emoji, drawn as pictures in messages and reactions, large in a message of nothing else, and in the emoji picker; added and removed in Account settings > Emoji. Standard shortcodes such as `:tada:` show their emoji
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app

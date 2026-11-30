@@ -52,6 +52,7 @@ mod servers;
 mod settings;
 mod settings_emoji;
 mod settings_frame;
+mod settings_server;
 mod settings_view;
 mod sidebar;
 mod sign_in;

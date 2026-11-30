@@ -172,7 +172,7 @@ screen:
 | `categories` | `[{"id", "name", "position"}]`: the sidebar's categories, in order |
 | `commands` | The slash commands, for autocomplete |
 | `limits` | `{"upload_mb": 1024}` |
-| `server` | The server's own name, icon and id: `{name, icon_url, id, registration}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console |
+| `server` | The server's own name, icon and id: `{name, icon_url, id, registration}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console, or by an admin's app with `POST /admin/server/name` `{name}` and `POST`/`DELETE /admin/server/icon` (multipart `file`) |
 
 Then open the socket ([Events](#events)). After a reconnect, fetch
 `GET /api/v1/conversations` again and reload whatever is on screen.
@@ -407,6 +407,7 @@ a ping of your own or ignore it.
 | `presence` | `user_id`, `presence` (`active` or `away`) |
 | `user.updated` | `user` |
 | `emoji.changed` | Custom emoji were added or removed: fetch them again |
+| `server.updated` | `server`: the server's new name or icon |
 | `layout.changed` | Categories or the order of channels changed: fetch `GET /api/v1/layout` |
 | `keys.added` | `conversation_id`, `epoch`, `envelope`: a key for you, from a rotation or another member sharing |
 | `keys.needed` | Someone lacks keys your app may hold: ask `GET /api/v1/keys/requests` |
