@@ -64,7 +64,12 @@ impl Accounts {
 /// The app's config directory, where everything it keeps lives. On Windows
 /// it is the local one, never the roaming one a network may copy elsewhere:
 /// the keys in it belong to this computer. Elsewhere the two are the same.
+/// `FLAQ_CONFIG_DIR` puts it elsewhere, for a copy run apart from the
+/// person's own (tools/desktop-shots.py).
 pub fn config_dir() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("FLAQ_CONFIG_DIR").filter(|d| !d.is_empty()) {
+        return Some(PathBuf::from(dir));
+    }
     Some(directories::ProjectDirs::from("org", "Hyprlab", "Flaq")?.config_local_dir().to_path_buf())
 }
 

@@ -28,8 +28,16 @@ struct Piece {
     text: String,
     run: TextRun,
     link: Option<String>,
-    /// A custom emoji drawn in place of `text`.
-    picture: Option<String>,
+    /// An emoji drawn in place of `text`.
+    picture: Option<Picture>,
+}
+
+#[derive(Clone)]
+enum Picture {
+    /// A standard emoji, by its name in the pack (emoji.rs).
+    Emoji(String),
+    /// A custom emoji, by its picture's full address (pictures.rs).
+    Custom(String),
 }
 
 impl Piece {
@@ -87,7 +95,7 @@ fn piece(span: &Span, names: &Names, p: &Palette, mono: &SharedString) -> Piece 
                 Some(e) => e.to_owned(),
                 None => format!(":{name}:"),
             };
-            let picture = names.emoji.get(name).cloned();
+            let picture = names.emoji.get(name).cloned().map(Picture::Custom);
             Piece { picture, ..Piece::new(text.clone(), run(text.len(), f, p.ink)) }
         }
     };
@@ -97,26 +105,58 @@ fn piece(span: &Span, names: &Names, p: &Palette, mono: &SharedString) -> Piece 
     out
 }
 
-/// A line with custom emoji in it: its words and pictures laid out one by
-/// one, wrapping between words. A line of nothing but emoji draws them
-/// large, as Discord does.
-fn with_pictures(pieces: Vec<Piece>, cx: &App) -> AnyElement {
-    let only_emoji = pieces.iter().all(|p| p.picture.is_some() || p.text.trim().is_empty());
-    let size = if only_emoji { 48. } else { 22. };
-    let mut out = div().flex().flex_wrap().items_center();
+/// The pieces again, each emoji in their text its own piece with its picture.
+fn with_emoji(pieces: Vec<Piece>) -> Vec<Piece> {
+    let mut out = Vec::with_capacity(pieces.len());
     for piece in pieces {
-        if let Some(url) = piece.picture {
-            out = out.child(crate::emoji::custom(&url, size, cx).mx(px(1.)));
+        if piece.picture.is_some() {
+            out.push(piece);
             continue;
         }
-        // Each word keeps its run, with the space after it, so lines break between words.
-        for word in piece.text.split_inclusive(' ') {
-            // A space at a word's end would be dropped at the wrap: kept as a no-break one.
-            let shown = word.replace(' ', "\u{a0}");
-            let run = TextRun { len: shown.len(), ..piece.run.clone() };
-            let runs = crate::emoji::with_emoji_font(&shown, vec![run]);
-            let text = StyledText::new(shown).with_runs(runs);
-            out = out.child(div().whitespace_nowrap().child(text));
+        for part in crate::emoji::parts(&piece.text) {
+            let (text, picture) = match part {
+                crate::emoji::Part::Text(t) => (t, None),
+                crate::emoji::Part::Emoji(name) => (String::new(), Some(Picture::Emoji(name))),
+            };
+            let run = TextRun { len: text.len(), ..piece.run.clone() };
+            out.push(Piece { text, run, link: piece.link.clone(), picture });
+        }
+    }
+    out
+}
+
+/// Discord draws a message of nothing but emoji, up to this many, large.
+const JUMBO: usize = 27;
+
+/// A line with emoji in it: its words and pictures laid out one by one,
+/// wrapping between words. A line of nothing but emoji draws them large.
+fn with_pictures(id: ElementId, pieces: Vec<Piece>, cx: &App) -> AnyElement {
+    let pictures = pieces.iter().filter(|p| p.picture.is_some()).count();
+    let only_emoji = pictures <= JUMBO && pieces.iter().all(|p| p.picture.is_some() || p.text.trim().is_empty());
+    let size = if only_emoji { 48. } else { 22. };
+    let mut out = div().flex().flex_wrap().items_center();
+    for (n, piece) in pieces.into_iter().enumerate() {
+        match piece.picture {
+            Some(Picture::Emoji(name)) => out = out.child(crate::emoji::picture(&name, size).mx(px(1.))),
+            Some(Picture::Custom(url)) => out = out.child(crate::emoji::custom(&url, size, cx).mx(px(1.))),
+            None => {
+                // Each word keeps its run, with the space after it, so lines break between words.
+                for (w, word) in piece.text.split_inclusive(' ').enumerate() {
+                    // A space at a word's end would be dropped at the wrap: kept as a no-break one.
+                    let shown = word.replace(' ', "\u{a0}");
+                    let run = TextRun { len: shown.len(), ..piece.run.clone() };
+                    let text = StyledText::new(shown).with_runs(vec![run]);
+                    let word = div().whitespace_nowrap().child(text);
+                    out = out.child(match piece.link.clone() {
+                        Some(url) => word
+                            .id(ElementId::Name(format!("{id}-{n}-{w}").into()))
+                            .cursor_pointer()
+                            .on_click(move |_, window, cx| crate::links::open(&url, window, cx))
+                            .into_any_element(),
+                        None => word.into_any_element(),
+                    });
+                }
+            }
         }
     }
     out.into_any_element()
@@ -127,8 +167,9 @@ fn line(id: ElementId, spans: &Line, names: &Names, p: &Palette, mono: &SharedSt
     if pieces.is_empty() {
         return div().h(px(22.5)).into_any_element();
     }
+    let pieces = with_emoji(pieces);
     if pieces.iter().any(|p| p.picture.is_some()) {
-        return with_pictures(pieces, cx);
+        return with_pictures(id, pieces, cx);
     }
     let mut text = String::new();
     let (mut runs, mut links, mut ranges) = (Vec::new(), Vec::new(), Vec::new());
@@ -140,7 +181,6 @@ fn line(id: ElementId, spans: &Line, names: &Names, p: &Palette, mono: &SharedSt
         text.push_str(&piece.text);
         runs.push(piece.run);
     }
-    let runs = crate::emoji::with_emoji_font(&text, runs);
     let styled = StyledText::new(text).with_runs(runs);
     if ranges.is_empty() {
         return div().child(styled).into_any_element();

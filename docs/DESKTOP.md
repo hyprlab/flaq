@@ -147,14 +147,23 @@ Controls for what isn't built yet are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet
 (`ui::unbuilt`); a working control goes through `ui::clickable`.
 
-**Emoji** come from the app's own font, `assets/fonts/FlaqEmoji.ttf`: Noto
-Color Emoji in its color-bitmap form, renamed "Flaq Emoji" by
-`dev/emoji-font.py`. `emoji.rs` gives that family to every emoji in text
-(flaq-core's `emoji::ranges` finds them), so a system emoji font GPUI can't
-paint, such as Fedora's COLRv1 Noto Color Emoji, never stands in. Two quirks
-of GPUI's text system shape the font: it won't make a font a run's primary
-font without an "m" glyph (the script maps "m" to the space), and it paints
-in color only a font whose PostScript name is "NotoColorEmoji" (kept).
+**Emoji** are pictures, not a font: GPUI paints color-bitmap fonts on Linux
+but only COLR fonts on Windows, so no one emoji font draws on both, and a
+picture looks the same on each. `assets/emoji.pack` holds Noto Color Emoji's,
+64 pixels wide, made by `dev/emoji-images.py`; `emoji.rs` cuts text into
+words and emoji (flaq-core's `emoji::ranges` finds them) and draws each from
+the pack, as `rich.rs` draws a custom emoji. An emoji the pack lacks is left
+to the system's font.
+
+**The same on Linux and Windows.** `tools/desktop-shots.py` builds the app
+on saginaw and the Windows laptop, runs both against one seeded server at
+the same size and scale (125%, the laptop's), steps through a set of
+scenes, and compares the screenshots: every pixel, and after shrinking
+both, which ignores the fraction of a pixel by which the two systems' text
+rasterizers place letters. Each phase of work adds its scenes. Xvfb has no
+window manager, so on Linux there the app falls back to the system's frame
+and draws no window controls; the tool leaves that corner out, and the frame
+is checked under GNOME by hand.
 
 ## Layout
 

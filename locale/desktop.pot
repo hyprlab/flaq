@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 21:08+0000\n"
+"POT-Creation-Date: 2026-11-30 22:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -835,12 +835,12 @@ msgid "Insert an emoji"
 msgstr ""
 
 #. a mention of someone this app doesn't know, after an @.
-#: clients/desktop/src/rich.rs:76
+#: clients/desktop/src/rich.rs:84
 msgid "someone"
 msgstr ""
 
 #. a link to a channel you can't see, after a #, written as a channel's name is.
-#: clients/desktop/src/rich.rs:81
+#: clients/desktop/src/rich.rs:89
 msgid "private-channel"
 msgstr ""
 
@@ -1463,16 +1463,16 @@ msgstr ""
 msgid "Not in the desktop app yet"
 msgstr ""
 
-#: clients/desktop/src/viewer.rs:189
+#: clients/desktop/src/viewer.rs:187
 #, python-brace-format
 msgid "{at} of {count}"
 msgstr ""
 
-#: clients/desktop/src/viewer.rs:192
+#: clients/desktop/src/viewer.rs:193
 msgid "Open in another app"
 msgstr ""
 
-#: clients/desktop/src/viewer.rs:195
+#: clients/desktop/src/viewer.rs:196
 msgid "Save to Downloads"
 msgstr ""
 

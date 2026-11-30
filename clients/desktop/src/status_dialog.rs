@@ -195,7 +195,7 @@ impl StatusDialog {
                 div()
                     .flex()
                     .gap(px(8.))
-                    .child(div().w(px(64.)).flex_none().child(field(&self.emoji).font_family(crate::emoji::FAMILY)))
+                    .child(div().w(px(64.)).flex_none().child(field(&self.emoji)))
                     .child(div().flex_1().child(field(&self.text))),
             )
             .child(self.presets(p, cx))
