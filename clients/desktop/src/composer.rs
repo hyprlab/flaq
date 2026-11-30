@@ -24,6 +24,9 @@ pub struct PickEmoji;
 /// Something was typed, for "is typing..." (typing.rs).
 pub struct Typed;
 
+/// Enter while sending is blocked, and why.
+pub struct Refused(pub String);
+
 /// Up in an empty composer: edit your last message.
 pub struct EditLast;
 
@@ -35,12 +38,15 @@ pub struct Composer {
     broadcast: Option<bool>,
     /// Files attached, uploading or ready to go with the message.
     pub tray: Vec<Upload>,
+    /// Why nothing can be sent yet, if so: a forum post without its title.
+    pub blocked: Option<String>,
     _sub: Subscription,
 }
 
 impl EventEmitter<Submit> for Composer {}
 impl EventEmitter<PickEmoji> for Composer {}
 impl EventEmitter<Typed> for Composer {}
+impl EventEmitter<Refused> for Composer {}
 impl EventEmitter<EditLast> for Composer {}
 
 impl Composer {
@@ -51,13 +57,20 @@ impl Composer {
             InputEvent::Change if !this.input.read(cx).value().is_empty() => cx.emit(Typed),
             _ => {}
         });
-        Self { client, input, pending_placeholder: None, broadcast: None, tray: Vec::new(), _sub: sub }
+        Self { client, input, pending_placeholder: None, broadcast: None, tray: Vec::new(), blocked: None, _sub: sub }
     }
 
     /// A thread's composer, with "Also send to the conversation".
     pub fn in_thread(mut self) -> Self {
         self.broadcast = Some(false);
         self
+    }
+
+    /// Offers "Also send to the conversation", or not: a forum's post has no
+    /// conversation to send it to.
+    pub fn offer_broadcast(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.broadcast = on.then_some(false);
+        cx.notify();
     }
 
     /// Applied on the next render, where a window is at hand.
@@ -67,6 +80,10 @@ impl Composer {
     }
 
     fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(why) = self.blocked.clone() {
+            cx.emit(Refused(why));
+            return;
+        }
         let text = self.input.read(cx).value().trim().to_owned();
         // Sent once every file is up; until then Enter does nothing.
         let Some(files) = self.ready_files() else { return };

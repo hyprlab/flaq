@@ -133,7 +133,9 @@ impl Workspace {
         // A thread beside it takes the window's right corners.
         let corner = if self.thread.is_some() { px(0.) } else { corner };
         let p = palette(cx);
+        let forum = self.active.filter(|id| self.is_forum(*id));
         let messages = match self.active.and_then(|id| self.timelines.get(&id).map(|t| (id, t))) {
+            _ if forum.is_some() => self.render_forum(forum.unwrap_or_default(), cx),
             // Nothing said yet: the top of its history, at the bottom.
             Some((conv_id, t)) if t.loaded && t.rows.is_empty() => {
                 div().flex().flex_col().flex_1().justify_end().children(self.beginning(conv_id, cx)).into_any_element()
@@ -205,13 +207,15 @@ impl Workspace {
                     .children(self.present_bar(&p, cx)),
             )
             .children(banner)
-            .child(
-                div()
-                    .flex_none()
-                    .px(px(20.))
-                    .child(self.composer_or_notice(&p))
-                    .child(self.typing_line((self.active.unwrap_or_default(), None), &p)),
-            )
+            .when(forum.is_none(), |d| {
+                d.child(
+                    div()
+                        .flex_none()
+                        .px(px(20.))
+                        .child(self.composer_or_notice(&p))
+                        .child(self.typing_line((self.active.unwrap_or_default(), None), &p)),
+                )
+            })
             .into_any_element()
     }
 }
@@ -245,6 +249,9 @@ impl Workspace {
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut gpui_kit::Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if std::mem::take(&mut self.clear_title) {
+            self.post_title.update(cx, |t, cx| t.set_value("", window, cx));
+        }
         let corner = inner_radius(window);
         div()
             .relative()

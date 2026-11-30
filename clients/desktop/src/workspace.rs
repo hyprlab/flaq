@@ -16,7 +16,7 @@ use gpui_kit::{
     Task, WeakEntity, Window,
 };
 
-use crate::composer::{Composer, EditLast, PickEmoji, Submit, Typed};
+use crate::composer::{Composer, EditLast, PickEmoji, Refused, Submit, Typed};
 use crate::dialog::DialogEvent;
 use crate::io::io;
 use crate::lists_view::Listed;
@@ -86,6 +86,11 @@ pub struct Workspace {
     pub custom_emoji: HashMap<String, String>,
     /// The picture viewer, while open.
     pub viewer: Option<crate::viewer::Viewer>,
+    /// Forum and media channels' posts, and the new post's title (forum.rs).
+    pub forums: HashMap<i64, crate::forum::Forum>,
+    pub post_title: Entity<InputState>,
+    /// The title was sent with its post: empty it at the next render.
+    pub clear_title: bool,
     /// Threads' names, opened: by the thread's first message, with the
     /// sealed name's nonce, to notice a rename.
     pub thread_names: HashMap<i64, (String, String)>,
@@ -126,6 +131,14 @@ impl Workspace {
             this.edit_last(window, cx);
         });
         edit_last.detach();
+        let refused = cx.subscribe(&composer, |this: &mut Self, _, ev: &Refused, cx| {
+            this.error = Some(ev.0.clone());
+            cx.notify();
+        });
+        refused.detach();
+        let post_title = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("What is it about?")));
+        let titled = cx.subscribe(&post_title, |this: &mut Self, _, _: &InputEvent, cx| this.gate_composer(cx));
+        titled.detach();
         let (say, said) = tokio::sync::mpsc::unbounded_channel();
         let view_query = cx.new(|cx| InputState::new(window, cx));
         let searched = cx.subscribe(&view_query, |this: &mut Self, _, ev: &InputEvent, cx| match ev {
@@ -166,6 +179,9 @@ impl Workspace {
             flash: None,
             custom_emoji: HashMap::new(),
             viewer: None,
+            forums: HashMap::new(),
+            post_title,
+            clear_title: false,
             thread_names: HashMap::new(),
             categories: Vec::new(),
             collapsed: HashSet::new(),
@@ -318,7 +334,9 @@ impl Workspace {
             self.thread = None;
         }
         let placeholder = self.convs.get(&conv_id).map(|c| {
-            if c.is_channel() {
+            if matches!(c.channel_type(), "forum" | "media") {
+                tr!("Write the post's first message")
+            } else if c.is_channel() {
                 tr!("Message #{channel}", channel = c.name)
             } else {
                 tr!("Message {name}", name = self.title(c))
@@ -328,7 +346,11 @@ impl Workspace {
             composer.set_placeholder(placeholder.unwrap_or_default(), cx);
             composer.focus(window, cx);
         });
-        if !self.timelines.contains_key(&conv_id) {
+        if self.is_forum(conv_id) {
+            if self.forums.get(&conv_id).is_none_or(|f| f.posts.is_none()) {
+                self.load_posts(conv_id, cx);
+            }
+        } else if !self.timelines.contains_key(&conv_id) {
             self.reload(conv_id, cx);
         }
         let unread = self.convs.get(&conv_id).filter(|c| c.unread > 0);
@@ -338,6 +360,7 @@ impl Workspace {
         }
         self.mark_read(conv_id, cx);
         self.check_trust(conv_id, cx);
+        self.gate_composer(cx);
         cx.notify();
     }
 
@@ -372,6 +395,9 @@ impl Workspace {
 
     fn send(&mut self, out: Outgoing, cx: &mut Context<Self>) {
         let Some(conv_id) = self.active else { return };
+        if self.is_forum(conv_id) {
+            return self.send_post(conv_id, out, cx);
+        }
         self.send_to(conv_id, out, Place::default(), cx);
     }
 

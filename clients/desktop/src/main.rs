@@ -24,6 +24,7 @@ mod conversation_menu;
 mod dialog;
 mod emoji;
 mod emoji_picker;
+mod forum;
 mod history;
 mod home_sync;
 mod home_view;

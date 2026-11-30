@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 22:31+0000\n"
+"POT-Creation-Date: 2026-11-30 22:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -239,7 +239,7 @@ msgstr ""
 msgid "Only its owner or an admin can rename it."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:105 clients/desktop/src/thread.rs:129
+#: clients/desktop/src/channel_settings.rs:105 clients/desktop/src/thread.rs:131
 msgid "Archive"
 msgstr ""
 
@@ -267,7 +267,7 @@ msgstr ""
 msgid "Channel settings"
 msgstr ""
 
-#: clients/desktop/src/composer.rs:217
+#: clients/desktop/src/composer.rs:234
 msgid "Also send to the conversation"
 msgstr ""
 
@@ -347,6 +347,49 @@ msgstr ""
 #: clients/desktop/src/emoji_picker.rs:189 clients/desktop/src/settings.rs:47
 msgid "Emoji"
 msgstr ""
+
+#: clients/desktop/src/forum.rs:37
+msgid "Give the post a title first."
+msgstr ""
+
+#: clients/desktop/src/forum.rs:144
+msgid "No posts yet. Start the first one above."
+msgstr ""
+
+#: clients/desktop/src/forum.rs:146
+msgid "No posts have these tags."
+msgstr ""
+
+#: clients/desktop/src/forum.rs:178
+msgid "New post"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:219
+msgid "Tags"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:219
+msgid "Show"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:234 clients/desktop/src/forum.rs:290
+msgid "Untitled post"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:240 clients/desktop/src/lists_view.rs:82
+#: clients/desktop/src/lists_view.rs:94 clients/desktop/src/messages.rs:67
+#: clients/desktop/src/messages.rs:124 clients/desktop/src/notifications.rs:64
+#: clients/desktop/src/popover.rs:249
+msgid "Someone"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:329 clients/desktop/src/threads_ui.rs:194
+#: clients/desktop/src/threads_ui.rs:246
+#, python-brace-format
+msgid "{n} message"
+msgid_plural "{n} messages"
+msgstr[0] ""
+msgstr[1] ""
 
 #: clients/desktop/src/history.rs:96
 msgid "That message is in a conversation you're not in."
@@ -494,18 +537,12 @@ msgstr ""
 msgid "Mentioned you"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
-#: clients/desktop/src/messages.rs:67 clients/desktop/src/messages.rs:124
-#: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:249
-msgid "Someone"
-msgstr ""
-
 #: clients/desktop/src/lists_view.rs:83
 #, python-brace-format
 msgid "{name} reacted"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:114
+#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:116
 #: clients/desktop/src/threads_ui.rs:167 clients/desktop/src/threads_ui.rs:208
 msgid "Thread"
 msgstr ""
@@ -622,7 +659,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:298
+#: clients/desktop/src/workspace.rs:314
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -844,7 +881,7 @@ msgstr ""
 msgid "Pinned Messages"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:241
+#: clients/desktop/src/pane.rs:245
 msgid "Only this channel's owner and admins post here. Reply to a post in its thread."
 msgstr ""
 
@@ -1455,23 +1492,23 @@ msgstr ""
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:35
+#: clients/desktop/src/thread.rs:37
 msgid "Reply…"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:121
+#: clients/desktop/src/thread.rs:123
 msgid "Name the thread"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:129
+#: clients/desktop/src/thread.rs:131
 msgid "Unarchive"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:145
+#: clients/desktop/src/thread.rs:147
 msgid "Following"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:145
+#: clients/desktop/src/thread.rs:147
 msgid "Follow"
 msgstr ""
 
@@ -1486,13 +1523,6 @@ msgstr ""
 #: clients/desktop/src/threads_ui.rs:150
 msgid "No threads yet. Start one from a message's menu."
 msgstr ""
-
-#: clients/desktop/src/threads_ui.rs:194 clients/desktop/src/threads_ui.rs:246
-#, python-brace-format
-msgid "{n} message"
-msgid_plural "{n} messages"
-msgstr[0] ""
-msgstr[1] ""
 
 #. a time of day, as strftime lays it out: "9:03 AM". For a 24-hour clock use %H:%M.
 #: clients/desktop/src/time.rs:15
@@ -1722,12 +1752,20 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:322
+#: clients/desktop/src/workspace.rs:139
+msgid "What is it about?"
+msgstr ""
+
+#: clients/desktop/src/workspace.rs:338
+msgid "Write the post's first message"
+msgstr ""
+
+#: clients/desktop/src/workspace.rs:340
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:324
+#: clients/desktop/src/workspace.rs:342
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""

@@ -126,6 +126,9 @@ impl Workspace {
                 {
                     thread.timeline.upsert(Row::new(m.clone(), body.clone()));
                 }
+                if m.thread_id.is_none() && this.is_forum(m.conversation_id) {
+                    this.take_post(Row::new(m.clone(), body.clone()));
+                }
                 if in_conv && let Some(t) = this.timelines.get_mut(&m.conversation_id) {
                     t.upsert(Row::new(m, body));
                 }

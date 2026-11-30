@@ -31,7 +31,9 @@ impl Workspace {
             return;
         }
         self.thread = Some(Thread { conv_id, root_id, timeline: Timeline::new(), following: false });
+        let forum = self.is_forum(conv_id);
         self.thread_composer.update(cx, |c, cx| {
+            c.offer_broadcast(!forum, cx);
             c.set_placeholder(tr!("Reply…"), cx);
             c.focus(window, cx);
         });
