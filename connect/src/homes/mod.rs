@@ -73,6 +73,7 @@ pub fn router() -> Router<Arc<Connect>> {
         .route("/api/v1/me", get(api::me))
         .route("/api/v1/me/password", post(api::password))
         .route("/api/v1/me/passport", post(api::passport))
+        .route("/api/v1/me/confirm", post(api::confirm_again))
         .route("/api/v1/me/servers", get(api::servers).put(api::keep_servers))
         .route("/api/v1/keys/identity", get(api::identity).put(api::make_identity))
         .route("/account/confirm/{token}", get(links::confirm))

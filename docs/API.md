@@ -94,6 +94,7 @@ it each day with `POST /api/v1/auth/renew {"passport"}`.
 | Route | |
 | --- | --- |
 | `POST /api/v1/me/passport` | At the home: a passport for this account, valid for a day. 403 for an account from elsewhere, or when the admin keeps accounts from leaving; 409 before the server has a domain for handles, or the account has keys |
+| `POST /api/v1/me/confirm` | At a Connect that is a home: emails the link that confirms the address again → `{"confirmed": false, "sent": true}`, or `{"confirmed": true}` once it is. `GET /api/v1/me` there says `confirmed` too |
 | `GET /api/v1/me/servers`, `PUT /api/v1/me/servers` | At the home: `{"servers": "<sealed>"}`, the account's list of servers, sealed by the app; the server keeps it whole and can't read it |
 | `GET /api/v1/auth/passport` | A challenge for the proof |
 | `POST /api/v1/auth/passport` | Join, or sign in again. 403 when the server doesn't take accounts from that home, or isn't taking new accounts and no admin added this one; 401 when the passport or the proof doesn't check out; 409 when the keys aren't the ones known for this account |

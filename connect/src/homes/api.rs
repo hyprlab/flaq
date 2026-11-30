@@ -166,11 +166,28 @@ pub async fn register(State(c): Shared, Client(ip): Client, Json(f): Json<SignUp
     let made = blocking(move || people::create(&connect.store, &at, chosen.as_deref(), &display, &auth)).await;
     let Ok(id) = made else { return failed() };
     let Some(person) = people::by_id(&c.store, id) else { return failed() };
-    if let Ok(token) = people::new_link(&c.store, id, "confirm") {
-        let (handle, link) = (handle(&c, &person).to_string(), link(&c, "confirm", &token));
-        mail::later(&c.store, &email, mail::Mail::Confirm { handle: &handle, link: &link });
-    }
+    send_confirmation(&c, &person);
     signed_in(&c, &person, &f.device, StatusCode::CREATED)
+}
+
+/// Emails the link that confirms the person's address.
+fn send_confirmation(c: &Connect, person: &Person) {
+    if let Ok(token) = people::new_link(&c.store, person.id, "confirm") {
+        let (handle, link) = (handle(c, person).to_string(), link(c, "confirm", &token));
+        mail::later(&c.store, &person.email, mail::Mail::Confirm { handle: &handle, link: &link });
+    }
+}
+
+/// The confirmation email again, for a link that ran out or never came.
+pub async fn confirm_again(State(c): Shared, Client(ip): Client, me: Me) -> Response {
+    if me.person.confirmed {
+        return Json(json!({"confirmed": true})).into_response();
+    }
+    if too_many_sign_ups(ip) {
+        return refuse(StatusCode::TOO_MANY_REQUESTS, &tr!("Too many attempts. Wait a few minutes and try again."));
+    }
+    send_confirmation(&c, &me.person);
+    Json(json!({"confirmed": false, "sent": true})).into_response()
 }
 
 #[derive(Deserialize)]
