@@ -49,4 +49,5 @@ version. The format follows
 
 ### Fixed
 
+- Desktop app: a file someone shared is saved under a name every system accepts, so its name can never place it outside Downloads
 - The compose files and `.env.example` files run the `beta` images until Flaq 1.0.0 is out, since there is no `latest` image before it; they started nothing before
