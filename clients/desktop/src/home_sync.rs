@@ -63,6 +63,7 @@ impl FlaqApp {
     pub(crate) fn sign_out_home(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(home) = self.vault.home.take() else { return };
         self.save();
+        self.home_settings = None;
         let client = flaq_core::api::Client::new(&home.server, Some(home.token.clone()));
         cx.spawn(async move |_, _| {
             let _ = io(async move { flaq_core::session::sign_out(&client).await }).await;

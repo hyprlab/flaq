@@ -158,13 +158,28 @@ pub async fn sign_in(server: &str, email: &str, password: &str, device: &str) ->
     opened(anon, signed, &derived).await
 }
 
+/// What a new account is made with. An empty `handle` lets the home make
+/// one from the email address.
+pub struct NewAccount<'a> {
+    pub name: &'a str,
+    pub handle: &'a str,
+    pub email: &'a str,
+    pub password: &'a str,
+}
+
+impl NewAccount<'_> {
+    fn body(&self, auth: &str, device: &str) -> serde_json::Value {
+        let handle = self.handle.trim().trim_start_matches('@');
+        json!({"name": self.name.trim(), "handle": handle, "email": self.email.trim(), "auth": auth, "device": device})
+    }
+}
+
 /// A new account on a server that takes them (POST /api/v1/auth/register):
 /// the same derivation as signing in, then the first identity.
-pub async fn sign_up(server: &str, name: &str, email: &str, password: &str, device: &str) -> ApiResult<SignedIn> {
+pub async fn sign_up(server: &str, new: &NewAccount<'_>, device: &str) -> ApiResult<SignedIn> {
     let anon = Client::new(server, None);
-    let derived = derive_full(&anon, email, password).await?;
-    let body = json!({"name": name.trim(), "email": email.trim(), "auth": derived.auth, "device": device});
-    let signed: Signed = anon.post("/api/v1/auth/register", &body).await?;
+    let derived = derive_full(&anon, new.email, new.password).await?;
+    let signed: Signed = anon.post("/api/v1/auth/register", &new.body(&derived.auth, device)).await?;
     opened(anon, signed, &derived).await
 }
 
@@ -174,17 +189,14 @@ pub async fn sign_up(server: &str, name: &str, email: &str, password: &str, devi
 /// over the new handle.
 pub(crate) async fn move_in(
     server: &str,
-    name: &str,
-    email: &str,
-    password: &str,
+    new: &NewAccount<'_>,
     device: &str,
     old: &Home,
     identity: &Identity,
 ) -> ApiResult<(Home, Option<(Session, Saved)>)> {
     let anon = Client::new(server, None);
-    let derived = derive_full(&anon, email, password).await?;
-    let body = json!({"name": name.trim(), "email": email.trim(), "auth": derived.auth, "device": device});
-    let signed: Signed = anon.post("/api/v1/auth/register", &body).await?;
+    let derived = derive_full(&anon, new.email, new.password).await?;
+    let signed: Signed = anon.post("/api/v1/auth/register", &new.body(&derived.auth, device)).await?;
     let client = anon.with_token(signed.token.clone());
     let info = server_info(&client).await.unwrap_or_default();
     let domain = info

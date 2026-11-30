@@ -13,6 +13,7 @@ from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 
 from . import passwords, people_status
+from .account import checked_handle
 from .auth import DEACTIVATED, THROTTLED, bearer_token, registration_open, sign_up_problem
 from .connect import b64e
 from .i18n import _
@@ -66,8 +67,9 @@ def issue(user: User, data: dict, expires_at=None):
 
 @bp.post("/register")
 def register():
-    """{name, email, auth, device}: a new account, derived by the app as for
-    signing in, and signed in at once. The first account is the admin's."""
+    """{name, handle, email, auth, device}: a new account, derived by the app
+    as for signing in, and signed in at once. The first account is the
+    admin's. Without a handle, one is made from the email address."""
     if not registration_open():
         refuse(_("This server is not taking new accounts. Ask its admin to add you."), 403)
     data = json_body()
@@ -81,7 +83,9 @@ def register():
     problem = sign_up_problem(name, email)
     if problem:
         refuse(problem, 409 if problem == _(EMAIL_TAKEN) else 400)
-    user = User.create(email, clean_auth(data.get("auth")), name=name, is_admin=User.query.count() == 0)
+    handle = checked_handle(data["handle"]) if data.get("handle") else None
+    first = User.query.count() == 0
+    user = User.create(email, clean_auth(data.get("auth")), name=name, handle=handle, is_admin=first)
     people_status.publish_user(user)
     return issue(user, data)
 

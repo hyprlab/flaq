@@ -4,7 +4,7 @@
 //! `cargo run --example move-home -- OLD EMAIL PASSWORD SERVER NEW NEW_EMAIL`.
 
 use flaq_core::home::{Listed, join, move_home};
-use flaq_core::session::sign_in;
+use flaq_core::session::{NewAccount, sign_in};
 
 #[tokio::main]
 async fn main() {
@@ -16,7 +16,8 @@ async fn main() {
     let (_, saved) = join(&old, server, "move example").await.expect("joins");
     let id = saved.server_id.clone().expect("an id");
     old.remember(Listed { id, address: server.clone() }).await.expect("listed");
-    let (new, joined) = move_home(&old, new_at, "Ana", new_email, password, "move example").await.expect("moves");
+    let account = NewAccount { name: "Ana", handle: "", email: new_email, password };
+    let (new, joined) = move_home(&old, new_at, &account, "move example").await.expect("moves");
     println!("moved {} -> {} ({}), {} servers joined", old.handle, new.handle, new.account, joined.len());
     assert_eq!(new.account, old.account, "the account id moves with it");
     let (session, _) = joined.iter().find(|(_, s)| &s.server == server).expect("the server followed").clone();

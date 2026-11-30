@@ -8,7 +8,7 @@ use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div, px};
 use crate::dialog::keep_focus;
 use crate::palette::{Palette, palette};
 use crate::servers::host;
-use crate::settings::{ACCOUNT, Section, Settings};
+use crate::settings::{ACCOUNT, HOME_ACCOUNT, Section, Settings};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::time;
 use crate::ui::{clickable, field, ghost, icon, label, primary_button, unbuilt};
@@ -25,6 +25,10 @@ impl Settings {
     }
 
     fn rail(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        if self.home_handle.is_some() {
+            return rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()))
+                .children(HOME_ACCOUNT.map(|s| self.nav(p, s, cx)));
+        }
         rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()))
             .child(div().px(px(10.)).pb(px(4.)).child(label(p, tr!("Your account"))))
             .children(ACCOUNT.map(|s| self.nav(p, s, cx)))
@@ -74,6 +78,27 @@ impl Settings {
         }
     }
 
+    /// At a Connect: who the account is, above its password.
+    fn home_heading(&self, p: &Palette) -> Option<Div> {
+        let handle = self.home_handle.clone()?;
+        let email = self.me.email.clone().unwrap_or_default();
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(4.))
+                .pb(px(8.))
+                .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).child(handle))
+                .child(hint(
+                    p,
+                    tr!(
+                        "You sign in with {email}. Servers that take accounts from here let you join as this handle.",
+                        email = email
+                    ),
+                )),
+        )
+    }
+
     fn account(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         if let Some(home) = &self.me.home {
             let said = tr!("Your password is kept at your home, {home}. Change it there.", home = home);
@@ -86,6 +111,7 @@ impl Settings {
             .flex_col()
             .gap(px(16.))
             .max_w(px(460.))
+            .children(self.home_heading(p))
             .child(hint(
                 p,
                 tr!("Your password unlocks your messages on every device, and never leaves this computer. \

@@ -25,14 +25,18 @@ FLAGS = ("notify_sound", "enter_sends", "compact")
 RESERVED_HANDLES = ("channel", "here", "everyone")
 
 
-def _handle(raw) -> str:
+def checked_handle(raw, user_id: int | None = None) -> str:
+    """A username someone chose, refused unless it fits the rules and no
+    one but `user_id` has it."""
     handle = (raw or "").strip().lstrip("@").lower() if isinstance(raw, str) else ""
     if not HANDLE_RE.match(handle):
         refuse(
             _("Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40 characters.")
         )
-    clash = User.query.filter(User.handle == handle, User.id != current_user.id).first()
-    if clash is not None or handle in RESERVED_HANDLES:
+    clash = User.query.filter(User.handle == handle)
+    if user_id is not None:
+        clash = clash.filter(User.id != user_id)
+    if clash.first() is not None or handle in RESERVED_HANDLES:
         refuse(_("@%(handle)s is taken.") % {"handle": handle}, 409)
     return handle
 
@@ -58,7 +62,7 @@ def _profile(user: User, data: dict) -> None:
     if "title" in data:
         user.title = str(data.get("title") or "").strip()[:120]
     if "handle" in data:
-        user.handle = _handle(data["handle"])
+        user.handle = checked_handle(data["handle"], current_user.id)
     if "timezone" in data:
         user.timezone = _timezone(data["timezone"])
 

@@ -60,6 +60,10 @@ pub struct FlaqApp {
     pub connect_input: Entity<gpui_kit::component::input::InputState>,
     pub connect_note: Option<String>,
     pub connect_busy: bool,
+    /// The settings of the home, a Connect, when open (home_view.rs).
+    pub home_settings: Option<(Entity<crate::settings::Settings>, gpui_kit::Subscription)>,
+    /// What went wrong on the home's own pane.
+    pub home_note: Option<String>,
 }
 
 fn notice(p: &Palette, text: String) -> Div {
@@ -94,6 +98,8 @@ impl FlaqApp {
             connect_input,
             connect_note: None,
             connect_busy: false,
+            home_settings: None,
+            home_note: None,
         };
         for saved in this.vault.sessions.clone() {
             this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
@@ -103,7 +109,7 @@ impl FlaqApp {
             }
         }
         this.active = this.vault.active.as_deref().and_then(|s| this.index(s)).unwrap_or(0);
-        if this.accounts.is_empty() {
+        if this.accounts.is_empty() && this.vault.home.is_none() {
             this.start_adding(window, cx);
         }
         this.keep_renewing(window, cx);
@@ -125,7 +131,8 @@ impl FlaqApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Entity<SignIn> {
-        let adding = server.is_none() && !self.accounts.is_empty();
+        // Beside servers, or the home's own pane, it can be canceled.
+        let adding = server.is_none() && (!self.accounts.is_empty() || self.vault.home.is_some());
         let signed_in_as = self.vault.home.as_ref().filter(|_| server.is_none()).map(|h| {
             tr!(
                 "Signed in as {handle}. Add a server, and join it as you where it takes your account.",
@@ -134,7 +141,7 @@ impl FlaqApp {
         });
         let view = cx.new(|cx| {
             let mut view = SignIn::new(server, error, adding, window, cx);
-            view.notice = signed_in_as;
+            view.intro = signed_in_as;
             view
         });
         cx.subscribe_in(&view, window, |this, _, ev: &SignedIn, window, cx| this.signed_in(ev, window, cx)).detach();
@@ -162,9 +169,10 @@ impl FlaqApp {
 
     fn signed_in(&mut self, ev: &SignedIn, window: &mut Window, cx: &mut Context<Self>) {
         if let (true, Some(home)) = (ev.3, ev.2.clone()) {
-            // A Connect that is a home: no conversations there, so not on the rail.
+            // A Connect that is a home: no conversations there, so not on the
+            // rail; with no server yet, its own pane shows (home_view.rs).
             self.keep_home(home, window, cx);
-            self.adding = Some(self.sign_in_view(None, None, window, cx));
+            self.adding = None;
             return cx.notify();
         }
         self.add_session(ev.0.clone(), ev.1.clone(), true, window, cx);
@@ -295,7 +303,7 @@ impl FlaqApp {
             self.accounts.remove(ix);
         }
         self.active = self.vault.active.as_deref().and_then(|s| self.index(s)).unwrap_or(0);
-        if self.accounts.is_empty() {
+        if self.accounts.is_empty() && self.vault.home.is_none() {
             self.app_settings = None;
             self.adding = Some(self.sign_in_view(Some(server.to_owned()), None, window, cx));
         }
@@ -308,7 +316,9 @@ impl FlaqApp {
         if let Some(view) = &self.adding {
             return (view.clone().into_any_element(), true);
         }
-        let Some(account) = self.accounts.get(self.active) else { return (div().into_any_element(), true) };
+        let Some(account) = self.accounts.get(self.active) else {
+            return (self.home_pane(p, cx).unwrap_or_else(|| div().into_any_element()), true);
+        };
         match &account.state {
             State::Ready(ws) => (ws.clone().into_any_element(), false),
             State::SignIn(view) => (view.clone().into_any_element(), true),
@@ -353,8 +363,11 @@ impl Render for FlaqApp {
             .bg(p.bg)
             .rounded(corner)
             .when(corner > px(0.), |d| d.border_1().border_color(p.line_strong))
-            .when(!self.accounts.is_empty(), |d| d.child(self.rail(inner_radius(window), cx)))
+            .when(!self.accounts.is_empty() || self.vault.home.is_some(), |d| {
+                d.child(self.rail(inner_radius(window), cx))
+            })
             .child(main)
             .children(self.render_app_settings(window, cx))
+            .children(self.home_settings.as_ref().map(|(view, _)| view.clone()))
     }
 }

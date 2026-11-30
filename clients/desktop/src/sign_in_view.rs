@@ -6,12 +6,13 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, SharedString, Stateful, Window, div, px};
 
 use crate::palette::{Palette, palette};
-use crate::servers::{face, label, whereabouts};
+use crate::servers::{face, host, label, whereabouts};
 use crate::sign_in::{Cancelled, Found, Mode, SignIn};
 use crate::ui::{field, ghost, mark, primary_button};
 
 const CLOSED: &str =
     tr_noop!("This server is not taking new accounts. If you do not have one, ask its admin to add you.");
+const CONNECT_CLOSED: &str = tr_noop!("This Flaq Connect is not taking new accounts right now.");
 
 fn title(p: &Palette, text: String) -> Div {
     div()
@@ -25,7 +26,8 @@ fn title(p: &Palette, text: String) -> Div {
 }
 
 fn subtitle(p: &Palette, text: impl Into<SharedString>) -> Div {
-    div().flex().justify_center().text_center().text_size(px(14.5)).text_color(p.muted).child(text.into())
+    // A block the card's width, not a flex row, so a long line wraps.
+    div().w_full().text_center().text_size(px(14.5)).text_color(p.muted).child(text.into())
 }
 
 impl SignIn {
@@ -67,10 +69,12 @@ impl SignIn {
         } else {
             tr!("Enter your server's address or invite link.")
         };
+        let signed_in_as = self.intro.clone().map(|i| div().text_size(px(13.5)).text_color(p.muted).child(i));
         card.child(div().flex().justify_center().child(mark(44.)))
             .child(title(p, "Flaq".into()))
             .child(subtitle(p, intro))
             .child(field(p, tr!("Server"), &self.server))
+            .children(signed_in_as)
     }
 
     fn account_step(&self, p: &Palette, found: &Found, card: Div, cx: &mut Context<Self>) -> Div {
@@ -87,6 +91,7 @@ impl SignIn {
         let card = match self.mode {
             Mode::SignUp => card
                 .child(field(p, tr!("Full name"), &self.name))
+                .child(self.handle_field(p, found, cx))
                 .child(field(p, tr!("Email"), &self.email))
                 .child(field(p, tr!("Password"), &self.password))
                 .child(field(p, tr!("Password again"), &self.again)),
@@ -97,8 +102,9 @@ impl SignIn {
         let forgot = (found.info.resets_by_email() && self.mode == Mode::SignIn).then(|| {
             ghost(p, "forgot", tr!("Forgot your password?")).on_click(cx.listener(|this, _, _, cx| this.forgot(cx)))
         });
+        let closed = if found.info.is_home_only() { CONNECT_CLOSED } else { CLOSED };
         card.when(!open && !found.info.registration.is_empty(), |c| {
-            c.child(div().text_size(px(13.5)).text_color(p.muted).child(tr_dyn!(CLOSED)))
+            c.child(div().text_size(px(13.5)).text_color(p.muted).child(tr_dyn!(closed)))
         })
         .children(forgot.map(|f| div().flex().child(f)))
     }
@@ -121,6 +127,21 @@ impl SignIn {
                 .child(button)
                 .child(div().flex().justify_center().child(other)),
         )
+    }
+
+    /// The username, with the handle it makes below it.
+    fn handle_field(&self, p: &Palette, found: &Found, cx: &Context<Self>) -> Div {
+        let preview = div().text_size(px(13.)).text_color(p.muted).child(self.handle_preview(found, cx));
+        div().flex().flex_col().gap(px(6.)).child(field(p, tr!("Username"), &self.handle)).child(preview)
+    }
+
+    /// The handle the account will have, as the username is typed.
+    fn handle_preview(&self, found: &Found, cx: &Context<Self>) -> String {
+        let typed = self.handle.read(cx).value().trim().trim_start_matches('@').to_lowercase();
+        let name = if typed.is_empty() { tr!("name") } else { typed };
+        let domain = found.info.home.as_ref().map(|h| h.domain.clone());
+        let domain = domain.unwrap_or_else(|| host(&found.origin).to_owned());
+        tr!("Your handle: @{name}@{domain}", name = name, domain = domain)
     }
 
     /// Where the card is: a server's address, or for a Connect that is a
@@ -178,6 +199,8 @@ impl Render for SignIn {
             .children(error)
             .when(!self.joining_only() || self.found.is_none(), |c| c.child(button))
             .child(div().flex().justify_center().gap(px(8.)).children(back).children(cancel));
-        div().size_full().flex().items_center().justify_center().child(card)
+        // Taller than the window, the card scrolls, clear of the window's bar.
+        let fits = div().min_h_full().flex().items_center().justify_center().py(px(56.)).child(card);
+        div().id("sign-in").size_full().overflow_y_scroll().child(fits)
     }
 }

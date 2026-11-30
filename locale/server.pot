@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 17:24+0000\n"
+"POT-Creation-Date: 2026-11-30 00:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -32,24 +32,24 @@ msgstr ""
 msgid "Only the channel's owner or an admin can do that."
 msgstr ""
 
-#: server/flaq/account.py:32
+#: server/flaq/account.py:34
 msgid "Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40 characters."
 msgstr ""
 
-#: server/flaq/account.py:36
+#: server/flaq/account.py:40
 #, python-format
 msgid "@%(handle)s is taken."
 msgstr ""
 
-#: server/flaq/account.py:48
+#: server/flaq/account.py:52
 msgid "Choose a time zone from the list."
 msgstr ""
 
-#: server/flaq/account.py:56 server/flaq/auth.py:125 server/flaq/static/js/wizard.js:47
+#: server/flaq/account.py:60 server/flaq/auth.py:125 server/flaq/static/js/wizard.js:47
 msgid "Enter your full name."
 msgstr ""
 
-#: server/flaq/account.py:91
+#: server/flaq/account.py:95
 msgid "Your current password is not right."
 msgstr ""
 
@@ -196,7 +196,7 @@ msgstr ""
 msgid "Flaq needs JavaScript to sign in without sending your password. Turn it on and reload the page."
 msgstr ""
 
-#: server/flaq/auth.py:173 server/flaq/tokens.py:40
+#: server/flaq/auth.py:173 server/flaq/tokens.py:41
 msgid "Wrong email or password."
 msgstr ""
 
@@ -675,7 +675,7 @@ msgstr ""
 msgid "This account is already here under another handle."
 msgstr ""
 
-#: server/flaq/joining.py:145 server/flaq/templates/site/index.html:19 server/flaq/tokens.py:72
+#: server/flaq/joining.py:145 server/flaq/templates/site/index.html:19 server/flaq/tokens.py:74
 msgid "This server is not taking new accounts. Ask its admin to add you."
 msgstr ""
 

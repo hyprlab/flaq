@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-29 23:03+0000\n"
+"POT-Creation-Date: 2026-11-30 00:18+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,24 +16,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: clients/desktop/src/app.rs:130
+#: clients/desktop/src/app.rs:137
 #, python-brace-format
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:245
+#: clients/desktop/src/app.rs:253
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:315
+#: clients/desktop/src/app.rs:325
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:318
+#: clients/desktop/src/app.rs:328
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:321
+#: clients/desktop/src/app.rs:331
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
@@ -117,7 +117,7 @@ msgid "Server admin"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:134 clients/desktop/src/app_settings.rs:161
-#: clients/desktop/src/settings_view.rs:195
+#: clients/desktop/src/settings_view.rs:221
 msgid "Sign out"
 msgstr ""
 
@@ -125,36 +125,42 @@ msgstr ""
 msgid "The Flaq servers this app is signed in to, in the rail's order."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:148 clients/desktop/src/servers.rs:162
+#: clients/desktop/src/app_settings.rs:148 clients/desktop/src/home_view.rs:21
+#: clients/desktop/src/servers.rs:162
 msgid "Add a server"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:164
+#: clients/desktop/src/app_settings.rs:166 clients/desktop/src/home_view.rs:23
+#: clients/desktop/src/me_menu.rs:222
+msgid "Account settings"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:169
 msgid "Move to another home"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:179
+#: clients/desktop/src/app_settings.rs:184
 msgid "Your account: you sign in to it once, and join servers that take it."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:193
+#: clients/desktop/src/app_settings.rs:199
 msgid "Flaq for desktop"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:195
+#: clients/desktop/src/app_settings.rs:201
 #, python-brace-format
 msgid "Version {version}"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:196
+#: clients/desktop/src/app_settings.rs:202
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:204 clients/desktop/src/servers.rs:178
+#: clients/desktop/src/app_settings.rs:210 clients/desktop/src/servers.rs:178
 msgid "App settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:204
+#: clients/desktop/src/app_settings.rs:210
 msgid "For every server"
 msgstr ""
 
@@ -197,14 +203,32 @@ msgstr ""
 msgid "No emoji match that."
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:147 clients/desktop/src/settings.rs:45
+#: clients/desktop/src/emoji_picker.rs:147 clients/desktop/src/settings.rs:47
 msgid "Emoji"
 msgstr ""
 
-#: clients/desktop/src/home_sync.rs:86
+#: clients/desktop/src/home_sync.rs:87
 msgid ""
 "Make your account at the new home. Your keys, your security code and your list of servers come "
 "with it."
+msgstr ""
+
+#: clients/desktop/src/home_view.rs:25
+msgid "Use another account"
+msgstr ""
+
+#: clients/desktop/src/home_view.rs:41
+msgid ""
+"You are signed in to your Flaq account. Add a server by its address or invite link: where it "
+"takes your account, you join as this handle with no password."
+msgstr ""
+
+#: clients/desktop/src/home_view.rs:64
+msgid "Your account signed this app out. Sign in again."
+msgstr ""
+
+#: clients/desktop/src/home_view.rs:83
+msgid "Your Flaq account"
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:30
@@ -263,7 +287,7 @@ msgid ""
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
-#: clients/desktop/src/settings_view.rs:206 clients/desktop/src/views.rs:160
+#: clients/desktop/src/settings_view.rs:232 clients/desktop/src/views.rs:160
 msgid "Loading…"
 msgstr ""
 
@@ -327,10 +351,6 @@ msgstr ""
 msgid "Set yourself away"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:222
-msgid "Account settings"
-msgstr ""
-
 #: clients/desktop/src/members.rs:48
 msgid "this person"
 msgstr ""
@@ -380,11 +400,11 @@ msgid "A message needs some text. To remove it, delete it instead."
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:109 clients/desktop/src/message_dialogs.rs:179
-#: clients/desktop/src/sign_in_view.rs:175 clients/desktop/src/status_dialog.rs:211
+#: clients/desktop/src/sign_in_view.rs:196 clients/desktop/src/status_dialog.rs:211
 msgid "Cancel"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/settings_view.rs:36
+#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/settings_view.rs:40
 #: clients/desktop/src/status_dialog.rs:189
 msgid "Saving…"
 msgstr ""
@@ -605,158 +625,163 @@ msgstr ""
 msgid "via {connect}"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:41
+#: clients/desktop/src/settings.rs:43
 msgid "Profile"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:42
+#: clients/desktop/src/settings.rs:44
 msgid "Notifications"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:43 clients/desktop/src/settings_view.rs:50
+#: clients/desktop/src/settings.rs:45 clients/desktop/src/settings_view.rs:54
 msgid "Account"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:44
+#: clients/desktop/src/settings.rs:46
 msgid "Devices"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:85
+#: clients/desktop/src/settings.rs:90
 msgid "A few words about you"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:162
+#: clients/desktop/src/settings.rs:174
 msgid "Enter your current password."
 msgstr ""
 
-#: clients/desktop/src/settings.rs:179
+#: clients/desktop/src/settings.rs:191
 msgid "Password changed. Your other apps were signed out."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:29
+#: clients/desktop/src/settings_view.rs:33
 msgid "Your account"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:31
+#: clients/desktop/src/settings_view.rs:35
 msgid "This server"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:36
+#: clients/desktop/src/settings_view.rs:40
 msgid "Save changes"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:42 clients/desktop/src/sign_in_view.rs:89
+#: clients/desktop/src/settings_view.rs:46 clients/desktop/src/sign_in_view.rs:93
 msgid "Full name"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:43
+#: clients/desktop/src/settings_view.rs:47 clients/desktop/src/sign_in_view.rs:135
 msgid "Username"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:44
+#: clients/desktop/src/settings_view.rs:48
 msgid "Title"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:50 clients/desktop/src/sign_in_view.rs:90
-#: clients/desktop/src/sign_in_view.rs:94
+#: clients/desktop/src/settings_view.rs:54 clients/desktop/src/sign_in_view.rs:95
+#: clients/desktop/src/sign_in_view.rs:99
 msgid "Email"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:72
+#: clients/desktop/src/settings_view.rs:76
 #, python-brace-format
 msgid "Your account lives at {home}, where you sign in."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:73
+#: clients/desktop/src/settings_view.rs:77
 msgid "You sign in with it. It cannot be changed here."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:79
+#: clients/desktop/src/settings_view.rs:94
+#, python-brace-format
+msgid "You sign in with {email}. Servers that take accounts from here let you join as this handle."
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:104
 #, python-brace-format
 msgid "Your password is kept at your home, {home}. Change it there."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:82
+#: clients/desktop/src/settings_view.rs:107
 msgid "Changing…"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:82
+#: clients/desktop/src/settings_view.rs:107
 msgid "Change password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:91
+#: clients/desktop/src/settings_view.rs:117
 msgid ""
 "Your password unlocks your messages on every device, and never leaves this computer. Changing it "
 "signs your other apps out; they sign in again with the new one."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:94
+#: clients/desktop/src/settings_view.rs:120
 msgid "Current password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:95
+#: clients/desktop/src/settings_view.rs:121
 msgid "New password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:96
+#: clients/desktop/src/settings_view.rs:122
 msgid "New password again"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:108
+#: clients/desktop/src/settings_view.rs:134
 msgid "All new messages"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:108
+#: clients/desktop/src/settings_view.rs:134
 msgid "Every message in your conversations, as it arrives."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:111
+#: clients/desktop/src/settings_view.rs:137
 msgid "Mentions and direct messages"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:112
+#: clients/desktop/src/settings_view.rs:138
 msgid "When someone names you, calls on everyone, or writes to you directly."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:114
+#: clients/desktop/src/settings_view.rs:140
 msgid "Nothing"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:114
+#: clients/desktop/src/settings_view.rs:140
 msgid "No notifications from this server."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:156
+#: clients/desktop/src/settings_view.rs:182
 msgid "On this server, notify me about:"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:160
+#: clients/desktop/src/settings_view.rs:186
 msgid ""
 "A conversation's own setting, where one is set, wins over this. Pausing notifications from the "
 "menu under your name stops them all for a while."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:169
+#: clients/desktop/src/settings_view.rs:195
 #, python-brace-format
 msgid "Last used {when}"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:171
+#: clients/desktop/src/settings_view.rs:197
 #, python-brace-format
 msgid "Signed in {day}"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:183
+#: clients/desktop/src/settings_view.rs:209
 msgid "This app"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:212
+#: clients/desktop/src/settings_view.rs:238
 msgid ""
 "Your server is too old to say which of these is this app. Ask its admin to update it to sign them"
 " out here."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:222
+#: clients/desktop/src/settings_view.rs:248
 msgid "The apps signed in to your account. Signing one out removes its keys from it."
 msgstr ""
 
@@ -768,41 +793,50 @@ msgstr ""
 msgid "Direct messages"
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:85
+#: clients/desktop/src/sign_in.rs:89
 #, python-brace-format
 msgid "Flaq desktop on {computer}"
 msgstr ""
 
 #. an example of a person's full name.
-#: clients/desktop/src/sign_in.rs:109
+#: clients/desktop/src/sign_in.rs:113
 msgid "Ada Lovelace"
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:198
+#. an example of a username, the name in a handle such as @ada@example.com.
+#: clients/desktop/src/sign_in.rs:115
+msgid "ada"
+msgstr ""
+
+#: clients/desktop/src/sign_in.rs:212
 msgid "Enter your server's address."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:220
+#: clients/desktop/src/sign_in.rs:234
 msgid "That address does not take new accounts for people to move to."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:245
+#: clients/desktop/src/sign_in.rs:259
 msgid "Enter your full name."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:248
+#: clients/desktop/src/sign_in.rs:262
+msgid "Choose a username."
+msgstr ""
+
+#: clients/desktop/src/sign_in.rs:265
 msgid "Enter your email."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:251
+#: clients/desktop/src/sign_in.rs:268
 msgid "Enter your password."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:331
+#: clients/desktop/src/sign_in.rs:350
 msgid "Enter your email address first."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:343
+#: clients/desktop/src/sign_in.rs:362
 msgid "If that address has an account here, a link to set a new password is on its way."
 msgstr ""
 
@@ -810,82 +844,95 @@ msgstr ""
 msgid "This server is not taking new accounts. If you do not have one, ask its admin to add you."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:58 clients/desktop/src/sign_in_view.rs:142
+#: clients/desktop/src/sign_in_view.rs:15
+msgid "This Flaq Connect is not taking new accounts right now."
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:60 clients/desktop/src/sign_in_view.rs:163
 msgid "Create account"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:59 clients/desktop/src/sign_in_view.rs:140
+#: clients/desktop/src/sign_in_view.rs:61 clients/desktop/src/sign_in_view.rs:161
 msgid "Sign in"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:64
+#: clients/desktop/src/sign_in_view.rs:66
 msgid "Your new home's address: a Flaq server that takes new accounts, or a Flaq Connect."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:66
+#: clients/desktop/src/sign_in_view.rs:68
 msgid "Add a server by its address or invite link."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:68
+#: clients/desktop/src/sign_in_view.rs:70
 msgid "Enter your server's address or invite link."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:73
+#: clients/desktop/src/sign_in_view.rs:76
 msgid "Server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:91 clients/desktop/src/sign_in_view.rs:94
+#: clients/desktop/src/sign_in_view.rs:96 clients/desktop/src/sign_in_view.rs:99
 msgid "Password"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:92
+#: clients/desktop/src/sign_in_view.rs:97
 msgid "Password again"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:98
+#: clients/desktop/src/sign_in_view.rs:103
 msgid "Forgot your password?"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:110
+#: clients/desktop/src/sign_in_view.rs:116
 msgid "Joining…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:110
+#: clients/desktop/src/sign_in_view.rs:116
 #, python-brace-format
 msgid "Join as {handle}"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:113
+#: clients/desktop/src/sign_in_view.rs:119
 msgid "Use an account on this server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:120
+#: clients/desktop/src/sign_in_view.rs:126
 #, python-brace-format
 msgid "This server takes accounts from {home}."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:131
+#: clients/desktop/src/sign_in_view.rs:141
+msgid "name"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:144
+#, python-brace-format
+msgid "Your handle: @{name}@{domain}"
+msgstr ""
+
+#: clients/desktop/src/sign_in_view.rs:152
 #, python-brace-format
 msgid "Your Flaq account at {host}: sign in once, and join servers with it."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:138
+#: clients/desktop/src/sign_in_view.rs:159
 msgid "Continue"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:139
+#: clients/desktop/src/sign_in_view.rs:160
 msgid "Finding the server…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:141
+#: clients/desktop/src/sign_in_view.rs:162
 msgid "Signing in…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:143
+#: clients/desktop/src/sign_in_view.rs:164
 msgid "Creating your account…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:170
+#: clients/desktop/src/sign_in_view.rs:191
 msgid "Use another server"
 msgstr ""
 
@@ -1244,11 +1291,11 @@ msgstr[1] ""
 msgid "Passwords do not match."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:194
+#: crates/flaq-core/src/session.rs:206
 msgid "That address is not a home for accounts."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:251
+#: crates/flaq-core/src/session.rs:263
 msgid "Your current password is not right."
 msgstr ""
 

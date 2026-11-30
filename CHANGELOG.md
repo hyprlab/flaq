@@ -38,6 +38,8 @@ version. The format follows
 - Desktop app: moving your account to another home, a Flaq server or a Connect, from App settings > Servers: your keys, security code and servers come with it, and each server follows you to the new handle
 - Email for the Messaging Server, set on the console's Server settings page with a test message: with a mail server set, people who forget their password get a link that sets a new one. Without one, an admin still sets it on the People page
 - Desktop app: Forgot your password? at sign-in on any server that emails a link, not only a Flaq Connect
+- Choosing your username when you create an account, on a server or a Flaq Connect, with the handle it makes shown as you type; before, it was made from your email address
+- Desktop app: signed in at a Flaq Connect with no server yet, the window shows your account, with Add a server, Account settings (your password and signed-in devices) and Use another account, and the rail with App settings stays
 - Flaq can be translated: the desktop app, the Messaging Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. Channel events such as "Ada renamed the channel" and dates, times, numbers and file sizes follow each reader's language too. English is the only language so far; docs/TRANSLATING.md says how to add one
 
 ### Fixed

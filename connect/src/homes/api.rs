@@ -120,6 +120,9 @@ fn signed_in(c: &Connect, person: &Person, device_name: &str, status: StatusCode
 pub struct SignUp {
     #[serde(default)]
     name: String,
+    /// The handle's name, chosen; made from the email address when absent.
+    #[serde(default)]
+    handle: String,
     email: String,
     auth: String,
     #[serde(default)]
@@ -151,9 +154,17 @@ pub async fn register(State(c): Shared, Client(ip): Client, Json(f): Json<SignUp
     if people::find(&c.store, &email).is_some() {
         return refuse(StatusCode::CONFLICT, &tr!("That email address has an account here already."));
     }
+    let chosen = f.handle.trim().trim_start_matches('@').to_lowercase();
+    if !chosen.is_empty()
+        && let Some((taken, why)) = people::name_problem(&c.store, &chosen)
+    {
+        return refuse(if taken { StatusCode::CONFLICT } else { StatusCode::BAD_REQUEST }, &why);
+    }
     let display: String = f.name.trim().chars().take(120).collect();
     let (connect, auth, at) = (c.clone(), f.auth.clone(), email.clone());
-    let Ok(id) = blocking(move || people::create(&connect.store, &at, &display, &auth)).await else { return failed() };
+    let chosen = Some(chosen).filter(|n| !n.is_empty());
+    let made = blocking(move || people::create(&connect.store, &at, chosen.as_deref(), &display, &auth)).await;
+    let Ok(id) = made else { return failed() };
     let Some(person) = people::by_id(&c.store, id) else { return failed() };
     if let Ok(token) = people::new_link(&c.store, id, "confirm") {
         let (handle, link) = (handle(&c, &person).to_string(), link(&c, "confirm", &token));
