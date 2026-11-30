@@ -31,6 +31,24 @@ pub struct Cancelled;
 /// The account moved to a new home: it, and the servers joined from it.
 pub struct Moved(pub Home, pub Vec<(Session, Saved)>);
 
+/// A server that takes Flaq accounts, found by someone with none: they
+/// chose to make one first and join this server with it (its address).
+pub struct WantsFlaqAccount(pub String);
+
+/// What the card is for, which sets its words and where it starts.
+#[derive(Clone, Copy, PartialEq, Eq, Default)]
+pub enum Purpose {
+    /// Adding a server: the rail's plus, or the home's guide.
+    #[default]
+    Add,
+    /// From the welcome: an invite link or a server's address.
+    Invite,
+    /// From the welcome: an account there is already.
+    Account,
+    /// From the welcome: a new Flaq account, at Flaq's own Connect.
+    FlaqAccount,
+}
+
 #[derive(Clone, Copy, PartialEq)]
 pub enum Mode {
     SignIn,
@@ -71,12 +89,14 @@ pub struct SignIn {
     pub intro: Option<String>,
     /// Moving the account away from this home: the new one is being made.
     pub moving: Option<Home>,
+    pub purpose: Purpose,
     _subs: Vec<Subscription>,
 }
 
 impl EventEmitter<SignedIn> for SignIn {}
 impl EventEmitter<Cancelled> for SignIn {}
 impl EventEmitter<Moved> for SignIn {}
+impl EventEmitter<WantsFlaqAccount> for SignIn {}
 
 /// `@name@home` typed where an address goes: the home is asked, and the
 /// handle signed in with.
@@ -149,6 +169,7 @@ impl SignIn {
             notice: None,
             intro: None,
             moving: None,
+            purpose: Purpose::Add,
             _subs: subs,
         };
         if server.is_some() {
@@ -189,6 +210,16 @@ impl SignIn {
     pub fn use_own_account(&mut self, cx: &mut Context<Self>) {
         (self.own_account, self.error) = (true, None);
         cx.notify();
+    }
+
+    /// Someone new, from the welcome with an invite, at a server that takes
+    /// Flaq accounts: it can offer to make one first (welcome.rs).
+    pub fn offers_flaq_account(&self) -> bool {
+        let takes = self
+            .found
+            .as_ref()
+            .is_some_and(|f| !f.info.is_home_only() && f.info.accepts(flaq_core::reach::DEFAULT_HOME));
+        takes && self.home.is_none() && self.purpose == Purpose::Invite
     }
 
     /// Whether the card offers only joining as the home's account.
@@ -236,7 +267,12 @@ impl SignIn {
         }
         // A server you're signing in to again, or one that takes no one new,
         // starts at Sign in; one you're adding that does, at Create account.
-        self.mode = if info.takes_accounts() && !self.known { Mode::SignUp } else { Mode::SignIn };
+        self.mode = match self.purpose {
+            Purpose::FlaqAccount if info.takes_accounts() => Mode::SignUp,
+            Purpose::Account => Mode::SignIn,
+            _ if info.takes_accounts() && !self.known => Mode::SignUp,
+            _ => Mode::SignIn,
+        };
         let icon_url = info.icon_url.clone();
         self.found = Some(Found { origin: origin.clone(), info, icon: None });
         let Some(url) = icon_url else { return };

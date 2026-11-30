@@ -27,6 +27,8 @@ use tokio::net::{TcpListener, TcpStream};
 
 /// Flaq's own Connect, which every app knows.
 pub const DEFAULT_CONNECT: &str = "connect.flaq.dev";
+/// The domain in the handles of Flaq accounts made there (CONNECT_HANDLE_DOMAIN).
+pub const DEFAULT_HOME: &str = "flaq.dev";
 
 /// The Connects to look a typed name up on: the built-in one, then the
 /// ones added in the app's settings.

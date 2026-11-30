@@ -62,8 +62,16 @@ pub struct FlaqApp {
     pub connect_busy: bool,
     /// The settings of the home, a Connect, when open (home_view.rs).
     pub home_settings: Option<(Entity<crate::settings::Settings>, gpui_kit::Subscription)>,
-    /// What went wrong on the home's own pane.
+    /// What the home's guide has to say: a result, or what is missing.
     pub home_note: Option<String>,
+    /// The account as the home keeps it: whether its address is confirmed.
+    pub home_me: Option<flaq_core::models::User>,
+    /// The guide's invite link or address to join.
+    pub home_join: Entity<gpui_kit::component::input::InputState>,
+    /// With no server and no account: the welcome's step (welcome.rs).
+    pub welcome_step: crate::welcome::WelcomeStep,
+    /// A server found from an invite, to join once a Flaq account is made.
+    pub pending_join: Option<String>,
 }
 
 fn notice(p: &Palette, text: String) -> Div {
@@ -88,6 +96,15 @@ impl FlaqApp {
         let settings_focus = cx.focus_handle();
         let connect_input =
             cx.new(|cx| gpui_kit::component::input::InputState::new(window, cx).placeholder("connect.example.com"));
+        let home_join = cx.new(|cx| {
+            gpui_kit::component::input::InputState::new(window, cx).placeholder("https://connect.flaq.dev/your-group")
+        });
+        cx.subscribe_in(&home_join, window, |this, _, ev: &gpui_kit::component::input::InputEvent, window, cx| {
+            if let gpui_kit::component::input::InputEvent::PressEnter { .. } = ev {
+                this.join_from_guide(window, cx);
+            }
+        })
+        .detach();
         let mut this = Self {
             vault,
             accounts: Vec::new(),
@@ -100,6 +117,10 @@ impl FlaqApp {
             connect_busy: false,
             home_settings: None,
             home_note: None,
+            home_me: None,
+            home_join,
+            welcome_step: Default::default(),
+            pending_join: None,
         };
         for saved in this.vault.sessions.clone() {
             this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
@@ -109,8 +130,10 @@ impl FlaqApp {
             }
         }
         this.active = this.vault.active.as_deref().and_then(|s| this.index(s)).unwrap_or(0);
-        if this.accounts.is_empty() && this.vault.home.is_none() {
-            this.start_adding(window, cx);
+        // With nothing yet, the welcome shows (welcome.rs); with only a
+        // Connect account, its guide, which asks whether it's confirmed.
+        if this.accounts.is_empty() && this.vault.home.is_some() {
+            this.refresh_home(window, cx);
         }
         this.keep_renewing(window, cx);
         this
@@ -167,12 +190,17 @@ impl FlaqApp {
         cx.notify();
     }
 
-    fn signed_in(&mut self, ev: &SignedIn, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn signed_in(&mut self, ev: &SignedIn, window: &mut Window, cx: &mut Context<Self>) {
         if let (true, Some(home)) = (ev.3, ev.2.clone()) {
             // A Connect that is a home: no conversations there, so not on the
             // rail; with no server yet, its own pane shows (home_view.rs).
             self.keep_home(home, window, cx);
             self.adding = None;
+            self.home_me = None;
+            if let Some(at) = self.pending_join.take() {
+                self.home_join.update(cx, |input, cx| input.set_value(at, window, cx));
+            }
+            self.refresh_home(window, cx);
             return cx.notify();
         }
         self.add_session(ev.0.clone(), ev.1.clone(), true, window, cx);
@@ -317,7 +345,7 @@ impl FlaqApp {
             return (view.clone().into_any_element(), true);
         }
         let Some(account) = self.accounts.get(self.active) else {
-            return (self.home_pane(p, cx).unwrap_or_else(|| div().into_any_element()), true);
+            return (self.home_pane(p, cx).unwrap_or_else(|| self.welcome(p, cx)), true);
         };
         match &account.state {
             State::Ready(ws) => (ws.clone().into_any_element(), false),

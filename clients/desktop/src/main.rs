@@ -49,6 +49,7 @@ mod time;
 mod timeline;
 mod ui;
 mod views;
+mod welcome;
 mod workspace;
 
 use gpui_kit::component::TitleBar;

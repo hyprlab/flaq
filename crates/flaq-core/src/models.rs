@@ -26,6 +26,9 @@ pub struct User {
     pub title: String,
     pub is_admin: bool,
     pub is_active: bool,
+    /// At a Connect that is a home: whether the email address is confirmed,
+    /// which joining servers waits for. A server doesn't say.
+    pub confirmed: Option<bool>,
     pub avatar_url: Option<String>,
     pub status: Status,
     pub away: bool,
