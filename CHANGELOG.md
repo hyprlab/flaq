@@ -8,7 +8,7 @@ version. The format follows
 
 ## Unreleased
 
-## [1.0.0-beta.4] — 2026-11-29
+## [1.0.0-beta.5] — 2026-11-30
 
 ### Added
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word

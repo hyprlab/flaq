@@ -55,7 +55,7 @@ from .models import db
 #: The single source of truth for the version. tools/bump-version.sh edits this
 #: line; the admin console, /healthz, the release scripts and the Docker tags all
 #: read it from here.
-__version__ = "1.0.0-beta.4"
+__version__ = "1.0.0-beta.5"
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
