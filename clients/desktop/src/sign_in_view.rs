@@ -7,7 +7,7 @@ use gpui_kit::{Context, Div, FontWeight, SharedString, Stateful, Window, div, px
 
 use crate::palette::{Palette, palette};
 use crate::servers::{face, host, label, whereabouts};
-use crate::sign_in::{Cancelled, Found, Mode, SignIn};
+use crate::sign_in::{Cancelled, Found, Mode, Purpose, SignIn, WantsFlaqAccount};
 use crate::ui::{field, ghost, mark, primary_button};
 
 const CLOSED: &str =
@@ -61,19 +61,39 @@ impl SignIn {
             .child(self.tab(p, Mode::SignIn, tr_noop!("Sign in"), cx))
     }
 
+    /// The address step's heading and the line under it.
+    fn address_words(&self) -> (String, String) {
+        match self.purpose {
+            Purpose::Invite => (
+                tr!("Join a server"),
+                tr!("Paste the invite link you were sent, or type the server's address, such as chat.example.com."),
+            ),
+            Purpose::Account => (
+                tr!("Sign in"),
+                tr!("Type your handle, such as @you@flaq.dev, or the address of the server your account is on."),
+            ),
+            Purpose::FlaqAccount => (tr!("Create a Flaq account"), tr!("Flaq Connect could not be reached.")),
+            Purpose::Add if self.moving.is_some() => (
+                "Flaq".into(),
+                tr!("Your new home's address: a Flaq server that takes new accounts, or a Flaq Connect."),
+            ),
+            Purpose::Add if self.adding => ("Flaq".into(), tr!("Add a server by its address or invite link.")),
+            Purpose::Add => ("Flaq".into(), tr!("Enter your server's address or invite link.")),
+        }
+    }
+
     fn address_step(&self, p: &Palette, card: Div) -> Div {
-        let intro = if self.moving.is_some() {
-            tr!("Your new home's address: a Flaq server that takes new accounts, or a Flaq Connect.")
-        } else if self.adding {
-            tr!("Add a server by its address or invite link.")
-        } else {
-            tr!("Enter your server's address or invite link.")
-        };
+        let (heading, intro) = self.address_words();
         let signed_in_as = self.intro.clone().map(|i| div().text_size(px(13.5)).text_color(p.muted).child(i));
+        let what = match self.purpose {
+            Purpose::Invite => tr!("Invite link or address"),
+            Purpose::Account => tr!("Handle or server address"),
+            _ => tr!("Server"),
+        };
         card.child(div().flex().justify_center().child(mark(44.)))
-            .child(title(p, "Flaq".into()))
+            .child(title(p, heading))
             .child(subtitle(p, intro))
-            .child(field(p, tr!("Server"), &self.server))
+            .child(field(p, what, &self.server))
             .children(signed_in_as)
     }
 
@@ -81,7 +101,7 @@ impl SignIn {
         let name = label(&found.info, &found.origin);
         let open = found.info.takes_accounts();
         let card = card
-            .child(div().flex().justify_center().child(face(&name, &found.origin, found.icon.clone(), 56., 16.)))
+            .child(div().flex().justify_center().child(self.face_of(&name, found)))
             .child(title(p, name))
             .child(subtitle(p, self.whereabouts(found)));
         if self.joining_only() {
@@ -126,6 +146,38 @@ impl SignIn {
                 .child(subtitle(p, tr!("This server takes accounts from {home}.", home = home.domain)))
                 .child(button)
                 .child(div().flex().justify_center().child(other)),
+        )
+    }
+
+    /// The server's icon, or Flaq's mark for a Connect, which has none.
+    fn face_of(&self, name: &str, found: &Found) -> gpui_kit::AnyElement {
+        if found.info.is_home_only() && found.icon.is_none() {
+            return mark(56.).into_any_element();
+        }
+        face(name, &found.origin, found.icon.clone(), 56., 16.).into_any_element()
+    }
+
+    /// At a server that takes Flaq accounts, for someone with none yet.
+    fn flaq_account_offer(&self, p: &Palette, found: &Found, cx: &mut Context<Self>) -> Option<Div> {
+        if !self.offers_flaq_account() {
+            return None;
+        }
+        let origin = found.origin.clone();
+        let make = ghost(p, "flaq-account-instead", tr!("Create a Flaq account instead"))
+            .on_click(cx.listener(move |_, _, _, cx| cx.emit(WantsFlaqAccount(origin.clone()))));
+        let why = tr!(
+            "This server also takes Flaq accounts. One works here and on every other server that takes them, with one password."
+        );
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .pt(px(4.))
+                .border_t_1()
+                .border_color(p.line)
+                .child(div().pt(px(8.)).text_size(px(13.5)).text_color(p.muted).child(why))
+                .child(div().flex().child(make)),
         )
     }
 
@@ -187,17 +239,21 @@ impl Render for SignIn {
             Some(found) => self.account_step(&p, found, card, cx),
             None => self.address_step(&p, card),
         };
-        let back = self.found.is_some().then(|| {
+        // Making a Flaq account is at Flaq's own Connect, not another server.
+        let back = (self.found.is_some() && self.purpose != Purpose::FlaqAccount).then(|| {
             ghost(&p, "change-server", tr!("Use another server"))
                 .on_click(cx.listener(|this, _, _, cx| this.change_server(cx)))
         });
-        let cancel = self
-            .adding
-            .then(|| ghost(&p, "cancel-add", tr!("Cancel")).on_click(cx.listener(|_, _, _, cx| cx.emit(Cancelled))));
+        // From the welcome, going back is to its choices; anywhere else, Cancel.
+        let leave = if self.purpose == Purpose::Add { tr!("Cancel") } else { tr!("Back") };
+        let cancel =
+            self.adding.then(|| ghost(&p, "cancel-add", leave).on_click(cx.listener(|_, _, _, cx| cx.emit(Cancelled))));
+        let offer = self.found.as_ref().and_then(|found| self.flaq_account_offer(&p, found, cx));
         let card = card
             .children(notice)
             .children(error)
             .when(!self.joining_only() || self.found.is_none(), |c| c.child(button))
+            .children(offer)
             .child(div().flex().justify_center().gap(px(8.)).children(back).children(cancel));
         // Taller than the window, the card scrolls, clear of the window's bar.
         let fits = div().min_h_full().flex().items_center().justify_center().py(px(56.)).child(card);

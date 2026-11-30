@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 00:12+0000\n"
+"POT-Creation-Date: 2026-11-30 01:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -58,7 +58,7 @@ msgstr ""
 msgid "Sign in from this Connect's own page."
 msgstr ""
 
-#: connect/src/console/actions.rs:33 connect/src/homes/api.rs:190
+#: connect/src/console/actions.rs:33 connect/src/homes/api.rs:207
 msgid "Too many attempts. Wait 15 minutes and try again."
 msgstr ""
 
@@ -278,7 +278,7 @@ msgstr ""
 msgid "This Connect is not taking new accounts yet."
 msgstr ""
 
-#: connect/src/homes/api.rs:145 connect/src/homes/api.rs:236
+#: connect/src/homes/api.rs:145 connect/src/homes/api.rs:187 connect/src/homes/api.rs:253
 msgid "Too many attempts. Wait a few minutes and try again."
 msgstr ""
 
@@ -294,43 +294,43 @@ msgstr ""
 msgid "That email address has an account here already."
 msgstr ""
 
-#: connect/src/homes/api.rs:196
+#: connect/src/homes/api.rs:213
 msgid "Wrong email or password."
 msgstr ""
 
-#: connect/src/homes/api.rs:200
+#: connect/src/homes/api.rs:217
 msgid "A device"
 msgstr ""
 
-#: connect/src/homes/api.rs:276
+#: connect/src/homes/api.rs:293
 msgid "Only a new account here can take keys from another home."
 msgstr ""
 
-#: connect/src/homes/api.rs:279
+#: connect/src/homes/api.rs:296
 msgid "That move did not check out."
 msgstr ""
 
-#: connect/src/homes/api.rs:287
+#: connect/src/homes/api.rs:304
 msgid "This account already has its keys."
 msgstr ""
 
-#: connect/src/homes/api.rs:291
+#: connect/src/homes/api.rs:308
 msgid "Those keys could not be read."
 msgstr ""
 
-#: connect/src/homes/api.rs:310
+#: connect/src/homes/api.rs:327
 msgid "Confirm your email address first: the link is in your inbox."
 msgstr ""
 
-#: connect/src/homes/api.rs:313
+#: connect/src/homes/api.rs:330
 msgid "Set up your keys first, by signing in to the app."
 msgstr ""
 
-#: connect/src/homes/api.rs:329
+#: connect/src/homes/api.rs:346
 msgid "That list of servers could not be read."
 msgstr ""
 
-#: connect/src/homes/api.rs:354
+#: connect/src/homes/api.rs:371
 msgid "Your current password is not right."
 msgstr ""
 

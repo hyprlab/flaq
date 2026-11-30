@@ -60,7 +60,7 @@ impl FlaqApp {
 
     /// Signs out of a home that is not on the rail, a Connect: servers
     /// joined with it stay until their day runs out.
-    pub(crate) fn sign_out_home(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn sign_out_home(&mut self, _: &mut Window, cx: &mut Context<Self>) {
         let Some(home) = self.vault.home.take() else { return };
         self.save();
         self.home_settings = None;
@@ -70,8 +70,9 @@ impl FlaqApp {
         })
         .detach();
         if self.accounts.is_empty() {
-            self.app_settings = None;
-            self.start_adding(window, cx);
+            // Nothing left: the welcome again, from its start.
+            (self.app_settings, self.adding, self.home_me) = (None, None, None);
+            self.welcome_step = crate::welcome::WelcomeStep::Start;
         }
         cx.notify();
     }

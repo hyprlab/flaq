@@ -135,6 +135,21 @@ async fn a_passport_waits_for_the_keys_and_a_confirmed_address() {
 }
 
 #[tokio::test]
+async fn the_confirmation_email_can_be_sent_again() {
+    let c = home(true);
+    let token = sign_up(&c).await;
+    let (status, said) = call(&c, "POST", "/api/v1/me/confirm", &token, None).await;
+    assert_eq!((status, said["sent"].as_bool()), (StatusCode::OK, Some(true)));
+    let (_, me) = call(&c, "GET", "/api/v1/me", &token, None).await;
+    assert_eq!(me["user"]["confirmed"].as_bool(), Some(false));
+    let ana = people::find(&c.store, "ana").unwrap();
+    let link = people::new_link(&c.store, ana.id, "confirm").unwrap();
+    call(&c, "GET", &format!("/account/confirm/{link}"), "", None).await;
+    let (_, said) = call(&c, "POST", "/api/v1/me/confirm", &token, None).await;
+    assert_eq!(said["confirmed"].as_bool(), Some(true), "nothing to send once confirmed");
+}
+
+#[tokio::test]
 async fn people_choose_their_handle_when_they_sign_up() {
     let c = home(true);
     let body = |email: &str, handle: &str| json!({"email": email, "handle": handle, "auth": AUTH});

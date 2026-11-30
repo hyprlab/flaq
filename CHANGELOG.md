@@ -39,7 +39,8 @@ version. The format follows
 - Email for the Messaging Server, set on the console's Server settings page with a test message: with a mail server set, people who forget their password get a link that sets a new one. Without one, an admin still sets it on the People page
 - Desktop app: Forgot your password? at sign-in on any server that emails a link, not only a Flaq Connect
 - Choosing your username when you create an account, on a server or a Flaq Connect, with the handle it makes shown as you type; before, it was made from your email address
-- Desktop app: signed in at a Flaq Connect with no server yet, the window shows your account, with Add a server, Account settings (your password and signed-in devices) and Use another account, and the rail with App settings stays
+- Desktop app: a welcome the first time it opens, with three ways to start: an invite link, an account you already have, or a new Flaq account, which it explains first: one account for every server that takes Flaq accounts, kept at Flaq Connect, never your messages, and when you don't need one. A server from an invite that takes Flaq accounts offers to make one first
+- Desktop app: signed in at a Flaq Connect with no server yet, the window guides the next steps: confirm your email, with the email sent again if it didn't come, then join your first server by pasting its invite link. Account settings (your password and signed-in devices) and Use another account are there too, and the rail with App settings stays
 - Flaq can be translated: the desktop app, the Messaging Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. Channel events such as "Ada renamed the channel" and dates, times, numbers and file sizes follow each reader's language too. English is the only language so far; docs/TRANSLATING.md says how to add one
 
 ### Fixed

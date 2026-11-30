@@ -224,7 +224,8 @@ the Messaging Server.
 
 A Connect that is a home answers the Messaging Server's account routes
 ([API.md](API.md#signing-in)): prelogin, register, token, the identity,
-`/api/v1/me/passport`, `/api/v1/me/servers` and `/api/v1/me/password`, so
+`/api/v1/me/passport`, `/api/v1/me/servers`, `/api/v1/me/password` and
+`/api/v1/me/confirm` (the confirmation email again), so
 the apps sign in there as they do at a server. `POST /api/v1/auth/forgot
 {"email"}` emails the link that sets a new password, and answers the same
 whether or not the address has an account. Its links open pages at
