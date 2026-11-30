@@ -4,7 +4,7 @@ use flaq_core::models::User;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
-use gpui_kit::{Div, Entity, FontWeight, Hsla, Pixels, SharedString, Stateful, Svg, div, hsla, img, px, svg};
+use gpui_kit::{App, Div, Entity, FontWeight, Hsla, Pixels, SharedString, Stateful, Svg, div, hsla, img, px, svg};
 
 use crate::palette::Palette;
 
@@ -32,13 +32,17 @@ pub fn hue(seed: i64) -> Hsla {
     hsla(HUES[seed.rem_euclid(HUES.len() as i64) as usize] / 360., 0.52, 0.52, 1.)
 }
 
-/// A rounded square with initials: hsl(hue 52% 52%).
-pub fn avatar(user: Option<&User>, user_id: i64, size: f32) -> Div {
+/// Someone's picture, or a rounded square with their initials on
+/// hsl(hue 52% 52%) until they set one, or while it loads (pictures.rs).
+pub fn avatar(user: Option<&User>, user_id: i64, size: f32, cx: &App) -> Div {
     let name = user.map_or("?", |u| u.display_name.as_str());
-    div()
-        .size(px(size))
-        .flex_none()
-        .rounded(px(size * 0.26))
+    let face = user.and_then(|u| crate::pictures::picture(u.avatar_url.as_deref()?, cx));
+    let square = div().size(px(size)).flex_none().rounded(px(size * 0.26));
+    if let Some(face) = face {
+        let rounded = img(face).size(px(size)).rounded(px(size * 0.26));
+        return square.child(rounded.object_fit(gpui_kit::ObjectFit::Cover));
+    }
+    square
         .bg(hue(user_id))
         .flex()
         .items_center()
@@ -122,4 +126,48 @@ pub fn ghost(p: &Palette, id: impl Into<gpui_kit::ElementId>, text: impl Into<Sh
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(p.ink)
         .child(text.into())
+}
+
+/// A line in a menu: an icon and what it does; red where it destroys.
+pub fn menu_item(
+    p: &Palette,
+    id: impl Into<gpui_kit::ElementId>,
+    icon_name: &str,
+    text: impl Into<SharedString>,
+    danger: bool,
+) -> Stateful<Div> {
+    let ink = if danger { p.danger } else { p.muted };
+    clickable(div().id(id), p.hover)
+        .flex()
+        .items_center()
+        .gap(px(11.))
+        .px(px(10.))
+        .py(px(8.))
+        .rounded(px(9.))
+        .text_size(px(14.5))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(ink)
+        .child(icon(icon_name, 18., ink))
+        .child(text.into())
+}
+
+/// The rule between a menu's groups.
+pub fn menu_separator(p: &Palette) -> Div {
+    div().my(px(6.)).h(px(1.)).bg(p.line)
+}
+
+/// The card a menu or popout is drawn on.
+pub fn menu_panel(p: &Palette, width: f32) -> Div {
+    div().w(px(width)).p(px(8.)).rounded(px(16.)).bg(p.surface).border_1().border_color(p.line_strong).shadow_lg()
+}
+
+/// Hidden until the pointer is over `group`: a message's toolbar, a pinned
+/// message's buttons.
+pub fn shown_on_hover(group: &'static str) -> Div {
+    let mut d = div();
+    d.style().visibility = Some(gpui_kit::Visibility::Hidden);
+    d.group_hover(group, |mut s: gpui_kit::StyleRefinement| {
+        s.visibility = Some(gpui_kit::Visibility::Visible);
+        s
+    })
 }

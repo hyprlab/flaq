@@ -168,7 +168,13 @@ impl Workspace {
                 .rounded_br(corner)
                 .child(pane_bar(&p, corner, (false, true), head))
                 .child(div().flex().flex_col().flex_1().min_h_0().child(rows))
-                .child(div().flex_none().px(px(14.)).pb(px(14.)).child(self.thread_composer.clone())),
+                .child(
+                    div()
+                        .flex_none()
+                        .px(px(14.))
+                        .child(self.thread_composer.clone())
+                        .child(self.typing_line((thread.conv_id, Some(thread.root_id)), &p)),
+                ),
         )
     }
 }

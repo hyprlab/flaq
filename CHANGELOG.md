@@ -14,6 +14,12 @@ version. The format follows
 - Desktop app for Windows: an installer for one user, with no administrator needed, a Start menu entry, Windows notifications that open their conversation, and updates from flaq.dev
 - Desktop app: `flaq://` links open the app on a server, and opening the app again brings its window forward instead of starting a second copy
 - An invite link's page has an Open in Flaq button, which opens the desktop app on the link
+- Desktop app: older messages load as you scroll up, a "New" line marks where you stopped reading, and "Jump to present" brings back the newest
+- Desktop app: a menu on each message, from a right click or the toolbar's More: react, edit, reply in a thread, pin, save, copy its text or link, mark it unread, and delete
+- Desktop app: the pinned messages of a conversation, from the pin in its bar, with Jump and Unpin
+- Message links: copied from a message's menu, a link jumps to that message in the desktop app, and opened in a browser it offers to open the app
+- Desktop app: "is typing..." under the composer, drafts kept with each conversation, and Up to edit your last message
+- Desktop app: people's pictures in place of their initials, and changing or removing yours in Account settings > Profile
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app
 - The admin console at `/admin`, with its own sign-in: an overview of the server, People, Server settings with the server's own name and icon, Security, and Flaq Connect

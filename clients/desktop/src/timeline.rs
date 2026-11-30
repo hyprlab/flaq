@@ -3,12 +3,13 @@
 
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use flaq_core::conversation::Body;
 use flaq_core::markup::{Block, parse};
 use flaq_core::models::Message;
 use flaq_core::uploads::thumb_bytes;
-use gpui_kit::{Image, ImageFormat, ListAlignment, ListState, px};
+use gpui_kit::{Image, ImageFormat, ListAlignment, ListOffset, ListState, px};
 
 use crate::time;
 
@@ -66,10 +67,23 @@ impl Row {
     }
 }
 
+static NEXT: AtomicU64 = AtomicU64::new(1);
+
 pub struct Timeline {
     pub rows: Vec<Row>,
     pub more_before: bool,
     pub loaded: bool,
+    /// Older messages are on their way.
+    pub loading_older: bool,
+    /// Loaded around a message jumped to: newer ones are on the server, not
+    /// here yet, and are loaded on reaching the bottom.
+    pub more_after: bool,
+    pub loading_newer: bool,
+    /// Which load this is: a fetch for an earlier one is dropped.
+    pub token: u64,
+    /// The last message read before the conversation was opened: the "New"
+    /// line goes above the first after it, from someone else.
+    pub read_up_to: Option<i64>,
     pub list: ListState,
 }
 
@@ -79,6 +93,11 @@ impl Timeline {
             rows: Vec::new(),
             more_before: false,
             loaded: false,
+            loading_older: false,
+            more_after: false,
+            loading_newer: false,
+            token: NEXT.fetch_add(1, Ordering::Relaxed),
+            read_up_to: None,
             list: ListState::new(0, ListAlignment::Bottom, px(600.)),
         }
     }
@@ -90,8 +109,48 @@ impl Timeline {
         self.list.reset(self.rows.len());
     }
 
-    /// Adds a message, or replaces the copy already here.
+    /// Older messages, put above the ones here, keeping what is on screen
+    /// where it was.
+    pub fn prepend(&mut self, older: Vec<Row>, more_before: bool) {
+        self.more_before = more_before;
+        self.loading_older = false;
+        let older: Vec<Row> = older.into_iter().filter(|r| self.rows.first().is_none_or(|f| r.m.id < f.m.id)).collect();
+        let n = older.len();
+        if n == 0 {
+            return;
+        }
+        let top = self.list.logical_scroll_top();
+        self.rows.splice(0..0, older);
+        // The first row of before is measured again: it may now continue
+        // the one above it, or lose its day divider.
+        let old = usize::from(self.rows.len() > n);
+        self.list.splice(0..old, n + old);
+        self.list.scroll_to(ListOffset { item_ix: top.item_ix + n, offset_in_item: top.offset_in_item });
+    }
+
+    /// Newer messages, put below the ones here.
+    pub fn append(&mut self, newer: Vec<Row>, more_after: bool) {
+        self.more_after = false;
+        self.loading_newer = false;
+        for row in newer {
+            self.upsert(row);
+        }
+        self.more_after = more_after;
+    }
+
+    /// Where the "New" line goes: the first message after `read_up_to`
+    /// that someone else wrote.
+    pub fn first_new(&self, me: i64) -> Option<i64> {
+        let read = self.read_up_to?;
+        self.rows.iter().find(|r| r.m.id > read && r.m.user_id != Some(me) && r.m.kind != "system").map(|r| r.m.id)
+    }
+
+    /// Adds a message, or replaces the copy already here. A new one past
+    /// the end waits while newer messages are still on the server.
     pub fn upsert(&mut self, row: Row) {
+        if self.more_after && self.rows.last().is_some_and(|r| r.m.id < row.m.id) {
+            return;
+        }
         if let Some(i) = self.rows.iter().position(|r| r.m.id == row.m.id) {
             self.rows[i] = row;
             self.list.splice(i..i + 1, 1);

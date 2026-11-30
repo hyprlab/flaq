@@ -7,6 +7,10 @@
 //! the app's argument (the scheme is registered by the Windows installer and
 //! the Linux desktop file).
 //!
+//! A message's link, `https://chat.example.com/c/7/1234`, jumps to that
+//! message when clicked in the app, or opened as `flaq://` from the server's
+//! page for it.
+//!
 //! The first copy listens on a local port, written with a random token to the
 //! config directory where only this user can read it. A later copy, started
 //! by a link or from the menu, sends the token and its link (or nothing,
@@ -16,7 +20,7 @@ use std::io::{BufRead, BufReader, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::time::Duration;
 
-use gpui_kit::{Context, Window};
+use gpui_kit::{App, Context, Global, WeakEntity, Window};
 use rand_core::{OsRng, RngCore};
 use tokio::sync::mpsc::{UnboundedReceiver, unbounded_channel};
 
@@ -36,6 +40,34 @@ pub fn address(link: &str) -> Option<String> {
 /// The address of the link the app was started with, if any.
 pub fn from_args() -> Option<String> {
     std::env::args().skip(1).find_map(|a| address(&a))
+}
+
+/// A message's link (Workspace::message_link): its server, conversation and
+/// message.
+pub fn message_of(link: &str) -> Option<(String, i64, i64)> {
+    let (server, path) = link.split_once("/c/")?;
+    let (conv, msg) = path.trim_end_matches('/').split_once('/')?;
+    let fits = server.starts_with("https://") || server.starts_with("http://");
+    fits.then_some(())?;
+    Some((server.to_owned(), conv.parse().ok()?, msg.parse().ok()?))
+}
+
+/// The app, for links clicked anywhere in it.
+struct Handler(WeakEntity<FlaqApp>);
+impl Global for Handler {}
+
+/// Opens a link clicked in a message: a message's link in the app, anything
+/// else in the browser.
+pub fn open(url: &str, window: &mut Window, cx: &mut App) {
+    if let Some((server, conv, msg)) = message_of(url)
+        && let Some(app) = cx.try_global::<Handler>().and_then(|h| h.0.upgrade())
+    {
+        let jumped = app.update(cx, |app, cx| app.jump_link(&server, conv, msg, window, cx));
+        if jumped {
+            return;
+        }
+    }
+    cx.open_url(url);
 }
 
 fn lock_file() -> Option<std::path::PathBuf> {
@@ -102,6 +134,8 @@ impl FlaqApp {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let me = cx.entity().downgrade();
+        cx.set_global(Handler(me));
         if let Some(at) = first {
             self.follow(&at, window, cx);
         }
@@ -125,14 +159,50 @@ impl FlaqApp {
     /// Starts joining at an invite link or a server's address, as if it had
     /// been pasted: from the welcome's invite choice, or the rail's plus.
     fn follow(&mut self, at: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((server, conv, msg)) = message_of(at)
+            && self.jump_link(&server, conv, msg, window, cx)
+        {
+            return;
+        }
         let new = self.accounts.is_empty() && self.vault.home.is_none();
         self.begin(if new { Purpose::Invite } else { Purpose::Add }, Some(at), window, cx);
     }
 }
 
+impl FlaqApp {
+    /// Shows a message on a server this app is signed in to: false when it
+    /// isn't, so the link opens elsewhere.
+    pub fn jump_link(
+        &mut self,
+        server: &str,
+        conv: i64,
+        msg: i64,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let Some(ix) = self.accounts.iter().position(|a| a.server.trim_end_matches('/') == server) else {
+            return false;
+        };
+        self.select(ix, cx);
+        if let crate::app::State::Ready(ws) = &self.accounts[ix].state {
+            ws.update(cx, |ws, cx| ws.jump_to(conv, msg, window, cx));
+        }
+        true
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::address;
+    use super::{address, message_of};
+
+    #[test]
+    fn message_links_name_their_message() {
+        assert_eq!(message_of("https://chat.example.com/c/7/1234"), Some(("https://chat.example.com".into(), 7, 1234)));
+        assert_eq!(message_of("http://127.0.0.1:8000/c/7/12/"), Some(("http://127.0.0.1:8000".into(), 7, 12)));
+        assert_eq!(message_of("https://chat.example.com/c/7"), None);
+        assert_eq!(message_of("https://chat.example.com/c/x/1"), None);
+        assert_eq!(message_of("ftp://chat.example.com/c/7/1"), None);
+    }
 
     #[test]
     fn links_become_addresses() {

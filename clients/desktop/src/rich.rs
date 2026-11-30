@@ -99,7 +99,9 @@ fn line(id: ElementId, spans: &Line, names: &Names, p: &Palette, mono: &SharedSt
     if ranges.is_empty() {
         return div().child(styled).into_any_element();
     }
-    InteractiveText::new(id, styled).on_click(ranges, move |ix, _, cx| cx.open_url(&links[ix])).into_any_element()
+    InteractiveText::new(id, styled)
+        .on_click(ranges, move |ix, window, cx| crate::links::open(&links[ix], window, cx))
+        .into_any_element()
 }
 
 /// The body of a message: its blocks, stacked.

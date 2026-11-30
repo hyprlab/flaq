@@ -15,7 +15,7 @@ use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::status_dialog::StatusDialog;
 use crate::time;
-use crate::ui::{avatar, clickable, icon, presence};
+use crate::ui::{avatar, clickable, icon, menu_item, menu_separator, presence};
 use crate::workspace::Workspace;
 
 /// Minutes until 9:00 tomorrow, and that time as shown.
@@ -23,25 +23,6 @@ fn tomorrow_morning() -> (i64, String) {
     let nine = (Local::now().date_naive() + Duration::days(1)).and_time(NaiveTime::from_hms_opt(9, 0, 0).unwrap());
     let nine = nine.and_local_timezone(Local).single().unwrap_or_else(Local::now);
     (((nine - Local::now()).num_seconds() / 60).max(1), time::clock(&nine))
-}
-
-fn option(p: &Palette, id: &'static str, icon_name: &'static str, text: String) -> Stateful<Div> {
-    clickable(div().id(id), p.hover)
-        .flex()
-        .items_center()
-        .gap(px(11.))
-        .px(px(10.))
-        .py(px(8.))
-        .rounded(px(9.))
-        .text_size(px(14.5))
-        .font_weight(FontWeight::MEDIUM)
-        .text_color(p.muted)
-        .child(icon(icon_name, 18., p.muted))
-        .child(text)
-}
-
-fn separator(p: &Palette) -> Div {
-    div().my(px(6.)).h(px(1.)).bg(p.line)
 }
 
 impl Workspace {
@@ -69,7 +50,7 @@ impl Workspace {
             let reply = io(async move { client.put::<UserReply>(path, &body).await }).await;
             let _ = this.update(cx, |this, cx| {
                 match reply {
-                    Ok(reply) => this.take_me(reply.user),
+                    Ok(reply) => this.take_me(reply.user, cx),
                     Err(err) => this.error = Some(err.message),
                 }
                 cx.notify();
@@ -86,14 +67,14 @@ impl Workspace {
         self.show_account_view(view, window, cx);
     }
 
-    fn head(&self, p: &Palette) -> Div {
+    fn head(&self, p: &Palette, cx: &App) -> Div {
         let away = self.me.away || !self.connected;
         div()
             .flex()
             .items_center()
             .gap(px(12.))
             .p(px(8.))
-            .child(avatar(Some(&self.me), self.me.id, 40.).relative().child(presence(p, !away, p.surface, px(12.))))
+            .child(avatar(Some(&self.me), self.me.id, 40., cx).relative().child(presence(p, !away, p.surface, px(12.))))
             .child(
                 div()
                     .flex()
@@ -179,14 +160,15 @@ impl Workspace {
             None => tr!("Pause notifications"),
         };
         let away = me.away;
-        let pause = option(p, "me-pause", if paused_until.is_some() { "bell-off" } else { "bell" }, pause_label)
-            .child(div().ml_auto().child(icon("chevron-down", 16., p.muted)))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.me_menu = Some(!pause_open);
-                cx.notify();
-            }));
+        let pause =
+            menu_item(p, "me-pause", if paused_until.is_some() { "bell-off" } else { "bell" }, pause_label, false)
+                .child(div().ml_auto().child(icon("chevron-down", 16., p.muted)))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.me_menu = Some(!pause_open);
+                    cx.notify();
+                }));
         let admin = me.is_admin.then(|| {
-            option(p, "me-admin", "admin", tr!("Server admin")).on_click(cx.listener(|this, _, _, cx| {
+            menu_item(p, "me-admin", "admin", tr!("Server admin"), false).on_click(cx.listener(|this, _, _, cx| {
                 this.close_me_menu(cx);
                 this.open_admin(cx);
             }))
@@ -195,22 +177,23 @@ impl Workspace {
             .flex()
             .flex_col()
             .gap(px(2.))
-            .child(self.head(p))
+            .child(self.head(p, cx))
             .child(self.status_button(p, cx))
             .when(!me.status.text.is_empty() || !me.status.emoji.is_empty(), |d| {
-                d.child(option(p, "me-clear-status", "close", tr!("Clear status")).on_click(
+                d.child(menu_item(p, "me-clear-status", "close", tr!("Clear status"), false).on_click(
                     cx.listener(|this, _, _, cx| {
                         this.put_me("/api/v1/me/status", json!({"emoji": "", "text": ""}), cx)
                     }),
                 ))
             })
-            .child(separator(p))
+            .child(menu_separator(p))
             .child(
-                option(
+                menu_item(
                     p,
                     "me-away",
                     if away { "tick" } else { "moon" },
                     if away { tr!("Set yourself active") } else { tr!("Set yourself away") },
+                    false,
                 )
                 .on_click(
                     cx.listener(move |this, _, _, cx| this.put_me("/api/v1/me/away", json!({"away": !away}), cx)),
@@ -218,8 +201,8 @@ impl Workspace {
             )
             .child(pause)
             .when(pause_open, |d| d.children(self.pause_options(p, paused_until.is_some(), cx)))
-            .child(separator(p))
-            .child(option(p, "me-settings", "settings", tr!("Account settings")).on_click(cx.listener(
+            .child(menu_separator(p))
+            .child(menu_item(p, "me-settings", "settings", tr!("Account settings"), false).on_click(cx.listener(
                 |this, _, window, cx| {
                     this.close_me_menu(cx);
                     this.open_settings(window, cx);

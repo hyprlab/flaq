@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 16:44+0000\n"
+"POT-Creation-Date: 2026-11-30 20:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -641,7 +641,7 @@ msgid_plural "A server name has at most %(n)s characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: server/flaq/invites.py:30 server/flaq/templates/site/index.html:19
+#: server/flaq/invites.py:30 server/flaq/templates/site/index.html:14
 msgid "This server is not taking new accounts. Ask its admin for an invite link."
 msgstr ""
 
@@ -1064,7 +1064,7 @@ msgstr ""
 
 #: server/flaq/static/js/admin-invites.js:50 server/flaq/static/js/invite.js:11
 #: server/flaq/templates/admin/connect.html:15 server/flaq/templates/setup.html:100
-#: server/flaq/templates/site/invite.html:31
+#: server/flaq/templates/site/invite.html:26
 msgid "Copy"
 msgstr ""
 
@@ -1773,30 +1773,31 @@ msgstr ""
 msgid "Open the admin console"
 msgstr ""
 
-#: server/flaq/templates/site/index.html:11
+#: server/flaq/templates/site/index.html:6
 #, python-format
 msgid "A %(app)s server: private messaging, end-to-end encrypted."
 msgstr ""
 
-#: server/flaq/templates/site/index.html:14
+#: server/flaq/templates/site/index.html:9
 #, python-format
 msgid "To join, get the %(app)s app and add this server by its address:"
 msgstr ""
 
-#: server/flaq/templates/site/index.html:17
+#: server/flaq/templates/site/index.html:12
 msgid "You can create your account in the app."
 msgstr ""
 
-#: server/flaq/templates/site/index.html:23 server/flaq/templates/site/invite.html:22
+#: server/flaq/templates/site/index.html:18 server/flaq/templates/site/invite.html:17
+#: server/flaq/templates/site/message.html:13
 #, python-format
 msgid "Get the %(app)s app"
 msgstr ""
 
-#: server/flaq/templates/site/index.html:24
+#: server/flaq/templates/site/index.html:19
 msgid "Admin console"
 msgstr ""
 
-#: server/flaq/templates/site/index.html:26
+#: server/flaq/templates/site/index.html:21
 msgid ""
 "Messages and files are end-to-end encrypted: only the people in a conversation can read it, not "
 "the server or its admins."
@@ -1807,39 +1808,44 @@ msgstr ""
 msgid "Join %(server)s"
 msgstr ""
 
-#: server/flaq/templates/site/invite.html:13
+#: server/flaq/templates/site/invite.html:8
 #, python-format
 msgid "You're invited to join %(server)s on %(app)s."
 msgstr ""
 
-#: server/flaq/templates/site/invite.html:17
+#: server/flaq/templates/site/invite.html:12 server/flaq/templates/site/message.html:10
 #, python-format
 msgid "Open in %(app)s"
 msgstr ""
 
-#: server/flaq/templates/site/invite.html:19
+#: server/flaq/templates/site/invite.html:14
 msgid "If the app isn't on this device yet, or doesn't open:"
 msgstr ""
 
-#: server/flaq/templates/site/invite.html:23
+#: server/flaq/templates/site/invite.html:18
 msgid "I have an invite link"
 msgstr ""
 
 #. %(choice)s is the app's button "I have an invite link", in bold.
-#: server/flaq/templates/site/invite.html:25
+#: server/flaq/templates/site/invite.html:20
 #, python-format
 msgid ""
 "Open it and choose %(choice)s on its welcome. If you use %(app)s already, press the plus at the "
 "top of the server rail instead."
 msgstr ""
 
-#: server/flaq/templates/site/invite.html:27
+#: server/flaq/templates/site/invite.html:22
 msgid "Paste this page's address:"
 msgstr ""
 
-#: server/flaq/templates/site/invite.html:36
+#: server/flaq/templates/site/invite.html:31
 #, python-format
 msgid "This link works until %(date)s."
+msgstr ""
+
+#: server/flaq/templates/site/message.html:6
+#, python-format
+msgid "This link opens a message on %(server)s in the %(app)s app, for the people in its conversation."
 msgstr ""
 
 #: server/flaq/static/js/admin-connect.js:25

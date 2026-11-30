@@ -237,7 +237,7 @@ impl Members {
             .py(px(7.))
             .rounded(px(10.))
             .on_click(cx.listener(move |this, _, window, cx| this.change(id, true, window, cx)))
-            .child(avatar(Some(u), id, 28.))
+            .child(avatar(Some(u), id, 28., cx))
             .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).child(u.display_name.clone()))
             .child(div().text_size(px(13.)).text_color(p.muted).child(format!("@{}", u.handle)))
             .child(div().ml_auto().child(icon("plus", 16., p.muted)))
@@ -276,7 +276,7 @@ impl Members {
             .gap(px(10.))
             .px(px(10.))
             .py(px(6.))
-            .child(avatar(Some(&m.user), id, 30.))
+            .child(avatar(Some(&m.user), id, 30., cx))
             .child(
                 div()
                     .flex()

@@ -154,7 +154,7 @@ impl Workspace {
             ))
         } else {
             let other = c.member_ids.iter().flatten().copied().find(|u| *u != self.me.id).unwrap_or(self.me.id);
-            avatar(self.user(other), other, 20.).relative().child(presence(
+            avatar(self.user(other), other, 20., cx).relative().child(presence(
                 &p,
                 self.presence.contains(&other),
                 p.panel,
@@ -186,8 +186,12 @@ impl Workspace {
     fn account_row(&self, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let me = &self.me;
-        let face =
-            avatar(Some(me), me.id, 36.).relative().child(presence(&p, self.connected && !me.away, p.panel, px(11.)));
+        let face = avatar(Some(me), me.id, 36., cx).relative().child(presence(
+            &p,
+            self.connected && !me.away,
+            p.panel,
+            px(11.),
+        ));
         let meta = div()
             .flex()
             .flex_col()

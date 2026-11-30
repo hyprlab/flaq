@@ -3,6 +3,7 @@
 # depends on never change; an endpoint name may, together with every
 # url_for() that names it. A new route is a new line here.
 / GET site.index
+/c/<int:conv_id>/<int:msg_id> GET site.message
 /.well-known/flaq GET instance.well_known
 /account/reset/<token> GET forgot.page
 /account/reset/<token> POST forgot.reset

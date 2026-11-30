@@ -11,7 +11,7 @@ use crate::servers::host;
 use crate::settings::{ACCOUNT, HOME_ACCOUNT, Section, Settings};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::time;
-use crate::ui::{clickable, field, ghost, icon, label, primary_button, unbuilt};
+use crate::ui::{avatar, clickable, field, ghost, icon, label, primary_button, unbuilt};
 
 impl Settings {
     fn nav(&self, p: &Palette, section: Section, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -38,11 +38,31 @@ impl Settings {
 
     fn profile(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         let saving = if self.busy { tr!("Saving…") } else { tr!("Save changes") };
+        let mut me = self.me.clone();
+        me.avatar_url =
+            me.avatar_url.map(|u| if u.starts_with('/') { format!("{}{u}", self.client.server()) } else { u });
+        let has_picture = me.avatar_url.is_some();
+        let picture = div().flex().items_center().gap(px(16.)).child(avatar(Some(&me), me.id, 72., cx)).child(
+            div()
+                .flex()
+                .gap(px(8.))
+                .child(
+                    ghost(p, "avatar-change", tr!("Change picture"))
+                        .on_click(cx.listener(|this, _, _, cx| this.choose_avatar(cx))),
+                )
+                .when(has_picture, |d| {
+                    d.child(
+                        ghost(p, "avatar-remove", tr!("Remove"))
+                            .on_click(cx.listener(|this, _, _, cx| this.put_avatar(None, cx))),
+                    )
+                }),
+        );
         div()
             .flex()
             .flex_col()
             .gap(px(16.))
             .max_w(px(460.))
+            .child(picture)
             .child(field(p, tr!("Full name"), &self.name))
             .child(field(p, tr!("Username"), &self.handle))
             .child(field(p, tr!("Title"), &self.title))

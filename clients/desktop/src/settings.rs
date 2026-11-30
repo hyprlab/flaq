@@ -8,7 +8,7 @@ use flaq_core::api::{ApiError, Client, Method};
 use flaq_core::models::{Device, User, UserReply};
 use flaq_core::session::{change_password, password_problem};
 use gpui_kit::component::input::InputState;
-use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, Window};
+use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, PathPromptOptions, Window};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -133,6 +133,49 @@ impl Settings {
         let text = |input: &Entity<InputState>| input.read(cx).value().trim().to_owned();
         let body = json!({"name": text(&self.name), "handle": text(&self.handle), "title": text(&self.title)});
         self.patch(body, cx);
+    }
+
+    /// Your picture: chosen from the files on this computer, then uploaded.
+    pub fn choose_avatar(&mut self, cx: &mut Context<Self>) {
+        let options = PathPromptOptions { files: true, directories: false, multiple: false, prompt: None };
+        let chosen = cx.prompt_for_paths(options);
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(paths))) = chosen.await else { return };
+            let Some(path) = paths.into_iter().next() else { return };
+            let _ = this.update(cx, |this, cx| match std::fs::read(&path) {
+                Ok(bytes) => this.put_avatar(Some(bytes), cx),
+                Err(err) => {
+                    this.error = Some(err.to_string());
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    /// Uploads a new picture, or with None removes yours.
+    pub fn put_avatar(&mut self, image: Option<Vec<u8>>, cx: &mut Context<Self>) {
+        if self.busy {
+            return;
+        }
+        (self.busy, self.error) = (true, None);
+        cx.notify();
+        let client = self.client.clone();
+        cx.spawn(async move |this, cx| {
+            let reply = io(async move { flaq_core::uploads::set_avatar(&client, image).await }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.busy = false;
+                match reply {
+                    Ok(user) => {
+                        this.me = user.clone();
+                        cx.emit(SettingsEvent::Saved(Box::new(user)));
+                    }
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// "all", "mentions" or "none", for this server.

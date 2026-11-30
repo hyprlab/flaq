@@ -47,10 +47,28 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - Threads (`thread.rs`): a pane beside the conversation with the first
   message and every reply, opened from a message's reply count or its
   toolbar; replying, with "Also send to the conversation"; following.
-- The toolbar over a message under the pointer (`msgbar.rs`): reply in a
-  thread, react, and on your own, edit or delete (`message_dialogs.rs`; an
-  admin may delete anyone's). Editing gives back the text as typed, with
-  `@name` and `#channel` for the mentions (flaq-core's `outgoing::editable`).
+- The toolbar over a message under the pointer (`msgbar.rs`): react, edit
+  your own, reply in a thread, and More, which opens the message's menu,
+  as a right click on it does (`popover.rs`): reactions, edit, reply in a
+  thread, pin, save, copy its text, mark it unread, copy its link, and
+  delete (`message_dialogs.rs`; an admin may delete anyone's). Editing gives
+  back the text as typed, with `@name` and `#channel` for the mentions
+  (flaq-core's `outgoing::editable`); Up in an empty composer edits your
+  last message.
+- History (`history.rs`): older messages load as you scroll up to them; a
+  "New" line marks the first message since you last read; scrolled up,
+  "Jump to present" brings back the newest. A message's link,
+  `https://server/c/<conversation>/<message>`, jumps to it when clicked in
+  any message (`links.rs`), loading the messages around it; opened in a
+  browser, the server's page for it offers to open the app (`site.py`).
+- Pinned messages from the pin in the conversation's bar, each with Jump
+  and Unpin.
+- Drafts: what you typed and didn't send stays with its conversation.
+- People's pictures (`pictures.rs`), fetched once each with the server's
+  sign-in and drawn wherever their initials were; yours is changed or
+  removed in Account settings > Profile.
+- "Ada is typing..." under the composer (`typing.rs`), from the socket's
+  `typing` events, which this app sends too while you type.
 - Reactions (`reactions.rs`): chips under a message, yours outlined, a click
   adding or taking back yours; the emoji picker (`emoji_picker.rs`) with a
   search, the usual few, and every emoji from the server's
@@ -89,7 +107,7 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   dark or the system's, kept on this computer for every server rather than
   on any account; the servers signed in to, each with Sign out, and adding
   one; and About. Account settings, in the menu from your name, are that
-  server's (`settings.rs`): your profile there (name, username, title), your password
+  server's (`settings.rs`): your profile there (picture, name, username, title), your password
   (Account: the keys stay the same, their backup sealed again under the new
   one, and your other apps are signed out), and the apps signed in to your
   account (signing one out); Notifications and Emoji are listed but not
@@ -110,7 +128,7 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   keys changed marked, adding people to a channel, and removing someone for
   the channel's owner or an admin.
 
-Emoji settings and pins are next. Controls for them are drawn in place without a hover or hand
+Emoji settings are next. Controls for what isn't built yet are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet
 (`ui::unbuilt`); a working control goes through `ui::clickable`.
 

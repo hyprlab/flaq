@@ -7,7 +7,7 @@ use crate::chrome::{WindowBar, inner_radius, owns_press};
 use crate::messages::render_row;
 use crate::palette::{Palette, palette};
 use crate::sidebar::iconbtn;
-use crate::ui::{clickable, icon, unbuilt};
+use crate::ui::{clickable, icon};
 use crate::views::View;
 use crate::workspace::Workspace;
 
@@ -76,7 +76,16 @@ impl Workspace {
             ))
             .children(members)
             .children(security)
-            .child(unbuilt(iconbtn(&p, "pins", "bookmark", 20.)))
+            .children(conv.map(|_| {
+                clickable(iconbtn(&p, "pins", "pin", 20.), p.hover)
+                    .tooltip(|window, cx| {
+                        gpui_kit::component::tooltip::Tooltip::new(tr!("Pinned Messages")).build(window, cx)
+                    })
+                    .on_click(cx.listener(|this, ev: &gpui_kit::ClickEvent, window, cx| {
+                        let at = ev.position() + gpui_kit::point(px(18.), px(24.));
+                        this.open_pins(at, window, cx);
+                    }))
+            }))
             .child(
                 clickable(iconbtn(&p, "search", "search", 20.), p.hover)
                     .on_click(cx.listener(|this, _, window, cx| this.show_view(View::Search, window, cx))),
@@ -141,9 +150,24 @@ impl Workspace {
             .rounded_br(corner)
             .child(self.topbar(corner, cx))
             .children(self.trust_banner(&p, cx))
-            .child(div().flex().flex_col().flex_1().min_h_0().child(messages))
+            .child(
+                div()
+                    .relative()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_h_0()
+                    .child(messages)
+                    .children(self.present_bar(&p, cx)),
+            )
             .children(banner)
-            .child(div().flex_none().px(px(20.)).pb(px(16.)).child(self.composer.clone()))
+            .child(
+                div()
+                    .flex_none()
+                    .px(px(20.))
+                    .child(self.composer.clone())
+                    .child(self.typing_line((self.active.unwrap_or_default(), None), &p)),
+            )
     }
 }
 
@@ -158,6 +182,7 @@ impl Render for Workspace {
             .child(self.render_pane(corner, cx))
             .children(if self.view.is_none() { self.render_thread(corner, cx) } else { None })
             .children(self.render_me_menu(cx))
+            .children(self.render_popover(window, cx))
             .children(self.overlay.as_ref().map(|(view, _)| view.clone()))
     }
 }

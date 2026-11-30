@@ -138,6 +138,25 @@ pub fn thumb_bytes(thumb: &str) -> Option<(Vec<u8>, &str)> {
     Some((STANDARD.decode(data).ok()?, head))
 }
 
+/// Sets your picture on this server from an image file's bytes, or removes
+/// it with None. Unlike a message's files it isn't sealed: the server makes
+/// a square WebP of it and shows it to everyone there, like your name.
+pub async fn set_avatar(client: &Client, image: Option<Vec<u8>>) -> ApiResult<crate::models::User> {
+    #[derive(serde::Deserialize)]
+    struct Reply {
+        user: crate::models::User,
+    }
+    let reply: Reply = match image {
+        Some(data) => {
+            let form =
+                reqwest::multipart::Form::new().part("file", reqwest::multipart::Part::bytes(data).file_name("avatar"));
+            client.upload("/api/v1/me/avatar", form).await?
+        }
+        None => client.call(crate::api::Method::DELETE, "/api/v1/me/avatar", None).await?,
+    };
+    Ok(reply.user)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -94,7 +94,7 @@ impl NewDm {
             .rounded(px(10.))
             .when(chosen, |d| d.bg(p.selected))
             .on_click(cx.listener(move |this, _, window, cx| this.toggle(id, window, cx)))
-            .child(avatar(Some(u), id, 28.))
+            .child(avatar(Some(u), id, 28., cx))
             .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).child(u.display_name.clone()))
             .child(div().text_size(px(13.)).text_color(p.muted).child(format!("@{}", u.handle)))
             .when(chosen, |d| d.child(div().ml_auto().child(icon("close", 16., p.muted))))

@@ -184,7 +184,12 @@ impl Workspace {
             .rounded(px(14.))
             .border_1()
             .border_color(p.line)
-            .child(avatar(Some(u), id, 56.).relative().child(presence(p, self.presence.contains(&id), p.chat, px(14.))))
+            .child(avatar(Some(u), id, 56., cx).relative().child(presence(
+                p,
+                self.presence.contains(&id),
+                p.chat,
+                px(14.),
+            )))
             .child(div().mt(px(6.)).text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).truncate().child(name))
             .child(div().text_size(px(13.)).text_color(p.muted).truncate().child(line));
         if me {

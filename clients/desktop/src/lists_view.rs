@@ -97,7 +97,7 @@ impl Workspace {
             .flex()
             .gap(px(10.))
             .when(reply, |d| d.pl(px(38.)))
-            .child(avatar(self.user(sender), sender, if reply { 24. } else { 30. }))
+            .child(avatar(self.user(sender), sender, if reply { 24. } else { 30. }, cx))
             .child(
                 div()
                     .flex()

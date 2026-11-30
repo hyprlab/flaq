@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use flaq_core::api::Client;
-use flaq_core::conversation::{self, Outgoing, Place, open_all};
+use flaq_core::conversation::{Outgoing, Place};
 use flaq_core::keyring::Keyring;
 use flaq_core::models::{Bootstrap, Conversation, ServerInfo, User};
 use flaq_core::session::Session;
@@ -16,7 +16,7 @@ use gpui_kit::{
     Task, WeakEntity, Window,
 };
 
-use crate::composer::{Composer, PickEmoji, Submit};
+use crate::composer::{Composer, EditLast, PickEmoji, Submit, Typed};
 use crate::dialog::DialogEvent;
 use crate::io::io;
 use crate::lists_view::Listed;
@@ -24,7 +24,8 @@ use crate::new_channel::NewChannel;
 use crate::new_dm::NewDm;
 use crate::settings::{Settings, SettingsEvent};
 use crate::thread::Thread;
-use crate::timeline::{Row, Timeline};
+use crate::timeline::Timeline;
+use crate::typing::Typists;
 use crate::views::View;
 
 /// Asks the app to show the sign-in screen again.
@@ -69,6 +70,18 @@ pub struct Workspace {
     /// The window is in front, so what is on screen needs no notification.
     pub window_active: bool,
     pub menu_focus: FocusHandle,
+    /// Who is typing where, and when this app last said you were.
+    pub typists: Typists,
+    /// What this app tells the server over the socket (typing.rs).
+    pub say: tokio::sync::mpsc::UnboundedSender<serde_json::Value>,
+    /// What was typed and not sent in each conversation, kept while away.
+    pub drafts: HashMap<i64, String>,
+    /// The menu or popout open over everything, if one is (popover.rs).
+    pub popover: Option<crate::popover::Popover>,
+    /// The messages you saved for later.
+    pub saved: HashSet<i64>,
+    /// A message just jumped to, lit for a moment.
+    pub flash: Option<i64>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -87,8 +100,25 @@ impl Workspace {
                 this.pick_emoji_for(c.clone(), window, cx)
             })
         });
+        let typed = [
+            cx.subscribe(&composer, |this: &mut Self, _, _: &Typed, _| {
+                if let Some(id) = this.active {
+                    this.typed((id, None));
+                }
+            }),
+            cx.subscribe(&thread_composer, |this: &mut Self, _, _: &Typed, _| {
+                if let Some(place) = this.thread.as_ref().map(|t| (t.conv_id, Some(t.root_id))) {
+                    this.typed(place);
+                }
+            }),
+        ];
+        let edit_last = cx.subscribe_in(&composer, window, |this: &mut Self, _, _: &EditLast, window, cx| {
+            this.edit_last(window, cx);
+        });
+        edit_last.detach();
+        let (say, said) = tokio::sync::mpsc::unbounded_channel();
         let view_query = cx.new(|cx| InputState::new(window, cx));
-        let typed = cx.subscribe(&view_query, |this: &mut Self, _, ev: &InputEvent, cx| match ev {
+        let searched = cx.subscribe(&view_query, |this: &mut Self, _, ev: &InputEvent, cx| match ev {
             InputEvent::PressEnter { .. } if this.view == Some(crate::views::View::Search) => this.run_search(cx),
             _ => cx.notify(),
         });
@@ -118,15 +148,22 @@ impl Workspace {
             menu_focus: cx.focus_handle(),
             server: ServerInfo::default(),
             server_icon: None,
+            typists: Typists::default(),
+            say,
+            drafts: HashMap::new(),
+            popover: None,
+            saved: HashSet::new(),
+            flash: None,
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
         submit.detach();
         reply.detach();
         emoji.into_iter().for_each(Subscription::detach);
-        typed.detach();
+        searched.detach();
+        typed.into_iter().for_each(Subscription::detach);
         this.take_bootstrap(boot, cx);
-        let listening = this.listen(cx);
+        let listening = this.listen(said, cx);
         this._tasks.push(listening);
         let first = this.sidebar_order().0.first().map(|c| c.id);
         let mut defaults: Vec<&Conversation> = this.convs.values().filter(|c| c.is_default).collect();
@@ -143,14 +180,16 @@ impl Workspace {
             self.load_icon(boot.server.icon_url.clone(), cx);
         }
         self.server = boot.server;
-        self.users = boot.users.into_iter().map(|u| (u.id, u)).collect();
-        self.users.insert(boot.me.id, boot.me.clone());
-        self.me = boot.me;
+        self.users = boot.users.into_iter().map(|u| self.take_user(u, cx)).map(|u| (u.id, u)).collect();
+        let me = self.take_user(boot.me, cx);
+        self.users.insert(me.id, me.clone());
+        self.me = me;
         self.convs.clear();
         for c in boot.conversations {
             self.take_conversation(c);
         }
         self.presence = boot.presence.active.into_iter().collect();
+        self.saved = boot.saved_ids.into_iter().collect();
     }
 
     /// The admin console in the browser, signed in already where the server
@@ -221,6 +260,19 @@ impl Workspace {
     }
 
     pub fn open(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
+        if self.active != Some(conv_id) {
+            let draft = self.drafts.remove(&conv_id).unwrap_or_default();
+            let left = self.composer.update(cx, |c, cx| {
+                let left = c.text(cx);
+                c.set_text(&draft, window, cx);
+                left
+            });
+            if let Some(id) = self.active
+                && !left.trim().is_empty()
+            {
+                self.drafts.insert(id, left);
+            }
+        }
         self.active = Some(conv_id);
         self.view = None;
         if self.thread.as_ref().is_some_and(|t| t.conv_id != conv_id) {
@@ -240,35 +292,24 @@ impl Workspace {
         if !self.timelines.contains_key(&conv_id) {
             self.reload(conv_id, cx);
         }
+        let unread = self.convs.get(&conv_id).filter(|c| c.unread > 0);
+        let read_up_to = unread.and_then(|c| c.membership.as_ref()?.last_read_id);
+        if let Some(t) = self.timelines.get_mut(&conv_id) {
+            t.read_up_to = read_up_to;
+        }
         self.mark_read(conv_id, cx);
         self.check_trust(conv_id, cx);
         cx.notify();
     }
 
     pub fn reload(&mut self, conv_id: i64, cx: &mut Context<Self>) {
-        self.timelines.insert(conv_id, Timeline::new());
-        let (client, keyring) = (self.client.clone(), self.keyring.clone());
-        cx.spawn(async move |this, cx| {
-            let fetched = io(async move {
-                let page = conversation::latest(&client, conv_id).await?;
-                let bodies = open_all(&keyring, &page.messages).await;
-                Ok::<_, flaq_core::api::ApiError>((page, bodies))
-            })
-            .await;
-            let _ = this.update(cx, |this, cx| {
-                match fetched {
-                    Ok((page, bodies)) => {
-                        let rows = page.messages.into_iter().zip(bodies).map(|(m, b)| Row::new(m, b)).collect();
-                        if let Some(t) = this.timelines.get_mut(&conv_id) {
-                            t.replace(rows, page.more_before);
-                        }
-                    }
-                    Err(err) => this.error = Some(err.message),
-                }
-                cx.notify();
-            });
-        })
-        .detach();
+        let read_up_to = self.timelines.get(&conv_id).and_then(|t| t.read_up_to);
+        let mut fresh = Timeline::new();
+        fresh.read_up_to = read_up_to;
+        self.timelines.insert(conv_id, fresh);
+        self.watch_scroll(conv_id, cx);
+        let path = format!("/api/v1/conversations/{conv_id}/messages?limit=50");
+        self.fetch_page(conv_id, path, cx, |t, rows, page| t.replace(rows, page.more_before));
     }
 
     fn mark_read(&mut self, conv_id: i64, cx: &mut Context<Self>) {
@@ -278,6 +319,9 @@ impl Workspace {
             return;
         }
         (c.unread, c.mentions) = (0, 0);
+        if let Some(m) = c.membership.as_mut() {
+            m.last_read_id = Some(last);
+        }
         let client = self.client.clone();
         let body = serde_json::json!({"message_id": last});
         cx.background_spawn(io(async move {
@@ -299,10 +343,14 @@ impl Workspace {
         (handles, channels)
     }
 
-    fn listen(&mut self, cx: &mut Context<Self>) -> Task<()> {
+    fn listen(
+        &mut self,
+        said: tokio::sync::mpsc::UnboundedReceiver<serde_json::Value>,
+        cx: &mut Context<Self>,
+    ) -> Task<()> {
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
         let client = self.client.clone();
-        cx.background_spawn(io(socket::run(client, tx))).detach();
+        cx.background_spawn(io(socket::run(client, tx, said))).detach();
         cx.spawn(async move |this, cx| {
             while let Some(live) = rx.recv().await {
                 if this.update(cx, |this, cx| this.on_live(live, cx)).is_err() {
@@ -335,7 +383,8 @@ impl Workspace {
     }
 
     /// Your account as the server now keeps it.
-    pub fn take_me(&mut self, user: User) {
+    pub fn take_me(&mut self, user: User, cx: &mut Context<Self>) {
+        let user = self.take_user(user, cx);
         self.users.insert(user.id, user.clone());
         self.me = user;
     }
@@ -350,7 +399,7 @@ impl Workspace {
         let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| match ev {
             SettingsEvent::Close => this.close_overlay(window, cx),
             SettingsEvent::Saved(user) => {
-                this.take_me((**user).clone());
+                this.take_me((**user).clone(), cx);
                 cx.notify();
             }
             SettingsEvent::ListKey(listk) => cx.emit(HomeKey(listk.clone())),

@@ -21,6 +21,12 @@ pub struct Submit(pub Outgoing, pub bool);
 /// The emoji button: the workspace opens the picker, then calls `insert`.
 pub struct PickEmoji;
 
+/// Something was typed, for "is typing..." (typing.rs).
+pub struct Typed;
+
+/// Up in an empty composer: edit your last message.
+pub struct EditLast;
+
 pub struct Composer {
     pub client: Client,
     input: Entity<TextareaState>,
@@ -34,14 +40,16 @@ pub struct Composer {
 
 impl EventEmitter<Submit> for Composer {}
 impl EventEmitter<PickEmoji> for Composer {}
+impl EventEmitter<Typed> for Composer {}
+impl EventEmitter<EditLast> for Composer {}
 
 impl Composer {
     pub fn new(client: Client, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(1, 12).submit_on_enter(true));
-        let sub = cx.subscribe_in(&input, window, |this, _, ev: &InputEvent, window, cx| {
-            if let InputEvent::PressEnter { shift: false, .. } = ev {
-                this.submit(window, cx);
-            }
+        let sub = cx.subscribe_in(&input, window, |this, _, ev: &InputEvent, window, cx| match ev {
+            InputEvent::PressEnter { shift: false, .. } => this.submit(window, cx),
+            InputEvent::Change if !this.input.read(cx).value().is_empty() => cx.emit(Typed),
+            _ => {}
         });
         Self { client, input, pending_placeholder: None, broadcast: None, tray: Vec::new(), _sub: sub }
     }
@@ -80,6 +88,16 @@ impl Composer {
             input.focus(window, cx);
             input.insert(text.to_owned(), window, cx);
         });
+    }
+
+    /// What is typed now, sent or not.
+    pub fn text(&self, cx: &gpui_kit::App) -> String {
+        self.input.read(cx).value().to_string()
+    }
+
+    /// Replaces what is typed: a draft coming back.
+    pub fn set_text(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.input.update(cx, |input, cx| input.set_value(text.to_owned(), window, cx));
     }
 
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
@@ -180,6 +198,15 @@ impl Render for Composer {
         div()
             .flex()
             .flex_col()
+            .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, _, cx| {
+                if ev.keystroke.key == "up"
+                    && ev.keystroke.modifiers.number_of_modifiers() == 0
+                    && this.text(cx).is_empty()
+                {
+                    cx.emit(EditLast);
+                    cx.stop_propagation();
+                }
+            }))
             .rounded(px(14.))
             .border_1()
             .border_color(if focused { p.accent.opacity(0.6) } else { p.line_strong })

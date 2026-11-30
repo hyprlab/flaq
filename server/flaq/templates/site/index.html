@@ -3,13 +3,8 @@
 {% extends "card.html" %}
 {% block title %}{{ server.name }}{% endblock %}
 {% block card %}
-    <div class="auth-mark">
-      <span class="site-face">
-        {%- if server.icon_url %}<img src="{{ server.icon_url }}" alt="">{% else %}{{ server.name[:1]|upper }}{% endif -%}
-      </span>
-      <h1 class="wordmark">{{ server.name }}</h1>
-      <p class="auth-tag">{{ _("A %(app)s server: private messaging, end-to-end encrypted.", app=app_name) }}</p>
-    </div>
+    {% set tag = _("A %(app)s server: private messaging, end-to-end encrypted.", app=app_name) %}
+    {% include "partials/server_mark.html" %}
     <div class="site-join">
       <p class="site-step">{{ _("To join, get the %(app)s app and add this server by its address:", app=app_name) }}</p>
       <code class="site-address">{{ server_address() }}</code>

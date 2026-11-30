@@ -5,12 +5,13 @@ use flaq_core::conversation::Body;
 use flaq_core::models::{FileEntry, Message};
 use flaq_core::outgoing::editable;
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, StyleRefinement, Visibility, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Window, div, px};
 
+use crate::io::io;
 use crate::message_dialogs::{DeleteMessage, EditMessage, NameMaps};
 use crate::palette::Palette;
 use crate::timeline::Row;
-use crate::ui::icon;
+use crate::ui::{icon, shown_on_hover};
 use crate::workspace::Workspace;
 
 #[derive(Clone, Copy)]
@@ -19,6 +20,11 @@ pub enum Action {
     React,
     Edit,
     Delete,
+    Pin,
+    Save,
+    MarkUnread,
+    /// The menu of everything else (popover.rs).
+    More,
 }
 
 impl Action {
@@ -28,6 +34,10 @@ impl Action {
             Action::React => "emoji-add",
             Action::Edit => "edit",
             Action::Delete => "delete",
+            Action::Pin => "pin",
+            Action::Save => "bookmark",
+            Action::MarkUnread => "unread",
+            Action::More => "more",
         }
     }
 
@@ -38,6 +48,10 @@ impl Action {
             Action::React => tr_noop!("Add a reaction"),
             Action::Edit => tr_noop!("Edit"),
             Action::Delete => tr_noop!("Delete"),
+            Action::Pin => tr_noop!("Pin"),
+            Action::Save => tr_noop!("Save"),
+            Action::MarkUnread => tr_noop!("Mark unread"),
+            Action::More => tr_noop!("More"),
         }
     }
 }
@@ -51,25 +65,17 @@ fn actions(ws: &Workspace, row: &Row, in_thread: bool) -> Vec<Action> {
     let mine = m.user_id == Some(ws.me.id);
     let readable = matches!(row.body, Body::Text { .. });
     let mut out = Vec::new();
-    if !in_thread && m.thread_id.is_none() {
-        out.push(Action::Reply);
-    }
     if readable {
         out.push(Action::React);
     }
     if mine && readable {
         out.push(Action::Edit);
     }
-    if mine || ws.me.is_admin {
-        out.push(Action::Delete);
+    if !in_thread && m.thread_id.is_none() {
+        out.push(Action::Reply);
     }
+    out.push(Action::More);
     out
-}
-
-fn hidden() -> Div {
-    let mut d = div();
-    d.style().visibility = Some(Visibility::Hidden);
-    d
 }
 
 /// Shown while the pointer is over its message ("msg" group).
@@ -91,13 +97,16 @@ pub fn toolbar(ws: &Workspace, row: &Row, in_thread: bool, p: &Palette) -> Optio
             .cursor_pointer()
             .hover(move |s| s.bg(hover))
             .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tr_dyn!(act.tip())).build(window, cx))
-            .on_click(move |_, window, cx| {
-                let _ = weak.update(cx, |ws, cx| ws.act_on(act, &m, window, cx));
+            .on_click(move |ev, window, cx| {
+                let _ = weak.update(cx, |ws, cx| match act {
+                    Action::More => ws.message_menu_at(&m, ev.position(), in_thread, window, cx),
+                    _ => ws.act_on(act, &m, window, cx),
+                });
             })
             .child(icon(act.icon(), 17., p.muted))
     });
     Some(
-        hidden()
+        shown_on_hover("msg")
             .absolute()
             .top(px(-14.))
             .right(px(20.))
@@ -109,10 +118,6 @@ pub fn toolbar(ws: &Workspace, row: &Row, in_thread: bool, p: &Palette) -> Optio
             .border_1()
             .border_color(p.line)
             .shadow_sm()
-            .group_hover("msg", |mut s: StyleRefinement| {
-                s.visibility = Some(Visibility::Visible);
-                s
-            })
             .children(buttons),
     )
 }
@@ -138,16 +143,93 @@ impl Workspace {
                 let view = cx.new(|cx| DeleteMessage::new(client, m.id, window, cx));
                 self.show_dialog(view, window, cx);
             }
+            Action::Pin => self.toggle(&format!("/api/v1/messages/{}/pin", m.id), !m.pinned, cx),
+            Action::Save => {
+                let on = !self.saved.contains(&m.id);
+                self.toggle(&format!("/api/v1/messages/{}/save", m.id), on, cx);
+            }
+            Action::MarkUnread => self.mark_unread(m, cx),
+            Action::More => {}
+        }
+    }
+
+    pub fn message_menu_at(
+        &mut self,
+        m: &Message,
+        at: gpui_kit::Point<gpui_kit::Pixels>,
+        in_thread: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if m.deleted || m.kind == "system" {
+            return;
+        }
+        self.show_popover(crate::popover::Popover::Message { m: Box::new(m.clone()), at, in_thread }, window, cx);
+    }
+
+    /// POST to turn something on, DELETE to turn it off; the event that
+    /// follows shows the change.
+    fn toggle(&mut self, path: &str, on: bool, cx: &mut Context<Self>) {
+        let (client, path) = (self.client.clone(), path.to_owned());
+        let method = if on { flaq_core::api::Method::POST } else { flaq_core::api::Method::DELETE };
+        cx.spawn(async move |this, cx| {
+            let done = io(async move { client.act(method, &path, None).await }).await;
+            if let Err(err) = done {
+                let _ = this.update(cx, |this, cx| {
+                    this.error = Some(err.message);
+                    cx.notify();
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// Reads up to the message before this one, so it and what follows count
+    /// as unread again: the conversation is left, as Discord does, so it shows.
+    fn mark_unread(&mut self, m: &Message, cx: &mut Context<Self>) {
+        let conv_id = m.conversation_id;
+        let Some(t) = self.timelines.get(&conv_id) else { return };
+        let before = t.rows.iter().rev().map(|r| r.m.id).find(|id| *id < m.id).unwrap_or(0);
+        let after = t.rows.iter().filter(|r| r.m.id >= m.id && r.m.user_id != Some(self.me.id)).count() as i64;
+        if let Some(c) = self.convs.get_mut(&conv_id) {
+            c.unread = after.max(1);
+            if let Some(mine) = c.membership.as_mut() {
+                mine.last_read_id = Some(before);
+            }
+        }
+        if let Some(t) = self.timelines.get_mut(&conv_id) {
+            t.read_up_to = Some(before);
+        }
+        let client = self.client.clone();
+        let body = serde_json::json!({"message_id": before});
+        cx.background_spawn(io(async move {
+            let path = format!("/api/v1/conversations/{conv_id}/read");
+            let _ = client.act(flaq_core::api::Method::POST, &path, Some(&body)).await;
+        }))
+        .detach();
+        cx.notify();
+    }
+
+    /// The message with this id, wherever it shows: the conversation on
+    /// screen, another loaded, or the thread.
+    pub fn row_of(&self, id: i64) -> Option<&Row> {
+        let thread = self.thread.as_ref().map(|t| &t.timeline);
+        self.timelines.values().chain(thread).flat_map(|t| &t.rows).find(|r| r.m.id == id)
+    }
+
+    /// Your newest message in the conversation on screen, to edit.
+    pub fn edit_last(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(t) = self.active.and_then(|id| self.timelines.get(&id)) else { return };
+        let mine = |r: &&Row| r.m.user_id == Some(self.me.id) && !r.m.deleted && matches!(r.body, Body::Text { .. });
+        if let Some(m) = t.rows.iter().rev().find(mine).map(|r| r.m.clone()) {
+            self.act_on(Action::Edit, &m, window, cx);
         }
     }
 
     /// A message's opened text and files, from the conversation or the
     /// thread it shows in.
     fn text_of(&self, m: &Message) -> Option<(String, Vec<FileEntry>)> {
-        let in_conv = self.timelines.get(&m.conversation_id).map(|t| &t.rows);
-        let in_thread = self.thread.as_ref().map(|t| &t.timeline.rows);
-        let row = in_conv.into_iter().chain(in_thread).flatten().find(|r| r.m.id == m.id)?;
-        match &row.body {
+        match &self.row_of(m.id)?.body {
             Body::Text { text, files, .. } => Some((text.clone(), files.clone())),
             _ => None,
         }

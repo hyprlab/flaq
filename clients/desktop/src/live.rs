@@ -51,9 +51,12 @@ impl Workspace {
             "conversation.removed" => {
                 self.convs.remove(&id("conversation_id"));
             }
-            "conversation.read" => {
-                if let Some(c) = self.convs.get_mut(&id("conversation_id")) {
-                    (c.unread, c.mentions) = (0, 0);
+            "conversation.read" => self.on_read(id("conversation_id"), e["last_read_id"].as_i64()),
+            "saved" => {
+                if e["saved"].as_bool().unwrap_or_default() {
+                    self.saved.insert(id("message_id"));
+                } else {
+                    self.saved.remove(&id("message_id"));
                 }
             }
             "presence" => {
@@ -65,6 +68,7 @@ impl Workspace {
             }
             "user.updated" => {
                 if let Some(u) = parse::<User>(&e["user"]) {
+                    let u = self.take_user(u, cx);
                     self.keyring.forget_person(u.id);
                     if u.id == self.me.id {
                         self.me = u.clone();
@@ -79,6 +83,7 @@ impl Workspace {
                 }
             }
             "reaction.added" | "reaction.removed" => self.on_reaction(e, e["type"] == "reaction.added"),
+            "typing" => self.on_typing(e, cx),
             "keys.needed" => self.share_soon(cx),
             "conversation.epoch" => self.keyring.note_epoch(id("conversation_id"), id("epoch")),
             "conversation.rotate" => self.keyring.note_rotate(id("conversation_id")),
@@ -94,6 +99,9 @@ impl Workspace {
         // A reply elsewhere is opened only to say it arrived, if it should.
         if !in_conv && !self.in_open_thread(&m) && !new {
             return;
+        }
+        if new {
+            self.stopped_typing(&m);
         }
         if new && in_conv {
             self.count_new(&m);
@@ -140,6 +148,24 @@ impl Workspace {
         c.unread += 1;
         if m.mentions.contains(&me) || !c.is_channel() {
             c.mentions += 1;
+        }
+    }
+
+    /// Read somewhere, maybe on another device: all of it, or back to a
+    /// message marked unread.
+    fn on_read(&mut self, conv_id: i64, last_read: Option<i64>) {
+        let Some(c) = self.convs.get_mut(&conv_id) else { return };
+        if let (Some(m), Some(read)) = (c.membership.as_mut(), last_read) {
+            m.last_read_id = Some(read);
+        }
+        let all = match (last_read, c.last_message_id) {
+            (Some(read), Some(last)) => read >= last,
+            _ => true,
+        };
+        if all {
+            (c.unread, c.mentions) = (0, 0);
+        } else {
+            c.unread = c.unread.max(1);
         }
     }
 

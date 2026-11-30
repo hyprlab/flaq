@@ -57,3 +57,14 @@ def test_the_address_is_the_public_url_when_one_is_set(app, admin):
     app.config["PUBLIC_URL"] = "https://chat.example.com"
     html = app.test_client().get("/", base_url="https://chat.example.com").data.decode()
     assert '<code class="site-address">https://chat.example.com</code>' in html
+
+
+def test_a_message_link_opens_the_app_and_tells_nothing(app, admin):
+    html = app.test_client().get("/c/7/1234").data.decode()
+    assert "This link opens a message on Flaq in the Flaq app" in html
+    assert "flaq://" not in html
+    app.config["PUBLIC_URL"] = "https://chat.example"
+    page = app.test_client().get("/c/7/1234", base_url="https://chat.example")
+    assert 'href="flaq://chat.example/c/7/1234">Open in Flaq</a>' in page.data.decode()
+    missing = app.test_client().get("/c/999/999", base_url="https://chat.example")
+    assert missing.status_code == 200 and 'href="flaq://chat.example/c/999/999">' in missing.data.decode()

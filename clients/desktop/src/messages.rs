@@ -6,7 +6,7 @@
 use flaq_core::conversation::Body;
 use flaq_core::system_line;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Div, FontWeight, Stateful, div, px, relative, rgb};
+use gpui_kit::{AnyElement, App, Div, FontWeight, MouseButton, Stateful, div, px, relative, rgb};
 
 use crate::msgbar::toolbar;
 use crate::palette::{Palette, palette};
@@ -45,10 +45,10 @@ fn stand_in(p: &Palette, text: String) -> Div {
     div().text_size(px(15.)).line_height(px(22.5)).italic().text_color(p.faint).child(text)
 }
 
-fn thread_summary(ws: &Workspace, row: &Row, p: &Palette) -> Stateful<Div> {
+fn thread_summary(ws: &Workspace, row: &Row, p: &Palette, cx: &App) -> Stateful<Div> {
     let m = &row.m;
     let (conv, root, weak) = (m.conversation_id, m.id, ws.weak.clone());
-    let faces = m.reply_user_ids.iter().take(4).map(|id| avatar(ws.user(*id), *id, 22.));
+    let faces = m.reply_user_ids.iter().take(4).map(|id| avatar(ws.user(*id), *id, 22., cx));
     let count = trn!("{n} reply", "{n} replies", m.reply_count);
     let when = m.last_reply_at.as_deref().and_then(time::parse).map(|t| tr!("Last reply {when}", when = time::ago(&t)));
     div()
@@ -131,7 +131,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
                 .child(when.clone()),
         )
     } else {
-        div().pt(px(2.)).child(avatar(ws.user(sender), sender, 36.))
+        div().pt(px(2.)).child(avatar(ws.user(sender), sender, 36., cx))
     };
     let head = div()
         .flex()
@@ -157,8 +157,10 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         })
         .children(crate::message_files::files(ws, row, &p))
         .children(crate::reactions::chips(ws, m, &p))
-        .when(m.reply_count > 0 && !in_thread, |d| d.child(thread_summary(ws, row, &p)));
+        .when(m.reply_count > 0 && !in_thread, |d| d.child(thread_summary(ws, row, &p, cx)));
     let hover = p.msg_hover;
+    let (weak, menu_for) = (ws.weak.clone(), m.clone());
+    let flash = ws.flash == Some(m.id);
     let mut out = div()
         .id(("msg", m.id as u64))
         .group("msg")
@@ -170,6 +172,10 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         .pt(px(if continued { 1. } else { 7. }))
         .pb(px(if continued { 3. } else { 5. }))
         .hover(move |s| s.bg(hover))
+        .when(flash, |d| d.bg(p.wash))
+        .on_mouse_down(MouseButton::Right, move |ev, window, cx| {
+            let _ = weak.update(cx, |ws, cx| ws.message_menu_at(&menu_for, ev.position, in_thread, window, cx));
+        })
         .child(gutter)
         .child(main)
         .children(toolbar(ws, row, in_thread, &p));
@@ -210,6 +216,7 @@ pub fn render_row(ws: &Workspace, t: &Timeline, ix: usize, in_thread: bool, cx: 
             .child(div().flex_1().h(px(1.)).bg(p.line))
     });
     let last = ix + 1 == t.rows.len();
+    let new = (!in_thread && t.first_new(ws.me.id) == Some(row.m.id)).then(|| crate::history::new_line(&p));
     div()
         .w_full()
         .flex()
@@ -217,6 +224,7 @@ pub fn render_row(ws: &Workspace, t: &Timeline, ix: usize, in_thread: bool, cx: 
         .when(ix == 0, |d| d.pt(px(12.)))
         .when(last, |d| d.pb(px(6.)))
         .children(divider)
+        .children(new)
         .child(item)
         .children(replies)
         .into_any_element()
