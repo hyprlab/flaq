@@ -220,6 +220,8 @@ to word in its reader's language: `{"type": "joined"}`, `left`, `removed`,
 `edited_at`, `deleted`, `reply_count`, `last_reply_at`, `reply_user_ids`,
 `pinned`, `pinned_by`, `reactions` `[{emoji, count, user_ids}]`, `files`
 `[file]`, `reply_to` (the message an inline reply answers, or null),
+`embed_cipher` (its link previews, sealed apart after it was sent, or
+null), `sealed_by` (for a webhook's message, the member whose app sealed it),
 `thread` (see Conversations) and `poll`: `{answers, multi, ends_at, ended,
 votes: [{user_id, answer}]}` or null. A new message carries a poll as
 `poll: {answers, multi, hours}` beside its cipher (1 to 10 answers; 1, 4, 8,
@@ -289,7 +291,8 @@ null.
 | `POST /api/v1/conversations/<id>/messages` | `{cipher, mentions, mention_all, tokens, thread_id, broadcast, reply_to, file_ids, embed_file_ids, local_id}` → 201 `{message}`. 409 when the epoch changed: seal again. `reply_to` names the message an inline reply answers, in the same conversation and thread. `embed_file_ids` are its link previews' pictures, uploaded like files (Embed Links) |
 | `POST /api/v1/conversations/<id>/commands` | `{name, args, thread_id}` → `{ok, command, notice}`: every slash command but `/me` and `/shrug`, which the app carries out and seals |
 | `GET /api/v1/messages/<id>` | One |
-| `PATCH /api/v1/messages/<id>` | `{cipher, mentions, mention_all, tokens, embed_file_ids}`, your own, sealed under the current epoch; `embed_file_ids` only for previews new to it |
+| `PATCH /api/v1/messages/<id>` | `{cipher, mentions, mention_all, tokens, embed_file_ids}`, your own, sealed under the current epoch; `embed_file_ids` only for previews new to it. Clears `embed_cipher` |
+| `PUT /api/v1/messages/<id>/embeds` | `{cipher, embed_file_ids}`: your own message's link previews, sealed apart (docs/ENCRYPTION.md#messages); a null `cipher` takes them away. Not an edit: `edited_at` stays |
 | `DELETE /api/v1/messages/<id>` | Your own, or any as an admin |
 | `GET /api/v1/messages/<id>/replies` | `{root, replies, following, last_read_id}` |
 | `POST /api/v1/messages/<id>/thread/read` | `{message_id}` |
@@ -560,6 +563,10 @@ one to a bot (a press on its button). See [BOTS.md](BOTS.md).
 
 A webhook's message has `kind` `webhook`, no cipher, and `webhook`:
 `{webhook: {id, name}, content, embeds: [{title, description, url, color, fields: [{name, value, inline}], footer}]}`.
+
+| Route | |
+| --- | --- |
+| `POST /api/v1/messages/<id>/seal` | `{cipher, tokens}`: a webhook's message, sealed by a member's app → `{ok, sealed}`. The first app wins (`sealed: false` for the rest); the server then keeps only `webhook: {webhook: {id, name}}` and sets `sealed_by` |
 
 ## Events
 

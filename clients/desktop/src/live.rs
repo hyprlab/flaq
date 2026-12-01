@@ -117,6 +117,7 @@ impl Workspace {
         if new {
             self.stopped_typing(&m);
         }
+        self.seal_webhooks([&m]);
         if new && in_conv {
             self.count_new(&m);
         }

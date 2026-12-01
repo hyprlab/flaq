@@ -227,8 +227,10 @@ class Person:
         if (conv_id, cipher["epoch"]) not in self.secrets:
             self.load_keys(conv_id)
         secret = self.secrets[(conv_id, cipher["epoch"])]
-        signer = self.signing_key(message["user_id"], cipher["kv"])
-        return tc.open_message(cipher, secret, conv_id, message["user_id"], signer)
+        # A webhook's message is signed by the member whose app sealed it.
+        sender = message["user_id"] or message.get("sealed_by")
+        signer = self.signing_key(sender, cipher["kv"])
+        return tc.open_message(cipher, secret, conv_id, sender, signer)
 
     def text(self, message: dict) -> str:
         return self.read(message)["text"]

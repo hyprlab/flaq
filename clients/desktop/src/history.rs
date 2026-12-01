@@ -76,8 +76,11 @@ impl Workspace {
                     Ok((rows, page)) => {
                         let started: Vec<_> =
                             rows.iter().filter(|r| r.m.thread.is_some()).map(|r| r.m.clone()).collect();
+                        let hooks: Vec<_> =
+                            rows.iter().filter(|r| r.m.kind == "webhook").map(|r| r.m.clone()).collect();
                         put(t, rows, &page);
                         this.note_threads(&started, cx);
+                        this.seal_webhooks(&hooks);
                     }
                     Err(err) => {
                         (t.loading_older, t.loading_newer) = (false, false);

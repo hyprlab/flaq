@@ -1,11 +1,15 @@
 //! Bots and webhooks in the conversation (flaq_core's `bots`): a BOT badge
-//! by a bot's name, a webhook's message under its own name and marked as
-//! not end-to-end encrypted, a bot's buttons (a press goes to the bot alone,
+//! by a bot's name, a webhook's message under its own name, sealed by the
+//! first member's app to see it and marked as such, a bot's buttons (a press goes to the bot alone,
 //! sealed), "Only you can see this" under an ephemeral reply, and slash
 //! commands offered in the composer and sent as sealed invocations.
 
 use flaq_core::bots::{self, AppCommand, Component};
-use flaq_core::conversation::{Body, Outgoing, Place};
+use std::collections::BTreeSet;
+use std::sync::Mutex;
+
+use flaq_core::conversation::{self, Body, Outgoing, Place};
+use flaq_core::models::Message;
 use gpui_kit::prelude::*;
 use gpui_kit::{Div, FontWeight, Hsla, div};
 
@@ -43,6 +47,28 @@ impl Workspace {
             }
         })
         .detach();
+    }
+
+    /// Webhook messages that came in plain text, sealed by this app under
+    /// the conversation's key; the server then forgets the text. Each is
+    /// tried once: another member's app may have sealed it first.
+    pub fn seal_webhooks<'a>(&self, messages: impl IntoIterator<Item = &'a Message>) {
+        static TRIED: Mutex<BTreeSet<i64>> = Mutex::new(BTreeSet::new());
+        let plain: Vec<Message> = messages
+            .into_iter()
+            .filter(|m| m.kind == "webhook" && m.cipher.is_none() && !m.deleted)
+            .filter(|m| TRIED.lock().map(|mut t| t.insert(m.id)).unwrap_or(false))
+            .cloned()
+            .collect();
+        if plain.is_empty() {
+            return;
+        }
+        let (client, keyring) = (self.client.clone(), self.keyring.clone());
+        crate::io::spawn(async move {
+            for m in plain {
+                let _ = conversation::seal_webhook(&client, &keyring, &m).await;
+            }
+        });
     }
 
     pub fn is_bot(&self, user_id: i64) -> bool {
@@ -108,8 +134,10 @@ impl Workspace {
     pub fn bot_parts(&self, row: &Row, p: &Palette) -> Option<Div> {
         let Body::Text { components, .. } = &row.body else { return None };
         let ephemeral = row.m.visible_to.is_some() && self.is_bot(row.m.user_id.unwrap_or_default());
-        let plain = row.m.webhook.is_some();
-        if components.is_empty() && !ephemeral && !plain {
+        let hook = row.m.webhook.is_some();
+        let sealer =
+            row.m.sealed_by.map(|id| self.user(id).map(|u| u.display_name.clone()).unwrap_or_else(|| tr!("Someone")));
+        if components.is_empty() && !ephemeral && !hook {
             return None;
         }
         let buttons = components.iter().enumerate().map(|(ix, c)| {
@@ -158,7 +186,15 @@ impl Workspace {
                 .mt(px(6.))
                 .when(!components.is_empty(), |d| d.child(div().flex().flex_wrap().gap(px(8.)).children(buttons)))
                 .when(ephemeral, |d| d.child(note("eye", tr!("Only you can see this"))))
-                .when(plain, |d| d.child(note("lock", tr!("Not end-to-end encrypted: sent by a webhook")))),
+                .when(hook, |d| {
+                    d.child(match sealer {
+                        Some(name) => note(
+                            "lock",
+                            tr!("Sent by a webhook in plain text, then sealed by {name}'s app", name = name),
+                        ),
+                        None => note("lock", tr!("Not end-to-end encrypted: sent by a webhook")),
+                    })
+                }),
         )
     }
 }

@@ -169,6 +169,8 @@ def message_json(m: Message) -> dict:
         "kind": m.kind,
         # A person's message is ciphertext; only system lines have text.
         "cipher": None if deleted or not m.cipher else json.loads(m.cipher),
+        "embed_cipher": None if deleted or not m.embed_cipher else json.loads(m.embed_cipher),
+        "sealed_by": m.sealed_by,
         "text": "" if deleted else m.text,
         "event": json.loads(m.event) if m.event and not deleted and m.kind == "system" else None,
         # A webhook's message, as it came: {webhook: {id, name}, content, embeds}.

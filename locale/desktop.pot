@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 15:19+0000\n"
+"POT-Creation-Date: 2026-12-01 15:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -368,11 +368,29 @@ msgstr ""
 msgid "This server"
 msgstr ""
 
-#: clients/desktop/src/bots_ui.rs:160
+#: clients/desktop/src/bots_ui.rs:139 clients/desktop/src/channel_perms.rs:103
+#: clients/desktop/src/forum.rs:241 clients/desktop/src/forward_ui.rs:125
+#: clients/desktop/src/friends_ui.rs:189 clients/desktop/src/home_page.rs:92
+#: clients/desktop/src/inbox.rs:89 clients/desktop/src/inbox.rs:117 clients/desktop/src/inbox.rs:122
+#: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
+#: clients/desktop/src/member_list.rs:106 clients/desktop/src/messages.rs:102
+#: clients/desktop/src/messages.rs:245 clients/desktop/src/moderation_ui.rs:115
+#: clients/desktop/src/moderation_ui.rs:142 clients/desktop/src/notifications.rs:74
+#: clients/desktop/src/popover.rs:295 clients/desktop/src/profile.rs:210
+#: clients/desktop/src/settings_moderation.rs:65
+msgid "Someone"
+msgstr ""
+
+#: clients/desktop/src/bots_ui.rs:188
 msgid "Only you can see this"
 msgstr ""
 
-#: clients/desktop/src/bots_ui.rs:161
+#: clients/desktop/src/bots_ui.rs:193
+#, python-brace-format
+msgid "Sent by a webhook in plain text, then sealed by {name}'s app"
+msgstr ""
+
+#: clients/desktop/src/bots_ui.rs:195
 msgid "Not end-to-end encrypted: sent by a webhook"
 msgstr ""
 
@@ -457,18 +475,6 @@ msgstr ""
 msgid "A role"
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:103 clients/desktop/src/forum.rs:241
-#: clients/desktop/src/forward_ui.rs:125 clients/desktop/src/friends_ui.rs:189
-#: clients/desktop/src/home_page.rs:92 clients/desktop/src/inbox.rs:89 clients/desktop/src/inbox.rs:117
-#: clients/desktop/src/inbox.rs:122 clients/desktop/src/lists_view.rs:82
-#: clients/desktop/src/lists_view.rs:94 clients/desktop/src/member_list.rs:106
-#: clients/desktop/src/messages.rs:102 clients/desktop/src/messages.rs:245
-#: clients/desktop/src/moderation_ui.rs:115 clients/desktop/src/moderation_ui.rs:142
-#: clients/desktop/src/notifications.rs:74 clients/desktop/src/popover.rs:295
-#: clients/desktop/src/profile.rs:210 clients/desktop/src/settings_moderation.rs:65
-msgid "Someone"
-msgstr ""
-
 #: clients/desktop/src/channel_perms.rs:142
 msgid "Private channel"
 msgstr ""
@@ -510,7 +516,7 @@ msgstr ""
 msgid "Only its owner or an admin can rename it."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:169 clients/desktop/src/thread.rs:137
+#: clients/desktop/src/channel_settings.rs:169 clients/desktop/src/thread.rs:141
 msgid "Archive"
 msgstr ""
 
@@ -682,7 +688,7 @@ msgstr ""
 msgid "Mute Conversation"
 msgstr ""
 
-#: clients/desktop/src/embeds_ui.rs:68
+#: clients/desktop/src/embeds_ui.rs:56
 msgid "Remove preview"
 msgstr ""
 
@@ -992,34 +998,34 @@ msgstr ""
 msgid "The video decoder didn't check out: {error}"
 msgstr ""
 
-#: clients/desktop/src/history.rs:97
+#: clients/desktop/src/history.rs:100
 msgid "That message is in a conversation you're not in."
 msgstr ""
 
-#: clients/desktop/src/history.rs:192
+#: clients/desktop/src/history.rs:195
 msgid "You're viewing older messages"
 msgstr ""
 
-#: clients/desktop/src/history.rs:193
+#: clients/desktop/src/history.rs:196
 msgid "Jump to present"
 msgstr ""
 
-#: clients/desktop/src/history.rs:220
+#: clients/desktop/src/history.rs:223
 #, python-brace-format
 msgid "Welcome to #{channel}!"
 msgstr ""
 
-#: clients/desktop/src/history.rs:221
+#: clients/desktop/src/history.rs:224
 #, python-brace-format
 msgid "This is the start of the #{channel} channel."
 msgstr ""
 
-#: clients/desktop/src/history.rs:227
+#: clients/desktop/src/history.rs:230
 #, python-brace-format
 msgid "This is the beginning of your conversation with {name}."
 msgstr ""
 
-#: clients/desktop/src/history.rs:264
+#: clients/desktop/src/history.rs:267
 msgid "New"
 msgstr ""
 
@@ -1233,7 +1239,7 @@ msgstr ""
 msgid "{name} reacted"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:122
+#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:126
 #: clients/desktop/src/threads_ui.rs:168 clients/desktop/src/threads_ui.rs:209
 msgid "Thread"
 msgstr ""
@@ -3332,19 +3338,19 @@ msgstr ""
 msgid "Reply…"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:129
+#: clients/desktop/src/thread.rs:133
 msgid "Name the thread"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:137
+#: clients/desktop/src/thread.rs:141
 msgid "Unarchive"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:153
+#: clients/desktop/src/thread.rs:157
 msgid "Following"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:153
+#: clients/desktop/src/thread.rs:157
 msgid "Follow"
 msgstr ""
 

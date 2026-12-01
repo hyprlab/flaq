@@ -245,6 +245,10 @@ pub struct Message {
     pub webhook: Option<Value>,
     /// Seen only by this person and its author (a bot's ephemeral reply).
     pub visible_to: Option<i64>,
+    /// Its link previews, sealed apart after it was sent.
+    pub embed_cipher: Option<Cipher>,
+    /// A webhook's message: the member whose app sealed it.
+    pub sealed_by: Option<i64>,
     pub mention_all: Option<String>,
     pub mentions: Vec<i64>,
     pub created_at: String,

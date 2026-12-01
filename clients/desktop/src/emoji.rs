@@ -105,6 +105,14 @@ pub fn glyph(text: impl Into<SharedString>, size: f32) -> Div {
 pub fn custom(url: &str, size: f32, cx: &gpui_kit::App) -> Div {
     let square = div().size(px(size)).flex_none();
     match crate::pictures::picture(url, cx) {
+        // An element id keeps an animated emoji's frame, so it moves (unless
+        // motion is reduced); each copy of one moves in step.
+        Some(image) if !crate::prefs::reduced_motion() => square.child(
+            gpui_kit::img(image)
+                .id(gpui_kit::ElementId::Name(format!("emoji-{url}").into()))
+                .size(px(size))
+                .object_fit(ObjectFit::Contain),
+        ),
         Some(image) => square.child(gpui_kit::img(image).size(px(size)).object_fit(ObjectFit::Contain)),
         None => square,
     }

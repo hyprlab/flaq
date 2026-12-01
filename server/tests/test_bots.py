@@ -137,3 +137,38 @@ def test_what_bots_and_webhooks_turn_down(app, monkeypatch):
     webhooks._recent.clear()
     assert client.post(path, json={"text": "one"}).status_code == 204
     assert client.post(path, json={"text": "two"}).status_code == 429
+
+
+def test_a_webhooks_message_sealed_by_a_member(app):
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    hook = ada.ok("POST", f"/api/v1/conversations/{general}/webhooks", {"name": "CI"}, 201)["webhook"]
+    posted = app.test_client().post(
+        hook["url"].split("localhost", 1)[1] + "?wait=true", json={"content": "Deployed"}
+    )
+    msg = posted.get_json()["message"]
+    body = grace.sealed(general, "Deployed")
+    sealed = grace.ok(
+        "POST", f"/api/v1/messages/{msg['id']}/seal", {"cipher": body["cipher"], "tokens": body["tokens"]}
+    )
+    assert sealed["sealed"] is True
+    again = ada.ok("POST", f"/api/v1/messages/{msg['id']}/seal", {"cipher": body["cipher"], "tokens": []})
+    assert again["sealed"] is False
+    seen = ada.history(general)["messages"][-1]
+    assert seen["sealed_by"] == grace.id and seen["webhook"] == {"webhook": {"id": hook["id"], "name": "CI"}}
+    assert seen["text"] == "Deployed"  # opened from the cipher, the server's copy gone
+    said = ada.say(general, "plain")
+    assert "webhook" in ada.refused("POST", f"/api/v1/messages/{said['id']}/seal", {"cipher": body["cipher"]})
+
+
+def test_previews_sealed_apart_leave_a_message_unedited(app):
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    said = ada.say(general, "see https://example.com")
+    extra = ada.sealed(general, "")
+    ada.ok("PUT", f"/api/v1/messages/{said['id']}/embeds", {"cipher": extra["cipher"], "embed_file_ids": []})
+    seen = grace.history(general)["messages"][-1]
+    assert seen["embed_cipher"] is not None and seen["edited_at"] is None
+    assert "author" in grace.refused("PUT", f"/api/v1/messages/{said['id']}/embeds", {"cipher": None}, 403)
+    ada.ok("PUT", f"/api/v1/messages/{said['id']}/embeds", {"cipher": None})
+    assert grace.history(general)["messages"][-1]["embed_cipher"] is None

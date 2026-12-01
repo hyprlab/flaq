@@ -29,7 +29,7 @@ here.
 | | Channel names, topics and descriptions; people's names, statuses, avatars, banners, pronouns and About Me; who shows as online, idle or do not disturb, and that someone chose invisible; custom emoji and stickers (which sticker a message sends is sealed) |
 | | System lines such as "joined" and "renamed the channel" |
 | | Bots' slash commands' names, descriptions and options; who a message is shown to alone |
-| | Webhooks' messages, which arrive in plain text from the service posting them and are marked so |
+| | Webhooks' messages until a member's app seals them: they arrive in plain text from the service posting them |
 | | What is typed into the GIF picker, which the server passes to KLIPY; the GIF sent is a sealed file |
 
 Everything also travels over TLS.
@@ -182,6 +182,21 @@ code or a spoiler, none at a private address), takes its title,
 description, site name, color and picture, and uploads the picture sealed
 like a file. Readers' apps draw the preview from the message alone and
 never reach the site. The server sees the pictures' sizes, as for files.
+The app sends the message at once and seals its previews apart when they
+are made, in the message's `embed_cipher`: the payload
+`{"for": message id, "embeds": [...]}`, signed by the message's author, its
+`for` checked against the message so previews can't be moved to another.
+They stand over any `embeds` in the message itself, an empty list included;
+removing a preview seals the rest again, and neither marks the message
+edited. An edit seals its previews inside the message and clears
+`embed_cipher`.
+
+A webhook's message arrives in plain text from the service posting it. The
+first member's app to see it seals it as a message of its own (text and
+`embeds`), and the server keeps only the webhook's name from then on and
+records who sealed it (`sealed_by`); readers check the signature against
+that member's key, and the app says the message came in plain text and who
+sealed it.
 
 Text uses the tokens in [API.md](API.md#message-text) for mentions. The app
 also sends, beside the cipher, who the message mentions (`mentions`,

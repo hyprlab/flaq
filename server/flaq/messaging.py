@@ -260,7 +260,7 @@ def edit(msg: Message, conv: Conversation, data: dict) -> Message:
         refuse(_("You can only edit your own messages."), 403)
     if msg.deleted_at is not None:
         refuse(_("That message was deleted."), 404)
-    msg.cipher = clean_cipher(data.get("cipher"), conv)
+    msg.cipher, msg.embed_cipher = clean_cipher(data.get("cipher"), conv), None
     msg.edited_at = utcnow()
     _attach(msg, conv, data.get("embed_file_ids"), "embed_links")
     _mentions(msg, conv, data.get("mentions"), data.get("mention_all"))

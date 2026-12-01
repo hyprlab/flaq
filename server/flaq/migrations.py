@@ -229,4 +229,12 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("ALTER TABLE users ADD COLUMN nickname VARCHAR(32) NOT NULL DEFAULT ''"))
         db.session.commit()
         app.logger.info("migrated: added users.nickname")
+
+    # 1.1: link previews sealed apart, and webhooks' messages sealed by a member.
+    if "embed_cipher" not in columns("messages"):
+        db.session.execute(text("ALTER TABLE messages ADD COLUMN embed_cipher TEXT"))
+        column = "sealed_by INTEGER REFERENCES users(id) ON DELETE SET NULL"
+        db.session.execute(text(f"ALTER TABLE messages ADD COLUMN {column}"))
+        db.session.commit()
+        app.logger.info("migrated: added messages.embed_cipher and sealed_by")
     # fmt: on

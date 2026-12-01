@@ -29,6 +29,11 @@ class Message(db.Model):
     # A person's message is ciphertext the server can't read (docs/ENCRYPTION.md):
     # JSON {v, epoch, iv, ct, sig}. Only system lines ("joined") have text.
     cipher = db.Column(db.Text)
+    # Link previews, sealed apart from the text by its author's app after
+    # sending, so they neither hold the message up nor mark it edited.
+    embed_cipher = db.Column(db.Text)
+    # A webhook's message, sealed after it arrived by this member's app.
+    sealed_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
     text = db.Column(db.String(400), nullable=False, default="")
     # A system line's event as JSON, {"type": "renamed", "name": "plans"}: the
     # apps word it in their reader's language (system_events.py).

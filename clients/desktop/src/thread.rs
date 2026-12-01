@@ -97,12 +97,16 @@ impl Workspace {
         let (client, keyring) = (self.client.clone(), self.keyring.clone());
         let previews = self.makes_previews(conv_id, cx);
         cx.spawn(async move |this, cx| {
+            // The message goes at once; its link previews follow, sealed apart.
             let sent = io(async move {
                 let names = Names { handles: &handles, channels: &channels };
-                if previews {
-                    out.embeds = flaq_core::embeds::make(&client, &out.text).await;
+                let local = crate::workspace::local_id();
+                let m = conversation::send(&client, &keyring, conv_id, &out, &names, place, &local).await?;
+                let embeds = if previews { flaq_core::embeds::make(&client, &out.text).await } else { Vec::new() };
+                if !embeds.is_empty() {
+                    conversation::set_previews(&client, &keyring, &m, &embeds).await?;
                 }
-                conversation::send(&client, &keyring, conv_id, &out, &names, place, &crate::workspace::local_id()).await
+                Ok::<(), flaq_core::api::ApiError>(())
             })
             .await;
             let _ = this.update(cx, |this, cx| {

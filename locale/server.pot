@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 15:19+0000\n"
+"POT-Creation-Date: 2026-12-01 15:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1275,6 +1275,14 @@ msgstr ""
 
 #: server/flaq/polls.py:89
 msgid "Only whoever made the poll can end it."
+msgstr ""
+
+#: server/flaq/previews.py:32
+msgid "Only its author can change a message's previews."
+msgstr ""
+
+#: server/flaq/previews.py:48
+msgid "Only a webhook's message is sealed after the fact."
 msgstr ""
 
 #: server/flaq/roles.py:55 server/flaq/roles.py:231

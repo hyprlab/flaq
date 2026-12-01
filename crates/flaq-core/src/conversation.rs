@@ -10,7 +10,7 @@ use crate::api::{ApiResult, Client, Method};
 use crate::embeds::Embed;
 use crate::forward::Forward;
 use crate::keyring::Keyring;
-use crate::message::{Sender, open, seal};
+use crate::message::{Cipher, Sender, open, seal};
 use crate::models::{Conversation, FileEntry, Message, MessagePage, ThreadPage};
 use crate::outgoing::{Names, mentions_of, normalize};
 use crate::search::index_tokens;
@@ -67,28 +67,71 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
     if m.deleted {
         return Body::Deleted;
     }
-    if m.kind == "webhook" {
+    if m.kind == "webhook" && m.cipher.is_none() {
         return webhook_body(m);
     }
     let Some(cipher) = &m.cipher else { return Body::System(m.text.clone()) };
-    let Some(keys) = keyring.keys_for(m.conversation_id, cipher.epoch).await else { return Body::Locked };
-    let sender = m.user_id.unwrap_or_default();
-    let Ok(them) = keyring.identity_of(sender, cipher.kv).await else { return Body::Broken };
-    match open(cipher, &keys, m.conversation_id, sender, &them.signing_key) {
-        Ok(payload) => Body::Text {
-            text: payload["text"].as_str().unwrap_or_default().to_owned(),
-            me: payload["kind"] == "me",
-            files: serde_json::from_value(payload["files"].clone()).unwrap_or_default(),
-            fmt: payload["fmt"].as_u64().map_or(1, |f| f.min(2) as u8),
-            poll: serde_json::from_value(payload["poll"].clone()).ok(),
-            embeds: serde_json::from_value(payload["embeds"].clone()).unwrap_or_default(),
-            forward: serde_json::from_value(payload["forward"].clone()).ok(),
-            sticker: serde_json::from_value(payload["sticker"].clone()).ok(),
-            interaction: serde_json::from_value(payload["interaction"].clone()).ok().map(Box::new),
-            components: serde_json::from_value(payload["components"].clone()).unwrap_or_default(),
-        },
-        Err(_) => Body::Broken,
+    // A webhook's message is signed by the member whose app sealed it.
+    let sender = m.user_id.or(m.sealed_by).unwrap_or_default();
+    let Some(payload) = open_sealed(keyring, m.conversation_id, sender, cipher).await else {
+        return if keyring.keys_for(m.conversation_id, cipher.epoch).await.is_none() {
+            Body::Locked
+        } else {
+            Body::Broken
+        };
+    };
+    let mut body = body_of(&payload);
+    if let (Some(extra), Body::Text { embeds, .. }) = (&m.embed_cipher, &mut body)
+        && let Some(sealed) = open_sealed(keyring, m.conversation_id, sender, extra).await
+        && sealed["for"].as_i64() == Some(m.id)
+    {
+        *embeds = serde_json::from_value(sealed["embeds"].clone()).unwrap_or_default();
     }
+    body
+}
+
+/// A cipher opened and checked, by its sender's key.
+async fn open_sealed(keyring: &Keyring, conv_id: i64, sender: i64, cipher: &Cipher) -> Option<Value> {
+    let keys = keyring.keys_for(conv_id, cipher.epoch).await?;
+    let them = keyring.identity_of(sender, cipher.kv).await.ok()?;
+    open(cipher, &keys, conv_id, sender, &them.signing_key).ok()
+}
+
+fn body_of(payload: &Value) -> Body {
+    Body::Text {
+        text: payload["text"].as_str().unwrap_or_default().to_owned(),
+        me: payload["kind"] == "me",
+        files: serde_json::from_value(payload["files"].clone()).unwrap_or_default(),
+        fmt: payload["fmt"].as_u64().map_or(1, |f| f.min(2) as u8),
+        poll: serde_json::from_value(payload["poll"].clone()).ok(),
+        embeds: serde_json::from_value(payload["embeds"].clone()).unwrap_or_default(),
+        forward: serde_json::from_value(payload["forward"].clone()).ok(),
+        sticker: serde_json::from_value(payload["sticker"].clone()).ok(),
+        interaction: serde_json::from_value(payload["interaction"].clone()).ok().map(Box::new),
+        components: serde_json::from_value(payload["components"].clone()).unwrap_or_default(),
+    }
+}
+
+/// A message's link previews, sealed apart after it was sent (docs/ENCRYPTION.md#messages):
+/// they neither hold it up nor mark it edited. An empty list stands over
+/// any the message itself carried.
+pub async fn set_previews(client: &Client, keyring: &Arc<Keyring>, m: &Message, embeds: &[Embed]) -> ApiResult<()> {
+    let (epoch, keys) = keyring.send_key(m.conversation_id).await?;
+    let me = Sender { id: keyring.user_id, version: keyring.version, identity: keyring.identity() };
+    let payload = json!({ "for": m.id, "embeds": embeds });
+    let cipher = seal(&payload, &keys, m.conversation_id, epoch, &me);
+    let body = json!({ "cipher": cipher, "embed_file_ids": embed_file_ids(embeds) });
+    client.act(Method::PUT, &format!("/api/v1/messages/{}/embeds", m.id), Some(&body)).await
+}
+
+/// A webhook's message, which came in plain text, sealed by this app: the
+/// server then forgets the text (docs/API.md#webhooks).
+pub async fn seal_webhook(client: &Client, keyring: &Arc<Keyring>, m: &Message) -> ApiResult<()> {
+    let Body::Text { text, embeds, .. } = webhook_body(m) else { return Ok(()) };
+    let extras = Extras::new(&[], &embeds);
+    let body = sealed(keyring, m.conversation_id, &text, extras).await?;
+    let send = json!({ "cipher": body["cipher"], "tokens": body["tokens"] });
+    client.act(Method::POST, &format!("/api/v1/messages/{}/seal", m.id), Some(&send)).await
 }
 
 /// A webhook's message, which arrives in plain text (docs/API.md#webhooks).

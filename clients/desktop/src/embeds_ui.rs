@@ -5,9 +5,8 @@
 //! it, its description and its picture. A link to a picture shows the
 //! picture. The author can take a preview away.
 
-use flaq_core::conversation::{self, Body, Outgoing};
+use flaq_core::conversation::{self, Body};
 use flaq_core::embeds::Embed;
-use flaq_core::outgoing::Names;
 use gpui_kit::prelude::*;
 use gpui_kit::{App, Context, Div, FontWeight, Global, Hsla, div, rgb};
 
@@ -41,21 +40,10 @@ impl Workspace {
     fn drop_embed(&mut self, message_id: i64, url: &str, cx: &mut Context<Self>) {
         let Some(row) = self.row_of(message_id) else { return };
         let m = row.m.clone();
-        let Some((text, said)) = self.text_of(&m) else { return };
+        let Some((_, said)) = self.text_of(&m) else { return };
         let kept: Vec<Embed> = said.embeds.iter().filter(|e| e.url != url).cloned().collect();
-        let typed = self.typed_form(&text);
-        let (handles, channels) = self.name_maps();
         let (client, keyring) = (self.client.clone(), self.keyring.clone());
-        let mut out =
-            Outgoing { text: typed, files: said.files, embeds: kept, fmt: Some(said.fmt), ..Outgoing::default() };
-        crate::autocomplete::apply_roles(&mut out, &self.mentionable());
-        self.run(
-            async move {
-                let names = Names { handles: &handles, channels: &channels };
-                conversation::edit(&client, &keyring, &m, &out, &names).await
-            },
-            cx,
-        );
+        self.run(async move { conversation::set_previews(&client, &keyring, &m, &kept).await }, cx);
     }
 }
 

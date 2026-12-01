@@ -174,7 +174,7 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   type, all through the server; a click uploads the GIF sealed and sends it.
 - Animated pictures (`animated.rs`): a GIF or WebP up to 10 MB is
   downloaded whole the first time it is drawn and plays over its still
-  preview; the viewer plays it too. Custom emoji don't move yet.
+  preview; the viewer plays it too, and animated custom emoji move.
 - Search (`search_view.rs`): words and Discord's filters, offered as chips
   under the box, newest or oldest first, with the count; the words go to
   the server only as hashes.
@@ -315,10 +315,10 @@ yet, or different:
 - Each server keeps its own accounts, so a profile is the account on that
   server; a nickname shows in place of its name there.
 - Messages are sealed, so the server can't read them: link previews are
-  made by the sender's app (the message waits for them, and removing one
-  marks it edited), AutoMod's keyword and link rules are enforced by the
-  apps, which hold its words, and webhooks' messages, which arrive in plain
-  text, say they aren't encrypted. Custom emoji don't animate yet.
+  made by the sender's app and follow the message a moment later,
+  AutoMod's keyword and link rules are enforced by the apps, and webhooks'
+  messages pass through the server in plain text until a member's app
+  seals them.
 
 Controls for what isn't built yet are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet
