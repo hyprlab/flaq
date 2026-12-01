@@ -117,6 +117,7 @@ version. The format follows
 
 ### Fixed
 
+- A server upgraded from 1.0.0-beta.7 or earlier sets up roles and private channels again; the upgrade could skip them after a failed start
 - Desktop app for Windows: emoji show, drawn as pictures that look the same as on Linux
 - Desktop app: a file someone shared is saved under a name every system accepts, so its name can never place it outside Downloads
 - The compose files and `.env.example` files run the `beta` images until Flaq 1.0.0 is out, since there is no `latest` image before it; they started nothing before
