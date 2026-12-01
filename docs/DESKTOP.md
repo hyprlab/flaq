@@ -58,6 +58,13 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - Inline replies (`replies.rs`): Reply quotes the message above the
   composer, with Discord's mention toggle; a reply shows what it answers
   above it, jumping there on a click.
+- Link previews (`embeds_ui.rs`, flaq-core's `embeds`): made as you send,
+  when Show link previews is on and the channel allows Embed Links, by
+  fetching each page here (never one at a private address) and sealing its
+  title, description, color and picture into the message; drawn from the
+  message alone, with Remove preview for the author. Unlike Discord, the
+  message waits for its previews before it goes, and removing one marks
+  the message edited.
 - Polls (`polls_ui.rs`): the composer's poll button opens Create a poll
   (a question, up to ten answers, a duration, multiple answers); the
   message draws it with each answer's share once you have voted or it has

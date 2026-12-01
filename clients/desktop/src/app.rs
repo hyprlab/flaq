@@ -93,6 +93,7 @@ impl FlaqApp {
         let vault = vault::load();
         let theme = if vault.theme.is_empty() { "system" } else { vault.theme.as_str() };
         crate::palette::set_preference(theme, window, cx);
+        cx.set_global(crate::embeds_ui::LinkPreviews(!vault.link_previews_off));
         let settings_focus = cx.focus_handle();
         let connect_input =
             cx.new(|cx| gpui_kit::component::input::InputState::new(window, cx).placeholder("connect.example.com"));

@@ -101,11 +101,18 @@ def _answered(conv: Conversation, root: Message | None, raw) -> int | None:
     return answered.id
 
 
-def _attach(msg: Message, conv: Conversation, file_ids) -> list[File]:
-    ids = _ids(file_ids or [], _("One of the files is gone. Upload it again."))[:MAX_FILES]
+def _attach(msg: Message, conv: Conversation, file_ids, perm: str = "attach_files") -> list[File]:
+    """The files the app uploaded for the message: what it carries, or with
+    perm "embed_links", its link previews' pictures."""
+    ids = _ids(
+        file_ids if isinstance(file_ids, list) else [], _("One of the files is gone. Upload it again.")
+    )
+    ids = ids[:MAX_FILES]
     if not ids:
         return []
-    if conv.is_channel and not permissions.can(current_user, conv, "attach_files"):
+    if conv.is_channel and not permissions.can(current_user, conv, perm):
+        if perm == "embed_links":
+            refuse(_("You don't have permission to embed links here."), 403)
         refuse(_("You don't have permission to attach files here."), 403)
     files = File.query.filter(File.id.in_(ids), File.user_id == msg.user_id, File.message_id.is_(None)).all()
     if len(files) != len(set(ids)):
@@ -179,7 +186,7 @@ def _touch_conversation(conv: Conversation, msg: Message, author: Membership) ->
 
 def post(conv: Conversation, author: Membership, data: dict) -> Message:
     """A new message from author. data, as the app sent it: cipher, thread_id,
-    broadcast, file_ids, mentions, mention_all, tokens, local_id."""
+    broadcast, file_ids, embed_file_ids, mentions, mention_all, tokens, local_id."""
     cipher = clean_cipher(data.get("cipher"), conv)
     tokens = clean_tokens(data.get("tokens"))
     root = _thread_root(conv, data.get("thread_id"))
@@ -194,8 +201,8 @@ def post(conv: Conversation, author: Membership, data: dict) -> Message:
     )
     db.session.add(msg)
     db.session.flush()
-    files = data.get("file_ids")
-    _attach(msg, conv, files if isinstance(files, list) else [])
+    _attach(msg, conv, data.get("file_ids"))
+    _attach(msg, conv, data.get("embed_file_ids"), "embed_links")
     mentioned = _mentions(msg, conv, data.get("mentions"), data.get("mention_all"))
     from . import threads
 
@@ -253,6 +260,7 @@ def edit(msg: Message, conv: Conversation, data: dict) -> Message:
         refuse(_("That message was deleted."), 404)
     msg.cipher = clean_cipher(data.get("cipher"), conv)
     msg.edited_at = utcnow()
+    _attach(msg, conv, data.get("embed_file_ids"), "embed_links")
     _mentions(msg, conv, data.get("mentions"), data.get("mention_all"))
     index(msg, clean_tokens(data.get("tokens")))
     db.session.commit()

@@ -12,7 +12,7 @@ use crate::dialog::keep_focus;
 use crate::palette::{Palette, palette};
 use crate::servers::{face, host};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
-use crate::ui::{clickable, ghost, label, mark};
+use crate::ui::{clickable, ghost, label, mark, switch};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum AppSection {
@@ -89,6 +89,26 @@ impl FlaqApp {
                 div().flex().gap(px(4.)).p(px(4.)).rounded(px(12.)).border_1().border_color(p.line).children(choices),
             ))
             .child(hint(p, tr!("For every server in this app. System follows this computer.")))
+            .child(div().h(px(12.)))
+            .child(label(p, tr!("Chat")))
+            .child(switch(
+                p,
+                "link-previews",
+                tr!("Show link previews"),
+                !self.vault.link_previews_off,
+                cx.listener(|this, _, _, cx| this.set_link_previews(this.vault.link_previews_off, cx)),
+            ))
+            .child(hint(
+                p,
+                tr!("Previews of links in messages. Your app makes them for yours by visiting each page you link, so the people reading never reach it."),
+            ))
+    }
+
+    fn set_link_previews(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.vault.link_previews_off = !on;
+        self.save();
+        cx.set_global(crate::embeds_ui::LinkPreviews(on));
+        cx.refresh_windows();
     }
 
     fn server_row(&self, p: &Palette, ix: usize, cx: &mut Context<Self>) -> Div {

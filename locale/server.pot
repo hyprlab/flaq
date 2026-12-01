@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 00:20+0000\n"
+"POT-Creation-Date: 2026-12-01 00:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -861,27 +861,31 @@ msgstr ""
 msgid "That message is not in this conversation."
 msgstr ""
 
-#: server/flaq/messaging.py:105 server/flaq/messaging.py:112
+#: server/flaq/messaging.py:108 server/flaq/messaging.py:119
 msgid "One of the files is gone. Upload it again."
 msgstr ""
 
-#: server/flaq/messaging.py:109
+#: server/flaq/messaging.py:115
+msgid "You don't have permission to embed links here."
+msgstr ""
+
+#: server/flaq/messaging.py:116
 msgid "You don't have permission to attach files here."
 msgstr ""
 
-#: server/flaq/messaging.py:135
+#: server/flaq/messaging.py:142
 msgid "Mentions must be people."
 msgstr ""
 
-#: server/flaq/messaging.py:251
+#: server/flaq/messaging.py:258
 msgid "You can only edit your own messages."
 msgstr ""
 
-#: server/flaq/messaging.py:253
+#: server/flaq/messaging.py:260
 msgid "That message was deleted."
 msgstr ""
 
-#: server/flaq/messaging.py:267
+#: server/flaq/messaging.py:275
 msgid "You can only delete your own messages."
 msgstr ""
 

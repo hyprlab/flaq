@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 00:20+0000\n"
+"POT-Creation-Date: 2026-12-01 00:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,30 +16,30 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: clients/desktop/src/app.rs:161
+#: clients/desktop/src/app.rs:162
 #, python-brace-format
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:282
+#: clients/desktop/src/app.rs:283
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:354
+#: clients/desktop/src/app.rs:355
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:357
+#: clients/desktop/src/app.rs:358
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:360
+#: clients/desktop/src/app.rs:361
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
 
 #: clients/desktop/src/app_connects.rs:21 clients/desktop/src/settings_emoji.rs:100
-#: clients/desktop/src/settings_roles.rs:312 clients/desktop/src/settings_view.rs:57
+#: clients/desktop/src/settings_roles.rs:313 clients/desktop/src/settings_view.rs:57
 msgid "Remove"
 msgstr ""
 
@@ -51,7 +51,7 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
-#: clients/desktop/src/app_connects.rs:80 clients/desktop/src/settings_roles.rs:312
+#: clients/desktop/src/app_connects.rs:80 clients/desktop/src/settings_roles.rs:313
 msgid "Add"
 msgstr ""
 
@@ -101,70 +101,84 @@ msgstr ""
 msgid "For every server in this app. System follows this computer."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:98
+#: clients/desktop/src/app_settings.rs:93
+msgid "Chat"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:97
+msgid "Show link previews"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:103
+msgid ""
+"Previews of links in messages. Your app makes them for yours by visiting each page you link, so "
+"the people reading never reach it."
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:118
 msgid "Connected"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:99 clients/desktop/src/new_dm.rs:111
+#: clients/desktop/src/app_settings.rs:119 clients/desktop/src/new_dm.rs:111
 msgid "Opening…"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:100
+#: clients/desktop/src/app_settings.rs:120
 msgid "Signed out. Select it on the left to sign in again."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:108 clients/desktop/src/me_menu.rs:171
+#: clients/desktop/src/app_settings.rs:128 clients/desktop/src/me_menu.rs:171
 msgid "Server admin"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:134 clients/desktop/src/app_settings.rs:161
+#: clients/desktop/src/app_settings.rs:154 clients/desktop/src/app_settings.rs:181
 #: clients/desktop/src/settings_view.rs:243
 msgid "Sign out"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:146
+#: clients/desktop/src/app_settings.rs:166
 msgid "The Flaq servers this app is signed in to, in the rail's order."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:148 clients/desktop/src/servers.rs:162
+#: clients/desktop/src/app_settings.rs:168 clients/desktop/src/servers.rs:162
 msgid "Add a server"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:166 clients/desktop/src/home_view.rs:55
+#: clients/desktop/src/app_settings.rs:186 clients/desktop/src/home_view.rs:55
 #: clients/desktop/src/me_menu.rs:205
 msgid "Account settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:169
+#: clients/desktop/src/app_settings.rs:189
 msgid "Move to another home"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:184
+#: clients/desktop/src/app_settings.rs:204
 msgid "Your account: you sign in to it once, and join servers that take it."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:196
+#: clients/desktop/src/app_settings.rs:216
 msgid "Check for updates"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:206
+#: clients/desktop/src/app_settings.rs:226
 msgid "Flaq for desktop"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:208
+#: clients/desktop/src/app_settings.rs:228
 #, python-brace-format
 msgid "Version {version}"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:209
+#: clients/desktop/src/app_settings.rs:229
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:218 clients/desktop/src/servers.rs:178
+#: clients/desktop/src/app_settings.rs:238 clients/desktop/src/servers.rs:178
 msgid "App settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:218
+#: clients/desktop/src/app_settings.rs:238
 msgid "For every server"
 msgstr ""
 
@@ -213,7 +227,7 @@ msgid "Category name"
 msgstr ""
 
 #: clients/desktop/src/category_menu.rs:100 clients/desktop/src/category_menu.rs:102
-#: clients/desktop/src/message_dialogs.rs:113 clients/desktop/src/msgbar.rs:57
+#: clients/desktop/src/message_dialogs.rs:123 clients/desktop/src/msgbar.rs:57
 #: clients/desktop/src/status_dialog.rs:174
 msgid "Save"
 msgstr ""
@@ -230,28 +244,28 @@ msgstr ""
 msgid "Rename Thread"
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:94
+#: clients/desktop/src/channel_perms.rs:93
 msgid "A role"
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:97 clients/desktop/src/forum.rs:240
+#: clients/desktop/src/channel_perms.rs:96 clients/desktop/src/forum.rs:240
 #: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
 #: clients/desktop/src/messages.rs:98 clients/desktop/src/messages.rs:155
 #: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:256
 msgid "Someone"
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:136
+#: clients/desktop/src/channel_perms.rs:135
 msgid "Private channel"
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:137
+#: clients/desktop/src/channel_perms.rs:136
 msgid ""
 "Only the roles and people allowed to view a private channel are in it, and only they hold its "
 "keys."
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:142
+#: clients/desktop/src/channel_perms.rs:141
 msgid "Roles and people"
 msgstr ""
 
@@ -263,7 +277,7 @@ msgstr ""
 msgid "What this channel is for"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/message_dialogs.rs:113
+#: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/message_dialogs.rs:123
 #: clients/desktop/src/settings_server.rs:71 clients/desktop/src/settings_view.rs:42
 #: clients/desktop/src/status_dialog.rs:174
 msgid "Saving…"
@@ -282,7 +296,7 @@ msgstr ""
 msgid "Only its owner or an admin can rename it."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:147 clients/desktop/src/thread.rs:132
+#: clients/desktop/src/channel_settings.rs:147 clients/desktop/src/thread.rs:136
 msgid "Archive"
 msgstr ""
 
@@ -312,7 +326,7 @@ msgid "Overview"
 msgstr ""
 
 #: clients/desktop/src/channel_settings.rs:199 clients/desktop/src/channel_settings.rs:201
-#: clients/desktop/src/settings_roles.rs:193
+#: clients/desktop/src/settings_roles.rs:194
 msgid "Permissions"
 msgstr ""
 
@@ -383,6 +397,10 @@ msgstr ""
 
 #: clients/desktop/src/conversation_menu.rs:69
 msgid "Mute Conversation"
+msgstr ""
+
+#: clients/desktop/src/embeds_ui.rs:64
+msgid "Remove preview"
 msgstr ""
 
 #: clients/desktop/src/emoji_picker.rs:119
@@ -584,7 +602,7 @@ msgstr ""
 msgid "{name} reacted"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:117
+#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:121
 #: clients/desktop/src/threads_ui.rs:167 clients/desktop/src/threads_ui.rs:208
 msgid "Thread"
 msgstr ""
@@ -631,7 +649,7 @@ msgstr ""
 msgid "30 minutes"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:128 clients/desktop/src/polls_ui.rs:30
+#: clients/desktop/src/me_menu.rs:128 clients/desktop/src/polls_ui.rs:29
 #: clients/desktop/src/status_dialog.rs:23 clients/desktop/src/status_dialog.rs:34
 msgid "1 hour"
 msgstr ""
@@ -710,40 +728,40 @@ msgstr ""
 msgid "Add people"
 msgstr ""
 
-#: clients/desktop/src/members.rs:313 clients/desktop/src/settings_roles.rs:194
+#: clients/desktop/src/members.rs:313 clients/desktop/src/settings_roles.rs:195
 msgid "Members"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:78
+#: clients/desktop/src/message_dialogs.rs:87
 msgid "A message needs some text. To remove it, delete it instead."
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/message_dialogs.rs:181
+#: clients/desktop/src/message_dialogs.rs:121 clients/desktop/src/message_dialogs.rs:191
 #: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/status_dialog.rs:196
 msgid "Cancel"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:130
+#: clients/desktop/src/message_dialogs.rs:140
 msgid "Edit message"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:182
+#: clients/desktop/src/message_dialogs.rs:192
 msgid "Deleting…"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:182 clients/desktop/src/msgbar.rs:55
+#: clients/desktop/src/message_dialogs.rs:192 clients/desktop/src/msgbar.rs:55
 msgid "Delete"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:190
+#: clients/desktop/src/message_dialogs.rs:200
 msgid "Delete this message for everyone? This cannot be undone."
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:193
+#: clients/desktop/src/message_dialogs.rs:203
 msgid "Delete message"
 msgstr ""
 
-#: clients/desktop/src/message_files.rs:93 clients/desktop/src/viewer.rs:86
+#: clients/desktop/src/message_files.rs:93 clients/desktop/src/viewer.rs:80
 #, python-brace-format
 msgid "Could not open the file: {error}"
 msgstr ""
@@ -769,7 +787,7 @@ msgstr ""
 msgid "(edited)"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:227
+#: clients/desktop/src/messages.rs:228
 #, python-brace-format
 msgid "{n} reply"
 msgid_plural "{n} replies"
@@ -935,102 +953,102 @@ msgstr ""
 msgid "You don't have permission to post in this channel."
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:31 clients/desktop/src/status_dialog.rs:25
+#: clients/desktop/src/polls_ui.rs:30 clients/desktop/src/status_dialog.rs:25
 #: clients/desktop/src/status_dialog.rs:35
 msgid "4 hours"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:32
+#: clients/desktop/src/polls_ui.rs:31
 msgid "8 hours"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:33
+#: clients/desktop/src/polls_ui.rs:32
 msgid "1 day"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:34
+#: clients/desktop/src/polls_ui.rs:33
 msgid "3 days"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:35
+#: clients/desktop/src/polls_ui.rs:34
 msgid "1 week"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:56
+#: clients/desktop/src/polls_ui.rs:55
 msgid "What do you want to ask?"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:58 clients/desktop/src/polls_ui.rs:97
+#: clients/desktop/src/polls_ui.rs:57 clients/desktop/src/polls_ui.rs:96
 msgid "Type your answer"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:68
+#: clients/desktop/src/polls_ui.rs:67
 msgid "Ask a question and give at least one answer."
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:96
+#: clients/desktop/src/polls_ui.rs:95
 msgid "Add another answer"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:116
+#: clients/desktop/src/polls_ui.rs:115
 msgid "Question"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:117
+#: clients/desktop/src/polls_ui.rs:116
 msgid "Answers"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:120
+#: clients/desktop/src/polls_ui.rs:119
 msgid "Duration"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:125
+#: clients/desktop/src/polls_ui.rs:124
 msgid "Allow multiple answers"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:135
+#: clients/desktop/src/polls_ui.rs:134
 msgid "Post"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:139
+#: clients/desktop/src/polls_ui.rs:138
 msgid "Create a poll"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:232 clients/desktop/src/polls_ui.rs:283
+#: clients/desktop/src/polls_ui.rs:231 clients/desktop/src/polls_ui.rs:282
 #, python-brace-format
 msgid "{n} vote"
 msgid_plural "{n} votes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/polls_ui.rs:241
+#: clients/desktop/src/polls_ui.rs:240
 msgid "Poll closed"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:246
+#: clients/desktop/src/polls_ui.rs:245
 #, python-brace-format
 msgid "{n}d left"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:247
+#: clients/desktop/src/polls_ui.rs:246
 #, python-brace-format
 msgid "{n}h left"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:248
+#: clients/desktop/src/polls_ui.rs:247
 #, python-brace-format
 msgid "{n}m left"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:266
+#: clients/desktop/src/polls_ui.rs:265
 msgid "End poll now"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:276
+#: clients/desktop/src/polls_ui.rs:275
 msgid "Choose any answers"
 msgstr ""
 
-#: clients/desktop/src/polls_ui.rs:276
+#: clients/desktop/src/polls_ui.rs:275
 msgid "Choose one answer"
 msgstr ""
 
@@ -1273,197 +1291,205 @@ msgstr ""
 msgid "Send pictures and files."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:40
+#: clients/desktop/src/settings_roles.rs:39
+msgid "Embed Links"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:39
+msgid "Show previews of the links they post."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:41
 msgid "Add Reactions"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:40
+#: clients/desktop/src/settings_roles.rs:41
 msgid "React with new emoji; anyone can join a reaction already there."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:42
+#: clients/desktop/src/settings_roles.rs:43
 msgid "Mention @everyone and @here"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:42
+#: clients/desktop/src/settings_roles.rs:43
 msgid "Notify a whole channel at once."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:43
+#: clients/desktop/src/settings_roles.rs:44
 msgid "Read Message History"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:43
+#: clients/desktop/src/settings_roles.rs:44
 msgid "Read what was said before."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:44
+#: clients/desktop/src/settings_roles.rs:45
 msgid "Pin Messages"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:44
+#: clients/desktop/src/settings_roles.rs:45
 msgid "Pin and unpin messages."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:45
+#: clients/desktop/src/settings_roles.rs:46
 msgid "Manage Messages"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:45
+#: clients/desktop/src/settings_roles.rs:46
 msgid "Delete anyone's messages, and pin them."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:46
+#: clients/desktop/src/settings_roles.rs:47
 msgid "Manage Threads"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:46
+#: clients/desktop/src/settings_roles.rs:47
 msgid "Rename and archive anyone's threads."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:47
+#: clients/desktop/src/settings_roles.rs:48
 msgid "Manage Channels"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:47
+#: clients/desktop/src/settings_roles.rs:48
 msgid "Make, edit, arrange and archive channels and categories."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:49
+#: clients/desktop/src/settings_roles.rs:50
 msgid "Manage Roles"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:49
+#: clients/desktop/src/settings_roles.rs:50
 msgid "Make and give roles below their own, and set channels' permissions."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:51
+#: clients/desktop/src/settings_roles.rs:52
 msgid "Manage Emoji"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:51
+#: clients/desktop/src/settings_roles.rs:52
 msgid "Remove anyone's custom emoji."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:52
+#: clients/desktop/src/settings_roles.rs:53
 msgid "Manage Nicknames"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:52
+#: clients/desktop/src/settings_roles.rs:53
 msgid "Change other people's nicknames."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:53
+#: clients/desktop/src/settings_roles.rs:54
 msgid "Change Nickname"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:53
+#: clients/desktop/src/settings_roles.rs:54
 msgid "Change their own nickname."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:54
+#: clients/desktop/src/settings_roles.rs:55
 msgid "Create Invite"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:54
+#: clients/desktop/src/settings_roles.rs:55
 msgid "Invite people to the server."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:55
+#: clients/desktop/src/settings_roles.rs:56
 msgid "Kick Members"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:55
+#: clients/desktop/src/settings_roles.rs:56
 msgid "Remove people from the server."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:56
+#: clients/desktop/src/settings_roles.rs:57
 msgid "Ban Members"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:56
+#: clients/desktop/src/settings_roles.rs:57
 msgid "Remove people for good."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:57
+#: clients/desktop/src/settings_roles.rs:58
 msgid "Time Out Members"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:57
+#: clients/desktop/src/settings_roles.rs:58
 msgid "Stop someone posting for a while."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:58
+#: clients/desktop/src/settings_roles.rs:59
 msgid "View Audit Log"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:58
+#: clients/desktop/src/settings_roles.rs:59
 msgid "See who changed what on the server."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:59
+#: clients/desktop/src/settings_roles.rs:60
 msgid "Manage Server"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:59
+#: clients/desktop/src/settings_roles.rs:60
 msgid "Change the server's name and icon."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:61
+#: clients/desktop/src/settings_roles.rs:62
 msgid "Administrator"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:62
+#: clients/desktop/src/settings_roles.rs:63
 msgid "Every permission, everywhere but channels hidden from them. Give it with care."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:159
+#: clients/desktop/src/settings_roles.rs:160
 msgid "Create Role"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:161
+#: clients/desktop/src/settings_roles.rs:162
 msgid "new role"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:192
+#: clients/desktop/src/settings_roles.rs:193
 msgid "Display"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:222
+#: clients/desktop/src/settings_roles.rs:223
 msgid "Role name"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:223
+#: clients/desktop/src/settings_roles.rs:224
 msgid "Rename"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:229
+#: clients/desktop/src/settings_roles.rs:230
 msgid "Delete Role"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:247
+#: clients/desktop/src/settings_roles.rs:248
 msgid "Color"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:254
+#: clients/desktop/src/settings_roles.rs:255
 msgid "Everyone on the server holds @everyone. Its permissions are where everyone starts."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:261
+#: clients/desktop/src/settings_roles.rs:262
 msgid "Show its members apart in the member list"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:270
+#: clients/desktop/src/settings_roles.rs:271
 msgid "Let anyone @mention this role"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:294
+#: clients/desktop/src/settings_roles.rs:295
 msgid ""
 "What holding this role lets someone do, on the whole server. A channel's permissions can change "
 "it there."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:317
+#: clients/desktop/src/settings_roles.rs:318
 msgid "Who holds this role."
 msgstr ""
 
@@ -1924,19 +1950,19 @@ msgstr ""
 msgid "Reply…"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:124
+#: clients/desktop/src/thread.rs:128
 msgid "Name the thread"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:132
+#: clients/desktop/src/thread.rs:136
 msgid "Unarchive"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:148
+#: clients/desktop/src/thread.rs:152
 msgid "Following"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:148
+#: clients/desktop/src/thread.rs:152
 msgid "Follow"
 msgstr ""
 
@@ -2098,16 +2124,16 @@ msgstr ""
 msgid "Not in the desktop app yet"
 msgstr ""
 
-#: clients/desktop/src/viewer.rs:187
+#: clients/desktop/src/viewer.rs:181
 #, python-brace-format
 msgid "{at} of {count}"
 msgstr ""
 
-#: clients/desktop/src/viewer.rs:193
+#: clients/desktop/src/viewer.rs:187
 msgid "Open in another app"
 msgstr ""
 
-#: clients/desktop/src/viewer.rs:196
+#: clients/desktop/src/viewer.rs:190
 msgid "Save to Downloads"
 msgstr ""
 

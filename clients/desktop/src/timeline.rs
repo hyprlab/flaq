@@ -24,9 +24,10 @@ pub struct Row {
 impl Row {
     pub fn new(m: Message, body: Body) -> Self {
         let (blocks, thumbs) = match &body {
-            Body::Text { text, files, fmt, .. } => {
-                let thumbs = files
-                    .iter()
+            Body::Text { text, fmt, .. } => {
+                let thumbs = body
+                    .files()
+                    .into_iter()
                     .filter_map(|f| {
                         let (bytes, mime) = thumb_bytes(f.thumb.as_deref()?)?;
                         let format = match mime {

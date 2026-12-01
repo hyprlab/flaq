@@ -277,10 +277,10 @@ null.
 | Route | |
 | --- | --- |
 | `GET /api/v1/conversations/<id>/messages` | `?limit=50` and one of `before=<id>`, `after=<id>`, `around=<id>`; oldest first, with `more_before` and `more_after`. Thread replies appear only when also sent to the channel |
-| `POST /api/v1/conversations/<id>/messages` | `{cipher, mentions, mention_all, tokens, thread_id, broadcast, reply_to, file_ids, local_id}` → 201 `{message}`. 409 when the epoch changed: seal again. `reply_to` names the message an inline reply answers, in the same conversation and thread |
+| `POST /api/v1/conversations/<id>/messages` | `{cipher, mentions, mention_all, tokens, thread_id, broadcast, reply_to, file_ids, embed_file_ids, local_id}` → 201 `{message}`. 409 when the epoch changed: seal again. `reply_to` names the message an inline reply answers, in the same conversation and thread. `embed_file_ids` are its link previews' pictures, uploaded like files (Embed Links) |
 | `POST /api/v1/conversations/<id>/commands` | `{name, args, thread_id}` → `{ok, command, notice}`: every slash command but `/me` and `/shrug`, which the app carries out and seals |
 | `GET /api/v1/messages/<id>` | One |
-| `PATCH /api/v1/messages/<id>` | `{cipher, mentions, mention_all, tokens}`, your own, sealed under the current epoch |
+| `PATCH /api/v1/messages/<id>` | `{cipher, mentions, mention_all, tokens, embed_file_ids}`, your own, sealed under the current epoch; `embed_file_ids` only for previews new to it |
 | `DELETE /api/v1/messages/<id>` | Your own, or any as an admin |
 | `GET /api/v1/messages/<id>/replies` | `{root, replies, following, last_read_id}` |
 | `POST /api/v1/messages/<id>/thread/read` | `{message_id}` |
@@ -389,7 +389,9 @@ Permissions are bits, in this order from 1: `view_channel`,
 `manage_messages`, `manage_threads`, `manage_channels`, `manage_roles`,
 `manage_emoji`, `manage_nicknames`, `change_nickname`, `create_invite`,
 `kick_members`, `ban_members`, `moderate_members`, `view_audit_log`,
-`manage_server`, `administrator`.
+`manage_server`, `administrator`, `embed_links`. A permission added later
+takes the next bit, and @everyone is given it once where Discord's defaults
+have it.
 
 | Route | |
 | --- | --- |

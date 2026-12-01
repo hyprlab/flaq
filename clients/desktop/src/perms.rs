@@ -24,7 +24,8 @@ impl Workspace {
                 let owner = conv.and_then(|c| c.membership.as_ref()).is_some_and(|m| m.role == "owner");
                 match name {
                     "manage_channels" => owner,
-                    "manage_messages" | "manage_roles" | "manage_emoji" => false,
+                    // Embed Links: an older server leaves previews' pictures unattached.
+                    "manage_messages" | "manage_roles" | "manage_emoji" | "embed_links" => false,
                     _ => true,
                 }
             }

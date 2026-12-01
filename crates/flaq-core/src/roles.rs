@@ -9,12 +9,42 @@ use crate::api::{ApiResult, Client, Method};
 use crate::models::{Overwrite, Role};
 
 /// The permissions, in the server's order: bit n is the nth.
-pub const NAMES: [&str; 23] = [
+pub const NAMES: [&str; 24] = [
     "view_channel",
     "send_messages",
     "send_in_threads",
     "create_threads",
     "attach_files",
+    "add_reactions",
+    "mention_everyone",
+    "read_history",
+    "pin_messages",
+    "manage_messages",
+    "manage_threads",
+    "manage_channels",
+    "manage_roles",
+    "manage_emoji",
+    "manage_nicknames",
+    "change_nickname",
+    "create_invite",
+    "kick_members",
+    "ban_members",
+    "moderate_members",
+    "view_audit_log",
+    "manage_server",
+    "administrator",
+    // Added since; a new one goes last, so the bits above keep their meaning.
+    "embed_links",
+];
+
+/// The permissions in the order the settings list them, as Discord does.
+pub const SHOWN: [&str; 24] = [
+    "view_channel",
+    "send_messages",
+    "send_in_threads",
+    "create_threads",
+    "attach_files",
+    "embed_links",
     "add_reactions",
     "mention_everyone",
     "read_history",
@@ -85,13 +115,22 @@ pub async fn set_overwrites(client: &Client, conv_id: i64, overwrites: &[Overwri
 
 #[cfg(test)]
 mod tests {
-    use super::{bit, has};
+    use super::{NAMES, SHOWN, bit, has};
 
     #[test]
     fn bits_follow_the_servers_order() {
         assert_eq!(bit("view_channel"), 1);
         assert_eq!(bit("send_messages"), 2);
         assert_eq!(bit("administrator"), 1 << 22);
+        assert_eq!(bit("embed_links"), 1 << 23);
         assert!(has(3, "send_messages") && !has(3, "manage_roles"));
+    }
+
+    #[test]
+    fn the_settings_list_every_permission_once() {
+        let (mut shown, mut names) = (SHOWN.to_vec(), NAMES.to_vec());
+        shown.sort_unstable();
+        names.sort_unstable();
+        assert_eq!(shown, names);
     }
 }

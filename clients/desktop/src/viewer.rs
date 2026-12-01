@@ -7,7 +7,6 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use flaq_core::conversation::Body;
 use flaq_core::models::FileEntry;
 use flaq_core::uploads::{download, kind_of};
 use gpui_kit::prelude::*;
@@ -39,10 +38,8 @@ impl Workspace {
         let Some(t) = self.active.and_then(|id| self.timelines.get(&id)) else { return };
         let mut pictures = Vec::new();
         for row in &t.rows {
-            if let Body::Text { files, .. } = &row.body {
-                for f in files.iter().filter(|f| kind_of(&f.mime) == "image") {
-                    pictures.push((f.clone(), row.thumbs.get(&f.id).cloned()));
-                }
+            for f in row.body.files().into_iter().filter(|f| kind_of(&f.mime) == "image") {
+                pictures.push((f.clone(), row.thumbs.get(&f.id).cloned()));
             }
         }
         let Some(at) = pictures.iter().position(|(f, _)| f.id == file_id) else {
@@ -60,10 +57,7 @@ impl Workspace {
 
     fn thread_picture(&self, file_id: i64) -> Option<FileEntry> {
         let rows = &self.thread.as_ref()?.timeline.rows;
-        rows.iter().find_map(|r| match &r.body {
-            Body::Text { files, .. } => files.iter().find(|f| f.id == file_id).cloned(),
-            _ => None,
-        })
+        rows.iter().find_map(|r| r.body.files().into_iter().find(|f| f.id == file_id).cloned())
     }
 
     fn load_picture(&mut self, cx: &mut Context<Self>) {

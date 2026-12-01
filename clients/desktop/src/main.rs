@@ -25,6 +25,7 @@ mod composer_files;
 mod composer_suggest;
 mod conversation_menu;
 mod dialog;
+mod embeds_ui;
 mod emoji;
 mod emoji_picker;
 mod forum;

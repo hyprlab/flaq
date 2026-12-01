@@ -169,4 +169,11 @@ def migrate(app: Flask) -> None:
             db.session.execute(text(f"ALTER TABLE messages ADD COLUMN {column}"))
         db.session.commit()
         app.logger.info("migrated: added polls")
+
+    # 1.1: permissions added since roles were (Embed Links), to @everyone.
+    from . import permissions
+
+    if permissions.grant_new_defaults():
+        db.session.commit()
+        app.logger.info("migrated: gave @everyone the permissions added since")
     # fmt: on

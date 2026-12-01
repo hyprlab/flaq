@@ -5,7 +5,7 @@
 //! who may see it, and so who is in it, follows on the server.
 
 use flaq_core::models::{Overwrite, Role, User};
-use flaq_core::roles::{self, NAMES, bit};
+use flaq_core::roles::{self, SHOWN, bit};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, div, px};
 
@@ -13,8 +13,7 @@ use crate::channel_settings::ChannelSettings;
 use crate::io::io;
 use crate::palette::Palette;
 use crate::settings_frame::hint;
-use crate::settings_roles::switch;
-use crate::ui::{clickable, icon, label};
+use crate::ui::{clickable, icon, label, switch};
 
 /// One of the people or roles a channel's overwrites can name.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -178,7 +177,7 @@ impl ChannelSettings {
 
     fn target_editor(&self, t: Target, p: &Palette, cx: &mut Context<Self>) -> Div {
         let o = self.overwrite_of(t);
-        let rows = NAMES.iter().filter(|n| **n != "administrator").map(|name| {
+        let rows = SHOWN.iter().filter(|n| **n != "administrator").map(|name| {
             let b = bit(name);
             let now: i8 = if o.allow & b != 0 {
                 1

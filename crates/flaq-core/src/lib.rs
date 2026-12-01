@@ -10,6 +10,7 @@ const I18N_DOMAIN: &str = "desktop";
 
 pub mod api;
 pub mod conversation;
+pub mod embeds;
 pub mod emoji;
 pub mod envelope;
 pub mod file;

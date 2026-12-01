@@ -145,7 +145,8 @@ sign-in.
 ## Messages
 
 ```
-payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries], "fmt": 2, "poll": {"question", "answers": [...]}}
+payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries], "fmt": 2, "poll": {"question", "answers": [...]},
+                "embeds": [{"url", "site", "title", "description", "color", "image": file entry, "bare"}]}
 aad     = "flaq/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
 ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
 sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)
@@ -157,6 +158,13 @@ cipher  = {"v": 1, "epoch": epoch, "kv": sender keys_version, "iv": nonce, "ct":
 message keeps when edited. A thread's name, and a forum post's title, is sealed the same way with
 `"kind": "thread"` and its text, by whoever names it; the app checks it
 against that person's signature (the thread's `by`).
+
+`embeds` are link previews, made by the sender's app as Discord's server
+makes them: it fetches each link's page (up to five, none inside `<...>`,
+code or a spoiler, none at a private address), takes its title,
+description, site name, color and picture, and uploads the picture sealed
+like a file. Readers' apps draw the preview from the message alone and
+never reach the site. The server sees the pictures' sizes, as for files.
 
 Text uses the tokens in [API.md](API.md#message-text) for mentions. The app
 also sends, beside the cipher, who the message mentions (`mentions`,

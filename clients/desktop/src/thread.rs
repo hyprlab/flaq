@@ -94,9 +94,13 @@ impl Workspace {
         self.role_mentions(&mut out);
         let (handles, channels) = self.name_maps();
         let (client, keyring) = (self.client.clone(), self.keyring.clone());
+        let previews = self.makes_previews(conv_id, cx);
         cx.spawn(async move |this, cx| {
             let sent = io(async move {
                 let names = Names { handles: &handles, channels: &channels };
+                if previews {
+                    out.embeds = flaq_core::embeds::make(&client, &out.text).await;
+                }
                 conversation::send(&client, &keyring, conv_id, &out, &names, place, &crate::workspace::local_id()).await
             })
             .await;

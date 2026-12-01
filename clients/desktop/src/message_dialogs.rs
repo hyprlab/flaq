@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use flaq_core::api::Client;
 use flaq_core::conversation;
+use flaq_core::embeds::Embed;
 use flaq_core::keyring::Keyring;
 use flaq_core::models::{FileEntry, Message};
 use flaq_core::outgoing::Names;
@@ -24,14 +25,22 @@ pub struct NameMaps {
     pub channels: HashMap<String, i64>,
 }
 
+/// What a message holds beside its text, kept through an edit: its files,
+/// the rules its text follows, its link previews, and whether links new to
+/// it get previews (embeds_ui.rs).
+#[derive(Clone)]
+pub struct Said {
+    pub files: Vec<FileEntry>,
+    pub fmt: u8,
+    pub embeds: Vec<Embed>,
+    pub previews: bool,
+}
+
 pub struct EditMessage {
     client: Client,
     keyring: Arc<Keyring>,
     message: Message,
-    /// The files it carries, sealed again with the new text, and the rules
-    /// its text follows, which it keeps.
-    files: Vec<FileEntry>,
-    fmt: u8,
+    said: Said,
     names: NameMaps,
     input: Entity<TextareaState>,
     form: FormState,
@@ -57,7 +66,7 @@ fn error(p: &Palette, form: &FormState) -> Option<Div> {
 impl EditMessage {
     pub fn new(
         (client, keyring): (Client, Arc<Keyring>),
-        (message, files, fmt): (Message, Vec<FileEntry>, u8),
+        (message, said): (Message, Said),
         typed: String,
         names: NameMaps,
         window: &mut Window,
@@ -66,7 +75,7 @@ impl EditMessage {
         let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(3, 14).default_value(typed));
         input.update(cx, |i, cx| i.focus(window, cx));
         let focus = cx.focus_handle();
-        Self { client, keyring, message, files, fmt, names, input, form: FormState::default(), focus }
+        Self { client, keyring, message, said, names, input, form: FormState::default(), focus }
     }
 
     fn save(&mut self, cx: &mut Context<Self>) {
@@ -74,19 +83,20 @@ impl EditMessage {
         if self.form.busy {
             return;
         }
-        if typed.is_empty() && self.files.is_empty() {
+        if typed.is_empty() && self.said.files.is_empty() {
             self.form.error = Some(tr!("A message needs some text. To remove it, delete it instead."));
             return cx.notify();
         }
         (self.form.busy, self.form.error) = (true, None);
         cx.notify();
-        let (client, keyring, m, files, fmt) =
-            (self.client.clone(), self.keyring.clone(), self.message.clone(), self.files.clone(), self.fmt);
+        let (client, keyring, m, said) =
+            (self.client.clone(), self.keyring.clone(), self.message.clone(), self.said.clone());
         let (handles, channels) = (self.names.handles.clone(), self.names.channels.clone());
         cx.spawn(async move |this, cx| {
             let done = io(async move {
                 let names = Names { handles: &handles, channels: &channels };
-                conversation::edit(&client, &keyring, &m, &typed, &files, &names, fmt).await
+                let embeds = flaq_core::embeds::remake(&client, &typed, &said.embeds, said.previews).await;
+                conversation::edit(&client, &keyring, &m, &typed, &names, (&said.files, said.fmt), &embeds).await
             })
             .await;
             let _ = this.update(cx, |this, cx| {

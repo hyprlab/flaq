@@ -1,6 +1,6 @@
 //! Message text by Discord's rules (format 2; markup.rs keeps Flaq's first
 //! rules for messages written before): ```code blocks``` with a language,
-//! `code`, links and [masked](https://...) links, the <@7> <@&3> <#3> <!here>
+//! `code`, links, <bracketed> links and [masked](https://...) links, the <@7> <@&3> <#3> <!here>
 //! tokens, <t:1700000000:R> times and :emoji: are lifted out first, so
 //! nothing inside them is formatted; a backslash keeps a mark as it is; then
 //! ||spoiler||, **bold**, __underline__, *italic* or _italic_, ~~strike~~;
@@ -12,9 +12,13 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use crate::markup::{Atom, Block, CODE, HOLE, Line, MARKS, SHORTCODE, URL, lift, re, spans, token};
+use crate::markup::{Atom, Block, CODE, HOLE, Line, MARKS, SHORTCODE, lift, re, spans, token};
 
 static FENCE: LazyLock<Regex> = LazyLock::new(|| re(r"```(?:([A-Za-z0-9_+#.-]{1,20})\n)?\n?([\s\S]*?)```\n?"));
+/// A link: it ends before `>` and `|`, so `<link>` and `||link||` keep their marks.
+static URL: LazyLock<Regex> = LazyLock::new(|| re(r#"\bhttps?://[^\s<>|]+[^\s<>|.,:;"')\]!?*_~]"#));
+/// `<https://...>`: a link shown without its brackets, and without a preview.
+static BRACKETED: LazyLock<Regex> = LazyLock::new(|| re(r"<(https?://[^\s>]+)>"));
 static MASKED: LazyLock<Regex> = LazyLock::new(|| re(r"\[([^\]\n]{1,200})\]\((https?://[^\s)]+)\)"));
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| re(r"<(@&|@|#)(\d+)>|<!(here|channel|everyone)>"));
 static TIME: LazyLock<Regex> = LazyLock::new(|| re(r"<t:(-?\d{1,13})(?::([tTdDfFR]))?>"));
@@ -59,6 +63,7 @@ fn inline(text: &str, holes: &mut Vec<Atom>) -> String {
     out.push_str(&text[last..]);
     let lifted = lift(&out, &CODE, holes, |c| Atom::Code(c[1].to_owned()));
     let lifted = lift(&lifted, &MASKED, holes, |c| Atom::Masked { label: c[1].to_owned(), url: c[2].to_owned() });
+    let lifted = lift(&lifted, &BRACKETED, holes, |c| Atom::Link(c[1].to_owned()));
     let lifted = lift(&lifted, &URL, holes, |c| Atom::Link(c[0].to_owned()));
     let lifted = lift(&lifted, &TIME, holes, |c| {
         let style = c.get(2).and_then(|m| m.as_str().chars().next()).unwrap_or('f');
@@ -204,5 +209,14 @@ mod tests {
         assert_eq!(l[5].atom, Atom::Code("**x**".into()));
         assert_eq!(l[7].atom, Atom::Role(3));
         assert_eq!(l[9].atom, Atom::Text("*".into()));
+    }
+
+    #[test]
+    fn links_keep_clear_of_brackets_and_spoilers() {
+        let l = parse("<https://a.example/x> ||https://b.example||");
+        let l = line(&l, 0);
+        assert_eq!(l[0].atom, Atom::Link("https://a.example/x".into()));
+        assert_eq!(l[2].atom, Atom::Link("https://b.example".into()));
+        assert!(l[2].style.spoiler);
     }
 }

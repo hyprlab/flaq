@@ -21,6 +21,9 @@ pub struct Accounts {
     /// light, dark or system (or empty: system). The app's own, the same
     /// whichever server is on screen.
     pub theme: String,
+    /// Show link previews turned off in App settings: none are made for
+    /// your messages, and none are shown.
+    pub link_previews_off: bool,
     /// Flaq Connects added in App settings, beside the built-in one
     /// (crate::reach::DEFAULT_CONNECT), where typed names are looked up.
     pub connects: Vec<String>,

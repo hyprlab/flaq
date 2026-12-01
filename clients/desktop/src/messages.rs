@@ -167,6 +167,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         })
         .children(crate::polls_ui::poll_card(ws, row, &p))
         .children(crate::message_files::files(ws, row, &p))
+        .children(crate::embeds_ui::embeds(ws, row, &p, cx))
         .children(crate::reactions::chips(ws, m, &p, cx))
         .when(starts_thread(ws, m) && !in_thread, |d| d.child(crate::threads_ui::thread_chip(ws, row, &p, cx)));
     let hover = p.msg_hover;

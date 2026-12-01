@@ -16,9 +16,8 @@ use gpui_kit::{
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::palette::{Palette, palette};
-use crate::settings_roles::switch;
 use crate::timeline::Row;
-use crate::ui::{chip, clickable, field, ghost, icon, label, primary_button, text_box, tick_box};
+use crate::ui::{chip, clickable, field, ghost, icon, label, primary_button, switch, text_box, tick_box};
 use crate::workspace::Workspace;
 
 const MOST: usize = 10;

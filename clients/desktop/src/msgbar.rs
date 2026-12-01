@@ -2,13 +2,13 @@
 //! and, on your own, edit or delete (an admin may delete anyone's).
 
 use flaq_core::conversation::Body;
-use flaq_core::models::{FileEntry, Message};
+use flaq_core::models::Message;
 use flaq_core::outgoing::editable;
 use gpui_kit::prelude::*;
 use gpui_kit::{AppContext, Context, Div, Window, div, px};
 
 use crate::io::io;
-use crate::message_dialogs::{DeleteMessage, EditMessage, NameMaps};
+use crate::message_dialogs::{DeleteMessage, EditMessage, NameMaps, Said};
 use crate::palette::Palette;
 use crate::timeline::Row;
 use crate::ui::{icon, shown_on_hover};
@@ -144,14 +144,13 @@ impl Workspace {
             }
             Action::React => self.open_reactions(m.clone(), window, cx),
             Action::Edit => {
-                let Some((text, files, fmt)) = self.text_of(m) else { return };
-                let handles = self.users.values().map(|u| (u.id, u.handle.clone())).collect();
-                let channels = self.convs.values().filter(|c| c.is_channel()).map(|c| (c.id, c.name.clone())).collect();
-                let typed = editable(&text, &handles, &channels);
+                let Some((text, mut said)) = self.text_of(m) else { return };
+                said.previews = self.makes_previews(m.conversation_id, cx);
+                let typed = self.typed_form(&text);
                 let (handles, channels) = self.name_maps();
                 let names = NameMaps { handles, channels };
                 let both = (self.client.clone(), self.keyring.clone());
-                let view = cx.new(|cx| EditMessage::new(both, (m.clone(), files, fmt), typed, names, window, cx));
+                let view = cx.new(|cx| EditMessage::new(both, (m.clone(), said), typed, names, window, cx));
                 self.show_dialog(view, window, cx);
             }
             Action::Delete => {
@@ -242,11 +241,22 @@ impl Workspace {
         }
     }
 
+    /// A message's text as it would be typed: people by handle, channels by
+    /// name.
+    pub fn typed_form(&self, text: &str) -> String {
+        let handles = self.users.values().map(|u| (u.id, u.handle.clone())).collect();
+        let channels = self.convs.values().filter(|c| c.is_channel()).map(|c| (c.id, c.name.clone())).collect();
+        editable(text, &handles, &channels)
+    }
+
     /// A message's opened text and files, from the conversation or the
     /// thread it shows in.
-    fn text_of(&self, m: &Message) -> Option<(String, Vec<FileEntry>, u8)> {
+    pub fn text_of(&self, m: &Message) -> Option<(String, Said)> {
         match &self.row_of(m.id)?.body {
-            Body::Text { text, files, fmt, .. } => Some((text.clone(), files.clone(), *fmt)),
+            Body::Text { text, files, fmt, embeds, .. } => {
+                let said = Said { files: files.clone(), fmt: *fmt, embeds: embeds.clone(), previews: false };
+                Some((text.clone(), said))
+            }
             _ => None,
         }
     }

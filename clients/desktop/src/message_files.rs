@@ -99,7 +99,7 @@ impl Workspace {
     }
 }
 
-fn picture(ws: &Workspace, row: &Row, f: &FileEntry) -> Option<Div> {
+pub fn picture(ws: &Workspace, row: &Row, f: &FileEntry) -> Option<Div> {
     let image = row.thumbs.get(&f.id)?.clone();
     let (w, h) = (f.width.unwrap_or(400).max(1) as f32, f.height.unwrap_or(300).max(1) as f32);
     let scale = (360. / w).min(280. / h).min(1.);

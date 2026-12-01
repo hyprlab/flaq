@@ -17,7 +17,7 @@ can.
 from flask import g, has_app_context
 
 from . import epochs, events
-from .models import Conversation, MemberRole, Membership, Overwrite, Role, User, db
+from .models import Conversation, MemberRole, Membership, Overwrite, Role, Setting, User, db, get_setting
 
 NAMES = (
     "view_channel",
@@ -43,6 +43,8 @@ NAMES = (
     "view_audit_log",
     "manage_server",
     "administrator",
+    # Added since; a new one goes last, so the bits above keep their meaning.
+    "embed_links",
 )
 BIT = {name: 1 << n for n, name in enumerate(NAMES)}
 ALL = (1 << len(NAMES)) - 1
@@ -56,11 +58,29 @@ def bits(names: str) -> int:
 
 # What @everyone may do on a new server, as Discord sets it, and pinning.
 EVERYONE = bits(
-    "view_channel send_messages send_in_threads create_threads attach_files add_reactions "
+    "view_channel send_messages send_in_threads create_threads attach_files embed_links add_reactions "
     "mention_everyone read_history pin_messages change_nickname create_invite"
 )
 # In a direct or group message, everyone may do what a conversation allows.
 DIRECT = ALL & ~sum(BIT[n] for n in ("manage_channels", "manage_roles", "administrator"))
+
+
+# How many of NAMES a server's @everyone has had its defaults for: 23 before
+# the first was added later.
+KNOWN = "permissions_known"
+
+
+def grant_new_defaults() -> bool:
+    """Gives @everyone each permission added since, where EVERYONE has it,
+    once (an admin may take it away after). True when there was any."""
+    known = int(get_setting(KNOWN) or 23)
+    if known >= len(NAMES):
+        return False
+    role = Role.query.filter_by(is_default=True).first()
+    if role is not None:
+        role.permissions |= sum(BIT[n] for n in NAMES[known:]) & EVERYONE
+    db.session.merge(Setting(key=KNOWN, value=str(len(NAMES))))
+    return True
 
 
 def everyone() -> Role:

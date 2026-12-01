@@ -208,3 +208,39 @@ pub fn shown_on_hover(group: &'static str) -> Div {
         s
     })
 }
+
+/// A row with a switch at its start, which `on` turns over.
+pub fn switch(
+    p: &Palette,
+    id: &str,
+    text: String,
+    on: bool,
+    toggle: impl Fn(&gpui_kit::ClickEvent, &mut gpui_kit::Window, &mut gpui_kit::App) + 'static,
+) -> Stateful<Div> {
+    let knob = div().size(px(16.)).rounded_full().bg(gpui_kit::white());
+    let track = div()
+        .w(px(34.))
+        .h(px(20.))
+        .flex_none()
+        .rounded_full()
+        .p(px(2.))
+        .flex()
+        .when(on, |d| d.justify_end().bg(p.accent_fill))
+        .when(!on, |d| d.bg(p.line_strong))
+        .child(knob);
+    div()
+        .id(gpui_kit::SharedString::from(format!("switch-{id}")))
+        .flex()
+        .flex_col()
+        .py(px(6.))
+        .cursor_pointer()
+        .on_click(toggle)
+        .child(
+            div()
+                .flex()
+                .items_center()
+                .gap(px(12.))
+                .child(track)
+                .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).child(text)),
+        )
+}

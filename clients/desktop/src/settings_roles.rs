@@ -5,16 +5,16 @@
 //! (docs/API.md#roles) and every app hears roles.changed.
 
 use flaq_core::models::Role;
-use flaq_core::roles::{self, NAMES, bit, has};
+use flaq_core::roles::{self, SHOWN, bit, has};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Stateful, div, px, rgb};
+use gpui_kit::{Context, Div, FontWeight, div, px, rgb};
 use serde_json::{Value, json};
 
 use crate::io::io;
 use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
-use crate::ui::{avatar, clickable, field, ghost, label, primary_button};
+use crate::ui::{avatar, clickable, field, ghost, label, primary_button, switch};
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum RoleTab {
@@ -36,6 +36,7 @@ fn about(name: &str) -> (String, String) {
         "send_in_threads" => (tr!("Send Messages in Threads"), tr!("Reply in threads.")),
         "create_threads" => (tr!("Create Threads"), tr!("Start and name threads.")),
         "attach_files" => (tr!("Attach Files"), tr!("Send pictures and files.")),
+        "embed_links" => (tr!("Embed Links"), tr!("Show previews of the links they post.")),
         "add_reactions" => {
             (tr!("Add Reactions"), tr!("React with new emoji; anyone can join a reaction already there."))
         }
@@ -279,7 +280,7 @@ impl Settings {
 
     fn role_permissions(&self, r: &Role, p: &Palette, cx: &mut Context<Self>) -> Div {
         let (id, perms) = (r.id, r.permissions);
-        let rows = NAMES.iter().map(|name| {
+        let rows = SHOWN.iter().map(|name| {
             let (title, text) = about(name);
             let flip = bit(name);
             switch(
@@ -321,40 +322,4 @@ impl Settings {
 fn dot(p: &Palette, color: i64) -> Div {
     let d = div().size(px(12.)).flex_none().rounded_full();
     if color == 0 { d.border_1().border_color(p.line_strong) } else { d.bg(rgb(color as u32)) }
-}
-
-/// A row with a switch at its start, which `on` turns over.
-pub fn switch(
-    p: &Palette,
-    id: &str,
-    text: String,
-    on: bool,
-    toggle: impl Fn(&gpui_kit::ClickEvent, &mut gpui_kit::Window, &mut gpui_kit::App) + 'static,
-) -> Stateful<Div> {
-    let knob = div().size(px(16.)).rounded_full().bg(gpui_kit::white());
-    let track = div()
-        .w(px(34.))
-        .h(px(20.))
-        .flex_none()
-        .rounded_full()
-        .p(px(2.))
-        .flex()
-        .when(on, |d| d.justify_end().bg(p.accent_fill))
-        .when(!on, |d| d.bg(p.line_strong))
-        .child(knob);
-    div()
-        .id(gpui_kit::SharedString::from(format!("switch-{id}")))
-        .flex()
-        .flex_col()
-        .py(px(6.))
-        .cursor_pointer()
-        .on_click(toggle)
-        .child(
-            div()
-                .flex()
-                .items_center()
-                .gap(px(12.))
-                .child(track)
-                .child(div().text_size(px(14.)).font_weight(FontWeight::MEDIUM).child(text)),
-        )
 }

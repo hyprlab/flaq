@@ -7,6 +7,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 use crate::api::{ApiResult, Client, Method};
+use crate::embeds::Embed;
 use crate::keyring::Keyring;
 use crate::message::{Sender, open, seal};
 use crate::models::{Conversation, FileEntry, Message, MessagePage, ThreadPage};
@@ -25,6 +26,8 @@ pub enum Body {
         fmt: u8,
         /// A poll's question and answers.
         poll: Option<PollText>,
+        /// Link previews, made by the sender's app (embeds.rs).
+        embeds: Vec<Embed>,
     },
     /// A system line: "joined", "renamed the channel to #x".
     System(String),
@@ -33,6 +36,19 @@ pub enum Body {
     /// The signature or ciphertext doesn't check out: never shown.
     Broken,
     Deleted,
+}
+
+impl Body {
+    /// The files a message shows: those it carries, then its link previews'
+    /// pictures.
+    pub fn files(&self) -> Vec<&FileEntry> {
+        match self {
+            Body::Text { files, embeds, .. } => {
+                files.iter().chain(embeds.iter().filter_map(|e| e.image.as_ref())).collect()
+            }
+            _ => Vec::new(),
+        }
+    }
 }
 
 pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
@@ -50,6 +66,7 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
             files: serde_json::from_value(payload["files"].clone()).unwrap_or_default(),
             fmt: payload["fmt"].as_u64().map_or(1, |f| f.min(2) as u8),
             poll: serde_json::from_value(payload["poll"].clone()).ok(),
+            embeds: serde_json::from_value(payload["embeds"].clone()).unwrap_or_default(),
         },
         Err(_) => Body::Broken,
     }
@@ -96,6 +113,8 @@ pub struct Outgoing {
     /// People it mentions beyond those its text names: a role's holders.
     pub mentions: Vec<i64>,
     pub poll: Option<PollDraft>,
+    /// Its link previews, made before sending (embeds::make).
+    pub embeds: Vec<Embed>,
 }
 
 /// A poll's words, sealed in its message.
@@ -123,23 +142,39 @@ pub fn blocks(text: &str, fmt: u8) -> Vec<crate::markup::Block> {
     if fmt >= 2 { crate::markdown::parse(text) } else { crate::markup::parse(text) }
 }
 
+/// What a message seals beside its text.
+#[derive(Clone, Copy)]
+pub(crate) struct Extras<'a> {
+    pub files: &'a [FileEntry],
+    pub fmt: u8,
+    pub poll: Option<&'a PollText>,
+    pub embeds: &'a [Embed],
+}
+
+impl<'a> Extras<'a> {
+    pub fn new(files: &'a [FileEntry], embeds: &'a [Embed]) -> Self {
+        Self { files, fmt: FMT, poll: None, embeds }
+    }
+}
+
+/// The ids of previews' pictures, which the server attaches under Embed Links.
+fn embed_file_ids(embeds: &[Embed]) -> Vec<i64> {
+    embeds.iter().filter_map(|e| e.image.as_ref().map(|f| f.id)).collect()
+}
+
 /// The cipher and the facts beside it that a new message and an edit share.
-pub(crate) async fn sealed(
-    keyring: &Arc<Keyring>,
-    conv_id: i64,
-    text: &str,
-    files: &[FileEntry],
-    fmt: u8,
-    poll: Option<&PollText>,
-) -> ApiResult<Value> {
+pub(crate) async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str, extras: Extras<'_>) -> ApiResult<Value> {
     let (epoch, keys) = keyring.send_key(conv_id).await?;
     let me = Sender { id: keyring.user_id, version: keyring.version, identity: keyring.identity() };
-    let mut payload = json!({"text": text, "kind": "text", "files": files});
-    if fmt >= 2 {
-        payload["fmt"] = json!(fmt);
+    let mut payload = json!({"text": text, "kind": "text", "files": extras.files});
+    if extras.fmt >= 2 {
+        payload["fmt"] = json!(extras.fmt);
     }
-    if let Some(poll) = poll {
+    if let Some(poll) = extras.poll {
         payload["poll"] = json!(poll);
+    }
+    if !extras.embeds.is_empty() {
+        payload["embeds"] = json!(extras.embeds);
     }
     let cipher = seal(&payload, &keys, conv_id, epoch, &me);
     let (mentions, mention_all) = mentions_of(text);
@@ -148,6 +183,7 @@ pub(crate) async fn sealed(
         "mentions": mentions,
         "mention_all": mention_all,
         "tokens": index_tokens(text, &keys.search),
+        "embed_file_ids": embed_file_ids(extras.embeds),
     }))
 }
 
@@ -159,7 +195,8 @@ async fn post_once(
     place: Place,
     local_id: &str,
 ) -> ApiResult<Message> {
-    let mut body = sealed(keyring, conv_id, &out.text, &out.files, FMT, out.poll.as_ref().map(|p| &p.text)).await?;
+    let extras = Extras { poll: out.poll.as_ref().map(|p| &p.text), ..Extras::new(&out.files, &out.embeds) };
+    let mut body = sealed(keyring, conv_id, &out.text, extras).await?;
     if let Some(poll) = &out.poll {
         body["poll"] = json!({"answers": poll.text.answers.len(), "multi": poll.multi, "hours": poll.hours});
     }
@@ -205,18 +242,23 @@ pub async fn send(
 }
 
 /// Your own message, said again: sealed afresh under the current epoch,
-/// with the files it carried.
+/// with the files it carried, by the rules it was written to, and its link
+/// previews (embeds::remake; those already attached are not sent again).
 pub async fn edit(
     client: &Client,
     keyring: &Arc<Keyring>,
     m: &Message,
     typed: &str,
-    files: &[FileEntry],
     names: &Names<'_>,
-    fmt: u8,
+    was: (&[FileEntry], u8),
+    embeds: &[Embed],
 ) -> ApiResult<()> {
     let text = normalize(typed, names);
-    let body = sealed(keyring, m.conversation_id, &text, files, fmt, None).await?;
+    let (files, fmt) = was;
+    let mut body = sealed(keyring, m.conversation_id, &text, Extras { fmt, ..Extras::new(files, embeds) }).await?;
+    let attached: Vec<i64> = m.files.iter().map(|f| f.id).collect();
+    body["embed_file_ids"] =
+        json!(embed_file_ids(embeds).into_iter().filter(|id| !attached.contains(id)).collect::<Vec<_>>());
     client.act(Method::PATCH, &format!("/api/v1/messages/{}", m.id), Some(&body)).await
 }
 
