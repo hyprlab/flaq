@@ -12,7 +12,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import func
 
-from . import access, messaging, permissions
+from . import access, messaging, moderation, permissions
 from .i18n import _
 from .models import Conversation, Message, db, utcnow
 from .serialize import message_json
@@ -90,6 +90,7 @@ def name(msg_id):
     """{cipher, archive_after}: starts a thread with this name, or renames it."""
     msg, conv, mine = _root(msg_id)
     _may_change(msg, conv, mine)
+    moderation.check_not_timed_out()
     data = json_body()
     msg.thread_name = messaging.clean_cipher(data.get("cipher"), conv)
     msg.thread_by = current_user.id

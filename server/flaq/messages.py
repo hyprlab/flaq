@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import or_
 
-from . import access, actions, commands, messaging, permissions
+from . import access, actions, commands, messaging, moderation, permissions
 from .i18n import _
 from .models import Message, SavedItem, ThreadFollow, db
 from .serialize import message_json
@@ -160,6 +160,8 @@ def reactions(msg_id):
     msg, conv, _mine = access.visible_message(msg_id)
     access.member_conversation(conv.id)
     emoji = actions.clean_emoji(json_body().get("emoji"))
+    if request.method == "POST" and not conv.is_direct:
+        moderation.check_not_timed_out()
     adding_new = request.method == "POST" and emoji not in {r.emoji for r in msg.reactions}
     if adding_new and not permissions.can(current_user, conv, "add_reactions"):
         refuse(_("You can only add to the reactions already there."), 403)

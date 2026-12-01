@@ -38,6 +38,7 @@ REFUSALS = {
 LIFETIMES = (1, 7, 30, None)  # days; None: it never expires
 MAX_LABEL = 60
 MAX_USES = 10000
+VANITY = "Vanity URL"  # the label of the server's own short invite
 
 
 def problem(invite: Invite | None) -> tuple[str, int] | None:
@@ -104,6 +105,8 @@ def invite_json(invite: Invite) -> dict:
         "max_uses": invite.max_uses,
         "uses": invite.uses,
         "state": invite.state(),
+        "channel_id": invite.channel_id,
+        "vanity": invite.label == VANITY,
     }
 
 

@@ -72,6 +72,13 @@ class User(UserMixin, db.Model):
     # whether anyone may send a friend request.
     allow_dms = db.Column(db.Boolean, default=True, nullable=False)
     allow_friend_requests = db.Column(db.Boolean, default=True, nullable=False)
+    # Moderation: can read but not take part until then; removed by a kick
+    # (an invite lets them back) as opposed to a ban (moderation.py).
+    timeout_until = db.Column(db.DateTime)
+    kicked_at = db.Column(db.DateTime)
+    # Community: the rules accepted (screening), and onboarding answered.
+    rules_accepted_at = db.Column(db.DateTime)
+    onboarded = db.Column(db.Boolean, default=False, nullable=False)
     dnd_until = db.Column(db.DateTime)  # notifications paused until
     timezone = db.Column(db.String(64), default="", nullable=False)
     # Preferences live on the account, not in localStorage, so they follow the

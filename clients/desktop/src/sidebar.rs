@@ -121,7 +121,7 @@ impl Workspace {
             .overflow_y_scroll()
             .mx(px(-10.))
             .px(px(10.))
-            .child(div().flex().flex_col().gap(px(2.)).children(views))
+            .child(div().flex().flex_col().gap(px(2.)).children(views).children(self.events_row(&p, cx)))
             .children(self.render_channels(cx))
             .child(section(tr!("Direct messages"), "new-dm", cx))
             .children(dms.into_iter().map(|c| self.conversation_row(c, cx)));

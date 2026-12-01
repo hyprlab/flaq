@@ -139,6 +139,8 @@ def update(conv_id):
         channels.set_text(conv, field, data[field])
     if "archived" in data:
         channels.archive(conv, bool(data["archived"]))
+    if "slowmode" in data:
+        channels.set_slowmode(conv, mine, data["slowmode"])
     return jsonify(conversation=_json(conv, access.membership(conv.id)))
 
 

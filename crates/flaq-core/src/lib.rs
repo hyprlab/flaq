@@ -26,6 +26,7 @@ pub mod markup;
 pub mod members;
 pub mod message;
 pub mod models;
+pub mod moderation;
 pub mod notify;
 pub mod outgoing;
 pub mod people;

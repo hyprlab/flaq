@@ -12,7 +12,7 @@ from pathlib import Path
 from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
 from flask_login import current_user, login_required
 
-from . import events, permissions
+from . import audit, events, permissions
 from .i18n import _
 from .models import CustomEmoji, db
 from .models.base import iso
@@ -122,6 +122,7 @@ def create():
         refuse(_("Emoji images are limited to %(mb)s MB.") % {"mb": MAX_BYTES // (1024 * 1024)}, 413)
     e = CustomEmoji(name=name, image=to_webp(data), mime="image/webp", user_id=current_user.id)
     db.session.add(e)
+    audit.record("emoji.create", "emoji", name=name)
     db.session.commit()
     _changed()
     return jsonify(emoji=emoji_json(e)), 201
@@ -136,6 +137,7 @@ def delete(name):
     if e.user_id != current_user.id and not permissions.can(current_user, None, "manage_emoji"):
         refuse(_("Only the person who added this emoji, or an admin, can remove it."), 403)
     db.session.delete(e)
+    audit.record("emoji.delete", "emoji", name=name)
     db.session.commit()
     _changed()
     return jsonify(ok=True)

@@ -10,7 +10,7 @@ from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 from sqlalchemy import func
 
-from . import access, events, permissions
+from . import access, audit, events, permissions
 from .i18n import _
 from .models import Category, MemberRole, Overwrite, Role, User, db
 from .serialize import overwrite_json
@@ -39,7 +39,7 @@ def roles_json() -> list[dict]:
     return [role_json(r) for r in Role.query.order_by(Role.position.desc(), Role.id)]
 
 
-def _top(user: User) -> int:
+def top_position(user: User) -> int:
     """The position of the person's highest role; everything for an admin."""
     if permissions.server(user) & permissions.BIT["administrator"] or user.is_admin:
         return 1 << 30
@@ -53,7 +53,7 @@ def _manager() -> int:
     """The caller may manage roles: the position below which they may."""
     if not permissions.can(current_user, None, "manage_roles"):
         refuse(_("You need Manage Roles to do that."), 403)
-    return _top(current_user)
+    return top_position(current_user)
 
 
 def _role(role_id: int, below: int) -> Role:
@@ -117,6 +117,8 @@ def create():
     if r.position >= below:
         refuse(_("You can only change roles below your highest."), 403)
     db.session.add(r)
+    db.session.flush()
+    audit.record("role.create", "role", r.id, name=r.name)
     _changed(sync=False)
     return jsonify(role=role_json(r)), 201
 
@@ -126,6 +128,7 @@ def create():
 def change(role_id):
     r = _role(role_id, _manager())
     _apply(r, json_body())
+    audit.record("role.update", "role", r.id, name=r.name)
     _changed()
     return jsonify(role=role_json(r))
 
@@ -136,6 +139,7 @@ def delete(role_id):
     r = _role(role_id, _manager())
     if r.is_default:
         refuse(_("@everyone can't be deleted."))
+    audit.record("role.delete", "role", r.id, name=r.name)
     db.session.delete(r)
     _changed()
     return jsonify(ok=True)
@@ -174,6 +178,9 @@ def assign(user_id):
     for role_id in sorted(set(ids)):
         if not db.session.get(Role, role_id).is_default:
             db.session.add(MemberRole(user_id=user.id, role_id=role_id))
+    audit.record(
+        "member.roles", "user", user.id, added=sorted(set(ids) - held), removed=sorted(held - set(ids))
+    )
     db.session.commit()
     from .people_status import publish_user
 

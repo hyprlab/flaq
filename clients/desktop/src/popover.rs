@@ -37,6 +37,10 @@ pub enum Popover {
     Profile(Box<crate::profile::Card>),
     /// The Inbox (inbox.rs).
     Inbox(Box<crate::inbox::Inbox>),
+    /// The server's scheduled events (events_ui.rs).
+    Events { at: Point<Pixels> },
+    /// What may be done to someone (moderation_ui.rs), with its timeouts open.
+    Member { user_id: i64, at: Point<Pixels>, timeouts: bool },
 }
 
 /// Copy ID, in developer mode (App settings > Advanced).
@@ -101,6 +105,10 @@ impl Workspace {
             Popover::Pins { at, rows, .. } => (self.pins_panel(rows.as_deref(), &p, cx), *at, Anchor::TopRight),
             Popover::Threads { at, archived, list, .. } => {
                 (self.threads_panel(*archived, list.as_deref(), &p, cx), *at, Anchor::TopRight)
+            }
+            Popover::Events { at } => (self.events_panel(&p, cx), *at, Anchor::TopLeft),
+            Popover::Member { user_id, at, timeouts } => {
+                (self.member_menu(*user_id, *at, *timeouts, &p, cx), *at, Anchor::TopLeft)
             }
             Popover::Inbox(inbox) => (self.inbox_panel(inbox, &p, cx), inbox.at, Anchor::TopRight),
             Popover::Profile(card) => {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 11:47+0000\n"
+"POT-Creation-Date: 2026-12-01 12:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -176,6 +176,10 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
+#: server/flaq/audit.py:53
+msgid "You need View Audit Log to see it."
+msgstr ""
+
 #: server/flaq/auth.py:28 server/flaq/errors.py:20
 msgid "Too many attempts. Wait a few minutes and try again."
 msgstr ""
@@ -216,11 +220,30 @@ msgstr ""
 msgid "That link no longer works. Sign in here instead."
 msgstr ""
 
+#: server/flaq/automod.py:47 server/flaq/community.py:86 server/flaq/invites_app.py:84
+msgid "You need Manage Server to do that."
+msgstr ""
+
+#: server/flaq/automod.py:52
+msgid "Rule"
+msgstr ""
+
+#: server/flaq/automod.py:86
+msgid "Choose keywords, links or mentions."
+msgstr ""
+
+#: server/flaq/automod.py:124
+#, python-format
+msgid "Blocked by AutoMod: a message here may mention %(n)s person at most."
+msgid_plural "Blocked by AutoMod: a message here may mention %(n)s people at most."
+msgstr[0] ""
+msgstr[1] ""
+
 #: server/flaq/channels.py:29
 msgid "Channel names use lower-case letters, numbers, dashes and underscores, up to 80 characters."
 msgstr ""
 
-#: server/flaq/channels.py:34 server/flaq/conversations.py:194
+#: server/flaq/channels.py:34 server/flaq/conversations.py:196
 msgid "Choose who to add."
 msgstr ""
 
@@ -233,7 +256,7 @@ msgstr ""
 msgid "That is not a kind of channel."
 msgstr ""
 
-#: server/flaq/channels.py:69 server/flaq/layout.py:62 server/flaq/roles.py:227
+#: server/flaq/channels.py:69 server/flaq/layout.py:62 server/flaq/roles.py:234
 msgid "That category does not exist."
 msgstr ""
 
@@ -261,7 +284,11 @@ msgstr ""
 msgid "You can't message this person."
 msgstr ""
 
-#: server/flaq/channels.py:249
+#: server/flaq/channels.py:259
+msgid "Choose a slowmode from the list."
+msgstr ""
+
+#: server/flaq/channels.py:268
 #, python-format
 msgid "#%(name)s is where everyone is. It cannot be archived."
 msgstr ""
@@ -383,6 +410,17 @@ msgstr ""
 msgid "/%(name)s works in the channel, not in a thread."
 msgstr ""
 
+#: server/flaq/community.py:117
+msgid "Read and accept the server's rules before you post."
+msgstr ""
+
+#: server/flaq/community.py:122
+#, python-format
+msgid "You can post in %(n)s minute."
+msgid_plural "You can post in %(n)s minutes."
+msgstr[0] ""
+msgstr[1] ""
+
 #: server/flaq/config.py:18
 msgid "Private messaging on your own server, end-to-end encrypted."
 msgstr ""
@@ -415,40 +453,40 @@ msgstr ""
 msgid "A name has 3 to 32 lower-case letters, digits and single hyphens, and is not a word Connects keep."
 msgstr ""
 
-#: server/flaq/conversations.py:133 server/flaq/conversations.py:152
+#: server/flaq/conversations.py:133 server/flaq/conversations.py:154
 msgid "This channel is archived."
 msgstr ""
 
-#: server/flaq/conversations.py:150
+#: server/flaq/conversations.py:152
 msgid "Only public channels can be joined. Ask someone in it to add you."
 msgstr ""
 
-#: server/flaq/conversations.py:167
+#: server/flaq/conversations.py:169
 msgid "Direct messages can be closed, not left."
 msgstr ""
 
-#: server/flaq/conversations.py:191
+#: server/flaq/conversations.py:193
 msgid "Start a new group message to add people."
 msgstr ""
 
-#: server/flaq/conversations.py:203
+#: server/flaq/conversations.py:205
 msgid "Leave the channel instead."
 msgstr ""
 
-#: server/flaq/conversations.py:206
+#: server/flaq/conversations.py:208
 #, python-format
 msgid "Everyone is in #%(name)s."
 msgstr ""
 
-#: server/flaq/conversations.py:226
+#: server/flaq/conversations.py:228
 msgid "A mute"
 msgstr ""
 
-#: server/flaq/conversations.py:238
+#: server/flaq/conversations.py:240
 msgid "Say which conversations were read."
 msgstr ""
 
-#: server/flaq/conversations.py:253
+#: server/flaq/conversations.py:255
 msgid "Say which message was read."
 msgstr ""
 
@@ -483,11 +521,11 @@ msgstr ""
 msgid "Emoji images are limited to %(mb)s MB."
 msgstr ""
 
-#: server/flaq/emoji.py:135
+#: server/flaq/emoji.py:136
 msgid "That emoji does not exist."
 msgstr ""
 
-#: server/flaq/emoji.py:137
+#: server/flaq/emoji.py:138
 msgid "Only the person who added this emoji, or an admin, can remove it."
 msgstr ""
 
@@ -613,7 +651,7 @@ msgstr ""
 msgid "Your message could not be delivered. One of you has blocked the other."
 msgstr ""
 
-#: server/flaq/friends.py:79
+#: server/flaq/friends.py:79 server/flaq/moderation.py:40
 msgid "That person is not on this server."
 msgstr ""
 
@@ -632,6 +670,13 @@ msgstr ""
 #: server/flaq/friends.py:175
 msgid "That note is too long."
 msgstr ""
+
+#: server/flaq/gates.py:31
+#, python-format
+msgid "Slowmode is on. Wait %(n)s second."
+msgid_plural "Slowmode is on. Wait %(n)s seconds."
+msgstr[0] ""
+msgstr[1] ""
 
 #: server/flaq/gifs.py:54
 msgid "KLIPY did not accept the API key."
@@ -733,25 +778,41 @@ msgstr ""
 msgid "This invite link isn't valid."
 msgstr ""
 
-#: server/flaq/invites.py:87
+#: server/flaq/invites.py:88
 msgid "used_up"
 msgstr ""
 
-#: server/flaq/invites.py:129
+#: server/flaq/invites.py:132 server/flaq/invites_app.py:50
 msgid "Choose when the link stops working."
 msgstr ""
 
-#: server/flaq/invites.py:135
+#: server/flaq/invites.py:138 server/flaq/invites_app.py:56
 msgid "The number of uses"
 msgstr ""
 
-#: server/flaq/invites.py:170
+#: server/flaq/invites.py:173
 msgid "Ask whoever sent it for a new one."
 msgstr ""
 
-#: server/flaq/invites.py:171 server/flaq/static/js/admin-invites.js:48
+#: server/flaq/invites.py:174 server/flaq/static/js/admin-invites.js:48
 #: server/flaq/static/js/admin-invites.js:60 server/flaq/templates/admin/connect.html:12
 msgid "Invite link"
+msgstr ""
+
+#: server/flaq/invites_app.py:27
+msgid "You need Create Invite to do that."
+msgstr ""
+
+#: server/flaq/invites_app.py:72
+msgid "You can only revoke your own invites."
+msgstr ""
+
+#: server/flaq/invites_app.py:87
+msgid "Use 3 to 32 lower-case letters, numbers and dashes."
+msgstr ""
+
+#: server/flaq/invites_app.py:90
+msgid "That code is taken."
 msgstr ""
 
 #: server/flaq/joining.py:55
@@ -881,11 +942,11 @@ msgstr ""
 msgid "Say which reply was read."
 msgstr ""
 
-#: server/flaq/messages.py:165
+#: server/flaq/messages.py:167
 msgid "You can only add to the reactions already there."
 msgstr ""
 
-#: server/flaq/messages.py:179
+#: server/flaq/messages.py:181
 msgid "You don't have permission to pin messages here."
 msgstr ""
 
@@ -949,8 +1010,45 @@ msgstr ""
 msgid "That message was deleted."
 msgstr ""
 
-#: server/flaq/messaging.py:276
+#: server/flaq/messaging.py:280
 msgid "You can only delete your own messages."
+msgstr ""
+
+#: server/flaq/moderation.py:42
+msgid "You can't do that to yourself."
+msgstr ""
+
+#: server/flaq/moderation.py:44
+msgid "Their highest role is as high as yours, or higher."
+msgstr ""
+
+#: server/flaq/moderation.py:83 server/flaq/moderation.py:180
+msgid "You need Kick Members to do that."
+msgstr ""
+
+#: server/flaq/moderation.py:108 server/flaq/moderation.py:125 server/flaq/moderation.py:138
+msgid "You need Ban Members to do that."
+msgstr ""
+
+#: server/flaq/moderation.py:112
+msgid "Choose how much of what they said to delete."
+msgstr ""
+
+#: server/flaq/moderation.py:154
+msgid "You need Timeout Members to do that."
+msgstr ""
+
+#: server/flaq/moderation.py:158
+msgid "Choose how long the timeout lasts."
+msgstr ""
+
+#: server/flaq/moderation.py:172
+#, python-format
+msgid "You're timed out until %(time)s."
+msgstr ""
+
+#: server/flaq/moderation.py:184
+msgid "Choose 7 or 30 days."
 msgstr ""
 
 #: server/flaq/passwords.py:51
@@ -1045,7 +1143,7 @@ msgstr ""
 msgid "Only whoever made the poll can end it."
 msgstr ""
 
-#: server/flaq/roles.py:55 server/flaq/roles.py:224
+#: server/flaq/roles.py:55 server/flaq/roles.py:231
 msgid "You need Manage Roles to do that."
 msgstr ""
 
@@ -1053,11 +1151,11 @@ msgstr ""
 msgid "That role does not exist."
 msgstr ""
 
-#: server/flaq/roles.py:64 server/flaq/roles.py:118 server/flaq/roles.py:155
+#: server/flaq/roles.py:64 server/flaq/roles.py:118 server/flaq/roles.py:159
 msgid "You can only change roles below your highest."
 msgstr ""
 
-#: server/flaq/roles.py:71 server/flaq/roles.py:195
+#: server/flaq/roles.py:71 server/flaq/roles.py:202
 msgid "Those are not permissions this server knows."
 msgstr ""
 
@@ -1078,28 +1176,56 @@ msgstr ""
 msgid "A server has at most %(n)d roles."
 msgstr ""
 
-#: server/flaq/roles.py:138
+#: server/flaq/roles.py:141
 msgid "@everyone can't be deleted."
 msgstr ""
 
-#: server/flaq/roles.py:152
+#: server/flaq/roles.py:156
 msgid "Send every role but @everyone, in order."
 msgstr ""
 
-#: server/flaq/roles.py:169
+#: server/flaq/roles.py:173
 msgid "Choose the roles for someone on this server."
 msgstr ""
 
-#: server/flaq/roles.py:187
+#: server/flaq/roles.py:194
 msgid "Send the overwrites as a list."
 msgstr ""
 
-#: server/flaq/roles.py:192
+#: server/flaq/roles.py:199
 msgid "Each overwrite is for one role or one person."
 msgstr ""
 
-#: server/flaq/roles.py:206
+#: server/flaq/roles.py:213
 msgid "You need Manage Roles in this channel to change who may do what in it."
+msgstr ""
+
+#: server/flaq/scheduled.py:51
+msgid "Give the event a title."
+msgstr ""
+
+#: server/flaq/scheduled.py:55
+msgid "Choose when it starts."
+msgstr ""
+
+#: server/flaq/scheduled.py:57
+msgid "Choose when it ends."
+msgstr ""
+
+#: server/flaq/scheduled.py:59
+msgid "It has to end after it starts."
+msgstr ""
+
+#: server/flaq/scheduled.py:72
+msgid "You can't make events here."
+msgstr ""
+
+#: server/flaq/scheduled.py:78
+msgid "Only whoever made the event, or someone with Manage Server, can change it."
+msgstr ""
+
+#: server/flaq/scheduled.py:110
+msgid "Choose a time that hasn't passed."
 msgstr ""
 
 #: server/flaq/search.py:40
@@ -1198,20 +1324,20 @@ msgstr ""
 msgid "Only whoever started the thread, the channel's owner or an admin can change it."
 msgstr ""
 
-#: server/flaq/threads.py:114
+#: server/flaq/threads.py:115
 msgid "Only a forum's posts have tags."
 msgstr ""
 
-#: server/flaq/threads.py:149
+#: server/flaq/threads.py:150
 msgid "Only a forum has tags."
 msgstr ""
 
-#: server/flaq/threads.py:152
+#: server/flaq/threads.py:153
 #, python-format
 msgid "A forum has up to %(n)d tags."
 msgstr ""
 
-#: server/flaq/threads.py:159
+#: server/flaq/threads.py:160
 msgid "A tag's name has up to 30 characters."
 msgstr ""
 

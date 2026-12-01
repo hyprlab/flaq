@@ -27,6 +27,9 @@ class Invite(db.Model):
     max_uses = db.Column(db.Integer)  # null: as many as come
     uses = db.Column(db.Integer, default=0, nullable=False)
     revoked_at = db.Column(db.DateTime)
+    channel_id = db.Column(
+        db.Integer, db.ForeignKey("conversations.id", ondelete="SET NULL")
+    )  # where it lands
 
     maker = db.relationship("User")
 

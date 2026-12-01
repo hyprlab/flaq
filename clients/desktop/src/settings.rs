@@ -35,6 +35,12 @@ pub enum Section {
     Roles,
     Emoji,
     Stickers,
+    Members,
+    Bans,
+    AuditLog,
+    AutoMod,
+    Community,
+    Invites,
 }
 
 /// Yours on this server; then the server's own.
@@ -56,6 +62,12 @@ impl Section {
             Section::Roles => (tr_noop!("Roles"), "people", true),
             Section::Emoji => (tr_noop!("Emoji"), "emoji", true),
             Section::Stickers => (tr_noop!("Stickers"), "sticker", true),
+            Section::Members => (tr_noop!("Members"), "people", true),
+            Section::Bans => (tr_noop!("Bans"), "block", true),
+            Section::AuditLog => (tr_noop!("Audit Log"), "list", true),
+            Section::AutoMod => (tr_noop!("AutoMod"), "shield", true),
+            Section::Community => (tr_noop!("Community"), "announce", true),
+            Section::Invites => (tr_noop!("Invites"), "link", true),
         }
     }
 }
@@ -98,6 +110,10 @@ pub struct Settings {
     pub role_name: Entity<InputState>,
     pub people: Vec<User>,
     pub can_roles: bool,
+    /// Moderation's and the community's sections (settings_moderation.rs,
+    /// settings_community.rs).
+    pub moderation: crate::settings_moderation::State,
+    pub community: crate::settings_community::State,
     /// Account: the current password, the new one, and the new one again.
     pub passwords: [Entity<InputState>; 3],
     pub busy: bool,
@@ -154,6 +170,8 @@ impl Settings {
             role_name,
             people: Vec::new(),
             can_roles: false,
+            moderation: Default::default(),
+            community: Default::default(),
             passwords,
             busy: false,
             error: None,
@@ -180,10 +198,29 @@ impl Settings {
         if section == Section::Stickers {
             self.load_pictures(crate::settings_pictures::Kind::Sticker, cx);
         }
-        if section == Section::Roles {
+        if section == Section::Roles || section == Section::Members {
             self.load_roles(cx);
         }
+        if section == Section::Bans {
+            self.load_bans(cx);
+        }
+        if section == Section::AuditLog {
+            self.load_audit(false, cx);
+        }
         cx.notify();
+    }
+
+    /// A section, with what it needs the window for: its fields.
+    pub fn open_section(&mut self, section: Section, window: &mut Window, cx: &mut Context<Self>) {
+        self.show(section, cx);
+        if matches!(section, Section::AutoMod | Section::Community | Section::Invites) {
+            self.load_community(window, cx);
+        }
+        if section == Section::Members && self.moderation.search.is_none() {
+            let search = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("Search members")));
+            cx.observe(&search, |_, _, cx| cx.notify()).detach();
+            self.moderation.search = Some(search);
+        }
     }
 
     pub fn close(&mut self, cx: &mut Context<Self>) {

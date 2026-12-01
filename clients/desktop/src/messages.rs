@@ -139,15 +139,19 @@ fn mentions_me(ws: &Workspace, row: &Row) -> bool {
 
 /// A name or picture that opens its person's profile card beside it.
 fn opens_profile(ws: &Workspace, el: gpui_kit::Stateful<Div>, user_id: i64) -> gpui_kit::Stateful<Div> {
-    let weak = ws.weak.clone();
+    let (weak, menu) = (ws.weak.clone(), ws.weak.clone());
     el.on_click(move |ev, window, cx| {
         let at = ev.position() + gpui_kit::point(px(12.), px(-40.));
         let _ = weak.update(cx, |ws, cx| ws.open_profile(user_id, at, false, window, cx));
     })
+    .on_mouse_down(MouseButton::Right, move |ev, window, cx| {
+        cx.stop_propagation();
+        let _ = menu.update(cx, |ws, cx| ws.open_member_menu(user_id, ev.position, window, cx));
+    })
 }
 
 /// A blocked person's message, folded to one line that shows it on a click.
-fn blocked(ws: &Workspace, m: &flaq_core::models::Message, p: &Palette) -> AnyElement {
+fn blocked(ws: &Workspace, m: &flaq_core::models::Message, p: &Palette, why: String) -> AnyElement {
     let (weak, id) = (ws.weak.clone(), m.id);
     div()
         .id(("blocked", m.id as u64))
@@ -167,7 +171,7 @@ fn blocked(ws: &Workspace, m: &flaq_core::models::Message, p: &Palette) -> AnyEl
             });
         })
         .child(crate::ui::icon("block", 15., p.muted))
-        .child(tr!("Blocked message"))
+        .child(why)
         .child(div().text_color(p.accent).child(tr!("Show message")))
         .into_any_element()
 }
@@ -177,7 +181,13 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
     let m = &row.m;
     let sender = m.user_id.unwrap_or_default();
     if ws.is_blocked(sender) && !ws.shown_blocked.contains(&m.id) {
-        return blocked(ws, m, &p);
+        return blocked(ws, m, &p, tr!("Blocked message"));
+    }
+    if let Body::Text { text, .. } = &row.body
+        && !ws.shown_blocked.contains(&m.id)
+        && ws.automod_breaks(sender, text).is_some()
+    {
+        return blocked(ws, m, &p, tr!("Blocked by AutoMod"));
     }
     let when = time::parse(&m.created_at).map(|t| time::clock(&t)).unwrap_or_default();
     let compact = crate::prefs::compact();

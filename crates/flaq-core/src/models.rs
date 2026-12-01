@@ -40,6 +40,8 @@ pub struct User {
     pub accent_color: Option<i64>,
     pub banner_url: Option<String>,
     pub joined_at: Option<String>,
+    /// Timed out until then: can read, not post (docs/API.md#moderation).
+    pub timeout_until: Option<String>,
     pub dnd_until: Option<String>,
     pub timezone: String,
     pub public_key: Option<String>,
@@ -66,6 +68,9 @@ pub struct User {
     /// Privacy: new direct messages from anyone here, and friend requests.
     pub allow_dms: Option<bool>,
     pub allow_friend_requests: Option<bool>,
+    /// The server's rules accepted, and onboarding answered.
+    pub rules_accepted: Option<bool>,
+    pub onboarded: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -105,6 +110,8 @@ pub struct Conversation {
     /// ("text", "announcement", "forum" or "media"; empty from an older server).
     pub category_id: Option<i64>,
     pub position: i64,
+    /// Seconds each person waits between messages; 0 for none.
+    pub slowmode: i64,
     pub channel_type: String,
     /// A forum's tags.
     pub forum_tags: Vec<ForumTag>,
@@ -341,6 +348,8 @@ pub struct Bootstrap {
     /// Your permissions on the server; none from a server older than roles.
     pub permissions: Option<i64>,
     pub features: Features,
+    pub community: crate::moderation::Community,
+    pub automod: Vec<crate::moderation::Rule>,
 }
 
 /// What this server offers that it may not: GIF search (with a KLIPY key).

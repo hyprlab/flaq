@@ -226,6 +226,9 @@ def rename(conv: Conversation, raw) -> None:
     if name == conv.name:
         return
     _name_free(name, conv.id)
+    from . import audit
+
+    audit.record("channel.rename", "channel", conv.id, before=conv.name, name=name)
     conv.name = name
     db.session.commit()
     messaging.post_system(conv, current_user.id, {"type": "renamed", "name": name})
@@ -241,6 +244,22 @@ def set_text(conv: Conversation, field: str, raw) -> None:
     db.session.commit()
     kind = {"topic": "topic", "purpose": "description"}[field]
     messaging.post_system(conv, current_user.id, {"type": kind, "value": value})
+    conversation_event(conv)
+
+
+SLOWMODES = (0, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 21600)
+
+
+def set_slowmode(conv: Conversation, mine, seconds) -> None:
+    """How long each person waits between messages here: Manage Channels."""
+    from . import access, audit
+
+    access.require_manage(conv, mine)
+    if seconds not in SLOWMODES:
+        refuse(_("Choose a slowmode from the list."))
+    conv.slowmode = seconds
+    audit.record("channel.slowmode", "channel", conv.id, seconds=seconds)
+    db.session.commit()
     conversation_event(conv)
 
 

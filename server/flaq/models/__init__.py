@@ -18,6 +18,7 @@ from .conversations import (
 from .files import File
 from .invites import Invite
 from .messages import Mention, Message, PollVote, Reaction, SavedItem, SearchToken, ThreadFollow
+from .moderation import AuditEntry, AutoModRule, Ban, EventInterest, ScheduledEvent
 from .roles import MemberRole, Overwrite, Role
 from .social import Note, Relationship
 from .users import HANDLE_RE, ApiToken, CustomEmoji, KnownHome, Sticker, User, UserKey
@@ -28,6 +29,11 @@ __all__ = [
     "NOTIFY_LEVELS",
     "HANDLE_RE",
     "ApiToken",
+    "AuditEntry",
+    "AutoModRule",
+    "Ban",
+    "EventInterest",
+    "ScheduledEvent",
     "Category",
     "Conversation",
     "ConversationKey",

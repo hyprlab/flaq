@@ -4,7 +4,19 @@ in one answer (docs/API.md, "Starting up")."""
 from flask import Blueprint, current_app, jsonify
 from flask_login import current_user, login_required
 
-from . import conversations, emoji, gifs, instance, layout, permissions, roles, stickers, unreads
+from . import (
+    automod,
+    community,
+    conversations,
+    emoji,
+    gifs,
+    instance,
+    layout,
+    permissions,
+    roles,
+    stickers,
+    unreads,
+)
 from .commands import listed as listed_commands
 from .messages import saved_ids
 from .models import User, int_setting
@@ -31,6 +43,8 @@ def bootstrap() -> dict:
         "limits": {"upload_mb": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"])},
         "server": instance.server_json(),
         "features": {"gifs": gifs.on()},
+        "community": community.settings(),
+        "automod": automod.rules_json(),
     }
 
 

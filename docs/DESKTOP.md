@@ -84,6 +84,23 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   addresses hidden), Advanced (developer mode's Copy ID), and compact
   messages under Appearance. There is no tray icon yet: GNOME shows none
   without an extension, so "minimize instead of closing" stands in.
+- Moderation (`moderation_ui.rs`): a right click on someone in the member
+  list or on their name opens what may be done to them: Timeout (60 seconds
+  to a week), Kick and Ban, each with a reason, a ban with how much of what
+  they said to delete. Server settings add Members (search, filter by role,
+  prune), Bans, the Audit Log (`settings_moderation.rs`), and for Manage
+  Server, Community (rules, screening, the verification wait, the welcome),
+  AutoMod and Invites (`settings_community.rs`).
+- Community (`community_ui.rs`): where the composer would be, why you can't
+  post yet (a timeout, rules to accept, the verification wait), and
+  slowmode counting down after you send; the rules to read and accept;
+  onboarding once, with the welcome, its channels and questions that give
+  roles. AutoMod's keyword and link rules are checked here: a message that
+  breaks one isn't sent (its text is copied to change), and one read folds to
+  "Blocked by AutoMod".
+- Events (`events_ui.rs`): the sidebar's Events row opens the server's
+  events, each with Interested, and Create Event; the interested get a
+  notification when one starts.
 - Home (`home_page.rs`), from Flaq's mark at the top of the rail: your
   direct messages from every server you're signed in to, newest first,
   friends online on any of them, and friend requests waiting; each a click

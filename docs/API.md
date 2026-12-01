@@ -467,6 +467,72 @@ A desktop app notifies from the socket's events while it runs. Phone apps
 will use their platforms' push services (APNs, FCM), carrying no message
 content; that is not in the API yet.
 
+## Moderation
+
+Each route needs its permission, and a highest role above the other
+person's; each is written to the audit log.
+
+| Route | |
+| --- | --- |
+| `POST /api/v1/users/<id>/kick` | `{reason}`: deactivated and signed out; signing in again with a working invite (`invite` beside the sign-in) brings them back |
+| `POST /api/v1/users/<id>/ban` | `{reason, delete_hours}`: as a kick, and no invite brings them back; 0, 1, 24 or 168 hours of their messages are deleted |
+| `GET /api/v1/bans`, `DELETE /api/v1/bans/<id>` | `{bans: [{user_id, reason, by, at}]}`; unbanning lets an invite bring them back |
+| `PUT /api/v1/users/<id>/timeout` | `{minutes, reason}`: 1, 5, 10, 60, 1440 or 10080, or null to end it. Until then (`timeout_until` on the user) they read but don't post, react or start threads in channels |
+| `POST /api/v1/members/prune` | `{days, dry_run}`: kicks everyone with no role and no message in 7 or 30 days; `{count}` |
+| `GET /api/v1/audit` | `?user_id=`, `?action=`, `?before=` an entry id: `{entries: [{id, user_id, action, target_type, target_id, details, created_at}], more}`, View Audit Log |
+
+A conversation's `slowmode` (seconds: 0, 5, 10, 15, 30, 60, 120, 300, 600,
+900, 1800, 3600, 7200 or 21600) is set with `PATCH /api/v1/conversations/<id>`
+by Manage Channels; a second message sooner is refused with 429, but not for
+Manage Messages.
+
+## Community
+
+| Route | |
+| --- | --- |
+| `GET`, `PUT /api/v1/community` | `{rules: [text], screening, verification_minutes, welcome: {description, channel_ids}, onboarding: [{id, title, options: [{id, label, role_ids}]}]}`; PUT takes any of them, Manage Server |
+| `POST /api/v1/me/rules` | Accepts the rules (`rules_accepted` on Me) |
+| `POST /api/v1/me/onboarding` | `{option_ids: ["question.option"]}`: the roles those answers give; `onboarded` on Me |
+
+With screening on, a member posts in channels only after accepting the
+rules; with a verification wait, only once their account is that many
+minutes old. Manage Server is let through. `community.changed` tells apps.
+
+## AutoMod
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/automod` | `{rules: [rule]}`; POST `{name, kind, words, limit, exempt_role_ids, enabled}`, Manage Server |
+| `PATCH`, `DELETE /api/v1/automod/<id>` | Any of those fields |
+
+`kind` is `keyword` (`words`, `*` at either end matching more letters),
+`links` (none, or only to `words` as domains) or `mentions` (`limit`).
+Messages are sealed, so the apps enforce keyword and link rules on what
+they send and fold away what breaks one; the server refuses a message
+mentioning more than a mentions rule's limit (403). The bootstrap carries
+the rules (`automod`), and `automod.changed` tells apps of a change.
+
+## Scheduled events
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/events` | Events not over, soonest first: `{id, title, description, starts_at, ends_at, channel_id, location, created_by, interested, me_interested}`; POST with those fields, Manage Server or Create Invite |
+| `PATCH`, `DELETE /api/v1/events/<id>` | Its maker or Manage Server |
+| `PUT`, `DELETE /api/v1/events/<id>/interested` | |
+
+`event.changed` tells apps of any change, and `event.started` (`event_id`,
+`title`) the interested when one starts.
+
+## Invites from the apps
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/invites` | Usable links: everyone's for Manage Server, else your own; POST `{days, max_uses, channel_id}`, Create Invite |
+| `DELETE /api/v1/invites/<id>` | Revokes yours, or anyone's for Manage Server |
+| `PUT /api/v1/invites/vanity` | `{code}`: the server's own short invite, which never runs out; empty removes it |
+
+An invite carries `channel_id` (where it lands) and `vanity`.
+
 ## Events
 
 Open a WebSocket to `/api/v1/ws`, with the bearer token as `?token=` (some
@@ -497,6 +563,8 @@ a ping of your own or ignore it.
 | `presence` | `user_id`, `status` (`online`, `idle`, `dnd` or `offline`, which is also how someone invisible shows), and `presence` (`active` or `away`) for older apps |
 | `relationship.changed` | `user_id`, `relationship`: how they now stand toward you, or null |
 | `note.changed` | `user_id`, `note`: your sealed note about them, from another of your devices, or null |
+| `community.changed`, `automod.changed` | Fetch them again |
+| `event.changed`, `event.started` | `event_id` (and `title` when it starts) |
 | `user.updated` | `user` |
 | `emoji.changed` | Custom emoji were added or removed: fetch them again |
 | `stickers.changed` | Stickers were added or removed: fetch them again |

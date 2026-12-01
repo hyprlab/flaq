@@ -84,6 +84,13 @@ version. The format follows
 - Blocking someone ends any friendship, closes direct messages between you, and folds their messages away in the desktop app
 - Notes about people, kept on the server sealed so only your own apps can read them
 - Desktop app: Home, from Flaq's mark at the top of the rail, with your direct messages from every server, friends online and friend requests waiting
+- Moderation: kick, ban (deleting the last hour, day or week of what they said) and time out for 60 seconds to a week, from a right click on someone; a kicked person comes back with an invite, a banned one doesn't until unbanned
+- Slowmode for a channel, set in its settings and counted down in the desktop app
+- The audit log of who did what, Server settings > Audit Log
+- AutoMod: keyword and link rules the apps enforce, since the server can't read messages, and a limit on mentions the server enforces
+- Rules and screening, a verification wait for new accounts, a welcome, and onboarding questions that give roles
+- Scheduled events with Interested, and a notification when one starts
+- Invites from the desktop app, each landing in a channel, a vanity code, and Server settings > Members with search, role filters and pruning
 
 ### Changed
 

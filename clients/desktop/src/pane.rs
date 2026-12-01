@@ -226,7 +226,7 @@ impl Workspace {
                         .flex_none()
                         .px(px(20.))
                         .children(self.reply_bar(p, cx))
-                        .child(self.composer_or_notice(p))
+                        .child(self.composer_or_notice(p, cx))
                         .child(self.typing_line((self.active.unwrap_or_default(), None), p)),
                 )
             })
@@ -236,11 +236,16 @@ impl Workspace {
 impl Workspace {
     /// The composer, or in an announcement channel for someone who can't
     /// post there, why not.
-    fn composer_or_notice(&self, p: &crate::palette::Palette) -> gpui_kit::AnyElement {
+    fn composer_or_notice(&self, p: &crate::palette::Palette, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
         let conv = self.active.and_then(|id| self.convs.get(&id));
         let closed = conv.is_some_and(|c| !self.can(Some(c), "send_messages"));
+        let gate = self.active.and_then(|id| self.post_gate(id, p, cx));
         if !closed {
-            return self.composer.clone().into_any_element();
+            return match gate {
+                Some((true, notice)) => notice,
+                Some((false, line)) => div().child(line).child(self.composer.clone()).into_any_element(),
+                None => self.composer.clone().into_any_element(),
+            };
         }
         let announcing = conv.is_some_and(|c| c.channel_type() == "announcement");
         div()

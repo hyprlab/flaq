@@ -204,4 +204,15 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("ALTER TABLE memberships ADD COLUMN muted_until TIMESTAMP"))
         db.session.commit()
         app.logger.info("migrated: added notification and privacy settings, and memberships.muted_until")
+
+    # 1.1: moderation and community.
+    if "timeout_until" not in columns("users"):
+        for column in ("timeout_until TIMESTAMP", "kicked_at TIMESTAMP", "rules_accepted_at TIMESTAMP",
+                       "onboarded BOOLEAN NOT NULL DEFAULT FALSE"):
+            db.session.execute(text(f"ALTER TABLE users ADD COLUMN {column}"))
+        db.session.execute(text("ALTER TABLE conversations ADD COLUMN slowmode INTEGER NOT NULL DEFAULT 0"))
+        column = "channel_id INTEGER REFERENCES conversations(id) ON DELETE SET NULL"
+        db.session.execute(text(f"ALTER TABLE invites ADD COLUMN {column}"))
+        db.session.commit()
+        app.logger.info("migrated: added timeouts, kicks, screening, slowmode and invites' channels")
     # fmt: on

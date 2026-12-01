@@ -123,6 +123,13 @@ pub struct Workspace {
     pub friend_note: Option<(bool, String)>,
     /// Blocked people's messages shown anyway, with a click.
     pub shown_blocked: HashSet<i64>,
+    /// The server's community settings and AutoMod rules, its events, when
+    /// you last sent in each slowmode channel, and whether onboarding showed.
+    pub community: flaq_core::moderation::Community,
+    pub automod: Vec<flaq_core::moderation::Rule>,
+    pub events: Vec<flaq_core::moderation::ScheduledEvent>,
+    pub sent_at: HashMap<i64, std::time::Instant>,
+    pub onboarding_shown: bool,
     _tasks: Vec<Task<()>>,
 }
 
@@ -257,6 +264,11 @@ impl Workspace {
             add_friend,
             friend_note: None,
             shown_blocked: HashSet::new(),
+            community: Default::default(),
+            automod: Vec::new(),
+            events: Vec::new(),
+            sent_at: HashMap::new(),
+            onboarding_shown: false,
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
@@ -299,6 +311,8 @@ impl Workspace {
         self.take_custom_emoji(boot.custom_emoji, cx);
         self.take_stickers(boot.stickers, cx);
         self.load_relations(cx);
+        (self.community, self.automod) = (boot.community, boot.automod);
+        self.load_events(cx);
         let gifs = boot.features.gifs;
         self.composer.update(cx, |c, cx| {
             c.gifs = gifs;
@@ -405,6 +419,7 @@ impl Workspace {
     }
 
     pub fn open(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
+        self.maybe_onboard(window, cx);
         if self.active != Some(conv_id) {
             self.replying = None;
             let draft = self.drafts.remove(&conv_id).unwrap_or_default();
@@ -493,6 +508,16 @@ impl Workspace {
             Some((m, ping)) => Place { reply_to: Some(m.id), ping: m.user_id.filter(|_| ping), ..Place::default() },
             None => Place::default(),
         };
+        if let Some(rule) = self.automod_breaks(self.me.id, &out.text) {
+            cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(out.text.clone()));
+            self.error = Some(tr!(
+                "Blocked by AutoMod ({rule}): your message wasn't sent. It is copied, to change and send again.",
+                rule = rule
+            ));
+            cx.notify();
+            return;
+        }
+        self.note_sent(conv_id, cx);
         self.send_to(conv_id, out, place, cx);
     }
 
@@ -546,10 +571,12 @@ impl Workspace {
         let view = cx.new(|cx| Settings::new(client, name, me, window, cx));
         let own = self.server.name.clone();
         let (people, can_roles) = (self.users.values().cloned().collect(), self.can(None, "manage_roles"));
+        let perms = self.my_perms.unwrap_or_default();
         view.update(cx, |s, cx| {
             s.server_name_is(&own, window, cx);
             (s.people, s.can_roles) = (people, can_roles);
-            s.show(section, cx);
+            s.moderation.perms = perms;
+            s.open_section(section, window, cx);
         });
         self.show_account_view(view, window, cx);
     }

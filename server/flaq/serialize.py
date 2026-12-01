@@ -34,6 +34,7 @@ def user_json(u: User) -> dict:
         "accent_color": u.accent_color,
         "banner_url": url_for("people.banner", user_id=u.id, v=u.banner_version) if u.banner else None,
         "joined_at": iso(u.created_at),
+        "timeout_until": iso(u.timeout_until) if u.timeout_until and u.timeout_until > utcnow() else None,
         "dnd_until": iso(u.dnd_until) if u.dnd_until and u.dnd_until > utcnow() else None,
         "timezone": u.timezone or "",
         # The identity apps wrap keys for and check signatures with; null
@@ -64,6 +65,8 @@ def me_json(u: User) -> dict:
         suppress_roles=u.suppress_roles,
         allow_dms=u.allow_dms,
         allow_friend_requests=u.allow_friend_requests,
+        rules_accepted=u.rules_accepted_at is not None,
+        onboarded=u.onboarded,
     )
     return data
 
@@ -110,6 +113,7 @@ def conversation_json(c: Conversation, mine: Membership | None, member_ids=None,
         "category_id": c.category_id,
         "position": c.position,
         "channel_type": c.channel_type,
+        "slowmode": c.slowmode,
         "forum_tags": json.loads(c.forum_tags or "[]"),
         "membership": membership_json(mine),
         # What the person it is for may do in it, and the channel's overwrites

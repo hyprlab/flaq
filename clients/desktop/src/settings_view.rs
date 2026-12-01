@@ -18,7 +18,8 @@ impl Settings {
         let (text, icon_name, built) = section.about();
         let row = nav_row(p, text, icon_name, self.section == section);
         if built {
-            clickable(row, p.hover).on_click(cx.listener(move |this, _, _, cx| this.show(section, cx)))
+            clickable(row, p.hover)
+                .on_click(cx.listener(move |this, _, window, cx| this.open_section(section, window, cx)))
         } else {
             unbuilt(row)
         }
@@ -37,6 +38,15 @@ impl Settings {
             .when(self.can_roles, |d| d.child(self.nav(p, Section::Roles, cx)))
             .child(self.nav(p, Section::Emoji, cx))
             .child(self.nav(p, Section::Stickers, cx))
+            .when(self.may("kick_members") || self.may("ban_members") || self.may("moderate_members"), |d| {
+                d.child(self.nav(p, Section::Members, cx))
+            })
+            .when(self.may("ban_members"), |d| d.child(self.nav(p, Section::Bans, cx)))
+            .when(self.may("view_audit_log"), |d| d.child(self.nav(p, Section::AuditLog, cx)))
+            .when(self.may("manage_server"), |d| {
+                d.child(self.nav(p, Section::AutoMod, cx)).child(self.nav(p, Section::Community, cx))
+            })
+            .when(self.may("create_invite"), |d| d.child(self.nav(p, Section::Invites, cx)))
     }
 
     /// The email address, or for an account from another home its handle.
@@ -240,6 +250,12 @@ impl Settings {
             Section::Stickers => self.pictures_pane(p, crate::settings_pictures::Kind::Sticker, cx),
             Section::Overview => self.server_pane(p, cx),
             Section::Roles => self.roles_pane(p, cx),
+            Section::Members => self.members_pane(p, cx),
+            Section::Bans => self.bans_pane(p, cx),
+            Section::AuditLog => self.audit_pane(p, cx),
+            Section::AutoMod => self.automod_pane(p, cx),
+            Section::Community => self.community_pane(p, cx),
+            Section::Invites => self.invites_pane(p, cx),
             Section::Profile => self.profile(p, cx),
         }
     }

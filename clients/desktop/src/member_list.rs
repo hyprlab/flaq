@@ -130,6 +130,12 @@ impl Workspace {
                 let left = window.viewport_size().width - px(WIDTH + 8.);
                 this.open_profile(user_id, point(left, ev.position().y - px(20.)), true, window, cx);
             }))
+            .on_mouse_down(
+                gpui_kit::MouseButton::Right,
+                cx.listener(move |this, ev: &gpui_kit::MouseDownEvent, window, cx| {
+                    this.open_member_menu(user_id, ev.position, window, cx)
+                }),
+            )
             .child(avatar(user, user_id, 32., cx).relative().flex_none().child(corner(p, shown, p.panel, 14.)))
             .child(
                 div()
