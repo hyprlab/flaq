@@ -218,3 +218,15 @@ def test_a_plain_webhook_message_from_before_is_sealed_the_same_way(app):
     with app.app_context():
         kept = db.session.get(Message, msg_id)
         assert kept.text == "" and json.loads(kept.event) == {"webhook": {"id": 1, "name": "Old"}}
+
+
+def test_a_webhooks_pace_forgets_what_is_a_minute_old(monkeypatch):
+    from flaq import webhooks
+
+    now = [1000.0]
+    monkeypatch.setattr(webhooks.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(webhooks, "PER_MINUTE", 1)
+    webhooks._recent.clear()
+    assert not webhooks._too_fast(99) and webhooks._too_fast(99)
+    now[0] += 61
+    assert not webhooks._too_fast(99)

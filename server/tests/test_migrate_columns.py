@@ -12,6 +12,8 @@ from .core_support import team
 
 # Newest first: SQLite drops a column only when nothing else needs it.
 STEPS = [
+    ("automod_rules", ["salt"]),
+    ("users", ["nickname"]),
     ("users", ["presence", "pronouns", "bio", "accent_color", "banner", "banner_version"]),
     ("files", ["embed"]),
     ("messages", ["poll_answers", "poll_multi", "poll_ends_at"]),
@@ -24,7 +26,7 @@ def test_a_step_adds_its_columns_again(app, table, columns):
     with app.app_context():
         if db.engine.dialect.name != "sqlite":
             pytest.skip("drops columns the SQLite way")
-        if table == "users":
+        if "presence" in columns:
             db.session.execute(text("UPDATE users SET away = TRUE"))
         for column in columns:
             db.session.execute(text(f"ALTER TABLE {table} DROP COLUMN {column}"))
@@ -32,6 +34,6 @@ def test_a_step_adds_its_columns_again(app, table, columns):
         migrate(app)
         have = {c["name"] for c in inspect(db.engine).get_columns(table)}
         assert set(columns) <= have
-        if table == "users":
+        if "presence" in columns:
             db.session.expire_all()
             assert db.session.get(User, ada.id).presence == "idle"
