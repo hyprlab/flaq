@@ -112,6 +112,8 @@ def from_environment() -> type:
         # Cloudflare Turnstile. Leave both unset to run without the challenge.
         TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "")
         TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "")
+        # Where KLIPY's API is: another address only to try GIFs without a key.
+        KLIPY_API = os.environ.get("KLIPY_API", "https://api.klipy.com/api/v1").rstrip("/")
 
         # ——— Fresh-install defaults; an admin overrides these at runtime ———
         ALLOW_REGISTRATION = _flag("ALLOW_REGISTRATION", "1")

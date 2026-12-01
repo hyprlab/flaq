@@ -27,6 +27,7 @@ from . import (
     files,
     forgot,
     gate_api,
+    gifs,
     health,
     hiding,
     home,
@@ -97,6 +98,7 @@ BLUEPRINTS = (
     gate_api.bp,
     hiding.bp,
     mail.bp,
+    gifs.bp,
 )
 
 

@@ -139,3 +139,6 @@
 /api/v1/categories/<int:category_id>/overwrites PUT roles.category_overwrites
 /api/v1/messages/<int:msg_id>/votes PUT polls.vote
 /api/v1/messages/<int:msg_id>/poll/end POST polls.end
+/admin/gifs POST gifs.save_key
+/api/v1/gifs GET gifs.search
+/api/v1/gifs/media GET gifs.media

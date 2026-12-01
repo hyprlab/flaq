@@ -266,3 +266,13 @@ async fn refusal(resp: reqwest::Response) -> ApiError {
     });
     ApiError { status: Some(status.as_u16()), message }
 }
+
+/// Text made safe for a URL's query.
+pub(crate) fn urlencode(s: &str) -> String {
+    s.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}

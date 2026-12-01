@@ -31,6 +31,7 @@ mod emoji;
 mod emoji_picker;
 mod forum;
 mod forward_ui;
+mod gif_picker;
 mod highlight;
 mod history;
 mod home_sync;

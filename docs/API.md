@@ -172,6 +172,7 @@ screen:
 | `categories` | `[{"id", "name", "position"}]`: the sidebar's categories, in order |
 | `commands` | The slash commands, for autocomplete |
 | `limits` | `{"upload_mb": 1024}` |
+| `features` | `{"gifs": true}` when the server offers [GIF search](#gifs) |
 | `server` | The server's own name, icon and id: `{name, icon_url, id, registration}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console, or by an admin's app with `POST /admin/server/name` `{name}` and `POST`/`DELETE /admin/server/icon` (multipart `file`) |
 
 Then open the socket ([Events](#events)). After a reconnect, fetch
@@ -417,6 +418,19 @@ carries the `roles` and your server `permissions`.
 | `GET /api/v1/emoji` | Custom emoji |
 | `POST /api/v1/emoji` | multipart `name` and `image` |
 | `DELETE /api/v1/emoji/<name>` | Who added it, or an admin |
+
+## GIFs
+
+Through KLIPY, once an admin saves a KLIPY API key (console Settings, or
+`POST /admin/gifs` `{key}`, which tries the key first; an empty key turns it
+off). The apps never reach KLIPY: searches and pictures go through the
+server. What is searched for is not encrypted; a GIF sent is uploaded sealed
+like any picture.
+
+| Route | |
+| --- | --- |
+| `GET /api/v1/gifs` | `?q=` words (none: trending), `?page=` from 1 → `{gifs: [{id, title, preview, gif}], more}`, each picture `{url, width, height, size}`, its `url` a path on this server |
+| `GET /api/v1/gifs/media?u=` | A picture of KLIPY's, fetched by the server; 404 for any other address |
 
 A desktop app notifies from the socket's events while it runs. Phone apps
 will use their platforms' push services (APNs, FCM), carrying no message

@@ -27,6 +27,7 @@ here.
 | Each person's private keys (a backup sealed by their password) | Reactions, pins, saves, read positions |
 | | Channel names, topics and descriptions; people's names, statuses and avatars; custom emoji |
 | | System lines such as "joined" and "renamed the channel" |
+| | What is typed into the GIF picker, which the server passes to KLIPY; the GIF sent is a sealed file |
 
 Everything also travels over TLS.
 

@@ -85,22 +85,13 @@ pub(crate) struct Signed {
 
 /// What a password gives for an address, the slow way by design.
 async fn derive_full(client: &Client, email: &str, password: &str) -> ApiResult<Derived> {
-    let path = format!("/api/v1/auth/prelogin?email={}", urlencode(email.trim()));
+    let path = format!("/api/v1/auth/prelogin?email={}", crate::api::urlencode(email.trim()));
     let pre: Prelogin = client.get(&path).await?;
     let salt = b64d(&pre.salt)?;
     let password = password.to_owned();
     tokio::task::spawn_blocking(move || derive_all(&password, &salt, pre.iterations))
         .await
         .map_err(|e| ApiError::new(e.to_string()))
-}
-
-fn urlencode(s: &str) -> String {
-    s.bytes()
-        .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
-            _ => format!("%{b:02X}"),
-        })
-        .collect()
 }
 
 /// Opens the backup, or makes and uploads the first identity.

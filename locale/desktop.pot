@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 01:33+0000\n"
+"POT-Creation-Date: 2026-12-01 01:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -258,8 +258,8 @@ msgstr ""
 
 #: clients/desktop/src/channel_perms.rs:96 clients/desktop/src/forum.rs:240
 #: clients/desktop/src/forward_ui.rs:126 clients/desktop/src/lists_view.rs:81
-#: clients/desktop/src/lists_view.rs:93 clients/desktop/src/messages.rs:98
-#: clients/desktop/src/messages.rs:166 clients/desktop/src/notifications.rs:64
+#: clients/desktop/src/lists_view.rs:93 clients/desktop/src/messages.rs:100
+#: clients/desktop/src/messages.rs:168 clients/desktop/src/notifications.rs:64
 #: clients/desktop/src/popover.rs:259
 msgid "Someone"
 msgstr ""
@@ -339,7 +339,7 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: clients/desktop/src/composer.rs:264
+#: clients/desktop/src/composer.rs:293
 msgid "Also send to the conversation"
 msgstr ""
 
@@ -499,6 +499,31 @@ msgstr ""
 
 #: clients/desktop/src/forward_ui.rs:195
 msgid "Forwarded"
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:41
+msgid "Search KLIPY"
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:121 clients/desktop/src/lists_view.rs:160
+#: clients/desktop/src/members.rs:302 clients/desktop/src/popover.rs:220
+#: clients/desktop/src/settings_emoji.rs:108 clients/desktop/src/settings_view.rs:254
+#: clients/desktop/src/threads_ui.rs:140 clients/desktop/src/views.rs:161
+msgid "Loading…"
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:122
+msgid "No GIFs match."
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:133
+msgid ""
+"Powered by KLIPY. Searches go through your server to KLIPY and are not encrypted; a GIF you send "
+"is."
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:136
+msgid "GIFs"
 msgstr ""
 
 #: clients/desktop/src/history.rs:96
@@ -664,13 +689,6 @@ msgid_plural "{n} new replies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/lists_view.rs:160 clients/desktop/src/members.rs:302
-#: clients/desktop/src/popover.rs:220 clients/desktop/src/settings_emoji.rs:108
-#: clients/desktop/src/settings_view.rs:254 clients/desktop/src/threads_ui.rs:140
-#: clients/desktop/src/views.rs:161
-msgid "Loading…"
-msgstr ""
-
 #: clients/desktop/src/lists_view.rs:170
 msgid "Nothing matches."
 msgstr ""
@@ -762,7 +780,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:359
+#: clients/desktop/src/workspace.rs:367
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -822,23 +840,23 @@ msgstr ""
 msgid "Save {name} to Downloads"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:89
+#: clients/desktop/src/messages.rs:91
 msgid "This message will appear when another member's app is online to share its key."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:91
+#: clients/desktop/src/messages.rs:93
 msgid "This message could not be verified, so it is not shown."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:92
+#: clients/desktop/src/messages.rs:94
 msgid "This message was deleted."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:177
+#: clients/desktop/src/messages.rs:179
 msgid "(edited)"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:237
+#: clients/desktop/src/messages.rs:239
 #, python-brace-format
 msgid "{n} reply"
 msgid_plural "{n} replies"
@@ -2346,20 +2364,20 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:167
+#: clients/desktop/src/workspace.rs:170
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:384
+#: clients/desktop/src/workspace.rs:392
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:386
+#: clients/desktop/src/workspace.rs:394
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:388
+#: clients/desktop/src/workspace.rs:396
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""
@@ -2526,30 +2544,30 @@ msgid ""
 "admin: if they set it up again, sign out of it and add it again."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:115
+#: crates/flaq-core/src/session.rs:106
 msgid "Your keys could not be opened with that password."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:125
+#: crates/flaq-core/src/session.rs:116
 msgid "The server did not number the new keys."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:136
+#: crates/flaq-core/src/session.rs:127
 #, python-brace-format
 msgid "Passwords need at least {n} character."
 msgid_plural "Passwords need at least {n} characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/flaq-core/src/session.rs:142
+#: crates/flaq-core/src/session.rs:133
 msgid "Passwords do not match."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:209
+#: crates/flaq-core/src/session.rs:200
 msgid "That address is not a home for accounts."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:266
+#: crates/flaq-core/src/session.rs:257
 msgid "Your current password is not right."
 msgstr ""
 

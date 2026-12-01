@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 01:13+0000\n"
+"POT-Creation-Date: 2026-12-01 01:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -128,7 +128,7 @@ msgstr ""
 msgid "Flaq Connect"
 msgstr ""
 
-#: server/flaq/admin_pages.py:31 server/flaq/templates/admin/settings.html:63
+#: server/flaq/admin_pages.py:31 server/flaq/templates/admin/settings.html:81
 msgid "Security"
 msgstr ""
 
@@ -591,6 +591,30 @@ msgstr ""
 
 #: server/flaq/forgot.py:113
 msgid "This link was used already, or is more than an hour old."
+msgstr ""
+
+#: server/flaq/gifs.py:54
+msgid "KLIPY did not accept the API key."
+msgstr ""
+
+#: server/flaq/gifs.py:58 server/flaq/gifs.py:130
+msgid "KLIPY did not answer. Try again in a moment."
+msgstr ""
+
+#: server/flaq/gifs.py:99
+msgid "GIF search is off on this server."
+msgstr ""
+
+#: server/flaq/gifs.py:124
+msgid "That picture is not one of KLIPY's."
+msgstr ""
+
+#: server/flaq/gifs.py:132
+msgid "That GIF is too large."
+msgstr ""
+
+#: server/flaq/gifs.py:144
+msgid "That doesn't look like a KLIPY API key."
 msgstr ""
 
 #: server/flaq/hiding.py:45
@@ -1511,7 +1535,7 @@ msgstr ""
 msgid "Create link"
 msgstr ""
 
-#: server/flaq/static/js/admin-invites.js:100 server/flaq/static/js/admin.js:72
+#: server/flaq/static/js/admin-invites.js:100 server/flaq/static/js/admin.js:73
 #: server/flaq/templates/admin/people.html:29 server/flaq/templates/admin/people.html:57
 msgid "Creating…"
 msgstr ""
@@ -1634,7 +1658,7 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
-#: server/flaq/templates/admin/security.html:43
+#: server/flaq/templates/admin/security.html:43 server/flaq/templates/admin/settings.html:64
 msgid "Turn off"
 msgstr ""
 
@@ -1730,56 +1754,76 @@ msgid ""
 "sent. 0 turns it off. A change takes effect after the current wait."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:49 server/flaq/templates/auth/login.html:6
+#: server/flaq/templates/admin/settings.html:49
+msgid "GIFs"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:51
+#, python-format
+msgid ""
+"With an API key from %(klipy)s, the apps get a GIF picker. Searches and the pictures shown go "
+"through this server, so KLIPY never sees anyone's address; what is searched for is not encrypted."
+" A GIF sent is encrypted like any picture."
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:56
+msgid "KLIPY API key"
+msgstr ""
+
+#: server/flaq/static/js/admin-gifs.js:19 server/flaq/templates/admin/settings.html:58
+msgid "Saved. Enter a new one to replace it."
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:62 server/flaq/templates/admin/settings.html:108
+msgid "Save"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:67 server/flaq/templates/auth/login.html:6
 #: server/flaq/templates/setup.html:41
 msgid "Email"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:50
+#: server/flaq/templates/admin/settings.html:68
 msgid ""
 "With a mail server set, people who forget their password can ask the app for a link that sets a "
 "new one. Without one, an admin sets it on the People page."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:55
+#: server/flaq/templates/admin/settings.html:73
 msgid "Mail server"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:59
+#: server/flaq/templates/admin/settings.html:77
 msgid "Port"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:65
+#: server/flaq/templates/admin/settings.html:83
 msgid "None, for a mail server on this machine"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:71
+#: server/flaq/templates/admin/settings.html:89
 msgid "Username"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:75 server/flaq/templates/auth/login.html:12
+#: server/flaq/templates/admin/settings.html:93 server/flaq/templates/auth/login.html:12
 #: server/flaq/templates/setup.html:45
 msgid "Password"
 msgstr ""
 
-#: server/flaq/static/js/admin-mail.js:13 server/flaq/templates/admin/settings.html:77
+#: server/flaq/static/js/admin-mail.js:13 server/flaq/templates/admin/settings.html:95
 msgid "Saved. Leave it empty to keep it."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:80
+#: server/flaq/templates/admin/settings.html:98
 msgid "Sender"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:86
+#: server/flaq/templates/admin/settings.html:104
 #, python-format
 msgid "Links in email open %(address)s, the address this page was saved from."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:90
-msgid "Save"
-msgstr ""
-
-#: server/flaq/templates/admin/settings.html:94
+#: server/flaq/templates/admin/settings.html:112
 msgid "Send me a test message"
 msgstr ""
 
@@ -2086,6 +2130,18 @@ msgstr ""
 msgid "Invite link reset. Earlier links no longer work."
 msgstr ""
 
+#: server/flaq/static/js/admin-gifs.js:15 server/flaq/static/js/admin-mail.js:39
+msgid "Saving…"
+msgstr ""
+
+#: server/flaq/static/js/admin-gifs.js:21
+msgid "GIF search is on"
+msgstr ""
+
+#: server/flaq/static/js/admin-gifs.js:21
+msgid "GIF search is off"
+msgstr ""
+
 #: server/flaq/static/js/admin-homes.js:25
 msgid "Homes saved"
 msgstr ""
@@ -2149,10 +2205,6 @@ msgstr ""
 
 #: server/flaq/static/js/admin-invites.js:78 server/flaq/static/js/admin-people.js:103
 msgid "Undo"
-msgstr ""
-
-#: server/flaq/static/js/admin-mail.js:39
-msgid "Saving…"
 msgstr ""
 
 #: server/flaq/static/js/admin-mail.js:41
@@ -2258,23 +2310,23 @@ msgstr ""
 msgid "Icon removed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:23
+#: server/flaq/static/js/admin.js:24
 msgid "Sign-up is open"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:23
+#: server/flaq/static/js/admin.js:24
 msgid "Sign-up is closed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:31
+#: server/flaq/static/js/admin.js:32
 msgid "Background interval saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:32
+#: server/flaq/static/js/admin.js:33
 msgid "Largest upload saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:76
+#: server/flaq/static/js/admin.js:77
 #, python-format
 msgid "Account created for %(email)s"
 msgstr ""

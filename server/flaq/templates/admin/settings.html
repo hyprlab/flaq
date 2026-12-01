@@ -46,6 +46,24 @@
     <p class="hint">{{ _("Background work clears statuses whose time is up and removes files that "
       "were uploaded but never sent. 0 turns it off. A change takes effect "
       "after the current wait.") }}</p>
+    <p class="setting-label setting-label--spaced">{{ _("GIFs") }}</p>
+    {% set klipy %}<a class="link" href="https://partner.klipy.com/api-keys" target="_blank" rel="noopener">KLIPY</a>{% endset %}
+    <p class="hint">{{ _("With an API key from %(klipy)s, the apps get a GIF picker. Searches and the "
+      "pictures shown go through this server, so KLIPY never sees anyone's address; what is "
+      "searched for is not encrypted. A GIF sent is encrypted like any picture.", klipy=klipy) }}</p>
+    <form id="gifs-form" class="stack" autocomplete="off">
+      <label class="field">
+        <span class="field-label">{{ _("KLIPY API key") }}</span>
+        <input name="key" type="password" spellcheck="false" autocomplete="off"
+               placeholder="{{ _("Saved. Enter a new one to replace it.") if gifs_on else '' }}">
+      </label>
+      <p class="form-error" id="gifs-error" hidden></p>
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit"><span class="btn-label">{{ _("Save") }}</span>
+          <span class="btn-busy" hidden><span class="btn-busy-text"></span></span></button>
+        <button class="btn btn--ghost" type="button" id="gifs-off" {% if not gifs_on %}hidden{% endif %}>{{ _("Turn off") }}</button>
+      </div>
+    </form>
     <p class="setting-label setting-label--spaced">{{ _("Email") }}</p>
     <p class="hint">{{ _("With a mail server set, people who forget their password can ask the app for a "
       "link that sets a new one. Without one, an admin sets it on the People page.") }}</p>

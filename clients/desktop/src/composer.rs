@@ -33,6 +33,9 @@ pub struct EditLast;
 /// The poll button: the workspace opens the poll dialog.
 pub struct PickPoll;
 
+/// The GIF button: the workspace opens the GIF picker.
+pub struct PickGif;
+
 pub struct Composer {
     pub client: Client,
     pub(crate) input: Entity<TextareaState>,
@@ -48,6 +51,8 @@ pub struct Composer {
     pub tray: Vec<Upload>,
     /// Why nothing can be sent yet, if so: a forum post without its title.
     pub blocked: Option<String>,
+    /// The server offers GIF search: the GIF button shows.
+    pub gifs: bool,
     _sub: Subscription,
 }
 
@@ -58,6 +63,7 @@ impl EventEmitter<Refused> for Composer {}
 impl EventEmitter<crate::composer_suggest::Suggest> for Composer {}
 impl EventEmitter<EditLast> for Composer {}
 impl EventEmitter<PickPoll> for Composer {}
+impl EventEmitter<PickGif> for Composer {}
 
 impl Composer {
     pub fn new(client: Client, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -82,6 +88,7 @@ impl Composer {
             broadcast: None,
             tray: Vec::new(),
             blocked: None,
+            gifs: false,
             _sub: sub,
         }
     }
@@ -237,6 +244,28 @@ impl Render for Composer {
                         tool(&p, clickable(div().id("emoji"), p.hover), "emoji")
                             .on_click(cx.listener(|_, _, _, cx| cx.emit(PickEmoji))),
                     )
+                    .when(self.broadcast.is_none() && self.gifs, |d| {
+                        d.child(
+                            clickable(div().id("gif"), p.hover)
+                                .h(px(28.))
+                                .px(px(5.))
+                                .flex()
+                                .items_center()
+                                .rounded(px(8.))
+                                .on_click(cx.listener(|_, _, _, cx| cx.emit(PickGif)))
+                                .child(
+                                    div()
+                                        .px(px(3.))
+                                        .rounded(px(4.))
+                                        .border_1()
+                                        .border_color(p.muted)
+                                        .text_size(px(9.5))
+                                        .font_weight(gpui_kit::FontWeight::BOLD)
+                                        .text_color(p.muted)
+                                        .child("GIF"),
+                                ),
+                        )
+                    })
                     .when(self.broadcast.is_none(), |d| {
                         d.child(
                             tool(&p, clickable(div().id("poll"), p.hover), "poll")

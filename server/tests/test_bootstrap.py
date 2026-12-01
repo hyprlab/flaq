@@ -28,6 +28,7 @@ def test_bootstrap_contents(app):
         "commands",
         "limits",
         "server",
+        "features",
     }
     assert boot["me"]["email"] == ada.email and boot["me"]["id"] == ada.id
     assert [u["id"] for u in boot["users"]] == [ada.id, grace.id]

@@ -309,6 +309,14 @@ pub struct Bootstrap {
     pub roles: Vec<Role>,
     /// Your permissions on the server; none from a server older than roles.
     pub permissions: Option<i64>,
+    pub features: Features,
+}
+
+/// What this server offers that it may not: GIF search (with a KLIPY key).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Features {
+    pub gifs: bool,
 }
 
 /// A thread (GET /api/v1/messages/<id>/replies).

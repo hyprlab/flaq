@@ -16,7 +16,7 @@ use gpui_kit::{
     Task, WeakEntity, Window,
 };
 
-use crate::composer::{Composer, EditLast, PickEmoji, PickPoll, Refused, Submit, Typed};
+use crate::composer::{Composer, EditLast, PickEmoji, PickGif, PickPoll, Refused, Submit, Typed};
 use crate::composer_files::Describe;
 use crate::dialog::DialogEvent;
 use crate::io::io;
@@ -151,6 +151,9 @@ impl Workspace {
         edit_last.detach();
         let poll = cx
             .subscribe_in(&composer, window, |this: &mut Self, _, _: &PickPoll, window, cx| this.open_poll(window, cx));
+        let gif = cx
+            .subscribe_in(&composer, window, |this: &mut Self, _, _: &PickGif, window, cx| this.open_gifs(window, cx));
+        gif.detach();
         poll.detach();
         let suggest = [&composer, &thread_composer].map(|c| {
             cx.subscribe(c, |this: &mut Self, c, ev: &crate::composer_suggest::Suggest, cx| {
@@ -259,6 +262,11 @@ impl Workspace {
         self.roles = boot.roles;
         self.my_perms = boot.permissions;
         self.take_custom_emoji(boot.custom_emoji, cx);
+        let gifs = boot.features.gifs;
+        self.composer.update(cx, |c, cx| {
+            c.gifs = gifs;
+            cx.notify();
+        });
     }
 
     /// The server's own emoji, their pictures fetched.

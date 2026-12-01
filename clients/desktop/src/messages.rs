@@ -61,6 +61,8 @@ pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
     let p = palette(cx);
     match &row.body {
         Body::Text { poll: Some(_), .. } => div(),
+        // Only files: no empty line above them.
+        Body::Text { text, files, .. } if text.trim().is_empty() && !files.is_empty() => div(),
         Body::Text { me, .. } => {
             let revealed = ws.revealed.contains(&row.m.id);
             let names = Names {

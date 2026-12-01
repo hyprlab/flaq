@@ -65,6 +65,9 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   message alone, with Remove preview for the author. Unlike Discord, the
   message waits for its previews before it goes, and removing one marks
   the message edited.
+- GIFs (`gif_picker.rs`, flaq-core's `gifs`): the composer's GIF button,
+  when the server has a KLIPY key, opens trending GIFs and results as you
+  type, all through the server; a click uploads the GIF sealed and sends it.
 - Animated pictures (`animated.rs`): a GIF or WebP up to 10 MB is
   downloaded whole the first time it is drawn and plays over its still
   preview; the viewer plays it too. Custom emoji don't move yet.
