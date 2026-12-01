@@ -5,8 +5,11 @@
 //! PulseAudio's player (or ALSA's), on Windows into PlaySound, from a WAV of
 //! the part still to play. Where playback is is kept by the clock.
 
+#[cfg(not(target_os = "windows"))]
 use std::io::Write;
-use std::process::{Child, Command, Stdio};
+use std::process::Child;
+#[cfg(not(target_os = "windows"))]
+use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 

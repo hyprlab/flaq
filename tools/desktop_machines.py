@@ -129,12 +129,16 @@ class Windows:
         )
         tar.wait()
         env = rf"$env:FLAQ_CONFIG_DIR='{WIN_SHOTS}\config'; "
+        # The build on its own, so a failure stops here: its exit code is the script's.
         ps(
             self.host,
-            f"Get-Process flaq -ErrorAction SilentlyContinue | Stop-Process -Force; "
+            f"Get-Process flaq -ErrorAction SilentlyContinue | Stop-Process -Force; Set-Location {WIN_DIR}; "
+            'cmd /c "cargo build -q -p flaq-desktop -p flaq-core --examples --bins 2>&1"',
+        )
+        ps(
+            self.host,
             f"Remove-Item -Recurse -Force {WIN_SHOTS} -ErrorAction SilentlyContinue; "
             f"New-Item -ItemType Directory -Force {WIN_SHOTS} | Out-Null; Set-Location {WIN_DIR}; "
-            'cmd /c "cargo build -q -p flaq-desktop -p flaq-core --examples --bins 2>&1"; '
             f'{env}cmd /c "cargo run -q -p flaq-core --example sign-in -- '
             f'http://127.0.0.1:{PORT} admin@example.com password1"; '
             rf"$p = '{WIN_SHOTS}\config\accounts.json'; "
