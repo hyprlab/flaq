@@ -121,7 +121,7 @@ impl Workspace {
                 }
                 cx.notify();
             }))
-            .child(img(image).size_full().object_fit(ObjectFit::Contain));
+            .child(img(image).id("viewer-picture").size_full().object_fit(ObjectFit::Contain));
         let stage = div()
             .id("viewer-stage")
             .flex_1()

@@ -65,6 +65,9 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   message alone, with Remove preview for the author. Unlike Discord, the
   message waits for its previews before it goes, and removing one marks
   the message edited.
+- Animated pictures (`animated.rs`): a GIF or WebP up to 10 MB is
+  downloaded whole the first time it is drawn and plays over its still
+  preview; the viewer plays it too. Custom emoji don't move yet.
 - Search (`search_view.rs`): words and Discord's filters, offered as chips
   under the box, newest or oldest first, with the count; the words go to
   the server only as hashes.

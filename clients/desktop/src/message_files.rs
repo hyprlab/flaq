@@ -139,6 +139,14 @@ pub fn picture(ws: &Workspace, row: &Row, f: &FileEntry) -> Option<Div> {
             });
         })
         .children(image.map(|i| img(i).size_full().rounded(px(10.)).object_fit(ObjectFit::Cover)))
+        .when(!hidden && crate::animated::moves(f), |d| {
+            // The id keeps which frame it's on between draws.
+            let playing = img(crate::animated::source(&ws.client, f))
+                .id(("playing", id as u64))
+                .size_full()
+                .object_fit(ObjectFit::Cover);
+            d.child(div().absolute().inset_0().rounded(px(10.)).overflow_hidden().child(playing))
+        })
         .when(hidden, |d| {
             d.child(div().absolute().inset_0().flex().items_center().justify_center().child(badge(tr!("SPOILER"))))
         })
