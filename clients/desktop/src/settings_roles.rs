@@ -38,6 +38,7 @@ fn about(name: &str) -> (String, String) {
         "create_threads" => (tr!("Create Threads"), tr!("Start and name threads.")),
         "attach_files" => (tr!("Attach Files"), tr!("Send pictures and files.")),
         "embed_links" => (tr!("Embed Links"), tr!("Show previews of the links they post.")),
+        "manage_webhooks" => (tr!("Manage Webhooks"), tr!("Make and delete the webhooks that post into channels.")),
         "add_reactions" => {
             (tr!("Add Reactions"), tr!("React with new emoji; anyone can join a reaction already there."))
         }
@@ -235,10 +236,13 @@ impl Settings {
                 },
             ))
         });
+        let view_as = ghost(p, "role-view-as", tr!("View Server As Role"))
+            .on_click(cx.listener(move |_, _, _, cx| cx.emit(crate::settings::SettingsEvent::ViewAs(id))));
         div()
             .flex()
             .flex_col()
             .gap(px(16.))
+            .child(div().flex().child(view_as))
             .children(name)
             .when(!r.everyone, |d| {
                 d.child(

@@ -223,4 +223,10 @@ def migrate(app: Flask) -> None:
         db.session.execute(text(f"ALTER TABLE messages ADD COLUMN {column}"))
         db.session.commit()
         app.logger.info("migrated: added users.is_bot and messages.visible_to")
+
+    # 1.1: nicknames.
+    if "nickname" not in columns("users"):
+        db.session.execute(text("ALTER TABLE users ADD COLUMN nickname VARCHAR(32) NOT NULL DEFAULT ''"))
+        db.session.commit()
+        app.logger.info("migrated: added users.nickname")
     # fmt: on

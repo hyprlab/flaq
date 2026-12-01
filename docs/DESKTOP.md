@@ -58,6 +58,15 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   show, pronouns, status, About Me, when they joined, roles (given and taken
   there by whoever may manage roles), a private note, friend and block
   buttons, and a box that messages them.
+- View Server As Role (`perms.rs`), from a role's settings: the app works
+  out what that role may see and do, as the server would, and shows the
+  server so until Back. Change Nickname is in the member menu, for yourself
+  with Change Nickname and for others with Manage Nicknames. Profiles show
+  mutual friends, and the other servers you share with the person. A
+  friend request, accepting one, or a block made on one server is made on
+  each of your servers where the same account is, and Home lists a friend
+  once. Server settings > Community has an onboarding editor
+  (`settings_onboarding.rs`).
 - Friends (`friends_ui.rs`), the sidebar's Friends view: Online, All,
   Pending (with its count in the sidebar), Blocked, Everyone on the server,
   and Add Friend by username. A blocked person's messages fold to "Blocked
@@ -303,11 +312,8 @@ Nitro, boosts, the shop, quests, Activities and server discovery. Not built
 yet, or different:
 
 - HEVC and WebM videos open in the computer's player.
-- "View server as role" isn't built, and onboarding's questions are set
-  through the API, not an editor in the app.
-- Friends and blocks are each server's, gathered by Home; profiles don't
-  show mutual friends or servers, and a server's profile is the account
-  there rather than a nickname on a shared one.
+- Each server keeps its own accounts, so a profile is the account on that
+  server; a nickname shows in place of its name there.
 - Messages are sealed, so the server can't read them: link previews are
   made by the sender's app (the message waits for them, and removing one
   marks it edited), AutoMod's keyword and link rules are enforced by the

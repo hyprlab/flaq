@@ -156,6 +156,12 @@ pub async fn audit(client: &Client, before: Option<i64>) -> ApiResult<(Vec<Audit
     Ok((page.entries, page.more))
 }
 
+/// Someone's nickname here, yours or another's; empty clears it.
+pub async fn set_nickname(client: &Client, user_id: i64, nickname: &str) -> ApiResult<()> {
+    let body = json!({ "nickname": nickname });
+    client.act(Method::PUT, &format!("/api/v1/users/{user_id}/nickname"), Some(&body)).await
+}
+
 // ———— community ————
 
 pub async fn set_community(client: &Client, fields: &Value) -> ApiResult<Community> {

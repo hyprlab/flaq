@@ -28,6 +28,8 @@ pub struct Card {
     pub say: Entity<InputState>,
     /// The list of roles to give, while open.
     pub roles_open: bool,
+    /// The friends you share, once fetched.
+    pub mutual: Option<Vec<i64>>,
     _subs: Vec<Subscription>,
 }
 
@@ -62,8 +64,21 @@ impl Workspace {
         if let Some(url) = self.user(user_id).and_then(|u| u.banner_url.clone()) {
             self.fetch_picture(&url, cx);
         }
-        let card = Card { user_id, at, left, note, say, roles_open: false, _subs: vec![sent, kept] };
+        let card = Card { user_id, at, left, note, say, roles_open: false, mutual: None, _subs: vec![sent, kept] };
         self.show_popover(Popover::Profile(Box::new(card)), window, cx);
+        if user_id != self.me.id {
+            let client = self.client.clone();
+            cx.spawn(async move |this, cx| {
+                let got = crate::io::io(async move { flaq_core::people::mutual(&client, user_id).await }).await;
+                let _ = this.update(cx, |this, cx| {
+                    if let (Ok(ids), Some(Popover::Profile(card))) = (got, this.popover.as_mut()) {
+                        card.mutual = Some(ids);
+                        cx.notify();
+                    }
+                });
+            })
+            .detach();
+        }
     }
 
     /// The note in the open card, kept if it changed.
@@ -246,6 +261,7 @@ impl Workspace {
                 section(p, tr!("Member Since")).child(div().text_size(px(13.5)).text_color(p.ink).child(date))
             }))
             .children(self.roles_part(p, card, cx))
+            .children(self.mutual_part(p, card, cx))
             .when(!me, |d| d.child(section(p, tr!("Note")).child(text_box(p, &card.note))))
             .children((!me).then(|| self.relation_bar(p, user_id, cx)))
             .when(!me && self.relation(user_id) != Some(Kind::Blocked), |d| d.child(text_box(p, &card.say)))
@@ -264,6 +280,37 @@ impl Workspace {
             .child(self.banner(p, user_id, cx))
             .child(div().px(px(12.)).mt(px(-46.)).child(face))
             .child(body)
+    }
+}
+
+impl Workspace {
+    /// Mutual Friends and Mutual Servers, where there are any.
+    fn mutual_part(&self, p: &Palette, card: &Card, cx: &mut Context<Self>) -> Option<Div> {
+        let friends: Vec<i64> = card.mutual.clone().unwrap_or_default();
+        let account = self.user(card.user_id).and_then(|u| u.account.clone());
+        let servers = account.map(|a| self.mutual_servers(&a, cx)).unwrap_or_default();
+        if friends.is_empty() && servers.is_empty() {
+            return None;
+        }
+        let faces: Vec<_> = friends.iter().take(8).map(|id| avatar(self.user(*id), *id, 24., cx)).collect();
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(10.))
+                .when(!friends.is_empty(), |d| {
+                    d.child(
+                        section(p, tr!("Mutual Friends — {n}", n = friends.len()))
+                            .child(div().flex().gap(px(4.)).children(faces)),
+                    )
+                })
+                .when(!servers.is_empty(), |d| {
+                    d.child(
+                        section(p, tr!("Mutual Servers — {n}", n = servers.len()))
+                            .child(div().text_size(px(13.5)).text_color(p.ink).child(servers.join(", "))),
+                    )
+                }),
+        )
     }
 }
 

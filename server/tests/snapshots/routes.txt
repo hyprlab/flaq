@@ -191,3 +191,5 @@
 /api/v1/webhooks/<int:hook_id> DELETE webhooks.delete
 /api/webhooks/<int:hook_id>/<token> POST webhooks.execute
 /admin/moderation GET admin_pages.moderation
+/api/v1/users/<int:user_id>/mutual GET friends.mutual
+/api/v1/users/<int:user_id>/nickname PUT moderation.nickname

@@ -73,7 +73,9 @@ impl Settings {
                             let about = community.welcome.description.clone();
                             w.update(cx, |w, cx| w.set_value(about, window, cx));
                         }
+                        let questions = community.onboarding.clone();
                         (s.community, s.automod, s.invites) = (Some(community), Some(rules), Some(invites));
+                        this.draft_onboarding(&questions, window, cx);
                     }
                     Err(err) => this.error = Some(err.message),
                 }
@@ -83,7 +85,7 @@ impl Settings {
         .detach();
     }
 
-    fn put_community(&mut self, fields: serde_json::Value, cx: &mut Context<Self>) {
+    pub fn put_community(&mut self, fields: serde_json::Value, cx: &mut Context<Self>) {
         let client = self.client.clone();
         cx.spawn(async move |this, cx| {
             let got = io(async move { moderation::set_community(&client, &fields).await }).await;
@@ -155,6 +157,8 @@ impl Settings {
             .children(s.welcome.as_ref().map(|w| field(p, tr!("Welcome"), w)))
             .child(hint(p, tr!("Shown to new members once, with the onboarding questions.")))
             .child(div().flex().child(save))
+            .child(div().h(px(12.)))
+            .child(self.onboarding_part(p, cx))
     }
 
     pub fn automod_pane(&self, p: &Palette, cx: &mut Context<Self>) -> Div {

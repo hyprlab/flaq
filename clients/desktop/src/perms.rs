@@ -12,6 +12,9 @@ use crate::workspace::Workspace;
 impl Workspace {
     /// Whether you may do `name` in `conv`, or on the server with None.
     pub fn can(&self, conv: Option<&Conversation>, name: &str) -> bool {
+        if let Some(role) = self.viewing_as {
+            return conv.is_some_and(|c| !c.is_channel()) || has(self.as_role(role, conv), name);
+        }
         let perms = match conv {
             Some(c) => c.permissions,
             None => self.my_perms,
@@ -30,6 +33,41 @@ impl Workspace {
                 }
             }
         }
+    }
+
+    /// What someone holding only @everyone and `role` may do, worked out
+    /// here as the server would (View Server As Role): their permissions,
+    /// then the category's overwrites, then the channel's.
+    pub fn as_role(&self, role: i64, conv: Option<&Conversation>) -> i64 {
+        let everyone = self.roles.iter().find(|r| r.everyone);
+        let held = self.roles.iter().find(|r| r.id == role && !r.everyone);
+        let base = everyone.map_or(0, |r| r.permissions) | held.map_or(0, |r| r.permissions);
+        let all = (1i64 << flaq_core::roles::NAMES.len()) - 1;
+        if has(base, "administrator") {
+            return all;
+        }
+        let Some(c) = conv else { return base };
+        let apply = |perms: i64, list: &[flaq_core::models::Overwrite]| {
+            let mut perms = perms;
+            for o in list.iter().filter(|o| o.role_id.is_some() && o.role_id == everyone.map(|r| r.id)) {
+                perms = (perms & !o.deny) | o.allow;
+            }
+            for o in list.iter().filter(|o| o.role_id == Some(role) && held.is_some()) {
+                perms = (perms & !o.deny) | o.allow;
+            }
+            perms
+        };
+        let mut perms = base;
+        if let Some(cat) = c.category_id.and_then(|id| self.category(id)) {
+            perms = apply(perms, &cat.overwrites);
+        }
+        apply(perms, &c.overwrites)
+    }
+
+    /// Stops viewing the server as a role.
+    pub fn view_as(&mut self, role: Option<i64>, cx: &mut gpui_kit::Context<Self>) {
+        self.viewing_as = role;
+        cx.notify();
     }
 
     /// The color of someone's name: their highest role's that has one.

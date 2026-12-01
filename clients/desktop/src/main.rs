@@ -87,6 +87,7 @@ mod settings_community;
 mod settings_frame;
 mod settings_integrations;
 mod settings_moderation;
+mod settings_onboarding;
 mod settings_pictures;
 mod settings_privacy;
 mod settings_profile;

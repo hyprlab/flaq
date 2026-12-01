@@ -60,6 +60,16 @@ impl Workspace {
                 this.message_person(user_id, window, cx);
             }))
         });
+        let nick_ok = if me { self.can(None, "change_nickname") } else { self.can(None, "manage_nicknames") };
+        let nickname = nick_ok.then(|| {
+            let now = self.user(user_id).map(|u| u.nickname.clone()).unwrap_or_default();
+            item("mm-nickname", "edit", tr!("Change Nickname"), false).on_click(cx.listener(
+                move |this, _, window, cx| {
+                    this.close_popover(cx);
+                    this.ask_name(crate::category_menu::Naming::Nickname(user_id, now.clone()), window, cx);
+                },
+            ))
+        });
         let timed_out = self.user(user_id).and_then(|u| u.timeout_until.clone()).is_some();
         let may = |name: &str| !me && self.can(None, name);
         let timeout = may("moderate_members").then(|| {
@@ -112,6 +122,7 @@ impl Workspace {
             .gap(px(2.))
             .child(profile)
             .children(message)
+            .children(nickname)
             .when(moderating, |d| d.child(menu_separator(p)))
             .children(timeout)
             .children(spans)

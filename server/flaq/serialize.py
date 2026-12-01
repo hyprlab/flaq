@@ -18,6 +18,7 @@ def user_json(u: User) -> dict:
         "handle": u.handle,
         "name": u.name or "",
         "display_name": u.display_name,
+        "nickname": u.nickname or "",
         "title": u.title or "",
         "is_admin": u.is_admin,
         "is_bot": u.is_bot,

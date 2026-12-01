@@ -71,8 +71,43 @@ impl Workspace {
         };
     }
 
-    /// Asks, accepts, blocks (Some) or ends what there is (None).
+    /// Asks, accepts, blocks (Some) or ends what there is (None), here and
+    /// on your other servers where the same account is.
     pub fn relate(&mut self, user_id: i64, kind: Option<Kind>, cx: &mut Context<Self>) {
+        self.relate_here(user_id, kind, cx);
+        let Some(account) = self.user(user_id).and_then(|u| u.account.clone()) else { return };
+        for ws in self.elsewhere(cx) {
+            let account = account.clone();
+            ws.update(cx, |ws, cx| {
+                let found = ws.users.values().find(|u| u.account.as_deref() == Some(account.as_str()) && u.is_active);
+                if let Some(id) = found.map(|u| u.id) {
+                    ws.relate_here(id, kind, cx);
+                }
+            });
+        }
+    }
+
+    /// Your other servers' workspaces.
+    pub fn elsewhere(&self, cx: &gpui_kit::App) -> Vec<gpui_kit::Entity<Workspace>> {
+        let me = self.weak.entity_id();
+        cx.try_global::<crate::app::Signed>()
+            .map(|s| s.0.iter().filter(|w| w.entity_id() != me).filter_map(|w| w.upgrade()).collect())
+            .unwrap_or_default()
+    }
+
+    /// The servers besides this one where an account is, by name.
+    pub fn mutual_servers(&self, account: &str, cx: &gpui_kit::App) -> Vec<String> {
+        self.elsewhere(cx)
+            .into_iter()
+            .filter_map(|ws| {
+                let ws = ws.read(cx);
+                let there = ws.users.values().any(|u| u.account.as_deref() == Some(account) && u.is_active);
+                there.then(|| crate::servers::label(&ws.server, ws.client.server()))
+            })
+            .collect()
+    }
+
+    fn relate_here(&mut self, user_id: i64, kind: Option<Kind>, cx: &mut Context<Self>) {
         let client = self.client.clone();
         cx.spawn(async move |this, cx| {
             let done = io(async move {

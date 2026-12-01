@@ -147,6 +147,24 @@ def unban(user_id):
     return jsonify(ok=True)
 
 
+@bp.put("/users/<int:user_id>/nickname")
+@login_required
+def nickname(user_id):
+    """{nickname}: shown in place of their name; empty clears it. Your own
+    with Change Nickname, anyone below you with Manage Nicknames."""
+    if user_id == current_user.id:
+        _may("change_nickname", _("You need Change Nickname to do that."))
+        user = current_user._get_current_object()
+    else:
+        _may("manage_nicknames", _("You need Manage Nicknames to do that."))
+        user = _target(user_id)
+    user.nickname = str(json_body().get("nickname") or "").strip()[:32]
+    audit.record("member.nickname", "user", user.id, name=user.nickname)
+    db.session.commit()
+    people_status.publish_user(user)
+    return jsonify(ok=True)
+
+
 @bp.put("/users/<int:user_id>/timeout")
 @login_required
 def timeout(user_id):

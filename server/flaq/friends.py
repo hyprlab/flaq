@@ -184,3 +184,13 @@ def set_note(user_id):
     db.session.commit()
     events.to_user(current_user.id, {"type": "note.changed", "user_id": user_id, "note": sealed or None})
     return jsonify(ok=True)
+
+
+@bp.get("/users/<int:user_id>/mutual")
+@login_required
+def mutual(user_id):
+    """{friend_ids}: the friends you and they share."""
+    _other(user_id)
+    mine = {r.other_id for r in Relationship.query.filter_by(user_id=current_user.id, kind="friend")}
+    theirs = {r.other_id for r in Relationship.query.filter_by(user_id=user_id, kind="friend")}
+    return jsonify(friend_ids=sorted(mine & theirs))

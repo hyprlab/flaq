@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 13:25+0000\n"
+"POT-Creation-Date: 2026-12-01 15:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1056,7 +1056,7 @@ msgstr ""
 msgid "Their highest role is as high as yours, or higher."
 msgstr ""
 
-#: server/flaq/moderation.py:83 server/flaq/moderation.py:180
+#: server/flaq/moderation.py:83 server/flaq/moderation.py:198
 msgid "You need Kick Members to do that."
 msgstr ""
 
@@ -1068,112 +1068,120 @@ msgstr ""
 msgid "Choose how much of what they said to delete."
 msgstr ""
 
-#: server/flaq/moderation.py:154
-msgid "You need Timeout Members to do that."
+#: server/flaq/moderation.py:156
+msgid "You need Change Nickname to do that."
 msgstr ""
 
-#: server/flaq/moderation.py:158
-msgid "Choose how long the timeout lasts."
+#: server/flaq/moderation.py:159
+msgid "You need Manage Nicknames to do that."
 msgstr ""
 
 #: server/flaq/moderation.py:172
+msgid "You need Timeout Members to do that."
+msgstr ""
+
+#: server/flaq/moderation.py:176
+msgid "Choose how long the timeout lasts."
+msgstr ""
+
+#: server/flaq/moderation.py:190
 #, python-format
 msgid "You're timed out until %(time)s."
 msgstr ""
 
-#: server/flaq/moderation.py:184
+#: server/flaq/moderation.py:202
 msgid "Choose 7 or 30 days."
 msgstr ""
 
-#: server/flaq/moderation.py:209
+#: server/flaq/moderation.py:227
 msgid "kicked"
 msgstr ""
 
-#: server/flaq/moderation.py:210
+#: server/flaq/moderation.py:228
 msgid "banned"
 msgstr ""
 
-#: server/flaq/moderation.py:211
+#: server/flaq/moderation.py:229
 msgid "unbanned"
 msgstr ""
 
-#: server/flaq/moderation.py:212
+#: server/flaq/moderation.py:230
 msgid "timed out"
 msgstr ""
 
-#: server/flaq/moderation.py:213
+#: server/flaq/moderation.py:231
 msgid "pruned members"
 msgstr ""
 
-#: server/flaq/moderation.py:214
+#: server/flaq/moderation.py:232
 msgid "changed the roles of"
 msgstr ""
 
-#: server/flaq/moderation.py:215
+#: server/flaq/moderation.py:233
 msgid "created the role"
 msgstr ""
 
-#: server/flaq/moderation.py:216
+#: server/flaq/moderation.py:234
 msgid "changed the role"
 msgstr ""
 
-#: server/flaq/moderation.py:217
+#: server/flaq/moderation.py:235
 msgid "deleted the role"
 msgstr ""
 
-#: server/flaq/moderation.py:218
+#: server/flaq/moderation.py:236
 msgid "renamed a channel to"
 msgstr ""
 
-#: server/flaq/moderation.py:219
+#: server/flaq/moderation.py:237
 msgid "set slowmode in a channel"
 msgstr ""
 
-#: server/flaq/moderation.py:220
+#: server/flaq/moderation.py:238
 msgid "added an emoji"
 msgstr ""
 
-#: server/flaq/moderation.py:221
+#: server/flaq/moderation.py:239
 msgid "removed an emoji"
 msgstr ""
 
-#: server/flaq/moderation.py:222
+#: server/flaq/moderation.py:240
 msgid "made an invite"
 msgstr ""
 
-#: server/flaq/moderation.py:223
+#: server/flaq/moderation.py:241
 msgid "revoked an invite"
 msgstr ""
 
-#: server/flaq/moderation.py:224
+#: server/flaq/moderation.py:242
 msgid "set the vanity code"
 msgstr ""
 
-#: server/flaq/moderation.py:225
+#: server/flaq/moderation.py:243
 msgid "made the bot"
 msgstr ""
 
-#: server/flaq/moderation.py:226
+#: server/flaq/moderation.py:244
 msgid "removed the bot"
 msgstr ""
 
-#: server/flaq/moderation.py:227
+#: server/flaq/moderation.py:245
 msgid "made the webhook"
 msgstr ""
 
-#: server/flaq/moderation.py:228
+#: server/flaq/moderation.py:246
 msgid "deleted the webhook"
 msgstr ""
 
-#: server/flaq/moderation.py:229
+#: server/flaq/moderation.py:247
 msgid "created the event"
 msgstr ""
 
-#: server/flaq/moderation.py:230
+#: server/flaq/moderation.py:248
 msgid "changed the community settings"
 msgstr ""
 
-#: server/flaq/moderation.py:267
+#: server/flaq/moderation.py:285
 msgid "Someone"
 msgstr ""
 

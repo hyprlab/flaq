@@ -139,6 +139,8 @@ pub struct Workspace {
     /// Videos opened, and the one playing or paused (video_ui.rs).
     pub clips: crate::video_ui::Clips,
     pub film: Option<crate::video_ui::Film>,
+    /// View Server As Role: the role the server is shown as, for an admin.
+    pub viewing_as: Option<i64>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -284,6 +286,7 @@ impl Workspace {
             playing: None,
             clips: HashMap::new(),
             film: None,
+            viewing_as: None,
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
@@ -622,6 +625,10 @@ impl Workspace {
             }
             SettingsEvent::ListKey(listk) => cx.emit(HomeKey(listk.clone())),
             SettingsEvent::Server(server) => this.take_server((**server).clone(), cx),
+            SettingsEvent::ViewAs(role) => {
+                this.close_overlay(window, cx);
+                this.view_as(Some(*role), cx);
+            }
         });
         self.overlay = Some((view.into(), sub));
         cx.notify();

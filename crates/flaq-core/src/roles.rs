@@ -9,7 +9,7 @@ use crate::api::{ApiResult, Client, Method};
 use crate::models::{Overwrite, Role};
 
 /// The permissions, in the server's order: bit n is the nth.
-pub const NAMES: [&str; 24] = [
+pub const NAMES: [&str; 25] = [
     "view_channel",
     "send_messages",
     "send_in_threads",
@@ -35,10 +35,11 @@ pub const NAMES: [&str; 24] = [
     "administrator",
     // Added since; a new one goes last, so the bits above keep their meaning.
     "embed_links",
+    "manage_webhooks",
 ];
 
 /// The permissions in the order the settings list them, as Discord does.
-pub const SHOWN: [&str; 24] = [
+pub const SHOWN: [&str; 25] = [
     "view_channel",
     "send_messages",
     "send_in_threads",
@@ -54,6 +55,7 @@ pub const SHOWN: [&str; 24] = [
     "manage_channels",
     "manage_roles",
     "manage_emoji",
+    "manage_webhooks",
     "manage_nicknames",
     "change_nickname",
     "create_invite",
@@ -129,6 +131,7 @@ mod tests {
         assert_eq!(bit("send_messages"), 2);
         assert_eq!(bit("administrator"), 1 << 22);
         assert_eq!(bit("embed_links"), 1 << 23);
+        assert_eq!(bit("manage_webhooks"), 1 << 24);
         assert!(has(3, "send_messages") && !has(3, "manage_roles"));
     }
 

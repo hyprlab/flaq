@@ -22,6 +22,8 @@ pub enum SettingsEvent {
     ListKey(String),
     /// The server's new name or icon (an admin's change).
     Server(Box<flaq_core::models::ServerInfo>),
+    /// View Server As Role, from the role's settings.
+    ViewAs(i64),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -117,6 +119,8 @@ pub struct Settings {
     pub moderation: crate::settings_moderation::State,
     pub community: crate::settings_community::State,
     pub integrations: crate::settings_integrations::State,
+    /// Community > Onboarding's questions, being written.
+    pub onboarding: Vec<crate::settings_onboarding::Draft>,
     /// The server's channels, for choosing one (Integrations' webhooks).
     pub channels: Vec<(i64, String)>,
     /// Account: the current password, the new one, and the new one again.
@@ -178,6 +182,7 @@ impl Settings {
             moderation: Default::default(),
             community: Default::default(),
             integrations: Default::default(),
+            onboarding: Vec::new(),
             channels: Vec::new(),
             passwords,
             busy: false,
@@ -220,6 +225,9 @@ impl Settings {
     /// A section, with what it needs the window for: its fields.
     pub fn open_section(&mut self, section: Section, window: &mut Window, cx: &mut Context<Self>) {
         self.show(section, cx);
+        if section == Section::Community {
+            self.load_roles(cx);
+        }
         if matches!(section, Section::AutoMod | Section::Community | Section::Invites) {
             self.load_community(window, cx);
         }

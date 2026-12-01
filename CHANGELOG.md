@@ -99,6 +99,8 @@ version. The format follows
 - Desktop app: record and send voice messages from the composer's microphone, encoded to Opus and sealed like any file
 - Desktop app: zoom the whole window from 80% to 150%, set the chat's text size, and change keyboard shortcuts in App settings, with new ones for the Inbox, search and the member list
 - Desktop app: a tray icon, with a dot while a mention waits, that brings the window back, and Open and Quit in its menu
+- Desktop app: View Server As Role, from a role's settings; Change Nickname from the member menu; mutual friends and shared servers on profiles; friend requests and blocks made on every one of your servers where the same account is; and an onboarding editor in Server settings > Community
+- Nicknames, set by the person with Change Nickname or by moderators with Manage Nicknames, and the Manage Webhooks permission in role settings
 
 ### Changed
 

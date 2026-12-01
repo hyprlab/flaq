@@ -117,6 +117,7 @@ impl FlaqApp {
 
     fn found(&self, cx: &Context<Self>) -> (Vec<Found>, Vec<Found>, Vec<(usize, usize)>) {
         let (mut dms, mut friends, mut pending) = (Vec::new(), Vec::new(), Vec::new());
+        let mut seen = std::collections::HashSet::new();
         for (account, ws_entity) in self.ready() {
             let ws = ws_entity.read(cx);
             for c in ws.convs.values().filter(|c| !c.is_channel() && c.last_message_id.is_some()) {
@@ -127,6 +128,11 @@ impl FlaqApp {
                 }
             }
             for (id, kind) in &ws.relations {
+                // The same account on two servers is one friend.
+                let owner = ws.user(*id).and_then(|u| u.account.clone());
+                if owner.as_ref().is_some_and(|a| !seen.insert(a.clone())) {
+                    continue;
+                }
                 if *kind == flaq_core::people::Kind::Friend && ws.shown(*id).is_on() {
                     let at = ws.user(*id).map(|u| u.display_name.to_lowercase()).unwrap_or_default();
                     friends.push(Found { account, ws: ws_entity.clone(), id: *id, at });

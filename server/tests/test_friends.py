@@ -112,3 +112,18 @@ def test_profile_fields(app):
     url = resp.get_json()["user"]["banner_url"]
     assert Image.open(io.BytesIO(grace.call("GET", url).data)).size == (680, 240)
     assert ada.ok("DELETE", "/api/v1/me/banner")["user"]["banner_url"] is None
+
+
+def test_nicknames_and_mutual_friends(app):
+    ada, grace, alan = team(app, 3)
+    for a, b in ((ada, grace), (grace, ada), (ada, alan), (alan, ada), (grace, alan), (alan, grace)):
+        a.ok("PUT", f"/api/v1/relationships/{b.id}", {"type": "friend"})
+    assert ada.ok("GET", f"/api/v1/users/{grace.id}/mutual")["friend_ids"] == [alan.id]
+    grace.ok("PUT", f"/api/v1/users/{grace.id}/nickname", {"nickname": "  Gracie "})
+    seen = ada.ok("GET", f"/api/v1/users/{grace.id}")["user"]
+    assert (seen["nickname"], seen["display_name"]) == ("Gracie", "Gracie")
+    assert "Manage Nicknames" in grace.refused(
+        "PUT", f"/api/v1/users/{alan.id}/nickname", {"nickname": "x"}, 403
+    )
+    ada.ok("PUT", f"/api/v1/users/{grace.id}/nickname", {"nickname": ""})
+    assert ada.ok("GET", f"/api/v1/users/{grace.id}")["user"]["display_name"] == "Grace"

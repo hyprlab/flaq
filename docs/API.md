@@ -361,6 +361,8 @@ after a day.
 | `POST /api/v1/relationships` | `{handle}`: a friend request by username |
 | `PUT /api/v1/relationships/<id>` | `{type}`: `friend` asks, or accepts their request; `blocked` blocks, ending a friendship or request |
 | `DELETE /api/v1/relationships/<id>` | Unfriends, cancels or turns down a request, or unblocks |
+| `GET /api/v1/users/<id>/mutual` | `{friend_ids}`: the friends you and they share |
+| `PUT /api/v1/users/<id>/nickname` | `{nickname}`: shown in place of their name (`nickname` on the user, and `display_name`); your own with Change Nickname, anyone below you with Manage Nicknames |
 | `GET /api/v1/notes`, `PUT /api/v1/notes/<id>` | `{notes: {"<id>": sealed}}`; `{note}` sealed by the app ([ENCRYPTION.md](ENCRYPTION.md#notes)), empty removes it |
 
 A block closes the direct message between the two people both ways (403)

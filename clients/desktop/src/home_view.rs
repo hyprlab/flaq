@@ -250,7 +250,7 @@ impl FlaqApp {
                     }
                     this.save();
                 }
-                SettingsEvent::Saved(_) | SettingsEvent::Server(_) => {}
+                SettingsEvent::Saved(_) | SettingsEvent::Server(_) | SettingsEvent::ViewAs(_) => {}
             }
             cx.notify();
         });

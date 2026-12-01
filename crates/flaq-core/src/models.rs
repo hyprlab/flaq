@@ -23,6 +23,8 @@ pub struct User {
     pub handle: String,
     pub name: String,
     pub display_name: String,
+    /// Shown in place of the name on this server; empty for none.
+    pub nickname: String,
     pub title: String,
     pub is_admin: bool,
     pub is_bot: bool,

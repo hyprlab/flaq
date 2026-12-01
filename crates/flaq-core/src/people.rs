@@ -98,3 +98,12 @@ pub async fn set_note(client: &Client, me: &Identity, about_id: i64, text: &str)
     let sealed = if text.trim().is_empty() { String::new() } else { me.seal_note(about_id, text.trim()) };
     client.act(Method::PUT, &format!("/api/v1/notes/{about_id}"), Some(&json!({ "note": sealed }))).await
 }
+
+/// The friends you and someone share.
+pub async fn mutual(client: &Client, user_id: i64) -> ApiResult<Vec<i64>> {
+    #[derive(Deserialize)]
+    struct Mutual {
+        friend_ids: Vec<i64>,
+    }
+    Ok(client.get::<Mutual>(&format!("/api/v1/users/{user_id}/mutual")).await?.friend_ids)
+}

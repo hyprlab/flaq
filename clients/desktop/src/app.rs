@@ -27,6 +27,13 @@ pub enum State {
     Failed(String),
 }
 
+/// Every server's workspace that is open, for what spans servers: mutual
+/// servers on a profile, a friend or block made on each.
+#[derive(Default)]
+pub struct Signed(pub Vec<gpui_kit::WeakEntity<crate::workspace::Workspace>>);
+
+impl gpui_kit::Global for Signed {}
+
 pub struct Account {
     pub server: String,
     pub state: State,
@@ -393,6 +400,11 @@ impl Render for FlaqApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = palette(cx);
         let corner = radius(window);
+        let open = self.accounts.iter().filter_map(|a| match &a.state {
+            State::Ready(ws) => Some(ws.downgrade()),
+            _ => None,
+        });
+        cx.set_global(Signed(open.collect()));
         let (main, framed) = self.main(&p, cx);
         let bar = WindowBar::new().h(px(46.)).pr(px(6.));
         let main = div()

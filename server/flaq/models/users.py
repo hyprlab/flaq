@@ -80,6 +80,9 @@ class User(UserMixin, db.Model):
     rules_accepted_at = db.Column(db.DateTime)
     onboarded = db.Column(db.Boolean, default=False, nullable=False)
     is_bot = db.Column(db.Boolean, default=False, nullable=False)  # made in Integrations, signed in by token
+    nickname = db.Column(
+        db.String(32), default="", nullable=False
+    )  # shown in place of the name, as Discord's
     dnd_until = db.Column(db.DateTime)  # notifications paused until
     timezone = db.Column(db.String(64), default="", nullable=False)
     # Preferences live on the account, not in localStorage, so they follow the
@@ -134,7 +137,7 @@ class User(UserMixin, db.Model):
 
     @property
     def display_name(self) -> str:
-        return self.name or self.handle or self.username
+        return self.nickname or self.name or self.handle or self.username
 
     def get_id(self) -> str:
         """What the session and the remember-me cookie hold: the id and a

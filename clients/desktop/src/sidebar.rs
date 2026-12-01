@@ -115,6 +115,29 @@ impl Workspace {
                 .child(label(&p, title))
                 .child(add)
         };
+        let viewing = self.viewing_as.and_then(|id| self.roles.iter().find(|r| r.id == id)).map(|r| {
+            div()
+                .flex()
+                .items_center()
+                .gap(px(8.))
+                .mb(px(10.))
+                .px(px(10.))
+                .py(px(8.))
+                .rounded(px(10.))
+                .bg(p.wash)
+                .text_size(px(13.))
+                .child(div().flex_1().child(tr!("Viewing as {role}", role = format!("@{}", r.name))))
+                .child(
+                    clickable(div().id("view-as-back"), p.hover)
+                        .px(px(8.))
+                        .py(px(3.))
+                        .rounded(px(7.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(p.accent)
+                        .on_click(cx.listener(|this, _, _, cx| this.view_as(None, cx)))
+                        .child(tr!("Back")),
+                )
+        });
         let scroll = div()
             .id("sidebar-scroll")
             .flex_1()
@@ -139,6 +162,7 @@ impl Workspace {
             .px(px(14.))
             .pb(px(14.))
             .child(head)
+            .children(viewing)
             .child(scroll)
             .child(self.account_row(cx))
     }

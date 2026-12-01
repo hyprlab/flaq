@@ -81,6 +81,7 @@ impl Workspace {
                 .values()
                 .filter(|c| c.is_channel())
                 .filter(visible)
+                .filter(|c| self.viewing_as.is_none() || self.can(Some(c), "view_channel"))
                 .filter(|c| c.category_id.filter(|id| self.category(*id).is_some()) == cat)
                 .collect();
             list.sort_by(|a, b| (a.position, &a.name).cmp(&(b.position, &b.name)));
