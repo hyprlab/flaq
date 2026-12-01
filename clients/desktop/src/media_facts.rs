@@ -17,10 +17,13 @@ pub async fn of(data: &[u8], name: &str) -> MediaFacts {
             let bytes = data.to_vec();
             tokio::task::spawn_blocking(move || sound(bytes, &ext)).await.unwrap_or_default()
         }
-        "video" if matches!(mime, "video/mp4" | "video/quicktime") => {
-            let Ok(library) = crate::h264::library().await else { return MediaFacts::default() };
+        "video" if crate::video::plays(mime) => {
             let bytes = data.to_vec();
-            tokio::task::spawn_blocking(move || film(bytes, &library)).await.unwrap_or_default()
+            let Ok(Ok(clip)) = tokio::task::spawn_blocking(move || crate::video::open(bytes)).await else {
+                return MediaFacts::default();
+            };
+            let library = if clip.needs_h264() { crate::h264::library().await.ok() } else { None };
+            tokio::task::spawn_blocking(move || film(&clip, library.as_deref())).await.unwrap_or_default()
         }
         _ => MediaFacts::default(),
     }
@@ -36,9 +39,8 @@ fn sound(bytes: Vec<u8>, ext: &str) -> MediaFacts {
     }
 }
 
-fn film(bytes: Vec<u8>, library: &std::path::Path) -> MediaFacts {
-    let Ok(clip) = crate::video::open(bytes) else { return MediaFacts::default() };
-    let (width, height, thumb) = match crate::video::poster(&clip, library) {
+fn film(clip: &crate::video::Clip, library: Option<&std::path::Path>) -> MediaFacts {
+    let (width, height, thumb) = match crate::video::poster(clip, library) {
         Some(png) => image_facts(&png),
         None => (Some(clip.width as i64), Some(clip.height as i64), None),
     };

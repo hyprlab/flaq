@@ -108,6 +108,8 @@ version. The format follows
 - Desktop app: a message goes out without waiting for its link previews, which follow a moment later, sealed apart; removing a preview no longer marks the message edited
 - Webhooks' messages are sealed by the server the moment they arrive, for the channel's members, and nothing of them is kept in plain; the first member's app to open one seals it again as a message of its own, and the app says who did
 - Desktop app: animated custom emoji play, unless Reduce motion is on
+- Desktop app: WebM and Matroska videos (VP8, VP9 and AV1) play in place, the same on Linux and Windows
+- Desktop app: an HEVC video, as iPhones record it, is converted to H.264 before it is sent, by the computer's own decoder, so everyone can play it in place
 - AutoMod keywords are hidden once saved: members' apps match messages against them but can't show them, and the desktop app lists a rule's word count instead
 - Flaq Connect and Flaq Relay are paused: their images are no longer published, the admin console shows the Flaq Connect page only with `FLAQ_CONNECT=1`, and the desktop app offers no Flaq accounts, finds no server by name and follows no Connect invite links. Their code stays, so they can return. A server at its own domain makes its own invite links instead
 

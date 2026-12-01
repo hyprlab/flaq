@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 16:55+0000\n"
+"POT-Creation-Date: 2026-12-01 17:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -606,7 +606,7 @@ msgstr ""
 msgid "Also send to the conversation"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:63
+#: clients/desktop/src/composer_files.rs:69
 #, python-brace-format
 msgid "{n} byte"
 msgid_plural "{n} bytes"
@@ -614,40 +614,45 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. a file's size in kilobytes; {size} is the number.
-#: clients/desktop/src/composer_files.rs:72
+#: clients/desktop/src/composer_files.rs:78
 #, python-brace-format
 msgid "{size} KB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:73
+#: clients/desktop/src/composer_files.rs:79
 #, python-brace-format
 msgid "{size} MB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:74
+#: clients/desktop/src/composer_files.rs:80
 #, python-brace-format
 msgid "{size} GB"
 msgstr ""
 
 #. the name a pasted picture is sent with; {ext} is its kind, such as png.
-#: clients/desktop/src/composer_files.rs:109
+#: clients/desktop/src/composer_files.rs:115
 #, python-brace-format
 msgid "pasted-image.{ext}"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:203
+#: clients/desktop/src/composer_files.rs:254
+#, python-brace-format
+msgid "Converting to H.264… {n}%"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:256
 msgid "Uploading…"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:238
+#: clients/desktop/src/composer_files.rs:291
 msgid "Show it"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:238
+#: clients/desktop/src/composer_files.rs:291
 msgid "Mark as spoiler"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:246
+#: clients/desktop/src/composer_files.rs:299
 msgid "Describe it"
 msgstr ""
 
@@ -690,6 +695,19 @@ msgstr ""
 
 #: clients/desktop/src/conversation_menu.rs:110
 msgid "Mute Conversation"
+msgstr ""
+
+#: clients/desktop/src/convert.rs:272
+msgid "This video is sent as it is."
+msgstr ""
+
+#: clients/desktop/src/convert.rs:305 clients/desktop/src/convert.rs:317
+#: clients/desktop/src/convert_gst.rs:38 clients/desktop/src/convert_mf.rs:21
+msgid "This computer can't read this video, so it is sent as it is."
+msgstr ""
+
+#: clients/desktop/src/convert_gst.rs:25
+msgid "Install GStreamer to send videos like this one as H.264; it is sent as it is."
 msgstr ""
 
 #: clients/desktop/src/embeds_ui.rs:56
@@ -3535,16 +3553,24 @@ msgstr ""
 msgid "Not in the desktop app yet"
 msgstr ""
 
-#: clients/desktop/src/video.rs:59
+#: clients/desktop/src/video_mp4.rs:43
 msgid "This video isn't H.264, so it opens in your video player."
 msgstr ""
 
-#: clients/desktop/src/video.rs:61
+#: clients/desktop/src/video_mp4.rs:45
 msgid "This video isn't H.264."
 msgstr ""
 
-#: clients/desktop/src/video_ui.rs:318
+#: clients/desktop/src/video_ui.rs:320
 msgid "Open in your video player"
+msgstr ""
+
+#: clients/desktop/src/video_webm.rs:40
+msgid "This video has no pictures."
+msgstr ""
+
+#: clients/desktop/src/video_webm.rs:45
+msgid "This video's kind can't play here, so it opens in your video player."
 msgstr ""
 
 #: clients/desktop/src/viewer.rs:182

@@ -136,15 +136,31 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   records at 48 kHz, through PipeWire's or PulseAudio's recorder on Linux
   and the waveIn API on Windows; Send encodes it to Opus in Ogg (opus-pure)
   and sends it on its own, sealed like any file, with its waveform.
-- Videos play in place too (`video.rs`, `video_ui.rs`): an MP4 or QuickTime
-  file with H.264, as phones and most tools make them, read by the `mp4`
-  crate and decoded on a thread of its own by Cisco's OpenH264 (`h264.rs`),
-  its sound through `audio.rs` on the same clock, with a bar to pause, jump
-  and open it in the computer's player. Cisco pays the H.264 royalties only
-  for copies it builds, so the app doesn't bundle one: the first time a
-  video plays it downloads Cisco's build for the system and loads it only
-  if its SHA-256 is a known one. The sender's app makes the poster, the
-  first picture. Other videos (HEVC, WebM) open in the computer's player.
+- Videos play in place too (`video.rs`, `video_ui.rs`), decoded on a thread
+  of their own, their sound through `audio.rs` on the same clock, with a bar
+  to pause, jump and open it in the computer's player. The sender's app
+  makes the poster, the first picture.
+  - An MP4 or QuickTime file with H.264, as most phones and tools make them
+    (`video_mp4.rs`), read by the `mp4` crate and decoded by Cisco's
+    OpenH264 (`h264.rs`). Cisco pays the H.264 royalties only for copies it
+    builds, so the app doesn't bundle one: the first time an H.264 video
+    plays it downloads Cisco's build for the system and loads it only if its
+    SHA-256 is a known one.
+  - A WebM or Matroska file (`video_webm.rs`), read by `matroska-demuxer`:
+    VP8 and VP9 by libvpx's own decoders (the `flaq-vpx` crate), AV1 by
+    rav1d, the Rust port of dav1d (`av1.rs`); Opus or Vorbis sound. All
+    three are royalty-free (Google's patent grant for VP8 and VP9, the
+    Alliance for Open Media's for AV1) and BSD-licensed, so they are built
+    into the app and a WebM plays the same everywhere.
+  - HEVC, as iPhones record it, is converted to H.264 by the sender's app
+    before uploading (`convert.rs`), so no reader needs an HEVC decoder.
+    Nothing for HEVC is shipped: the computer's own decoder reads the
+    pictures, GStreamer on Linux (`convert_gst.rs`) and Media Foundation on
+    Windows (`convert_mf.rs`, with Windows' HEVC extension), and OpenH264
+    encodes them, upright and at most 1280 pixels on the longest side; the
+    AAC sound is copied over as it is. The tray shows "Converting to
+    H.264" with how far along it is. A video the computer can't read is
+    sent as it is and opens in the reader's player.
 - Home (`home_page.rs`), from Flaq's mark at the top of the rail: your
   direct messages from every server you're signed in to, newest first,
   friends online on any of them, and friend requests waiting; each a click
@@ -311,7 +327,10 @@ video channels, DM calls, screen share, stage channels, the soundboard), and
 Nitro, boosts, the shop, quests, Activities and server discovery. Not built
 yet, or different:
 
-- HEVC and WebM videos open in the computer's player.
+- An HEVC video plays in place only once converted, which the sender's
+  computer can do when it reads HEVC itself (GStreamer with an HEVC decoder
+  on Linux, Windows' HEVC extension); otherwise it opens in the reader's
+  player.
 - Each server keeps its own accounts, so a profile is the account on that
   server; a nickname shows in place of its name there.
 - Messages are sealed, so the server can't read them: link previews are
@@ -350,6 +369,7 @@ is checked under GNOME by hand.
 Cargo.toml                the repository's Rust workspace
 crates/flaq-core/         no UI: the API client, the socket, the encryption,
                           the keyring, message markup and outgoing mentions
+crates/flaq-vpx/          libvpx's VP8 and VP9 decoders, built from C (below)
 clients/desktop/          the GPUI app; assets/ holds Inter (static weights made
                           from Inter's variable font), Flaq's icons as SVG, and
                           the app icon
@@ -371,8 +391,20 @@ GNOME's own apps (libadwaita).
 
 ## Building
 
-Rust (stable) and, on Linux, the development packages for xkbcommon, xcb,
-Wayland, Vulkan, fontconfig and freetype.
+Rust (stable), a C compiler (for libvpx), and, on Linux, the development
+packages for xkbcommon, xcb, Wayland, Vulkan, fontconfig and freetype.
+
+`crates/flaq-vpx/libvpx/` is the part of libvpx 1.15.2 (the WebM Project's
+release tarball, SHA-256 `26fcd3db…b4636aa`) that its VP8 and VP9 decoders
+compile and include, with its LICENSE and PATENTS, found by building it
+with `configure --target=generic-gnu --disable-vp8-encoder
+--disable-vp9-encoder --disable-vp9-highbitdepth --enable-multithread
+--disable-postproc --disable-vp9-postproc` and reading the compiler's
+dependency files. `generated/` holds what configure wrote for that target,
+plain C with no assembly, so the same files build with GCC and MSVC;
+`build.rs` fills in what differs by system (threads, `inline`).
+`sources.txt` lists the files compiled. Replacing it with a newer release
+is the same steps again.
 
 From the repository's root:
 

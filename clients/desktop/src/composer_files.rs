@@ -1,9 +1,13 @@
 //! Files attached in the composer: chosen with the system's file chooser,
 //! each sealed and uploaded at once (flaq_core::uploads), waiting in a tray
 //! with its name, size and state until the message that carries them is
-//! sent. One that failed says why and can be taken out.
+//! sent. One that failed says why and can be taken out. A video others
+//! couldn't all play (HEVC) is converted to H.264 first (convert.rs).
 
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU8, Ordering};
+use std::time::Duration;
 
 use flaq_core::models::FileEntry;
 use gpui_kit::prelude::*;
@@ -16,6 +20,8 @@ use crate::ui::{clickable, icon};
 use crate::zoom::px;
 
 pub enum State {
+    /// Being converted to H.264: how far along, in percent.
+    Converting(Arc<AtomicU8>),
     Uploading,
     Ready(FileEntry),
     Failed(String),
@@ -123,17 +129,40 @@ impl Composer {
         cx.notify();
         let client = self.client.clone();
         cx.spawn(async move |this, cx| {
-            let done = io(async move {
-                let data = match source {
+            let read = io(async move {
+                match source {
                     Source::Path(path) => {
-                        tokio::fs::read(&path).await.map_err(|e| flaq_core::api::ApiError::new(e.to_string()))?
+                        tokio::fs::read(&path).await.map_err(|e| flaq_core::api::ApiError::new(e.to_string()))
                     }
-                    Source::Bytes(bytes) => bytes,
-                };
-                let facts = crate::media_facts::of(&data, &name).await;
-                flaq_core::uploads::upload_with(&client, data, &name, facts).await
+                    Source::Bytes(bytes) => Ok(bytes),
+                }
             })
             .await;
+            let done = match read {
+                Err(err) => Err(err),
+                Ok(data) => {
+                    let (data, name) = if crate::convert::wanted(&data, flaq_core::uploads::mime_of(&name)) {
+                        let progress = Arc::new(AtomicU8::new(0));
+                        let _ = this.update(cx, |this, cx| this.converting(key, progress.clone(), cx));
+                        let (data, name) = io(converted(data, name, progress)).await;
+                        let size = data.len() as u64;
+                        let _ = this.update(cx, |this, cx| {
+                            if let Some(u) = this.tray.iter_mut().find(|u| u.key == key) {
+                                (u.name, u.size, u.state) = (name.clone(), size, State::Uploading);
+                            }
+                            cx.notify();
+                        });
+                        (data, name)
+                    } else {
+                        (data, name)
+                    };
+                    io(async move {
+                        let facts = crate::media_facts::of(&data, &name).await;
+                        flaq_core::uploads::upload_with(&client, data, &name, facts).await
+                    })
+                    .await
+                }
+            };
             let _ = this.update(cx, |this, cx| {
                 if let Some(u) = this.tray.iter_mut().find(|u| u.key == key) {
                     u.state = match done {
@@ -147,6 +176,27 @@ impl Composer {
         })
         .detach();
         key
+    }
+
+    /// An upload being converted, redrawn as it goes.
+    fn converting(&mut self, key: u64, progress: Arc<AtomicU8>, cx: &mut Context<Self>) {
+        if let Some(u) = self.tray.iter_mut().find(|u| u.key == key) {
+            u.state = State::Converting(progress);
+        }
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(Duration::from_millis(250)).await;
+                let still = this.update(cx, |this, cx| {
+                    cx.notify();
+                    this.tray.iter().any(|u| u.key == key && matches!(u.state, State::Converting(_)))
+                });
+                if !matches!(still, Ok(true)) {
+                    return;
+                }
+            }
+        })
+        .detach();
     }
 
     /// A voice message uploaded: sent at once, on its own.
@@ -167,7 +217,7 @@ impl Composer {
         let mut out = Vec::new();
         for u in &self.tray {
             match &u.state {
-                State::Uploading => return None,
+                State::Converting(_) | State::Uploading => return None,
                 State::Ready(entry) => out.push(FileEntry { spoiler: u.spoiler, alt: u.alt.clone(), ..entry.clone() }),
                 State::Failed(_) => {}
             }
@@ -200,6 +250,9 @@ impl Composer {
         }
         let items = self.tray.iter().map(|u| {
             let (status, color) = match &u.state {
+                State::Converting(done) => {
+                    (tr!("Converting to H.264… {n}%", n = done.load(Ordering::Relaxed)), p.muted)
+                }
                 State::Uploading => (tr!("Uploading…"), p.muted),
                 State::Ready(_) => (size_text(u.size), p.muted),
                 State::Failed(why) => (why.clone(), p.danger),
@@ -253,5 +306,25 @@ impl Composer {
                 )
         });
         Some(div().flex().flex_wrap().gap(px(6.)).px(px(12.)).pb(px(6.)).children(items))
+    }
+}
+
+/// A video converted to H.264 (convert.rs), named .mp4; as it was if it
+/// can't be.
+async fn converted(data: Vec<u8>, name: String, progress: Arc<AtomicU8>) -> (Vec<u8>, String) {
+    let Ok(library) = crate::h264::library().await else { return (data, name) };
+    let data = Arc::new(data);
+    let source = data.clone();
+    let made = tokio::task::spawn_blocking(move || {
+        let tell = |done: f32| progress.store((done * 100.0) as u8, Ordering::Relaxed);
+        crate::convert::convert(&source, &library, &tell)
+    })
+    .await;
+    match made {
+        Ok(Ok(mp4)) => {
+            let stem = name.rsplit_once('.').map_or(name.as_str(), |(stem, _)| stem);
+            (mp4, format!("{stem}.mp4"))
+        }
+        _ => (Arc::try_unwrap(data).unwrap_or_else(|shared| (*shared).clone()), name),
     }
 }

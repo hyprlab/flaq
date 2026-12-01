@@ -233,7 +233,7 @@ pub fn files(ws: &Workspace, row: &Row, p: &Palette) -> Option<Div> {
     let items = files.iter().map(|f| {
         picture(ws, row, f).unwrap_or_else(|| match kind_of(&f.mime) {
             "audio" => ws.audio_card(f, p),
-            "video" if matches!(f.mime.as_str(), "video/mp4" | "video/quicktime") => ws.video_card(f, p),
+            "video" if crate::video::plays(&f.mime) => ws.video_card(f, p),
             _ => card(ws, f, p),
         })
     });

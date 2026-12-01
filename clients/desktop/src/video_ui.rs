@@ -3,7 +3,7 @@
 //! pictures as they decode (video.rs) with the sound (audio.rs) on the same
 //! clock; a bar to pause, jump along and see the time, and a button to open
 //! it in the computer's player. One plays at a time; a video this can't
-//! decode (not H.264) opens in the computer's player instead.
+//! decode (HEVC, say) opens in the computer's player instead.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -33,7 +33,8 @@ const SEGMENTS: usize = 40;
 pub struct Opened {
     clip: Arc<Clip>,
     sound: Option<Arc<Pcm>>,
-    library: PathBuf,
+    /// OpenH264's, fetched only for H.264.
+    library: Option<PathBuf>,
 }
 
 /// Videos opened (None while one is fetched), by file.
@@ -93,15 +94,16 @@ impl Workspace {
         let entry = f.clone();
         cx.spawn(async move |this, cx| {
             let got = io(async move {
-                let library = crate::h264::library().await?;
                 let bytes = download(&client, &entry).await.map_err(|e| e.message)?;
-                let opened = tokio::task::spawn_blocking(move || {
-                    let sound = audio::decode(bytes.clone(), "mp4").map(Arc::new);
-                    video::open(bytes).map(|clip| Opened { clip: Arc::new(clip), sound, library })
+                let ext = if entry.mime.contains("webm") || entry.mime.contains("matroska") { "webm" } else { "mp4" };
+                let (clip, sound) = tokio::task::spawn_blocking(move || {
+                    let sound = audio::decode(bytes.clone(), ext).map(Arc::new);
+                    video::open(bytes).map(|clip| (Arc::new(clip), sound))
                 })
                 .await
                 .map_err(|e| e.to_string())??;
-                Ok::<_, String>(opened)
+                let library = if clip.needs_h264() { Some(crate::h264::library().await?) } else { None };
+                Ok::<_, String>(Opened { clip, sound, library })
             })
             .await;
             let _ = this.update(cx, |this, cx| match got {
