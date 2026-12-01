@@ -52,7 +52,8 @@ impl Decoder {
         let (mut planes, mut strides, mut size) = ([std::ptr::null(); 3], [0 as c_int; 3], [0 as c_uint; 2]);
         // SAFETY: the decoder is open; the shim fills three planes, three
         // strides and two sizes, or returns 0.
-        let got = unsafe { flaq_vpx_next(self.0.as_ptr(), planes.as_mut_ptr(), strides.as_mut_ptr(), size.as_mut_ptr()) };
+        let got =
+            unsafe { flaq_vpx_next(self.0.as_ptr(), planes.as_mut_ptr(), strides.as_mut_ptr(), size.as_mut_ptr()) };
         if got == 0 || strides.iter().any(|s| *s <= 0) {
             return None;
         }

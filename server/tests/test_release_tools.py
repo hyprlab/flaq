@@ -2,6 +2,7 @@
 for which version, where the version lives, and which parts of the
 repository CI checks. They run in a throwaway repository here."""
 
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -91,8 +92,13 @@ def test_setting_the_version_keeps_every_file_in_step(repo):
     assert run(repo, "version.py", "get").stdout.strip() == "1.2.0"
     assert 'version = "1.2.0"' in (repo / "Cargo.toml").read_text(encoding="utf-8")
     lock = (repo / "Cargo.lock").read_text(encoding="utf-8")
-    for crate in ("flaq-desktop", "flaq-core", "flaq-gate", "flaq-connect", "flaq-relay"):
+    for crate in ("flaq-desktop", "flaq-core", "flaq-vpx", "flaq-gate", "flaq-connect", "flaq-relay"):
         assert f'name = "{crate}"\nversion = "1.2.0"' in lock
+    # Every crate of the workspace's own moves, and nothing from crates.io.
+    local = re.findall(r'^name = "[^"]+"\nversion = "([^"]+)"\n(?!source = )', lock, re.M)
+    assert len(local) >= 8 and set(local) == {"1.2.0"}
+    registry = re.compile(r"^name = .*\nversion = .*\nsource = .*$", re.M)
+    assert registry.findall(lock) == registry.findall((ROOT / "Cargo.lock").read_text(encoding="utf-8"))
     assert '<release version="1.2.0" date="2026-12-01"/>' in (repo / METAINFO).read_text(encoding="utf-8")
 
 
