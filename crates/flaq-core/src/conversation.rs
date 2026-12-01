@@ -23,6 +23,8 @@ pub enum Body {
         /// Which rules the text follows: 1, Flaq's first (markup.rs), or 2,
         /// Discord's (markdown.rs).
         fmt: u8,
+        /// A poll's question and answers.
+        poll: Option<PollText>,
     },
     /// A system line: "joined", "renamed the channel to #x".
     System(String),
@@ -47,6 +49,7 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
             me: payload["kind"] == "me",
             files: serde_json::from_value(payload["files"].clone()).unwrap_or_default(),
             fmt: payload["fmt"].as_u64().map_or(1, |f| f.min(2) as u8),
+            poll: serde_json::from_value(payload["poll"].clone()).ok(),
         },
         Err(_) => Body::Broken,
     }
@@ -92,6 +95,24 @@ pub struct Outgoing {
     pub files: Vec<FileEntry>,
     /// People it mentions beyond those its text names: a role's holders.
     pub mentions: Vec<i64>,
+    pub poll: Option<PollDraft>,
+}
+
+/// A poll's words, sealed in its message.
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, Deserialize)]
+#[serde(default)]
+pub struct PollText {
+    pub question: String,
+    pub answers: Vec<String>,
+}
+
+/// A new poll: its words, whether several answers may be chosen, and how
+/// many hours it runs (1, 4, 8, 24, 72 or 168).
+#[derive(Clone, Debug, Default)]
+pub struct PollDraft {
+    pub text: PollText,
+    pub multi: bool,
+    pub hours: i64,
 }
 
 /// The rules new messages' text follows: Discord's (markdown.rs).
@@ -109,12 +130,16 @@ pub(crate) async fn sealed(
     text: &str,
     files: &[FileEntry],
     fmt: u8,
+    poll: Option<&PollText>,
 ) -> ApiResult<Value> {
     let (epoch, keys) = keyring.send_key(conv_id).await?;
     let me = Sender { id: keyring.user_id, version: keyring.version, identity: keyring.identity() };
     let mut payload = json!({"text": text, "kind": "text", "files": files});
     if fmt >= 2 {
         payload["fmt"] = json!(fmt);
+    }
+    if let Some(poll) = poll {
+        payload["poll"] = json!(poll);
     }
     let cipher = seal(&payload, &keys, conv_id, epoch, &me);
     let (mentions, mention_all) = mentions_of(text);
@@ -134,7 +159,10 @@ async fn post_once(
     place: Place,
     local_id: &str,
 ) -> ApiResult<Message> {
-    let mut body = sealed(keyring, conv_id, &out.text, &out.files, FMT).await?;
+    let mut body = sealed(keyring, conv_id, &out.text, &out.files, FMT, out.poll.as_ref().map(|p| &p.text)).await?;
+    if let Some(poll) = &out.poll {
+        body["poll"] = json!({"answers": poll.text.answers.len(), "multi": poll.multi, "hours": poll.hours});
+    }
     body["thread_id"] = json!(place.thread);
     body["broadcast"] = json!(place.broadcast && place.thread.is_some());
     body["reply_to"] = json!(place.reply_to);
@@ -188,8 +216,18 @@ pub async fn edit(
     fmt: u8,
 ) -> ApiResult<()> {
     let text = normalize(typed, names);
-    let body = sealed(keyring, m.conversation_id, &text, files, fmt).await?;
+    let body = sealed(keyring, m.conversation_id, &text, files, fmt, None).await?;
     client.act(Method::PATCH, &format!("/api/v1/messages/{}", m.id), Some(&body)).await
+}
+
+/// Your vote on a poll: the answers chosen, or none to take it back.
+pub async fn vote(client: &Client, message_id: i64, answers: &[i64]) -> ApiResult<()> {
+    let body = json!({"answers": answers});
+    client.act(Method::PUT, &format!("/api/v1/messages/{message_id}/votes"), Some(&body)).await
+}
+
+pub async fn end_poll(client: &Client, message_id: i64) -> ApiResult<()> {
+    client.act(Method::POST, &format!("/api/v1/messages/{message_id}/poll/end"), None).await
 }
 
 /// Your own message, or any as an admin.

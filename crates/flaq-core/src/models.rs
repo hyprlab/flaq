@@ -214,6 +214,26 @@ pub struct Message {
     pub files: Vec<FileInfo>,
     /// A message that can start a thread: that thread; none for a reply.
     pub thread: Option<ThreadInfo>,
+    /// Its poll's shape and votes; the words are in the cipher.
+    pub poll: Option<PollInfo>,
+}
+
+/// A poll as the server keeps it (docs/API.md#messages).
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct PollInfo {
+    pub answers: i64,
+    pub multi: bool,
+    pub ends_at: Option<String>,
+    pub ended: bool,
+    pub votes: Vec<Vote>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Vote {
+    pub user_id: i64,
+    pub answer: i64,
 }
 
 /// A thread as Discord has them (docs/API.md#messages): its name, sealed by

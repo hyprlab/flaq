@@ -50,6 +50,12 @@ class Message(db.Model):
     thread_archived_at = db.Column(db.DateTime)
     thread_archive_after = db.Column(db.Integer, default=4320, nullable=False)
     tag_ids = db.Column(db.String(200), default="[]", nullable=False)
+    # A poll (polls.py): its question and answers are in the cipher; the
+    # server keeps how many answers there are, whether several may be
+    # chosen, and when it ends.
+    poll_answers = db.Column(db.Integer)
+    poll_multi = db.Column(db.Boolean, default=False, nullable=False)
+    poll_ends_at = db.Column(db.DateTime)
 
     reactions = db.relationship("Reaction", backref="message", cascade="all, delete-orphan", lazy="selectin")
     # Who the message calls on, as its app declared: what badges count while
@@ -140,3 +146,17 @@ class SearchToken(db.Model):
     )
     conversation_id = db.Column(db.Integer, nullable=False)
     token = db.Column(db.String(16), nullable=False)
+
+
+class PollVote(db.Model):
+    """One person's choice of one of a poll's answers, by its number."""
+
+    __tablename__ = "poll_votes"
+    __table_args__ = (db.UniqueConstraint("message_id", "user_id", "answer", name="uq_poll_vote"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    message_id = db.Column(
+        db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    answer = db.Column(db.Integer, nullable=False)

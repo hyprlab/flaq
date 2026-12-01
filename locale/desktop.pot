@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 00:05+0000\n"
+"POT-Creation-Date: 2026-12-01 00:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -214,7 +214,7 @@ msgstr ""
 
 #: clients/desktop/src/category_menu.rs:100 clients/desktop/src/category_menu.rs:102
 #: clients/desktop/src/message_dialogs.rs:113 clients/desktop/src/msgbar.rs:57
-#: clients/desktop/src/status_dialog.rs:189
+#: clients/desktop/src/status_dialog.rs:174
 msgid "Save"
 msgstr ""
 
@@ -236,7 +236,7 @@ msgstr ""
 
 #: clients/desktop/src/channel_perms.rs:97 clients/desktop/src/forum.rs:240
 #: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
-#: clients/desktop/src/messages.rs:97 clients/desktop/src/messages.rs:154
+#: clients/desktop/src/messages.rs:98 clients/desktop/src/messages.rs:155
 #: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:256
 msgid "Someone"
 msgstr ""
@@ -265,7 +265,7 @@ msgstr ""
 
 #: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/message_dialogs.rs:113
 #: clients/desktop/src/settings_server.rs:71 clients/desktop/src/settings_view.rs:42
-#: clients/desktop/src/status_dialog.rs:189
+#: clients/desktop/src/status_dialog.rs:174
 msgid "Saving…"
 msgstr ""
 
@@ -316,7 +316,7 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: clients/desktop/src/composer.rs:265
+#: clients/desktop/src/composer.rs:264
 msgid "Also send to the conversation"
 msgstr ""
 
@@ -626,13 +626,13 @@ msgstr ""
 msgid "Set a status…"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:127 clients/desktop/src/status_dialog.rs:26
-#: clients/desktop/src/status_dialog.rs:35
+#: clients/desktop/src/me_menu.rs:127 clients/desktop/src/status_dialog.rs:24
+#: clients/desktop/src/status_dialog.rs:33
 msgid "30 minutes"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:128 clients/desktop/src/status_dialog.rs:25
-#: clients/desktop/src/status_dialog.rs:36
+#: clients/desktop/src/me_menu.rs:128 clients/desktop/src/polls_ui.rs:30
+#: clients/desktop/src/status_dialog.rs:23 clients/desktop/src/status_dialog.rs:34
 msgid "1 hour"
 msgstr ""
 
@@ -701,7 +701,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:343
+#: clients/desktop/src/workspace.rs:346
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -719,7 +719,7 @@ msgid "A message needs some text. To remove it, delete it instead."
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/message_dialogs.rs:181
-#: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/status_dialog.rs:211
+#: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/status_dialog.rs:196
 msgid "Cancel"
 msgstr ""
 
@@ -753,23 +753,23 @@ msgstr ""
 msgid "Save {name} to Downloads"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:88
+#: clients/desktop/src/messages.rs:89
 msgid "This message will appear when another member's app is online to share its key."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:90
+#: clients/desktop/src/messages.rs:91
 msgid "This message could not be verified, so it is not shown."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:91
+#: clients/desktop/src/messages.rs:92
 msgid "This message was deleted."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:165
+#: clients/desktop/src/messages.rs:166
 msgid "(edited)"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:225
+#: clients/desktop/src/messages.rs:227
 #, python-brace-format
 msgid "{n} reply"
 msgid_plural "{n} replies"
@@ -849,31 +849,31 @@ msgstr ""
 msgid "Give the channel a name."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:119
+#: clients/desktop/src/new_channel.rs:109
 msgid "Private"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:124
+#: clients/desktop/src/new_channel.rs:114
 msgid "Only the people added can find it and read it."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:160
+#: clients/desktop/src/new_channel.rs:150
 msgid "Creating…"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:160
+#: clients/desktop/src/new_channel.rs:150
 msgid "Create channel"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:166 clients/desktop/src/settings_emoji.rs:124
+#: clients/desktop/src/new_channel.rs:156 clients/desktop/src/settings_emoji.rs:124
 msgid "Name"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:167
+#: clients/desktop/src/new_channel.rs:157
 msgid "Purpose"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:184 clients/desktop/src/views.rs:228
+#: clients/desktop/src/new_channel.rs:174 clients/desktop/src/views.rs:228
 msgid "New channel"
 msgstr ""
 
@@ -933,6 +933,105 @@ msgstr ""
 
 #: clients/desktop/src/pane.rs:250
 msgid "You don't have permission to post in this channel."
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:31 clients/desktop/src/status_dialog.rs:25
+#: clients/desktop/src/status_dialog.rs:35
+msgid "4 hours"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:32
+msgid "8 hours"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:33
+msgid "1 day"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:34
+msgid "3 days"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:35
+msgid "1 week"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:56
+msgid "What do you want to ask?"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:58 clients/desktop/src/polls_ui.rs:97
+msgid "Type your answer"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:68
+msgid "Ask a question and give at least one answer."
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:96
+msgid "Add another answer"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:116
+msgid "Question"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:117
+msgid "Answers"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:120
+msgid "Duration"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:125
+msgid "Allow multiple answers"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:135
+msgid "Post"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:139
+msgid "Create a poll"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:232 clients/desktop/src/polls_ui.rs:283
+#, python-brace-format
+msgid "{n} vote"
+msgid_plural "{n} votes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/polls_ui.rs:241
+msgid "Poll closed"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:246
+#, python-brace-format
+msgid "{n}d left"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:247
+#, python-brace-format
+msgid "{n}h left"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:248
+#, python-brace-format
+msgid "{n}m left"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:266
+msgid "End poll now"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:276
+msgid "Choose any answers"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:276
+msgid "Choose one answer"
 msgstr ""
 
 #: clients/desktop/src/popover.rs:153
@@ -1715,61 +1814,57 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:25
+#: clients/desktop/src/status_dialog.rs:23
 msgid "Having a meal"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:26
+#: clients/desktop/src/status_dialog.rs:24
 msgid "On the road"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:27
+#: clients/desktop/src/status_dialog.rs:25
 msgid "Gaming"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:27 clients/desktop/src/status_dialog.rs:37
-msgid "4 hours"
-msgstr ""
-
-#: clients/desktop/src/status_dialog.rs:28
+#: clients/desktop/src/status_dialog.rs:26
 msgid "Under the weather"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:28 clients/desktop/src/status_dialog.rs:38
+#: clients/desktop/src/status_dialog.rs:26 clients/desktop/src/status_dialog.rs:36
 #: clients/desktop/src/time.rs:23
 msgid "Today"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:29
+#: clients/desktop/src/status_dialog.rs:27
 msgid "On vacation"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:29 clients/desktop/src/status_dialog.rs:34
+#: clients/desktop/src/status_dialog.rs:27 clients/desktop/src/status_dialog.rs:32
 msgid "Do not clear"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:39
+#: clients/desktop/src/status_dialog.rs:37
 msgid "This week"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:70
+#: clients/desktop/src/status_dialog.rs:68
 msgid "What's your status?"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:86
+#: clients/desktop/src/status_dialog.rs:84
 #, python-brace-format
 msgid "Until {time}"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:155
+#: clients/desktop/src/status_dialog.rs:153
 msgid "For example"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:182
+#: clients/desktop/src/status_dialog.rs:168
 msgid "Clear after"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:230
+#: clients/desktop/src/status_dialog.rs:215
 msgid "Set a status"
 msgstr ""
 
@@ -1999,7 +2094,7 @@ msgstr ""
 msgid "Several people are typing..."
 msgstr ""
 
-#: clients/desktop/src/ui.rs:79
+#: clients/desktop/src/ui.rs:81
 msgid "Not in the desktop app yet"
 msgstr ""
 
@@ -2160,20 +2255,20 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:153
+#: clients/desktop/src/workspace.rs:156
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:368
+#: clients/desktop/src/workspace.rs:371
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:370
+#: clients/desktop/src/workspace.rs:373
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:372
+#: clients/desktop/src/workspace.rs:375
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""

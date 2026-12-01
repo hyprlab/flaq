@@ -49,6 +49,7 @@ mod palette;
 mod pane;
 mod perms;
 mod pictures;
+mod polls_ui;
 mod popover;
 mod reactions;
 mod replies;

@@ -201,6 +201,9 @@ def post(conv: Conversation, author: Membership, data: dict) -> Message:
 
     if root is None and conv.channel_type in threads.FORUMS:
         threads.start_post(msg, conv, data)
+    from . import polls
+
+    polls.start(msg, data.get("poll"))
     if root is not None:
         _after_reply(msg, root, mentioned)
         threads.reopened(root)

@@ -4,7 +4,9 @@ use flaq_core::models::User;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Div, Entity, FontWeight, Hsla, Pixels, SharedString, Stateful, Svg, div, hsla, img, px, svg};
+use gpui_kit::{
+    App, Div, ElementId, Entity, FontWeight, Hsla, Pixels, SharedString, Stateful, Svg, div, hsla, img, px, svg,
+};
 
 use crate::palette::Palette;
 
@@ -92,7 +94,42 @@ pub fn field(p: &Palette, label: impl Into<SharedString>, input: &Entity<InputSt
                 .text_color(p.muted)
                 .child(label.into().to_uppercase()),
         )
-        .child(Input::new(input).h(px(45.)).bg(p.field).rounded(px(10.)).text_size(px(15.)))
+        .child(text_box(p, input))
+}
+
+/// A text box with no label above it.
+pub fn text_box(p: &Palette, input: &Entity<InputState>) -> Input {
+    Input::new(input).h(px(45.)).bg(p.field).rounded(px(10.)).text_size(px(15.))
+}
+
+/// A check box, ticked when on: square, or round for one choice of several.
+pub fn tick_box(p: &Palette, on: bool, size: f32, round: bool) -> Div {
+    div()
+        .size(px(size))
+        .flex_none()
+        .rounded(if round { px(size / 2.) } else { px(size * 0.28) })
+        .border_1()
+        .border_color(if on { p.accent } else { p.line_strong })
+        .when(on, |d| d.bg(p.accent_fill))
+        .flex()
+        .items_center()
+        .justify_center()
+        .when(on, |d| d.child(icon("tick", size * 0.72, p.accent_ink)))
+}
+
+/// One of a row of choices, outlined in the accent when chosen.
+pub fn chip(p: &Palette, id: impl Into<ElementId>, chosen: bool, text: impl Into<SharedString>) -> Stateful<Div> {
+    clickable(div().id(id), p.hover)
+        .px(px(12.))
+        .py(px(6.))
+        .rounded(px(9.))
+        .border_1()
+        .border_color(if chosen { p.accent } else { p.line })
+        .when(chosen, |d| d.bg(p.selected))
+        .text_size(px(13.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .text_color(if chosen { p.ink } else { p.muted })
+        .child(text.into())
 }
 
 /// The accent button, dimmed while it works.

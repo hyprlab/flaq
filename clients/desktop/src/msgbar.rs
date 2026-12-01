@@ -73,7 +73,8 @@ fn actions(ws: &Workspace, row: &Row, in_thread: bool) -> Vec<Action> {
     if readable {
         out.push(Action::React);
     }
-    if mine && readable {
+    // As in Discord, a poll isn't edited.
+    if mine && readable && m.poll.is_none() {
         out.push(Action::Edit);
     }
     if readable && !in_thread {

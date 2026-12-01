@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 23:54+0000\n"
+"POT-Creation-Date: 2026-12-01 00:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -873,15 +873,15 @@ msgstr ""
 msgid "Mentions must be people."
 msgstr ""
 
-#: server/flaq/messaging.py:248
+#: server/flaq/messaging.py:251
 msgid "You can only edit your own messages."
 msgstr ""
 
-#: server/flaq/messaging.py:250
+#: server/flaq/messaging.py:253
 msgid "That message was deleted."
 msgstr ""
 
-#: server/flaq/messaging.py:264
+#: server/flaq/messaging.py:267
 msgid "You can only delete your own messages."
 msgstr ""
 
@@ -939,6 +939,39 @@ msgid "Paused for %(n)s minute."
 msgid_plural "Paused for %(n)s minutes."
 msgstr[0] ""
 msgstr[1] ""
+
+#: server/flaq/polls.py:31
+msgid "That poll could not be read."
+msgstr ""
+
+#: server/flaq/polls.py:34
+#, python-format
+msgid "A poll has from 1 to %(n)d answers."
+msgstr ""
+
+#: server/flaq/polls.py:36
+msgid "A poll runs for an hour, 4 or 8 hours, a day, 3 days or a week."
+msgstr ""
+
+#: server/flaq/polls.py:58
+msgid "That message has no poll."
+msgstr ""
+
+#: server/flaq/polls.py:68
+msgid "This poll has ended."
+msgstr ""
+
+#: server/flaq/polls.py:71
+msgid "Choose one of the poll's answers."
+msgstr ""
+
+#: server/flaq/polls.py:73
+msgid "This poll takes one answer."
+msgstr ""
+
+#: server/flaq/polls.py:89
+msgid "Only whoever made the poll can end it."
+msgstr ""
 
 #: server/flaq/roles.py:55 server/flaq/roles.py:224
 msgid "You need Manage Roles to do that."

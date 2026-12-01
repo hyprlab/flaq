@@ -17,7 +17,7 @@ from .conversations import (
 )
 from .files import File
 from .invites import Invite
-from .messages import Mention, Message, Reaction, SavedItem, SearchToken, ThreadFollow
+from .messages import Mention, Message, PollVote, Reaction, SavedItem, SearchToken, ThreadFollow
 from .roles import MemberRole, Overwrite, Role
 from .users import HANDLE_RE, ApiToken, CustomEmoji, KnownHome, User, UserKey
 
@@ -39,6 +39,7 @@ __all__ = [
     "Mention",
     "Message",
     "Overwrite",
+    "PollVote",
     "Reaction",
     "Role",
     "SavedItem",

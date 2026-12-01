@@ -58,6 +58,10 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - Inline replies (`replies.rs`): Reply quotes the message above the
   composer, with Discord's mention toggle; a reply shows what it answers
   above it, jumping there on a click.
+- Polls (`polls_ui.rs`): the composer's poll button opens Create a poll
+  (a question, up to ten answers, a duration, multiple answers); the
+  message draws it with each answer's share once you have voted or it has
+  ended, a click votes or changes the vote, and its author can end it.
 - Threads (`thread.rs`, `threads_ui.rs`): a pane beside the conversation
   with the first message and every reply, opened from the card under the
   message that starts one or from its menu (Create Thread asks for a name);

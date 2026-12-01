@@ -162,4 +162,11 @@ def migrate(app: Flask) -> None:
         db.session.execute(text(f"ALTER TABLE messages ADD COLUMN {column}"))
         db.session.commit()
         app.logger.info("migrated: added messages.reply_to")
+
+    # 1.1: polls.
+    if "poll_answers" not in columns("messages"):
+        for column in ("poll_answers INTEGER", "poll_multi BOOLEAN NOT NULL DEFAULT FALSE", "poll_ends_at TIMESTAMP"):
+            db.session.execute(text(f"ALTER TABLE messages ADD COLUMN {column}"))
+        db.session.commit()
+        app.logger.info("migrated: added polls")
     # fmt: on

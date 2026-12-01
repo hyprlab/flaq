@@ -16,7 +16,7 @@ use gpui_kit::{
     Task, WeakEntity, Window,
 };
 
-use crate::composer::{Composer, EditLast, PickEmoji, Refused, Submit, Typed};
+use crate::composer::{Composer, EditLast, PickEmoji, PickPoll, Refused, Submit, Typed};
 use crate::dialog::DialogEvent;
 use crate::io::io;
 use crate::lists_view::Listed;
@@ -138,6 +138,9 @@ impl Workspace {
             this.edit_last(window, cx);
         });
         edit_last.detach();
+        let poll = cx
+            .subscribe_in(&composer, window, |this: &mut Self, _, _: &PickPoll, window, cx| this.open_poll(window, cx));
+        poll.detach();
         let suggest = [&composer, &thread_composer].map(|c| {
             cx.subscribe(c, |this: &mut Self, c, ev: &crate::composer_suggest::Suggest, cx| {
                 let list = ev.0.as_ref().map(|(kind, q)| this.suggestions(*kind, q)).unwrap_or_default();

@@ -60,6 +60,7 @@ fn has_spoiler(blocks: &[flaq_core::markup::Block]) -> bool {
 pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
     let p = palette(cx);
     match &row.body {
+        Body::Text { poll: Some(_), .. } => div(),
         Body::Text { me, .. } => {
             let revealed = ws.revealed.contains(&row.m.id);
             let names = Names {
@@ -164,6 +165,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         .when(m.edited_at.is_some() && !m.deleted, |d| {
             d.child(div().text_size(px(12.)).text_color(p.faint).child(tr!("(edited)")))
         })
+        .children(crate::polls_ui::poll_card(ws, row, &p))
         .children(crate::message_files::files(ws, row, &p))
         .children(crate::reactions::chips(ws, m, &p, cx))
         .when(starts_thread(ws, m) && !in_thread, |d| d.child(crate::threads_ui::thread_chip(ws, row, &p, cx)));

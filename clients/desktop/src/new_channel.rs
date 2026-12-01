@@ -89,17 +89,7 @@ impl NewChannel {
     }
 
     fn privacy(&self, p: &Palette, cx: &mut Context<Self>) -> impl IntoElement {
-        let box_ = div()
-            .size(px(18.))
-            .flex_none()
-            .rounded(px(5.))
-            .border_1()
-            .border_color(if self.private { p.accent } else { p.line_strong })
-            .when(self.private, |d| d.bg(p.accent_fill))
-            .flex()
-            .items_center()
-            .justify_center()
-            .when(self.private, |d| d.child(icon("tick", 13., p.accent_ink)));
+        let box_ = crate::ui::tick_box(p, self.private, 18., false);
         clickable(div().id("private"), p.hover)
             .flex()
             .items_start()

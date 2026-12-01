@@ -21,6 +21,7 @@ here.
 | --- | --- |
 | Message text, edits included | Who is in which conversation, who wrote when, thread structure |
 | Threads' names and forum posts' titles | Whether a thread is archived; a forum's tags and which a post has |
+| A poll's question and answers | How many answers a poll has, when it ends, and who voted for which number |
 | File contents, names, types, image previews and dimensions | A file's size and kind (image, video, audio, file) |
 | Search terms (a blind index the server can't reverse) | Who a message mentions, so it can badge and notify them |
 | Each person's private keys (a backup sealed by their password) | Reactions, pins, saves, read positions |
@@ -144,7 +145,7 @@ sign-in.
 ## Messages
 
 ```
-payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries], "fmt": 2}
+payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries], "fmt": 2, "poll": {"question", "answers": [...]}}
 aad     = "flaq/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
 ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
 sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)

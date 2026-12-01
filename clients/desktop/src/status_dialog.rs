@@ -6,11 +6,9 @@
 use chrono::{Datelike, Duration, Local, NaiveTime};
 use flaq_core::api::Client;
 use flaq_core::models::{Status, UserReply};
-use gpui_kit::component::input::{Input, InputEvent, InputState};
+use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{
-    App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Subscription, Window, div, px,
-};
+use gpui_kit::{App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Subscription, Window, div, px};
 use serde_json::json;
 
 use crate::dialog::{frame, keep_focus};
@@ -18,7 +16,7 @@ use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::settings::SettingsEvent;
 use crate::time;
-use crate::ui::{clickable, ghost, label, primary_button};
+use crate::ui::{chip, clickable, ghost, label, primary_button, text_box};
 
 /// The emoji, the status (marked with tr_noop!), when it clears, and that said (marked).
 const PRESETS: [(&str, &str, &str, &str); 5] = [
@@ -158,22 +156,10 @@ impl StatusDialog {
     fn clears(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         let keep = self.keep.as_ref().map(|(_, text)| ("keep", text.clone()));
         let choices = keep.into_iter().chain(CLEARS.iter().map(|(v, t)| (*v, tr_dyn!(t)))).map(|(value, text)| {
-            let chosen = self.clear == value;
-            clickable(div().id(value), p.hover)
-                .px(px(12.))
-                .py(px(6.))
-                .rounded(px(9.))
-                .border_1()
-                .border_color(if chosen { p.accent } else { p.line })
-                .when(chosen, |d| d.bg(p.selected))
-                .text_size(px(13.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(if chosen { p.ink } else { p.muted })
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.clear = value;
-                    cx.notify();
-                }))
-                .child(text)
+            chip(p, value, self.clear == value, text).on_click(cx.listener(move |this, _, _, cx| {
+                this.clear = value;
+                cx.notify();
+            }))
         });
         div()
             .flex()
@@ -184,8 +170,7 @@ impl StatusDialog {
     }
 
     fn body(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let field =
-            |input: &Entity<InputState>| Input::new(input).h(px(45.)).bg(p.field).rounded(px(10.)).text_size(px(15.));
+        let field = |input: &Entity<InputState>| text_box(p, input);
         let saving = if self.busy { tr!("Saving…") } else { tr!("Save") };
         div()
             .flex()

@@ -211,8 +211,12 @@ to word in its reader's language: `{"type": "joined"}`, `left`, `removed`,
 `created_at`,
 `edited_at`, `deleted`, `reply_count`, `last_reply_at`, `reply_user_ids`,
 `pinned`, `pinned_by`, `reactions` `[{emoji, count, user_ids}]`, `files`
-`[file]`, `reply_to` (the message an inline reply answers, or null) and
-`thread` (see Conversations). The text, its `me` kind, and each file's name, type, key and
+`[file]`, `reply_to` (the message an inline reply answers, or null),
+`thread` (see Conversations) and `poll`: `{answers, multi, ends_at, ended,
+votes: [{user_id, answer}]}` or null. A new message carries a poll as
+`poll: {answers, multi, hours}` beside its cipher (1 to 10 answers; 1, 4, 8,
+24, 72 or 168 hours), its question and answers sealed in the payload's
+`poll: {question, answers: [text]}`. The text, its `me` kind, and each file's name, type, key and
 preview are inside `cipher`.
 
 **Cipher**: `{v: 1, epoch, kv, iv, ct, sig}`, made and opened as in
@@ -283,6 +287,8 @@ null.
 | `POST /api/v1/messages/<id>/follow` | `{following}` |
 | `POST`, `DELETE /api/v1/messages/<id>/reactions` | `{emoji}`: the character, or `:name:` for a custom one |
 | `POST`, `DELETE /api/v1/messages/<id>/pin` | |
+| `PUT /api/v1/messages/<id>/votes` | `{answers: [numbers]}`: your vote on its poll, replacing any before; `[]` takes it back; one answer unless the poll takes several |
+| `POST /api/v1/messages/<id>/poll/end` | Ends its poll: its author, or Manage Messages |
 | `POST /api/v1/messages/<id>/thread` | `{cipher, archive_after}`: names the thread it starts, sealed with `kind: "thread"` ([ENCRYPTION.md](ENCRYPTION.md#messages)); whoever named it, the owner or an admin renames it |
 | `PATCH /api/v1/messages/<id>/thread` | `{archived, archive_after, tag_ids}`: `archive_after` is 60, 1440, 4320 or 10080 minutes without a reply; a reply undoes archiving |
 | `POST`, `DELETE /api/v1/messages/<id>/save` | |

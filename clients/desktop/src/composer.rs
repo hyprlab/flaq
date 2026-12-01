@@ -30,6 +30,9 @@ pub struct Refused(pub String);
 /// Up in an empty composer: edit your last message.
 pub struct EditLast;
 
+/// The poll button: the workspace opens the poll dialog.
+pub struct PickPoll;
+
 pub struct Composer {
     pub client: Client,
     pub(crate) input: Entity<TextareaState>,
@@ -54,6 +57,7 @@ impl EventEmitter<Typed> for Composer {}
 impl EventEmitter<Refused> for Composer {}
 impl EventEmitter<crate::composer_suggest::Suggest> for Composer {}
 impl EventEmitter<EditLast> for Composer {}
+impl EventEmitter<PickPoll> for Composer {}
 
 impl Composer {
     pub fn new(client: Client, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -121,7 +125,7 @@ impl Composer {
         if self.broadcast.is_some() {
             self.broadcast = Some(false);
         }
-        cx.emit(Submit(Outgoing { text, files, mentions: Vec::new() }, broadcast));
+        cx.emit(Submit(Outgoing { text, files, ..Outgoing::default() }, broadcast));
     }
 
     /// Puts an emoji, or any text, where the cursor is.
@@ -232,7 +236,13 @@ impl Render for Composer {
                     .child(
                         tool(&p, clickable(div().id("emoji"), p.hover), "emoji")
                             .on_click(cx.listener(|_, _, _, cx| cx.emit(PickEmoji))),
-                    ),
+                    )
+                    .when(self.broadcast.is_none(), |d| {
+                        d.child(
+                            tool(&p, clickable(div().id("poll"), p.hover), "poll")
+                                .on_click(cx.listener(|_, _, _, cx| cx.emit(PickPoll))),
+                        )
+                    }),
             )
             .child(send);
         let also = self.broadcast.map(|on| {
@@ -250,18 +260,7 @@ impl Render for Composer {
                     this.broadcast = this.broadcast.map(|on| !on);
                     cx.notify();
                 }))
-                .child(
-                    div()
-                        .size(px(16.))
-                        .rounded(px(4.))
-                        .border_1()
-                        .border_color(if on { p.accent } else { p.line_strong })
-                        .when(on, |d| d.bg(p.accent_fill))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .when(on, |d| d.child(icon("tick", 12., p.accent_ink))),
-                )
+                .child(crate::ui::tick_box(&p, on, 16., false))
                 .child(tr!("Also send to the conversation"))
         });
         let suggestions = self.render_suggestions(&p, cx);

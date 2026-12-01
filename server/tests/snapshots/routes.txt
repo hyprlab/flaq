@@ -137,3 +137,5 @@
 /api/v1/users/<int:user_id>/roles PUT roles.assign
 /api/v1/conversations/<int:conv_id>/overwrites PUT roles.channel_overwrites
 /api/v1/categories/<int:category_id>/overwrites PUT roles.category_overwrites
+/api/v1/messages/<int:msg_id>/votes PUT polls.vote
+/api/v1/messages/<int:msg_id>/poll/end POST polls.end

@@ -166,7 +166,14 @@ def message_json(m: Message) -> dict:
         "reactions": [] if deleted else reactions_json(m),
         "files": [] if deleted else [file_json(f) for f in m.files],
         "thread": thread_json(m),
+        "poll": None if deleted else _poll(m),
     }
+
+
+def _poll(m: Message) -> dict | None:
+    from .polls import poll_json
+
+    return poll_json(m)
 
 
 def thread_json(m: Message) -> dict | None:
