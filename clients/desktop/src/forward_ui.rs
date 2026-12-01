@@ -116,7 +116,7 @@ impl Render for ForwardDialog {
                     .child(div().flex_1().child(text_box(&p, &self.comment)))
                     .child(send),
             );
-        frame(&p, tr!("Forward"), &self.focus, closer(cx), body)
+        frame(tr!("Forward"), &self.focus, closer(cx), body)
     }
 }
 

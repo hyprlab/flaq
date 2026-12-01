@@ -134,7 +134,7 @@ impl Render for GifPicker {
             .child(div().text_size(px(12.)).text_color(p.faint).child(tr!(
                 "Powered by KLIPY. Searches go through your server to KLIPY and are not encrypted; a GIF you send is."
             )));
-        frame(&p, tr!("GIFs"), &self.focus, closer(cx), body)
+        frame(tr!("GIFs"), &self.focus, closer(cx), body)
     }
 }
 

@@ -203,6 +203,6 @@ impl Render for EmojiPicker {
             .children(quick)
             .children(empty)
             .child(grid);
-        frame(&p, self.title.clone(), &self.focus, close, body)
+        frame(self.title.clone(), &self.focus, close, body)
     }
 }

@@ -158,7 +158,7 @@ impl Render for NameDialog {
                 primary_button(&p, "name-done", button, false).on_click(cx.listener(|this, _, _, cx| this.done(cx))),
             ),
         );
-        frame(&p, title, &self.focus, closer(cx), body)
+        frame(title, &self.focus, closer(cx), body)
     }
 }
 

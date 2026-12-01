@@ -136,7 +136,7 @@ impl Render for PollDialog {
                         .on_click(cx.listener(|this, _, _, cx| this.post(cx))),
                 ),
             );
-        frame(&p, tr!("Create a poll"), &self.focus, closer(cx), body)
+        frame(tr!("Create a poll"), &self.focus, closer(cx), body)
     }
 }
 

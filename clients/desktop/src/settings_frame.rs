@@ -1,15 +1,14 @@
 //! The settings dialog's frame, shared by the app's settings
 //! (the rail's Flaq mark, app_settings.rs) and a server's (the sidebar's gear,
 //! settings_view.rs): a rail of sections on the left, the chosen one's pane
-//! beside it, over everything it belongs to.
+//! beside it, on a sheet over the main area (dialog.rs).
 
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Div, FocusHandle, FontWeight, SharedString, Stateful, Window, div, relative};
+use gpui_kit::{App, Div, FocusHandle, FontWeight, SharedString, Stateful, Window, div};
 
-use crate::dialog::{on_escape, scrim};
+use crate::dialog::Sheet;
 use crate::palette::Palette;
-use crate::sidebar::iconbtn;
-use crate::ui::{clickable, icon};
+use crate::ui::icon;
 use crate::zoom::px;
 
 pub fn hint(p: &Palette, text: impl Into<SharedString>) -> Div {
@@ -45,8 +44,6 @@ pub fn rail(p: &Palette, title: String, subtitle: Option<String>) -> Div {
         .gap(px(2.))
         .p(px(16.))
         .bg(p.panel)
-        .rounded_tl(px(18.))
-        .rounded_bl(px(18.))
         .border_r_1()
         .border_color(p.line)
         .child(
@@ -68,53 +65,16 @@ pub struct Pane {
     pub body: Div,
 }
 
-/// The whole dialog: `rail` and `pane`. The close button and Escape call `close`.
+/// The whole window: `rail` and `pane`. The close button and Escape call `close`.
 pub fn card(
     p: &Palette,
     id: &'static str,
     rail: Div,
     pane: Pane,
     focus: &FocusHandle,
-    close: impl Fn(&mut Window, &mut App) + Clone + 'static,
-) -> Stateful<Div> {
+    close: impl Fn(&mut Window, &mut App) + 'static,
+) -> Sheet {
     let Pane { title, error, body } = pane;
-    let button = close.clone();
-    let head = div()
-        .flex()
-        .items_center()
-        .justify_between()
-        .h(px(58.))
-        .px(px(20.))
-        .border_b_1()
-        .border_color(p.line)
-        .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).child(title))
-        .child(
-            clickable(iconbtn(p, "settings-close", "close", 20.), p.hover)
-                .on_click(move |_, window, cx| button(window, cx)),
-        );
     let error = error.map(|e| div().pb(px(12.)).text_size(px(13.5)).text_color(p.danger).child(e));
-    let pane = div()
-        .id("settings-body")
-        .flex_1()
-        .min_h_0()
-        .overflow_y_scroll()
-        .px(px(28.))
-        .py(px(22.))
-        .children(error)
-        .child(body);
-    let card = div()
-        .w(px(880.))
-        .h(px(620.))
-        .max_w(relative(0.94))
-        .max_h(relative(0.92))
-        .flex()
-        .rounded(px(18.))
-        .overflow_hidden()
-        .bg(p.surface)
-        .text_color(p.ink)
-        .border_1()
-        .border_color(p.line)
-        .child(rail)
-        .child(div().flex().flex_col().flex_1().min_w_0().child(head).child(pane));
-    scrim(id).child(on_escape(card, focus, close))
+    Sheet::new(id, title, focus, close, div().w_full().children(error).child(body)).rail(rail)
 }

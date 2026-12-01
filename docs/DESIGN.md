@@ -78,14 +78,14 @@ Long-form text uses `.prose` at 16.5px and 1.72.
 | Icon buttons | Square, for a toolbar or a row's actions |
 | Fields | A label over the input, a hint under it, an error in a sentence |
 | Chips and counts | Small labels, mention counts in the accent, unread counts in grey |
-| The server rail | The servers signed in to, like Discord's (`servers.rs`): a face each, a pill for the one on screen, a dot for unread |
+| The server rail | The servers signed in to, like Discord's (`servers.rs`): a face each, a pill for the one on screen, a dot for unread; under the pointer a place's name shows beside it at once, and a right click opens its menu there, both pointing at it with the same arrow (`rail_pop.rs`) |
 | The sidebar | The server's name, channels, direct messages and views; the head and foot stay pinned, only the middle scrolls |
 | Sidebar rows | The chosen one gets the `selected` pill and a short rounded accent bar against its left edge |
 | Avatars | A rounded square; initials on a hue from the id when there is no picture, and a presence dot |
 | Messages | Grouped under their author's first, highlighted when they name you; a day divider and a "New" line |
 | The composer | Writing a message, with `@` and `#` completion |
-| Dialogs | Over a scrim, closed with Escape or a click outside |
-| Settings | A rail of sections beside the chosen one, in one frame for the app's settings and a server's |
+| Dialogs | In the browser, over a scrim, closed with Escape or a click outside. In the desktop app, a sheet filling the area beside the server rail, dimming nothing, under a bar with the title, a close button and the window controls; closed with Escape (`dialog.rs`) |
+| Settings | A rail of sections beside the chosen one, on the same sheet for the app's settings and a server's |
 | Toasts | A confirmation or an error, with an optional action such as Undo |
 | Card pages | The browser's setup, public page, sign-in and errors |
 

@@ -155,7 +155,7 @@ impl Render for Switcher {
             }))
             .child(field(&p, tr!("Go to"), &self.query))
             .child(div().flex().flex_col().gap(px(2.)).children(rows).children(empty));
-        frame(&p, tr!("Switch conversations"), &self.focus, closer(cx), body)
+        frame(tr!("Switch conversations"), &self.focus, closer(cx), body)
     }
 }
 
@@ -221,7 +221,7 @@ impl Render for Shortcuts {
                 .child(div().flex_1().min_w_0().text_size(px(14.)).text_color(p.ink).child(what))
                 .child(keys(&p, k))
         });
-        frame(&p, tr!("Keyboard shortcuts"), &self.focus, closer(cx), div().flex().flex_col().children(rows))
+        frame(tr!("Keyboard shortcuts"), &self.focus, closer(cx), div().flex().flex_col().children(rows))
     }
 }
 

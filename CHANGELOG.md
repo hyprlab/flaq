@@ -104,6 +104,8 @@ version. The format follows
 
 ### Changed
 
+- Desktop app: settings and every other window open across the whole area beside the server rail instead of floating over a dimmed app; the rail and the window controls stay as they are
+- Desktop app: a server's name shows beside it on the rail the moment the pointer is over it, and its right-click menu opens in the same place, pointing at it
 - Everyone is in every channel they may see, as in Discord, with nothing unread to start; leaving a channel hides it from the sidebar until it is joined again. Server admins don't see a private channel they aren't let into
 - Desktop app: a message goes out without waiting for its link previews, which follow a moment later, sealed apart; removing a preview no longer marks the message edited
 - Webhooks' messages are sealed by the server the moment they arrive, for the channel's members, and nothing of them is kept in plain; the first member's app to open one seals it again as a message of its own, and the app says who did
@@ -115,6 +117,7 @@ version. The format follows
 
 ### Fixed
 
+- Desktop app: a right click on a server in the rail no longer opens the window's own menu under the server's
 - A server upgraded from 1.0.0-beta.7 or earlier sets up roles and private channels again; the upgrade could skip them after a failed start
 - Desktop app for Windows: emoji show, drawn as pictures that look the same as on Linux
 - Desktop app: a file someone shared is saved under a name every system accepts, so its name can never place it outside Downloads

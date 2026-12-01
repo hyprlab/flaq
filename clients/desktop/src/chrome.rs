@@ -76,11 +76,13 @@ pub fn drag_region(el: Div) -> Div {
     })
 }
 
-/// A press on a control inside a drag region is the control's, not a drag.
+/// A press on a control inside a drag region is the control's, not a drag,
+/// and a right click on it is its own too, not the window menu's.
 /// On Windows the control also hides the region under it from the system.
 pub fn owns_press(el: Stateful<Div>) -> Stateful<Div> {
     let el = if cfg!(target_os = "windows") { el.occlude() } else { el };
     el.on_mouse_down(MouseButton::Left, |_, window: &mut Window, _| window.prevent_default())
+        .on_mouse_down(MouseButton::Right, |_, window: &mut Window, _| window.prevent_default())
 }
 
 /// A bar along the top of the window: it moves the window and holds the

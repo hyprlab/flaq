@@ -199,7 +199,7 @@ impl Render for Rules {
                         .on_click(cx.listener(|this, _, _, cx| this.accept(cx))),
                 ),
             );
-        frame(&p, tr!("Server rules"), &self.focus, closer(cx), body)
+        frame(tr!("Server rules"), &self.focus, closer(cx), body)
     }
 }
 
@@ -289,7 +289,7 @@ impl Render for Onboarding {
                         .on_click(cx.listener(|this, _, _, cx| this.finish(cx))),
                 ),
             );
-        frame(&p, tr!("Welcome to {server}", server = self.server), &self.focus, closer(cx), body)
+        frame(tr!("Welcome to {server}", server = self.server), &self.focus, closer(cx), body)
     }
 }
 

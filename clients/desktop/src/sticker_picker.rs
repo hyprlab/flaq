@@ -58,7 +58,7 @@ impl Render for StickerPicker {
         } else {
             div().w(px(4. * TILE + 18.)).flex().flex_wrap().gap(px(6.)).children(tiles)
         };
-        frame(&p, tr!("Stickers"), &self.focus, closer(cx), body)
+        frame(tr!("Stickers"), &self.focus, closer(cx), body)
     }
 }
 

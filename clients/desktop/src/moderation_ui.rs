@@ -251,6 +251,6 @@ impl Render for ModDialog {
                         .on_click(cx.listener(|this, _, _, cx| this.go(cx))),
                 ),
             );
-        frame(&p, title, &self.focus, closer(cx), body)
+        frame(title, &self.focus, closer(cx), body)
     }
 }

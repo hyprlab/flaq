@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 17:46+0000\n"
+"POT-Creation-Date: 2026-12-01 20:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,24 +16,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: clients/desktop/src/app.rs:187
+#: clients/desktop/src/app.rs:190
 #, python-brace-format
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:308
+#: clients/desktop/src/app.rs:311
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:383
+#: clients/desktop/src/app.rs:386
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:386
+#: clients/desktop/src/app.rs:389
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:389
+#: clients/desktop/src/app.rs:392
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
@@ -306,7 +306,7 @@ msgstr ""
 msgid "The Flaq servers this app is signed in to, in the rail's order."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:189 clients/desktop/src/servers.rs:235
+#: clients/desktop/src/app_settings.rs:189 clients/desktop/src/servers.rs:241
 msgid "Add a server"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:259 clients/desktop/src/servers.rs:251
+#: clients/desktop/src/app_settings.rs:259 clients/desktop/src/servers.rs:259
 msgid "App settings"
 msgstr ""
 
@@ -423,7 +423,7 @@ msgid "Delete Category"
 msgstr ""
 
 #: clients/desktop/src/category_menu.rs:57 clients/desktop/src/conversation_menu.rs:23
-#: clients/desktop/src/rail_menu.rs:84
+#: clients/desktop/src/rail_menu.rs:93
 msgid "Mark As Read"
 msgstr ""
 
@@ -661,7 +661,7 @@ msgstr ""
 msgid "until {time}"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:49 clients/desktop/src/rail_menu.rs:102
+#: clients/desktop/src/conversation_menu.rs:49 clients/desktop/src/rail_menu.rs:111
 msgid "Notification Settings"
 msgstr ""
 
@@ -1978,15 +1978,15 @@ msgstr ""
 msgid "Mutual Servers — {n}"
 msgstr ""
 
-#: clients/desktop/src/rail_menu.rs:34
+#: clients/desktop/src/rail_menu.rs:38
 msgid "Folder name"
 msgstr ""
 
-#: clients/desktop/src/rail_menu.rs:59
+#: clients/desktop/src/rail_menu.rs:63
 msgid "Remove Folder"
 msgstr ""
 
-#: clients/desktop/src/rail_menu.rs:103
+#: clients/desktop/src/rail_menu.rs:112
 msgid "Account Settings"
 msgstr ""
 
@@ -2113,12 +2113,12 @@ msgstr ""
 msgid "Mark as verified"
 msgstr ""
 
-#: clients/desktop/src/servers.rs:30
+#: clients/desktop/src/servers.rs:32
 #, python-brace-format
 msgid "via {connect}"
 msgstr ""
 
-#: clients/desktop/src/servers.rs:220
+#: clients/desktop/src/servers.rs:225
 msgid "Home"
 msgstr ""
 

@@ -81,6 +81,7 @@ mod presence;
 mod profile;
 mod rail_folders;
 mod rail_menu;
+mod rail_pop;
 mod reactions;
 mod recorder;
 mod replies;
