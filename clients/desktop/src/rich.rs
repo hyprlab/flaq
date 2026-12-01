@@ -10,10 +10,11 @@ use gpui_kit::component::theme::Theme;
 use gpui_kit::prelude::*;
 use gpui_kit::{
     AnyElement, App, Div, ElementId, Font, FontStyle, FontWeight, Hsla, InteractiveText, SharedString,
-    StrikethroughStyle, StyledText, TextRun, UnderlineStyle, div, font, px,
+    StrikethroughStyle, StyledText, TextRun, UnderlineStyle, div, font,
 };
 
 use crate::palette::Palette;
+use crate::zoom::{chat_px, px};
 
 /// What mentions and custom emoji are drawn with.
 pub struct Names<'a> {
@@ -245,7 +246,7 @@ pub fn body(id: impl Into<SharedString>, blocks: &[Block], names: &Names, cx: &A
     let mono = Theme::global(cx).mono_font_family.clone();
     let id: SharedString = id.into();
     let key = |n: usize| ElementId::Name(format!("{id}-{n}").into());
-    let mut out = div().flex().flex_col().text_size(px(15.)).line_height(px(22.5)).text_color(p.ink);
+    let mut out = div().flex().flex_col().text_size(chat_px(15.)).line_height(chat_px(22.5)).text_color(p.ink);
     for (n, block) in blocks.iter().enumerate() {
         out = out.child(match block {
             Block::Line(spans) => line(key(n), spans, names, &p, &mono, cx),
@@ -269,14 +270,14 @@ pub fn body(id: impl Into<SharedString>, blocks: &[Block], names: &Names, cx: &A
                 };
                 div()
                     .mt(px(6.))
-                    .text_size(px(size))
-                    .line_height(px(height))
+                    .text_size(chat_px(size))
+                    .line_height(chat_px(height))
                     .child(weighted(key(n), l, names, &p, &mono, FontWeight::EXTRA_BOLD, cx))
                     .into_any_element()
             }
             Block::Subtext(l) => div()
-                .text_size(px(12.5))
-                .line_height(px(18.))
+                .text_size(chat_px(12.5))
+                .line_height(chat_px(18.))
                 .child(line(key(n), l, names, &muted(p), &mono, cx))
                 .into_any_element(),
             Block::Item { number, depth, line: l } => {
@@ -307,8 +308,8 @@ fn code_block(p: &Palette, mono: &SharedString, lang: &str, code: &str) -> AnyEl
         .border_1()
         .border_color(p.line)
         .font_family(mono.clone())
-        .text_size(px(13.))
-        .line_height(px(19.5))
+        .text_size(chat_px(13.))
+        .line_height(chat_px(19.5))
         .children((!lang.is_empty()).then(|| {
             div().absolute().top(px(6.)).right(px(10.)).text_size(px(11.)).text_color(p.faint).child(lang.to_owned())
         }))

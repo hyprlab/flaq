@@ -5,12 +5,13 @@
 
 use flaq_core::vault::Prefs;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, px};
+use gpui_kit::{Context, Div, FontWeight, div};
 
 use crate::app::FlaqApp;
 use crate::palette::Palette;
 use crate::settings_frame::hint;
-use crate::ui::{clickable, label, switch};
+use crate::ui::{clickable, ghost, label, switch};
+use crate::zoom::px;
 
 impl FlaqApp {
     /// Changes one preference with `change`, keeps it and applies it.
@@ -25,6 +26,17 @@ impl FlaqApp {
         }
         self.save();
         crate::prefs::set(self.vault.prefs.clone(), cx);
+        // Sizes changed: every message list measures its rows again.
+        for account in &self.accounts {
+            if let crate::app::State::Ready(ws) = &account.state {
+                ws.update(cx, |ws, cx| {
+                    for t in ws.timelines.values_mut() {
+                        t.list.reset(t.rows.len());
+                    }
+                    cx.notify();
+                });
+            }
+        }
         cx.notify();
     }
 
@@ -104,6 +116,40 @@ impl FlaqApp {
                 |s| s.role_colors_off = !s.role_colors_off,
                 cx,
             ))
+    }
+
+    /// Zoom and the chat's text size: a row of sizes each.
+    pub fn sizes(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        let now = (self.vault.prefs.zoom, self.vault.prefs.chat_size);
+        let row = |id: &'static str, all: &[f32], current: f32, chat: bool, cx: &mut Context<Self>| {
+            let current = if current == 0.0 { 1.0 } else { current };
+            let chips: Vec<_> = all
+                .iter()
+                .map(|v| {
+                    let v = *v;
+                    crate::ui::chip(
+                        p,
+                        (id, (v * 100.) as u64),
+                        (current - v).abs() < 0.001,
+                        format!("{}%", (v * 100.).round()),
+                    )
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.change_prefs(move |s| if chat { s.chat_size = v } else { s.zoom = v }, cx)
+                    }))
+                })
+                .collect();
+            div().flex().flex_wrap().gap(px(6.)).children(chips)
+        };
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .child(label(p, tr!("Zoom")))
+            .child(row("zoom", &crate::zoom::ZOOMS, now.0, false, cx))
+            .child(hint(p, tr!("Everything in the window, larger or smaller.")))
+            .child(label(p, tr!("Chat text size")))
+            .child(row("chat-size", &crate::zoom::CHAT_SIZES, now.1, true, cx))
+            .child(hint(p, tr!("Messages' text alone.")))
     }
 
     pub fn compact_toggle(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
@@ -203,41 +249,91 @@ impl FlaqApp {
         )
     }
 
-    pub fn keybinds_section(&self, p: &Palette) -> Div {
-        let keys = [
-            ("Ctrl+K", tr!("Find or start a conversation")),
-            ("Alt+Up, Alt+Down", tr!("The conversation above or below")),
-            ("Alt+Shift+Up, Alt+Shift+Down", tr!("The unread conversation above or below")),
-            ("Escape", tr!("Mark the conversation read, or close what is open")),
-            ("Up", tr!("Edit your last message, in an empty composer")),
-            ("Ctrl+/", tr!("The sheet of shortcuts")),
-            ("Enter, Shift+Enter", tr!("Send, or start a new line")),
-        ];
-        let rows = keys.into_iter().map(|(k, what)| {
+    /// A key pressed while one is being chosen: kept for that action.
+    pub fn capture_key(&mut self, ev: &gpui_kit::KeyDownEvent, cx: &mut Context<Self>) -> bool {
+        let Some(action) = self.capturing else { return false };
+        if ev.keystroke.key == "escape" {
+            self.capturing = None;
+        } else if crate::keybinds::usable(&ev.keystroke) {
+            let combo = crate::keybinds::combo(&ev.keystroke);
+            self.capturing = None;
+            self.change_prefs(
+                move |s| {
+                    s.keys.retain(|_, k| *k != combo);
+                    s.keys.insert(action.to_owned(), combo);
+                },
+                cx,
+            );
+        }
+        cx.notify();
+        true
+    }
+
+    pub fn keybinds_section(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        let chosen = &self.vault.prefs.keys;
+        let chip = |text: String| {
+            div()
+                .px(px(8.))
+                .py(px(3.))
+                .rounded(px(6.))
+                .bg(p.field)
+                .text_size(px(13.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(text)
+        };
+        let row = |what: String| {
             div()
                 .flex()
                 .items_center()
-                .gap(px(16.))
+                .gap(px(12.))
                 .py(px(9.))
                 .border_b_1()
                 .border_color(p.line)
                 .child(div().flex_1().text_size(px(14.5)).child(what))
-                .child(
-                    div()
-                        .px(px(8.))
-                        .py(px(3.))
-                        .rounded(px(6.))
-                        .bg(p.field)
-                        .text_size(px(13.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(k),
-                )
-        });
+        };
+        let editable: Vec<_> = crate::keybinds::ACTIONS
+            .iter()
+            .enumerate()
+            .map(|(ix, (action, _, what))| {
+                let action: &'static str = action;
+                let waiting = self.capturing == Some(action);
+                let key = if waiting {
+                    tr!("Press the new key…")
+                } else {
+                    crate::keybinds::shown(crate::keybinds::key_of(chosen, action))
+                };
+                let change = ghost(p, ("key-change", ix as u64), if waiting { tr!("Cancel") } else { tr!("Change") })
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.capturing = if this.capturing == Some(action) { None } else { Some(action) };
+                        cx.notify();
+                    }));
+                let reset = chosen.contains_key(action).then(|| {
+                    ghost(p, ("key-reset", ix as u64), tr!("Reset")).on_click(cx.listener(move |this, _, _, cx| {
+                        this.change_prefs(
+                            move |s| {
+                                s.keys.remove(action);
+                            },
+                            cx,
+                        )
+                    }))
+                });
+                row(tr_dyn!(what)).child(chip(key)).child(change).children(reset)
+            })
+            .collect();
+        let fixed = [
+            ("Escape", tr!("Mark the conversation read, or close what is open")),
+            ("Up", tr!("Edit your last message, in an empty composer")),
+            ("Enter, Shift+Enter", tr!("Send, or start a new line")),
+        ];
         div()
             .flex()
             .flex_col()
             .child(label(p, tr!("Keyboard shortcuts")))
-            .children(rows)
-            .child(div().pt(px(10.)).child(hint(p, tr!("These keys are the same on Linux and Windows."))))
+            .children(editable)
+            .children(fixed.into_iter().map(|(k, what)| row(what).child(chip(k.to_owned()))))
+            .child(div().pt(px(10.)).child(hint(
+                p,
+                tr!("Change presses the new key, with Ctrl or Alt. These keys are the same on Linux and Windows."),
+            )))
     }
 }

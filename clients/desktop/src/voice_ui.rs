@@ -4,11 +4,12 @@
 //! sealed like any file, with its length and waveform.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, px};
+use gpui_kit::{Context, Div, FontWeight, div};
 
 use crate::composer::Composer;
 use crate::palette::Palette;
 use crate::ui::{clickable, icon};
+use crate::zoom::px;
 
 impl Composer {
     pub fn start_voice(&mut self, cx: &mut Context<Self>) {

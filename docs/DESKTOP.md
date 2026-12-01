@@ -76,6 +76,10 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   between two others moves there, and onto another makes a folder of both;
   a folder opens and closes with a click and is named and colored from its
   right-click menu. The order and folders are kept on this computer.
+- Zoom and the chat's text size (`zoom.rs`): every size the app draws goes
+  through `zoom::px`, so App settings > Appearance scales the whole window
+  from 80% to 150%, and messages' text on its own. Keybinds
+  (`keybinds.rs`) are changed in App settings by pressing the new key.
 - App settings (`app_prefs.rs`, `prefs.rs`) also has Accessibility (reduced
   motion, which keeps GIFs still, and role colors in names), Notifications
   (desktop notifications, and Flaq's own sounds, `sounds.rs`, made in code
@@ -295,9 +299,6 @@ Nitro, boosts, the shop, quests, Activities and server discovery. Not built
 yet, or different:
 
 - HEVC and WebM videos open in the computer's player.
-- No tray icon (GNOME shows none without an extension): "Minimize instead
-  of closing" keeps notifications coming. Keybinds are listed, not
-  editable; chat text size and zoom aren't settings yet.
 - "View server as role" isn't built, and onboarding's questions are set
   through the API, not an editor in the app.
 - Friends and blocks are each server's, gathered by Home; profiles don't

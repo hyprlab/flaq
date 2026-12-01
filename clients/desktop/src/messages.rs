@@ -6,7 +6,7 @@
 use flaq_core::conversation::Body;
 use flaq_core::system_line;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Div, FontWeight, MouseButton, div, px, relative, rgb};
+use gpui_kit::{AnyElement, App, Div, FontWeight, MouseButton, div, relative, rgb};
 
 use crate::msgbar::toolbar;
 use crate::palette::{Palette, palette};
@@ -15,6 +15,7 @@ use crate::time;
 use crate::timeline::{Row, Timeline};
 use crate::ui::avatar;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 fn day_divider(p: &Palette, label: String) -> Div {
     div()

@@ -8,7 +8,7 @@
 use flaq_core::moderation;
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Pixels, Point, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Pixels, Point, Window, div};
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::io::io;
@@ -16,6 +16,7 @@ use crate::palette::{Palette, palette};
 use crate::popover::Popover;
 use crate::ui::{chip, field, menu_item, menu_panel, menu_separator, primary_button};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Act {

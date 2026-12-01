@@ -4,13 +4,14 @@
 
 use flaq_core::api::{ApiError, ApiResult, Client};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, ObjectFit, PathPromptOptions, div, img, px};
+use gpui_kit::{Context, Div, FontWeight, ObjectFit, PathPromptOptions, div, img};
 
 use crate::io::io;
 use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
 use crate::ui::{field, ghost, primary_button};
+use crate::zoom::px;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Kind {

@@ -5,13 +5,14 @@
 use flaq_core::conversation::open_all;
 use flaq_core::models::MessagePage;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, ListOffset, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, ListOffset, Window, div};
 
 use crate::io::io;
 use crate::palette::Palette;
 use crate::timeline::{Row, Timeline};
 use crate::ui::icon;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// Older messages start loading this many rows before the top is reached.
 const AHEAD: usize = 8;

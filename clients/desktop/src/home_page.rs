@@ -5,7 +5,7 @@
 //! only gathers them.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, Entity, FontWeight, Stateful, Window, div, px};
+use gpui_kit::{AnyElement, Context, Div, Entity, FontWeight, Stateful, Window, div};
 
 use crate::app::{FlaqApp, State};
 use crate::palette::Palette;
@@ -13,6 +13,7 @@ use crate::presence::corner;
 use crate::servers::label;
 use crate::ui::{avatar, clickable};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// A conversation or a person on one of the servers, to list.
 struct Found {

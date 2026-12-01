@@ -8,7 +8,7 @@ use std::sync::Arc;
 use flaq_core::models::FileEntry;
 use flaq_core::uploads::download;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, px};
+use gpui_kit::{Context, Div, FontWeight, div};
 
 use crate::audio::{self, Pcm, Playing};
 use crate::io::io;
@@ -16,6 +16,7 @@ use crate::message_files::Fetch;
 use crate::palette::Palette;
 use crate::ui::icon;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 const BARS: usize = crate::media_facts::BARS;
 const BAR_W: f32 = 2.5;

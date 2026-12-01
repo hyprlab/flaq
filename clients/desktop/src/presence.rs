@@ -5,10 +5,11 @@
 
 use flaq_core::models::Presence;
 use gpui_kit::prelude::*;
-use gpui_kit::{Div, Hsla, div, px};
+use gpui_kit::{Div, Hsla, div};
 
 use crate::palette::Palette;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Shown {

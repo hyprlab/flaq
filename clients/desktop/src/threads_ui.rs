@@ -7,7 +7,7 @@
 use flaq_core::models::Message;
 use flaq_core::threads;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Div, FontWeight, Pixels, Point, Stateful, Window, div, px};
+use gpui_kit::{App, Context, Div, FontWeight, Pixels, Point, Stateful, Window, div};
 use serde_json::json;
 
 use crate::io::io;
@@ -16,6 +16,7 @@ use crate::time;
 use crate::timeline::Row;
 use crate::ui::{avatar, clickable, icon, menu_panel};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 impl Workspace {
     /// Opens the names of these messages' threads that aren't known yet, or

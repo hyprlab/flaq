@@ -7,11 +7,12 @@
 //! formatting buttons wrap what is selected in Discord's marks.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Hsla, KeyDownEvent, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, Hsla, KeyDownEvent, Window, div};
 
 use crate::composer::Composer;
 use crate::palette::Palette;
 use crate::ui::{clickable, icon};
+use crate::zoom::px;
 
 /// One thing the composer can put in place of the word being typed.
 #[derive(Clone)]

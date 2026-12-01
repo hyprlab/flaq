@@ -4,7 +4,7 @@
 use flaq_core::api::Method;
 use flaq_core::models::Conversation;
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Window, div};
 use serde_json::{Value, json};
 
 use crate::channel_settings::ChannelSettings;
@@ -12,6 +12,7 @@ use crate::io::io;
 use crate::palette::Palette;
 use crate::ui::{menu_item, menu_panel, menu_separator};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 pub fn menu(ws: &Workspace, conv_id: i64, p: &Palette, _: &mut Window, cx: &mut Context<Workspace>) -> Option<Div> {
     let c = ws.convs.get(&conv_id)?;

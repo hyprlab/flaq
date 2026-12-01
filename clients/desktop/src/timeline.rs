@@ -9,9 +9,10 @@ use flaq_core::conversation::Body;
 use flaq_core::markup::Block;
 use flaq_core::models::Message;
 use flaq_core::uploads::{thumb_bytes, veiled};
-use gpui_kit::{Image, ImageFormat, ListAlignment, ListOffset, ListState, px};
+use gpui_kit::{Image, ImageFormat, ListAlignment, ListOffset, ListState};
 
 use crate::time;
+use crate::zoom::px;
 
 pub struct Row {
     pub m: Message,

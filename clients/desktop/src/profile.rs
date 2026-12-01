@@ -7,13 +7,14 @@
 use flaq_core::people::Kind;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, Entity, FontWeight, ObjectFit, Pixels, Point, Subscription, Window, div, img, px};
+use gpui_kit::{Context, Div, Entity, FontWeight, ObjectFit, Pixels, Point, Subscription, Window, div, img};
 
 use crate::palette::Palette;
 use crate::popover::Popover;
 use crate::presence::corner;
 use crate::ui::{avatar, clickable, icon, text_box};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 pub const WIDTH: f32 = 320.;
 const BANNER: f32 = 112.;

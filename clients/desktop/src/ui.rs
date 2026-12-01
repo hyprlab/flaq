@@ -4,9 +4,10 @@ use flaq_core::models::User;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Div, ElementId, Entity, FontWeight, Hsla, SharedString, Stateful, Svg, div, hsla, img, px, svg};
+use gpui_kit::{App, Div, ElementId, Entity, FontWeight, Hsla, SharedString, Stateful, Svg, div, hsla, img, svg};
 
 use crate::palette::Palette;
+use crate::zoom::px;
 
 /// One of Flaq's icons (assets/icons), in the text color.
 pub fn icon(name: &str, size: f32, color: Hsla) -> Svg {

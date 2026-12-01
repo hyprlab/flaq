@@ -8,9 +8,7 @@ use flaq_core::models::Message;
 use flaq_core::outgoing::Names;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{
-    AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Subscription, Window, div, px,
-};
+use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Subscription, Window, div};
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::palette::{Palette, palette};
@@ -18,6 +16,7 @@ use crate::switcher::{Place, matching, place_row};
 use crate::timeline::Row;
 use crate::ui::{clickable, field, icon, primary_button, text_box, tick_box};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// As many conversations as one forward reaches, as in Discord.
 const MOST: usize = 5;

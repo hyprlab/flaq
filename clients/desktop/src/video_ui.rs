@@ -15,7 +15,7 @@ use std::time::Instant;
 use flaq_core::models::FileEntry;
 use flaq_core::uploads::{download, thumb_bytes};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, Image, ImageSource, ObjectFit, RenderImage, div, img, px};
+use gpui_kit::{Context, Div, Image, ImageSource, ObjectFit, RenderImage, div, img};
 
 use crate::audio::{self, Pcm};
 use crate::io::io;
@@ -24,6 +24,7 @@ use crate::palette::Palette;
 use crate::ui::icon;
 use crate::video::{self, Clip, Frame};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 const WIDE: f32 = 400.;
 const SEGMENTS: usize = 40;

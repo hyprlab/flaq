@@ -12,7 +12,7 @@ use flaq_core::uploads::{download, kind_of};
 use gpui_kit::prelude::*;
 use gpui_kit::{
     AnyElement, App, Context, FontWeight, Image, KeyDownEvent, MouseButton, ObjectFit, Window, anchored, deferred, div,
-    hsla, img, point, px,
+    hsla, img, point,
 };
 
 use crate::dialog::on_escape;
@@ -21,6 +21,7 @@ use crate::message_files::Fetch;
 use crate::pictures::format_of;
 use crate::ui::icon;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 pub struct Viewer {
     /// The conversation's pictures, oldest first, with their previews.

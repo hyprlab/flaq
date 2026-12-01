@@ -7,7 +7,7 @@
 use chrono::{Duration, Local, NaiveTime};
 use flaq_core::models::UserReply;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Div, FontWeight, MouseButton, Stateful, Window, div, px};
+use gpui_kit::{App, Context, Div, FontWeight, MouseButton, Stateful, Window, div};
 use serde_json::{Value, json};
 
 use crate::dialog::on_escape;
@@ -18,6 +18,7 @@ use crate::status_dialog::StatusDialog;
 use crate::time;
 use crate::ui::{avatar, clickable, icon, menu_item, menu_separator};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// Minutes until 9:00 tomorrow, and that time as shown.
 fn tomorrow_morning() -> (i64, String) {

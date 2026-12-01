@@ -5,7 +5,7 @@ use flaq_core::conversation::Body;
 use flaq_core::models::Message;
 use flaq_core::outgoing::editable;
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Window, div};
 
 use crate::io::io;
 use crate::message_dialogs::{DeleteMessage, EditMessage, NameMaps, Said};
@@ -13,6 +13,7 @@ use crate::palette::Palette;
 use crate::timeline::Row;
 use crate::ui::{icon, shown_on_hover};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 #[derive(Clone, Copy)]
 pub enum Action {

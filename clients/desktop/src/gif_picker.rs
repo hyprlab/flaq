@@ -8,13 +8,14 @@ use flaq_core::conversation::Outgoing;
 use flaq_core::gifs::{Gif, search, upload_gif};
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, ObjectFit, Subscription, Window, div, img, px};
+use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, ObjectFit, Subscription, Window, div, img};
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::io::io;
 use crate::palette::palette;
 use crate::ui::text_box;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 const COLUMNS: usize = 3;
 const TILE: f32 = 140.;

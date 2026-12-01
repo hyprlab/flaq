@@ -6,7 +6,7 @@ use flaq_core::conversation;
 use flaq_core::models::Conversation;
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    App, Context, Div, EventEmitter, FocusHandle, FontWeight, KeyDownEvent, Stateful, Window, div, hsla, px, relative,
+    App, Context, Div, EventEmitter, FocusHandle, FontWeight, KeyDownEvent, Stateful, Window, div, hsla, relative,
 };
 use serde_json::Value;
 
@@ -14,6 +14,7 @@ use crate::io::io;
 use crate::palette::Palette;
 use crate::sidebar::iconbtn;
 use crate::ui::clickable;
+use crate::zoom::px;
 
 /// What a dialog asks of the workspace.
 pub enum DialogEvent {

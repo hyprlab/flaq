@@ -8,8 +8,9 @@
 use std::collections::HashMap;
 use std::sync::LazyLock;
 
+use crate::zoom::px;
 use gpui_kit::prelude::*;
-use gpui_kit::{Div, ObjectFit, SharedString, div, img, px};
+use gpui_kit::{Div, ObjectFit, SharedString, div, img};
 
 /// The pack, read once.
 static PACK: LazyLock<Vec<u8>> =

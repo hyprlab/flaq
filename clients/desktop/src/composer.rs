@@ -8,11 +8,12 @@ use flaq_core::api::Client;
 use flaq_core::conversation::Outgoing;
 use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Entity, EventEmitter, Focusable, Subscription, Window, div, px};
+use gpui_kit::{Context, Entity, EventEmitter, Focusable, Subscription, Window, div};
 
 use crate::composer_files::Upload;
 use crate::palette::palette;
 use crate::ui::{clickable, icon};
+use crate::zoom::px;
 
 /// What the person asked to send, and whether a thread's reply also goes
 /// to the conversation.

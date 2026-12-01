@@ -3,7 +3,7 @@
 
 use flaq_core::models::Device;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div};
 
 use crate::dialog::keep_focus;
 use crate::palette::{Palette, palette};
@@ -12,6 +12,7 @@ use crate::settings::{ACCOUNT, HOME_ACCOUNT, Section, Settings};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::time;
 use crate::ui::{clickable, field, ghost, icon, label, primary_button, unbuilt};
+use crate::zoom::px;
 
 impl Settings {
     fn nav(&self, p: &Palette, section: Section, cx: &mut Context<Self>) -> Stateful<Div> {

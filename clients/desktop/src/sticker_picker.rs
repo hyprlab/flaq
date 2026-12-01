@@ -7,12 +7,13 @@ use flaq_core::conversation::{Outgoing, Place};
 use flaq_core::models::Sticker;
 use flaq_core::stickers::StickerRef;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, AppContext, Context, Div, EventEmitter, FocusHandle, ObjectFit, Window, div, img, px};
+use gpui_kit::{App, AppContext, Context, Div, EventEmitter, FocusHandle, ObjectFit, Window, div, img};
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::io::io;
 use crate::palette::palette;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 const TILE: f32 = 100.;
 const SHOWN: f32 = 160.;

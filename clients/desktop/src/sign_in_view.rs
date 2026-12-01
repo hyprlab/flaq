@@ -3,12 +3,13 @@
 //! takes no one new.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, SharedString, Stateful, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, SharedString, Stateful, Window, div};
 
 use crate::palette::{Palette, palette};
 use crate::servers::{face, host, label, whereabouts};
 use crate::sign_in::{Cancelled, Found, Mode, Purpose, SignIn, WantsFlaqAccount};
 use crate::ui::{field, ghost, mark, primary_button};
+use crate::zoom::px;
 
 const CLOSED: &str =
     tr_noop!("This server is not taking new accounts. If you do not have one, ask its admin to add you.");

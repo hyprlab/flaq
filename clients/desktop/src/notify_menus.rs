@@ -6,12 +6,13 @@
 
 use flaq_core::api::Method;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, Stateful, div, px};
+use gpui_kit::{Context, Div, Stateful, div};
 use serde_json::json;
 
 use crate::palette::Palette;
 use crate::ui::{clickable, icon};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// A choice inside an opened submenu: indented, a tick on the one in use.
 fn choice(p: &Palette, id: gpui_kit::ElementId, text: String, ticked: bool) -> Stateful<Div> {

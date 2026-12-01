@@ -1,7 +1,7 @@
 //! The conversation pane: its title bar, the messages and the composer.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Pixels, div, list, px};
+use gpui_kit::{Context, Div, FontWeight, Pixels, div, list};
 
 use crate::chrome::{WindowBar, inner_radius, owns_press};
 use crate::messages::render_row;
@@ -10,6 +10,7 @@ use crate::sidebar::iconbtn;
 use crate::ui::{clickable, icon};
 use crate::views::View;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// The bar along the top of the pane: it moves the window and holds its
 /// controls, and `content` (a conversation's title, a view's name). `ends`

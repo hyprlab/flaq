@@ -7,12 +7,13 @@ use std::path::PathBuf;
 
 use flaq_core::models::FileEntry;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, PathPromptOptions, Stateful, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, PathPromptOptions, Stateful, Window, div};
 
 use crate::composer::Composer;
 use crate::io::io;
 use crate::palette::Palette;
 use crate::ui::{clickable, icon};
+use crate::zoom::px;
 
 pub enum State {
     Uploading,

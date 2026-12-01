@@ -7,7 +7,7 @@
 use flaq_core::models::Role;
 use flaq_core::roles::{self, SHOWN, bit, has};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, px, rgb};
+use gpui_kit::{Context, Div, FontWeight, div, rgb};
 use serde_json::{Value, json};
 
 use crate::io::io;
@@ -15,6 +15,7 @@ use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
 use crate::ui::{avatar, clickable, field, ghost, label, primary_button, switch};
+use crate::zoom::px;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum RoleTab {

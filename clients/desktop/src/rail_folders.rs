@@ -6,12 +6,13 @@
 
 use flaq_core::vault::Folder;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, Render, Stateful, Window, div, px};
+use gpui_kit::{AnyElement, Context, Div, Render, Stateful, Window, div};
 
 use crate::app::FlaqApp;
 use crate::palette::{Palette, palette};
 use crate::servers::{Entry, face};
 use crate::ui::icon;
+use crate::zoom::px;
 
 /// A server picked up from the rail.
 #[derive(Clone)]

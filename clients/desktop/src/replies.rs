@@ -6,11 +6,12 @@ use flaq_core::conversation::Body;
 use flaq_core::markup::{Atom, Block};
 use flaq_core::models::Message;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Div, FontWeight, Stateful, div, px};
+use gpui_kit::{App, Context, Div, FontWeight, Stateful, div};
 
 use crate::palette::Palette;
 use crate::ui::{avatar, clickable, icon};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// A message's first line as plain words, its marks left out.
 fn first_words(blocks: &[Block]) -> String {

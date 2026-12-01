@@ -7,13 +7,14 @@ use flaq_core::models::User;
 use flaq_core::moderation::{self, AuditEntry, Ban};
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, Entity, FontWeight, div, px};
+use gpui_kit::{Context, Div, Entity, FontWeight, div};
 
 use crate::io::io;
 use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
 use crate::ui::{avatar, chip, ghost, text_box};
+use crate::zoom::px;
 
 /// What these sections fetched and chose.
 #[derive(Default)]

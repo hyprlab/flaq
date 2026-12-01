@@ -9,12 +9,13 @@ use std::sync::Arc;
 use flaq_core::keyring::Keyring;
 use flaq_core::trust::Trust;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, EventEmitter, FocusHandle, FontWeight, Window, div, px};
+use gpui_kit::{Context, Div, EventEmitter, FocusHandle, FontWeight, Window, div};
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::ui::{ghost, icon, primary_button};
+use crate::zoom::px;
 
 pub struct SecurityCode {
     keyring: Arc<Keyring>,

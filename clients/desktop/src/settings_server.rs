@@ -5,13 +5,14 @@
 use flaq_core::models::ServerInfo;
 use flaq_core::uploads::{rename_server, set_server_icon};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, PathPromptOptions, div, px};
+use gpui_kit::{Context, Div, PathPromptOptions, div};
 
 use crate::io::io;
 use crate::palette::Palette;
 use crate::settings::{Settings, SettingsEvent};
 use crate::settings_frame::hint;
 use crate::ui::{field, ghost, primary_button};
+use crate::zoom::px;
 
 impl Settings {
     /// The server's own name, which the rail's label may stand in for.

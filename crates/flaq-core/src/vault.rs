@@ -55,6 +55,12 @@ pub struct Prefs {
     pub streamer_mode: bool,
     /// Copy ID in menus.
     pub developer_mode: bool,
+    /// The whole window's zoom, and the chat's text size, as shares of the
+    /// usual (0: the usual).
+    pub zoom: f32,
+    pub chat_size: f32,
+    /// Keys chosen for the app's shortcuts, by action (keybinds.rs).
+    pub keys: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

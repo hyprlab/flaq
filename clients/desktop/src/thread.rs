@@ -6,7 +6,7 @@
 use flaq_core::conversation::{self, Outgoing, Place, open_all};
 use flaq_core::outgoing::Names;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Pixels, Window, div, list, px};
+use gpui_kit::{Context, Div, FontWeight, Pixels, Window, div, list};
 
 use crate::chrome::owns_press;
 use crate::io::io;
@@ -17,6 +17,7 @@ use crate::sidebar::iconbtn;
 use crate::timeline::{Row, Timeline};
 use crate::ui::clickable;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 pub struct Thread {
     pub conv_id: i64,

@@ -9,12 +9,13 @@ use flaq_core::conversation::{self, Body, Outgoing};
 use flaq_core::embeds::Embed;
 use flaq_core::outgoing::Names;
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Div, FontWeight, Global, Hsla, div, px, rgb};
+use gpui_kit::{App, Context, Div, FontWeight, Global, Hsla, div, rgb};
 
 use crate::palette::Palette;
 use crate::timeline::Row;
 use crate::ui::{clickable, icon, shown_on_hover};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// Show link previews, from App settings: on unless turned off.
 pub struct LinkPreviews(pub bool);

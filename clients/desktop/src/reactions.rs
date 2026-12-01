@@ -7,7 +7,7 @@
 use flaq_core::conversation;
 use flaq_core::models::{Message, Reaction};
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Entity, FontWeight, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Entity, FontWeight, Window, div};
 use serde_json::Value;
 
 use crate::composer::Composer;
@@ -16,6 +16,7 @@ use crate::emoji_picker::{EmojiPicker, Picked};
 use crate::io::io;
 use crate::palette::Palette;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// A reaction's emoji: the character, or a custom one's picture (`:name:`),
 /// or its name while the app doesn't know it.

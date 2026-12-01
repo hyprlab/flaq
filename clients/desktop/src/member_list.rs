@@ -8,13 +8,14 @@ use std::collections::HashMap;
 
 use flaq_core::members;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, FontWeight, div, point, px, uniform_list};
+use gpui_kit::{AnyElement, Context, Div, FontWeight, div, point, uniform_list};
 
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::presence::corner;
 use crate::ui::{avatar, clickable, icon};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 pub const WIDTH: f32 = 248.;
 const ROW: f32 = 44.;

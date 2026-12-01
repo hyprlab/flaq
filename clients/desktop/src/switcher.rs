@@ -8,13 +8,13 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
 use gpui_kit::{
     AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, KeyDownEvent, Subscription, Window, div,
-    px,
 };
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::palette::{Palette, palette};
 use crate::ui::{clickable, field, icon};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 const SHOWN: usize = 9;
 
@@ -269,23 +269,23 @@ impl Workspace {
         if self.overlay.is_some() {
             return;
         }
-        let k = &ev.keystroke;
-        let m = k.modifiers;
-        let handled = match k.key.as_str() {
-            "k" if m.control && !m.alt && !m.shift => {
-                self.open_switcher(window, cx);
-                true
+        let pressed = crate::keybinds::combo(&ev.keystroke);
+        let action = crate::keybinds::action_of(&crate::prefs::prefs(cx).keys, &pressed);
+        let handled = action.is_some();
+        match action {
+            Some("switcher") => self.open_switcher(window, cx),
+            Some("shortcuts") => self.open_shortcuts(window, cx),
+            Some(step @ ("previous" | "next" | "previous_unread" | "next_unread")) => {
+                self.step_conversation(step.starts_with("next"), step.ends_with("unread"), window, cx)
             }
-            "/" if m.control => {
-                self.open_shortcuts(window, cx);
-                true
+            Some("inbox") => {
+                let at = gpui_kit::point(window.viewport_size().width - px(24.), px(52.));
+                self.open_inbox(at, window, cx)
             }
-            "up" | "down" if m.alt && !m.control => {
-                self.step_conversation(k.key == "down", m.shift, window, cx);
-                true
-            }
-            _ => false,
-        };
+            Some("search") => self.show_view(crate::views::View::Search, window, cx),
+            Some("member_list") => self.toggle_member_list(cx),
+            _ => {}
+        }
         if handled {
             cx.stop_propagation();
         }

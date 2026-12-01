@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use flaq_core::models::FileEntry;
 use flaq_core::uploads::{download, kind_of};
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Div, FontWeight, ObjectFit, div, img, px};
+use gpui_kit::{App, Context, Div, FontWeight, ObjectFit, div, img};
 
 use crate::composer_files::size_text;
 use crate::io::io;
@@ -16,6 +16,7 @@ use crate::palette::Palette;
 use crate::timeline::Row;
 use crate::ui::icon;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// Opening for a look (a picture): the cache. Keeping: Downloads.
 #[derive(Clone, Copy)]

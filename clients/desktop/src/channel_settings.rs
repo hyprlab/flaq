@@ -8,7 +8,7 @@ use flaq_core::api::{Client, Method};
 use flaq_core::models::Conversation;
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Render, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Render, Window, div};
 use serde_json::{Value, json};
 
 use crate::dialog::{DialogEvent, keep_focus};
@@ -16,6 +16,7 @@ use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::ui::{clickable, field, ghost, label, primary_button};
+use crate::zoom::px;
 
 /// The channel settings' sections.
 #[derive(Clone, Copy, PartialEq, Eq)]

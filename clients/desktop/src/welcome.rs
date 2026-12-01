@@ -5,12 +5,13 @@
 
 use flaq_core::reach::DEFAULT_CONNECT;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, FontWeight, SharedString, Stateful, Window, div, px};
+use gpui_kit::{AnyElement, Context, Div, FontWeight, SharedString, Stateful, Window, div};
 
 use crate::app::FlaqApp;
 use crate::palette::Palette;
 use crate::sign_in::{Cancelled, Purpose, SignIn, SignedIn, WantsFlaqAccount};
 use crate::ui::{clickable, ghost, icon, mark, primary_button};
+use crate::zoom::px;
 
 /// Where the welcome is.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]

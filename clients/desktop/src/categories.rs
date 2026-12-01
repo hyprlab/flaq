@@ -9,13 +9,14 @@
 use flaq_core::layout::{self, Layout};
 use flaq_core::models::{Category, Conversation};
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, FontWeight, MouseButton, MouseDownEvent, Render, Window, div, px};
+use gpui_kit::{AnyElement, Context, Div, FontWeight, MouseButton, MouseDownEvent, Render, Window, div};
 
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::sidebar::iconbtn;
 use crate::ui::{clickable, icon, label};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// A channel picked up to be dropped elsewhere.
 #[derive(Clone)]

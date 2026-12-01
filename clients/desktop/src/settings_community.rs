@@ -7,7 +7,7 @@
 use flaq_core::moderation::{self, Community, Invite, Rule};
 use gpui_kit::component::input::{InputState, Textarea, TextareaState};
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Entity, FontWeight, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Entity, FontWeight, Window, div};
 use serde_json::json;
 
 use crate::io::io;
@@ -15,6 +15,7 @@ use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
 use crate::ui::{chip, field, ghost, label, primary_button, switch, text_box};
+use crate::zoom::px;
 
 #[derive(Default)]
 pub struct State {

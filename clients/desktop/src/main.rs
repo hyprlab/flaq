@@ -47,6 +47,7 @@ mod home_sync;
 mod home_view;
 mod inbox;
 mod io;
+mod keybinds;
 mod links;
 mod lists_view;
 mod live;
@@ -113,9 +114,11 @@ mod views;
 mod voice_ui;
 mod welcome;
 mod workspace;
+mod zoom;
 
+use crate::zoom::px;
 use gpui_kit::component::TitleBar;
-use gpui_kit::{AppContext, Bounds, TitlebarOptions, WindowBounds, WindowDecorations, WindowOptions, px, size};
+use gpui_kit::{AppContext, Bounds, TitlebarOptions, WindowBounds, WindowDecorations, WindowOptions, size};
 
 fn main() {
     // A copy already running takes the link, or just comes forward (links.rs).

@@ -9,13 +9,14 @@ use std::sync::Arc;
 use flaq_core::models::ServerInfo;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Image, ObjectFit, Pixels, SharedString, Stateful, div, img, px, white};
+use gpui_kit::{Context, Div, FontWeight, Image, ObjectFit, Pixels, SharedString, Stateful, div, img, white};
 
 use crate::app::FlaqApp;
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
 use crate::rail_folders::{DraggedServer, ServerPreview};
 use crate::ui::{hue, icon, initials, mark};
+use crate::zoom::px;
 
 /// The address without its scheme: flaq.example.com.
 pub fn host(server: &str) -> &str {

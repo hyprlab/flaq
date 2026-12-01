@@ -4,13 +4,14 @@
 
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, AppContext, Context, Entity, MouseButton, Window, anchored, deferred, div, point, px};
+use gpui_kit::{AnyElement, App, AppContext, Context, Entity, MouseButton, Window, anchored, deferred, div, point};
 
 use crate::app::{FlaqApp, State};
 use crate::dialog::on_escape;
 use crate::palette::palette;
 use crate::settings::Section;
 use crate::ui::{clickable, menu_item, menu_panel, text_box};
+use crate::zoom::px;
 
 impl FlaqApp {
     fn close_rail_menu(&mut self, cx: &mut Context<Self>) {

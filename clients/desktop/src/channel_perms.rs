@@ -7,13 +7,14 @@
 use flaq_core::models::{Overwrite, Role, User};
 use flaq_core::roles::{self, SHOWN, bit};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, px};
+use gpui_kit::{Context, Div, FontWeight, div};
 
 use crate::channel_settings::ChannelSettings;
 use crate::io::io;
 use crate::palette::Palette;
 use crate::settings_frame::hint;
 use crate::ui::{clickable, icon, label, switch};
+use crate::zoom::px;
 
 /// One of the people or roles a channel's overwrites can name.
 #[derive(Clone, Copy, PartialEq, Eq)]

@@ -7,13 +7,14 @@
 use flaq_core::bots::{self, AppCommand, Component};
 use flaq_core::conversation::{Body, Outgoing, Place};
 use gpui_kit::prelude::*;
-use gpui_kit::{Div, FontWeight, Hsla, div, px};
+use gpui_kit::{Div, FontWeight, Hsla, div};
 
 use crate::composer_suggest::Suggestion;
 use crate::palette::Palette;
 use crate::timeline::Row;
 use crate::ui::icon;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// The small badge beside a bot's or an app's name.
 pub fn badge(p: &Palette, text: String) -> Div {

@@ -7,7 +7,7 @@ use flaq_core::models::{Message, MessagePage};
 use gpui_kit::prelude::*;
 use gpui_kit::{
     Anchor, AnyElement, App, ClipboardItem, Context, Div, FontWeight, MouseButton, Pixels, Point, SharedString, Window,
-    anchored, deferred, div, point, px,
+    anchored, deferred, div, point,
 };
 
 use crate::dialog::on_escape;
@@ -20,6 +20,7 @@ use crate::time;
 use crate::timeline::Row;
 use crate::ui::{avatar, clickable, icon, menu_item, menu_panel, menu_separator, shown_on_hover};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 pub enum Popover {
     /// A message's menu, at the pointer.

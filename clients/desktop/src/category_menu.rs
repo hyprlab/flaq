@@ -6,12 +6,13 @@
 use flaq_core::layout;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Subscription, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Subscription, Window, div};
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::palette::{Palette, palette};
 use crate::ui::{field, menu_item, menu_panel, menu_separator, primary_button};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 pub fn menu(ws: &Workspace, id: i64, p: &Palette, cx: &mut Context<Workspace>) -> Option<Div> {
     let named = ws.category(id).map(|c| c.name.clone());

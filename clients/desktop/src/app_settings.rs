@@ -5,7 +5,7 @@
 //! menu from your name in its sidebar, instead (settings.rs).
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, Window, div};
 
 use crate::app::{FlaqApp, State};
 use crate::dialog::keep_focus;
@@ -13,6 +13,7 @@ use crate::palette::{Palette, palette};
 use crate::servers::{face, host};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::ui::{clickable, ghost, label, mark, switch};
+use crate::zoom::px;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum AppSection {
@@ -103,6 +104,8 @@ impl FlaqApp {
                 div().flex().gap(px(4.)).p(px(4.)).rounded(px(12.)).border_1().border_color(p.line).children(choices),
             ))
             .child(hint(p, tr!("For every server in this app. System follows this computer.")))
+            .child(div().h(px(12.)))
+            .child(self.sizes(p, cx))
             .child(div().h(px(12.)))
             .child(label(p, tr!("Chat")))
             .child(self.compact_toggle(p, cx))
@@ -278,7 +281,7 @@ impl FlaqApp {
             AppSection::Appearance => self.appearance(&p, cx),
             AppSection::Accessibility => self.accessibility_section(&p, cx),
             AppSection::Notifications => self.notifications_section(&p, cx),
-            AppSection::Keybinds => self.keybinds_section(&p),
+            AppSection::Keybinds => self.keybinds_section(&p, cx),
             AppSection::Language => self.language_section(&p, cx),
             AppSection::Window => self.window_section(&p, cx),
             AppSection::Streamer => self.streamer_section(&p, cx),

@@ -10,7 +10,7 @@ use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
 use gpui_kit::{
     App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, SharedString, Subscription, Window,
-    div, px, uniform_list,
+    div, uniform_list,
 };
 use serde::Deserialize;
 use serde::de::IgnoredAny;
@@ -19,6 +19,7 @@ use crate::dialog::{DialogEvent, frame, keep_focus};
 use crate::emoji::glyph;
 use crate::palette::{Palette, palette};
 use crate::ui::field;
+use crate::zoom::px;
 
 /// [character, name, shortcodes, keywords], as emoji.json holds each.
 #[derive(Deserialize)]

@@ -11,11 +11,12 @@ use std::cell::Cell;
 use gpui_kit::prelude::*;
 use gpui_kit::{
     AnyElement, App, Decorations, Div, Hsla, MAX_BUTTONS_PER_SIDE, MouseButton, MouseMoveEvent, Pixels, Stateful,
-    StyleRefinement, Window, WindowButton, WindowButtonLayout, WindowControlArea, div, px,
+    StyleRefinement, Window, WindowButton, WindowButtonLayout, WindowControlArea, div,
 };
 
 use crate::palette::palette;
 use crate::ui::icon;
+use crate::zoom::px;
 
 /// GNOME's window corner radius.
 pub const RADIUS: f32 = 12.;

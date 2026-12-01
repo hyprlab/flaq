@@ -11,7 +11,7 @@ use flaq_core::models::PollInfo;
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Stateful, Window, div, px, relative,
+    AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Stateful, Window, div, relative,
 };
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
@@ -19,6 +19,7 @@ use crate::palette::{Palette, palette};
 use crate::timeline::Row;
 use crate::ui::{chip, clickable, field, ghost, icon, label, primary_button, switch, text_box, tick_box};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 const MOST: usize = 10;
 /// How long a poll runs, in hours, as Discord offers.

@@ -5,12 +5,13 @@ use flaq_core::api::Client;
 use flaq_core::models::User;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, EventEmitter, FocusHandle, FontWeight, Subscription, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, EventEmitter, FocusHandle, FontWeight, Subscription, Window, div};
 use serde_json::json;
 
 use crate::dialog::{DialogEvent, Form, FormState, closer, create, frame, keep_focus};
 use crate::palette::{Palette, palette};
 use crate::ui::{avatar, clickable, field, icon, primary_button};
+use crate::zoom::px;
 
 /// Up to nine people with you, as the server allows.
 const MOST: usize = 8;

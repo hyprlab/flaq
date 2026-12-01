@@ -7,7 +7,7 @@ use flaq_core::models::ServerInfo;
 use flaq_core::session::{Saved, Session, restore};
 use flaq_core::vault::{self, Accounts};
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Context, Div, Entity, FocusHandle, FontWeight, Window, div, px};
+use gpui_kit::{AnyElement, App, Context, Div, Entity, FocusHandle, FontWeight, Window, div};
 
 use crate::app_settings::AppSection;
 use crate::chrome::{WindowBar, inner_radius, radius};
@@ -16,6 +16,7 @@ use crate::servers::{Entry, label};
 use crate::sign_in::{Cancelled, SignIn, SignedIn};
 use crate::ui::ghost;
 use crate::workspace::{HomeKey, SignedOut, Workspace, start};
+use crate::zoom::px;
 
 pub enum State {
     Opening,
@@ -77,6 +78,8 @@ pub struct FlaqApp {
     /// A server's menu on the rail, from a right click: which, and where.
     pub rail_menu: Option<(usize, gpui_kit::Point<gpui_kit::Pixels>)>,
     /// A folder's menu on the rail: which, where, and its name being typed.
+    /// App settings > Keybinds: the action whose new key is awaited.
+    pub capturing: Option<&'static str>,
     pub folder_menu: Option<(usize, gpui_kit::Point<gpui_kit::Pixels>, Entity<gpui_kit::component::input::InputState>)>,
 }
 
@@ -132,6 +135,7 @@ impl FlaqApp {
             home_open: false,
             rail_menu: None,
             folder_menu: None,
+            capturing: None,
         };
         for saved in this.vault.sessions.clone() {
             this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
@@ -405,6 +409,11 @@ impl Render for FlaqApp {
             .text_color(p.ink)
             .bg(p.bg)
             .rounded(corner)
+            .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, _, cx| {
+                if this.capture_key(ev, cx) {
+                    cx.stop_propagation();
+                }
+            }))
             .when(corner > px(0.), |d| d.border_1().border_color(p.line_strong))
             .when(!self.accounts.is_empty() || self.vault.home.is_some(), |d| {
                 d.child(self.rail(inner_radius(window), cx))

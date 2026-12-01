@@ -7,11 +7,12 @@ use std::time::{Duration, Instant};
 
 use flaq_core::models::Message;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, px};
+use gpui_kit::{Context, Div, FontWeight, div};
 use serde_json::{Value, json};
 
 use crate::palette::Palette;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// A conversation, or a thread in it.
 pub type Place = (i64, Option<i64>);

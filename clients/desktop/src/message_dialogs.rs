@@ -12,13 +12,14 @@ use flaq_core::models::{FileEntry, Message};
 use flaq_core::outgoing::Names;
 use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::prelude::*;
-use gpui_kit::{App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Window, div, px};
+use gpui_kit::{App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Window, div};
 
 use crate::autocomplete::{RoleMention, apply_roles};
 use crate::dialog::{DialogEvent, Form, FormState, closer, frame, keep_focus};
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::ui::{ghost, primary_button};
+use crate::zoom::px;
 
 /// Who `@handle` and `#channel` name, both ways.
 pub struct NameMaps {

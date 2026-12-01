@@ -7,7 +7,7 @@ use flaq_core::conversation;
 use flaq_core::models::{Conversation, User};
 use gpui_kit::component::input::Input;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Pixels, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, Pixels, Window, div};
 use serde_json::{Value, json};
 
 use crate::chrome::owns_press;
@@ -16,6 +16,7 @@ use crate::palette::{Palette, palette};
 use crate::pane::pane_bar;
 use crate::ui::{avatar, clickable, ghost, icon};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum View {

@@ -3,7 +3,7 @@
 
 use flaq_core::models::Conversation;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Stateful, div, px, relative};
+use gpui_kit::{Context, Div, FontWeight, Stateful, div, relative};
 
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
@@ -12,6 +12,7 @@ use crate::servers::{face, label as server_label};
 use crate::ui::{avatar, clickable, icon, label};
 use crate::views::View;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// The short accent bar touching a chosen row's left edge from outside.
 fn active_bar(p: &Palette) -> Div {

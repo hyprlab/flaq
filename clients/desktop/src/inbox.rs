@@ -7,7 +7,7 @@
 use flaq_core::conversation::open_all;
 use flaq_core::lists::{self, Why};
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, FontWeight, Pixels, Point, Window, div, px};
+use gpui_kit::{AnyElement, Context, Div, FontWeight, Pixels, Point, Window, div};
 
 use crate::io::io;
 use crate::messages::content;
@@ -16,6 +16,7 @@ use crate::popover::Popover;
 use crate::timeline::Row;
 use crate::ui::{avatar, clickable, ghost, icon};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 pub struct Inbox {
     pub at: Point<Pixels>,

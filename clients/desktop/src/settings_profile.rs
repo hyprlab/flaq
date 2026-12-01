@@ -3,12 +3,13 @@
 //! (profile.rs). They are the server's to show, like your name.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, ObjectFit, div, img, px};
+use gpui_kit::{Context, Div, ObjectFit, div, img};
 
 use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
 use crate::ui::{avatar, clickable, field, ghost, icon, label, primary_button};
+use crate::zoom::px;
 
 /// The accent colors offered, as Discord's profile color picker has a few.
 const ACCENTS: [i64; 8] = [0x5F35F3, 0x2F7DD1, 0x10B981, 0xE6A700, 0xE8590C, 0xD83A3F, 0xC2255C, 0x495057];

@@ -3,13 +3,14 @@
 
 use flaq_core::models::CustomEmoji;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, PathPromptOptions, div, px};
+use gpui_kit::{Context, Div, FontWeight, PathPromptOptions, div};
 
 use crate::io::io;
 use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
 use crate::ui::{field, ghost, primary_button};
+use crate::zoom::px;
 
 impl Settings {
     pub fn load_emoji(&mut self, cx: &mut Context<Self>) {

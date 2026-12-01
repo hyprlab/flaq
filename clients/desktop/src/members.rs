@@ -12,9 +12,7 @@ use flaq_core::members::{self, Member};
 use flaq_core::models::{Conversation, User};
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{
-    AppContext, Context, Div, EventEmitter, FocusHandle, FontWeight, Stateful, Subscription, Window, div, px,
-};
+use gpui_kit::{AppContext, Context, Div, EventEmitter, FocusHandle, FontWeight, Stateful, Subscription, Window, div};
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::io::io;
@@ -22,6 +20,7 @@ use crate::palette::{Palette, palette};
 use crate::security_dialog::SecurityCode;
 use crate::ui::{avatar, clickable, field, icon};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// How many people the add field offers at once.
 const OFFERED: usize = 6;

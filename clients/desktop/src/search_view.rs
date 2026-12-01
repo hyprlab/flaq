@@ -7,7 +7,7 @@ use flaq_core::api::ApiError;
 use flaq_core::conversation::{self, open_all};
 use flaq_core::lists::Why;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, Window, div, px};
+use gpui_kit::{Context, Div, Window, div};
 
 use crate::io::io;
 use crate::lists_view::Listed;
@@ -16,6 +16,7 @@ use crate::timeline::Row;
 use crate::ui::chip;
 use crate::views::View;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// The filters offered under the box, as typed.
 const FILTERS: [&str; 8] = ["from:", "mentions:", "in:", "has:", "pinned:true", "before:", "during:", "after:"];

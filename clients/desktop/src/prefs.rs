@@ -51,6 +51,7 @@ pub fn set(prefs: Prefs, cx: &mut App) {
     } else {
         flaq_i18n::set_language(&flaq_i18n::system_language());
     }
+    crate::zoom::set(prefs.zoom, prefs.chat_size);
     ROLE_COLORS_OFF.store(prefs.role_colors_off, Ordering::Relaxed);
     REDUCED_MOTION.store(prefs.reduced_motion, Ordering::Relaxed);
     COMPACT.store(prefs.compact, Ordering::Relaxed);

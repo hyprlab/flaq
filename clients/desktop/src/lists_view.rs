@@ -7,7 +7,7 @@ use flaq_core::api::ApiError;
 use flaq_core::conversation::{Body, open_all};
 use flaq_core::lists::{self, Why};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, px};
+use gpui_kit::{Context, Div, FontWeight, div};
 
 use crate::io::io;
 use crate::palette::Palette;
@@ -16,6 +16,7 @@ use crate::timeline::Row;
 use crate::ui::{avatar, clickable, icon};
 use crate::views::View;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// A list entry with its messages opened.
 pub struct Listed {

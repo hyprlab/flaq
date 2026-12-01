@@ -6,13 +6,14 @@
 
 use flaq_core::people::{self, Kind};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div};
 use serde_json::Value;
 
 use crate::io::io;
 use crate::palette::Palette;
 use crate::ui::{avatar, clickable, ghost, icon, primary_button, text_box};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum Tab {

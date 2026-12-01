@@ -11,7 +11,7 @@ use flaq_core::conversation::{Body, Outgoing, open_all};
 use flaq_core::outgoing::Names;
 use flaq_core::threads;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, FontWeight, ObjectFit, Stateful, div, img, px};
+use gpui_kit::{AnyElement, Context, Div, FontWeight, ObjectFit, Stateful, div, img};
 
 use crate::io::io;
 use crate::palette::{Palette, palette};
@@ -19,6 +19,7 @@ use crate::time;
 use crate::timeline::Row;
 use crate::ui::{avatar, clickable, field, icon};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// A forum channel's state in this app: its posts once loaded, and the
 /// tags chosen to filter them by.

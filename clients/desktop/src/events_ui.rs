@@ -7,7 +7,7 @@ use chrono::{Local, NaiveDateTime, TimeZone};
 use flaq_core::moderation::{self, ScheduledEvent};
 use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Stateful, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Stateful, Window, div};
 use serde_json::json;
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
@@ -16,6 +16,7 @@ use crate::palette::{Palette, palette};
 use crate::popover::Popover;
 use crate::ui::{clickable, field, ghost, icon, menu_panel, primary_button};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 impl Workspace {
     pub fn load_events(&mut self, cx: &mut Context<Self>) {

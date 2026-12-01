@@ -9,13 +9,14 @@ use std::collections::HashSet;
 
 use flaq_core::moderation::{self, Community};
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, AppContext, Context, Div, EventEmitter, FocusHandle, FontWeight, Window, div, px};
+use gpui_kit::{AnyElement, AppContext, Context, Div, EventEmitter, FocusHandle, FontWeight, Window, div};
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::ui::{chip, ghost, icon, primary_button};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 impl Workspace {
     /// Why you can't post in `conv_id` yet, if you can't, with what to do

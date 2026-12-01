@@ -6,14 +6,13 @@
 use flaq_core::api::Client;
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{
-    AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Subscription, Window, div, px,
-};
+use gpui_kit::{AppContext, Context, Div, Entity, EventEmitter, FocusHandle, FontWeight, Subscription, Window, div};
 use serde_json::json;
 
 use crate::dialog::{DialogEvent, Form, FormState, closer, create, frame, keep_focus};
 use crate::palette::{Palette, palette};
 use crate::ui::{clickable, field, icon, primary_button};
+use crate::zoom::px;
 
 /// The kinds a channel can be: the server's name, the icon, what it's
 /// called and what it is for (marked with tr_noop!).

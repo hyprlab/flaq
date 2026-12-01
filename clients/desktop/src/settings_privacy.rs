@@ -4,13 +4,14 @@
 //! to be friends, and the people you blocked (friends_ui.rs).
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, div, px};
+use gpui_kit::{Context, Div, div};
 use serde_json::json;
 
 use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
 use crate::ui::{label, switch};
+use crate::zoom::px;
 
 impl Settings {
     /// A switch that PATCHes one of your account's flags.

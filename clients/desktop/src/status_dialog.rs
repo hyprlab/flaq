@@ -8,7 +8,7 @@ use flaq_core::api::Client;
 use flaq_core::models::{Status, UserReply};
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Subscription, Window, div, px};
+use gpui_kit::{App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Subscription, Window, div};
 use serde_json::json;
 
 use crate::dialog::{frame, keep_focus};
@@ -17,6 +17,7 @@ use crate::palette::{Palette, palette};
 use crate::settings::SettingsEvent;
 use crate::time;
 use crate::ui::{chip, clickable, ghost, label, primary_button, text_box};
+use crate::zoom::px;
 
 /// The emoji, the status (marked with tr_noop!), when it clears, and that said (marked).
 const PRESETS: [(&str, &str, &str, &str); 5] = [
