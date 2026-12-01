@@ -170,6 +170,12 @@ def migrate(app: Flask) -> None:
         db.session.commit()
         app.logger.info("migrated: added polls")
 
+    # 1.1: link previews' pictures, told apart from files for search.
+    if "embed" not in columns("files"):
+        db.session.execute(text("ALTER TABLE files ADD COLUMN embed BOOLEAN NOT NULL DEFAULT FALSE"))
+        db.session.commit()
+        app.logger.info("migrated: added files.embed")
+
     # 1.1: permissions added since roles were (Embed Links), to @everyone.
     from . import permissions
 

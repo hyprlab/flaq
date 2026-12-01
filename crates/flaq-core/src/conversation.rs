@@ -311,6 +311,8 @@ pub struct Found {
     pub messages: Vec<Message>,
     pub more: bool,
     pub page: i64,
+    /// How many match in all.
+    pub total: i64,
     pub conversations: Vec<Conversation>,
 }
 
@@ -318,8 +320,9 @@ pub struct Found {
 const MOST_KEYS: usize = 5000;
 
 /// Searches for `typed` (docs/API.md#lists-and-search): each word as its
-/// hashes under every epoch this app holds, so the server never sees it.
-pub async fn search(client: &Client, keyring: &Keyring, typed: &str, page: i64) -> ApiResult<Found> {
+/// hashes under every epoch this app holds, so the server never sees it;
+/// newest first, or with `oldest`, oldest first.
+pub async fn search(client: &Client, keyring: &Keyring, typed: &str, page: i64, oldest: bool) -> ApiResult<Found> {
     let parsed = crate::search::parse_query(typed);
     let mut keys = Vec::new();
     for (conv, epoch) in keyring.held_epochs().into_iter().take(MOST_KEYS) {
@@ -341,6 +344,7 @@ pub async fn search(client: &Client, keyring: &Keyring, typed: &str, page: i64) 
         "exclude": groups(&parsed.exclude),
         "link": link,
         "page": page,
+        "sort": if oldest { "oldest" } else { "newest" },
     });
     client.post("/api/v1/search", &body).await
 }

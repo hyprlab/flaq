@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 00:41+0000\n"
+"POT-Creation-Date: 2026-12-01 01:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1038,11 +1038,11 @@ msgstr ""
 msgid "That search could not be read."
 msgstr ""
 
-#: server/flaq/search.py:88
+#: server/flaq/search.py:94
 msgid "Search for at most ten words at a time."
 msgstr ""
 
-#: server/flaq/search.py:101
+#: server/flaq/search.py:107
 msgid "That search is too long. Search for fewer words."
 msgstr ""
 

@@ -4,13 +4,12 @@
 //! conversation.
 
 use flaq_core::api::ApiError;
-use flaq_core::conversation::{self, Body, open_all};
+use flaq_core::conversation::{Body, open_all};
 use flaq_core::lists::{self, Why};
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, div, px};
 
 use crate::io::io;
-use crate::messages::content;
 use crate::palette::Palette;
 use crate::time;
 use crate::timeline::Row;
@@ -112,7 +111,7 @@ impl Workspace {
                             .child(div().text_size(px(14.)).font_weight(FontWeight::BOLD).child(name))
                             .child(div().text_size(px(12.)).text_color(p.faint).child(when)),
                     )
-                    .child(content(self, row, cx)),
+                    .child(crate::messages::said(self, row, cx)),
             )
     }
 
@@ -154,52 +153,6 @@ impl Workspace {
             .on_click(cx.listener(move |this, _, window, cx| this.open(conv_id, window, cx)))
             .child(head)
             .children(messages)
-    }
-
-    /// Searches for what is typed in the view's box (flaq_core::conversation::search).
-    pub fn run_search(&mut self, cx: &mut Context<Self>) {
-        let typed = self.view_query.read(cx).value().trim().to_owned();
-        if typed.is_empty() {
-            return;
-        }
-        (self.listing, self.searched) = (None, Some(typed.clone()));
-        cx.notify();
-        let (client, keyring) = (self.client.clone(), self.keyring.clone());
-        cx.spawn(async move |this, cx| {
-            let fetched = io(async move {
-                let found = conversation::search(&client, &keyring, &typed, 0).await?;
-                let bodies = open_all(&keyring, &found.messages).await;
-                Ok::<_, ApiError>((found, bodies))
-            })
-            .await;
-            let _ = this.update(cx, |this, cx| {
-                match fetched {
-                    Ok((found, bodies)) => {
-                        for c in found.conversations {
-                            this.convs.entry(c.id).or_insert(c);
-                        }
-                        let rows = found.messages.into_iter().zip(bodies).map(|(m, b)| Row::new(m, b));
-                        let listed =
-                            rows.map(|row| Listed { why: Why::Found, at: row.m.created_at.clone(), rows: vec![row] });
-                        this.listing = Some(listed.collect());
-                    }
-                    Err(err) => this.error = Some(err.message),
-                }
-                cx.notify();
-            });
-        })
-        .detach();
-    }
-
-    pub fn render_found(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        if self.searched.is_none() {
-            // Translators: from:, in:, has:, before:, after: and on: are typed as they are, in any language.
-            let hint = tr!(
-                "Type what to find and press Enter. Words match their beginnings too; from:, in:, has:, before:, after: and on: narrow it."
-            );
-            return div().p(px(14.)).text_color(p.muted).child(hint);
-        }
-        self.render_list(p, View::Search, "", cx)
     }
 
     pub fn render_list(&self, p: &Palette, view: View, typed: &str, cx: &mut Context<Self>) -> Div {

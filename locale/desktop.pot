@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 01:03+0000\n"
+"POT-Creation-Date: 2026-12-01 01:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -257,8 +257,8 @@ msgid "A role"
 msgstr ""
 
 #: clients/desktop/src/channel_perms.rs:96 clients/desktop/src/forum.rs:240
-#: clients/desktop/src/forward_ui.rs:126 clients/desktop/src/lists_view.rs:82
-#: clients/desktop/src/lists_view.rs:94 clients/desktop/src/messages.rs:98
+#: clients/desktop/src/forward_ui.rs:126 clients/desktop/src/lists_view.rs:81
+#: clients/desktop/src/lists_view.rs:93 clients/desktop/src/messages.rs:98
 #: clients/desktop/src/messages.rs:166 clients/desktop/src/notifications.rs:64
 #: clients/desktop/src/popover.rs:259
 msgid "Someone"
@@ -621,64 +621,57 @@ msgstr ""
 msgid "Your Flaq account"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:30
+#: clients/desktop/src/lists_view.rs:29
 msgid "Threads you start or reply to show here."
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:31
+#: clients/desktop/src/lists_view.rs:30
 msgid "Mentions of you and reactions to your messages show here."
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:33
+#: clients/desktop/src/lists_view.rs:32
 msgid ""
 "Nothing found. Search covers the messages you can read and matches whole words and their "
 "beginnings."
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:35
+#: clients/desktop/src/lists_view.rs:34
 msgid "Messages you save show here."
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:37
+#: clients/desktop/src/lists_view.rs:78 clients/desktop/src/views.rs:37
 msgid "Saved"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:80
+#: clients/desktop/src/lists_view.rs:79
 msgid "Mentioned you"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:83
+#: clients/desktop/src/lists_view.rs:82
 #, python-brace-format
 msgid "{name} reacted"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:121
+#: clients/desktop/src/lists_view.rs:84 clients/desktop/src/thread.rs:121
 #: clients/desktop/src/threads_ui.rs:167 clients/desktop/src/threads_ui.rs:208
 msgid "Thread"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:86
+#: clients/desktop/src/lists_view.rs:85
 #, python-brace-format
 msgid "{n} new reply"
 msgid_plural "{n} new replies"
 msgstr[0] ""
 msgstr[1] ""
 
-#. from:, in:, has:, before:, after: and on: are typed as they are, in any language.
-#: clients/desktop/src/lists_view.rs:197
-msgid ""
-"Type what to find and press Enter. Words match their beginnings too; from:, in:, has:, before:, "
-"after: and on: narrow it."
-msgstr ""
-
-#: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
+#: clients/desktop/src/lists_view.rs:160 clients/desktop/src/members.rs:302
 #: clients/desktop/src/popover.rs:220 clients/desktop/src/settings_emoji.rs:108
 #: clients/desktop/src/settings_view.rs:254 clients/desktop/src/threads_ui.rs:140
 #: clients/desktop/src/views.rs:161
 msgid "Loading…"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:217
+#: clients/desktop/src/lists_view.rs:170
 msgid "Nothing matches."
 msgstr ""
 
@@ -769,7 +762,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:357
+#: clients/desktop/src/workspace.rs:359
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -1212,6 +1205,28 @@ msgstr ""
 
 #: clients/desktop/src/rich.rs:98
 msgid "deleted-role"
+msgstr ""
+
+#: clients/desktop/src/search_view.rs:94
+#, python-brace-format
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/search_view.rs:95
+msgid "Newest"
+msgstr ""
+
+#: clients/desktop/src/search_view.rs:95
+msgid "Oldest"
+msgstr ""
+
+#. the filters are typed as they are, in any language.
+#: clients/desktop/src/search_view.rs:112
+msgid ""
+"Type what to find and press Enter. Words match their beginnings too; the filters above narrow it,"
+" such as from:@ana has:image during:today."
 msgstr ""
 
 #: clients/desktop/src/security_dialog.rs:35
@@ -2221,7 +2236,7 @@ msgstr ""
 
 #. from:, in:, has: and before: are typed as they are, in any language.
 #: clients/desktop/src/views.rs:51
-msgid "Words to find, and from:@name in:#channel has:file before:2026-01-01"
+msgid "Words to find, and filters such as from:@name in:#channel has:image"
 msgstr ""
 
 #: clients/desktop/src/views.rs:124
@@ -2331,20 +2346,20 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:166
+#: clients/desktop/src/workspace.rs:167
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:382
+#: clients/desktop/src/workspace.rs:384
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:384
+#: clients/desktop/src/workspace.rs:386
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:386
+#: clients/desktop/src/workspace.rs:388
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""

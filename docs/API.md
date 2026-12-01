@@ -354,20 +354,23 @@ after a day.
 | `GET /api/v1/threads` | Followed threads: `{root, replies (latest 3), unread, last_read_id}` |
 | `GET /api/v1/activity` | Mentions of you and reactions to your messages |
 | `GET /api/v1/saved` | Saved messages |
-| `POST /api/v1/search` | `{q, words, exclude, link, page, tz}` → `{messages, more, page, conversations}` |
+| `POST /api/v1/search` | `{q, words, exclude, link, page, tz, sort}` → `{messages, more, page, total, conversations}` |
 
 The app turns each word typed into a group of hashes, one under each epoch it
 holds ([ENCRYPTION.md](ENCRYPTION.md#search)): `words` is one group a word,
 all required; `exclude` the groups of words after a `-`; `link` the hashes of
 "http" and "www", for `has:link`. `q` carries only the modifiers. Results are
-newest first, 30 a page, from the conversations the person is in and every
+newest first (or with `sort: "oldest"`, oldest first), 30 a page, `total`
+in all, from the conversations the person is in and every
 public channel, whatever hashes are sent. At most 10 groups each of `words`
 and `exclude`, 5000 hashes a group and 30000 in all; a word whose group is
 empty (no epoch held) matches nothing. Channels and people are matched by
 the app from what it already has. Modifiers:
-`from:@handle` (or `from:me`), `in:#channel`, `in:@handle` (the direct
-message), `in:@a,@b` (the group message), `has:file`, `has:image`,
-`has:link`, `has:pin`, and `before:`, `after:`, `on:` with a
+`from:@handle` (or `from:me`), `mentions:@handle` (named, or through @here
+and @channel), `in:#channel`, `in:@handle` (the direct message), `in:@a,@b`
+(the group message), `has:` `file`, `image`, `video`, `sound`, `link`,
+`embed` (a preview with a picture), `poll` or `pin`, `pinned:true` or
+`false`, and `before:`, `after:`, `during:` (or `on:`) with a
 `2026-11-01` date, `today` or `yesterday`, read as days in `tz` (an IANA
 zone name; the person's own time zone if not given). `conversations` are the
 ones the messages are in.

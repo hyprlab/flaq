@@ -1,11 +1,13 @@
 """Reading a search's modifiers, which narrow it by what the server knows.
 
 The words of a search never arrive here: the app sends their hashes instead
-(search.py). What arrives as text are Slack's modifiers: ``from:@ana`` (or
-``from:me``), ``in:#general``, ``in:@ana`` (the direct message with Ana),
-``in:@ana,@bo`` (the group message with both), ``has:file|image|link|pin``,
-and ``before:``, ``after:``, ``on:`` with a ``YYYY-MM-DD`` date, ``today`` or
-``yesterday``. Days are the searcher's own, in their time zone. Modifiers of
+(search.py). What arrives as text are Discord's filters: ``from:@ana`` (or
+``from:me``), ``mentions:@ana`` (by name or through @here and @channel),
+``in:#general``, ``in:@ana`` (the direct message with Ana), ``in:@ana,@bo``
+(the group message with both), ``has:`` ``link``, ``embed``, ``file``,
+``image``, ``video``, ``sound``, ``poll`` or ``pin``, ``pinned:true`` or
+``false``, and ``before:``, ``after:``, ``during:`` (or ``on:``) with a
+``YYYY-MM-DD`` date, ``today`` or ``yesterday``. Days are the searcher's own, in their time zone. Modifiers of
 the same kind are alternatives (``from:@a from:@b`` is either); different
 kinds all apply. Anything else in the text is ignored.
 """
@@ -18,7 +20,7 @@ from flask_login import current_user
 
 from .models import Conversation, User, db
 
-NAMES = ("from", "in", "has", "before", "after", "on")
+NAMES = ("from", "mentions", "in", "has", "pinned", "before", "after", "during", "on")
 MAX_MODS = 20
 
 
@@ -114,6 +116,7 @@ def time_range(mods: dict, tz: str | None = None) -> tuple[datetime | None, date
     zone = _zone(tz)
     start = end = None
     days = {name: _date((mods.get(name) or [""])[-1], zone) for name in ("before", "after", "on")}
+    days["on"] = days["on"] or _date((mods.get("during") or [""])[-1], zone)
     if days["on"]:
         start, end = _midnight(days["on"], zone), _midnight(days["on"] + timedelta(days=1), zone)
     if days["after"]:

@@ -48,7 +48,7 @@ impl View {
             View::Channels => tr!("Search channels"),
             View::People => tr!("Search people"),
             // Translators: from:, in:, has: and before: are typed as they are, in any language.
-            View::Search => tr!("Words to find, and from:@name in:#channel has:file before:2026-01-01"),
+            View::Search => tr!("Words to find, and filters such as from:@name in:#channel has:image"),
         }
     }
 }
@@ -251,7 +251,8 @@ impl Workspace {
                     .px(px(36.))
                     .pt(px(20.))
                     .pb(px(12.))
-                    .child(Input::new(&self.view_query).h(px(42.)).bg(p.field).rounded(px(10.)).text_size(px(15.))),
+                    .child(Input::new(&self.view_query).h(px(42.)).bg(p.field).rounded(px(10.)).text_size(px(15.)))
+                    .when(view == View::Search, |d| d.child(self.search_tools(&p, cx))),
             )
             .child(div().id("view-list").flex_1().min_h_0().overflow_y_scroll().px(px(26.)).pb(px(24.)).child(list))
     }

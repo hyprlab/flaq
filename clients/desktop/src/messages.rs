@@ -115,7 +115,7 @@ fn system_line(ws: &Workspace, row: &Row, p: &Palette) -> Div {
 }
 
 /// What a message says: its text, files and link previews.
-fn said(ws: &Workspace, row: &Row, cx: &App) -> Div {
+pub fn said(ws: &Workspace, row: &Row, cx: &App) -> Div {
     let p = palette(cx);
     div()
         .flex()

@@ -57,8 +57,9 @@ pub struct Workspace {
     pub view_query: Entity<InputState>,
     pub browse: Option<Vec<Conversation>>,
     pub listing: Option<Vec<Listed>>,
-    /// What the search view last searched for.
+    /// What the search view last searched for, its order and its count.
     pub searched: Option<String>,
+    pub search: crate::search_view::SearchFacts,
     /// The server's own name and icon, for the rail and the sidebar.
     pub server: ServerInfo,
     pub server_icon: Option<Arc<Image>>,
@@ -191,6 +192,7 @@ impl Workspace {
             browse: None,
             listing: None,
             searched: None,
+            search: Default::default(),
             overlay: None,
             me_menu: None,
             weak: cx.entity().downgrade(),

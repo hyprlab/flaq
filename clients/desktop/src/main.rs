@@ -56,6 +56,7 @@ mod popover;
 mod reactions;
 mod replies;
 mod rich;
+mod search_view;
 mod security_dialog;
 mod servers;
 mod settings;

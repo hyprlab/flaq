@@ -118,7 +118,7 @@ def _attach(msg: Message, conv: Conversation, file_ids, perm: str = "attach_file
     if len(files) != len(set(ids)):
         refuse(_("One of the files is gone. Upload it again."))
     for f in files:
-        f.message_id, f.conversation_id = msg.id, conv.id
+        f.message_id, f.conversation_id, f.embed = msg.id, conv.id, perm == "embed_links"
     return files
 
 

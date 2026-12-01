@@ -70,7 +70,7 @@ pub fn query_token(word: &str, search_key: &[u8; 32]) -> String {
 }
 
 /// The modifiers the server reads as they are (docs/API.md#lists-and-search).
-const MODIFIERS: [&str; 6] = ["from", "in", "has", "before", "after", "on"];
+const MODIFIERS: [&str; 9] = ["from", "mentions", "in", "has", "pinned", "before", "after", "during", "on"];
 
 /// A typed search, split: the modifiers, sent as text; the words to find;
 /// the words after a `-`, to leave out; and whether `has:link` asks for the
