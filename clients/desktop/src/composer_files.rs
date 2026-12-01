@@ -109,7 +109,13 @@ impl Composer {
         self.start_upload(name, image.bytes.len() as u64, Source::Bytes(image.bytes), cx);
     }
 
-    fn start_upload(&mut self, name: String, size: u64, source: Source, cx: &mut Context<Self>) {
+    /// Bytes made here (a voice message): the tray's key it uploads under.
+    pub fn attach_bytes(&mut self, name: String, bytes: Vec<u8>, cx: &mut Context<Self>) -> u64 {
+        let size = bytes.len() as u64;
+        self.start_upload(name, size, Source::Bytes(bytes), cx)
+    }
+
+    fn start_upload(&mut self, name: String, size: u64, source: Source, cx: &mut Context<Self>) -> u64 {
         let key = self.tray.iter().map(|u| u.key + 1).max().unwrap_or(0);
         let spoiler = name.starts_with("SPOILER_");
         self.tray.push(Upload { name: name.clone(), size, state: State::Uploading, key, spoiler, alt: String::new() });
@@ -134,10 +140,25 @@ impl Composer {
                         Err(err) => State::Failed(err.message),
                     };
                 }
+                this.send_voice(key, cx);
                 cx.notify();
             });
         })
         .detach();
+        key
+    }
+
+    /// A voice message uploaded: sent at once, on its own.
+    fn send_voice(&mut self, key: u64, cx: &mut Context<Self>) {
+        if self.voice_key != Some(key) {
+            return;
+        }
+        self.voice_key = None;
+        let Some(at) = self.tray.iter().position(|u| u.key == key) else { return };
+        if let State::Ready(entry) = self.tray.remove(at).state {
+            let out = flaq_core::conversation::Outgoing { files: vec![entry], ..Default::default() };
+            cx.emit(crate::composer::Submit(out, false));
+        }
     }
 
     /// The files to send, or None while any is still uploading.

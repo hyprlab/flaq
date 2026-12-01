@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 14:47+0000\n"
+"POT-Creation-Date: 2026-12-01 14:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -564,7 +564,7 @@ msgstr ""
 msgid "Welcome to {server}"
 msgstr ""
 
-#: clients/desktop/src/composer.rs:301
+#: clients/desktop/src/composer.rs:310
 msgid "Also send to the conversation"
 msgstr ""
 
@@ -597,19 +597,19 @@ msgstr ""
 msgid "pasted-image.{ext}"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:181
+#: clients/desktop/src/composer_files.rs:202
 msgid "Uploading…"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:216
+#: clients/desktop/src/composer_files.rs:237
 msgid "Show it"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:216
+#: clients/desktop/src/composer_files.rs:237
 msgid "Mark as spoiler"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:224
+#: clients/desktop/src/composer_files.rs:245
 msgid "Describe it"
 msgstr ""
 
@@ -1904,6 +1904,18 @@ msgstr ""
 
 #: clients/desktop/src/reactions.rs:126
 msgid "Insert an emoji"
+msgstr ""
+
+#: clients/desktop/src/recorder.rs:83
+msgid "No microphone recorder was found. Install PipeWire or PulseAudio's tools."
+msgstr ""
+
+#: clients/desktop/src/recorder.rs:84
+msgid "The recorder didn't start."
+msgstr ""
+
+#: clients/desktop/src/recorder.rs:142
+msgid "No microphone could be opened."
 msgstr ""
 
 #: clients/desktop/src/replies.rs:35 clients/desktop/src/sticker_picker.rs:73
@@ -3436,6 +3448,24 @@ msgstr[1] ""
 
 #: clients/desktop/src/views.rs:168
 msgid "No channels match."
+msgstr ""
+
+#: clients/desktop/src/voice_ui.rs:56
+msgid "No sound came from the microphone. Check it's connected and allowed."
+msgstr ""
+
+#. the file name a voice message is sent with.
+#: clients/desktop/src/voice_ui.rs:64
+msgid "voice-message"
+msgstr ""
+
+#: clients/desktop/src/voice_ui.rs:67
+msgid "The recording couldn't be encoded."
+msgstr ""
+
+#: clients/desktop/src/voice_ui.rs:102
+#, python-brace-format
+msgid "Recording {time}"
 msgstr ""
 
 #: clients/desktop/src/welcome.rs:108

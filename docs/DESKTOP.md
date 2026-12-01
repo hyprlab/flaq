@@ -115,6 +115,10 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   samples to the system, PipeWire's or PulseAudio's player on Linux and
   PlaySound on Windows, so no audio library is bundled. The sender's app
   seals each sound's length and waveform in its entry (`media_facts.rs`).
+- Voice messages (`recorder.rs`, `voice_ui.rs`): the composer's microphone
+  records at 48 kHz, through PipeWire's or PulseAudio's recorder on Linux
+  and the waveIn API on Windows; Send encodes it to Opus in Ogg (opus-pure)
+  and sends it on its own, sealed like any file, with its waveform.
 - Videos play in place too (`video.rs`, `video_ui.rs`): an MP4 or QuickTime
   file with H.264, as phones and most tools make them, read by the `mp4`
   crate and decoded on a thread of its own by Cisco's OpenH264 (`h264.rs`),

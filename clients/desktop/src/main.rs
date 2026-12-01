@@ -75,6 +75,7 @@ mod profile;
 mod rail_folders;
 mod rail_menu;
 mod reactions;
+mod recorder;
 mod replies;
 mod rich;
 mod search_view;
@@ -109,6 +110,7 @@ mod video;
 mod video_ui;
 mod viewer;
 mod views;
+mod voice_ui;
 mod welcome;
 mod workspace;
 

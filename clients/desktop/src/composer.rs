@@ -56,6 +56,9 @@ pub struct Composer {
     pub blocked: Option<String>,
     /// The server offers GIF search: the GIF button shows.
     pub gifs: bool,
+    /// A voice message being recorded, and the upload that sends one.
+    pub recording: Option<crate::recorder::Recording>,
+    pub voice_key: Option<u64>,
     _sub: Subscription,
 }
 
@@ -93,6 +96,8 @@ impl Composer {
             tray: Vec::new(),
             blocked: None,
             gifs: false,
+            recording: None,
+            voice_key: None,
             _sub: sub,
         }
     }
@@ -272,6 +277,10 @@ impl Render for Composer {
                     })
                     .when(self.broadcast.is_none(), |d| {
                         d.child(
+                            tool(&p, clickable(div().id("voice"), p.hover), "mic")
+                                .on_click(cx.listener(|this, _, _, cx| this.start_voice(cx))),
+                        )
+                        .child(
                             tool(&p, clickable(div().id("sticker"), p.hover), "sticker")
                                 .on_click(cx.listener(|_, _, _, cx| cx.emit(PickSticker))),
                         )
@@ -330,6 +339,9 @@ impl Render for Composer {
             )
             .children(self.render_tray(&p, cx))
             .children(also)
-            .child(bar)
+            .map(|d| match self.render_recording(&p, cx) {
+                Some(recording) => d.child(recording),
+                None => d.child(bar),
+            })
     }
 }
