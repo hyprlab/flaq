@@ -111,12 +111,19 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - Sound files and voice messages play in place (`audio.rs`, `audio_ui.rs`):
   a play button, a waveform that fills in as it plays (a click on it jumps
   there) and the time; one plays at a time. The app decodes them itself
-  (symphonia: MP3, AAC, FLAC, Vorbis, WAV) and hands the samples to the
-  system, PipeWire's or PulseAudio's player on Linux and PlaySound on
-  Windows, so no audio library is bundled. Opus isn't decoded yet. A video
-  opens in the computer's own player: playing it in place needs a video
-  decoder bundled in the app, a choice left open. Like Discord's desktop
-  app, this one plays voice messages but doesn't record them.
+  (symphonia: MP3, AAC, FLAC, Vorbis, WAV; opus-pure: Opus) and hands the
+  samples to the system, PipeWire's or PulseAudio's player on Linux and
+  PlaySound on Windows, so no audio library is bundled. The sender's app
+  seals each sound's length and waveform in its entry (`media_facts.rs`).
+- Videos play in place too (`video.rs`, `video_ui.rs`): an MP4 or QuickTime
+  file with H.264, as phones and most tools make them, read by the `mp4`
+  crate and decoded on a thread of its own by Cisco's OpenH264 (`h264.rs`),
+  its sound through `audio.rs` on the same clock, with a bar to pause, jump
+  and open it in the computer's player. Cisco pays the H.264 royalties only
+  for copies it builds, so the app doesn't bundle one: the first time a
+  video plays it downloads Cisco's build for the system and loads it only
+  if its SHA-256 is a known one. The sender's app makes the poster, the
+  first picture. Other videos (HEVC, WebM) open in the computer's player.
 - Home (`home_page.rs`), from Flaq's mark at the top of the rail: your
   direct messages from every server you're signed in to, newest first,
   friends online on any of them, and friend requests waiting; each a click
@@ -283,10 +290,7 @@ video channels, DM calls, screen share, stage channels, the soundboard), and
 Nitro, boosts, the shop, quests, Activities and server discovery. Not built
 yet, or different:
 
-- Videos open in the computer's player; playing them in place needs a video
-  decoder bundled in the app (OpenH264 and an MP4 reader would do it).
-  Opus sound isn't decoded, and, as in Discord's desktop app, voice
-  messages are played, not recorded.
+- HEVC and WebM videos open in the computer's player.
 - No tray icon (GNOME shows none without an extension): "Minimize instead
   of closing" keeps notifications coming. Keybinds are listed, not
   editable; chat text size and zoom aren't settings yet.

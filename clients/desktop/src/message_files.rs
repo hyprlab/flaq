@@ -230,8 +230,11 @@ pub fn files(ws: &Workspace, row: &Row, p: &Palette) -> Option<Div> {
         return None;
     }
     let items = files.iter().map(|f| {
-        picture(ws, row, f)
-            .unwrap_or_else(|| if kind_of(&f.mime) == "audio" { ws.audio_card(f, p) } else { card(ws, f, p) })
+        picture(ws, row, f).unwrap_or_else(|| match kind_of(&f.mime) {
+            "audio" => ws.audio_card(f, p),
+            "video" if matches!(f.mime.as_str(), "video/mp4" | "video/quicktime") => ws.video_card(f, p),
+            _ => card(ws, f, p),
+        })
     });
     Some(div().flex().flex_col().gap(px(6.)).mt(px(6.)).children(items))
 }

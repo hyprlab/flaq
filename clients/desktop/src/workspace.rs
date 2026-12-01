@@ -136,6 +136,9 @@ pub struct Workspace {
     pub sounds: HashMap<i64, crate::audio_ui::Decoded>,
     pub waveforms: HashMap<i64, Vec<f32>>,
     pub playing: Option<crate::audio::Playing>,
+    /// Videos opened, and the one playing or paused (video_ui.rs).
+    pub clips: crate::video_ui::Clips,
+    pub film: Option<crate::video_ui::Film>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -279,6 +282,8 @@ impl Workspace {
             sounds: HashMap::new(),
             waveforms: HashMap::new(),
             playing: None,
+            clips: HashMap::new(),
+            film: None,
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();

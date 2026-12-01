@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 13:11+0000\n"
+"POT-Creation-Date: 2026-12-01 14:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -568,7 +568,7 @@ msgstr ""
 msgid "Also send to the conversation"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:63
+#: clients/desktop/src/composer_files.rs:62
 #, python-brace-format
 msgid "{n} byte"
 msgid_plural "{n} bytes"
@@ -576,23 +576,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. a file's size in kilobytes; {size} is the number.
-#: clients/desktop/src/composer_files.rs:72
+#: clients/desktop/src/composer_files.rs:71
 #, python-brace-format
 msgid "{size} KB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:73
+#: clients/desktop/src/composer_files.rs:72
 #, python-brace-format
 msgid "{size} MB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:74
+#: clients/desktop/src/composer_files.rs:73
 #, python-brace-format
 msgid "{size} GB"
 msgstr ""
 
 #. the name a pasted picture is sent with; {ext} is its kind, such as png.
-#: clients/desktop/src/composer_files.rs:109
+#: clients/desktop/src/composer_files.rs:108
 #, python-brace-format
 msgid "pasted-image.{ext}"
 msgstr ""
@@ -946,6 +946,24 @@ msgstr ""
 msgid "GIFs"
 msgstr ""
 
+#: clients/desktop/src/h264.rs:36
+msgid "Videos can't play in the app on this kind of computer."
+msgstr ""
+
+#: clients/desktop/src/h264.rs:37
+msgid "No cache folder to keep the video decoder in."
+msgstr ""
+
+#: clients/desktop/src/h264.rs:42
+#, python-brace-format
+msgid "Couldn't fetch the video decoder from Cisco: {error}"
+msgstr ""
+
+#: clients/desktop/src/h264.rs:54
+#, python-brace-format
+msgid "The video decoder didn't check out: {error}"
+msgstr ""
+
 #: clients/desktop/src/history.rs:96
 msgid "That message is in a conversation you're not in."
 msgstr ""
@@ -1276,7 +1294,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:428
+#: clients/desktop/src/workspace.rs:433
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -3355,6 +3373,18 @@ msgstr ""
 msgid "Not in the desktop app yet"
 msgstr ""
 
+#: clients/desktop/src/video.rs:59
+msgid "This video isn't H.264, so it opens in your video player."
+msgstr ""
+
+#: clients/desktop/src/video.rs:61
+msgid "This video isn't H.264."
+msgstr ""
+
+#: clients/desktop/src/video_ui.rs:317
+msgid "Open in your video player"
+msgstr ""
+
 #: clients/desktop/src/viewer.rs:181
 #, python-brace-format
 msgid "{at} of {count}"
@@ -3500,29 +3530,29 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:202
+#: clients/desktop/src/workspace.rs:205
 msgid "Their username, such as ada"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:209
+#: clients/desktop/src/workspace.rs:212
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:454
+#: clients/desktop/src/workspace.rs:459
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:456
+#: clients/desktop/src/workspace.rs:461
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:458
+#: clients/desktop/src/workspace.rs:463
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:525
+#: clients/desktop/src/workspace.rs:530
 #, python-brace-format
 msgid "Blocked by AutoMod ({rule}): your message wasn't sent. It is copied, to change and send again."
 msgstr ""
@@ -3792,7 +3822,7 @@ msgstr ""
 msgid "They have no keys yet."
 msgstr ""
 
-#: crates/flaq-core/src/uploads.rs:129
+#: crates/flaq-core/src/uploads.rs:148
 msgid "That file's key could not be read."
 msgstr ""
 

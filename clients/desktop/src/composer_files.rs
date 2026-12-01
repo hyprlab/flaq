@@ -6,7 +6,6 @@
 use std::path::PathBuf;
 
 use flaq_core::models::FileEntry;
-use flaq_core::uploads::upload;
 use gpui_kit::prelude::*;
 use gpui_kit::{Context, Div, FontWeight, PathPromptOptions, Stateful, Window, div, px};
 
@@ -124,7 +123,8 @@ impl Composer {
                     }
                     Source::Bytes(bytes) => bytes,
                 };
-                upload(&client, data, &name).await
+                let facts = crate::media_facts::of(&data, &name).await;
+                flaq_core::uploads::upload_with(&client, data, &name, facts).await
             })
             .await;
             let _ = this.update(cx, |this, cx| {

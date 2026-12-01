@@ -43,8 +43,15 @@ impl Pcm {
     }
 }
 
-/// Decodes a sound file's bytes; `ext` hints at its kind.
+/// Decodes a sound file's bytes; `ext` hints at its kind. Opus (in Ogg)
+/// goes to opus-pure, the rest to symphonia; a video's sound is its first
+/// audio track.
 pub fn decode(bytes: Vec<u8>, ext: &str) -> Option<Pcm> {
+    if matches!(ext, "opus" | "ogg" | "oga")
+        && let Some(pcm) = opus(&bytes)
+    {
+        return Some(pcm);
+    }
     let stream = MediaSourceStream::new(Box::new(std::io::Cursor::new(bytes)), Default::default());
     let mut hint = Hint::new();
     hint.with_extension(ext);
@@ -52,7 +59,13 @@ pub fn decode(bytes: Vec<u8>, ext: &str) -> Option<Pcm> {
         .format(&hint, stream, &FormatOptions::default(), &MetadataOptions::default())
         .ok()?;
     let mut format = probed.format;
-    let track = format.default_track()?.clone();
+    let track = format
+        .tracks()
+        .iter()
+        .find(|t| {
+            t.codec_params.codec != symphonia::core::codecs::CODEC_TYPE_NULL && t.codec_params.sample_rate.is_some()
+        })?
+        .clone();
     let mut decoder = symphonia::default::get_codecs().make(&track.codec_params, &DecoderOptions::default()).ok()?;
     let (mut rate, mut channels, mut samples) = (track.codec_params.sample_rate.unwrap_or(44_100), 0u16, Vec::new());
     while let Ok(packet) = format.next_packet() {
@@ -67,6 +80,24 @@ pub fn decode(bytes: Vec<u8>, ext: &str) -> Option<Pcm> {
         samples.extend_from_slice(buffer.samples());
     }
     (!samples.is_empty()).then_some(Pcm { rate, channels: channels.max(1), samples })
+}
+
+/// An Ogg Opus file, as 48 kHz samples.
+fn opus(bytes: &[u8]) -> Option<Pcm> {
+    use opus_pure::{MAX_PACKET_SAMPLES, OggOpusReader, Trim};
+    let mut reader = OggOpusReader::new(std::io::Cursor::new(bytes)).ok()?;
+    let channels = reader.head().channel_count as usize;
+    let mut decoder = reader.head().decoder(48_000).ok()?;
+    let mut trim = Trim::new(reader.head(), 48_000, channels).ok()?;
+    let mut block = vec![0.0f32; MAX_PACKET_SAMPLES * channels];
+    let mut samples = Vec::new();
+    for packet in reader.packets() {
+        let packet = packet.ok()?;
+        let n = decoder.decode(&packet.data, MAX_PACKET_SAMPLES, &mut block).ok()?;
+        samples
+            .extend(trim.keep(&packet, &block[..n * channels]).iter().map(|s| (s.clamp(-1.0, 1.0) * 32_767.0) as i16));
+    }
+    (!samples.is_empty()).then_some(Pcm { rate: 48_000, channels: channels as u16, samples })
 }
 
 /// What is playing: which file, from where, since when.

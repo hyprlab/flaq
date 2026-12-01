@@ -206,6 +206,12 @@ pub struct FileEntry {
     /// What a picture shows, for those who can't see it (alt text).
     #[serde(skip_serializing_if = "String::is_empty")]
     pub alt: String,
+    /// A sound's or video's length in seconds, and a sound's loudness as
+    /// 64 bytes (base64), for its waveform before it is downloaded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub waveform: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

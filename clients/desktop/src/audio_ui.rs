@@ -17,8 +17,8 @@ use crate::palette::Palette;
 use crate::ui::icon;
 use crate::workspace::Workspace;
 
-const BARS: usize = 48;
-const BAR_W: f32 = 3.;
+const BARS: usize = crate::media_facts::BARS;
+const BAR_W: f32 = 2.5;
 const GAP: f32 = 2.;
 
 /// A sound decoded, or being fetched (None).
@@ -109,10 +109,16 @@ impl Workspace {
 
     pub fn audio_card(&self, f: &FileEntry, p: &Palette) -> Div {
         let playing = self.playing.as_ref().filter(|x| x.file_id == f.id);
-        let length = self.sounds.get(&f.id).and_then(|s| s.as_ref()).map(|pcm| pcm.seconds());
+        let length =
+            self.sounds.get(&f.id).and_then(|s| s.as_ref()).map(|pcm| pcm.seconds()).or(f.duration.map(|d| d as f32));
         let at = playing.map(|x| x.at()).unwrap_or(0.0);
         let heard = length.map_or(0.0, |l| if l > 0.0 { at / l } else { 0.0 });
-        let bars = self.waveforms.get(&f.id).cloned().unwrap_or_else(|| vec![0.25; BARS]);
+        let bars = self
+            .waveforms
+            .get(&f.id)
+            .cloned()
+            .or_else(|| crate::media_facts::bars(f))
+            .unwrap_or_else(|| vec![0.25; BARS]);
         let loading = matches!(self.sounds.get(&f.id), Some(None));
         let (weak, entry) = (self.weak.clone(), f.clone());
         let button = div()

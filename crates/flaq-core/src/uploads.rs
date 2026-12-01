@@ -65,7 +65,8 @@ pub fn kind_of(mime: &str) -> &'static str {
 }
 
 /// (width, height, preview) of an image this app can read; otherwise none.
-fn image_facts(data: &[u8]) -> (Option<i64>, Option<i64>, Option<String>) {
+/// A picture's size and its small preview, as a file entry carries them.
+pub fn image_facts(data: &[u8]) -> (Option<i64>, Option<i64>, Option<String>) {
     let Ok(img) = ImageReader::new(Cursor::new(data))
         .with_guessed_format()
         .map_err(|_| ())
@@ -95,8 +96,24 @@ struct MadeFile {
     id: i64,
 }
 
+/// What the app worked out about a sound or video before sending it: a
+/// video's poster and size, and the length, and a sound's waveform.
+#[derive(Clone, Debug, Default)]
+pub struct MediaFacts {
+    pub width: Option<i64>,
+    pub height: Option<i64>,
+    pub thumb: Option<String>,
+    pub duration: Option<f64>,
+    pub waveform: Option<String>,
+}
+
 /// Seals and uploads a file; the entry goes into the message that sends it.
 pub async fn upload(client: &Client, data: Vec<u8>, name: &str) -> ApiResult<FileEntry> {
+    upload_with(client, data, name, MediaFacts::default()).await
+}
+
+/// The same, with what the app knows of a sound or video.
+pub async fn upload_with(client: &Client, data: Vec<u8>, name: &str, facts: MediaFacts) -> ApiResult<FileEntry> {
     let mime = mime_of(name);
     let (key, size) = (random::<32>(), data.len() as i64);
     let (width, height, thumb, sealed) = tokio::task::spawn_blocking(move || {
@@ -115,9 +132,11 @@ pub async fn upload(client: &Client, data: Vec<u8>, name: &str) -> ApiResult<Fil
         name: name.to_owned(),
         mime: mime.to_owned(),
         size,
-        width,
-        height,
-        thumb,
+        width: width.or(facts.width),
+        height: height.or(facts.height),
+        thumb: thumb.or(facts.thumb),
+        duration: facts.duration,
+        waveform: facts.waveform,
         ..FileEntry::default()
     })
 }

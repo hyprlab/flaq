@@ -167,7 +167,9 @@ message keeps when edited. A thread's name, and a forum post's title, is sealed 
 against that person's signature (the thread's `by`).
 
 A file entry may also carry `"spoiler": true` and `"alt"`, its description;
-both are left out when unset.
+`"duration"`, a sound's or video's length in seconds; and `"waveform"`, a
+sound's loudness as 64 bytes in base64. A video's `thumb` is its first
+picture. All are left out when unset.
 
 `forward` marks a message forwarded from another conversation: the
 forwarder's app seals the original's text, files and previews again under

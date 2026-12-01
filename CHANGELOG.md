@@ -95,6 +95,7 @@ version. The format follows
 - Incoming webhooks for a channel, taking Discord's or Slack's payload; their messages are marked as not end-to-end encrypted
 - Desktop app: sound files and voice messages play in the conversation, with a waveform to follow and jump along; videos open in your video player
 - Desktop app: Category Permissions, from a category's menu, set what each role or person may do in all its channels
+- Desktop app: videos play in the conversation (MP4 with H.264, decoded with Cisco's OpenH264, fetched from Cisco the first time), with a poster made by the sender's app; Opus sounds play too, and sounds show their waveform before they are downloaded
 
 ### Changed
 
