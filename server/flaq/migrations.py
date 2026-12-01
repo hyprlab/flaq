@@ -237,4 +237,10 @@ def migrate(app: Flask) -> None:
         db.session.execute(text(f"ALTER TABLE messages ADD COLUMN {column}"))
         db.session.commit()
         app.logger.info("migrated: added messages.embed_cipher and sealed_by")
+
+    # 1.1: AutoMod's keywords hidden from members' apps, by a salt per rule.
+    if "salt" not in columns("automod_rules"):
+        db.session.execute(text("ALTER TABLE automod_rules ADD COLUMN salt VARCHAR(64) NOT NULL DEFAULT ''"))
+        db.session.commit()
+        app.logger.info("migrated: added automod_rules.salt")
     # fmt: on

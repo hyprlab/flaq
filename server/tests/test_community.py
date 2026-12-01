@@ -77,7 +77,12 @@ def test_automod_rules_and_the_mention_limit(app):
     assert {"type": "automod.changed"} in drain(inbox)
     ada.ok("POST", "/api/v1/automod", {"name": "Words", "kind": "keyword", "words": ["Bad ", "", "worse"]})
     kinds = {r["kind"]: r for r in grace.ok("GET", "/api/v1/bootstrap")["automod"]}
-    assert kinds["keyword"]["words"] == ["bad", "worse"]
+    assert kinds["keyword"]["words"] == ["bad", "worse"] and kinds["keyword"]["salt"] == ""
+    hidden = {"name": "Hidden", "kind": "keyword", "words": ["#" + "ab" * 16], "salt": "0f" * 16}
+    made = ada.ok("POST", "/api/v1/automod", hidden)["rule"]
+    assert made["words"] == hidden["words"] and made["salt"] == hidden["salt"]
+    assert ada.ok("PATCH", f"/api/v1/automod/{made['id']}", {"salt": "Not hex"})["rule"]["salt"] == ""
+    ada.ok("DELETE", f"/api/v1/automod/{made['id']}")
     assert "Manage Server" in grace.refused("POST", "/api/v1/automod", {"kind": "links"}, 403)
     assert ada.refused("POST", "/api/v1/automod", {"kind": "nope"}) == "Choose keywords, links or mentions."
     general = grace.channel("general")["id"]

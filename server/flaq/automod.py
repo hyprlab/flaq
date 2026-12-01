@@ -6,11 +6,13 @@ server can't read messages, so keyword and link rules go to every app in
 the bootstrap: the sender's app refuses a message that breaks one, and a
 reader's app folds away one that slipped through. The mention limit the
 server enforces itself, since it counts mentions without reading them.
-Members' apps hold the rules, so a member could read the words a rule
-looks for; the settings say so.
+A keyword rule's words are hidden by the admin's app before they get here:
+each is a salted hash (`#` and 32 hex digits) that members' apps can match
+a message against but not read. The server keeps them as they come.
 """
 
 import json
+import re
 
 from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
@@ -32,6 +34,7 @@ def rule_json(r: AutoModRule) -> dict:
         "name": r.name,
         "kind": r.kind,
         "words": json.loads(r.words or "[]"),
+        "salt": r.salt,
         "limit": r.limit,
         "exempt_role_ids": json.loads(r.exempt_role_ids or "[]"),
         "enabled": r.enabled,
@@ -53,6 +56,9 @@ def _apply(rule: AutoModRule, data: dict) -> None:
     if "words" in data:
         words = data["words"] if isinstance(data["words"], list) else []
         rule.words = json.dumps([w for w in (str(w).strip().lower()[:60] for w in words[:MAX_WORDS]) if w])
+    if "salt" in data:
+        salt = str(data.get("salt") or "")
+        rule.salt = salt if re.fullmatch(r"[0-9a-f]{0,64}", salt) else ""
     if "limit" in data:
         limit = data["limit"]
         rule.limit = limit if type(limit) is int and 1 <= limit <= 50 else 5
@@ -79,7 +85,7 @@ def listing():
 @bp.post("/automod")
 @login_required
 def create():
-    """{name, kind, words, limit, exempt_role_ids, enabled}."""
+    """{name, kind, words, salt, limit, exempt_role_ids, enabled}."""
     _manager()
     data = json_body()
     if data.get("kind") not in KINDS:

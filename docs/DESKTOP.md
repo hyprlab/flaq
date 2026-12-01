@@ -316,9 +316,9 @@ yet, or different:
   server; a nickname shows in place of its name there.
 - Messages are sealed, so the server can't read them: link previews are
   made by the sender's app and follow the message a moment later,
-  AutoMod's keyword and link rules are enforced by the apps, and webhooks'
-  messages pass through the server in plain text until a member's app
-  seals them.
+  AutoMod's keyword and link rules are enforced by the apps (which can
+  test guesses against its hidden keywords), and webhooks' messages pass
+  through the server in plain text until a member's app seals them.
 
 Controls for what isn't built yet are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet

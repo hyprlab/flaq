@@ -34,9 +34,10 @@ class AuditEntry(db.Model):
 
 
 class AutoModRule(db.Model):
-    """A rule: `kind` keyword (its words), links (none, or only its words'
-    domains), or mentions (at most `limit` people named in a message).
-    Roles in `exempt_role_ids` (JSON) are let through."""
+    """A rule: `kind` keyword (its words, hidden by the admin's app with
+    `salt`), links (none, or only its words' domains), or mentions (at most
+    `limit` people named in a message). Roles in `exempt_role_ids` (JSON)
+    are let through."""
 
     __tablename__ = "automod_rules"
 
@@ -44,6 +45,7 @@ class AutoModRule(db.Model):
     name = db.Column(db.String(100), nullable=False)
     kind = db.Column(db.String(20), nullable=False)
     words = db.Column(db.Text, default="[]", nullable=False)
+    salt = db.Column(db.String(64), default="", nullable=False)
     limit = db.Column(db.Integer, default=0, nullable=False)
     exempt_role_ids = db.Column(db.Text, default="[]", nullable=False)
     enabled = db.Column(db.Boolean, default=True, nullable=False)

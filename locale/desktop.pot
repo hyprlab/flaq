@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 15:32+0000\n"
+"POT-Creation-Date: 2026-12-01 15:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -438,7 +438,7 @@ msgstr ""
 #: clients/desktop/src/category_menu.rs:150 clients/desktop/src/category_menu.rs:152
 #: clients/desktop/src/category_menu.rs:153 clients/desktop/src/category_menu.rs:154
 #: clients/desktop/src/message_dialogs.rs:131 clients/desktop/src/msgbar.rs:60
-#: clients/desktop/src/settings_community.rs:319 clients/desktop/src/status_dialog.rs:175
+#: clients/desktop/src/settings_community.rs:320 clients/desktop/src/status_dialog.rs:175
 msgid "Save"
 msgstr ""
 
@@ -958,7 +958,7 @@ msgstr ""
 #: clients/desktop/src/gif_picker.rs:122 clients/desktop/src/inbox.rs:102
 #: clients/desktop/src/lists_view.rs:161 clients/desktop/src/members.rs:301
 #: clients/desktop/src/popover.rs:256 clients/desktop/src/settings_community.rs:108
-#: clients/desktop/src/settings_community.rs:166 clients/desktop/src/settings_community.rs:277
+#: clients/desktop/src/settings_community.rs:166 clients/desktop/src/settings_community.rs:278
 #: clients/desktop/src/settings_emoji.rs:109 clients/desktop/src/settings_moderation.rs:221
 #: clients/desktop/src/settings_moderation.rs:256 clients/desktop/src/settings_pictures.rs:198
 #: clients/desktop/src/settings_view.rs:224 clients/desktop/src/threads_ui.rs:141
@@ -1387,7 +1387,7 @@ msgid "Deleting…"
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:200 clients/desktop/src/msgbar.rs:58
-#: clients/desktop/src/settings_community.rs:205 clients/desktop/src/settings_integrations.rs:196
+#: clients/desktop/src/settings_community.rs:208 clients/desktop/src/settings_integrations.rs:196
 msgid "Delete"
 msgstr ""
 
@@ -2248,65 +2248,72 @@ msgstr ""
 msgid "Links only to {list}"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:212
+#: clients/desktop/src/settings_community.rs:174
+#, python-brace-format
+msgid "{n} hidden word"
+msgid_plural "{n} hidden words"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/settings_community.rs:215
 msgid "Keywords"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:212
+#: clients/desktop/src/settings_community.rs:215
 msgid "Links"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:212
+#: clients/desktop/src/settings_community.rs:215
 msgid "Mention spam"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:220
+#: clients/desktop/src/settings_community.rs:223
 msgid "Add rule"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:227
+#: clients/desktop/src/settings_community.rs:230
 msgid ""
 "Messages are sealed, so each member's app checks keywords and links before sending, and folds "
-"away any that slip through; members' apps hold the words to do so. The server counts mentions "
-"itself."
+"away any that slip through. Keywords are hidden once saved: apps can match them but not show "
+"them. The server counts mentions itself."
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:229
+#: clients/desktop/src/settings_community.rs:232
 msgid "New rule"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:233
+#: clients/desktop/src/settings_community.rs:236
 msgid ""
 "For mention spam, the most mentions a message may have, such as 5. A * at either end of a word "
 "matches more letters."
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:288
+#: clients/desktop/src/settings_community.rs:289
 msgid "Never"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:289 clients/desktop/src/settings_integrations.rs:121
+#: clients/desktop/src/settings_community.rs:290 clients/desktop/src/settings_integrations.rs:121
 #: clients/desktop/src/settings_view.rs:57
 msgid "Hidden in streamer mode"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:301
+#: clients/desktop/src/settings_community.rs:302
 msgid "Revoke"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:308
+#: clients/desktop/src/settings_community.rs:309
 msgid "Make an invite"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:330
+#: clients/desktop/src/settings_community.rs:331
 msgid "Vanity code"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:338
+#: clients/desktop/src/settings_community.rs:339
 msgid "A short invite of the server's own that never runs out. Empty removes it."
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:344
+#: clients/desktop/src/settings_community.rs:345
 msgid "No invites working now."
 msgstr ""
 

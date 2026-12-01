@@ -170,6 +170,9 @@ impl Settings {
                 "mentions" => trn!("At most {n} mention", "At most {n} mentions", r.limit),
                 "links" if r.words.is_empty() => tr!("No links"),
                 "links" => tr!("Links only to {list}", list = r.words.join(", ")),
+                _ if r.words.iter().any(|w| flaq_core::automod::is_hidden(w)) => {
+                    trn!("{n} hidden word", "{n} hidden words", r.words.len() as i64)
+                }
                 _ => r.words.join(", "),
             };
             div()
@@ -224,7 +227,7 @@ impl Settings {
             .flex_col()
             .gap(px(10.))
             .max_w(px(600.))
-            .child(hint(p, tr!("Messages are sealed, so each member's app checks keywords and links before sending, and folds away any that slip through; members' apps hold the words to do so. The server counts mentions itself.")))
+            .child(hint(p, tr!("Messages are sealed, so each member's app checks keywords and links before sending, and folds away any that slip through. Keywords are hidden once saved: apps can match them but not show them. The server counts mentions itself.")))
             .child(div().flex().flex_col().children(rows.collect::<Vec<_>>()))
             .child(label(p, tr!("New rule")))
             .child(div().flex().gap(px(6.)).children(kinds))
@@ -260,14 +263,12 @@ impl Settings {
         let kind = s.rule_kind;
         let words: Vec<String> = raw.split(',').map(|w| w.trim().to_lowercase()).filter(|w| !w.is_empty()).collect();
         let limit = if kind == "mentions" { raw.trim().parse().unwrap_or(5) } else { 0 };
-        let rule = Rule {
-            name,
-            kind: kind.into(),
-            words: if kind == "mentions" { Vec::new() } else { words },
-            limit,
-            enabled: true,
-            ..Rule::default()
+        let (salt, words) = match kind {
+            "mentions" => (String::new(), Vec::new()),
+            "keyword" => flaq_core::automod::hide(&words),
+            _ => (String::new(), words),
         };
+        let rule = Rule { name, kind: kind.into(), words, salt, limit, enabled: true, ..Rule::default() };
         let client = self.client.clone();
         self.automod_call(async move { moderation::add_rule(&client, &rule).await }, window, cx);
     }

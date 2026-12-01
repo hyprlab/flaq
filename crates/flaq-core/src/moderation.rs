@@ -4,9 +4,6 @@
 //! app enforces on what is sent and read since the server can't read; the
 //! server's scheduled events; and invite links.
 
-use std::sync::LazyLock;
-
-use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -52,7 +49,9 @@ pub struct Rule {
     pub id: i64,
     pub name: String,
     pub kind: String,
+    /// A keyword rule's words are hidden (automod::hide), with `salt`.
     pub words: Vec<String>,
+    pub salt: String,
     pub limit: i64,
     pub exempt_role_ids: Vec<i64>,
     pub enabled: bool,
@@ -179,6 +178,8 @@ pub async fn onboard(client: &Client, option_ids: &[String]) -> ApiResult<()> {
 
 // ———— AutoMod ————
 
+pub use crate::automod::breaks;
+
 pub async fn add_rule(client: &Client, rule: &Rule) -> ApiResult<()> {
     client.act(Method::POST, "/api/v1/automod", Some(&serde_json::to_value(rule).unwrap_or_default())).await
 }
@@ -197,47 +198,6 @@ pub async fn rules(client: &Client) -> ApiResult<Vec<Rule>> {
         rules: Vec<Rule>,
     }
     Ok(client.get::<Listing>("/api/v1/automod").await?.rules)
-}
-
-static LINK: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?i)\bhttps?://([a-z0-9.-]+)").expect("the link pattern compiles"));
-static WORD: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\p{L}\p{N}_*'-]+").expect("the word pattern compiles"));
-
-/// Whether `word` (with `*` standing for any letters at either end) is in `text`.
-fn says(text: &str, word: &str) -> bool {
-    let (starts, ends) = (word.starts_with('*'), word.ends_with('*'));
-    let core = word.trim_matches('*');
-    if core.is_empty() {
-        return false;
-    }
-    if core.contains(' ') {
-        return text.contains(core);
-    }
-    WORD.find_iter(text).any(|w| {
-        let w = w.as_str();
-        match (starts, ends) {
-            (true, true) => w.contains(core),
-            (true, false) => w.ends_with(core),
-            (false, true) => w.starts_with(core),
-            (false, false) => w == core,
-        }
-    })
-}
-
-/// The first enabled keyword or link rule `text` breaks, for someone holding
-/// `roles`; mentions are the server's to count.
-pub fn breaks<'a>(rules: &'a [Rule], text: &str, roles: &[i64]) -> Option<&'a Rule> {
-    let lower = text.to_lowercase();
-    rules.iter().filter(|r| r.enabled && !r.exempt_role_ids.iter().any(|id| roles.contains(id))).find(|r| {
-        match r.kind.as_str() {
-            "keyword" => r.words.iter().any(|w| says(&lower, w)),
-            "links" => LINK.captures_iter(&lower).any(|c| {
-                let host = c[1].trim_start_matches("www.");
-                !r.words.iter().any(|d| host == d.as_str() || host.ends_with(&format!(".{d}")))
-            }),
-            _ => false,
-        }
-    })
 }
 
 // ———— events ————
@@ -290,40 +250,4 @@ pub async fn revoke_invite(client: &Client, id: i64) -> ApiResult<()> {
 
 pub async fn set_vanity(client: &Client, code: &str) -> ApiResult<()> {
     client.act(Method::PUT, "/api/v1/invites/vanity", Some(&json!({ "code": code }))).await
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn rule(kind: &str, words: &[&str]) -> Rule {
-        Rule {
-            kind: kind.into(),
-            words: words.iter().map(|w| w.to_string()).collect(),
-            enabled: true,
-            ..Rule::default()
-        }
-    }
-
-    #[test]
-    fn keywords_match_whole_words_and_wildcards() {
-        let rules = [rule("keyword", &["bad", "spam*", "*ware", "free money"])];
-        assert!(breaks(&rules, "That is BAD.", &[]).is_some());
-        assert!(breaks(&rules, "badge", &[]).is_none());
-        assert!(breaks(&rules, "spammers", &[]).is_some());
-        assert!(breaks(&rules, "malware here", &[]).is_some());
-        assert!(breaks(&rules, "get free money now", &[]).is_some());
-        assert!(breaks(&rules, "all fine", &[]).is_none());
-    }
-
-    #[test]
-    fn links_only_from_allowed_domains_and_exempt_roles() {
-        let mut rules = [rule("links", &["example.com"])];
-        assert!(breaks(&rules, "see https://docs.example.com/a", &[]).is_none());
-        assert!(breaks(&rules, "see http://evil.test/a", &[]).is_some());
-        rules[0].exempt_role_ids = vec![7];
-        assert!(breaks(&rules, "see http://evil.test/a", &[7]).is_none());
-        rules[0].enabled = false;
-        assert!(breaks(&rules, "see http://evil.test/a", &[]).is_none());
-    }
 }

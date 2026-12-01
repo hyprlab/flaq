@@ -108,6 +108,7 @@ version. The format follows
 - Desktop app: a message goes out without waiting for its link previews, which follow a moment later, sealed apart; removing a preview no longer marks the message edited
 - Webhooks' messages are sealed by the first member's app to see them, and the server then forgets their text; the app says who sealed one
 - Desktop app: animated custom emoji play, unless Reduce motion is on
+- AutoMod keywords are hidden once saved: members' apps match messages against them but can't show them, and the desktop app lists a rule's word count instead
 - Flaq Connect and Flaq Relay are paused: their images are no longer published, the admin console shows the Flaq Connect page only with `FLAQ_CONNECT=1`, and the desktop app offers no Flaq accounts, finds no server by name and follows no Connect invite links. Their code stays, so they can return. A server at its own domain makes its own invite links instead
 
 ### Fixed

@@ -507,11 +507,24 @@ minutes old. Manage Server is let through. `community.changed` tells apps.
 
 | Route | |
 | --- | --- |
-| `GET`, `POST /api/v1/automod` | `{rules: [rule]}`; POST `{name, kind, words, limit, exempt_role_ids, enabled}`, Manage Server |
+| `GET`, `POST /api/v1/automod` | `{rules: [rule]}`; POST `{name, kind, words, salt, limit, exempt_role_ids, enabled}`, Manage Server |
 | `PATCH`, `DELETE /api/v1/automod/<id>` | Any of those fields |
 
 `kind` is `keyword` (`words`, `*` at either end matching more letters),
 `links` (none, or only to `words` as domains) or `mentions` (`limit`).
+The admin's app hides a keyword rule's words before sending them, so
+members' apps can match them but not show them: it picks `salt`, 16 random
+bytes as 32 hex digits, and sends each word as `#` and the first 16 bytes,
+in hex, of SHA-256 over `flaq-automod`, a zero byte, the salt, a zero byte,
+and the word's form. The form is how the word matches, then its letters in
+lower case: `=bad` the whole word, `^spam` a beginning (`spam*`), `$ware`
+an end (`*ware`), `~oo` anywhere in a word (`*oo*`), and `&free money`
+words in a row, split as the app splits a message into words and joined by
+single spaces, at most 8. With the salt `0123456789abcdef`, `bad` is
+`#d8563bbf00e3d27fbd40695e2cdb62c1`. To check a message, the app hashes
+every form its words could match and looks for one among the rule's.
+Hidden is not secret: an app can test guesses. Words without `#` are
+matched as written, as rules made before hiding are.
 Messages are sealed, so the apps enforce keyword and link rules on what
 they send and fold away what breaks one; the server refuses a message
 mentioning more than a mentions rule's limit (403). The bootstrap carries

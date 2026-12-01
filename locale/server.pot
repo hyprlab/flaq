@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 15:32+0000\n"
+"POT-Creation-Date: 2026-12-01 15:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -224,20 +224,20 @@ msgstr ""
 msgid "That link no longer works. Sign in here instead."
 msgstr ""
 
-#: server/flaq/automod.py:47 server/flaq/bots.py:34 server/flaq/community.py:86
+#: server/flaq/automod.py:50 server/flaq/bots.py:34 server/flaq/community.py:86
 #: server/flaq/invites_app.py:84
 msgid "You need Manage Server to do that."
 msgstr ""
 
-#: server/flaq/automod.py:52
+#: server/flaq/automod.py:55
 msgid "Rule"
 msgstr ""
 
-#: server/flaq/automod.py:86
+#: server/flaq/automod.py:92
 msgid "Choose keywords, links or mentions."
 msgstr ""
 
-#: server/flaq/automod.py:124
+#: server/flaq/automod.py:130
 #, python-format
 msgid "Blocked by AutoMod: a message here may mention %(n)s person at most."
 msgid_plural "Blocked by AutoMod: a message here may mention %(n)s people at most."
