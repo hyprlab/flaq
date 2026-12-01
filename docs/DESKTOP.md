@@ -278,6 +278,29 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   keys changed marked, adding people to a channel, and removing someone for
   the channel's owner or an admin.
 
+**Where it stops short of Discord.** Left out on purpose: calls (voice and
+video channels, DM calls, screen share, stage channels, the soundboard), and
+Nitro, boosts, the shop, quests, Activities and server discovery. Not built
+yet, or different:
+
+- Videos open in the computer's player; playing them in place needs a video
+  decoder bundled in the app (OpenH264 and an MP4 reader would do it).
+  Opus sound isn't decoded, and, as in Discord's desktop app, voice
+  messages are played, not recorded.
+- No tray icon (GNOME shows none without an extension): "Minimize instead
+  of closing" keeps notifications coming. Keybinds are listed, not
+  editable; chat text size and zoom aren't settings yet.
+- "View server as role" isn't built, and onboarding's questions are set
+  through the API, not an editor in the app.
+- Friends and blocks are each server's, gathered by Home; profiles don't
+  show mutual friends or servers, and a server's profile is the account
+  there rather than a nickname on a shared one.
+- Messages are sealed, so the server can't read them: link previews are
+  made by the sender's app (the message waits for them, and removing one
+  marks it edited), AutoMod's keyword and link rules are enforced by the
+  apps, which hold its words, and webhooks' messages, which arrive in plain
+  text, say they aren't encrypted. Custom emoji don't animate yet.
+
 Controls for what isn't built yet are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet
 (`ui::unbuilt`); a working control goes through `ui::clickable`.

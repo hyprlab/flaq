@@ -53,7 +53,6 @@ SCENES = {
     "profile-card": [("click", 1127, 210)],
     "member-menu": [("right", 1127, 210)],
     "friends": [("click", 150, 251)],
-    "inbox": [("click", 1201, 29)],
 }
 
 
