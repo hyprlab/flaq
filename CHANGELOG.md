@@ -8,7 +8,7 @@ version. The format follows
 
 ## Unreleased
 
-## [1.0.0-beta.8] — 2026-12-01
+## [1.0.0-beta.9] — 2026-12-01
 
 ### Added
 - Invite links, made on the admin console's People page: each can run out after a day, a week or a month, or never, and after a number of uses, and be revoked. Opened in a browser, a link shows the server's name and how to join; pasted into the app, it lets someone create an account even when sign-up is closed, or join with an account from another server this one accepts
