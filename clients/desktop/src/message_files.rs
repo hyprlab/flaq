@@ -174,7 +174,13 @@ fn card(ws: &Workspace, f: &FileEntry, p: &Palette) -> Div {
         _ => "file",
     };
     let (weak, entry, hover) = (ws.weak.clone(), f.clone(), p.hover);
-    let tip = tr!("Save {name} to Downloads", name = f.name);
+    // A video plays in the computer's own player until the app plays one in place.
+    let video = glyph == "video";
+    let (tip, fetch) = if video {
+        (tr!("Play {name} in your video player", name = f.name), Fetch::View)
+    } else {
+        (tr!("Save {name} to Downloads", name = f.name), Fetch::Keep)
+    };
     div().child(
         div()
             .id(("file", f.id as u64))
@@ -192,7 +198,7 @@ fn card(ws: &Workspace, f: &FileEntry, p: &Palette) -> Div {
             .hover(move |s| s.bg(hover))
             .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tip.clone()).build(window, cx))
             .on_click(move |_, _, cx: &mut App| {
-                let _ = weak.update(cx, |ws, cx| ws.fetch_file(entry.clone(), Fetch::Keep, cx));
+                let _ = weak.update(cx, |ws, cx| ws.fetch_file(entry.clone(), fetch, cx));
             })
             .child(
                 div()
@@ -213,7 +219,7 @@ fn card(ws: &Workspace, f: &FileEntry, p: &Palette) -> Div {
                     .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).truncate().child(f.name.clone()))
                     .child(div().text_size(px(12.5)).text_color(p.muted).child(size_text(f.size.max(0) as u64))),
             )
-            .child(div().ml_auto().child(icon("download", 17., p.muted))),
+            .child(div().ml_auto().child(icon(if video { "play" } else { "download" }, 17., p.muted))),
     )
 }
 
@@ -223,7 +229,10 @@ pub fn files(ws: &Workspace, row: &Row, p: &Palette) -> Option<Div> {
     if files.is_empty() {
         return None;
     }
-    let items = files.iter().map(|f| picture(ws, row, f).unwrap_or_else(|| card(ws, f, p)));
+    let items = files.iter().map(|f| {
+        picture(ws, row, f)
+            .unwrap_or_else(|| if kind_of(&f.mime) == "audio" { ws.audio_card(f, p) } else { card(ws, f, p) })
+    });
     Some(div().flex().flex_col().gap(px(6.)).mt(px(6.)).children(items))
 }
 

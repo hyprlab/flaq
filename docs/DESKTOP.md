@@ -108,6 +108,15 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   reply. A webhook's message shows its name with an APP badge and says it
   isn't end-to-end encrypted. Server settings > Integrations makes bots
   (their token shown once) and each channel's webhooks.
+- Sound files and voice messages play in place (`audio.rs`, `audio_ui.rs`):
+  a play button, a waveform that fills in as it plays (a click on it jumps
+  there) and the time; one plays at a time. The app decodes them itself
+  (symphonia: MP3, AAC, FLAC, Vorbis, WAV) and hands the samples to the
+  system, PipeWire's or PulseAudio's player on Linux and PlaySound on
+  Windows, so no audio library is bundled. Opus isn't decoded yet. A video
+  opens in the computer's own player: playing it in place needs a video
+  decoder bundled in the app, a choice left open. Like Discord's desktop
+  app, this one plays voice messages but doesn't record them.
 - Home (`home_page.rs`), from Flaq's mark at the top of the rail: your
   direct messages from every server you're signed in to, newest first,
   friends online on any of them, and friend requests waiting; each a click

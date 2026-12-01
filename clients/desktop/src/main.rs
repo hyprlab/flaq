@@ -15,6 +15,8 @@ mod app;
 mod app_connects;
 mod app_prefs;
 mod app_settings;
+mod audio;
+mod audio_ui;
 mod assets;
 mod autocomplete;
 mod bots_ui;

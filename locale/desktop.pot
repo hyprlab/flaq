@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 12:45+0000\n"
+"POT-Creation-Date: 2026-12-01 13:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -327,6 +327,10 @@ msgstr ""
 
 #: clients/desktop/src/app_settings.rs:256
 msgid "For every server"
+msgstr ""
+
+#: clients/desktop/src/audio_ui.rs:76
+msgid "This sound can't be played here. Save it to play it in another app."
 msgstr ""
 
 #: clients/desktop/src/autocomplete.rs:57
@@ -1264,7 +1268,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:421
+#: clients/desktop/src/workspace.rs:428
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -1321,7 +1325,12 @@ msgstr ""
 msgid "ALT"
 msgstr ""
 
-#: clients/desktop/src/message_files.rs:177
+#: clients/desktop/src/message_files.rs:180
+#, python-brace-format
+msgid "Play {name} in your video player"
+msgstr ""
+
+#: clients/desktop/src/message_files.rs:182
 #, python-brace-format
 msgid "Save {name} to Downloads"
 msgstr ""
@@ -3483,29 +3492,29 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:198
+#: clients/desktop/src/workspace.rs:202
 msgid "Their username, such as ada"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:205
+#: clients/desktop/src/workspace.rs:209
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:447
+#: clients/desktop/src/workspace.rs:454
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:449
+#: clients/desktop/src/workspace.rs:456
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:451
+#: clients/desktop/src/workspace.rs:458
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:518
+#: clients/desktop/src/workspace.rs:525
 #, python-brace-format
 msgid "Blocked by AutoMod ({rule}): your message wasn't sent. It is copied, to change and send again."
 msgstr ""

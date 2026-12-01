@@ -132,6 +132,10 @@ pub struct Workspace {
     pub onboarding_shown: bool,
     /// Bots' slash commands (bots_ui.rs).
     pub app_commands: Vec<flaq_core::bots::AppCommand>,
+    /// Sounds decoded (None while fetched), their waveforms, and what plays.
+    pub sounds: HashMap<i64, crate::audio_ui::Decoded>,
+    pub waveforms: HashMap<i64, Vec<f32>>,
+    pub playing: Option<crate::audio::Playing>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -272,6 +276,9 @@ impl Workspace {
             sent_at: HashMap::new(),
             onboarding_shown: false,
             app_commands: Vec::new(),
+            sounds: HashMap::new(),
+            waveforms: HashMap::new(),
+            playing: None,
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
