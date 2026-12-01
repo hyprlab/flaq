@@ -114,6 +114,17 @@ fn system_line(ws: &Workspace, row: &Row, p: &Palette) -> Div {
         .child(div().ml(px(3.)).text_size(px(12.)).text_color(p.faint).child(when))
 }
 
+/// What a message says: its text, files and link previews.
+fn said(ws: &Workspace, row: &Row, cx: &App) -> Div {
+    let p = palette(cx);
+    div()
+        .flex()
+        .flex_col()
+        .child(content(ws, row, cx))
+        .children(crate::message_files::files(ws, row, &p))
+        .children(crate::embeds_ui::embeds(ws, row, &p, cx))
+}
+
 /// Whether a message has a thread to show: replies, or a name.
 fn starts_thread(ws: &Workspace, m: &flaq_core::models::Message) -> bool {
     m.reply_count > 0 || ws.thread_name(m.id).is_some()
@@ -161,13 +172,11 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         .flex_1()
         .min_w_0()
         .when(!continued, |d| d.child(head))
-        .child(content(ws, row, cx))
+        .child(crate::forward_ui::forwarded(ws, row, said(ws, row, cx), &p))
         .when(m.edited_at.is_some() && !m.deleted, |d| {
             d.child(div().text_size(px(12.)).text_color(p.faint).child(tr!("(edited)")))
         })
         .children(crate::polls_ui::poll_card(ws, row, &p))
-        .children(crate::message_files::files(ws, row, &p))
-        .children(crate::embeds_ui::embeds(ws, row, &p, cx))
         .children(crate::reactions::chips(ws, m, &p, cx))
         .when(starts_thread(ws, m) && !in_thread, |d| d.child(crate::threads_ui::thread_chip(ws, row, &p, cx)));
     let hover = p.msg_hover;

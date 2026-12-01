@@ -14,6 +14,7 @@ pub mod embeds;
 pub mod emoji;
 pub mod envelope;
 pub mod file;
+pub mod forward;
 pub mod home;
 pub mod identity;
 pub mod keyring;

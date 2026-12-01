@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 00:40+0000\n"
+"POT-Creation-Date: 2026-12-01 00:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -227,12 +227,12 @@ msgid "Category name"
 msgstr ""
 
 #: clients/desktop/src/category_menu.rs:100 clients/desktop/src/category_menu.rs:102
-#: clients/desktop/src/message_dialogs.rs:123 clients/desktop/src/msgbar.rs:57
+#: clients/desktop/src/message_dialogs.rs:123 clients/desktop/src/msgbar.rs:59
 #: clients/desktop/src/status_dialog.rs:174
 msgid "Save"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:101 clients/desktop/src/popover.rs:163
+#: clients/desktop/src/category_menu.rs:101 clients/desktop/src/popover.rs:166
 msgid "Create Thread"
 msgstr ""
 
@@ -249,9 +249,10 @@ msgid "A role"
 msgstr ""
 
 #: clients/desktop/src/channel_perms.rs:96 clients/desktop/src/forum.rs:240
-#: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
-#: clients/desktop/src/messages.rs:98 clients/desktop/src/messages.rs:155
-#: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:256
+#: clients/desktop/src/forward_ui.rs:126 clients/desktop/src/lists_view.rs:82
+#: clients/desktop/src/lists_view.rs:94 clients/desktop/src/messages.rs:98
+#: clients/desktop/src/messages.rs:166 clients/desktop/src/notifications.rs:64
+#: clients/desktop/src/popover.rs:259
 msgid "Someone"
 msgstr ""
 
@@ -451,6 +452,35 @@ msgid_plural "{n} messages"
 msgstr[0] ""
 msgstr[1] ""
 
+#: clients/desktop/src/forward_ui.rs:47 clients/desktop/src/views.rs:219
+msgid "Search"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:48
+msgid "Add an optional message…"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:102 clients/desktop/src/switcher.rs:168
+msgid "Send"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:108
+msgid "Forward to"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:109
+msgid "Choose up to five."
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:120 clients/desktop/src/msgbar.rs:61
+#: clients/desktop/src/popover.rs:159
+msgid "Forward"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:195
+msgid "Forwarded"
+msgstr ""
+
 #: clients/desktop/src/history.rs:96
 msgid "That message is in a conversation you're not in."
 msgstr ""
@@ -622,7 +652,7 @@ msgid ""
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
-#: clients/desktop/src/popover.rs:217 clients/desktop/src/settings_emoji.rs:108
+#: clients/desktop/src/popover.rs:220 clients/desktop/src/settings_emoji.rs:108
 #: clients/desktop/src/settings_view.rs:254 clients/desktop/src/threads_ui.rs:140
 #: clients/desktop/src/views.rs:161
 msgid "Loading…"
@@ -749,7 +779,7 @@ msgstr ""
 msgid "Deleting…"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:192 clients/desktop/src/msgbar.rs:55
+#: clients/desktop/src/message_dialogs.rs:192 clients/desktop/src/msgbar.rs:57
 msgid "Delete"
 msgstr ""
 
@@ -783,42 +813,42 @@ msgstr ""
 msgid "This message was deleted."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:166
+#: clients/desktop/src/messages.rs:177
 msgid "(edited)"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:228
+#: clients/desktop/src/messages.rs:237
 #, python-brace-format
 msgid "{n} reply"
 msgid_plural "{n} replies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/msgbar.rs:51 clients/desktop/src/popover.rs:156
+#: clients/desktop/src/msgbar.rs:53 clients/desktop/src/popover.rs:156
 msgid "Reply"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:52
+#: clients/desktop/src/msgbar.rs:54
 msgid "Reply in thread"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:53 clients/desktop/src/reactions.rs:112
+#: clients/desktop/src/msgbar.rs:55 clients/desktop/src/reactions.rs:112
 msgid "Add a reaction"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:54
+#: clients/desktop/src/msgbar.rs:56
 msgid "Edit"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:56
+#: clients/desktop/src/msgbar.rs:58
 msgid "Pin"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:58
+#: clients/desktop/src/msgbar.rs:60
 msgid "Mark unread"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:59
+#: clients/desktop/src/msgbar.rs:62
 msgid "More"
 msgstr ""
 
@@ -941,7 +971,7 @@ msgstr ""
 msgid "Threads"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:115 clients/desktop/src/popover.rs:214
+#: clients/desktop/src/pane.rs:115 clients/desktop/src/popover.rs:217
 msgid "Pinned Messages"
 msgstr ""
 
@@ -1056,55 +1086,55 @@ msgstr ""
 msgid "Add Reaction"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:159
+#: clients/desktop/src/popover.rs:162
 msgid "Edit Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:171
+#: clients/desktop/src/popover.rs:174
 msgid "Reply in Thread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:186
+#: clients/desktop/src/popover.rs:189
 msgid "Copy Text"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:191
+#: clients/desktop/src/popover.rs:194
 msgid "Mark Unread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:192
+#: clients/desktop/src/popover.rs:195
 msgid "Copy Message Link"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:200
+#: clients/desktop/src/popover.rs:203
 msgid "Delete Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:218
+#: clients/desktop/src/popover.rs:221
 msgid "Nothing is pinned here yet. Pin a message from its menu to keep it here."
 msgstr ""
 
-#: clients/desktop/src/popover.rs:283
+#: clients/desktop/src/popover.rs:286
 msgid "Jump"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:294
+#: clients/desktop/src/popover.rs:297
 msgid "Unpin"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:318
+#: clients/desktop/src/popover.rs:321
 msgid "Unpin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:318
+#: clients/desktop/src/popover.rs:321
 msgid "Pin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:322
+#: clients/desktop/src/popover.rs:325
 msgid "Remove from Saved"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:322
+#: clients/desktop/src/popover.rs:325
 msgid "Save Message"
 msgstr ""
 
@@ -1894,55 +1924,51 @@ msgstr ""
 msgid "Set a status"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:41
+#: clients/desktop/src/switcher.rs:90
 msgid "Where would you like to go?"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:131
+#: clients/desktop/src/switcher.rs:139
 msgid "Nothing here has that name."
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:148
+#: clients/desktop/src/switcher.rs:156
 msgid "Go to"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:150
+#: clients/desktop/src/switcher.rs:158
 msgid "Switch conversations"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:157
+#: clients/desktop/src/switcher.rs:165
 msgid "Switch to another conversation"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:158
+#: clients/desktop/src/switcher.rs:166
 msgid "The conversation above or below"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:159
+#: clients/desktop/src/switcher.rs:167
 msgid "The unread conversation above or below"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:160
-msgid "Send"
-msgstr ""
-
-#: clients/desktop/src/switcher.rs:161
+#: clients/desktop/src/switcher.rs:169
 msgid "A new line"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:162
+#: clients/desktop/src/switcher.rs:170
 msgid "Edit your last message, in an empty message box"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:163
+#: clients/desktop/src/switcher.rs:171
 msgid "Close a dialog or menu"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:164
+#: clients/desktop/src/switcher.rs:172
 msgid "These shortcuts"
 msgstr ""
 
-#: clients/desktop/src/switcher.rs:216
+#: clients/desktop/src/switcher.rs:224
 msgid "Keyboard shortcuts"
 msgstr ""
 
@@ -2185,10 +2211,6 @@ msgstr[1] ""
 msgid "No channels match."
 msgstr ""
 
-#: clients/desktop/src/views.rs:219
-msgid "Search"
-msgstr ""
-
 #: clients/desktop/src/welcome.rs:108
 msgid "I have an invite link"
 msgstr ""
@@ -2339,6 +2361,10 @@ msgstr ""
 #: crates/flaq-core/src/api.rs:265
 #, python-brace-format
 msgid "The server answered {status}."
+msgstr ""
+
+#: crates/flaq-core/src/forward.rs:33
+msgid "This message can't be forwarded."
 msgstr ""
 
 #: crates/flaq-core/src/home.rs:99

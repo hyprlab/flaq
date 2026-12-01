@@ -21,8 +21,57 @@ const SHOWN: usize = 9;
 /// One conversation to go to: it, as the sidebar names it, and its unread count.
 #[derive(Clone)]
 pub struct Place {
-    conv: Conversation,
-    title: String,
+    pub conv: Conversation,
+    pub title: String,
+}
+
+/// The places whose name has `query` in it, those starting with it first.
+pub fn matching<'a>(places: &'a [Place], query: &str, most: usize) -> Vec<&'a Place> {
+    let q = query.trim().trim_start_matches(['#', '@']).to_lowercase();
+    let mut found: Vec<&Place> = places.iter().filter(|p| p.title.to_lowercase().contains(&q)).collect();
+    found.sort_by_key(|p| !p.title.to_lowercase().starts_with(&q));
+    found.truncate(most);
+    found
+}
+
+/// A place as a row: its icon, its name, bold while unread, and its mentions.
+pub fn place_row(p: &Palette, id: impl Into<gpui_kit::ElementId>, place: &Place) -> gpui_kit::Stateful<Div> {
+    let c = &place.conv;
+    let glyph = match c.kind.as_str() {
+        "private" => "lock",
+        "channel" => "hash",
+        _ => "message",
+    };
+    clickable(div().id(id), p.hover)
+        .flex()
+        .items_center()
+        .gap(px(10.))
+        .px(px(12.))
+        .py(px(9.))
+        .rounded(px(10.))
+        .child(icon(glyph, 18., p.muted))
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .truncate()
+                .text_size(px(15.))
+                .font_weight(if c.unread > 0 { FontWeight::BOLD } else { FontWeight::MEDIUM })
+                .text_color(if c.unread > 0 { p.ink } else { p.muted })
+                .child(place.title.clone()),
+        )
+        .when(c.mentions > 0, |d| {
+            d.child(
+                div()
+                    .px(px(6.))
+                    .rounded_full()
+                    .bg(p.accent_fill)
+                    .text_color(p.accent_ink)
+                    .text_size(px(11.))
+                    .font_weight(FontWeight::BOLD)
+                    .child(c.mentions.to_string()),
+            )
+        })
 }
 
 pub struct Switcher {
@@ -52,12 +101,7 @@ impl Switcher {
     }
 
     fn matches(&self, cx: &gpui_kit::App) -> Vec<&Place> {
-        let q = self.query.read(cx).value().trim().trim_start_matches(['#', '@']).to_lowercase();
-        let mut found: Vec<&Place> = self.places.iter().filter(|p| p.title.to_lowercase().contains(&q)).collect();
-        // A name that starts with what was typed comes before one that only has it.
-        found.sort_by_key(|p| !p.title.to_lowercase().starts_with(&q));
-        found.truncate(SHOWN);
-        found
+        matching(&self.places, &self.query.read(cx).value(), SHOWN)
     }
 
     fn go(&mut self, ix: usize, cx: &mut Context<Self>) {
@@ -75,45 +119,9 @@ impl Switcher {
     }
 
     fn row(&self, p: &Palette, ix: usize, place: &Place, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
-        let c = &place.conv;
-        let glyph = match c.kind.as_str() {
-            "private" => "lock",
-            "channel" => "hash",
-            _ => "message",
-        };
-        let chosen = ix == self.chosen;
-        clickable(div().id(("switch", ix as u64)), p.hover)
-            .flex()
-            .items_center()
-            .gap(px(10.))
-            .px(px(12.))
-            .py(px(9.))
-            .rounded(px(10.))
-            .when(chosen, |d| d.bg(p.selected))
+        place_row(p, ("switch", ix as u64), place)
+            .when(ix == self.chosen, |d| d.bg(p.selected))
             .on_click(cx.listener(move |this, _, _, cx| this.go(ix, cx)))
-            .child(icon(glyph, 18., p.muted))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .text_size(px(15.))
-                    .font_weight(if c.unread > 0 { FontWeight::BOLD } else { FontWeight::MEDIUM })
-                    .text_color(if c.unread > 0 { p.ink } else { p.muted })
-                    .child(place.title.clone()),
-            )
-            .when(c.mentions > 0, |d| {
-                d.child(
-                    div()
-                        .px(px(6.))
-                        .rounded_full()
-                        .bg(p.accent_fill)
-                        .text_color(p.accent_ink)
-                        .text_size(px(11.))
-                        .font_weight(FontWeight::BOLD)
-                        .child(c.mentions.to_string()),
-                )
-            })
             .into_any_element()
     }
 }
@@ -218,14 +226,19 @@ impl Render for Shortcuts {
 }
 
 impl Workspace {
-    pub fn open_switcher(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// Every conversation in the sidebar, unread first, then by what was said last.
+    pub fn places(&self) -> Vec<Place> {
         let (channels, dms) = self.sidebar_order();
         let mut places: Vec<Place> =
             channels.into_iter().chain(dms).map(|c| Place { conv: c.clone(), title: self.title(c) }).collect();
-        // Unread first, then by what was said last.
         places.sort_by(|a, b| {
             (b.conv.unread > 0).cmp(&(a.conv.unread > 0)).then(b.conv.last_message_at.cmp(&a.conv.last_message_at))
         });
+        places
+    }
+
+    pub fn open_switcher(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let places = self.places();
         let view = cx.new(|cx| Switcher::new(places, window, cx));
         self.show_dialog(view, window, cx);
     }

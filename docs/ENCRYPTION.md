@@ -146,7 +146,8 @@ sign-in.
 
 ```
 payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries], "fmt": 2, "poll": {"question", "answers": [...]},
-                "embeds": [{"url", "site", "title", "description", "color", "image": file entry, "bare"}]}
+                "embeds": [{"url", "site", "title", "description", "color", "image": file entry, "bare"}],
+                "forward": {"conversation_id", "message_id", "at"}}
 aad     = "flaq/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
 ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
 sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)
@@ -158,6 +159,11 @@ cipher  = {"v": 1, "epoch": epoch, "kv": sender keys_version, "iv": nonce, "ct":
 message keeps when edited. A thread's name, and a forum post's title, is sealed the same way with
 `"kind": "thread"` and its text, by whoever names it; the app checks it
 against that person's signature (the thread's `by`).
+
+`forward` marks a message forwarded from another conversation: the
+forwarder's app seals the original's text, files and previews again under
+the new conversation's keys, uploading each file again under a new key, and
+declares no mentions, so no one is called on twice.
 
 `embeds` are link previews, made by the sender's app as Discord's server
 makes them: it fetches each link's page (up to five, none inside `<...>`,

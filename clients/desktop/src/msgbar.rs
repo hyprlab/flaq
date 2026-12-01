@@ -26,6 +26,7 @@ pub enum Action {
     Pin,
     Save,
     MarkUnread,
+    Forward,
     /// The menu of everything else (popover.rs).
     More,
 }
@@ -41,6 +42,7 @@ impl Action {
             Action::Pin => "pin",
             Action::Save => "bookmark",
             Action::MarkUnread => "unread",
+            Action::Forward => "forward",
             Action::More => "more",
         }
     }
@@ -56,6 +58,7 @@ impl Action {
             Action::Pin => tr_noop!("Pin"),
             Action::Save => tr_noop!("Save"),
             Action::MarkUnread => tr_noop!("Mark unread"),
+            Action::Forward => tr_noop!("Forward"),
             Action::More => tr_noop!("More"),
         }
     }
@@ -143,6 +146,7 @@ impl Workspace {
                 cx.notify();
             }
             Action::React => self.open_reactions(m.clone(), window, cx),
+            Action::Forward => self.open_forward(m, window, cx),
             Action::Edit => {
                 let Some((text, mut said)) = self.text_of(m) else { return };
                 said.previews = self.makes_previews(m.conversation_id, cx);

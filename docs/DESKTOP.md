@@ -65,6 +65,11 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   message alone, with Remove preview for the author. Unlike Discord, the
   message waits for its previews before it goes, and removing one marks
   the message edited.
+- Forwarding (`forward_ui.rs`, flaq-core's `forward`): Forward in a
+  message's menu chooses up to five conversations and an optional message;
+  the message is sealed again in each, its files uploaded again under new
+  keys, mentioning no one, and drawn under "Forwarded" with where it came
+  from.
 - Polls (`polls_ui.rs`): the composer's poll button opens Create a poll
   (a question, up to ten answers, a duration, multiple answers); the
   message draws it with each answer's share once you have voted or it has

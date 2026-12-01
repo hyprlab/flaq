@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 use crate::api::{ApiResult, Client, Method};
 use crate::embeds::Embed;
+use crate::forward::Forward;
 use crate::keyring::Keyring;
 use crate::message::{Sender, open, seal};
 use crate::models::{Conversation, FileEntry, Message, MessagePage, ThreadPage};
@@ -28,6 +29,8 @@ pub enum Body {
         poll: Option<PollText>,
         /// Link previews, made by the sender's app (embeds.rs).
         embeds: Vec<Embed>,
+        /// Where it was forwarded from (forward.rs).
+        forward: Option<Forward>,
     },
     /// A system line: "joined", "renamed the channel to #x".
     System(String),
@@ -67,6 +70,7 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
             fmt: payload["fmt"].as_u64().map_or(1, |f| f.min(2) as u8),
             poll: serde_json::from_value(payload["poll"].clone()).ok(),
             embeds: serde_json::from_value(payload["embeds"].clone()).unwrap_or_default(),
+            forward: serde_json::from_value(payload["forward"].clone()).ok(),
         },
         Err(_) => Body::Broken,
     }
@@ -115,6 +119,10 @@ pub struct Outgoing {
     pub poll: Option<PollDraft>,
     /// Its link previews, made before sending (embeds::make).
     pub embeds: Vec<Embed>,
+    /// Forwarded (forward.rs): where from, and the rules its text was
+    /// written to, which it keeps; it mentions no one.
+    pub forward: Option<Forward>,
+    pub fmt: Option<u8>,
 }
 
 /// A poll's words, sealed in its message.
@@ -149,11 +157,12 @@ pub(crate) struct Extras<'a> {
     pub fmt: u8,
     pub poll: Option<&'a PollText>,
     pub embeds: &'a [Embed],
+    pub forward: Option<&'a Forward>,
 }
 
 impl<'a> Extras<'a> {
     pub fn new(files: &'a [FileEntry], embeds: &'a [Embed]) -> Self {
-        Self { files, fmt: FMT, poll: None, embeds }
+        Self { files, fmt: FMT, poll: None, embeds, forward: None }
     }
 }
 
@@ -176,6 +185,9 @@ pub(crate) async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str, ext
     if !extras.embeds.is_empty() {
         payload["embeds"] = json!(extras.embeds);
     }
+    if let Some(forward) = extras.forward {
+        payload["forward"] = json!(forward);
+    }
     let cipher = seal(&payload, &keys, conv_id, epoch, &me);
     let (mentions, mention_all) = mentions_of(text);
     Ok(json!({
@@ -195,8 +207,16 @@ async fn post_once(
     place: Place,
     local_id: &str,
 ) -> ApiResult<Message> {
-    let extras = Extras { poll: out.poll.as_ref().map(|p| &p.text), ..Extras::new(&out.files, &out.embeds) };
+    let extras = Extras {
+        poll: out.poll.as_ref().map(|p| &p.text),
+        fmt: out.fmt.unwrap_or(FMT),
+        forward: out.forward.as_ref(),
+        ..Extras::new(&out.files, &out.embeds)
+    };
     let mut body = sealed(keyring, conv_id, &out.text, extras).await?;
+    if out.forward.is_some() {
+        (body["mentions"], body["mention_all"]) = (json!([]), Value::Null);
+    }
     if let Some(poll) = &out.poll {
         body["poll"] = json!({"answers": poll.text.answers.len(), "multi": poll.multi, "hours": poll.hours});
     }

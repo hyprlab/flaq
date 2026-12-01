@@ -155,6 +155,9 @@ impl Workspace {
             .when(readable && !in_thread, |d| {
                 d.child(item("m-reply", "reply", tr!("Reply"), false).on_click(act(Action::Reply, m)))
             })
+            .when(readable && m.poll.is_none(), |d| {
+                d.child(item("m-forward", "forward", tr!("Forward"), false).on_click(act(Action::Forward, m)))
+            })
             .when(mine && readable, |d| {
                 d.child(item("m-edit", "edit", tr!("Edit Message"), false).on_click(act(Action::Edit, m)))
             })

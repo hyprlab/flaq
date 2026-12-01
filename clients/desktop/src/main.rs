@@ -29,6 +29,7 @@ mod embeds_ui;
 mod emoji;
 mod emoji_picker;
 mod forum;
+mod forward_ui;
 mod highlight;
 mod history;
 mod home_sync;

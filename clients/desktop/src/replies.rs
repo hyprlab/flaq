@@ -29,7 +29,7 @@ fn first_words(blocks: &[Block]) -> String {
 }
 
 /// The first line of a message, as a reply's line or bar quotes it.
-fn excerpt(ws: &Workspace, id: i64) -> Option<String> {
+pub fn excerpt(ws: &Workspace, id: i64) -> Option<String> {
     let row = ws.row_of(id)?;
     match &row.body {
         Body::Text { files, .. } => {
