@@ -8,9 +8,10 @@ Flaq Connect and Flaq Relay, which are released together.
 
 It lives in `__version__` in server/flaq/__init__.py and in the Cargo
 workspace's `[workspace.package] version`, which every crate takes. Setting
-it changes both, the workspace's own entries in Cargo.lock (so `cargo build
---locked` still passes), and adds the release to the desktop app's AppStream
-metadata, which software centers show; a prerelease goes in as a development
+it changes both, the workspace's own entries in Cargo.lock, every crate
+with no `source` (so `cargo build --locked` still passes, a new crate too),
+and adds the release to the desktop app's AppStream metadata, which
+software centers show; a prerelease goes in as a development
 release. It is the newest released version, or 0.0.0 before the first; the
 release tools call `set` (tools/bump-version.sh) and nothing else should.
 
@@ -24,7 +25,8 @@ from pathlib import Path
 
 INIT = "server/flaq/__init__.py"
 METAINFO = "clients/desktop/packaging/linux/org.hyprlab.Flaq.metainfo.xml"
-CRATES = ("flaq-proto", "flaq-i18n", "flaq-core", "flaq-desktop", "flaq-gate", "flaq-connect", "flaq-relay")
+# A crate of the workspace's own: a lock entry with no `source` after its version.
+LOCAL = re.compile(r'(^\[\[package\]\]\nname = "[^"]+"\nversion = ")[^"]+("\n(?!source = ))', re.M)
 PYTHON = re.compile(r'^(__version__ = ")([^"]+)(")', re.M)
 WORKSPACE = re.compile(r'^(\[workspace\.package\][^\[]*?^version = ")([^"]+)(")', re.M | re.S)
 
@@ -52,9 +54,7 @@ def _replace(path: Path, pattern: re.Pattern, new: str, what: str) -> None:
 def set_version(root: Path, version: str, date: str) -> None:
     _replace(root / INIT, PYTHON, rf"\g<1>{version}\g<3>", "__version__")
     _replace(root / "Cargo.toml", WORKSPACE, rf"\g<1>{version}\g<3>", "workspace version")
-    for name in CRATES:
-        entry = re.compile(rf'(^name = "{name}"\nversion = ")[^"]+(")', re.M)
-        _replace(root / "Cargo.lock", entry, rf"\g<1>{version}\g<2>", f"{name} entry")
+    _replace(root / "Cargo.lock", LOCAL, rf"\g<1>{version}\g<2>", "workspace crate")
     kind = ' type="development"' if "-" in version else ""
     release = f'<release version="{version}" date="{date}"{kind}/>'
     _replace(root / METAINFO, re.compile(r"(<releases>\n)"), rf"\g<1>    {release}\n", "<releases>")
