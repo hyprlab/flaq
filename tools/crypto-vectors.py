@@ -8,8 +8,9 @@
 
 Both files hold the same shape: the inputs, what was sealed with them, and
 the values every implementation must derive exactly (the sign-in secret,
-search hashes, the security code), and a list of servers sealed with the
-key the password gives for it.
+search hashes, the security code), a list of servers sealed with the
+key the password gives for it, a note Bob keeps about Alice, and a
+webhook's message sealed as the server seals one, with Bob's key to it.
 """
 
 import base64
@@ -30,10 +31,17 @@ CONV, EPOCH = 3, 2
 ALICE, BOB = 1, 2
 FILE_SIZES = (0, 10, 65536, 70000)
 SERVERS = b'[{"id":"q3k7m2","address":"https://chat.example"}]'
+NOTE = "Met at the café; prefers mornings"
+HOOK_MSG = 9
+SAID = {"webhook": {"id": 4, "name": "CI"}, "content": TEXT, "embeds": []}
 
 
 def _file_data(size: int) -> bytes:
     return bytes(i % 251 for i in range(size))
+
+
+def _webhook(sealed: dict, wrapped: dict) -> dict:
+    return {"sealed": sealed, "key": wrapped[BOB]}
 
 
 def write(path: str) -> None:
@@ -61,6 +69,8 @@ def write(path: str) -> None:
             (fc.account_id(alice.signing_key), alice.public_key, alice.signing_key),
             (fc.account_id(bob.signing_key), bob.public_key, bob.signing_key),
         ),
+        "note": fp.seal_note(bob, ALICE, NOTE),
+        "webhook": _webhook(*fc.seal_webhook(SAID, CONV, HOOK_MSG, {BOB: (1, bob.public_key)})),
     }
     Path(path).write_text(json.dumps(vectors, indent=1) + "\n")
 
@@ -89,6 +99,11 @@ def check(path: str) -> None:
     assert v["safety"] == expected, "security code differs"
     listk, alice = fc.list_key(PASSWORD, SALT, ITERATIONS), fc.account_id(v["alice"]["signing_key"])
     assert fp.open_servers(listk, alice, v["servers"]) == SERVERS, "server list differs"
+    assert fp.open_note(bob, ALICE, v["note"]) == NOTE, "note differs"
+    hook = v["webhook"]
+    assert fc.open_webhook(hook["sealed"], hook["key"], CONV, HOOK_MSG, BOB, bob.ecdh) == SAID, (
+        "webhook differs"
+    )
     print(f"{path}: the reference opens everything")
 
 

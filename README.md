@@ -54,8 +54,7 @@ tested, but they are not released ([CONNECT.md](docs/CONNECT.md)).
 - **One account on many servers**: a server can accept accounts from other
   servers, which join with their handle and no new password
 
-The server and its API have all of these. The desktop app has them too, but
-for pins, formatting buttons and emoji settings
+The server and its API have all of these, and the desktop app has them too
 ([DESKTOP.md](docs/DESKTOP.md#what-it-does-so-far)).
 
 ## Install the server with Docker Compose

@@ -16,6 +16,37 @@ version. The format follows
 - Desktop app for Windows: an installer for one user, with no administrator needed, a Start menu entry, Windows notifications that open their conversation, and updates from flaq.dev
 - Desktop app: `flaq://` links open the app on a server, and opening the app again brings its window forward instead of starting a second copy
 - An invite link's page has an Open in Flaq button, which opens the desktop app on the link
+- Desktop app: older messages load as you scroll up, a "New" line marks where you stopped reading, and "Jump to present" brings back the newest
+- Desktop app: a menu on each message, from a right click or the toolbar's More: react, edit, reply in a thread, pin, save, copy its text or link, mark it unread, and delete
+- Desktop app: the pinned messages of a conversation, from the pin in its bar, with Jump and Unpin
+- Message links: copied from a message's menu, a link jumps to that message in the desktop app, and opened in a browser it offers to open the app
+- Desktop app: "is typing..." under the composer, drafts kept with each conversation, and Up to edit your last message
+- Desktop app: people's pictures in place of their initials, and changing or removing yours in Account settings > Profile
+- Desktop app: a menu on each conversation in the sidebar, from a right click: mark it read, mute it, edit a channel, leave a channel or close a direct message; muted ones show dimmed
+- Desktop app: channel settings, with its name, topic and description, and archiving it; the topic shows in the conversation's bar
+- Desktop app: the start of a conversation's history says what it is, as "Welcome to #general!"
+- Desktop app: Ctrl+K switches to any conversation by name, Alt+Up and Alt+Down move through the sidebar (with Shift, to the next unread), and Ctrl+/ lists the keyboard shortcuts
+- Desktop app: files dropped on a conversation are attached, and so are pictures pasted into the message box
+- Desktop app: pictures open in a viewer over the window, as large as fits or at full size, with the conversation's other pictures a Left or Right away
+- Categories of channels, as Discord has them: admins make, rename and remove them and drag channels and categories into order in the desktop app; categories fold away, keeping the channel on screen and any unread in sight
+- Kinds of channel: text, announcement (only its owner and admins post, everyone replies in threads), forum and media, chosen when making one; each shows its own icon
+- Threads as Discord has them: a name, sealed so the server never reads it, a card under the message that starts one, a Threads list in a channel's bar with the archived ones apart, and archiving by hand or after an hour, a day, three days or a week without a reply; a reply brings it back
+- Desktop app: forum channels list their posts as cards, with their tags, first lines and replies, and media channels as a grid of pictures; a new post is written at the top with its title and tags, and opens beside the list
+- Desktop app: admins change the server's name and icon in Account settings > Overview, and every app shows the change at once
+- Roles and permissions as Discord has them: roles with colors, an order and a set of permissions, given to people, and overwrites on a category or channel for a role or one person. A private channel is now a channel hidden from @everyone
+- Desktop app: Account settings > Roles, for whoever may manage them: roles' names, colors, permissions and holders, and names drawn in their highest role's color; a channel's settings > Permissions sets it private or not, and what each role or person may do there
+- Inline replies, as Discord has them: Reply on a message quotes it above yours and mentions its author unless turned off, and a click on the quote jumps to it
+- Desktop app: Discord's formatting for new messages: **bold**, *italic*, __underline__, ~~strike~~, ||spoilers||, headings, subtext, lists, quotes, [masked links](https://example.com), times in each reader's zone with <t:...>, and code blocks colored for their language. Messages written before keep the rules they were written by
+- Polls, as Discord has them: a question with up to ten answers, running from an hour to a week, with one answer or several; results show once you vote or the poll ends, and its author can end it early. The words stay end-to-end encrypted; the server keeps only which answer number each person chose
+- Stickers, as Discord has them: anyone can add one in the desktop app's Server settings > Stickers, and the composer's sticker button sends one on its own, drawn large and animated if it is. Which sticker a message sends stays end-to-end encrypted
+- A GIF picker, as Discord's, through KLIPY: an admin saves a KLIPY API key in the console's Settings, and the desktop app's GIF button searches and sends. Searches and pictures go through the server, so KLIPY never sees anyone's address; what is searched for is not encrypted, and the GIF sent is, like any picture
+- Desktop app: GIFs and animated WebP pictures play, in messages and in the picture viewer
+- Search like Discord's: `mentions:`, `pinned:`, `during:`, and `has:` video, sound, embed and poll beside the filters before; newest or oldest first, and how many match. The desktop app offers the filters as chips under the box and shows results with their pictures
+- Desktop app: spoiler attachments and descriptions, as Discord has them: before sending, a file can be marked as a spoiler (or named `SPOILER_...`) and described. A spoiler picture shows blurred until clicked, and a described one carries an ALT badge that shows the description
+- Desktop app: Forward, from a message's menu, as Discord has it: to up to five conversations, with an optional message after it. The forwarded message shows where it came from and jumps there on a click, carries its files and previews, and mentions no one again
+- Link previews, as Discord shows them: a link's page title, description and picture under the message. The sender's app makes them, so the people reading never reach the site, and they stay end-to-end encrypted. A link written `<https://...>` gets none, the author can remove one, Show link previews in App settings turns them off, and the new Embed Links permission decides who may post them
+- Desktop app: the composer suggests as you type, as Discord does: people, roles, @everyone and @here after `@`, channels after `#`, emoji after `:`; a role named mentions everyone holding it, in an edit too. The formatting buttons wrap what is selected
+- Desktop app: custom emoji, drawn as pictures in messages and reactions, large in a message of nothing else, and in the emoji picker; added and removed in Account settings > Emoji. Standard shortcodes such as `:tada:` show their emoji
 - The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app
 - The admin console at `/admin`, with its own sign-in: an overview of the server, People, Server settings with the server's own name and icon, Security, and Flaq Connect
@@ -47,13 +78,46 @@ version. The format follows
 - Desktop app: a welcome the first time it opens, with three ways to start: an invite link, an account you already have, or a new Flaq account, which it explains first: one account for every server that takes Flaq accounts, kept at Flaq Connect, never your messages, and when you don't need one. A server from an invite that takes Flaq accounts offers to make one first
 - Desktop app: signed in at a Flaq Connect with no server yet, the window guides the next steps: confirm your email, with the email sent again if it didn't come, then join your first server by pasting its invite link. Account settings (your password and signed-in devices) and Use another account are there too, and the rail with App settings stays
 - Flaq can be translated: the desktop app, the Messaging Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. Channel events such as "Ada renamed the channel" and dates, times, numbers and file sizes follow each reader's language too. English is the only language so far; docs/TRANSLATING.md says how to add one
+- Desktop app: show as online, idle, do not disturb or invisible, from the menu under your name; everyone's picture carries a mark for how they show, and do not disturb also stops notifications
+- Desktop app: a member list beside channels and groups, grouped by hoisted role, then online and offline, shown or hidden from the bar
+- Desktop app: profile cards from a click on a name or picture, with banner, pronouns, About Me, roles (given and taken there by those allowed), when the person joined, a private note and a box to message them
+- Profiles: pronouns, About Me, an accent color and a banner picture, set in Account settings > Profile
+- Friends: friend requests by username, accepted or turned down, and the Friends view with Online, All, Pending and Blocked
+- Blocking someone ends any friendship, closes direct messages between you, and folds their messages away in the desktop app
+- Notes about people, kept on the server sealed so only your own apps can read them
+- Desktop app: Home, from Flaq's mark at the top of the rail, with your direct messages from every server, friends online and friend requests waiting
+- Moderation: kick, ban (deleting the last hour, day or week of what they said) and time out for 60 seconds to a week, from a right click on someone; a kicked person comes back with an invite, a banned one doesn't until unbanned
+- Slowmode for a channel, set in its settings and counted down in the desktop app
+- The audit log of who did what, Server settings > Audit Log
+- AutoMod: keyword and link rules the apps enforce, since the server can't read messages, and a limit on mentions the server enforces
+- Rules and screening, a verification wait for new accounts, a welcome, and onboarding questions that give roles
+- Scheduled events with Interested, and a notification when one starts
+- Invites from the desktop app, each landing in a channel, a vanity code, and Server settings > Members with search, role filters and pruning
+- Bots: made in Server settings > Integrations, members with their own keys, so encryption holds for them; their slash commands in the composer, embeds, buttons and replies only you can see. A Python library and an example bot are in `bots/` (docs/BOTS.md)
+- Incoming webhooks for a channel, taking Discord's or Slack's payload; their messages are marked as not end-to-end encrypted
+- Desktop app: sound files and voice messages play in the conversation, with a waveform to follow and jump along; videos open in your video player
+- Desktop app: Category Permissions, from a category's menu, set what each role or person may do in all its channels
+- Desktop app: videos play in the conversation (MP4 with H.264, decoded with Cisco's OpenH264, fetched from Cisco the first time), with a poster made by the sender's app; Opus sounds play too, and sounds show their waveform before they are downloaded
+- Desktop app: record and send voice messages from the composer's microphone, encoded to Opus and sealed like any file
+- Desktop app: zoom the whole window from 80% to 150%, set the chat's text size, and change keyboard shortcuts in App settings, with new ones for the Inbox, search and the member list
+- Desktop app: a tray icon, with a dot while a mention waits, that brings the window back, and Open and Quit in its menu
+- Desktop app: View Server As Role, from a role's settings; Change Nickname from the member menu; mutual friends and shared servers on profiles; friend requests and blocks made on every one of your servers where the same account is; and an onboarding editor in Server settings > Community
+- Nicknames, set by the person with Change Nickname or by moderators with Manage Nicknames, and the Manage Webhooks permission in role settings
 
 ### Changed
 
+- Everyone is in every channel they may see, as in Discord, with nothing unread to start; leaving a channel hides it from the sidebar until it is joined again. Server admins don't see a private channel they aren't let into
+- Desktop app: a message goes out without waiting for its link previews, which follow a moment later, sealed apart; removing a preview no longer marks the message edited
+- Webhooks' messages are sealed by the server the moment they arrive, for the channel's members, and nothing of them is kept in plain; the first member's app to open one seals it again as a message of its own, and the app says who did
+- Desktop app: animated custom emoji play, unless Reduce motion is on
+- Desktop app: WebM and Matroska videos (VP8, VP9 and AV1) play in place, the same on Linux and Windows
+- Desktop app: an HEVC video, as iPhones record it, is converted to H.264 before it is sent, by the computer's own decoder, so everyone can play it in place
+- AutoMod keywords are hidden once saved: members' apps match messages against them but can't show them, and the desktop app lists a rule's word count instead
 - Flaq Connect and Flaq Relay are paused: their images are no longer published, the admin console shows the Flaq Connect page only with `FLAQ_CONNECT=1`, and the desktop app offers no Flaq accounts, finds no server by name and follows no Connect invite links. Their code stays, so they can return. A server at its own domain makes its own invite links instead
 
 ### Fixed
 
+- Desktop app for Windows: emoji show, drawn as pictures that look the same as on Linux
 - Desktop app: a file someone shared is saved under a name every system accepts, so its name can never place it outside Downloads
 - The compose files and `.env.example` files run the `beta` images until Flaq 1.0.0 is out, since there is no `latest` image before it; they started nothing before
 

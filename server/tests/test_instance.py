@@ -86,3 +86,13 @@ def test_the_id_comes_from_the_key_and_keeps(app):
     assert first == digest
     serverkey._load.cache_clear()
     assert ada.ok("GET", "/api/v1/server")["server"]["id"] == first
+
+
+def test_a_new_name_or_icon_is_published_to_every_app(app, post, admin):
+    from .core_support import drain, listen
+
+    conn = listen(app, 1)
+    drain(conn)
+    post("/admin/server/name", {"name": "The Lovelace house"})
+    told = [e for e in drain(conn) if e["type"] == "server.updated"]
+    assert told and told[0]["server"]["name"] == "The Lovelace house"

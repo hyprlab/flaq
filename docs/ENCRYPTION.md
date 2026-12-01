@@ -20,11 +20,17 @@ here.
 | End-to-end encrypted | Visible to the server |
 | --- | --- |
 | Message text, edits included | Who is in which conversation, who wrote when, thread structure |
+| Threads' names and forum posts' titles | Whether a thread is archived; a forum's tags and which a post has |
+| A poll's question and answers | How many answers a poll has, when it ends, and who voted for which number |
 | File contents, names, types, image previews and dimensions | A file's size and kind (image, video, audio, file) |
 | Search terms (a blind index the server can't reverse) | Who a message mentions, so it can badge and notify them |
 | Each person's private keys (a backup sealed by their password) | Reactions, pins, saves, read positions |
-| | Channel names, topics and descriptions; people's names, statuses and avatars; custom emoji |
+| Notes you keep about people | Friends, friend requests and blocks; whether you have a note about someone |
+| | Channel names, topics and descriptions; people's names, statuses, avatars, banners, pronouns and About Me; who shows as online, idle or do not disturb, and that someone chose invisible; custom emoji and stickers (which sticker a message sends is sealed) |
 | | System lines such as "joined" and "renamed the channel" |
+| | Bots' slash commands' names, descriptions and options; who a message is shown to alone |
+| | A webhook's message as it arrives, in plain text from the service posting it: the server seals it at once and keeps nothing in plain |
+| | What is typed into the GIF picker, which the server passes to KLIPY; the GIF sent is a sealed file |
 
 Everything also travels over TLS.
 
@@ -83,6 +89,13 @@ one other member of each conversation still has its keys.
 
 ## Conversation keys
 
+Who holds a channel's keys follows who may see it (docs/API.md#roles):
+giving someone a role or an overwrite that lets them see a channel makes them
+a member, and their apps are shared its keys; taking it away removes them and
+the next message goes under a new epoch. Unlike Discord's Administrator, a
+server admin outside a private channel doesn't see it until someone, perhaps
+the admin, lets them in where the channel's members can see it happen.
+
 Every conversation has numbered **epochs**, each with a random 32-byte
 `secret`. From it:
 
@@ -136,17 +149,59 @@ sign-in.
 ## Messages
 
 ```
-payload = JSON {"text": ..., "kind": "text"|"me", "files": [file entries]}
+payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries], "fmt": 2, "poll": {"question", "answers": [...]},
+                "embeds": [{"url", "site", "title", "description", "color", "image": file entry, "bare"}],
+                "forward": {"conversation_id", "message_id", "at"}, "sticker": {"id", "name"},
+                "interaction": {"type", "bot_id", "command", "options", "message_id", "custom_id"},
+                "components": [{"type", "label", "style", "custom_id", "url"}]}
 aad     = "flaq/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
 ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
 sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)
 cipher  = {"v": 1, "epoch": epoch, "kv": sender keys_version, "iv": nonce, "ct": ct, "sig": sig}
 ```
 
+`fmt` says which rules the text follows: 2, Discord's markdown, or with no
+`fmt`, Flaq's first rules (`*bold*`, `_italic_`, `~strike~`), which a
+message keeps when edited. A thread's name, and a forum post's title, is sealed the same way with
+`"kind": "thread"` and its text, by whoever names it; the app checks it
+against that person's signature (the thread's `by`).
+
+A file entry may also carry `"spoiler": true` and `"alt"`, its description;
+`"duration"`, a sound's or video's length in seconds; and `"waveform"`, a
+sound's loudness as 64 bytes in base64. A video's `thumb` is its first
+picture. All are left out when unset.
+
+`forward` marks a message forwarded from another conversation: the
+forwarder's app seals the original's text, files and previews again under
+the new conversation's keys, uploading each file again under a new key, and
+declares no mentions, so no one is called on twice.
+
+`embeds` are link previews, made by the sender's app as Discord's server
+makes them: it fetches each link's page (up to five, none inside `<...>`,
+code or a spoiler, none at a private address), takes its title,
+description, site name, color and picture, and uploads the picture sealed
+like a file. Readers' apps draw the preview from the message alone and
+never reach the site. The server sees the pictures' sizes, as for files.
+The app sends the message at once and seals its previews apart when they
+are made, in the message's `embed_cipher`: the payload
+`{"for": message id, "embeds": [...]}`, signed by the message's author, its
+`for` checked against the message so previews can't be moved to another.
+They stand over any `embeds` in the message itself, an empty list included;
+removing a preview seals the rest again, and neither marks the message
+edited. An edit seals its previews inside the message and clears
+`embed_cipher`.
+
+A webhook's message: see [Webhooks](#webhooks).
+
 Text uses the tokens in [API.md](API.md#message-text) for mentions. The app
 also sends, beside the cipher, who the message mentions (`mentions`,
 `mention_all`) and its search tokens, which are all the server sees. An edit
 replaces the cipher, under the current epoch.
+
+`interaction` is a slash command for a bot, or a press on its button, and
+`components` a bot's buttons; a bot's `embeds` may also carry `fields` and a
+`footer` (docs/BOTS.md). A message sent with `visible_to` is sealed like any
+other; the server hands it only to that person and its author.
 
 A message whose key the app doesn't have yet shows that it will unlock when a
 member's app is online, and unlocks itself when the key arrives.
@@ -169,6 +224,56 @@ The message's payload carries each file's entry:
 picture as a `data:` URL (WebP or JPEG, longest side at most 400 pixels and
 under about 40 KB), inside the encrypted payload. The server stores the blob, knows its size and kind, and nothing
 else.
+
+## Notes
+
+A note someone keeps about another person is sealed by their app with a key
+only their identity gives, and the server keeps the sealed note:
+
+```
+notekey = HKDF-SHA256(ecdh private scalar, 32 bytes big-endian, info "flaq/notes")
+note    = base64url(nonce ‖ AES-256-GCM(notekey, nonce, text, aad "flaq/note|" ‖ about_id))
+```
+
+`about_id` is the person's id on that server, so a note can't be moved onto
+someone else. A new identity, after a password reset, can't open the notes
+made under the old one; they are lost with it.
+
+## Webhooks
+
+A service posting to a webhook sends its words in plain text, over TLS, so
+the server reads them once, in memory, as they arrive. It seals them at
+once and keeps nothing of them in plain, stored or sent on:
+
+```
+key       = 32 random bytes, kept nowhere
+label     = "flaq/webhook|<conversation id>|<message id>"
+sealed    = {"iv": nonce, "ct": AES-256-GCM(key, nonce, said as JSON, aad label)}
+said      = {"webhook": {"id", "name"}, "content", "embeds"}
+for each member with an identity:
+  there   = label ‖ "|<member id>|<member keys_version>"
+  kek     = HKDF(ECDH(eph.private, member.ecdh_public), info there, 32 bytes)
+  wrapped = {"eph": SPKI, "iv": nonce, "ct": AES-256-GCM(kek, nonce, key, aad there), "rv": keys_version}
+```
+
+`eph` is a fresh key pair for each member. The wrapped key is unsigned: the
+server is the only one vouching for a webhook's words, as it is the only one
+that received them. The server gives each reader their own wrapped key with
+the message (`webhook_key`, with `for`, their id); a socket event carries
+none, so the app fetches the message again.
+
+The first member's app to open it seals it again as a message of its own
+(text and `embeds`), signed by that member; the server then drops what it
+sealed and every wrapped key, keeps only the webhook's name, and records who
+sealed it (`sealed_by`). Readers check the signature against that member's
+key, and the app says who sealed it. Someone who joins before any member's
+app has done so has no key and sees the message once one has. A message from
+before this, kept in plain, is sealed again the same way.
+
+`server/flaq/webhook_crypto.py` and flaq-core's `webhook.rs` are the two
+copies, held together by the test vectors. A service that must be end-to-end
+from its own side posts through a bot instead (docs/BOTS.md), which seals
+before sending.
 
 ## Search
 

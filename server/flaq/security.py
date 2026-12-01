@@ -41,7 +41,7 @@ def to_public_url():
 
 # Routes a request with no session may POST to: the native apps' sign-in,
 # and asking for a link to set a new password.
-CSRF_EXEMPT = {"tokens.create", "tokens.register", "joining.join", "forgot.forgot"}
+CSRF_EXEMPT = {"tokens.create", "tokens.register", "joining.join", "forgot.forgot", "webhooks.execute"}
 
 
 def check_csrf():

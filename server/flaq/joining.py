@@ -11,7 +11,7 @@ from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from . import epochs, home, invites, passports, people_status, serverkey
+from . import epochs, home, invites, moderation, passports, people_status, serverkey
 from .auth import DEACTIVATED, THROTTLED, bearer_token
 from .channels import join_default_channels
 from .i18n import _
@@ -179,7 +179,7 @@ def join():
     except (BadSignature, passports.Refused, KeyError):
         refuse(_("That sign-in did not check out, or took too long. Try again."), 401)
     user = _member(body, data.get("move"), data.get("invite"))
-    if not user.is_active:
+    if not user.is_active and not moderation.readmit(user, data.get("invite")):
         refuse(_(DEACTIVATED), 403)
     throttle.clear(key)
     people_status.publish_user(user)

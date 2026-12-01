@@ -5,18 +5,26 @@
 //! menu from your name in its sidebar, instead (settings.rs).
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, Window, div};
 
 use crate::app::{FlaqApp, State};
 use crate::dialog::keep_focus;
 use crate::palette::{Palette, palette};
 use crate::servers::{face, host};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
-use crate::ui::{clickable, ghost, label, mark};
+use crate::ui::{clickable, ghost, label, mark, switch};
+use crate::zoom::px;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum AppSection {
     Appearance,
+    Accessibility,
+    Notifications,
+    Keybinds,
+    Language,
+    Window,
+    Streamer,
+    Advanced,
     Servers,
     Connects,
     About,
@@ -26,6 +34,13 @@ impl AppSection {
     fn about(self) -> (&'static str, &'static str) {
         match self {
             AppSection::Appearance => (tr_noop!("Appearance"), "sliders"),
+            AppSection::Accessibility => (tr_noop!("Accessibility"), "eye"),
+            AppSection::Notifications => (tr_noop!("Notifications"), "bell"),
+            AppSection::Keybinds => (tr_noop!("Keybinds"), "code"),
+            AppSection::Language => (tr_noop!("Language"), "message"),
+            AppSection::Window => (tr_noop!("Window"), "window-restore"),
+            AppSection::Streamer => (tr_noop!("Streamer Mode"), "video"),
+            AppSection::Advanced => (tr_noop!("Advanced"), "settings"),
             AppSection::Servers => (tr_noop!("Servers"), "devices"),
             AppSection::Connects => (tr_noop!("Flaq Connect"), "link"),
             AppSection::About => (tr_noop!("About"), "about"),
@@ -89,6 +104,29 @@ impl FlaqApp {
                 div().flex().gap(px(4.)).p(px(4.)).rounded(px(12.)).border_1().border_color(p.line).children(choices),
             ))
             .child(hint(p, tr!("For every server in this app. System follows this computer.")))
+            .child(div().h(px(12.)))
+            .child(self.sizes(p, cx))
+            .child(div().h(px(12.)))
+            .child(label(p, tr!("Chat")))
+            .child(self.compact_toggle(p, cx))
+            .child(switch(
+                p,
+                "link-previews",
+                tr!("Show link previews"),
+                !self.vault.link_previews_off,
+                cx.listener(|this, _, _, cx| this.set_link_previews(this.vault.link_previews_off, cx)),
+            ))
+            .child(hint(
+                p,
+                tr!("Previews of links in messages. Your app makes them for yours by visiting each page you link, so the people reading never reach it."),
+            ))
+    }
+
+    fn set_link_previews(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.vault.link_previews_off = !on;
+        self.save();
+        cx.set_global(crate::embeds_ui::LinkPreviews(on));
+        cx.refresh_windows();
     }
 
     fn server_row(&self, p: &Palette, ix: usize, cx: &mut Context<Self>) -> Div {
@@ -127,7 +165,10 @@ impl FlaqApp {
                     .min_w_0()
                     .gap(px(2.))
                     .child(div().text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).child(entry.label))
-                    .child(hint(p, format!("{} · {status}", host(&server)))),
+                    .child(hint(
+                        p,
+                        if crate::prefs::streamer() { status } else { format!("{} · {status}", host(&server)) },
+                    )),
             )
             .children(admin)
             .child(
@@ -216,14 +257,35 @@ impl FlaqApp {
         keep_focus(&self.settings_focus, window, cx);
         let p = palette(cx);
         let rail = rail(&p, tr!("App settings"), Some(tr!("For every server")))
-            .child(self.nav(&p, AppSection::Appearance, cx))
-            .child(self.nav(&p, AppSection::Servers, cx))
+            .children(
+                [
+                    AppSection::Appearance,
+                    AppSection::Accessibility,
+                    AppSection::Notifications,
+                    AppSection::Keybinds,
+                    AppSection::Language,
+                    AppSection::Window,
+                    AppSection::Streamer,
+                    AppSection::Advanced,
+                    AppSection::Servers,
+                ]
+                .into_iter()
+                .map(|s| self.nav(&p, s, cx).into_any_element())
+                .collect::<Vec<_>>(),
+            )
             // The Connects the app asks, while Flaq Connect is paused: none.
             .when(flaq_core::reach::CONNECT, |d| d.child(self.nav(&p, AppSection::Connects, cx)))
             .child(div().flex_1())
             .child(self.nav(&p, AppSection::About, cx));
         let body = match section {
             AppSection::Appearance => self.appearance(&p, cx),
+            AppSection::Accessibility => self.accessibility_section(&p, cx),
+            AppSection::Notifications => self.notifications_section(&p, cx),
+            AppSection::Keybinds => self.keybinds_section(&p, cx),
+            AppSection::Language => self.language_section(&p, cx),
+            AppSection::Window => self.window_section(&p, cx),
+            AppSection::Streamer => self.streamer_section(&p, cx),
+            AppSection::Advanced => self.advanced_section(&p, cx),
             AppSection::Servers => self.servers(&p, cx),
             AppSection::Connects => self.connects(&p, cx),
             AppSection::About => self.about_app(&p),

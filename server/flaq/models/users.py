@@ -48,6 +48,8 @@ class User(UserMixin, db.Model):
     # This server's own accounts: the sealed list of the servers each is on.
     server_list = db.Column(db.Text)
     is_admin = db.Column(db.Boolean, default=False, nullable=False)
+    # The roles held (permissions.py), loaded with the person.
+    member_roles = db.relationship("MemberRole", lazy="selectin", viewonly=True)
     is_active = db.Column(db.Boolean, default=True, nullable=False)  # False: deactivated
     avatar = db.Column(db.LargeBinary)  # a 256px WebP, or none for initials
     avatar_version = db.Column(db.Integer, default=0, nullable=False)
@@ -55,6 +57,32 @@ class User(UserMixin, db.Model):
     status_text = db.Column(db.String(100), default="", nullable=False)
     status_expires_at = db.Column(db.DateTime)
     away = db.Column(db.Boolean, default=False, nullable=False)  # set away by hand
+    # What others see: online, idle, dnd or invisible (shown offline).
+    presence = db.Column(db.String(10), default="online", nullable=False)
+    # The profile others see beside the name: server-visible, like the name.
+    pronouns = db.Column(db.String(40), default="", nullable=False)
+    bio = db.Column(db.Text, default="", nullable=False)
+    accent_color = db.Column(db.Integer)  # 0xRRGGBB, or none
+    banner = db.Column(db.LargeBinary)  # a 680x240 WebP, or none
+    banner_version = db.Column(db.Integer, default=0, nullable=False)
+    # Notifications: whether @everyone and @here, and role mentions, call on them.
+    suppress_everyone = db.Column(db.Boolean, default=False, nullable=False)
+    suppress_roles = db.Column(db.Boolean, default=False, nullable=False)
+    # Privacy: new direct messages from anyone here or only friends, and
+    # whether anyone may send a friend request.
+    allow_dms = db.Column(db.Boolean, default=True, nullable=False)
+    allow_friend_requests = db.Column(db.Boolean, default=True, nullable=False)
+    # Moderation: can read but not take part until then; removed by a kick
+    # (an invite lets them back) as opposed to a ban (moderation.py).
+    timeout_until = db.Column(db.DateTime)
+    kicked_at = db.Column(db.DateTime)
+    # Community: the rules accepted (screening), and onboarding answered.
+    rules_accepted_at = db.Column(db.DateTime)
+    onboarded = db.Column(db.Boolean, default=False, nullable=False)
+    is_bot = db.Column(db.Boolean, default=False, nullable=False)  # made in Integrations, signed in by token
+    nickname = db.Column(
+        db.String(32), default="", nullable=False
+    )  # shown in place of the name, as Discord's
     dnd_until = db.Column(db.DateTime)  # notifications paused until
     timezone = db.Column(db.String(64), default="", nullable=False)
     # Preferences live on the account, not in localStorage, so they follow the
@@ -109,7 +137,7 @@ class User(UserMixin, db.Model):
 
     @property
     def display_name(self) -> str:
-        return self.name or self.handle or self.username
+        return self.nickname or self.name or self.handle or self.username
 
     def get_id(self) -> str:
         """What the session and the remember-me cookie hold: the id and a
@@ -170,6 +198,19 @@ class CustomEmoji(db.Model):
     __tablename__ = "custom_emoji"
 
     name = db.Column(db.String(64), primary_key=True)
+    image = db.Column(db.LargeBinary, nullable=False)
+    mime = db.Column(db.String(40), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class Sticker(db.Model):
+    """A picture anyone can send on its own, as Discord's stickers."""
+
+    __tablename__ = "stickers"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(30), nullable=False)
     image = db.Column(db.LargeBinary, nullable=False)
     mime = db.Column(db.String(40), nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))

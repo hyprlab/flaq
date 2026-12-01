@@ -60,6 +60,7 @@ all), then `docker compose up -d` to apply.
 | `TRUST_PROXY` | `0` | How many reverse proxies are in front; see below |
 | `PUBLIC_URL` | empty | The server's address, such as `https://chat.example.com`. When it is `https://`, plain-HTTP visits are sent there; see below |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | empty | Cloudflare Turnstile keys; see [Turnstile](#turnstile). Usually set in the app instead |
+| `KLIPY_API` | KLIPY's | Where GIF search asks; another address only to try the picker against a stand-in. The KLIPY API key is set in the console |
 | `ALLOW_REGISTRATION` | `1` | Whether anyone can create an account from an app |
 | `SIGN_UPS_PER_HOUR` | `10` | New accounts the apps may make from one address in an hour |
 | `APP_DOWNLOAD_URL` | `https://flaq.dev/#install` | Where an invite link's page sends people who don't have the app yet |
@@ -121,6 +122,14 @@ For testing, Cloudflare publishes
 [dummy keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
 that always pass: site key `1x00000000000000000000AA`, secret
 `1x0000000000000000000000000000000AA`.
+
+## Moderation
+
+Kicking, banning and timeouts are done in the desktop app, with a right click
+on someone, by people whose roles allow it; so are slowmode, AutoMod, the
+rules and onboarding, bots and webhooks (Server settings, docs/BOTS.md). The
+console's Moderation page (`/admin/moderation`) lists who is banned, with
+**Unban**, and the audit log's latest hundred entries: who did what to whom.
 
 ## Invite links
 

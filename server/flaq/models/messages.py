@@ -19,10 +19,21 @@ class Message(db.Model):
     thread_id = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), index=True)
     # A reply also sent to the channel shows in both places.
     broadcast = db.Column(db.Boolean, default=False, nullable=False)
-    kind = db.Column(db.String(10), default="text", nullable=False)  # text|system
+    # An inline reply, as Discord has them: the message it answers, in the
+    # same conversation and thread.
+    reply_to = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="SET NULL"))
+    kind = db.Column(db.String(10), default="text", nullable=False)  # text|system|webhook
+    # Shown only to this person and its author: a bot's ephemeral reply, or
+    # a press on a bot's button, told to the bot alone.
+    visible_to = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"))
     # A person's message is ciphertext the server can't read (docs/ENCRYPTION.md):
     # JSON {v, epoch, iv, ct, sig}. Only system lines ("joined") have text.
     cipher = db.Column(db.Text)
+    # Link previews, sealed apart from the text by its author's app after
+    # sending, so they neither hold the message up nor mark it edited.
+    embed_cipher = db.Column(db.Text)
+    # A webhook's message, sealed after it arrived by this member's app.
+    sealed_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
     text = db.Column(db.String(400), nullable=False, default="")
     # A system line's event as JSON, {"type": "renamed", "name": "plans"}: the
     # apps word it in their reader's language (system_events.py).
@@ -38,6 +49,21 @@ class Message(db.Model):
     reply_users = db.Column(db.String(200), default="[]", nullable=False)  # JSON: up to 5 recent repliers
     pinned_at = db.Column(db.DateTime)
     pinned_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+    # A thread as Discord has them (threads.py): its name, sealed by whoever
+    # named it like a message (thread_by signs it), when it was archived, after
+    # how many minutes without a reply it archives itself, and a forum post's
+    # tags (ids of its channel's forum_tags, JSON).
+    thread_name = db.Column(db.Text)
+    thread_by = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+    thread_archived_at = db.Column(db.DateTime)
+    thread_archive_after = db.Column(db.Integer, default=4320, nullable=False)
+    tag_ids = db.Column(db.String(200), default="[]", nullable=False)
+    # A poll (polls.py): its question and answers are in the cipher; the
+    # server keeps how many answers there are, whether several may be
+    # chosen, and when it ends.
+    poll_answers = db.Column(db.Integer)
+    poll_multi = db.Column(db.Boolean, default=False, nullable=False)
+    poll_ends_at = db.Column(db.DateTime)
 
     reactions = db.relationship("Reaction", backref="message", cascade="all, delete-orphan", lazy="selectin")
     # Who the message calls on, as its app declared: what badges count while
@@ -58,6 +84,17 @@ class Message(db.Model):
         self.reply_users = json.dumps(ids[:5])
         self.reply_count = (self.reply_count or 0) + 1
         self.last_reply_at = at
+
+
+class WebhookKey(db.Model):
+    """A webhook message's key, wrapped for one member (webhook_crypto.py),
+    until a member's app seals the message again; then they all go."""
+
+    __tablename__ = "webhook_keys"
+
+    message_id = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    wrapped = db.Column(db.Text, nullable=False)
 
 
 class Reaction(db.Model):
@@ -128,3 +165,17 @@ class SearchToken(db.Model):
     )
     conversation_id = db.Column(db.Integer, nullable=False)
     token = db.Column(db.String(16), nullable=False)
+
+
+class PollVote(db.Model):
+    """One person's choice of one of a poll's answers, by its number."""
+
+    __tablename__ = "poll_votes"
+    __table_args__ = (db.UniqueConstraint("message_id", "user_id", "answer", name="uq_poll_vote"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    message_id = db.Column(
+        db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    answer = db.Column(db.Integer, nullable=False)

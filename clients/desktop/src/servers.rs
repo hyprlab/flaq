@@ -9,12 +9,14 @@ use std::sync::Arc;
 use flaq_core::models::ServerInfo;
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Image, ObjectFit, Pixels, SharedString, Stateful, div, img, px, white};
+use gpui_kit::{Context, Div, FontWeight, Image, ObjectFit, Pixels, SharedString, Stateful, div, img, white};
 
 use crate::app::FlaqApp;
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
+use crate::rail_folders::{DraggedServer, ServerPreview};
 use crate::ui::{hue, icon, initials, mark};
+use crate::zoom::px;
 
 /// The address without its scheme: flaq.example.com.
 pub fn host(server: &str) -> &str {
@@ -75,6 +77,7 @@ pub fn face(label: &str, server: &str, icon: Option<Arc<Image>>, size: f32, radi
 }
 
 /// What the rail shows of one server.
+#[derive(Clone)]
 pub struct Entry {
     pub label: String,
     pub server: String,
@@ -138,14 +141,84 @@ fn slot(p: &Palette, id: SharedString, tip: String, on_screen: bool, unread: boo
 
 impl FlaqApp {
     fn entry_slot(&self, p: &Palette, ix: usize, e: Entry, cx: &mut Context<Self>) -> Stateful<Div> {
-        let on_screen = self.adding.is_none() && ix == self.active;
+        let on_screen = self.adding.is_none() && !self.home_open && ix == self.active;
         let id: SharedString = format!("server-{ix}").into();
         let host = host(&e.server).to_owned();
-        let tip = if e.label == host { host } else { format!("{} · {host}", e.label) };
+        let tip = if e.label == host || crate::prefs::streamer() {
+            e.label.clone()
+        } else {
+            format!("{} · {host}", e.label)
+        };
         let radius = if on_screen { 14. } else { 22. };
         let shown = face(&e.label, &e.server, e.icon, 44., radius).group_hover(id.clone(), |s| s.rounded(px(14.)));
         let inner = div().relative().child(shown).when(e.mentions > 0, |d| d.child(badge(p, e.mentions)));
-        slot(p, id, tip, on_screen, e.unread, inner).on_click(cx.listener(move |this, _, _, cx| this.select(ix, cx)))
+        let dragged = DraggedServer { server: e.server.clone(), entry_label: e.label.clone() };
+        let target = e.server.clone();
+        let wash = p.wash;
+        slot(p, id, tip, on_screen, e.unread, inner)
+            .on_click(cx.listener(move |this, _, _, cx| this.select(ix, cx)))
+            .on_drag(dragged, |d, _, _, cx| cx.new(|_| ServerPreview(d.entry_label.clone())))
+            .drag_over::<DraggedServer>(move |s, _, _, _| s.bg(wash))
+            .on_drop(cx.listener(move |this, d: &DraggedServer, _, cx| this.drop_onto(d, target.clone(), cx)))
+            .on_mouse_down(
+                gpui_kit::MouseButton::Right,
+                cx.listener(move |this, ev: &gpui_kit::MouseDownEvent, window, cx| {
+                    this.rail_menu = Some((ix, ev.position));
+                    this.settings_focus.focus(window, cx);
+                    cx.notify();
+                }),
+            )
+    }
+
+    /// A folder: closed, its servers' faces in small; open, its servers.
+    fn folder_slot(&self, p: &Palette, f: usize, entries: &[Entry], cx: &mut Context<Self>) -> Div {
+        let folder = &self.vault.folders[f];
+        let members: Vec<(usize, &Entry)> =
+            entries.iter().enumerate().filter(|(_, e)| folder.servers.contains(&e.server)).collect();
+        let unread = members.iter().any(|(_, e)| e.unread);
+        let mentions: i64 = members.iter().map(|(_, e)| e.mentions).sum();
+        let tip = if folder.name.is_empty() {
+            members.iter().map(|(_, e)| e.label.clone()).collect::<Vec<_>>().join(", ")
+        } else {
+            folder.name.clone()
+        };
+        let id: SharedString = format!("folder-{f}").into();
+        let first = members.first().map(|(_, e)| e.server.clone()).unwrap_or_default();
+        let (head, wash) =
+            (if folder.open { self.folder_head(p, folder) } else { self.folder_face(p, folder, entries) }, p.wash);
+        let head = slot(
+            p,
+            id,
+            tip,
+            false,
+            unread && !folder.open,
+            div().relative().child(head).when(!folder.open && mentions > 0, |d| d.child(badge(p, mentions))),
+        )
+        .on_click(cx.listener(move |this, _, _, cx| this.toggle_folder(f, cx)))
+        .on_mouse_down(
+            gpui_kit::MouseButton::Right,
+            cx.listener(move |this, ev: &gpui_kit::MouseDownEvent, window, cx| {
+                this.open_folder_menu(f, ev.position, window, cx)
+            }),
+        )
+        .drag_over::<DraggedServer>(move |s, _, _, _| s.bg(wash))
+        .on_drop(cx.listener(move |this, d: &DraggedServer, _, cx| this.drop_onto(d, first.clone(), cx)));
+        let mut inner = div().flex().flex_col().mx(px(12.)).rounded(px(16.)).child(head);
+        if folder.open {
+            inner = inner.bg(self.folder_color(p, folder).opacity(0.12));
+            for (ix, e) in members {
+                inner =
+                    inner.child(self.gap(p, Some(e.server.clone()), cx)).child(self.entry_slot(p, ix, e.clone(), cx));
+            }
+        }
+        inner
+    }
+
+    /// Flaq's mark: Home, with your direct messages and friends from everywhere.
+    fn home_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
+        let on = self.home_open && self.adding.is_none();
+        slot(p, "home".into(), tr!("Home"), on, false, div().child(mark(40.)))
+            .on_click(cx.listener(|this, _, _, cx| this.toggle_home(cx)))
     }
 
     fn add_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -184,7 +257,22 @@ impl FlaqApp {
     pub fn rail(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let entries: Vec<Entry> = self.accounts.iter().map(|a| a.entry(cx)).collect();
-        let slots: Vec<_> = entries.into_iter().enumerate().map(|(ix, e)| self.entry_slot(&p, ix, e, cx)).collect();
+        let mut slots: Vec<gpui_kit::AnyElement> = Vec::new();
+        let mut drawn = std::collections::HashSet::new();
+        for (ix, e) in entries.iter().enumerate() {
+            match self.folder_of(&e.server) {
+                Some(f) if drawn.insert(f) => {
+                    slots.push(self.gap(&p, Some(e.server.clone()), cx).into_any_element());
+                    slots.push(self.folder_slot(&p, f, &entries, cx).into_any_element());
+                }
+                Some(_) => {}
+                None => {
+                    slots.push(self.gap(&p, Some(e.server.clone()), cx).into_any_element());
+                    slots.push(self.entry_slot(&p, ix, e.clone(), cx).into_any_element());
+                }
+            }
+        }
+        slots.push(self.gap(&p, None, cx).into_any_element());
         drag_region(div())
             .w(px(72.))
             .h_full()
@@ -204,10 +292,8 @@ impl FlaqApp {
                     .overflow_y_scroll()
                     .flex()
                     .flex_col()
-                    .gap(px(8.))
                     .py(px(14.))
-                    // Flaq's mark, only a mark: the window moves from it like the rail.
-                    .child(div().flex_none().h(px(48.)).flex().items_center().justify_center().child(mark(40.)))
+                    .child(self.home_slot(&p, cx))
                     .child(div().flex_none().mx_auto().w(px(32.)).h(px(2.)).rounded_full().bg(p.line))
                     .children(slots)
                     .child(self.add_slot(&p, cx)),

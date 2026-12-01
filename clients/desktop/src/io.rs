@@ -27,3 +27,11 @@ where
     let handle = runtime().spawn(fut);
     async move { handle.await.expect("an I/O task panicked") }
 }
+
+/// Runs `fut` on the I/O runtime and forgets it.
+pub fn spawn<F>(fut: F)
+where
+    F: Future<Output = ()> + Send + 'static,
+{
+    runtime().spawn(fut);
+}

@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import or_
 
-from . import access, actions, commands, messaging
+from . import access, actions, commands, gates, messaging, moderation, permissions
 from .i18n import _
 from .models import Message, SavedItem, ThreadFollow, db
 from .serialize import message_json
@@ -28,6 +28,7 @@ def _channel_view(conv_id: int):
         Message.conversation_id == conv_id,
         or_(Message.thread_id.is_(None), Message.broadcast.is_(True)),
         or_(Message.deleted_at.is_(None), Message.reply_count > 0),
+        gates.seen_by_me(),
     )
 
 
@@ -67,7 +68,11 @@ def send(conv_id):
     """A sealed message (docs/ENCRYPTION.md#messages): cipher, mentions,
     mention_all, tokens, thread_id, broadcast, file_ids, local_id."""
     conv, mine = access.writable_conversation(conv_id)
-    msg = messaging.post(conv, mine, json_body())
+    data = json_body()
+    need = "send_in_threads" if data.get("thread_id") else "send_messages"
+    if not permissions.can(current_user, conv, need):
+        refuse(_("You don't have permission to post here."), 403)
+    msg = messaging.post(conv, mine, data)
     return jsonify(message=message_json(msg)), 201
 
 
@@ -117,7 +122,9 @@ def replies(msg_id):
     root, _conv, _mine = access.visible_message(msg_id)
     if root.thread_id is not None:
         root = db.session.get(Message, root.thread_id)
-    query = Message.query.filter(Message.thread_id == root.id, Message.deleted_at.is_(None))
+    query = Message.query.filter(
+        Message.thread_id == root.id, Message.deleted_at.is_(None), gates.seen_by_me()
+    )
     after = request.args.get("after", type=int)
     if after:
         query = query.filter(Message.id > after)
@@ -155,7 +162,13 @@ def follow(msg_id):
 def reactions(msg_id):
     msg, conv, _mine = access.visible_message(msg_id)
     access.member_conversation(conv.id)
-    actions.react(msg, actions.clean_emoji(json_body().get("emoji")), request.method == "POST")
+    emoji = actions.clean_emoji(json_body().get("emoji"))
+    if request.method == "POST" and not conv.is_direct:
+        moderation.check_not_timed_out()
+    adding_new = request.method == "POST" and emoji not in {r.emoji for r in msg.reactions}
+    if adding_new and not permissions.can(current_user, conv, "add_reactions"):
+        refuse(_("You can only add to the reactions already there."), 403)
+    actions.react(msg, emoji, request.method == "POST")
     return jsonify(ok=True)
 
 
@@ -164,6 +177,11 @@ def reactions(msg_id):
 def pin(msg_id):
     msg, conv, _mine = access.visible_message(msg_id)
     access.writable_conversation(conv.id)
+    if not (
+        permissions.can(current_user, conv, "pin_messages")
+        or permissions.can(current_user, conv, "manage_messages")
+    ):
+        refuse(_("You don't have permission to pin messages here."), 403)
     actions.pin(msg, request.method == "POST")
     return jsonify(ok=True)
 

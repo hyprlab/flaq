@@ -12,7 +12,7 @@ import secrets
 from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 
-from . import invites, passwords, people_status
+from . import invites, moderation, passwords, people_status
 from .account import checked_handle
 from .auth import DEACTIVATED, THROTTLED, bearer_token, sign_up_problem
 from .connect import b64e
@@ -39,7 +39,7 @@ def create():
     if user is None or not user.check_password(clean_auth(data.get("auth"))):
         throttle.record(key)
         refuse(_("Wrong email or password."), 401)
-    if not user.is_active:
+    if not user.is_active and not moderation.readmit(user, data.get("invite")):
         refuse(_(DEACTIVATED), 403)
     throttle.clear(key)
     return issue(user, data)

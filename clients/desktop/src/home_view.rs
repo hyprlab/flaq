@@ -7,7 +7,7 @@
 use flaq_core::api::{Client, Method};
 use flaq_core::models::{User, UserReply};
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, FontWeight, Window, div, px};
+use gpui_kit::{AnyElement, Context, Div, FontWeight, Window, div};
 
 use crate::app::FlaqApp;
 use crate::io::io;
@@ -15,6 +15,7 @@ use crate::palette::Palette;
 use crate::settings::{Settings, SettingsEvent};
 use crate::sign_in::Purpose;
 use crate::ui::{field, ghost, icon, mark, primary_button};
+use crate::zoom::px;
 
 /// A step of the guide: its number, or a tick once done, beside what to do.
 fn step(p: &Palette, number: &str, done: bool, name: String, body: Div) -> Div {
@@ -249,7 +250,7 @@ impl FlaqApp {
                     }
                     this.save();
                 }
-                SettingsEvent::Saved(_) => {}
+                SettingsEvent::Saved(_) | SettingsEvent::Server(_) | SettingsEvent::ViewAs(_) => {}
             }
             cx.notify();
         });

@@ -21,12 +21,57 @@ pub struct Accounts {
     /// light, dark or system (or empty: system). The app's own, the same
     /// whichever server is on screen.
     pub theme: String,
+    /// Show link previews turned off in App settings: none are made for
+    /// your messages, and none are shown.
+    pub link_previews_off: bool,
     /// Flaq Connects added in App settings, beside the built-in one
     /// (crate::reach::DEFAULT_CONNECT), where typed names are looked up.
     pub connects: Vec<String>,
     /// The account's home, once signed in at one (docs/IDENTITY.md): it
     /// signs this app in to the account's other servers.
     pub home: Option<crate::home::Home>,
+    /// The app's preferences from App settings, kept on this computer.
+    pub prefs: Prefs,
+    /// Folders on the rail: each a name, a color and its servers' addresses.
+    pub folders: Vec<Folder>,
+}
+
+/// What App settings chooses beyond the theme; each false or empty to start.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Prefs {
+    pub notifications_off: bool,
+    pub sounds_off: bool,
+    /// Messages without pictures beside them, each on a line with its time.
+    pub compact: bool,
+    pub reduced_motion: bool,
+    pub role_colors_off: bool,
+    /// A language tag, or empty for the computer's.
+    pub language: String,
+    pub start_at_login: bool,
+    /// The window's close button minimizes it instead, so notifications go on.
+    pub keep_running: bool,
+    /// Email addresses and server addresses hidden, for sharing the screen.
+    pub streamer_mode: bool,
+    /// Copy ID in menus.
+    pub developer_mode: bool,
+    /// The whole window's zoom, and the chat's text size, as shares of the
+    /// usual (0: the usual).
+    pub zoom: f32,
+    pub chat_size: f32,
+    /// Keys chosen for the app's shortcuts, by action (keybinds.rs).
+    pub keys: std::collections::BTreeMap<String, String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Folder {
+    pub name: String,
+    /// 0xRRGGBB, or 0 for none.
+    pub color: i64,
+    pub servers: Vec<String>,
+    /// Opened on the rail, showing its servers.
+    pub open: bool,
 }
 
 impl Accounts {
@@ -64,7 +109,12 @@ impl Accounts {
 /// The app's config directory, where everything it keeps lives. On Windows
 /// it is the local one, never the roaming one a network may copy elsewhere:
 /// the keys in it belong to this computer. Elsewhere the two are the same.
+/// `FLAQ_CONFIG_DIR` puts it elsewhere, for a copy run apart from the
+/// person's own (tools/desktop-shots.py).
 pub fn config_dir() -> Option<PathBuf> {
+    if let Some(dir) = std::env::var_os("FLAQ_CONFIG_DIR").filter(|d| !d.is_empty()) {
+        return Some(PathBuf::from(dir));
+    }
     Some(directories::ProjectDirs::from("org", "Hyprlab", "Flaq")?.config_local_dir().to_path_buf())
 }
 

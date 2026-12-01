@@ -25,8 +25,9 @@ fn sessions_are_kept_per_server_and_the_old_file_is_taken_over() {
     let home = std::env::temp_dir().join(format!("flaq-vault-{}", std::process::id()));
     let dir = home.join("flaq");
     std::fs::create_dir_all(&dir).unwrap();
+    // FLAQ_CONFIG_DIR, not XDG_CONFIG_HOME, which Windows doesn't follow.
     // SAFETY: this binary's only test, so no other thread reads the environment.
-    unsafe { std::env::set_var("XDG_CONFIG_HOME", &home) };
+    unsafe { std::env::set_var("FLAQ_CONFIG_DIR", &dir) };
     std::fs::write(dir.join("session.json"), serde_json::to_vec(&saved("https://a.example", "t1")).unwrap()).unwrap();
 
     let mut accounts = vault::load();

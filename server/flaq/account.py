@@ -20,7 +20,16 @@ bp = Blueprint("account", __name__)
 
 THEMES = ("system", "light", "dark")
 NOTIFY = ("all", "mentions", "none")
-FLAGS = ("notify_sound", "enter_sends", "compact")
+FLAGS = (
+    "notify_sound",
+    "enter_sends",
+    "compact",
+    "suppress_everyone",
+    "suppress_roles",
+    "allow_dms",
+    "allow_friend_requests",
+)
+MAX_BIO = 190  # as Discord's About Me
 # What a mention can't be, because it already means a group of people.
 RESERVED_HANDLES = ("channel", "here", "everyone")
 
@@ -65,6 +74,21 @@ def _profile(user: User, data: dict) -> None:
         user.handle = checked_handle(data["handle"], current_user.id)
     if "timezone" in data:
         user.timezone = _timezone(data["timezone"])
+    if "pronouns" in data:
+        user.pronouns = str(data.get("pronouns") or "").strip()[:40]
+    if "bio" in data:
+        user.bio = str(data.get("bio") or "").strip()[:MAX_BIO]
+    if "accent_color" in data:
+        user.accent_color = _color(data["accent_color"])
+
+
+def _color(raw) -> int | None:
+    """0xRRGGBB, or None for none."""
+    if raw is None:
+        return None
+    if not isinstance(raw, int) or isinstance(raw, bool) or not 0 <= raw <= 0xFFFFFF:
+        refuse(_("Choose a color."))
+    return raw
 
 
 def apply_settings(data: dict) -> User:

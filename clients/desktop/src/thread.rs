@@ -6,7 +6,7 @@
 use flaq_core::conversation::{self, Outgoing, Place, open_all};
 use flaq_core::outgoing::Names;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Pixels, Window, div, list, px};
+use gpui_kit::{Context, Div, FontWeight, Pixels, Window, div, list};
 
 use crate::chrome::owns_press;
 use crate::io::io;
@@ -17,6 +17,7 @@ use crate::sidebar::iconbtn;
 use crate::timeline::{Row, Timeline};
 use crate::ui::clickable;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 pub struct Thread {
     pub conv_id: i64,
@@ -31,7 +32,9 @@ impl Workspace {
             return;
         }
         self.thread = Some(Thread { conv_id, root_id, timeline: Timeline::new(), following: false });
+        let forum = self.is_forum(conv_id);
         self.thread_composer.update(cx, |c, cx| {
+            c.offer_broadcast(!forum, cx);
             c.set_placeholder(tr!("Reply…"), cx);
             c.focus(window, cx);
         });
@@ -51,9 +54,11 @@ impl Workspace {
                 let Some(thread) = this.thread.as_mut().filter(|t| t.root_id == root_id) else { return };
                 match fetched {
                     Ok((following, all, bodies)) => {
+                        let root = all.first().cloned();
                         thread.following = following;
                         let rows = all.into_iter().zip(bodies).map(|(m, b)| Row::new(m, b)).collect();
                         thread.timeline.replace(rows, false);
+                        this.note_threads(root.as_ref(), cx);
                     }
                     Err(err) => this.error = Some(err.message),
                 }
@@ -83,16 +88,25 @@ impl Workspace {
 
     pub fn send_reply(&mut self, out: Outgoing, broadcast: bool, cx: &mut Context<Self>) {
         let Some((conv_id, root)) = self.thread.as_ref().map(|t| (t.conv_id, t.root_id)) else { return };
-        self.send_to(conv_id, out, Place { thread: Some(root), broadcast }, cx);
+        self.send_to(conv_id, out, Place { thread: Some(root), broadcast, ..Place::default() }, cx);
     }
 
-    pub fn send_to(&mut self, conv_id: i64, out: Outgoing, place: Place, cx: &mut Context<Self>) {
+    pub fn send_to(&mut self, conv_id: i64, mut out: Outgoing, place: Place, cx: &mut Context<Self>) {
+        self.role_mentions(&mut out);
         let (handles, channels) = self.name_maps();
         let (client, keyring) = (self.client.clone(), self.keyring.clone());
+        let previews = self.makes_previews(conv_id, cx);
         cx.spawn(async move |this, cx| {
+            // The message goes at once; its link previews follow, sealed apart.
             let sent = io(async move {
                 let names = Names { handles: &handles, channels: &channels };
-                conversation::send(&client, &keyring, conv_id, &out, &names, place, &crate::workspace::local_id()).await
+                let local = crate::workspace::local_id();
+                let m = conversation::send(&client, &keyring, conv_id, &out, &names, place, &local).await?;
+                let embeds = if previews { flaq_core::embeds::make(&client, &out.text).await } else { Vec::new() };
+                if !embeds.is_empty() {
+                    conversation::set_previews(&client, &keyring, &m, &embeds).await?;
+                }
+                Ok::<(), flaq_core::api::ApiError>(())
             })
             .await;
             let _ = this.update(cx, |this, cx| {
@@ -109,6 +123,27 @@ impl Workspace {
         let thread = self.thread.as_ref()?;
         let p = palette(cx);
         let title = self.convs.get(&thread.conv_id).map(|c| self.title(c)).unwrap_or_default();
+        let name = self.thread_name(thread.root_id).map_or_else(|| tr!("Thread"), str::to_owned);
+        let root = thread.timeline.rows.first().map(|r| r.m.clone());
+        let archived = root.as_ref().and_then(|m| m.thread.as_ref()).is_some_and(|t| t.archived);
+        let tools = root.map(|root| {
+            let (named, id) = (self.thread_name(root.id).map(str::to_owned).unwrap_or_default(), root.id);
+            let rename = clickable(iconbtn(&p, "thread-rename", "edit", 18.), p.hover)
+                .tooltip(|window, cx| {
+                    gpui_kit::component::tooltip::Tooltip::new(tr!("Name the thread")).build(window, cx)
+                })
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let naming = crate::category_menu::Naming::Thread(Box::new(root.clone()), named.clone());
+                    this.ask_name(naming, window, cx);
+                }));
+            let archive = clickable(iconbtn(&p, "thread-archive", "archive", 18.), p.hover)
+                .tooltip(move |window, cx| {
+                    let tip = if archived { tr!("Unarchive") } else { tr!("Archive") };
+                    gpui_kit::component::tooltip::Tooltip::new(tip).build(window, cx)
+                })
+                .on_click(cx.listener(move |this, _, _, cx| this.set_archived(id, !archived, cx)));
+            div().flex().items_center().child(rename).child(archive)
+        });
         let follow = clickable(owns_press(div().id("thread-follow")), p.hover)
             .px(px(10.))
             .py(px(5.))
@@ -136,9 +171,10 @@ impl Workspace {
                     .flex_col()
                     .flex_1()
                     .min_w_0()
-                    .child(div().text_size(px(16.)).font_weight(FontWeight::BOLD).child(tr!("Thread")))
+                    .child(div().text_size(px(16.)).font_weight(FontWeight::BOLD).truncate().child(name))
                     .child(div().text_size(px(12.5)).text_color(p.muted).truncate().child(title)),
             )
+            .children(tools)
             .child(follow)
             .child(close);
         let weak = cx.entity().downgrade();
@@ -168,7 +204,13 @@ impl Workspace {
                 .rounded_br(corner)
                 .child(pane_bar(&p, corner, (false, true), head))
                 .child(div().flex().flex_col().flex_1().min_h_0().child(rows))
-                .child(div().flex_none().px(px(14.)).pb(px(14.)).child(self.thread_composer.clone())),
+                .child(
+                    div()
+                        .flex_none()
+                        .px(px(14.))
+                        .child(self.thread_composer.clone())
+                        .child(self.typing_line((thread.conv_id, Some(thread.root_id)), &p)),
+                ),
         )
     }
 }

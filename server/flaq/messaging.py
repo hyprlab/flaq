@@ -11,7 +11,7 @@ import re
 
 from flask_login import current_user
 
-from . import events, storage, system_events
+from . import events, gates, permissions, storage, system_events
 from .i18n import _
 from .models import (
     Conversation,
@@ -82,15 +82,43 @@ def _thread_root(conv: Conversation, thread_id) -> Message | None:
     return root
 
 
-def _attach(msg: Message, conv: Conversation, file_ids) -> list[File]:
-    ids = _ids(file_ids or [], _("One of the files is gone. Upload it again."))[:MAX_FILES]
+def _answered(conv: Conversation, root: Message | None, raw) -> int | None:
+    """The message an inline reply answers: in this conversation, and in
+    the same thread or, outside one, also outside it."""
+    if raw is None:
+        return None
+    (answered_id,) = _ids([raw], _("That message is not in this conversation."), 404)
+    answered = db.session.get(Message, answered_id)
+    place = root.id if root else None
+    if (
+        answered is None
+        or answered.conversation_id != conv.id
+        or (answered.thread_id or None) not in (place, None)
+    ):
+        refuse(_("That message is not in this conversation."), 404)
+    if answered.kind == "system":
+        refuse(_("System messages cannot be replied to."))
+    return answered.id
+
+
+def _attach(msg: Message, conv: Conversation, file_ids, perm: str = "attach_files") -> list[File]:
+    """The files the app uploaded for the message: what it carries, or with
+    perm "embed_links", its link previews' pictures."""
+    ids = _ids(
+        file_ids if isinstance(file_ids, list) else [], _("One of the files is gone. Upload it again.")
+    )
+    ids = ids[:MAX_FILES]
     if not ids:
         return []
+    if conv.is_channel and not permissions.can(current_user, conv, perm):
+        if perm == "embed_links":
+            refuse(_("You don't have permission to embed links here."), 403)
+        refuse(_("You don't have permission to attach files here."), 403)
     files = File.query.filter(File.id.in_(ids), File.user_id == msg.user_id, File.message_id.is_(None)).all()
     if len(files) != len(set(ids)):
         refuse(_("One of the files is gone. Upload it again."))
     for f in files:
-        f.message_id, f.conversation_id = msg.id, conv.id
+        f.message_id, f.conversation_id, f.embed = msg.id, conv.id, perm == "embed_links"
     return files
 
 
@@ -105,6 +133,8 @@ def _mentions(msg: Message, conv: Conversation, named_raw, mention_all) -> set[i
     """Record who the message calls on, as its app declared (the server can't
     read the text). Direct messages call on everyone in them by being sent."""
     msg.mention_all = mention_all if mention_all in ("here", "channel") else None
+    if msg.mention_all and not permissions.can(current_user, conv, "mention_everyone"):
+        msg.mention_all = None  # it shows, as in Discord, but calls on no one
     if conv.is_direct:
         return set()
     members = set(events.member_ids(conv.id))
@@ -147,7 +177,7 @@ def _after_reply(msg: Message, root: Message, mentioned: set[int]) -> None:
 
 
 def _touch_conversation(conv: Conversation, msg: Message, author: Membership) -> None:
-    if msg.thread_id is None or msg.broadcast:
+    if (msg.thread_id is None or msg.broadcast) and msg.visible_to is None:
         conv.last_message_id, conv.last_message_at = msg.id, msg.created_at
         author.last_read_id = max(author.last_read_id, msg.id)
     if conv.is_direct:
@@ -156,7 +186,8 @@ def _touch_conversation(conv: Conversation, msg: Message, author: Membership) ->
 
 def post(conv: Conversation, author: Membership, data: dict) -> Message:
     """A new message from author. data, as the app sent it: cipher, thread_id,
-    broadcast, file_ids, mentions, mention_all, tokens, local_id."""
+    broadcast, file_ids, embed_file_ids, mentions, mention_all, tokens, local_id."""
+    gates.check_post(conv, author, data)
     cipher = clean_cipher(data.get("cipher"), conv)
     tokens = clean_tokens(data.get("tokens"))
     root = _thread_root(conv, data.get("thread_id"))
@@ -165,16 +196,26 @@ def post(conv: Conversation, author: Membership, data: dict) -> Message:
         user_id=author.user_id,
         thread_id=root.id if root else None,
         broadcast=bool(root and data.get("broadcast")),
+        reply_to=_answered(conv, root, data.get("reply_to")),
+        visible_to=gates.visible_to(conv, data.get("visible_to")),
         cipher=cipher,
         created_at=utcnow(),
     )
     db.session.add(msg)
     db.session.flush()
-    files = data.get("file_ids")
-    _attach(msg, conv, files if isinstance(files, list) else [])
+    _attach(msg, conv, data.get("file_ids"))
+    _attach(msg, conv, data.get("embed_file_ids"), "embed_links")
     mentioned = _mentions(msg, conv, data.get("mentions"), data.get("mention_all"))
+    from . import threads
+
+    if root is None and conv.channel_type in threads.FORUMS:
+        threads.start_post(msg, conv, data)
+    from . import polls
+
+    polls.start(msg, data.get("poll"))
     if root is not None:
         _after_reply(msg, root, mentioned)
+        threads.reopened(root)
     _touch_conversation(conv, msg, author)
     index(msg, tokens)
     db.session.commit()
@@ -205,13 +246,13 @@ def _publish_new(msg: Message, root: Message | None, local_id) -> None:
     event = {"type": "message.new", "message": message_json(msg)}
     if local_id:
         event["local_id"] = str(local_id)[:64]
-    events.to_conversation(msg.conversation_id, event)
+    gates.publish(msg, event)
     if root is not None:
         updated(root)
 
 
 def updated(msg: Message) -> None:
-    events.to_conversation(msg.conversation_id, {"type": "message.updated", "message": message_json(msg)})
+    gates.publish(msg, {"type": "message.updated", "message": message_json(msg)})
 
 
 def edit(msg: Message, conv: Conversation, data: dict) -> Message:
@@ -219,8 +260,9 @@ def edit(msg: Message, conv: Conversation, data: dict) -> Message:
         refuse(_("You can only edit your own messages."), 403)
     if msg.deleted_at is not None:
         refuse(_("That message was deleted."), 404)
-    msg.cipher = clean_cipher(data.get("cipher"), conv)
+    msg.cipher, msg.embed_cipher = clean_cipher(data.get("cipher"), conv), None
     msg.edited_at = utcnow()
+    _attach(msg, conv, data.get("embed_file_ids"), "embed_links")
     _mentions(msg, conv, data.get("mentions"), data.get("mention_all"))
     index(msg, clean_tokens(data.get("tokens")))
     db.session.commit()
@@ -228,10 +270,14 @@ def edit(msg: Message, conv: Conversation, data: dict) -> Message:
     return msg
 
 
-def delete(msg: Message, conv: Conversation) -> None:
+def delete(msg: Message, conv: Conversation, force: bool = False) -> None:
     """Gone for everyone. A thread's first message stays as a placeholder
-    while it has replies, so the thread can still be read."""
-    if msg.user_id != current_user.id and not current_user.is_admin:
+    while it has replies, so the thread can still be read. `force`: a ban's."""
+    if (
+        not force
+        and msg.user_id != current_user.id
+        and not permissions.can(current_user, conv, "manage_messages")
+    ):
         refuse(_("You can only delete your own messages."), 403)
     if msg.deleted_at is not None:
         return

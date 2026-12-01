@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 16:44+0000\n"
+"POT-Creation-Date: 2026-12-01 17:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,162 +16,597 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: clients/desktop/src/app.rs:161
+#: clients/desktop/src/app.rs:187
 #, python-brace-format
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:282
+#: clients/desktop/src/app.rs:308
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:354
+#: clients/desktop/src/app.rs:383
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:357
+#: clients/desktop/src/app.rs:386
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:360
+#: clients/desktop/src/app.rs:389
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
 
-#: clients/desktop/src/app_connects.rs:21
+#: clients/desktop/src/app_connects.rs:22 clients/desktop/src/settings_emoji.rs:101
+#: clients/desktop/src/settings_integrations.rs:100 clients/desktop/src/settings_onboarding.rs:101
+#: clients/desktop/src/settings_pictures.rs:189 clients/desktop/src/settings_profile.rs:30
+#: clients/desktop/src/settings_roles.rs:318
 msgid "Remove"
 msgstr ""
 
-#: clients/desktop/src/app_connects.rs:41
+#: clients/desktop/src/app_connects.rs:42
 msgid "Flaq's own, built in"
 msgstr ""
 
-#: clients/desktop/src/app_connects.rs:80
+#: clients/desktop/src/app_connects.rs:81
 msgid "Checking…"
 msgstr ""
 
-#: clients/desktop/src/app_connects.rs:80
+#: clients/desktop/src/app_connects.rs:81 clients/desktop/src/settings_roles.rs:318
 msgid "Add"
 msgstr ""
 
-#: clients/desktop/src/app_connects.rs:87
+#: clients/desktop/src/app_connects.rs:88
 msgid ""
 "When you type a server's name instead of its address, the app looks it up on these Connect "
 "Servers."
 msgstr ""
 
-#: clients/desktop/src/app_connects.rs:96
+#: clients/desktop/src/app_connects.rs:97
 msgid "Add a Connect"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:28
+#: clients/desktop/src/app_prefs.rs:75
+msgid "Desktop notifications"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:76
+msgid "New messages that call for you, as each server's settings say. Do not disturb stops them too."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:88
+msgid "Sounds"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:89
+msgid "A sound with each notification, and a different one when you are mentioned."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:103
+msgid "Reduce motion"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:103
+msgid "GIFs and animated pictures stay still until opened."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:112
+msgid "Show role colors in names"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:113
+msgid "Names take the color of their highest role."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:147
+msgid "Zoom"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:149
+msgid "Everything in the window, larger or smaller."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:150
+msgid "Chat text size"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:152
+msgid "Messages' text alone."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:160
+msgid "Compact messages"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:161
+msgid "More messages on screen: no pictures beside them, and each line starts with its time."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:171
+msgid "The computer's language"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:199
+msgid "English is the only language so far. docs/TRANSLATING.md says how to add one."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:209
+msgid "Open Flaq when you sign in to this computer"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:209
+msgid "Flaq starts with your desktop session, signed in as you left it."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:216
+msgid "Minimize instead of closing"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:216
+msgid ""
+"The window's close button minimizes Flaq, so notifications keep coming. Quit from the system's "
+"own menu."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:229
+msgid "Streamer mode"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:230
+msgid "Hides email addresses, server addresses and invite links while you share your screen."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:243
+msgid "Developer mode"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:244
+msgid "Copy ID in the menus of messages, conversations and people, for bots and the API."
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:301
+msgid "Press the new key…"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:305 clients/desktop/src/message_dialogs.rs:129
+#: clients/desktop/src/message_dialogs.rs:199 clients/desktop/src/sign_in_view.rs:261
+#: clients/desktop/src/status_dialog.rs:197
+msgid "Cancel"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:305
+msgid "Change"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:311
+msgid "Reset"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:324
+msgid "Mark the conversation read, or close what is open"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:325
+msgid "Edit your last message, in an empty composer"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:326
+msgid "Send, or start a new line"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:331 clients/desktop/src/switcher.rs:224
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: clients/desktop/src/app_prefs.rs:336
+msgid "Change presses the new key, with Ctrl or Alt. These keys are the same on Linux and Windows."
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:36
 msgid "Appearance"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:29
+#: clients/desktop/src/app_settings.rs:37
+msgid "Accessibility"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:38 clients/desktop/src/settings.rs:60
+msgid "Notifications"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:39
+msgid "Keybinds"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:40
+msgid "Language"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:41
+msgid "Window"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:42
+msgid "Streamer Mode"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:43
+msgid "Advanced"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:44
 msgid "Servers"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:30 crates/flaq-core/src/reach.rs:575
+#: clients/desktop/src/app_settings.rs:45 crates/flaq-core/src/reach.rs:575
 msgid "Flaq Connect"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:31
+#: clients/desktop/src/app_settings.rs:46
 msgid "About"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:37
+#: clients/desktop/src/app_settings.rs:52
 msgid "Light"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:37
+#: clients/desktop/src/app_settings.rs:52
 msgid "Dark"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:37
+#: clients/desktop/src/app_settings.rs:52
 msgid "System"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:87
+#: clients/desktop/src/app_settings.rs:102
 msgid "Theme"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:91
+#: clients/desktop/src/app_settings.rs:106
 msgid "For every server in this app. System follows this computer."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:98
+#: clients/desktop/src/app_settings.rs:110
+msgid "Chat"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:115
+msgid "Show link previews"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:121
+msgid ""
+"Previews of links in messages. Your app makes them for yours by visiting each page you link, so "
+"the people reading never reach it."
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:136
 msgid "Connected"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:99 clients/desktop/src/new_dm.rs:111
+#: clients/desktop/src/app_settings.rs:137 clients/desktop/src/new_dm.rs:112
 msgid "Opening…"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:100
+#: clients/desktop/src/app_settings.rs:138
 msgid "Signed out. Select it on the left to sign in again."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:108 clients/desktop/src/me_menu.rs:189
+#: clients/desktop/src/app_settings.rs:146 clients/desktop/src/me_menu.rs:205
 msgid "Server admin"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:134 clients/desktop/src/app_settings.rs:161
-#: clients/desktop/src/settings_view.rs:221
+#: clients/desktop/src/app_settings.rs:175 clients/desktop/src/app_settings.rs:202
+#: clients/desktop/src/settings_view.rs:213
 msgid "Sign out"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:146
+#: clients/desktop/src/app_settings.rs:187
 msgid "The Flaq servers this app is signed in to, in the rail's order."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:148 clients/desktop/src/servers.rs:162
+#: clients/desktop/src/app_settings.rs:189 clients/desktop/src/servers.rs:235
 msgid "Add a server"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:166 clients/desktop/src/home_view.rs:55
-#: clients/desktop/src/me_menu.rs:222
+#: clients/desktop/src/app_settings.rs:207 clients/desktop/src/home_view.rs:56
+#: clients/desktop/src/me_menu.rs:229
 msgid "Account settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:169
+#: clients/desktop/src/app_settings.rs:210
 msgid "Move to another home"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:184
+#: clients/desktop/src/app_settings.rs:225
 msgid "Your account: you sign in to it once, and join servers that take it."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:196
+#: clients/desktop/src/app_settings.rs:237
 msgid "Check for updates"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:206
+#: clients/desktop/src/app_settings.rs:247
 msgid "Flaq for desktop"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:208
+#: clients/desktop/src/app_settings.rs:249
 #, python-brace-format
 msgid "Version {version}"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:209
+#: clients/desktop/src/app_settings.rs:250
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:218 clients/desktop/src/servers.rs:178
+#: clients/desktop/src/app_settings.rs:259 clients/desktop/src/servers.rs:251
 msgid "App settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:218
+#: clients/desktop/src/app_settings.rs:259
 msgid "For every server"
 msgstr ""
 
-#: clients/desktop/src/composer.rs:178
+#: clients/desktop/src/audio_ui.rs:77
+msgid "This sound can't be played here. Save it to play it in another app."
+msgstr ""
+
+#: clients/desktop/src/autocomplete.rs:57
+msgid "Role"
+msgstr ""
+
+#: clients/desktop/src/autocomplete.rs:65
+msgid "Everyone in this channel"
+msgstr ""
+
+#: clients/desktop/src/autocomplete.rs:65
+msgid "Everyone here and online"
+msgstr ""
+
+#: clients/desktop/src/autocomplete.rs:101 clients/desktop/src/settings_view.rs:37
+msgid "This server"
+msgstr ""
+
+#: clients/desktop/src/bots_ui.rs:141 clients/desktop/src/channel_perms.rs:103
+#: clients/desktop/src/forum.rs:241 clients/desktop/src/forward_ui.rs:125
+#: clients/desktop/src/friends_ui.rs:189 clients/desktop/src/home_page.rs:92
+#: clients/desktop/src/inbox.rs:89 clients/desktop/src/inbox.rs:117 clients/desktop/src/inbox.rs:122
+#: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
+#: clients/desktop/src/member_list.rs:106 clients/desktop/src/messages.rs:102
+#: clients/desktop/src/messages.rs:245 clients/desktop/src/moderation_ui.rs:115
+#: clients/desktop/src/moderation_ui.rs:142 clients/desktop/src/notifications.rs:74
+#: clients/desktop/src/popover.rs:295 clients/desktop/src/profile.rs:210
+#: clients/desktop/src/settings_moderation.rs:65
+msgid "Someone"
+msgstr ""
+
+#: clients/desktop/src/bots_ui.rs:191
+msgid "Only you can see this"
+msgstr ""
+
+#: clients/desktop/src/bots_ui.rs:196
+#, python-brace-format
+msgid "Sent by a webhook: the server read it once as it arrived, then {name}'s app sealed it"
+msgstr ""
+
+#: clients/desktop/src/bots_ui.rs:202
+msgid "Sent by a webhook: the server read it once as it arrived and sealed it"
+msgstr ""
+
+#: clients/desktop/src/bots_ui.rs:204
+msgid "Not end-to-end encrypted: sent by a webhook"
+msgstr ""
+
+#: clients/desktop/src/categories.rs:145 clients/desktop/src/views.rs:39
+msgid "Channels"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:22
+msgid "Create Channel"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:26 clients/desktop/src/category_menu.rs:149
+msgid "Create Category"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:31 clients/desktop/src/category_menu.rs:150
+msgid "Rename Category"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:38
+msgid "Category Permissions"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:46
+msgid "Delete Category"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:57 clients/desktop/src/conversation_menu.rs:23
+#: clients/desktop/src/rail_menu.rs:84
+msgid "Mark As Read"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:64
+msgid "Mute Category"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:149 clients/desktop/src/category_menu.rs:151
+msgid "Create"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:149 clients/desktop/src/category_menu.rs:150
+msgid "Category name"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:150 clients/desktop/src/category_menu.rs:152
+#: clients/desktop/src/category_menu.rs:153 clients/desktop/src/category_menu.rs:154
+#: clients/desktop/src/message_dialogs.rs:131 clients/desktop/src/msgbar.rs:60
+#: clients/desktop/src/settings_community.rs:320 clients/desktop/src/status_dialog.rs:175
+msgid "Save"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:151 clients/desktop/src/popover.rs:201
+msgid "Create Thread"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:151 clients/desktop/src/category_menu.rs:152
+msgid "Thread name"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:152
+msgid "Rename Thread"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:153
+msgid "Describe It"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:153
+msgid "Description (alt text)"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:154 clients/desktop/src/moderation_ui.rs:66
+#: clients/desktop/src/settings_roles.rs:56
+msgid "Change Nickname"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:154
+msgid "Nickname, or nothing for their name"
+msgstr ""
+
+#: clients/desktop/src/channel_perms.rs:100
+msgid "A role"
+msgstr ""
+
+#: clients/desktop/src/channel_perms.rs:142
+msgid "Private channel"
+msgstr ""
+
+#: clients/desktop/src/channel_perms.rs:143
+msgid ""
+"Only the roles and people allowed to view a private channel are in it, and only they hold its "
+"keys."
+msgstr ""
+
+#: clients/desktop/src/channel_perms.rs:148
+msgid "Roles and people"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:70
+msgid "What's being talked about now"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:71
+msgid "What this channel is for"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:149 clients/desktop/src/message_dialogs.rs:131
+#: clients/desktop/src/settings_profile.rs:92 clients/desktop/src/settings_server.rs:72
+#: clients/desktop/src/status_dialog.rs:175
+msgid "Saving…"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:149 clients/desktop/src/settings_profile.rs:92
+#: clients/desktop/src/settings_server.rs:72
+msgid "Save changes"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:151 clients/desktop/src/channel_settings.rs:157
+msgid "Channel name"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:159
+msgid "Only its owner or an admin can rename it."
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:169 clients/desktop/src/thread.rs:141
+msgid "Archive"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:172
+msgid "Archiving hides the channel from everyone's sidebar and stops new messages. Its history stays."
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:178
+msgid "Archive channel"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:190
+msgid "Topic"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:191 clients/desktop/src/events_ui.rs:251
+msgid "Description"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:220
+msgid "Category settings"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:221
+msgid "Channel settings"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:225 clients/desktop/src/channel_settings.rs:230
+#: clients/desktop/src/settings.rs:64
+msgid "Overview"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:227 clients/desktop/src/channel_settings.rs:229
+#: clients/desktop/src/settings_roles.rs:196
+msgid "Permissions"
+msgstr ""
+
+#: clients/desktop/src/community_ui.rs:30
+#, python-brace-format
+msgid "You're timed out until {time}. You can read but not post."
+msgstr ""
+
+#: clients/desktop/src/community_ui.rs:38
+msgid "Read the rules"
+msgstr ""
+
+#: clients/desktop/src/community_ui.rs:40
+msgid "Accept this server's rules to post."
+msgstr ""
+
+#: clients/desktop/src/community_ui.rs:45
+#, python-brace-format
+msgid "Slowmode is on: you can post again in {n} second."
+msgid_plural "Slowmode is on: you can post again in {n} seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/community_ui.rs:51
+#, python-brace-format
+msgid "Slowmode is on: one message every {n} second."
+msgid_plural "Slowmode is on: one message every {n} seconds."
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/community_ui.rs:198
+msgid "I've read and agree to the rules"
+msgstr ""
+
+#: clients/desktop/src/community_ui.rs:202
+msgid "Server rules"
+msgstr ""
+
+#: clients/desktop/src/community_ui.rs:288
+msgid "Finish"
+msgstr ""
+
+#: clients/desktop/src/community_ui.rs:292
+#, python-brace-format
+msgid "Welcome to {server}"
+msgstr ""
+
+#: clients/desktop/src/composer.rs:311
 msgid "Also send to the conversation"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:35
+#: clients/desktop/src/composer_files.rs:69
 #, python-brace-format
 msgid "{n} byte"
 msgid_plural "{n} bytes"
@@ -179,35 +614,460 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. a file's size in kilobytes; {size} is the number.
-#: clients/desktop/src/composer_files.rs:44
+#: clients/desktop/src/composer_files.rs:78
 #, python-brace-format
 msgid "{size} KB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:45
+#: clients/desktop/src/composer_files.rs:79
 #, python-brace-format
 msgid "{size} MB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:46
+#: clients/desktop/src/composer_files.rs:80
 #, python-brace-format
 msgid "{size} GB"
 msgstr ""
 
+#. the name a pasted picture is sent with; {ext} is its kind, such as png.
 #: clients/desktop/src/composer_files.rs:115
+#, python-brace-format
+msgid "pasted-image.{ext}"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:254
+#, python-brace-format
+msgid "Converting to H.264… {n}%"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:256
 msgid "Uploading…"
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:70
+#: clients/desktop/src/composer_files.rs:291
+msgid "Show it"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:291
+msgid "Mark as spoiler"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:299
+msgid "Describe it"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:36
+#, python-brace-format
+msgid "until {time}"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:49 clients/desktop/src/rail_menu.rs:102
+msgid "Notification Settings"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:55
+msgid "Edit Channel"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:62
+msgid "Leave Channel"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:68
+msgid "Close Conversation"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:85
+msgid "Copy Channel ID"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:107
+msgid "Unmute Channel"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:108
+msgid "Mute Channel"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:109
+msgid "Unmute Conversation"
+msgstr ""
+
+#: clients/desktop/src/conversation_menu.rs:110
+msgid "Mute Conversation"
+msgstr ""
+
+#: clients/desktop/src/convert.rs:272
+msgid "This video is sent as it is."
+msgstr ""
+
+#: clients/desktop/src/convert.rs:305 clients/desktop/src/convert.rs:317
+#: clients/desktop/src/convert_gst.rs:38 clients/desktop/src/convert_mf.rs:21
+msgid "This computer can't read this video, so it is sent as it is."
+msgstr ""
+
+#: clients/desktop/src/convert_gst.rs:25
+msgid "Install GStreamer to send videos like this one as H.264; it is sent as it is."
+msgstr ""
+
+#: clients/desktop/src/embeds_ui.rs:56
+msgid "Remove preview"
+msgstr ""
+
+#: clients/desktop/src/emoji_picker.rs:120
 msgid "Search emoji"
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:137
+#: clients/desktop/src/emoji_picker.rs:192
 msgid "No emoji match that."
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:147 clients/desktop/src/settings.rs:47
+#: clients/desktop/src/emoji_picker.rs:202 clients/desktop/src/settings.rs:66
 msgid "Emoji"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:37
+msgid "Event starting"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:65 clients/desktop/src/events_ui.rs:146
+msgid "Events"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:67
+#, python-brace-format
+msgid "{n} Event"
+msgid_plural "{n} Events"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/events_ui.rs:85
+msgid "Interested ✓"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:85
+msgid "Interested"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:92
+msgid "Cancel Event"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:118
+#, python-brace-format
+msgid "{n} interested"
+msgid_plural "{n} interested"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/events_ui.rs:126 clients/desktop/src/events_ui.rs:255
+#: clients/desktop/src/events_ui.rs:259
+msgid "Create Event"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:150
+msgid "No events coming up."
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:190
+msgid "What's happening?"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:192 clients/desktop/src/events_ui.rs:248
+msgid "Hours"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:193
+msgid "#channel, or a place"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:194
+msgid "Tell people more"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:202
+msgid "Write when it starts as year-month-day hour:minute, such as 2026-12-05 19:30."
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:242 clients/desktop/src/settings_profile.rs:113
+msgid "Title"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:247
+msgid "Starts"
+msgstr ""
+
+#: clients/desktop/src/events_ui.rs:250
+msgid "Where"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:38
+msgid "Give the post a title first."
+msgstr ""
+
+#: clients/desktop/src/forum.rs:145
+msgid "No posts yet. Start the first one above."
+msgstr ""
+
+#: clients/desktop/src/forum.rs:147
+msgid "No posts have these tags."
+msgstr ""
+
+#: clients/desktop/src/forum.rs:179
+msgid "New post"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:220
+msgid "Tags"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:220
+msgid "Show"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:235 clients/desktop/src/forum.rs:291
+msgid "Untitled post"
+msgstr ""
+
+#: clients/desktop/src/forum.rs:330 clients/desktop/src/threads_ui.rs:195
+#: clients/desktop/src/threads_ui.rs:247
+#, python-brace-format
+msgid "{n} message"
+msgid_plural "{n} messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/forward_ui.rs:46 clients/desktop/src/keybinds.rs:19
+#: clients/desktop/src/views.rs:50 clients/desktop/src/views.rs:220
+msgid "Search"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:47
+msgid "Add an optional message…"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:101 clients/desktop/src/switcher.rs:168
+msgid "Send"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:107
+msgid "Forward to"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:108
+msgid "Choose up to five."
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:119 clients/desktop/src/msgbar.rs:62
+#: clients/desktop/src/popover.rs:194
+msgid "Forward"
+msgstr ""
+
+#: clients/desktop/src/forward_ui.rs:194
+msgid "Forwarded"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:159
+msgid "Request Sent"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:160
+msgid "Accept Request"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:161 clients/desktop/src/friends_ui.rs:295
+#: clients/desktop/src/friends_ui.rs:332
+msgid "Add Friend"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:168
+msgid "Unblock"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:168
+msgid "Block"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:182 clients/desktop/src/views.rs:40
+msgid "Friends"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:192
+msgid "Incoming Friend Request"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:193
+msgid "Outgoing Friend Request"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:194 clients/desktop/src/friends_ui.rs:293
+msgid "Blocked"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:228
+msgid "Remove Friend"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:290 clients/desktop/src/me_menu.rs:127
+#: clients/desktop/src/member_list.rs:98 clients/desktop/src/presence.rs:34
+msgid "Online"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:291
+msgid "All"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:292
+msgid "Pending"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:294 clients/desktop/src/settings_moderation.rs:154
+msgid "Everyone"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:314
+msgid "Your friend request was sent."
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:333
+msgid "You can add friends with their username."
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:341
+msgid "Send Friend Request"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:371 clients/desktop/src/home_page.rs:200
+#, python-brace-format
+msgid "Online — {n}"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:372
+#, python-brace-format
+msgid "All friends — {n}"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:373
+#, python-brace-format
+msgid "Pending — {n}"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:374
+#, python-brace-format
+msgid "Blocked — {n}"
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:378
+msgid "There are no pending friend requests."
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:379
+msgid "You haven't blocked anyone."
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:381
+msgid "None of your friends are online right now."
+msgstr ""
+
+#: clients/desktop/src/friends_ui.rs:383
+msgid "No friends to show here yet. Add one by their username."
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:42
+msgid "Search KLIPY"
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:122 clients/desktop/src/inbox.rs:102
+#: clients/desktop/src/lists_view.rs:161 clients/desktop/src/members.rs:301
+#: clients/desktop/src/popover.rs:256 clients/desktop/src/settings_community.rs:108
+#: clients/desktop/src/settings_community.rs:166 clients/desktop/src/settings_community.rs:278
+#: clients/desktop/src/settings_emoji.rs:109 clients/desktop/src/settings_moderation.rs:221
+#: clients/desktop/src/settings_moderation.rs:256 clients/desktop/src/settings_pictures.rs:198
+#: clients/desktop/src/settings_view.rs:224 clients/desktop/src/threads_ui.rs:141
+#: clients/desktop/src/views.rs:162
+msgid "Loading…"
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:123
+msgid "No GIFs match."
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:134
+msgid ""
+"Powered by KLIPY. Searches go through your server to KLIPY and are not encrypted; a GIF you send "
+"is."
+msgstr ""
+
+#: clients/desktop/src/gif_picker.rs:137
+msgid "GIFs"
+msgstr ""
+
+#: clients/desktop/src/h264.rs:36
+msgid "Videos can't play in the app on this kind of computer."
+msgstr ""
+
+#: clients/desktop/src/h264.rs:37
+msgid "No cache folder to keep the video decoder in."
+msgstr ""
+
+#: clients/desktop/src/h264.rs:42
+#, python-brace-format
+msgid "Couldn't fetch the video decoder from Cisco: {error}"
+msgstr ""
+
+#: clients/desktop/src/h264.rs:54
+#, python-brace-format
+msgid "The video decoder didn't check out: {error}"
+msgstr ""
+
+#: clients/desktop/src/history.rs:100
+msgid "That message is in a conversation you're not in."
+msgstr ""
+
+#: clients/desktop/src/history.rs:195
+msgid "You're viewing older messages"
+msgstr ""
+
+#: clients/desktop/src/history.rs:196
+msgid "Jump to present"
+msgstr ""
+
+#: clients/desktop/src/history.rs:223
+#, python-brace-format
+msgid "Welcome to #{channel}!"
+msgstr ""
+
+#: clients/desktop/src/history.rs:224
+#, python-brace-format
+msgid "This is the start of the #{channel} channel."
+msgstr ""
+
+#: clients/desktop/src/history.rs:230
+#, python-brace-format
+msgid "This is the beginning of your conversation with {name}."
+msgstr ""
+
+#: clients/desktop/src/history.rs:267
+msgid "New"
+msgstr ""
+
+#: clients/desktop/src/home_page.rs:166
+#, python-brace-format
+msgid "{n} friend request on {server}"
+msgid_plural "{n} friend requests on {server}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/home_page.rs:191
+msgid "Direct Messages"
+msgstr ""
+
+#: clients/desktop/src/home_page.rs:193
+msgid "Your direct messages from every server show here."
+msgstr ""
+
+#: clients/desktop/src/home_page.rs:201
+msgid "No friends online right now."
 msgstr ""
 
 #: clients/desktop/src/home_sync.rs:88
@@ -216,87 +1076,158 @@ msgid ""
 "with it."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:57
+#: clients/desktop/src/home_view.rs:58
 msgid "Use another account"
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:77
+#: clients/desktop/src/home_view.rs:78
 msgid "Your Flaq account is ready"
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:101 clients/desktop/src/home_view.rs:105
-#: clients/desktop/src/home_view.rs:122
+#: clients/desktop/src/home_view.rs:102 clients/desktop/src/home_view.rs:106
+#: clients/desktop/src/home_view.rs:123
 msgid "Confirm your email"
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:102
+#: clients/desktop/src/home_view.rs:103
 msgid "Done: your address is confirmed."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:105
+#: clients/desktop/src/home_view.rs:106
 msgid "Checking your account…"
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:109
+#: clients/desktop/src/home_view.rs:110
 msgid "I've confirmed it"
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:111
+#: clients/desktop/src/home_view.rs:112
 msgid "Send it again"
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:119
+#: clients/desktop/src/home_view.rs:120
 #, python-brace-format
 msgid ""
 "We sent a link to {email}. Open it to confirm your address: servers let you join once it is. It "
 "works for an hour."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:127 clients/desktop/src/views.rs:126
+#: clients/desktop/src/home_view.rs:128 clients/desktop/src/views.rs:127
 msgid "Join"
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:135
+#: clients/desktop/src/home_view.rs:136
 #, python-brace-format
 msgid ""
 "Paste the invite link you were sent, or type the server's address. A server that takes Flaq "
 "accounts lets you in as {handle}, with no new password."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:137 clients/desktop/src/sign_in_view.rs:98
+#: clients/desktop/src/home_view.rs:138 clients/desktop/src/sign_in_view.rs:99
 msgid "Invite link or address"
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:139
+#: clients/desktop/src/home_view.rs:140
 msgid "No invite yet? Ask the person who runs your group's server for one."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:140
+#: clients/desktop/src/home_view.rs:141
 msgid "Join your first server"
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:148
+#: clients/desktop/src/home_view.rs:149
 msgid "Paste an invite link or type a server's address first."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:150
+#: clients/desktop/src/home_view.rs:151
 msgid "Confirm your email first: open the link we sent, then choose I've confirmed it."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:169
+#: clients/desktop/src/home_view.rs:170
 msgid "Your email address is confirmed."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:190
+#: clients/desktop/src/home_view.rs:191
 msgid "Sent. Look in your inbox, and in spam if it isn't there."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:207
+#: clients/desktop/src/home_view.rs:208
 msgid "Your account signed this app out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:241
+#: clients/desktop/src/home_view.rs:242
 msgid "Your Flaq account"
+msgstr ""
+
+#: clients/desktop/src/inbox.rs:97
+#, python-brace-format
+msgid "{name} sent you a friend request."
+msgstr ""
+
+#: clients/desktop/src/inbox.rs:104
+msgid "Nothing for you yet. Mentions and reactions to your messages show here."
+msgstr ""
+
+#: clients/desktop/src/inbox.rs:118
+#, python-brace-format
+msgid "{name} reacted {emoji}"
+msgstr ""
+
+#: clients/desktop/src/inbox.rs:123
+#, python-brace-format
+msgid "{name} mentioned you"
+msgstr ""
+
+#: clients/desktop/src/inbox.rs:158
+msgid "You're all caught up."
+msgstr ""
+
+#: clients/desktop/src/inbox.rs:161
+msgid "Mark All Read"
+msgstr ""
+
+#: clients/desktop/src/inbox.rs:205 clients/desktop/src/pane.rs:117
+msgid "Inbox"
+msgstr ""
+
+#: clients/desktop/src/inbox.rs:207
+msgid "For You"
+msgstr ""
+
+#: clients/desktop/src/inbox.rs:208
+msgid "Unreads"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:12
+msgid "Find or start a conversation"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:13
+msgid "The sheet of shortcuts"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:14
+msgid "The conversation above"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:15
+msgid "The conversation below"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:16
+msgid "The unread conversation above"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:17
+msgid "The unread conversation below"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:18
+msgid "Open the Inbox"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:20
+msgid "Show or hide the member list"
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:30
@@ -317,7 +1248,7 @@ msgstr ""
 msgid "Messages you save show here."
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:37
+#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:38
 msgid "Saved"
 msgstr ""
 
@@ -325,18 +1256,13 @@ msgstr ""
 msgid "Mentioned you"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
-#: clients/desktop/src/messages.rs:93 clients/desktop/src/messages.rs:145
-#: clients/desktop/src/notifications.rs:64
-msgid "Someone"
-msgstr ""
-
 #: clients/desktop/src/lists_view.rs:83
 #, python-brace-format
 msgid "{name} reacted"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:139
+#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:126
+#: clients/desktop/src/threads_ui.rs:168 clients/desktop/src/threads_ui.rs:209
 msgid "Thread"
 msgstr ""
 
@@ -347,276 +1273,441 @@ msgid_plural "{n} new replies"
 msgstr[0] ""
 msgstr[1] ""
 
-#. from:, in:, has:, before:, after: and on: are typed as they are, in any language.
-#: clients/desktop/src/lists_view.rs:197
-msgid ""
-"Type what to find and press Enter. Words match their beginnings too; from:, in:, has:, before:, "
-"after: and on: narrow it."
-msgstr ""
-
-#: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
-#: clients/desktop/src/settings_view.rs:232 clients/desktop/src/views.rs:161
-msgid "Loading…"
-msgstr ""
-
-#: clients/desktop/src/lists_view.rs:217
+#: clients/desktop/src/lists_view.rs:171
 msgid "Nothing matches."
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:111
-msgid "Away"
+#: clients/desktop/src/me_menu.rs:74 clients/desktop/src/me_menu.rs:130
+msgid "Invisible"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:113
-msgid "Active"
-msgstr ""
-
-#: clients/desktop/src/me_menu.rs:125
+#: clients/desktop/src/me_menu.rs:105
 msgid "Set a status…"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:146 clients/desktop/src/status_dialog.rs:26
-#: clients/desktop/src/status_dialog.rs:35
+#: clients/desktop/src/me_menu.rs:128 clients/desktop/src/presence.rs:35
+msgid "Idle"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:129 clients/desktop/src/presence.rs:36
+msgid "Do Not Disturb"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:129
+msgid "You won't get notifications."
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:130
+msgid "You'll show as offline."
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:162 clients/desktop/src/status_dialog.rs:25
+#: clients/desktop/src/status_dialog.rs:34
 msgid "30 minutes"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:147 clients/desktop/src/status_dialog.rs:25
-#: clients/desktop/src/status_dialog.rs:36
+#: clients/desktop/src/me_menu.rs:163 clients/desktop/src/polls_ui.rs:30
+#: clients/desktop/src/settings_community.rs:37 clients/desktop/src/status_dialog.rs:24
+#: clients/desktop/src/status_dialog.rs:35
 msgid "1 hour"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:148
+#: clients/desktop/src/me_menu.rs:164
 msgid "2 hours"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:149
+#: clients/desktop/src/me_menu.rs:165
 #, python-brace-format
 msgid "Until tomorrow, {time}"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:152
+#: clients/desktop/src/me_menu.rs:168
 msgid "Resume notifications"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:178
+#: clients/desktop/src/me_menu.rs:194
 #, python-brace-format
 msgid "Paused until {time}"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:179
+#: clients/desktop/src/me_menu.rs:195
 msgid "Pause notifications"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:201
+#: clients/desktop/src/me_menu.rs:217
 msgid "Clear status"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:213
-msgid "Set yourself active"
+#: clients/desktop/src/member_list.rs:99 clients/desktop/src/presence.rs:37
+msgid "Offline"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:213
-msgid "Set yourself away"
+#: clients/desktop/src/member_list.rs:159 clients/desktop/src/messages.rs:249
+#: clients/desktop/src/profile.rs:240
+msgid "BOT"
 msgstr ""
 
-#: clients/desktop/src/members.rs:48
+#: clients/desktop/src/member_list.rs:188
+msgid "Manage members"
+msgstr ""
+
+#: clients/desktop/src/members.rs:47
 msgid "this person"
 msgstr ""
 
-#: clients/desktop/src/members.rs:95
+#: clients/desktop/src/members.rs:94
 msgid "This person"
 msgstr ""
 
-#: clients/desktop/src/members.rs:98
+#: clients/desktop/src/members.rs:97
 #, python-brace-format
 msgid "{name}'s keys changed in a way that is not expected. Check your security code with them."
 msgstr ""
 
-#: clients/desktop/src/members.rs:105 clients/desktop/src/security_dialog.rs:43
+#: clients/desktop/src/members.rs:104 clients/desktop/src/security_dialog.rs:44
 #, python-brace-format
 msgid "{name}'s security code changed, usually because their password was reset."
 msgstr ""
 
-#: clients/desktop/src/members.rs:155
+#: clients/desktop/src/members.rs:154
 msgid "Add someone by name or @handle"
 msgstr ""
 
-#: clients/desktop/src/members.rs:250
+#: clients/desktop/src/members.rs:249
 msgid "Owner"
 msgstr ""
 
-#: clients/desktop/src/members.rs:252
+#: clients/desktop/src/members.rs:251
 msgid "Admin"
 msgstr ""
 
-#: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:220
+#: clients/desktop/src/members.rs:271 clients/desktop/src/views.rs:175
+#: clients/desktop/src/workspace.rs:436
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
 
-#: clients/desktop/src/members.rs:309
+#: clients/desktop/src/members.rs:308
 msgid "Add people"
 msgstr ""
 
-#: clients/desktop/src/members.rs:313
+#: clients/desktop/src/members.rs:312 clients/desktop/src/settings.rs:68
+#: clients/desktop/src/settings_roles.rs:197
 msgid "Members"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:76
+#: clients/desktop/src/message_dialogs.rs:91
 msgid "A message needs some text. To remove it, delete it instead."
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:109 clients/desktop/src/message_dialogs.rs:179
-#: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/status_dialog.rs:211
-msgid "Cancel"
-msgstr ""
-
-#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/settings_view.rs:40
-#: clients/desktop/src/status_dialog.rs:189
-msgid "Saving…"
-msgstr ""
-
-#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/status_dialog.rs:189
-msgid "Save"
-msgstr ""
-
-#: clients/desktop/src/message_dialogs.rs:128
+#: clients/desktop/src/message_dialogs.rs:148
 msgid "Edit message"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:180
+#: clients/desktop/src/message_dialogs.rs:200
 msgid "Deleting…"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:180 clients/desktop/src/msgbar.rs:40
+#: clients/desktop/src/message_dialogs.rs:200 clients/desktop/src/msgbar.rs:58
+#: clients/desktop/src/settings_community.rs:208 clients/desktop/src/settings_integrations.rs:196
 msgid "Delete"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:188
+#: clients/desktop/src/message_dialogs.rs:208
 msgid "Delete this message for everyone? This cannot be undone."
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:191
+#: clients/desktop/src/message_dialogs.rs:211
 msgid "Delete message"
 msgstr ""
 
-#: clients/desktop/src/message_files.rs:93
+#: clients/desktop/src/message_files.rs:94 clients/desktop/src/viewer.rs:81
 #, python-brace-format
 msgid "Could not open the file: {error}"
 msgstr ""
 
-#: clients/desktop/src/message_files.rs:132
+#: clients/desktop/src/message_files.rs:152
+msgid "SPOILER"
+msgstr ""
+
+#: clients/desktop/src/message_files.rs:164
+msgid "ALT"
+msgstr ""
+
+#: clients/desktop/src/message_files.rs:181
+#, python-brace-format
+msgid "Play {name} in your video player"
+msgstr ""
+
+#: clients/desktop/src/message_files.rs:183
 #, python-brace-format
 msgid "Save {name} to Downloads"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:52 clients/desktop/src/messages.rs:209
+#: clients/desktop/src/messages.rs:93
+msgid "This message will appear when another member's app is online to share its key."
+msgstr ""
+
+#: clients/desktop/src/messages.rs:95
+msgid "This message could not be verified, so it is not shown."
+msgstr ""
+
+#: clients/desktop/src/messages.rs:96
+msgid "This message was deleted."
+msgstr ""
+
+#: clients/desktop/src/messages.rs:176
+msgid "Show message"
+msgstr ""
+
+#: clients/desktop/src/messages.rs:191
+msgid "Blocked message"
+msgstr ""
+
+#: clients/desktop/src/messages.rs:197
+msgid "Blocked by AutoMod"
+msgstr ""
+
+#: clients/desktop/src/messages.rs:250
+msgid "APP"
+msgstr ""
+
+#: clients/desktop/src/messages.rs:260
+msgid "(edited)"
+msgstr ""
+
+#: clients/desktop/src/messages.rs:321
 #, python-brace-format
 msgid "{n} reply"
 msgid_plural "{n} replies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/messages.rs:53
+#: clients/desktop/src/moderation_ui.rs:28
+msgid "60 Seconds"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:29
+msgid "5 Minutes"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:30
+msgid "10 Minutes"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:31
+msgid "1 Hour"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:32
+msgid "1 Day"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:33
+msgid "1 Week"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:53 clients/desktop/src/settings.rs:59
+msgid "Profile"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:58
+msgid "Message"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:77
+msgid "Remove Timeout"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:84
+msgid "Timeout"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:116 clients/desktop/src/moderation_ui.rs:211
 #, python-brace-format
-msgid "Last reply {when}"
+msgid "Kick {name}"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:84
-msgid "This message will appear when another member's app is online to share its key."
+#: clients/desktop/src/moderation_ui.rs:117 clients/desktop/src/moderation_ui.rs:216
+#, python-brace-format
+msgid "Ban {name}"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:86
-msgid "This message could not be verified, so it is not shown."
+#: clients/desktop/src/moderation_ui.rs:132 clients/desktop/src/profile.rs:269
+msgid "Copy User ID"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:87
-msgid "This message was deleted."
+#: clients/desktop/src/moderation_ui.rs:173
+msgid "Seen in the audit log"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:156
-msgid "(edited)"
+#: clients/desktop/src/moderation_ui.rs:212
+msgid "They're signed out and can come back with a new invite."
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:37
+#: clients/desktop/src/moderation_ui.rs:213
+msgid "Kick"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:217
+msgid "They're signed out, and invites won't let them back until they're unbanned."
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:218
+msgid "Ban"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:222
+msgid "Don't delete any"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:223
+msgid "Previous hour"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:224
+msgid "Previous 24 hours"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:225
+msgid "Previous 7 days"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:228
+msgid "Delete message history"
+msgstr ""
+
+#: clients/desktop/src/moderation_ui.rs:244
+msgid "Reason"
+msgstr ""
+
+#: clients/desktop/src/msgbar.rs:54 clients/desktop/src/popover.rs:191
+msgid "Reply"
+msgstr ""
+
+#: clients/desktop/src/msgbar.rs:55
 msgid "Reply in thread"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:38 clients/desktop/src/reactions.rs:98
+#: clients/desktop/src/msgbar.rs:56 clients/desktop/src/reactions.rs:113
 msgid "Add a reaction"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:39
+#: clients/desktop/src/msgbar.rs:57
 msgid "Edit"
 msgstr ""
 
+#: clients/desktop/src/msgbar.rs:59
+msgid "Pin"
+msgstr ""
+
+#: clients/desktop/src/msgbar.rs:61
+msgid "Mark unread"
+msgstr ""
+
+#: clients/desktop/src/msgbar.rs:63
+msgid "More"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:20
+msgid "Text"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:20
+msgid "Messages, pictures and files, and threads"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:24
+msgid "Announcement"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:25
+msgid "Only its owner and admins post; everyone replies in threads"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:27
+msgid "Forum"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:27
+msgid "Every message starts a post with a title, its replies under it"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:28
+msgid "Media"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:28
+msgid "A forum of pictures and videos, shown as a grid"
+msgstr ""
+
 #. an example of a channel's name, in lower case.
-#: clients/desktop/src/new_channel.rs:37
+#: clients/desktop/src/new_channel.rs:54
 msgid "plans"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:38
+#: clients/desktop/src/new_channel.rs:55
 msgid "What it is for (optional)"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:57
+#: clients/desktop/src/new_channel.rs:75
 msgid "Give the channel a name."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:93
+#: clients/desktop/src/new_channel.rs:108
 msgid "Private"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:98
+#: clients/desktop/src/new_channel.rs:113
 msgid "Only the people added can find it and read it."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:104
+#: clients/desktop/src/new_channel.rs:149
 msgid "Creating…"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:104
+#: clients/desktop/src/new_channel.rs:149
 msgid "Create channel"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:109
+#: clients/desktop/src/new_channel.rs:155 clients/desktop/src/settings_emoji.rs:125
+#: clients/desktop/src/settings_pictures.rs:210
 msgid "Name"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:110
+#: clients/desktop/src/new_channel.rs:156
 msgid "Purpose"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:127 clients/desktop/src/views.rs:223
+#: clients/desktop/src/new_channel.rs:173 clients/desktop/src/views.rs:229
 msgid "New channel"
 msgstr ""
 
-#: clients/desktop/src/new_dm.rs:42
+#: clients/desktop/src/new_dm.rs:43
 msgid "A name or @handle"
 msgstr ""
 
-#: clients/desktop/src/new_dm.rs:107
+#: clients/desktop/src/new_dm.rs:108
 msgid "A group message has at most nine people, you included."
 msgstr ""
 
-#: clients/desktop/src/new_dm.rs:111
+#: clients/desktop/src/new_dm.rs:112
 msgid "Start"
 msgstr ""
 
-#: clients/desktop/src/new_dm.rs:117 clients/desktop/src/views.rs:206
+#: clients/desktop/src/new_dm.rs:118 clients/desktop/src/views.rs:212
 msgid "No one matches."
 msgstr ""
 
-#: clients/desktop/src/new_dm.rs:122
+#: clients/desktop/src/new_dm.rs:123
 msgid "To"
 msgstr ""
 
-#: clients/desktop/src/new_dm.rs:141
+#: clients/desktop/src/new_dm.rs:142
 msgid "New message"
 msgstr ""
 
-#: clients/desktop/src/notifications.rs:70
+#: clients/desktop/src/notifications.rs:80
 #, python-brace-format
 msgid "Shared a file"
 msgid_plural "Shared {n} files"
@@ -624,240 +1715,1358 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. a notification's text, in a conversation of more than two: who said what.
-#: clients/desktop/src/notifications.rs:77
+#: clients/desktop/src/notifications.rs:87
 #, python-brace-format
 msgid "{name}: {message}"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:61 clients/desktop/src/security_dialog.rs:170
+#: clients/desktop/src/notify_menus.rs:36
+msgid "For 15 Minutes"
+msgstr ""
+
+#: clients/desktop/src/notify_menus.rs:37
+msgid "For 1 Hour"
+msgstr ""
+
+#: clients/desktop/src/notify_menus.rs:38
+msgid "For 8 Hours"
+msgstr ""
+
+#: clients/desktop/src/notify_menus.rs:39
+msgid "For 24 Hours"
+msgstr ""
+
+#: clients/desktop/src/notify_menus.rs:40
+msgid "Until I turn it back on"
+msgstr ""
+
+#: clients/desktop/src/notify_menus.rs:66
+msgid "Use Server Default"
+msgstr ""
+
+#: clients/desktop/src/notify_menus.rs:67
+msgid "All Messages"
+msgstr ""
+
+#: clients/desktop/src/notify_menus.rs:68
+msgid "Only @mentions"
+msgstr ""
+
+#: clients/desktop/src/notify_menus.rs:69 clients/desktop/src/settings_view.rs:131
+msgid "Nothing"
+msgstr ""
+
+#: clients/desktop/src/pane.rs:38
+msgid "Hide Member List"
+msgstr ""
+
+#: clients/desktop/src/pane.rs:38
+msgid "Show Member List"
+msgstr ""
+
+#: clients/desktop/src/pane.rs:53 clients/desktop/src/security_dialog.rs:171
 msgid "Security code"
 msgstr ""
 
-#: clients/desktop/src/reactions.rs:34
+#: clients/desktop/src/pane.rs:99 clients/desktop/src/threads_ui.rs:135 clients/desktop/src/views.rs:36
+msgid "Threads"
+msgstr ""
+
+#: clients/desktop/src/pane.rs:108 clients/desktop/src/popover.rs:253
+msgid "Pinned Messages"
+msgstr ""
+
+#: clients/desktop/src/pane.rs:266
+msgid "Only some people post here. Reply to a post in its thread."
+msgstr ""
+
+#: clients/desktop/src/pane.rs:268
+msgid "You don't have permission to post in this channel."
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:31 clients/desktop/src/status_dialog.rs:26
+#: clients/desktop/src/status_dialog.rs:36
+msgid "4 hours"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:32
+msgid "8 hours"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:33 clients/desktop/src/settings_community.rs:38
+msgid "1 day"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:34
+msgid "3 days"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:35
+msgid "1 week"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:56
+msgid "What do you want to ask?"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:58 clients/desktop/src/polls_ui.rs:97
+msgid "Type your answer"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:68
+msgid "Ask a question and give at least one answer."
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:96
+msgid "Add another answer"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:116
+msgid "Question"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:117
+msgid "Answers"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:120
+msgid "Duration"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:125
+msgid "Allow multiple answers"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:135
+msgid "Post"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:139
+msgid "Create a poll"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:232 clients/desktop/src/polls_ui.rs:283
+#, python-brace-format
+msgid "{n} vote"
+msgid_plural "{n} votes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/polls_ui.rs:241
+msgid "Poll closed"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:246
+#, python-brace-format
+msgid "{n}d left"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:247
+#, python-brace-format
+msgid "{n}h left"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:248
+#, python-brace-format
+msgid "{n}m left"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:266
+msgid "End poll now"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:276
+msgid "Choose any answers"
+msgstr ""
+
+#: clients/desktop/src/polls_ui.rs:276
+msgid "Choose one answer"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:169
+msgid "Copy Message ID"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:188
+msgid "Add Reaction"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:197
+msgid "Edit Message"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:209
+msgid "Reply in Thread"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:224
+msgid "Copy Text"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:229
+msgid "Mark Unread"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:230
+msgid "Copy Message Link"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:239
+msgid "Delete Message"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:257
+msgid "Nothing is pinned here yet. Pin a message from its menu to keep it here."
+msgstr ""
+
+#: clients/desktop/src/popover.rs:322
+msgid "Jump"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:333
+msgid "Unpin"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:357
+msgid "Unpin Message"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:357
+msgid "Pin Message"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:361
+msgid "Remove from Saved"
+msgstr ""
+
+#: clients/desktop/src/popover.rs:361
+msgid "Save Message"
+msgstr ""
+
+#: clients/desktop/src/profile.rs:48
+msgid "Click to add a note"
+msgstr ""
+
+#: clients/desktop/src/profile.rs:49
+#, python-brace-format
+msgid "Message @{name}"
+msgstr ""
+
+#: clients/desktop/src/profile.rs:200 clients/desktop/src/settings.rs:65
+msgid "Roles"
+msgstr ""
+
+#: clients/desktop/src/profile.rs:257 clients/desktop/src/settings_profile.rs:112
+msgid "About Me"
+msgstr ""
+
+#: clients/desktop/src/profile.rs:261
+msgid "Member Since"
+msgstr ""
+
+#: clients/desktop/src/profile.rs:265
+msgid "Note"
+msgstr ""
+
+#: clients/desktop/src/profile.rs:303
+#, python-brace-format
+msgid "Mutual Friends — {n}"
+msgstr ""
+
+#: clients/desktop/src/profile.rs:309
+#, python-brace-format
+msgid "Mutual Servers — {n}"
+msgstr ""
+
+#: clients/desktop/src/rail_menu.rs:34
+msgid "Folder name"
+msgstr ""
+
+#: clients/desktop/src/rail_menu.rs:59
+msgid "Remove Folder"
+msgstr ""
+
+#: clients/desktop/src/rail_menu.rs:103
+msgid "Account Settings"
+msgstr ""
+
+#: clients/desktop/src/reactions.rs:41
 #, python-brace-format
 msgid "{names} reacted with {emoji}"
 msgstr ""
 
-#: clients/desktop/src/reactions.rs:111
+#: clients/desktop/src/reactions.rs:127
 msgid "Insert an emoji"
 msgstr ""
 
+#: clients/desktop/src/recorder.rs:83
+msgid "No microphone recorder was found. Install PipeWire or PulseAudio's tools."
+msgstr ""
+
+#: clients/desktop/src/recorder.rs:84
+msgid "The recorder didn't start."
+msgstr ""
+
+#: clients/desktop/src/recorder.rs:142
+msgid "No microphone could be opened."
+msgstr ""
+
+#: clients/desktop/src/replies.rs:36 clients/desktop/src/sticker_picker.rs:74
+#, python-brace-format
+msgid "Sticker: {name}"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:39
+msgid "Click to see the attachment"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:41
+msgid "The original message was deleted."
+msgstr ""
+
 #. a mention of someone this app doesn't know, after an @.
-#: clients/desktop/src/rich.rs:66
+#: clients/desktop/src/replies.rs:50 clients/desktop/src/rich.rs:88
 msgid "someone"
 msgstr ""
 
+#: clients/desktop/src/replies.rs:70
+msgid "On"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:70
+msgid "Off"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:87
+#, python-brace-format
+msgid "Replying to {name}"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:112
+msgid "Click to see the original message"
+msgstr ""
+
 #. a link to a channel you can't see, after a #, written as a channel's name is.
-#: clients/desktop/src/rich.rs:71
+#: clients/desktop/src/rich.rs:93
 msgid "private-channel"
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:35
+#: clients/desktop/src/rich.rs:99
+msgid "deleted-role"
+msgstr ""
+
+#: clients/desktop/src/search_view.rs:95
+#, python-brace-format
+msgid "{n} result"
+msgid_plural "{n} results"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/search_view.rs:96
+msgid "Newest"
+msgstr ""
+
+#: clients/desktop/src/search_view.rs:96
+msgid "Oldest"
+msgstr ""
+
+#. the filters are typed as they are, in any language.
+#: clients/desktop/src/search_view.rs:113
+msgid ""
+"Type what to find and press Enter. Words match their beginnings too; the filters above narrow it,"
+" such as from:@ana has:image during:today."
+msgstr ""
+
+#: clients/desktop/src/security_dialog.rs:36
 #, python-brace-format
 msgid ""
 "{name}'s keys changed in a way that is not expected. Compare this code with them before trusting "
 "new messages."
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:41
+#: clients/desktop/src/security_dialog.rs:42
 #, python-brace-format
 msgid "You and {name} compared this code and it matched."
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:103
+#: clients/desktop/src/security_dialog.rs:104
 #, python-brace-format
 msgid "Could not make the code: {error}"
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:146
+#: clients/desktop/src/security_dialog.rs:147
 #, python-brace-format
 msgid ""
 "Compare this code with {name} in person or on a call. If it is the same on both screens, nobody "
 "else can read what you send each other, not even the server."
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:158
+#: clients/desktop/src/security_dialog.rs:159
 msgid "Making the code…"
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:163
+#: clients/desktop/src/security_dialog.rs:164
 msgid "Close"
 msgstr ""
 
-#: clients/desktop/src/security_dialog.rs:166
+#: clients/desktop/src/security_dialog.rs:167
 msgid "Mark as verified"
 msgstr ""
 
-#: clients/desktop/src/servers.rs:28
+#: clients/desktop/src/servers.rs:30
 #, python-brace-format
 msgid "via {connect}"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:43
-msgid "Profile"
+#: clients/desktop/src/servers.rs:220
+msgid "Home"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:44
-msgid "Notifications"
+#: clients/desktop/src/settings.rs:61
+msgid "Privacy & Safety"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:45 clients/desktop/src/settings_view.rs:54
+#: clients/desktop/src/settings.rs:62 clients/desktop/src/settings_profile.rs:121
 msgid "Account"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:46
+#: clients/desktop/src/settings.rs:63
 msgid "Devices"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:90
+#: clients/desktop/src/settings.rs:67 clients/desktop/src/sticker_picker.rs:61
+msgid "Stickers"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:69
+msgid "Bans"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:70
+msgid "Audit Log"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:71
+msgid "AutoMod"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:72
+msgid "Community"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:73
+msgid "Invites"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:74
+msgid "Integrations"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:146
 msgid "A few words about you"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:174
+#: clients/desktop/src/settings.rs:147
+msgid "party_parrot"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:148
+msgid "Big wave"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:152
+msgid "they/them"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:153
+msgid "A little about you"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:238
+msgid "Search members"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:348
 msgid "Enter your current password."
 msgstr ""
 
-#: clients/desktop/src/settings.rs:191
+#: clients/desktop/src/settings.rs:365
 msgid "Password changed. Your other apps were signed out."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:33
-msgid "Your account"
+#: clients/desktop/src/settings_community.rs:34
+msgid "None"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:35
-msgid "This server"
+#: clients/desktop/src/settings_community.rs:35
+msgid "5 minutes"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:40
-msgid "Save changes"
+#: clients/desktop/src/settings_community.rs:36
+msgid "10 minutes"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:46 clients/desktop/src/sign_in_view.rs:122
+#: clients/desktop/src/settings_community.rs:47
+msgid "What this server is about"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:48
+msgid "Rule name"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:50
+msgid "Words, or domains, separated by commas"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:96
+msgid "Saved."
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:115
+msgid "Save rules and welcome"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:140
+msgid "Rules"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:146
+msgid "One rule a line. Members read them from the notice over the composer."
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:150
+msgid "Members accept the rules before they post"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:154
+msgid "Verification wait"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:156
+msgid "How long someone must have been on the server before they post."
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:157
+msgid "Welcome"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:158
+msgid "Shown to new members once, with the onboarding questions."
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:170
+#, python-brace-format
+msgid "At most {n} mention"
+msgid_plural "At most {n} mentions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/settings_community.rs:171
+msgid "No links"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:172
+#, python-brace-format
+msgid "Links only to {list}"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:174
+#, python-brace-format
+msgid "{n} hidden word"
+msgid_plural "{n} hidden words"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/settings_community.rs:215
+msgid "Keywords"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:215
+msgid "Links"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:215
+msgid "Mention spam"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:223
+msgid "Add rule"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:230
+msgid ""
+"Messages are sealed, so each member's app checks keywords and links before sending, and folds "
+"away any that slip through. Keywords are hidden once saved: apps can match them but not show "
+"them. The server counts mentions itself."
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:232
+msgid "New rule"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:236
+msgid ""
+"For mention spam, the most mentions a message may have, such as 5. A * at either end of a word "
+"matches more letters."
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:289
+msgid "Never"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:290 clients/desktop/src/settings_integrations.rs:121
+#: clients/desktop/src/settings_view.rs:57
+msgid "Hidden in streamer mode"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:302
+msgid "Revoke"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:309
+msgid "Make an invite"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:331
+msgid "Vanity code"
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:339
+msgid "A short invite of the server's own that never runs out. Empty removes it."
+msgstr ""
+
+#: clients/desktop/src/settings_community.rs:345
+msgid "No invites working now."
+msgstr ""
+
+#: clients/desktop/src/settings_emoji.rs:35 clients/desktop/src/settings_pictures.rs:69
+msgid "Give the emoji a name first."
+msgstr ""
+
+#: clients/desktop/src/settings_emoji.rs:110 clients/desktop/src/settings_pictures.rs:68
+msgid "No one has added an emoji here yet."
+msgstr ""
+
+#: clients/desktop/src/settings_emoji.rs:120 clients/desktop/src/settings_pictures.rs:65
+msgid ""
+"Anyone on this server can add an emoji for everyone here to use in messages and reactions as "
+":name:. A PNG, JPEG, GIF or WebP; animated ones stay animated."
+msgstr ""
+
+#: clients/desktop/src/settings_emoji.rs:126 clients/desktop/src/settings_pictures.rs:211
+msgid "Choose image…"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:35
+msgid "Bot name"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:36
+msgid "Webhook name"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:92
+msgid "New token"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:132
+#, python-brace-format
+msgid "{name}'s token. It's shown only now: give it to the bot's program."
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:141
+msgid "Copy"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:147
+msgid "Make a bot"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:162
+msgid "Bots"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:163
+msgid ""
+"A bot is a member with its own keys: it reads only the channels its roles let it see. "
+"bots/flaqbot.py runs one."
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:193
+msgid "Copy address"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:204
+msgid "Make a webhook"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:219
+msgid "Webhooks"
+msgstr ""
+
+#: clients/desktop/src/settings_integrations.rs:220
+msgid ""
+"A service posts to a webhook's address, Discord's or Slack's way. Its messages aren't end-to-end "
+"encrypted, and say so."
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:33
+msgid "kicked"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:34
+msgid "banned"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:35
+msgid "unbanned"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:36
+msgid "timed out"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:37
+msgid "pruned members"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:38
+msgid "changed the roles of"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:39
+msgid "created a role"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:40
+msgid "changed a role"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:41
+msgid "deleted a role"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:42
+msgid "renamed a channel"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:43
+msgid "set slowmode"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:44
+msgid "added an emoji"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:45
+msgid "removed an emoji"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:46
+msgid "made an invite"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:47
+msgid "revoked an invite"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:48
+msgid "set the vanity code"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:49
+msgid "changed AutoMod"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:50
+msgid "created an event"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:51
+msgid "changed an event"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:52
+msgid "cancelled an event"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:53
+msgid "changed the community settings"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:115
+msgid "Timed out"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:173
+msgid "Right-click someone in a member list to time them out, kick or ban them."
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:182
+#, python-brace-format
+msgid "Remove {n} member"
+msgid_plural "Remove {n} members"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/settings_moderation.rs:183
+#, python-brace-format
+msgid "Inactive for {n} day"
+msgid_plural "Inactive for {n} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/settings_moderation.rs:192
+msgid "Prune"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:195
+msgid "Kicks everyone with no role who hasn't posted in that time. A first click counts them."
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:210
+#, python-brace-format
+msgid "Removed {n} member."
+msgid_plural "Removed {n} members."
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/settings_moderation.rs:223
+msgid "No one is banned."
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:242
+msgid "Unban"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:263
+#, python-brace-format
+msgid "Reason: {reason}"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:286
+msgid "Older"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:291
+msgid "Nothing yet."
+msgstr ""
+
+#: clients/desktop/src/settings_onboarding.rs:37 clients/desktop/src/settings_onboarding.rs:49
+msgid "A question, such as What brings you here?"
+msgstr ""
+
+#: clients/desktop/src/settings_onboarding.rs:41 clients/desktop/src/settings_onboarding.rs:50
+#: clients/desktop/src/settings_onboarding.rs:124
+msgid "An answer"
+msgstr ""
+
+#: clients/desktop/src/settings_onboarding.rs:122
+msgid "Add an answer"
+msgstr ""
+
+#: clients/desktop/src/settings_onboarding.rs:130
+msgid "Remove question"
+msgstr ""
+
+#: clients/desktop/src/settings_onboarding.rs:149
+#, python-brace-format
+msgid "Question {n}"
+msgstr ""
+
+#: clients/desktop/src/settings_onboarding.rs:157
+msgid "Add a question"
+msgstr ""
+
+#: clients/desktop/src/settings_onboarding.rs:160
+msgid "Save onboarding"
+msgstr ""
+
+#: clients/desktop/src/settings_onboarding.rs:166
+msgid "Onboarding"
+msgstr ""
+
+#: clients/desktop/src/settings_onboarding.rs:167
+msgid "New members answer these once; each answer gives the roles chosen under it."
+msgstr ""
+
+#: clients/desktop/src/settings_pictures.rs:72
+msgid ""
+"Anyone on this server can add a sticker for everyone here to send from the composer's sticker "
+"button. A PNG, JPEG, GIF or WebP, shown up to 320 pixels; animated ones stay animated."
+msgstr ""
+
+#: clients/desktop/src/settings_pictures.rs:75
+msgid "No one has added a sticker here yet."
+msgstr ""
+
+#: clients/desktop/src/settings_pictures.rs:76
+msgid "Give the sticker a name first."
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:44
+msgid "Mentions"
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:49
+msgid "Suppress @everyone and @here"
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:50
+msgid "Messages that call on everyone don't count as mentioning you."
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:57
+msgid "Suppress all role @mentions"
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:58
+msgid "Mentions of a role you hold don't count as mentioning you."
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:72
+msgid "Allow direct messages from people on this server"
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:73
+msgid "Off, only your friends can start a direct message with you. Ones already open stay open."
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:80
+msgid "Allow friend requests"
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:81
+msgid "Off, no one can ask to be your friend; you can still ask them."
+msgstr ""
+
+#: clients/desktop/src/settings_privacy.rs:86
+msgid ""
+"People you block can't message you, and their messages fold away. See them under Friends > "
+"Blocked."
+msgstr ""
+
+#: clients/desktop/src/settings_profile.rs:25
+msgid "Change banner"
+msgstr ""
+
+#: clients/desktop/src/settings_profile.rs:25
+msgid "Change picture"
+msgstr ""
+
+#: clients/desktop/src/settings_profile.rs:54
+msgid "Banner"
+msgstr ""
+
+#: clients/desktop/src/settings_profile.rs:86
+msgid "Accent color"
+msgstr ""
+
+#: clients/desktop/src/settings_profile.rs:88
+msgid "Fills your profile card's banner when you have no banner picture."
+msgstr ""
+
+#: clients/desktop/src/settings_profile.rs:109 clients/desktop/src/sign_in_view.rs:123
 msgid "Full name"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:47 clients/desktop/src/sign_in_view.rs:196
+#: clients/desktop/src/settings_profile.rs:110 clients/desktop/src/sign_in_view.rs:197
 msgid "Username"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:48
-msgid "Title"
+#: clients/desktop/src/settings_profile.rs:111
+msgid "Pronouns"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:54 clients/desktop/src/sign_in_view.rs:124
-#: clients/desktop/src/sign_in_view.rs:128
+#: clients/desktop/src/settings_profile.rs:121 clients/desktop/src/sign_in_view.rs:125
+#: clients/desktop/src/sign_in_view.rs:129
 msgid "Email"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:76
+#: clients/desktop/src/settings_roles.rs:35
+msgid "View Channels"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:35
+msgid "See channels and read their messages."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:36
+msgid "Send Messages"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:36
+msgid "Post in channels."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:37
+msgid "Send Messages in Threads"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:37
+msgid "Reply in threads."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:38
+msgid "Create Threads"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:38
+msgid "Start and name threads."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:39
+msgid "Attach Files"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:39
+msgid "Send pictures and files."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:40
+msgid "Embed Links"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:40
+msgid "Show previews of the links they post."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:41
+msgid "Manage Webhooks"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:41
+msgid "Make and delete the webhooks that post into channels."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:43
+msgid "Add Reactions"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:43
+msgid "React with new emoji; anyone can join a reaction already there."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:45
+msgid "Mention @everyone and @here"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:45
+msgid "Notify a whole channel at once."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:46
+msgid "Read Message History"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:46
+msgid "Read what was said before."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:47
+msgid "Pin Messages"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:47
+msgid "Pin and unpin messages."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:48
+msgid "Manage Messages"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:48
+msgid "Delete anyone's messages, and pin them."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:49
+msgid "Manage Threads"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:49
+msgid "Rename and archive anyone's threads."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:50
+msgid "Manage Channels"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:50
+msgid "Make, edit, arrange and archive channels and categories."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:52
+msgid "Manage Roles"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:52
+msgid "Make and give roles below their own, and set channels' permissions."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:54
+msgid "Manage Emoji and Stickers"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:54
+msgid "Remove anyone's custom emoji and stickers."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:55
+msgid "Manage Nicknames"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:55
+msgid "Change other people's nicknames."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:56
+msgid "Change their own nickname."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:57
+msgid "Create Invite"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:57
+msgid "Invite people to the server."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:58
+msgid "Kick Members"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:58
+msgid "Remove people from the server."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:59
+msgid "Ban Members"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:59
+msgid "Remove people for good."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:60
+msgid "Time Out Members"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:60
+msgid "Stop someone posting for a while."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:61
+msgid "View Audit Log"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:61
+msgid "See who changed what on the server."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:62
+msgid "Manage Server"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:62
+msgid "Change the server's name and icon."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:64
+msgid "Administrator"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:65
+msgid "Every permission, everywhere but channels hidden from them. Give it with care."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:162
+msgid "Create Role"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:164
+msgid "new role"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:195
+msgid "Display"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:225
+msgid "Role name"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:226
+msgid "Rename"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:232
+msgid "Delete Role"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:239
+msgid "View Server As Role"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:253
+msgid "Color"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:260
+msgid "Everyone on the server holds @everyone. Its permissions are where everyone starts."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:267
+msgid "Show its members apart in the member list"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:276
+msgid "Let anyone @mention this role"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:300
+msgid ""
+"What holding this role lets someone do, on the whole server. A channel's permissions can change "
+"it there."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:323
+msgid "Who holds this role."
+msgstr ""
+
+#: clients/desktop/src/settings_server.rs:27
+msgid "Saved. Everyone on this server sees the change."
+msgstr ""
+
+#: clients/desktop/src/settings_server.rs:78
+msgid "How everyone sees this server, in the rail and at the top of the sidebar."
+msgstr ""
+
+#: clients/desktop/src/settings_server.rs:79
+msgid "Server name"
+msgstr ""
+
+#: clients/desktop/src/settings_server.rs:93
+msgid "Change icon"
+msgstr ""
+
+#: clients/desktop/src/settings_server.rs:97
+msgid "Remove icon"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:35
+msgid "Your account"
+msgstr ""
+
+#: clients/desktop/src/settings_view.rs:67
 #, python-brace-format
 msgid "Your account lives at {home}, where you sign in."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:77
+#: clients/desktop/src/settings_view.rs:68
 msgid "You sign in with it. It cannot be changed here."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:94
+#: clients/desktop/src/settings_view.rs:85
 #, python-brace-format
 msgid "You sign in with {email}. Servers that take accounts from here let you join as this handle."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:104
+#: clients/desktop/src/settings_view.rs:95
 #, python-brace-format
 msgid "Your password is kept at your home, {home}. Change it there."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:107
+#: clients/desktop/src/settings_view.rs:98
 msgid "Changing…"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:107
+#: clients/desktop/src/settings_view.rs:98
 msgid "Change password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:117
+#: clients/desktop/src/settings_view.rs:108
 msgid ""
 "Your password unlocks your messages on every device, and never leaves this computer. Changing it "
 "signs your other apps out; they sign in again with the new one."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:120
+#: clients/desktop/src/settings_view.rs:111
 msgid "Current password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:121
+#: clients/desktop/src/settings_view.rs:112
 msgid "New password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:122
+#: clients/desktop/src/settings_view.rs:113
 msgid "New password again"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:134
+#: clients/desktop/src/settings_view.rs:125
 msgid "All new messages"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:134
+#: clients/desktop/src/settings_view.rs:125
 msgid "Every message in your conversations, as it arrives."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:137
+#: clients/desktop/src/settings_view.rs:128
 msgid "Mentions and direct messages"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:138
+#: clients/desktop/src/settings_view.rs:129
 msgid "When someone names you, calls on everyone, or writes to you directly."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:140
-msgid "Nothing"
-msgstr ""
-
-#: clients/desktop/src/settings_view.rs:140
+#: clients/desktop/src/settings_view.rs:131
 msgid "No notifications from this server."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:182
+#: clients/desktop/src/settings_view.rs:173
 msgid "On this server, notify me about:"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:186
+#: clients/desktop/src/settings_view.rs:177
 msgid ""
 "A conversation's own setting, where one is set, wins over this. Pausing notifications from the "
 "menu under your name stops them all for a while."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:195
+#: clients/desktop/src/settings_view.rs:187
 #, python-brace-format
 msgid "Last used {when}"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:197
+#: clients/desktop/src/settings_view.rs:189
 #, python-brace-format
 msgid "Signed in {day}"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:209
+#: clients/desktop/src/settings_view.rs:201
 msgid "This app"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:238
+#: clients/desktop/src/settings_view.rs:230
 msgid ""
 "Your server is too old to say which of these is this app. Ask its admin to update it to sign them"
 " out here."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:248
+#: clients/desktop/src/settings_view.rs:240
 msgid "The apps signed in to your account. Signing one out removes its keys from it."
 msgstr ""
 
-#: clients/desktop/src/sidebar.rs:123 clients/desktop/src/views.rs:38
-msgid "Channels"
+#: clients/desktop/src/sidebar.rs:129
+#, python-brace-format
+msgid "Viewing as {role}"
 msgstr ""
 
-#: clients/desktop/src/sidebar.rs:125
+#: clients/desktop/src/sidebar.rs:138 clients/desktop/src/sign_in_view.rs:261
+#: clients/desktop/src/welcome.rs:160
+msgid "Back"
+msgstr ""
+
+#: clients/desktop/src/sidebar.rs:150
 msgid "Direct messages"
 msgstr ""
 
@@ -908,222 +3117,286 @@ msgstr ""
 msgid "If that address has an account here, a link to set a new password is on its way."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:14
+#: clients/desktop/src/sign_in_view.rs:15
 msgid "This server is not taking new accounts. If you do not have one, ask its admin to add you."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:15
+#: clients/desktop/src/sign_in_view.rs:16
 msgid "This Flaq Connect is not taking new accounts right now."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:60 clients/desktop/src/sign_in_view.rs:227
+#: clients/desktop/src/sign_in_view.rs:61 clients/desktop/src/sign_in_view.rs:228
 msgid "Create account"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:61 clients/desktop/src/sign_in_view.rs:72
-#: clients/desktop/src/sign_in_view.rs:76 clients/desktop/src/sign_in_view.rs:225
+#: clients/desktop/src/sign_in_view.rs:62 clients/desktop/src/sign_in_view.rs:73
+#: clients/desktop/src/sign_in_view.rs:77 clients/desktop/src/sign_in_view.rs:226
 msgid "Sign in"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:68
+#: clients/desktop/src/sign_in_view.rs:69
 msgid "Join a server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:69
+#: clients/desktop/src/sign_in_view.rs:70
 msgid "Paste the invite link you were sent, or type the server's address, such as chat.example.com."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:73
+#: clients/desktop/src/sign_in_view.rs:74
 msgid "Type your handle, such as @you@flaq.dev, or the address of the server your account is on."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:77
+#: clients/desktop/src/sign_in_view.rs:78
 msgid "Type the address of the server your account is on, such as chat.example.com, or your handle there."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:81 clients/desktop/src/welcome.rs:116
+#: clients/desktop/src/sign_in_view.rs:82 clients/desktop/src/welcome.rs:117
 msgid "Create a Flaq account"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:81
+#: clients/desktop/src/sign_in_view.rs:82
 msgid "Flaq Connect could not be reached."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:84
+#: clients/desktop/src/sign_in_view.rs:85
 msgid "Your new home's address: a Flaq server that takes new accounts, or a Flaq Connect."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:87
+#: clients/desktop/src/sign_in_view.rs:88
 msgid "Your new home's address: a Flaq server that takes new accounts."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:89
+#: clients/desktop/src/sign_in_view.rs:90
 msgid "Add a server by its address or invite link."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:90
+#: clients/desktop/src/sign_in_view.rs:91
 msgid "Enter your server's address or invite link."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:99
+#: clients/desktop/src/sign_in_view.rs:100
 msgid "Handle or server address"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:100
+#: clients/desktop/src/sign_in_view.rs:101
 msgid "Server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:125 clients/desktop/src/sign_in_view.rs:128
+#: clients/desktop/src/sign_in_view.rs:126 clients/desktop/src/sign_in_view.rs:129
 msgid "Password"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:126
+#: clients/desktop/src/sign_in_view.rs:127
 msgid "Password again"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:132
+#: clients/desktop/src/sign_in_view.rs:133
 msgid "Forgot your password?"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:145
+#: clients/desktop/src/sign_in_view.rs:146
 msgid "Joining…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:145
+#: clients/desktop/src/sign_in_view.rs:146
 #, python-brace-format
 msgid "Join as {handle}"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:148
+#: clients/desktop/src/sign_in_view.rs:149
 msgid "Use an account on this server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:155
+#: clients/desktop/src/sign_in_view.rs:156
 #, python-brace-format
 msgid "This server takes accounts from {home}."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:175
+#: clients/desktop/src/sign_in_view.rs:176
 msgid "Create a Flaq account instead"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:177
+#: clients/desktop/src/sign_in_view.rs:178
 msgid ""
 "This server also takes Flaq accounts. One works here and on every other server that takes them, "
 "with one password."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:202
+#: clients/desktop/src/sign_in_view.rs:203
 msgid "name"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:205
+#: clients/desktop/src/sign_in_view.rs:206
 #, python-brace-format
 msgid "Your handle: @{name}@{domain}"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:213
+#: clients/desktop/src/sign_in_view.rs:214
 #, python-brace-format
 msgid "Your Flaq account at {host}: sign in once, and join servers with it."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:216
+#: clients/desktop/src/sign_in_view.rs:217
 #, python-brace-format
 msgid "You're invited to join, at {host}."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:223
+#: clients/desktop/src/sign_in_view.rs:224
 msgid "Continue"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:224
+#: clients/desktop/src/sign_in_view.rs:225
 msgid "Finding the server…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:226
+#: clients/desktop/src/sign_in_view.rs:227
 msgid "Signing in…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:228
+#: clients/desktop/src/sign_in_view.rs:229
 msgid "Creating your account…"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:256
+#: clients/desktop/src/sign_in_view.rs:257
 msgid "Use another server"
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/welcome.rs:159
-msgid "Back"
-msgstr ""
-
-#: clients/desktop/src/status_dialog.rs:25
+#: clients/desktop/src/status_dialog.rs:24
 msgid "Having a meal"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:26
+#: clients/desktop/src/status_dialog.rs:25
 msgid "On the road"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:27
+#: clients/desktop/src/status_dialog.rs:26
 msgid "Gaming"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:27 clients/desktop/src/status_dialog.rs:37
-msgid "4 hours"
-msgstr ""
-
-#: clients/desktop/src/status_dialog.rs:28
+#: clients/desktop/src/status_dialog.rs:27
 msgid "Under the weather"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:28 clients/desktop/src/status_dialog.rs:38
+#: clients/desktop/src/status_dialog.rs:27 clients/desktop/src/status_dialog.rs:37
 #: clients/desktop/src/time.rs:23
 msgid "Today"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:29
+#: clients/desktop/src/status_dialog.rs:28
 msgid "On vacation"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:29 clients/desktop/src/status_dialog.rs:34
+#: clients/desktop/src/status_dialog.rs:28 clients/desktop/src/status_dialog.rs:33
 msgid "Do not clear"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:39
+#: clients/desktop/src/status_dialog.rs:38
 msgid "This week"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:70
+#: clients/desktop/src/status_dialog.rs:69
 msgid "What's your status?"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:86
+#: clients/desktop/src/status_dialog.rs:85
 #, python-brace-format
 msgid "Until {time}"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:155
+#: clients/desktop/src/status_dialog.rs:154
 msgid "For example"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:182
+#: clients/desktop/src/status_dialog.rs:169
 msgid "Clear after"
 msgstr ""
 
-#: clients/desktop/src/status_dialog.rs:230
+#: clients/desktop/src/status_dialog.rs:216
 msgid "Set a status"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:35
+#: clients/desktop/src/sticker_picker.rs:57
+msgid "No stickers here yet. Anyone can add one in Server settings > Stickers."
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:90
+msgid "Where would you like to go?"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:139
+msgid "Nothing here has that name."
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:156
+msgid "Go to"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:158
+msgid "Switch conversations"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:165
+msgid "Switch to another conversation"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:166
+msgid "The conversation above or below"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:167
+msgid "The unread conversation above or below"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:169
+msgid "A new line"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:170
+msgid "Edit your last message, in an empty message box"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:171
+msgid "Close a dialog or menu"
+msgstr ""
+
+#: clients/desktop/src/switcher.rs:172
+msgid "These shortcuts"
+msgstr ""
+
+#: clients/desktop/src/thread.rs:38
 msgid "Reply…"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:122
+#: clients/desktop/src/thread.rs:133
+msgid "Name the thread"
+msgstr ""
+
+#: clients/desktop/src/thread.rs:141
+msgid "Unarchive"
+msgstr ""
+
+#: clients/desktop/src/thread.rs:157
 msgid "Following"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:122
+#: clients/desktop/src/thread.rs:157
 msgid "Follow"
+msgstr ""
+
+#: clients/desktop/src/threads_ui.rs:137
+msgid "Active"
+msgstr ""
+
+#: clients/desktop/src/threads_ui.rs:138 clients/desktop/src/threads_ui.rs:238
+msgid "Archived"
+msgstr ""
+
+#: clients/desktop/src/threads_ui.rs:149
+msgid "No archived threads."
+msgstr ""
+
+#: clients/desktop/src/threads_ui.rs:151
+msgid "No threads yet. Start one from a message's menu."
 msgstr ""
 
 #. a time of day, as strftime lays it out: "9:03 AM". For a 24-hour clock use %H:%M.
@@ -1136,7 +3409,7 @@ msgid "Yesterday"
 msgstr ""
 
 #. a date in another year, as strftime lays it out: "March 1, 2024". %B is the month, %-d the day.
-#: clients/desktop/src/time.rs:28
+#: clients/desktop/src/time.rs:28 clients/desktop/src/time.rs:63
 #, python-format
 msgid "%B %-d, %Y"
 msgstr ""
@@ -1174,141 +3447,278 @@ msgstr ""
 msgid "%b %-d"
 msgstr ""
 
-#: clients/desktop/src/ui.rs:75
+#. a time with seconds, as strftime lays it out: "9:03:15 AM".
+#: clients/desktop/src/time.rs:60
+msgid "%-I:%M:%S %p"
+msgstr ""
+
+#. a short date, as strftime lays it out: "11/30/2026".
+#: clients/desktop/src/time.rs:62
+#, python-format
+msgid "%m/%d/%Y"
+msgstr ""
+
+#. a date and time, as strftime lays them out: "Monday, November 30, 2026 9:03 AM".
+#: clients/desktop/src/time.rs:65
+#, python-format
+msgid "%A, %B %-d, %Y %-I:%M %p"
+msgstr ""
+
+#. a date and time, as strftime lays them out: "November 30, 2026 9:03 AM".
+#: clients/desktop/src/time.rs:68
+#, python-format
+msgid "%B %-d, %Y %-I:%M %p"
+msgstr ""
+
+#: clients/desktop/src/time.rs:85
+#, python-brace-format
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:86
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:87
+#, python-brace-format
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:88
+#, python-brace-format
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:89
+#, python-brace-format
+msgid "{n} month"
+msgid_plural "{n} months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:90
+#, python-brace-format
+msgid "{n} year"
+msgid_plural "{n} years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:92
+#, python-brace-format
+msgid "in {amount}"
+msgstr ""
+
+#: clients/desktop/src/time.rs:92
+#, python-brace-format
+msgid "{amount} ago"
+msgstr ""
+
+#: clients/desktop/src/tray.rs:123 clients/desktop/src/tray.rs:209
+msgid "Open Flaq"
+msgstr ""
+
+#: clients/desktop/src/tray.rs:131 clients/desktop/src/tray.rs:209
+msgid "Quit Flaq"
+msgstr ""
+
+#: clients/desktop/src/typing.rs:84
+#, python-brace-format
+msgid "{name} is typing..."
+msgstr ""
+
+#: clients/desktop/src/typing.rs:85
+#, python-brace-format
+msgid "{first} and {second} are typing..."
+msgstr ""
+
+#: clients/desktop/src/typing.rs:86
+#, python-brace-format
+msgid "{first}, {second} and {third} are typing..."
+msgstr ""
+
+#: clients/desktop/src/typing.rs:87
+msgid "Several people are typing..."
+msgstr ""
+
+#: clients/desktop/src/ui.rs:74
 msgid "Not in the desktop app yet"
 msgstr ""
 
-#: clients/desktop/src/views.rs:35
-msgid "Threads"
+#: clients/desktop/src/video_mp4.rs:43
+msgid "This video isn't H.264, so it opens in your video player."
 msgstr ""
 
-#: clients/desktop/src/views.rs:36
+#: clients/desktop/src/video_mp4.rs:45
+msgid "This video isn't H.264."
+msgstr ""
+
+#: clients/desktop/src/video_ui.rs:320
+msgid "Open in your video player"
+msgstr ""
+
+#: clients/desktop/src/video_webm.rs:40
+msgid "This video has no pictures."
+msgstr ""
+
+#: clients/desktop/src/video_webm.rs:45
+msgid "This video's kind can't play here, so it opens in your video player."
+msgstr ""
+
+#: clients/desktop/src/viewer.rs:182
+#, python-brace-format
+msgid "{at} of {count}"
+msgstr ""
+
+#: clients/desktop/src/viewer.rs:188
+msgid "Open in another app"
+msgstr ""
+
+#: clients/desktop/src/viewer.rs:191
+msgid "Save to Downloads"
+msgstr ""
+
+#: clients/desktop/src/views.rs:37
 msgid "Activity"
 msgstr ""
 
-#: clients/desktop/src/views.rs:39
-msgid "People"
-msgstr ""
-
-#: clients/desktop/src/views.rs:45
+#: clients/desktop/src/views.rs:46
 msgid "Search threads"
 msgstr ""
 
-#: clients/desktop/src/views.rs:46
+#: clients/desktop/src/views.rs:47
 msgid "Search activity"
 msgstr ""
 
-#: clients/desktop/src/views.rs:47
+#: clients/desktop/src/views.rs:48
 msgid "Search saved"
 msgstr ""
 
-#: clients/desktop/src/views.rs:48
+#: clients/desktop/src/views.rs:49
 msgid "Search channels"
 msgstr ""
 
-#: clients/desktop/src/views.rs:49
-msgid "Search people"
-msgstr ""
-
 #. from:, in:, has: and before: are typed as they are, in any language.
-#: clients/desktop/src/views.rs:51
-msgid "Words to find, and from:@name in:#channel has:file before:2026-01-01"
+#: clients/desktop/src/views.rs:52
+msgid "Words to find, and filters such as from:@name in:#channel has:image"
 msgstr ""
 
-#: clients/desktop/src/views.rs:124
+#: clients/desktop/src/views.rs:125
 msgid "Joined"
 msgstr ""
 
-#: clients/desktop/src/views.rs:155
+#: clients/desktop/src/views.rs:156
 #, python-brace-format
 msgid "{n} member"
 msgid_plural "{n} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/views.rs:168
+#: clients/desktop/src/views.rs:169
 msgid "No channels match."
 msgstr ""
 
-#: clients/desktop/src/views.rs:214
-msgid "Search"
+#: clients/desktop/src/voice_ui.rs:57
+msgid "No sound came from the microphone. Check it's connected and allowed."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:108
-msgid "I have an invite link"
+#. the file name a voice message is sent with.
+#: clients/desktop/src/voice_ui.rs:67
+msgid "voice-message"
+msgstr ""
+
+#: clients/desktop/src/voice_ui.rs:70
+msgid "The recording couldn't be encoded."
+msgstr ""
+
+#: clients/desktop/src/voice_ui.rs:105
+#, python-brace-format
+msgid "Recording {time}"
 msgstr ""
 
 #: clients/desktop/src/welcome.rs:109
+msgid "I have an invite link"
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:110
 msgid "Someone sent you a link to their server. Join it here."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:117
+#: clients/desktop/src/welcome.rs:118
 msgid "One account for every server that takes Flaq accounts."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:124
+#: clients/desktop/src/welcome.rs:125
 msgid "I already have an account"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:126
+#: clients/desktop/src/welcome.rs:127
 msgid "Sign in with your handle, or on your server."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:128
+#: clients/desktop/src/welcome.rs:129
 msgid "Sign in on the server your account is on."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:135
+#: clients/desktop/src/welcome.rs:136
 msgid "Welcome to Flaq"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:138
+#: clients/desktop/src/welcome.rs:139
 msgid ""
 "Private messaging for your group, end-to-end encrypted. Conversations live on servers that people"
 " run for their groups: to start, join one."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:151
+#: clients/desktop/src/welcome.rs:152
 msgid "Not sure? Ask whoever invited you which one to choose."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:156
+#: clients/desktop/src/welcome.rs:157
 msgid "Create my Flaq account"
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:167
-#, python-brace-format
-msgid "Then {server}"
 msgstr ""
 
 #: clients/desktop/src/welcome.rs:168
 #, python-brace-format
+msgid "Then {server}"
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:169
+#, python-brace-format
 msgid "Once your account is made and your email confirmed, Flaq joins {server} with it."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:173
+#: clients/desktop/src/welcome.rs:174
 msgid "A Flaq account"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:174
+#: clients/desktop/src/welcome.rs:175
 msgid "Sign in once, and join servers without making an account on each."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:183
+#: clients/desktop/src/welcome.rs:184
 msgid "One account, many servers"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:184
+#: clients/desktop/src/welcome.rs:185
 msgid ""
 "A server that takes Flaq accounts lets you in as your handle, such as @you@flaq.dev, with no new "
 "password."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:188
+#: clients/desktop/src/welcome.rs:189
 msgid "Kept at Flaq Connect"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:189
+#: clients/desktop/src/welcome.rs:190
 #, python-brace-format
 msgid ""
 "It lives at {connect}, run by the makers of Flaq. It keeps your email address, a check of your "
@@ -1316,24 +3726,41 @@ msgid ""
 "on the servers you join."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:193
+#: clients/desktop/src/welcome.rs:194
 msgid "When you don't need one"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:194
+#: clients/desktop/src/welcome.rs:195
 msgid ""
 "If your group's server lets you make an account there, an account on that server is enough. You "
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:231
+#: clients/desktop/src/workspace.rs:207
+msgid "Their username, such as ada"
+msgstr ""
+
+#: clients/desktop/src/workspace.rs:214
+msgid "What is it about?"
+msgstr ""
+
+#: clients/desktop/src/workspace.rs:462
+msgid "Write the post's first message"
+msgstr ""
+
+#: clients/desktop/src/workspace.rs:464
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:233
+#: clients/desktop/src/workspace.rs:466
 #, python-brace-format
 msgid "Message {name}"
+msgstr ""
+
+#: clients/desktop/src/workspace.rs:533
+#, python-brace-format
+msgid "Blocked by AutoMod ({rule}): your message wasn't sent. It is copied, to change and send again."
 msgstr ""
 
 #: crates/flaq-core/src/api.rs:32
@@ -1376,6 +3803,10 @@ msgstr ""
 #: crates/flaq-core/src/api.rs:265
 #, python-brace-format
 msgid "The server answered {status}."
+msgstr ""
+
+#: crates/flaq-core/src/forward.rs:33
+msgid "This message can't be forwarded."
 msgstr ""
 
 #: crates/flaq-core/src/home.rs:99
@@ -1494,30 +3925,30 @@ msgid ""
 "admin: if they set it up again, sign out of it and add it again."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:115
+#: crates/flaq-core/src/session.rs:106
 msgid "Your keys could not be opened with that password."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:125
+#: crates/flaq-core/src/session.rs:116
 msgid "The server did not number the new keys."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:136
+#: crates/flaq-core/src/session.rs:127
 #, python-brace-format
 msgid "Passwords need at least {n} character."
 msgid_plural "Passwords need at least {n} characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/flaq-core/src/session.rs:142
+#: crates/flaq-core/src/session.rs:133
 msgid "Passwords do not match."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:209
+#: crates/flaq-core/src/session.rs:200
 msgid "That address is not a home for accounts."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:266
+#: crates/flaq-core/src/session.rs:257
 msgid "Your current password is not right."
 msgstr ""
 
@@ -1597,7 +4028,7 @@ msgstr ""
 msgid "They have no keys yet."
 msgstr ""
 
-#: crates/flaq-core/src/uploads.rs:128
+#: crates/flaq-core/src/uploads.rs:148
 msgid "That file's key could not be read."
 msgstr ""
 

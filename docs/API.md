@@ -169,9 +169,12 @@ screen:
 | `saved_ids` | Message ids saved for later |
 | `thread_unreads` | `{thread id: unread replies}` for followed threads |
 | `custom_emoji` | `[{"name", "url"}]` |
+| `categories` | `[{"id", "name", "position"}]`: the sidebar's categories, in order |
 | `commands` | The slash commands, for autocomplete |
 | `limits` | `{"upload_mb": 1024}` |
-| `server` | The server's own name, icon and id: `{name, icon_url, id, registration}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console |
+| `features` | `{"gifs": true}` when the server offers [GIF search](#gifs) |
+| `stickers` | The server's [stickers](#stickers) |
+| `server` | The server's own name, icon and id: `{name, icon_url, id, registration}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console, or by an admin's app with `POST /admin/server/name` `{name}` and `POST`/`DELETE /admin/server/icon` (multipart `file`) |
 
 Then open the socket ([Events](#events)). After a reconnect, fetch
 `GET /api/v1/conversations` again and reload whatever is on screen.
@@ -180,13 +183,19 @@ Then open the socket ([Events](#events)). After a reconnect, fetch
 
 **User**: `id`, `handle` (what @mentions use), `name`, `display_name`, `title`,
 `is_admin`, `is_active`, `avatar_url` (or null for initials), `status`
-`{emoji, text, expires_at}`, `away`, `dnd_until` (notifications paused until),
+`{emoji, text, expires_at}`, `away`, the profile: `pronouns`, `bio` (About
+Me, up to 190 characters), `accent_color` (0xRRGGBB or null), `banner_url`
+(or null), `joined_at`; `dnd_until` (notifications paused until),
 `timezone`, and the current identity: `public_key`, `signing_key`,
 `keys_version` (null keys until the person's first sign-in), `account` (the
 permanent id the security code is made from, null until the first identity),
 and for an account from another home, `home` and `home_name` (both null for
-the server's own). **Me** adds `email`, `theme`, `notify` (`all`, `mentions`,
-`none`), `notify_sound`, `enter_sends`, `compact`.
+the server's own). **Me** adds `email`, `presence` (what you chose to show
+as: `online`, `idle`, `dnd` or `invisible`; no one else sees it), `theme`, `notify` (`all`, `mentions`,
+`none`), `notify_sound`, `enter_sends`, `compact`, `suppress_everyone` and
+`suppress_roles` (whether @everyone and @here, and role mentions, notify
+you), `allow_dms` (new direct messages from anyone here, or only friends)
+and `allow_friend_requests`.
 
 **Conversation**: `id`, `kind` (`channel`, `private`, `dm`, `group`), `name`
 (channels), `topic`, `purpose`, `is_default` (everyone is in it), `archived`,
@@ -194,7 +203,7 @@ the server's own). **Me** adds `email`, `theme`, `notify` (`all`, `mentions`,
 `member_count`, `member_ids` (direct and group messages only), `unread`,
 `mentions`, and `membership` (null when not a member): `role` (`owner`,
 `member`), `last_read_id`, `notify` (`default`, `all`, `mentions`, `none`),
-`muted`, `starred`, `hidden`; and `current_epoch` (0 until the first message)
+`muted`, `muted_until` (a mute for a while ends then; null until unmuted), `starred`, `hidden`; and `current_epoch` (0 until the first message)
 and `needs_rotation` (someone left: the next sender makes a new epoch).
 
 **Message**: `id`, `conversation_id`, `user_id`, `thread_id` (null for a
@@ -210,7 +219,15 @@ to word in its reader's language: `{"type": "joined"}`, `left`, `removed`,
 `created_at`,
 `edited_at`, `deleted`, `reply_count`, `last_reply_at`, `reply_user_ids`,
 `pinned`, `pinned_by`, `reactions` `[{emoji, count, user_ids}]`, `files`
-`[file]`. The text, its `me` kind, and each file's name, type, key and
+`[file]`, `reply_to` (the message an inline reply answers, or null),
+`embed_cipher` (its link previews, sealed apart after it was sent, or
+null), `sealed_by` (for a webhook's message, the member whose app sealed it),
+`webhook` and `webhook_key` (see Webhooks),
+`thread` (see Conversations) and `poll`: `{answers, multi, ends_at, ended,
+votes: [{user_id, answer}]}` or null. A new message carries a poll as
+`poll: {answers, multi, hours}` beside its cipher (1 to 10 answers; 1, 4, 8,
+24, 72 or 168 hours), its question and answers sealed in the payload's
+`poll: {question, answers: [text]}`. The text, its `me` kind, and each file's name, type, key and
 preview are inside `cipher`.
 
 **Cipher**: `{v: 1, epoch, kv, iv, ct, sig}`, made and opened as in
@@ -235,7 +252,7 @@ can't. `:shortcode:` emoji are drawn by the app. Up to 40,000 characters.
 | --- | --- |
 | `GET /api/v1/conversations` | Yours, with unread counts |
 | `GET /api/v1/channels?q=&archived=1` | Public channels, and private ones you're in |
-| `POST /api/v1/channels` | `{name, purpose, private, member_ids}` → 201 |
+| `POST /api/v1/channels` | `{name, purpose, private, member_ids, channel_type, category_id}` → 201; it goes last in its category |
 | `POST /api/v1/dms` | `{user_ids}`: the direct or group message with exactly those people (up to 9 with you), made if new |
 | `GET /api/v1/conversations/<id>` | One |
 | `PATCH /api/v1/conversations/<id>` | `{topic, purpose}` (members); `{name, archived}` (the owner or an admin) |
@@ -244,26 +261,49 @@ can't. `:shortcode:` emoji are drawn by the app. Up to 40,000 characters.
 | `GET /api/v1/conversations/<id>/members` | Users, each with `role` |
 | `POST /api/v1/conversations/<id>/members` | `{user_ids}` → `{added}` |
 | `DELETE /api/v1/conversations/<id>/members/<user_id>` | The owner or an admin |
-| `PATCH /api/v1/conversations/<id>/membership` | `{notify, muted, starred, hidden}` |
+| `PATCH /api/v1/conversations/<id>/membership` | `{notify, muted, mute_minutes, starred, hidden}`: `mute_minutes` (1 to 43200) mutes for a while; `muted` mutes until unmuted |
 | `POST /api/v1/conversations/<id>/read` | `{message_id}`: the read position; an earlier id marks unread |
+| `POST /api/v1/conversations/read` | `{conversation_ids}`: each read to its newest message (a category or the whole server) |
 | `GET /api/v1/conversations/<id>/pins` | Pinned messages |
 | `GET /api/v1/conversations/<id>/files` | `{messages, more}`: the messages with files, newest first, `?before=<id>` |
+| `GET /api/v1/conversations/<id>/threads` | `{messages}`: the thread roots, the most recently active first; `?archived=1` for the archived; a forum's posts |
+| `PUT /api/v1/conversations/<id>/tags` | `{tags: [{id?, name, emoji}]}` (the owner or an admin): a forum's tags in order; one without an id is new |
+| `GET /api/v1/layout` | `{categories: [{id, name, position, overwrites}], channels: [{id, category_id, position}]}`: the channels you may see |
+| `PUT /api/v1/layout` | `{categories: [{id, channel_ids}], uncategorized: [ids]}` (admins): the categories in this order, each with its channels in order |
+| `POST /api/v1/categories` | `{name}` (admins) → 201 `{category}`, last |
+| `PATCH`, `DELETE /api/v1/categories/<id>` | `{name}` (admins); deleting leaves its channels outside any category |
+
+A channel's `channel_type` says what it is for: `text`; `announcement`,
+where only its owner or an admin starts a conversation and everyone else
+replies in threads; `forum`; or `media`. Channels carry `category_id` and
+`position`, their place in the sidebar; the bootstrap carries the
+`categories`. A forum or media channel carries its `forum_tags`
+(`[{id, name, emoji}]`), and every message posted in it starts a post: it
+needs `thread_name` beside its cipher, the title sealed as a thread's name,
+and may have `tag_ids`. A message that can start a thread carries `thread`:
+`{name, by, archived, archive_after, tag_ids}`, `name` the sealed name or
+null.
 
 ## Messages
 
 | Route | |
 | --- | --- |
 | `GET /api/v1/conversations/<id>/messages` | `?limit=50` and one of `before=<id>`, `after=<id>`, `around=<id>`; oldest first, with `more_before` and `more_after`. Thread replies appear only when also sent to the channel |
-| `POST /api/v1/conversations/<id>/messages` | `{cipher, mentions, mention_all, tokens, thread_id, broadcast, file_ids, local_id}` → 201 `{message}`. 409 when the epoch changed: seal again |
+| `POST /api/v1/conversations/<id>/messages` | `{cipher, mentions, mention_all, tokens, thread_id, broadcast, reply_to, file_ids, embed_file_ids, local_id}` → 201 `{message}`. 409 when the epoch changed: seal again. `reply_to` names the message an inline reply answers, in the same conversation and thread. `embed_file_ids` are its link previews' pictures, uploaded like files (Embed Links) |
 | `POST /api/v1/conversations/<id>/commands` | `{name, args, thread_id}` → `{ok, command, notice}`: every slash command but `/me` and `/shrug`, which the app carries out and seals |
 | `GET /api/v1/messages/<id>` | One |
-| `PATCH /api/v1/messages/<id>` | `{cipher, mentions, mention_all, tokens}`, your own, sealed under the current epoch |
+| `PATCH /api/v1/messages/<id>` | `{cipher, mentions, mention_all, tokens, embed_file_ids}`, your own, sealed under the current epoch; `embed_file_ids` only for previews new to it. Clears `embed_cipher` |
+| `PUT /api/v1/messages/<id>/embeds` | `{cipher, embed_file_ids}`: your own message's link previews, sealed apart (docs/ENCRYPTION.md#messages); a null `cipher` takes them away. Not an edit: `edited_at` stays |
 | `DELETE /api/v1/messages/<id>` | Your own, or any as an admin |
 | `GET /api/v1/messages/<id>/replies` | `{root, replies, following, last_read_id}` |
 | `POST /api/v1/messages/<id>/thread/read` | `{message_id}` |
 | `POST /api/v1/messages/<id>/follow` | `{following}` |
 | `POST`, `DELETE /api/v1/messages/<id>/reactions` | `{emoji}`: the character, or `:name:` for a custom one |
 | `POST`, `DELETE /api/v1/messages/<id>/pin` | |
+| `PUT /api/v1/messages/<id>/votes` | `{answers: [numbers]}`: your vote on its poll, replacing any before; `[]` takes it back; one answer unless the poll takes several |
+| `POST /api/v1/messages/<id>/poll/end` | Ends its poll: its author, or Manage Messages |
+| `POST /api/v1/messages/<id>/thread` | `{cipher, archive_after}`: names the thread it starts, sealed with `kind: "thread"` ([ENCRYPTION.md](ENCRYPTION.md#messages)); whoever named it, the owner or an admin renames it |
+| `PATCH /api/v1/messages/<id>/thread` | `{archived, archive_after, tag_ids}`: `archive_after` is 60, 1440, 4320 or 10080 minutes without a reply; a reply undoes archiving |
 | `POST`, `DELETE /api/v1/messages/<id>/save` | |
 | `GET /api/v1/commands` | The slash commands |
 
@@ -311,14 +351,27 @@ after a day.
 
 | Route | |
 | --- | --- |
-| `GET /api/v1/me`, `PATCH /api/v1/me` | `{name, handle, title, timezone, theme, notify, notify_sound, enter_sends, compact}` |
+| `GET /api/v1/me`, `PATCH /api/v1/me` | `{name, handle, title, pronouns, bio, accent_color, timezone, theme, notify, notify_sound, enter_sends, compact, suppress_everyone, suppress_roles, allow_dms, allow_friend_requests}` |
 | `POST`, `DELETE /api/v1/me/avatar` | multipart `file`; stored as a 256px WebP |
+| `POST`, `DELETE /api/v1/me/banner` | multipart `file`; cropped to 680 by 240, as WebP |
+| `PUT /api/v1/me/presence` | `{presence}`: `online`, `idle`, `dnd` (also pauses notifications in the apps) or `invisible` (shown offline) |
 | `PUT /api/v1/me/status` | `{emoji, text, minutes}`; minutes null keeps it until cleared |
-| `PUT /api/v1/me/away` | `{away}` |
+| `PUT /api/v1/me/away` | `{away}`: the same as presence `idle` or `online` |
 | `PUT /api/v1/me/dnd` | `{minutes}` pauses notifications; null resumes |
 | `GET /api/v1/users`, `GET /api/v1/users/<id>` | `?deactivated=1` includes deactivated accounts |
-| `GET /api/v1/users/<id>/avatar` | The image |
-| `GET /api/v1/presence` | `{"active": [ids]}` |
+| `GET /api/v1/users/<id>/avatar`, `.../banner` | The image |
+| `GET /api/v1/presence` | `{"active": [ids], "status": {"<id>": "online" \| "idle" \| "dnd"}}`: everyone shown online; `active` is those not idle |
+| `GET /api/v1/relationships` | `{relationships: [{user_id, type, since}]}`, `type` `friend`, `outgoing` (you asked), `incoming` (they asked) or `blocked` |
+| `POST /api/v1/relationships` | `{handle}`: a friend request by username |
+| `PUT /api/v1/relationships/<id>` | `{type}`: `friend` asks, or accepts their request; `blocked` blocks, ending a friendship or request |
+| `DELETE /api/v1/relationships/<id>` | Unfriends, cancels or turns down a request, or unblocks |
+| `GET /api/v1/users/<id>/mutual` | `{friend_ids}`: the friends you and they share |
+| `PUT /api/v1/users/<id>/nickname` | `{nickname}`: shown in place of their name (`nickname` on the user, and `display_name`); your own with Change Nickname, anyone below you with Manage Nicknames |
+| `GET /api/v1/notes`, `PUT /api/v1/notes/<id>` | `{notes: {"<id>": sealed}}`; `{note}` sealed by the app ([ENCRYPTION.md](ENCRYPTION.md#notes)), empty removes it |
+
+A block closes the direct message between the two people both ways (403)
+and refuses a new one; group messages and channels stay open, and the
+blocker's apps fold the other's messages away.
 
 ## Lists and search
 
@@ -327,23 +380,61 @@ after a day.
 | `GET /api/v1/threads` | Followed threads: `{root, replies (latest 3), unread, last_read_id}` |
 | `GET /api/v1/activity` | Mentions of you and reactions to your messages |
 | `GET /api/v1/saved` | Saved messages |
-| `POST /api/v1/search` | `{q, words, exclude, link, page, tz}` → `{messages, more, page, conversations}` |
+| `POST /api/v1/search` | `{q, words, exclude, link, page, tz, sort}` → `{messages, more, page, total, conversations}` |
 
 The app turns each word typed into a group of hashes, one under each epoch it
 holds ([ENCRYPTION.md](ENCRYPTION.md#search)): `words` is one group a word,
 all required; `exclude` the groups of words after a `-`; `link` the hashes of
 "http" and "www", for `has:link`. `q` carries only the modifiers. Results are
-newest first, 30 a page, from the conversations the person is in and every
+newest first (or with `sort: "oldest"`, oldest first), 30 a page, `total`
+in all, from the conversations the person is in and every
 public channel, whatever hashes are sent. At most 10 groups each of `words`
 and `exclude`, 5000 hashes a group and 30000 in all; a word whose group is
 empty (no epoch held) matches nothing. Channels and people are matched by
 the app from what it already has. Modifiers:
-`from:@handle` (or `from:me`), `in:#channel`, `in:@handle` (the direct
-message), `in:@a,@b` (the group message), `has:file`, `has:image`,
-`has:link`, `has:pin`, and `before:`, `after:`, `on:` with a
+`from:@handle` (or `from:me`), `mentions:@handle` (named, or through @here
+and @channel), `in:#channel`, `in:@handle` (the direct message), `in:@a,@b`
+(the group message), `has:` `file`, `image`, `video`, `sound`, `link`,
+`embed` (a preview with a picture), `poll` or `pin`, `pinned:true` or
+`false`, and `before:`, `after:`, `during:` (or `on:`) with a
 `2026-11-01` date, `today` or `yesterday`, read as days in `tz` (an IANA
 zone name; the person's own time zone if not given). `conversations` are the
 ones the messages are in.
+
+## Roles
+
+Permissions are Discord's: a person's are @everyone's and their roles',
+together, and in a channel the category's overwrites, then the channel's,
+each for @everyone, then the person's roles, then the person. A server admin
+(`is_admin`), or anyone with `administrator`, has every permission but one:
+overwrites still decide whether they see a channel, so a private channel's
+keys never reach an admin outside it without anyone seeing them let in.
+Whoever may see a channel is in it: joining is automatic, and leaving one
+hides it (`membership.hidden`) until `join`.
+
+Permissions are bits, in this order from 1: `view_channel`,
+`send_messages`, `send_in_threads`, `create_threads`, `attach_files`,
+`add_reactions`, `mention_everyone`, `read_history`, `pin_messages`,
+`manage_messages`, `manage_threads`, `manage_channels`, `manage_roles`,
+`manage_emoji`, `manage_nicknames`, `change_nickname`, `create_invite`,
+`kick_members`, `ban_members`, `moderate_members`, `view_audit_log`,
+`manage_server`, `administrator`, `embed_links`. A permission added later
+takes the next bit, and @everyone is given it once where Discord's defaults
+have it.
+
+| Route | |
+| --- | --- |
+| `GET /api/v1/roles` | `{roles}`: `[{id, name, color, position, hoist, mentionable, permissions, everyone}]`, highest first, @everyone last |
+| `POST /api/v1/roles` | `{name, color, hoist, mentionable, permissions}` (Manage Roles) → 201, just above @everyone |
+| `PATCH`, `DELETE /api/v1/roles/<id>` | Only roles below your highest, granting only permissions you have |
+| `PUT /api/v1/roles/order` | `{role_ids}`: every role but @everyone, highest first |
+| `PUT /api/v1/users/<id>/roles` | `{role_ids}`: the roles they hold |
+| `PUT /api/v1/conversations/<id>/overwrites` | `{overwrites: [{role_id or user_id, allow, deny}]}` (Manage Roles there; Manage Roles on the server reaches a channel hidden from you) |
+| `PUT /api/v1/categories/<id>/overwrites` | The same, for a category's channels |
+
+A person carries `role_ids`; a conversation carries `permissions`, what the
+person it is sent to may do in it, and its `overwrites`; the bootstrap
+carries the `roles` and your server `permissions`.
 
 ## Custom emoji
 
@@ -353,9 +444,150 @@ ones the messages are in.
 | `POST /api/v1/emoji` | multipart `name` and `image` |
 | `DELETE /api/v1/emoji/<name>` | Who added it, or an admin |
 
+## Stickers
+
+| Route | |
+| --- | --- |
+| `GET /api/v1/stickers` | `{stickers: [{id, name, url, user_id}]}`, also in the bootstrap as `stickers` |
+| `POST /api/v1/stickers` | multipart `name` (2 to 30 characters) and `image`, kept as WebP up to 320 pixels, animated ones animated → 201 `{sticker}` |
+| `DELETE /api/v1/stickers/<id>` | Who added it, or Manage Emoji |
+| `GET /stickers/<id>` | The picture |
+
+A change reaches everyone as `stickers.changed`. A sticker message seals
+which sticker it sends ([ENCRYPTION.md](ENCRYPTION.md#messages)).
+
+## GIFs
+
+Through KLIPY, once an admin saves a KLIPY API key (console Settings, or
+`POST /admin/gifs` `{key}`, which tries the key first; an empty key turns it
+off). The apps never reach KLIPY: searches and pictures go through the
+server. What is searched for is not encrypted; a GIF sent is uploaded sealed
+like any picture.
+
+| Route | |
+| --- | --- |
+| `GET /api/v1/gifs` | `?q=` words (none: trending), `?page=` from 1 → `{gifs: [{id, title, preview, gif}], more}`, each picture `{url, width, height, size}`, its `url` a path on this server |
+| `GET /api/v1/gifs/media?u=` | A picture of KLIPY's, fetched by the server; 404 for any other address |
+
 A desktop app notifies from the socket's events while it runs. Phone apps
 will use their platforms' push services (APNs, FCM), carrying no message
 content; that is not in the API yet.
+
+## Moderation
+
+Each route needs its permission, and a highest role above the other
+person's; each is written to the audit log.
+
+| Route | |
+| --- | --- |
+| `POST /api/v1/users/<id>/kick` | `{reason}`: deactivated and signed out; signing in again with a working invite (`invite` beside the sign-in) brings them back |
+| `POST /api/v1/users/<id>/ban` | `{reason, delete_hours}`: as a kick, and no invite brings them back; 0, 1, 24 or 168 hours of their messages are deleted |
+| `GET /api/v1/bans`, `DELETE /api/v1/bans/<id>` | `{bans: [{user_id, reason, by, at}]}`; unbanning lets an invite bring them back |
+| `PUT /api/v1/users/<id>/timeout` | `{minutes, reason}`: 1, 5, 10, 60, 1440 or 10080, or null to end it. Until then (`timeout_until` on the user) they read but don't post, react or start threads in channels |
+| `POST /api/v1/members/prune` | `{days, dry_run}`: kicks everyone with no role and no message in 7 or 30 days; `{count}` |
+| `GET /api/v1/audit` | `?user_id=`, `?action=`, `?before=` an entry id: `{entries: [{id, user_id, action, target_type, target_id, details, created_at}], more}`, View Audit Log |
+
+A conversation's `slowmode` (seconds: 0, 5, 10, 15, 30, 60, 120, 300, 600,
+900, 1800, 3600, 7200 or 21600) is set with `PATCH /api/v1/conversations/<id>`
+by Manage Channels; a second message sooner is refused with 429, but not for
+Manage Messages.
+
+## Community
+
+| Route | |
+| --- | --- |
+| `GET`, `PUT /api/v1/community` | `{rules: [text], screening, verification_minutes, welcome: {description, channel_ids}, onboarding: [{id, title, options: [{id, label, role_ids}]}]}`; PUT takes any of them, Manage Server |
+| `POST /api/v1/me/rules` | Accepts the rules (`rules_accepted` on Me) |
+| `POST /api/v1/me/onboarding` | `{option_ids: ["question.option"]}`: the roles those answers give; `onboarded` on Me |
+
+With screening on, a member posts in channels only after accepting the
+rules; with a verification wait, only once their account is that many
+minutes old. Manage Server is let through. `community.changed` tells apps.
+
+## AutoMod
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/automod` | `{rules: [rule]}`; POST `{name, kind, words, salt, limit, exempt_role_ids, enabled}`, Manage Server |
+| `PATCH`, `DELETE /api/v1/automod/<id>` | Any of those fields |
+
+`kind` is `keyword` (`words`, `*` at either end matching more letters),
+`links` (none, or only to `words` as domains) or `mentions` (`limit`).
+The admin's app hides a keyword rule's words before sending them, so
+members' apps can match them but not show them: it picks `salt`, 16 random
+bytes as 32 hex digits, and sends each word as `#` and the first 16 bytes,
+in hex, of SHA-256 over `flaq-automod`, a zero byte, the salt, a zero byte,
+and the word's form. The form is how the word matches, then its letters in
+lower case: `=bad` the whole word, `^spam` a beginning (`spam*`), `$ware`
+an end (`*ware`), `~oo` anywhere in a word (`*oo*`), and `&free money`
+words in a row, split as the app splits a message into words and joined by
+single spaces, at most 8. With the salt `0123456789abcdef`, `bad` is
+`#d8563bbf00e3d27fbd40695e2cdb62c1`. To check a message, the app hashes
+every form its words could match and looks for one among the rule's.
+Hidden is not secret: an app can test guesses. Words without `#` are
+matched as written, as rules made before hiding are.
+Messages are sealed, so the apps enforce keyword and link rules on what
+they send and fold away what breaks one; the server refuses a message
+mentioning more than a mentions rule's limit (403). The bootstrap carries
+the rules (`automod`), and `automod.changed` tells apps of a change.
+
+## Scheduled events
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/events` | Events not over, soonest first: `{id, title, description, starts_at, ends_at, channel_id, location, created_by, interested, me_interested}`; POST with those fields, Manage Server or Create Invite |
+| `PATCH`, `DELETE /api/v1/events/<id>` | Its maker or Manage Server |
+| `PUT`, `DELETE /api/v1/events/<id>/interested` | |
+
+`event.changed` tells apps of any change, and `event.started` (`event_id`,
+`title`) the interested when one starts.
+
+## Invites from the apps
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/invites` | Usable links: everyone's for Manage Server, else your own; POST `{days, max_uses, channel_id}`, Create Invite |
+| `DELETE /api/v1/invites/<id>` | Revokes yours, or anyone's for Manage Server |
+| `PUT /api/v1/invites/vanity` | `{code}`: the server's own short invite, which never runs out; empty removes it |
+
+An invite carries `channel_id` (where it lands) and `vanity`.
+
+## Bots
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/bots` | `{bots: [user]}`; POST `{name, handle}` answers `{bot, token}`, the token shown only then; Manage Server |
+| `POST /api/v1/bots/<id>/token` | `{token}`: a new one, ending the old |
+| `DELETE /api/v1/bots/<id>` | Deactivated and signed out |
+| `PUT /api/v1/bots/@me/commands` | `{commands: [{name, description, options: [{name, description, type, required}]}]}`, from the bot itself; `type` is string, integer, boolean, user or channel |
+| `GET /api/v1/app-commands` | `{commands: [{id, bot_id, name, description, options}]}`; also `app_commands` in the bootstrap, and `commands.changed` |
+
+A user has `is_bot`. A new message may carry `visible_to`, a member's id:
+then only that person and its author see it, in history and over the
+socket. A bot may send one to anyone (an ephemeral reply); anyone may send
+one to a bot (a press on its button). See [BOTS.md](BOTS.md).
+
+## Webhooks
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/conversations/<id>/webhooks` | `{webhooks: [{id, conversation_id, name, url}]}`; POST `{name}`; Manage Webhooks in the channel |
+| `DELETE /api/v1/webhooks/<id>` | |
+| `POST /api/webhooks/<id>/<token>` | No sign-in: Discord's `{content, username, embeds}` or Slack's `{text}`; 204, or the message with `?wait=true`; at most 30 a minute |
+
+A webhook's message has `kind` `webhook` and no cipher. The server seals it
+as it arrives (docs/ENCRYPTION.md#webhooks): `webhook` is
+`{webhook: {id, name}, sealed: {iv, ct}}`, and `webhook_key`
+`{for, eph, iv, ct, rv}` is the reader's wrapped key to it, given to that
+reader alone over HTTP and null in socket events. Sealed is what came:
+`{webhook: {id, name}, content, embeds: [{title, description, url, color, fields: [{name, value, inline}], footer}]}`.
+Once a member's app seals it again, `webhook` is `{webhook: {id, name}}`,
+the message has a cipher, and `sealed_by` says whose. A message from before
+sealing on arrival has the plain fields in `webhook` instead of `sealed`.
+
+| Route | |
+| --- | --- |
+| `POST /api/v1/messages/<id>/seal` | `{cipher, tokens}`: a webhook's message, sealed again by a member's app → `{ok, sealed}`. The first app wins (`sealed: false` for the rest); the server then drops its sealing and the wrapped keys, keeps only `webhook: {webhook: {id, name}}`, and sets `sealed_by` |
 
 ## Events
 
@@ -366,7 +598,7 @@ happen, and a `{"type": "ping"}` when the line has been quiet; answer it with
 a ping of your own or ignore it.
 
 ```
-→ {"type": "hello", "user_id": 7, "presence": {"active": [1, 7]}}
+→ {"type": "hello", "user_id": 7, "presence": {"active": [1, 7], "status": {"1": "online", "7": "dnd"}}}
 ← {"type": "typing", "conversation_id": 3, "thread_id": null}     at most every few seconds while typing
 ← {"type": "idle", "idle": true}                                   after ten idle minutes; false on return
 ← {"type": "ping"}                                                 → {"type": "pong"}
@@ -384,9 +616,17 @@ a ping of your own or ignore it.
 | `thread.read`, `thread.follow` | `thread_id` and `last_read_id` or `following` |
 | `saved` | `message_id`, `saved` |
 | `typing` | `conversation_id`, `thread_id`, `user_id` |
-| `presence` | `user_id`, `presence` (`active` or `away`) |
+| `presence` | `user_id`, `status` (`online`, `idle`, `dnd` or `offline`, which is also how someone invisible shows), and `presence` (`active` or `away`) for older apps |
+| `relationship.changed` | `user_id`, `relationship`: how they now stand toward you, or null |
+| `note.changed` | `user_id`, `note`: your sealed note about them, from another of your devices, or null |
+| `community.changed`, `automod.changed` | Fetch them again |
+| `event.changed`, `event.started` | `event_id` (and `title` when it starts) |
 | `user.updated` | `user` |
 | `emoji.changed` | Custom emoji were added or removed: fetch them again |
+| `stickers.changed` | Stickers were added or removed: fetch them again |
+| `server.updated` | `server`: the server's new name or icon |
+| `roles.changed` | Roles were made, changed, reordered or removed: fetch `GET /api/v1/roles` |
+| `layout.changed` | Categories or the order of channels changed: fetch `GET /api/v1/layout` |
 | `keys.added` | `conversation_id`, `epoch`, `envelope`: a key for you, from a rotation or another member sharing |
 | `keys.needed` | Someone lacks keys your app may hold: ask `GET /api/v1/keys/requests` |
 | `conversation.epoch` | `conversation_id`, `epoch`: messages are now sealed under this epoch |

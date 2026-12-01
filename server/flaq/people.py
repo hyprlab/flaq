@@ -17,6 +17,7 @@ bp = Blueprint("people", __name__, url_prefix="/api/v1")
 
 AVATAR_SIZE = 256
 MAX_AVATAR_BYTES = 10 * 1024 * 1024
+BANNER_SIZE = (680, 240)
 
 
 @bp.get("/me")
@@ -46,6 +47,13 @@ def status():
 @login_required
 def away():
     return jsonify(user=me_json(people_status.set_away(bool(json_body().get("away")))))
+
+
+@bp.put("/me/presence")
+@login_required
+def set_presence():
+    """{presence}: online, idle, dnd or invisible."""
+    return jsonify(user=me_json(people_status.set_presence(str(json_body().get("presence") or ""))))
 
 
 @bp.put("/me/dnd")
@@ -89,38 +97,57 @@ def avatar(user_id):
     return resp
 
 
-def uploaded_image() -> bytes:
-    """The request's image ("file"), up to 10 MB, as a square WebP."""
+def uploaded_image(size: tuple[int, int] = (AVATAR_SIZE, AVATAR_SIZE)) -> bytes:
+    """The request's image ("file"), up to 10 MB, cropped to size as WebP."""
     upload = request.files.get("file")
     data = upload.read(MAX_AVATAR_BYTES + 1) if upload else b""
     if not data or len(data) > MAX_AVATAR_BYTES:
         refuse(_("Choose an image of up to 10 MB."))
-    return square_webp(data)
+    return fit_webp(data, size)
 
 
-def square_webp(data: bytes, size: int = AVATAR_SIZE) -> bytes:
-    """The middle square of an image, at size pixels, as WebP."""
+def fit_webp(data: bytes, size: tuple[int, int]) -> bytes:
+    """The middle of an image, cropped and scaled to size, as WebP."""
     from PIL import Image, ImageOps, UnidentifiedImageError
 
     try:
         img = ImageOps.exif_transpose(Image.open(io.BytesIO(data)))
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         refuse(_("That is not an image Flaq can read. Try a PNG, JPEG, GIF or WebP."))
-    img = ImageOps.fit(img.convert("RGBA"), (size, size), Image.LANCZOS)
+    img = ImageOps.fit(img.convert("RGBA"), size, Image.LANCZOS)
     out = io.BytesIO()
     img.save(out, "WEBP", quality=88)
     return out.getvalue()
 
 
-@bp.route("/me/avatar", methods=["POST", "DELETE"])
+@bp.get("/users/<int:user_id>/banner")
 @login_required
-def set_avatar():
+def banner(user_id):
+    user = db.get_or_404(User, user_id)
+    if not user.banner:
+        abort(404)
+    resp = Response(user.banner, mimetype="image/webp")
+    resp.headers["Cache-Control"] = "private, max-age=31536000, immutable"
+    return resp
+
+
+def _set_picture(column: str, size: tuple[int, int]):
     user = current_user._get_current_object()
-    if request.method == "DELETE":
-        user.avatar = None
-    else:
-        user.avatar = uploaded_image()
-    user.avatar_version += 1
+    setattr(user, column, None if request.method == "DELETE" else uploaded_image(size))
+    setattr(user, f"{column}_version", getattr(user, f"{column}_version") + 1)
     db.session.commit()
     people_status.publish_user(user)
     return jsonify(user=me_json(user))
+
+
+@bp.route("/me/avatar", methods=["POST", "DELETE"])
+@login_required
+def set_avatar():
+    return _set_picture("avatar", (AVATAR_SIZE, AVATAR_SIZE))
+
+
+@bp.route("/me/banner", methods=["POST", "DELETE"])
+@login_required
+def set_banner():
+    """The wide picture atop the profile, 680 by 240."""
+    return _set_picture("banner", BANNER_SIZE)

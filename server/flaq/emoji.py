@@ -12,7 +12,7 @@ from pathlib import Path
 from flask import Blueprint, Response, abort, current_app, jsonify, request, url_for
 from flask_login import current_user, login_required
 
-from . import events
+from . import audit, events, permissions
 from .i18n import _
 from .models import CustomEmoji, db
 from .models.base import iso
@@ -62,7 +62,7 @@ def clean_name(raw) -> str:
     return name
 
 
-def _frames(img):
+def _frames(img, edge: int):
     """Each frame of an animated image, scaled to fit, with its duration."""
     from PIL import Image, ImageSequence
 
@@ -71,14 +71,14 @@ def _frames(img):
         if len(frames) == MAX_FRAMES:
             break
         copy = frame.convert("RGBA")
-        copy.thumbnail((EDGE, EDGE), Image.LANCZOS)
+        copy.thumbnail((edge, edge), Image.LANCZOS)
         frames.append(copy)
         durations.append(frame.info.get("duration", img.info.get("duration", 100)) or 100)
     return frames, durations
 
 
-def to_webp(data: bytes) -> bytes:
-    """The image scaled to fit EDGE, as WebP: animated if the original is."""
+def to_webp(data: bytes, edge: int = EDGE) -> bytes:
+    """The image scaled to fit `edge`, as WebP: animated if the original is."""
     from PIL import Image, ImageOps, UnidentifiedImageError
 
     try:
@@ -88,13 +88,13 @@ def to_webp(data: bytes) -> bytes:
         refuse(_("That is not an image Flaq can read. Try a PNG, JPEG, GIF or WebP."))
     out = io.BytesIO()
     if getattr(img, "is_animated", False):
-        frames, durations = _frames(img)
+        frames, durations = _frames(img, edge)
         frames[0].save(
             out, "WEBP", save_all=True, append_images=frames[1:], duration=durations, loop=0, quality=90
         )
     else:
         img = ImageOps.exif_transpose(img).convert("RGBA")
-        img.thumbnail((EDGE, EDGE), Image.LANCZOS)
+        img.thumbnail((edge, edge), Image.LANCZOS)
         img.save(out, "WEBP", quality=90)
     return out.getvalue()
 
@@ -122,6 +122,7 @@ def create():
         refuse(_("Emoji images are limited to %(mb)s MB.") % {"mb": MAX_BYTES // (1024 * 1024)}, 413)
     e = CustomEmoji(name=name, image=to_webp(data), mime="image/webp", user_id=current_user.id)
     db.session.add(e)
+    audit.record("emoji.create", "emoji", name=name)
     db.session.commit()
     _changed()
     return jsonify(emoji=emoji_json(e)), 201
@@ -133,9 +134,10 @@ def delete(name):
     e = db.session.get(CustomEmoji, name)
     if e is None:
         refuse(_("That emoji does not exist."), 404)
-    if e.user_id != current_user.id and not current_user.is_admin:
+    if e.user_id != current_user.id and not permissions.can(current_user, None, "manage_emoji"):
         refuse(_("Only the person who added this emoji, or an admin, can remove it."), 403)
     db.session.delete(e)
+    audit.record("emoji.delete", "emoji", name=name)
     db.session.commit()
     _changed()
     return jsonify(ok=True)

@@ -22,9 +22,17 @@ def test_bootstrap_contents(app):
         "saved_ids",
         "thread_unreads",
         "custom_emoji",
+        "categories",
+        "roles",
+        "permissions",
         "commands",
         "limits",
         "server",
+        "features",
+        "stickers",
+        "community",
+        "automod",
+        "app_commands",
     }
     assert boot["me"]["email"] == ada.email and boot["me"]["id"] == ada.id
     assert [u["id"] for u in boot["users"]] == [ada.id, grace.id]
@@ -33,7 +41,7 @@ def test_bootstrap_contents(app):
     assert (convs["general"]["unread"], convs["general"]["mentions"]) == (1, 1)
     assert boot["saved_ids"] == [root["id"]]
     assert boot["thread_unreads"] == {str(root["id"]): 1}
-    assert boot["presence"] == {"active": []}
+    assert boot["presence"] == {"active": [], "status": {}}
     assert boot["limits"]["upload_mb"] > 0
     assert any(c["name"] == "shrug" for c in boot["commands"])
     assert set(boot["server"]) == {

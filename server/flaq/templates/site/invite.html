@@ -5,13 +5,8 @@
 {% set entry = "invite.js" %}
 {% block title %}{{ _("Join %(server)s", server=server.name) }}{% endblock %}
 {% block card %}
-    <div class="auth-mark">
-      <span class="site-face">
-        {%- if server.icon_url %}<img src="{{ server.icon_url }}" alt="">{% else %}{{ server.name[:1]|upper }}{% endif -%}
-      </span>
-      <h1 class="wordmark">{{ server.name }}</h1>
-      <p class="auth-tag">{{ _("You're invited to join %(server)s on %(app)s.", server=server.name, app=app_name) }}</p>
-    </div>
+    {% set tag = _("You're invited to join %(server)s on %(app)s.", server=server.name, app=app_name) %}
+    {% include "partials/server_mark.html" %}
     {% if app_link %}
     <div class="site-actions">
       <a class="btn btn--primary btn--block" href="{{ app_link }}">{{ _("Open in %(app)s", app=app_name) }}</a>

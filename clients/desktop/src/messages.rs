@@ -6,7 +6,7 @@
 use flaq_core::conversation::Body;
 use flaq_core::system_line;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Div, FontWeight, Stateful, div, px, relative, rgb};
+use gpui_kit::{AnyElement, App, Div, FontWeight, MouseButton, div, relative, rgb};
 
 use crate::msgbar::toolbar;
 use crate::palette::{Palette, palette};
@@ -15,6 +15,7 @@ use crate::time;
 use crate::timeline::{Row, Timeline};
 use crate::ui::avatar;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 fn day_divider(p: &Palette, label: String) -> Div {
     div()
@@ -45,40 +46,48 @@ fn stand_in(p: &Palette, text: String) -> Div {
     div().text_size(px(15.)).line_height(px(22.5)).italic().text_color(p.faint).child(text)
 }
 
-fn thread_summary(ws: &Workspace, row: &Row, p: &Palette) -> Stateful<Div> {
-    let m = &row.m;
-    let (conv, root, weak) = (m.conversation_id, m.id, ws.weak.clone());
-    let faces = m.reply_user_ids.iter().take(4).map(|id| avatar(ws.user(*id), *id, 22.));
-    let count = trn!("{n} reply", "{n} replies", m.reply_count);
-    let when = m.last_reply_at.as_deref().and_then(time::parse).map(|t| tr!("Last reply {when}", when = time::ago(&t)));
-    div()
-        .id(("thread", m.id as u64))
-        .flex()
-        .items_center()
-        .gap(px(8.))
-        .mt(px(4.))
-        .py(px(4.))
-        .pl(px(4.))
-        .pr(px(8.))
-        .rounded(px(8.))
-        .cursor_pointer()
-        .hover(|s| s.bg(p.surface))
-        .on_click(move |_, window, cx| {
-            let _ = weak.update(cx, |ws, cx| ws.open_thread(conv, root, window, cx));
-        })
-        .child(div().flex().gap(px(3.)).children(faces))
-        .child(div().text_size(px(13.)).font_weight(FontWeight::BOLD).text_color(p.mention_ink).child(count))
-        .children(when.map(|w| div().text_size(px(12.5)).text_color(p.faint).child(w)))
+fn has_spoiler(blocks: &[flaq_core::markup::Block]) -> bool {
+    use flaq_core::markup::Block;
+    let line = |l: &flaq_core::markup::Line| l.iter().any(|s| s.style.spoiler);
+    blocks.iter().any(|b| match b {
+        Block::Line(l) | Block::Heading(_, l) | Block::Subtext(l) => line(l),
+        Block::Item { line: l, .. } => line(l),
+        Block::Quote(lines) => lines.iter().any(line),
+        _ => false,
+    })
 }
 
 /// A message's text, or what stands in for it.
 pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
     let p = palette(cx);
     match &row.body {
+        Body::Text { poll: Some(_), .. } => div(),
+        Body::Text { sticker: Some(s), .. } => crate::sticker_picker::sticker_face(ws, s, row.m.id, cx),
+        // Only files: no empty line above them.
+        Body::Text { text, files, .. } if text.trim().is_empty() && !files.is_empty() => div(),
         Body::Text { me, .. } => {
-            let names = Names { users: &ws.users, convs: &ws.convs, me: ws.me.id };
+            let revealed = ws.revealed.contains(&row.m.id);
+            let names = Names {
+                users: &ws.users,
+                convs: &ws.convs,
+                me: ws.me.id,
+                emoji: &ws.custom_emoji,
+                roles: &ws.roles,
+                revealed,
+            };
             let text = body(format!("m{}", row.m.id), &row.blocks, &names, cx);
-            if *me { text.italic() } else { text }
+            let text = if *me { text.italic() } else { text };
+            if revealed || !has_spoiler(&row.blocks) {
+                return text;
+            }
+            // A click shows the message's spoilers.
+            let (id, weak) = (row.m.id, ws.weak.clone());
+            div().child(text.id(("spoilers", id as u64)).cursor_pointer().on_click(move |_, _, cx| {
+                let _ = weak.update(cx, |ws, cx| {
+                    ws.revealed.insert(id);
+                    cx.notify();
+                });
+            }))
         }
         Body::Locked => {
             stand_in(&p, tr!("This message will appear when another member's app is online to share its key."))
@@ -109,16 +118,99 @@ fn system_line(ws: &Workspace, row: &Row, p: &Palette) -> Div {
         .child(div().ml(px(3.)).text_size(px(12.)).text_color(p.faint).child(when))
 }
 
+/// What a message says: its text, files and link previews.
+pub fn said(ws: &Workspace, row: &Row, cx: &App) -> Div {
+    let p = palette(cx);
+    div()
+        .flex()
+        .flex_col()
+        .child(content(ws, row, cx))
+        .children(crate::message_files::files(ws, row, &p))
+        .children(crate::embeds_ui::embeds(ws, row, &p, cx))
+}
+
+/// Whether a message has a thread to show: replies, or a name.
+fn starts_thread(ws: &Workspace, m: &flaq_core::models::Message) -> bool {
+    m.reply_count > 0 || ws.thread_name(m.id).is_some()
+}
+
 fn mentions_me(ws: &Workspace, row: &Row) -> bool {
     row.m.user_id != Some(ws.me.id) && (row.m.mentions.contains(&ws.me.id) || row.m.mention_all.is_some())
+}
+
+/// A name or picture that opens its person's profile card beside it.
+fn opens_profile(ws: &Workspace, el: gpui_kit::Stateful<Div>, user_id: i64) -> gpui_kit::Stateful<Div> {
+    let (weak, menu) = (ws.weak.clone(), ws.weak.clone());
+    el.on_click(move |ev, window, cx| {
+        let at = ev.position() + gpui_kit::point(px(12.), px(-40.));
+        let _ = weak.update(cx, |ws, cx| ws.open_profile(user_id, at, false, window, cx));
+    })
+    .on_mouse_down(MouseButton::Right, move |ev, window, cx| {
+        cx.stop_propagation();
+        let _ = menu.update(cx, |ws, cx| ws.open_member_menu(user_id, ev.position, window, cx));
+    })
+}
+
+/// A blocked person's message, folded to one line that shows it on a click.
+fn blocked(ws: &Workspace, m: &flaq_core::models::Message, p: &Palette, why: String) -> AnyElement {
+    let (weak, id) = (ws.weak.clone(), m.id);
+    div()
+        .id(("blocked", m.id as u64))
+        .flex()
+        .items_center()
+        .gap(px(8.))
+        .px(px(20.))
+        .pl(px(66.))
+        .py(px(4.))
+        .text_size(px(13.5))
+        .text_color(p.muted)
+        .cursor_pointer()
+        .on_click(move |_, _, cx| {
+            let _ = weak.update(cx, |ws, cx| {
+                ws.shown_blocked.insert(id);
+                cx.notify();
+            });
+        })
+        .child(crate::ui::icon("block", 15., p.muted))
+        .child(why)
+        .child(div().text_color(p.accent).child(tr!("Show message")))
+        .into_any_element()
 }
 
 fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App) -> AnyElement {
     let p = palette(cx);
     let m = &row.m;
     let sender = m.user_id.unwrap_or_default();
+    // A press on a bot's button is for the bot; nothing to show.
+    if let Body::Text { interaction: Some(i), .. } = &row.body
+        && i.kind == "component"
+    {
+        return div().into_any_element();
+    }
+    if ws.is_blocked(sender) && !ws.shown_blocked.contains(&m.id) {
+        return blocked(ws, m, &p, tr!("Blocked message"));
+    }
+    if let Body::Text { text, .. } = &row.body
+        && !ws.shown_blocked.contains(&m.id)
+        && ws.automod_breaks(sender, text).is_some()
+    {
+        return blocked(ws, m, &p, tr!("Blocked by AutoMod"));
+    }
     let when = time::parse(&m.created_at).map(|t| time::clock(&t)).unwrap_or_default();
-    let gutter = if continued {
+    let compact = crate::prefs::compact();
+    let gutter = if compact {
+        // Compact: no picture, every line headed by its time.
+        div().w(px(56.)).flex_none().child(
+            div()
+                .flex()
+                .justify_end()
+                .whitespace_nowrap()
+                .text_size(px(11.))
+                .line_height(px(22.))
+                .text_color(p.faint)
+                .child(when.clone()),
+        )
+    } else if continued {
         div().w(px(36.)).flex_none().child(
             div()
                 .flex()
@@ -131,47 +223,67 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
                 .child(when.clone()),
         )
     } else {
-        div().pt(px(2.)).child(avatar(ws.user(sender), sender, 36.))
+        let face = div().id(("face", m.id as u64)).cursor_pointer().child(avatar(ws.user(sender), sender, 36., cx));
+        div().pt(px(2.)).child(opens_profile(ws, face, sender))
     };
     let head = div()
         .flex()
         .items_baseline()
         .gap(px(7.))
-        .child(
+        .child(opens_profile(
+            ws,
             div()
+                .id(("author", m.id as u64))
+                .cursor_pointer()
                 .text_size(px(15.))
                 .font_weight(FontWeight::BOLD)
-                .text_color(p.ink)
-                .child(ws.user(sender).map_or_else(|| tr!("Someone"), |u| u.display_name.clone())),
-        )
-        .child(div().text_size(px(12.)).text_color(p.faint).child(when));
+                .text_color(ws.name_color(sender).unwrap_or(p.ink))
+                .hover(|s| s.underline())
+                .child(
+                    Workspace::webhook_name(row)
+                        .or_else(|| ws.user(sender).map(|u| u.display_name.clone()))
+                        .unwrap_or_else(|| tr!("Someone")),
+                ),
+            sender,
+        ))
+        .when(ws.is_bot(sender), |d| d.child(crate::bots_ui::badge(&p, tr!("BOT"))))
+        .when(m.webhook.is_some(), |d| d.child(crate::bots_ui::badge(&p, tr!("APP"))))
+        .when(!compact, |d| d.child(div().text_size(px(12.)).text_color(p.faint).child(when)));
     let main = div()
         .flex()
         .flex_col()
         .flex_1()
         .min_w_0()
         .when(!continued, |d| d.child(head))
-        .child(content(ws, row, cx))
+        .child(crate::forward_ui::forwarded(ws, row, said(ws, row, cx), &p))
         .when(m.edited_at.is_some() && !m.deleted, |d| {
             d.child(div().text_size(px(12.)).text_color(p.faint).child(tr!("(edited)")))
         })
-        .children(crate::message_files::files(ws, row, &p))
-        .children(crate::reactions::chips(ws, m, &p))
-        .when(m.reply_count > 0 && !in_thread, |d| d.child(thread_summary(ws, row, &p)));
+        .children(crate::polls_ui::poll_card(ws, row, &p))
+        .children(ws.bot_parts(row, &p))
+        .children(crate::reactions::chips(ws, m, &p, cx))
+        .when(starts_thread(ws, m) && !in_thread, |d| d.child(crate::threads_ui::thread_chip(ws, row, &p, cx)));
     let hover = p.msg_hover;
+    let (weak, menu_for) = (ws.weak.clone(), m.clone());
+    let flash = ws.flash == Some(m.id);
+    let replied = crate::replies::reply_line(ws, m, &p, cx);
     let mut out = div()
         .id(("msg", m.id as u64))
         .group("msg")
         .relative()
         .w_full()
         .flex()
-        .gap(px(10.))
+        .flex_col()
         .px(px(20.))
-        .pt(px(if continued { 1. } else { 7. }))
-        .pb(px(if continued { 3. } else { 5. }))
+        .pt(px(if continued || compact { 1. } else { 7. }))
+        .pb(px(if continued || compact { 2. } else { 5. }))
         .hover(move |s| s.bg(hover))
-        .child(gutter)
-        .child(main)
+        .when(flash, |d| d.bg(p.wash))
+        .on_mouse_down(MouseButton::Right, move |ev, window, cx| {
+            let _ = weak.update(cx, |ws, cx| ws.message_menu_at(&menu_for, ev.position, in_thread, window, cx));
+        })
+        .children(replied)
+        .child(div().flex().gap(px(10.)).w_full().child(gutter).child(main))
         .children(toolbar(ws, row, in_thread, &p));
     if mentions_me(ws, row) {
         out = out.bg(p.highlight).border_l(px(3.)).border_color(rgb(0xE6A700)).pl(px(17.));
@@ -210,13 +322,17 @@ pub fn render_row(ws: &Workspace, t: &Timeline, ix: usize, in_thread: bool, cx: 
             .child(div().flex_1().h(px(1.)).bg(p.line))
     });
     let last = ix + 1 == t.rows.len();
+    let new = (!in_thread && t.first_new(ws.me.id) == Some(row.m.id)).then(|| crate::history::new_line(&p));
+    let start = (!in_thread && ix == 0 && !t.more_before).then(|| ws.beginning(row.m.conversation_id, cx)).flatten();
     div()
         .w_full()
         .flex()
         .flex_col()
         .when(ix == 0, |d| d.pt(px(12.)))
         .when(last, |d| d.pb(px(6.)))
+        .children(start)
         .children(divider)
+        .children(new)
         .child(item)
         .children(replies)
         .into_any_element()

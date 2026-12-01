@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% block lede %}<p class="hint">{{ _("Who is banned, and what moderators and admins have done. Kicking, banning and timeouts are done from the desktop app, with a right click on someone.") }}</p>{% endblock %}
+{% block page %}
+    <p class="setting-label">{{ _("Bans") }}</p>
+    {% if bans %}
+    <ul class="manage-list" id="ban-list">
+      {% for ban in bans %}
+      <li class="manage-item" data-user="{{ ban.user_id }}">
+        <div class="manage-title"><b class="manage-name">{{ ban.name }}</b></div>
+        <span class="manage-sub">{{ ban.reason or _("No reason given") }} · {{ ban.when }}</span>
+        <div class="person-actions">
+          <button class="btn btn--ghost btn--xs" type="button" data-unban="{{ ban.user_id }}">{{ _("Unban") }}</button>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">{{ _("No one is banned.") }}</p>
+    {% endif %}
+
+    <p class="setting-label setting-label--spaced">{{ _("Audit log") }}</p>
+    {% if entries %}
+    <ul class="manage-list">
+      {% for e in entries %}
+      <li class="manage-item">
+        <div class="manage-title"><b class="manage-name">{{ e.actor }}</b> <span>{{ e.action }}</span> {% if e.target %}<b>{{ e.target }}</b>{% endif %}</div>
+        <span class="manage-sub">{{ e.when }}{% if e.reason %} · {{ _("Reason: %(reason)s", reason=e.reason) }}{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">{{ _("Nothing yet.") }}</p>
+    {% endif %}
+{% endblock %}

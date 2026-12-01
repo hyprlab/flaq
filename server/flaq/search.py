@@ -19,12 +19,12 @@ import re
 
 from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
-from sqlalchemy import and_, exists, false, or_, select
+from sqlalchemy import and_, exists, false, func, or_, select
 from sqlalchemy.orm import aliased
 
 from . import events
 from .i18n import N_, _
-from .models import Conversation, File, Membership, Message, SearchToken, db
+from .models import Conversation, File, Membership, Mention, Message, SearchToken, db
 from .searchquery import Query, conversation_id, parse, time_range, user_id
 from .serialize import conversation_json, message_json
 from .validation import json_body, refuse
@@ -54,14 +54,20 @@ def _has_token(tokens) -> exists:
     return exists().where(SearchToken.message_id == Message.id, SearchToken.token.in_(tokens))
 
 
-def _has_file(kind: str | None = None) -> exists:
-    found = exists().where(File.message_id == Message.id)
+def _has_file(kind: str | None = None, embed: bool = False) -> exists:
+    found = exists().where(File.message_id == Message.id, File.embed.is_(embed))
     return found.where(File.kind == kind) if kind else found
 
 
 HAS = {
     "file": lambda hashes: _has_file(),
     "image": lambda hashes: _has_file("image"),
+    "video": lambda hashes: _has_file("video"),
+    "sound": lambda hashes: _has_file("audio"),
+    "audio": lambda hashes: _has_file("audio"),
+    # Previews with a picture: the server can't see those without one.
+    "embed": lambda hashes: _has_file(embed=True),
+    "poll": lambda hashes: Message.poll_answers.isnot(None),
     "pin": lambda hashes: Message.pinned_at.isnot(None),
     # The app hashes "http" and "www" for has:link, like any word; with no
     # hashes (no keys held) nothing can match.
@@ -113,8 +119,14 @@ def _narrow(query, q: Query, tz: str | None, hashes: dict):
     mods = q.mods
     if "from" in mods:
         query = query.where(Message.user_id.in_([user_id(v) for v in mods["from"]]))
+    if "mentions" in mods:
+        named = [user_id(v) for v in mods["mentions"]]
+        query = query.where(exists().where(Mention.message_id == Message.id, Mention.user_id.in_(named)))
     if "in" in mods:
         query = query.where(Message.conversation_id.in_([conversation_id(v) for v in mods["in"]]))
+    if "pinned" in mods:
+        pinned = mods["pinned"][-1].lower() in ("true", "yes", "1")
+        query = query.where(Message.pinned_at.isnot(None) if pinned else Message.pinned_at.is_(None))
     for has in {v.lower().rstrip("s") for v in mods.get("has", [])}:
         if has in HAS:
             query = query.where(HAS[has](hashes))
@@ -128,18 +140,19 @@ def _narrow(query, q: Query, tz: str | None, hashes: dict):
     return query
 
 
-def messages(q: Query, hashes: dict, page: int, tz: str | None = None) -> tuple[list[Message], bool]:
-    """A page of matching messages, newest first, and whether there are more."""
+def messages(q: Query, hashes: dict, page: int, tz: str | None = None, oldest: bool = False):
+    """A page of matching messages, newest first (or oldest), whether there
+    are more, and how many match in all."""
     words = hashes["words"]
     if (not words and not q.narrowed) or not all(words):
-        return [], False
+        return [], False, 0
     ids = select(Message.id).where(_readable(), Message.deleted_at.is_(None), Message.kind != "system")
     ids = _narrow(_match_words(ids, words), q, tz, hashes).distinct()
-    found = db.session.scalars(
-        ids.order_by(Message.id.desc()).offset(page * PER_PAGE).limit(PER_PAGE + 1)
-    ).all()
-    rows = Message.query.filter(Message.id.in_(found[:PER_PAGE])).order_by(Message.id.desc()).all()
-    return rows, len(found) > PER_PAGE
+    order = Message.id.asc() if oldest else Message.id.desc()
+    found = db.session.scalars(ids.order_by(order).offset(page * PER_PAGE).limit(PER_PAGE + 1)).all()
+    total = db.session.scalar(select(func.count()).select_from(ids.subquery()))
+    rows = Message.query.filter(Message.id.in_(found[:PER_PAGE])).order_by(order).all()
+    return rows, len(found) > PER_PAGE, total
 
 
 def _json(convs) -> list[dict]:
@@ -161,12 +174,14 @@ def _json(convs) -> list[dict]:
 @login_required
 def search():
     """{q: the modifiers, words: [[hashes of a word], ...], exclude: [[...]],
-    link: [hashes of "http" and "www"], page, tz}."""
+    link: [hashes of "http" and "www"], page, tz, sort: "newest" or "oldest"}."""
     data = json_body()
     q = parse(data.get("q") if isinstance(data.get("q"), str) else "")
     hashes = read_hashes(data)
     page = data.get("page") if isinstance(data.get("page"), int) else 0
     page = min(MAX_PAGE, max(0, page))
-    rows, more = messages(q, hashes, page, data.get("tz") if isinstance(data.get("tz"), str) else None)
+    tz = data.get("tz") if isinstance(data.get("tz"), str) else None
+    rows, more, total = messages(q, hashes, page, tz, data.get("sort") == "oldest")
     convs = Conversation.query.filter(Conversation.id.in_({m.conversation_id for m in rows}))
-    return jsonify(messages=[message_json(m) for m in rows], more=more, page=page, conversations=_json(convs))
+    found = [message_json(m) for m in rows]
+    return jsonify(messages=found, more=more, page=page, total=total, conversations=_json(convs))

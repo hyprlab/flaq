@@ -3,14 +3,16 @@
 
 use flaq_core::models::Conversation;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Stateful, div, px, relative};
+use gpui_kit::{Context, Div, FontWeight, Stateful, div, relative};
 
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
+use crate::presence::corner;
 use crate::servers::{face, label as server_label};
-use crate::ui::{avatar, clickable, icon, label, presence};
+use crate::ui::{avatar, clickable, icon, label};
 use crate::views::View;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// The short accent bar touching a chosen row's left edge from outside.
 fn active_bar(p: &Palette) -> Div {
@@ -24,7 +26,7 @@ fn row(p: &Palette, id: impl Into<gpui_kit::ElementId>, active: bool) -> Statefu
     if active { base.bg(p.selected).child(active_bar(p)) } else { base }
 }
 
-fn badge(p: &Palette, n: i64) -> Div {
+pub fn badge(p: &Palette, n: i64) -> Div {
     div()
         .ml_auto()
         .min_w(px(20.))
@@ -41,7 +43,7 @@ fn badge(p: &Palette, n: i64) -> Div {
 }
 
 /// An icon button's shape; `clickable` or `unbuilt` says whether it works.
-pub fn iconbtn(p: &Palette, id: &'static str, name: &str, size: f32) -> Stateful<Div> {
+pub fn iconbtn(p: &Palette, id: impl Into<gpui_kit::ElementId>, name: &str, size: f32) -> Stateful<Div> {
     owns_press(div().id(id))
         .size(px(34.))
         .flex()
@@ -55,7 +57,7 @@ impl Workspace {
     /// Beside the server rail, so its left corners are square.
     pub fn render_sidebar(&self, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
-        let (channels, dms) = self.sidebar_order();
+        let (_, dms) = self.sidebar_order();
         let server = self.client.server();
         let (name, logo) = (server_label(&self.server, server), self.server_icon.clone());
         let head = drag_region(div())
@@ -85,7 +87,9 @@ impl Workspace {
                 clickable(iconbtn(&p, "new-message", "edit", 20.), p.hover)
                     .on_click(cx.listener(|this, _, window, cx| this.open_new_dm(window, cx))),
             );
+        let pending = self.relations.values().filter(|k| **k == flaq_core::people::Kind::Incoming).count() as i64;
         let views = View::ALL.map(|(view, name, icon_name)| {
+            let waiting = if view == View::People { pending } else { 0 };
             clickable(row(&p, name, self.view == Some(view)), p.hover)
                 .on_click(cx.listener(move |this, _, window, cx| this.show_view(view, window, cx)))
                 .gap(px(11.))
@@ -94,14 +98,13 @@ impl Workspace {
                 .text_size(px(14.))
                 .font_weight(FontWeight::MEDIUM)
                 .child(icon(icon_name, 18., p.muted))
-                .child(tr_dyn!(name))
+                .child(div().flex_1().child(tr_dyn!(name)))
+                .when(waiting > 0, |d| d.child(badge(&p, waiting)))
         });
         let section = |title: String, id: &'static str, cx: &mut Context<Self>| {
-            let add = clickable(iconbtn(&p, id, "plus", 17.), p.hover).size(px(26.)).on_click(cx.listener(
-                move |this, _, window, cx| {
-                    if id == "new-channel" { this.open_new_channel(window, cx) } else { this.open_new_dm(window, cx) }
-                },
-            ));
+            let add = clickable(iconbtn(&p, id, "plus", 17.), p.hover)
+                .size(px(26.))
+                .on_click(cx.listener(move |this, _, window, cx| this.open_new_dm(window, cx)));
             div()
                 .flex()
                 .items_center()
@@ -112,6 +115,29 @@ impl Workspace {
                 .child(label(&p, title))
                 .child(add)
         };
+        let viewing = self.viewing_as.and_then(|id| self.roles.iter().find(|r| r.id == id)).map(|r| {
+            div()
+                .flex()
+                .items_center()
+                .gap(px(8.))
+                .mb(px(10.))
+                .px(px(10.))
+                .py(px(8.))
+                .rounded(px(10.))
+                .bg(p.wash)
+                .text_size(px(13.))
+                .child(div().flex_1().child(tr!("Viewing as {role}", role = format!("@{}", r.name))))
+                .child(
+                    clickable(div().id("view-as-back"), p.hover)
+                        .px(px(8.))
+                        .py(px(3.))
+                        .rounded(px(7.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(p.accent)
+                        .on_click(cx.listener(|this, _, _, cx| this.view_as(None, cx)))
+                        .child(tr!("Back")),
+                )
+        });
         let scroll = div()
             .id("sidebar-scroll")
             .flex_1()
@@ -119,9 +145,8 @@ impl Workspace {
             .overflow_y_scroll()
             .mx(px(-10.))
             .px(px(10.))
-            .child(div().flex().flex_col().gap(px(2.)).children(views))
-            .child(section(tr!("Channels"), "new-channel", cx))
-            .children(channels.into_iter().map(|c| self.conversation_row(c, cx)))
+            .child(div().flex().flex_col().gap(px(2.)).children(views).children(self.events_row(&p, cx)))
+            .children(self.render_channels(cx))
             .child(section(tr!("Direct messages"), "new-dm", cx))
             .children(dms.into_iter().map(|c| self.conversation_row(c, cx)));
         div()
@@ -137,29 +162,21 @@ impl Workspace {
             .px(px(14.))
             .pb(px(14.))
             .child(head)
+            .children(viewing)
             .child(scroll)
             .child(self.account_row(cx))
     }
 
-    fn conversation_row(&self, c: &Conversation, cx: &mut Context<Self>) -> Stateful<Div> {
+    pub fn conversation_row(&self, c: &Conversation, cx: &mut Context<Self>) -> Stateful<Div> {
         let p = palette(cx);
         let active = self.view.is_none() && self.active == Some(c.id);
         let unread = c.unread > 0 && !active;
         let id = c.id;
         let face = if c.is_channel() {
-            div().w(px(20.)).flex().justify_center().child(icon(
-                if c.kind == "private" { "lock" } else { "hash" },
-                16.,
-                p.muted,
-            ))
+            div().w(px(20.)).flex().justify_center().child(icon(crate::categories::channel_icon(c), 16., p.muted))
         } else {
             let other = c.member_ids.iter().flatten().copied().find(|u| *u != self.me.id).unwrap_or(self.me.id);
-            avatar(self.user(other), other, 20.).relative().child(presence(
-                &p,
-                self.presence.contains(&other),
-                p.panel,
-                px(9.),
-            ))
+            avatar(self.user(other), other, 20., cx).relative().child(corner(&p, self.shown(other), p.panel, 10.))
         };
         let weight = if active {
             FontWeight::SEMIBOLD
@@ -169,6 +186,7 @@ impl Workspace {
             FontWeight::NORMAL
         };
         let mentions = if active { 0 } else { c.mentions };
+        let muted = c.membership.as_ref().is_some_and(|m| m.muted);
         clickable(row(&p, ("conv", c.id as u64), active), p.hover)
             .gap(px(10.))
             .px(px(10.))
@@ -176,8 +194,16 @@ impl Workspace {
             .mt(px(2.))
             .text_size(px(13.5))
             .font_weight(weight)
-            .when(unread, |d| d.text_color(p.ink))
+            .when(unread && !muted, |d| d.text_color(p.ink))
+            .when(muted && !active, |d| d.opacity(0.55))
             .on_click(cx.listener(move |this, _, window, cx| this.open(id, window, cx)))
+            .on_mouse_down(
+                gpui_kit::MouseButton::Right,
+                cx.listener(move |this, ev: &gpui_kit::MouseDownEvent, window, cx| {
+                    let menu = crate::popover::Popover::Conversation { conv_id: id, at: ev.position, more: 0 };
+                    this.show_popover(menu, window, cx);
+                }),
+            )
             .child(face)
             .child(div().flex_1().min_w_0().truncate().child(self.title(c)))
             .when(mentions > 0, |d| d.child(badge(&p, mentions)))
@@ -186,8 +212,7 @@ impl Workspace {
     fn account_row(&self, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let me = &self.me;
-        let face =
-            avatar(Some(me), me.id, 36.).relative().child(presence(&p, self.connected && !me.away, p.panel, px(11.)));
+        let face = avatar(Some(me), me.id, 36., cx).relative().child(corner(&p, self.shown(me.id), p.panel, 13.));
         let meta = div()
             .flex()
             .flex_col()

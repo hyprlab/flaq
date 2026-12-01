@@ -174,7 +174,7 @@ def test_threads_are_one_level_and_in_their_conversation(app):
 
 def test_system_messages_take_no_replies(app):
     ada, grace = team(app)
-    ada.ok("POST", "/api/v1/channels", {"name": "team"})
+    ada.ok("POST", "/api/v1/channels", {"name": "team", "private": True})
     team_id = ada.channel("team")["id"]
     ada.ok("POST", f"/api/v1/conversations/{team_id}/members", {"user_ids": [grace.id]})
     joined = ada.history(team_id)["messages"][-1]
@@ -191,10 +191,10 @@ def test_garbage_file_ids_are_refused_not_a_crash(app):
 
 def test_non_members_and_archived_channels(app):
     ada, grace = team(app)
-    ada.ok("POST", "/api/v1/channels", {"name": "quiet"})
+    ada.ok("POST", "/api/v1/channels", {"name": "quiet", "private": True})
     quiet = ada.channel("quiet")["id"]
     body = ada.sealed(quiet, "hi")
-    assert grace.refused("POST", url(quiet), body, 403) == "Join the channel first."
+    grace.refused("POST", url(quiet), body, 404)  # she can't see it
     ada.ok("PATCH", f"/api/v1/conversations/{quiet}", {"archived": True})
     assert "archived" in ada.refused("POST", url(quiet), body, 403)
 
@@ -205,3 +205,22 @@ def test_a_body_that_is_not_an_object_is_refused_not_a_crash(app):
     ada.say(general, "makes the first epoch")
     assert "is not sealed" in ada.refused("POST", url(general), [1, 2])
     assert "is not sealed" in ada.refused("POST", url(general), "text")
+
+
+def test_an_inline_reply_names_the_message_it_answers(app):
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    first = ada.say(general, "Lunch at noon?")
+    reply = grace.say(general, "Yes", reply_to=first["id"])
+    assert reply["reply_to"] == first["id"] and reply["thread_id"] is None
+    in_thread = grace.say(general, "In the thread", thread_id=first["id"], reply_to=first["id"])
+    assert in_thread["reply_to"] == first["id"]
+    other = ada.dm(grace)["id"]
+    assert "not in this conversation" in grace.refused(
+        "POST", url(other), {**grace.sealed(other, "x"), "reply_to": first["id"]}, 404
+    )
+    assert "not in this conversation" in grace.refused(
+        "POST", url(general), {**grace.sealed(general, "x"), "reply_to": 999}, 404
+    )
+    ada.ok("DELETE", f"/api/v1/messages/{first['id']}")
+    assert grace.history(general)["messages"][-1]["reply_to"] == first["id"]  # kept when it is deleted

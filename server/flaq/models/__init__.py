@@ -6,27 +6,65 @@ apps and are stored as the ciphertext they are (docs/ENCRYPTION.md).
 """
 
 from .base import Setting, db, get_setting, int_setting, set_setting, utcnow
-from .conversations import KINDS, NOTIFY_LEVELS, Conversation, ConversationKey, Membership
+from .bots import BotCommand, Webhook
+from .conversations import (
+    CHANNEL_TYPES,
+    KINDS,
+    NOTIFY_LEVELS,
+    Category,
+    Conversation,
+    ConversationKey,
+    Membership,
+)
 from .files import File
 from .invites import Invite
-from .messages import Mention, Message, Reaction, SavedItem, SearchToken, ThreadFollow
-from .users import HANDLE_RE, ApiToken, CustomEmoji, KnownHome, User, UserKey
+from .messages import (
+    Mention,
+    Message,
+    PollVote,
+    Reaction,
+    SavedItem,
+    SearchToken,
+    ThreadFollow,
+    WebhookKey,
+)
+from .moderation import AuditEntry, AutoModRule, Ban, EventInterest, ScheduledEvent
+from .roles import MemberRole, Overwrite, Role
+from .social import Note, Relationship
+from .users import HANDLE_RE, ApiToken, CustomEmoji, KnownHome, Sticker, User, UserKey
 
 __all__ = [
+    "CHANNEL_TYPES",
     "KINDS",
     "NOTIFY_LEVELS",
     "HANDLE_RE",
     "ApiToken",
+    "BotCommand",
+    "Webhook",
+    "WebhookKey",
+    "AuditEntry",
+    "AutoModRule",
+    "Ban",
+    "EventInterest",
+    "ScheduledEvent",
+    "Category",
     "Conversation",
     "ConversationKey",
     "CustomEmoji",
+    "Sticker",
     "File",
     "Invite",
     "KnownHome",
+    "MemberRole",
     "Membership",
     "Mention",
+    "Note",
     "Message",
+    "Overwrite",
+    "PollVote",
     "Reaction",
+    "Relationship",
+    "Role",
     "SavedItem",
     "SearchToken",
     "Setting",

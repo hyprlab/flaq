@@ -8,7 +8,7 @@ use flaq_core::api::{ApiError, Client, Method};
 use flaq_core::models::{Device, User, UserReply};
 use flaq_core::session::{change_password, password_problem};
 use gpui_kit::component::input::InputState;
-use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, Window};
+use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, PathPromptOptions, Window};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -20,19 +20,35 @@ pub enum SettingsEvent {
     Saved(Box<User>),
     /// A new password: the new key for the list of the account's servers.
     ListKey(String),
+    /// The server's new name or icon (an admin's change).
+    Server(Box<flaq_core::models::ServerInfo>),
+    /// View Server As Role, from the role's settings.
+    ViewAs(i64),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Section {
     Profile,
     Notifications,
+    Privacy,
     Account,
     Devices,
+    Overview,
+    Roles,
     Emoji,
+    Stickers,
+    Members,
+    Bans,
+    AuditLog,
+    AutoMod,
+    Community,
+    Invites,
+    Integrations,
 }
 
 /// Yours on this server; then the server's own.
-pub const ACCOUNT: [Section; 4] = [Section::Profile, Section::Notifications, Section::Account, Section::Devices];
+pub const ACCOUNT: [Section; 5] =
+    [Section::Profile, Section::Notifications, Section::Privacy, Section::Account, Section::Devices];
 /// An account at a Connect, which has no conversations: its password and devices.
 pub const HOME_ACCOUNT: [Section; 2] = [Section::Account, Section::Devices];
 
@@ -42,9 +58,20 @@ impl Section {
         match self {
             Section::Profile => (tr_noop!("Profile"), "account", true),
             Section::Notifications => (tr_noop!("Notifications"), "bell", true),
+            Section::Privacy => (tr_noop!("Privacy & Safety"), "shield", true),
             Section::Account => (tr_noop!("Account"), "key", true),
             Section::Devices => (tr_noop!("Devices"), "devices", true),
-            Section::Emoji => (tr_noop!("Emoji"), "emoji", false),
+            Section::Overview => (tr_noop!("Overview"), "settings", true),
+            Section::Roles => (tr_noop!("Roles"), "people", true),
+            Section::Emoji => (tr_noop!("Emoji"), "emoji", true),
+            Section::Stickers => (tr_noop!("Stickers"), "sticker", true),
+            Section::Members => (tr_noop!("Members"), "people", true),
+            Section::Bans => (tr_noop!("Bans"), "block", true),
+            Section::AuditLog => (tr_noop!("Audit Log"), "list", true),
+            Section::AutoMod => (tr_noop!("AutoMod"), "shield", true),
+            Section::Community => (tr_noop!("Community"), "announce", true),
+            Section::Invites => (tr_noop!("Invites"), "link", true),
+            Section::Integrations => (tr_noop!("Integrations"), "code", true),
         }
     }
 }
@@ -66,7 +93,36 @@ pub struct Settings {
     pub name: Entity<InputState>,
     pub handle: Entity<InputState>,
     pub title: Entity<InputState>,
+    /// Profile: pronouns, About Me, and the accent color chosen, not yet saved.
+    pub pronouns: Entity<InputState>,
+    pub bio: Entity<InputState>,
+    pub accent: Option<i64>,
     pub devices: Option<Vec<Device>>,
+    /// Emoji: the server's own, once fetched, and the name for a new one.
+    pub emoji: Option<Vec<crate::settings_pictures::Named>>,
+    pub emoji_name: Entity<InputState>,
+    /// Stickers: the same.
+    pub stickers: Option<Vec<crate::settings_pictures::Named>>,
+    pub sticker_name: Entity<InputState>,
+    /// Overview (admins): the server's name.
+    pub server_name: Entity<InputState>,
+    /// Roles (Manage Roles): the server's roles once fetched, the one open,
+    /// its tab and name, everyone on the server, and whether you may.
+    pub roles: Option<Vec<flaq_core::models::Role>>,
+    pub role_open: Option<i64>,
+    pub role_tab: crate::settings_roles::RoleTab,
+    pub role_name: Entity<InputState>,
+    pub people: Vec<User>,
+    pub can_roles: bool,
+    /// Moderation's and the community's sections (settings_moderation.rs,
+    /// settings_community.rs).
+    pub moderation: crate::settings_moderation::State,
+    pub community: crate::settings_community::State,
+    pub integrations: crate::settings_integrations::State,
+    /// Community > Onboarding's questions, being written.
+    pub onboarding: Vec<crate::settings_onboarding::Draft>,
+    /// The server's channels, for choosing one (Integrations' webhooks).
+    pub channels: Vec<(i64, String)>,
     /// Account: the current password, the new one, and the new one again.
     pub passwords: [Entity<InputState>; 3],
     pub busy: bool,
@@ -84,11 +140,18 @@ impl Settings {
             let value = value.to_owned();
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).default_value(value))
         };
-        let (name, handle, title) = (
+        let (name, handle, title, emoji_name, sticker_name, server_name, role_name) = (
             input(&me.name, String::new()),
             input(&me.handle, String::new()),
             input(&me.title, tr!("A few words about you")),
+            input("", tr!("party_parrot")),
+            input("", tr!("Big wave")),
+            input(&server_label, String::new()),
+            input("", String::new()),
         );
+        let pronouns = input(&me.pronouns, tr!("they/them"));
+        let bio = input(&me.bio, tr!("A little about you"));
+        let accent = me.accent_color;
         let passwords = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx).masked(true)));
         let focus = cx.focus_handle();
         focus.focus(window, cx);
@@ -101,7 +164,26 @@ impl Settings {
             name,
             handle,
             title,
+            pronouns,
+            bio,
+            accent,
             devices: None,
+            emoji: None,
+            emoji_name,
+            stickers: None,
+            sticker_name,
+            server_name,
+            roles: None,
+            role_open: None,
+            role_tab: Default::default(),
+            role_name,
+            people: Vec::new(),
+            can_roles: false,
+            moderation: Default::default(),
+            community: Default::default(),
+            integrations: Default::default(),
+            onboarding: Vec::new(),
+            channels: Vec::new(),
             passwords,
             busy: false,
             error: None,
@@ -122,7 +204,41 @@ impl Settings {
         if section == Section::Devices {
             self.load_devices(cx);
         }
+        if section == Section::Emoji {
+            self.load_pictures(crate::settings_pictures::Kind::Emoji, cx);
+        }
+        if section == Section::Stickers {
+            self.load_pictures(crate::settings_pictures::Kind::Sticker, cx);
+        }
+        if section == Section::Roles || section == Section::Members {
+            self.load_roles(cx);
+        }
+        if section == Section::Bans {
+            self.load_bans(cx);
+        }
+        if section == Section::AuditLog {
+            self.load_audit(false, cx);
+        }
         cx.notify();
+    }
+
+    /// A section, with what it needs the window for: its fields.
+    pub fn open_section(&mut self, section: Section, window: &mut Window, cx: &mut Context<Self>) {
+        self.show(section, cx);
+        if section == Section::Community {
+            self.load_roles(cx);
+        }
+        if matches!(section, Section::AutoMod | Section::Community | Section::Invites) {
+            self.load_community(window, cx);
+        }
+        if section == Section::Integrations {
+            self.load_integrations(self.channels.clone(), window, cx);
+        }
+        if section == Section::Members && self.moderation.search.is_none() {
+            let search = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("Search members")));
+            cx.observe(&search, |_, _, cx| cx.notify()).detach();
+            self.moderation.search = Some(search);
+        }
     }
 
     pub fn close(&mut self, cx: &mut Context<Self>) {
@@ -131,8 +247,66 @@ impl Settings {
 
     pub fn save_profile(&mut self, cx: &mut Context<Self>) {
         let text = |input: &Entity<InputState>| input.read(cx).value().trim().to_owned();
-        let body = json!({"name": text(&self.name), "handle": text(&self.handle), "title": text(&self.title)});
+        let body = json!({
+            "name": text(&self.name),
+            "handle": text(&self.handle),
+            "title": text(&self.title),
+            "pronouns": text(&self.pronouns),
+            "bio": text(&self.bio),
+            "accent_color": self.accent,
+        });
         self.patch(body, cx);
+    }
+
+    /// Your picture, or with `banner` your profile's banner: chosen from the
+    /// files on this computer, then uploaded.
+    pub fn choose_picture(&mut self, banner: bool, cx: &mut Context<Self>) {
+        let options = PathPromptOptions { files: true, directories: false, multiple: false, prompt: None };
+        let chosen = cx.prompt_for_paths(options);
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(paths))) = chosen.await else { return };
+            let Some(path) = paths.into_iter().next() else { return };
+            let _ = this.update(cx, |this, cx| match std::fs::read(&path) {
+                Ok(bytes) => this.put_picture(banner, Some(bytes), cx),
+                Err(err) => {
+                    this.error = Some(err.to_string());
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    /// Uploads a new picture or banner, or with None removes it.
+    pub fn put_picture(&mut self, banner: bool, image: Option<Vec<u8>>, cx: &mut Context<Self>) {
+        if self.busy {
+            return;
+        }
+        (self.busy, self.error) = (true, None);
+        cx.notify();
+        let client = self.client.clone();
+        cx.spawn(async move |this, cx| {
+            let reply = io(async move {
+                if banner {
+                    flaq_core::uploads::set_banner(&client, image).await
+                } else {
+                    flaq_core::uploads::set_avatar(&client, image).await
+                }
+            })
+            .await;
+            let _ = this.update(cx, |this, cx| {
+                this.busy = false;
+                match reply {
+                    Ok(user) => {
+                        this.me = user.clone();
+                        cx.emit(SettingsEvent::Saved(Box::new(user)));
+                    }
+                    Err(err) => this.error = Some(err.message),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// "all", "mentions" or "none", for this server.
@@ -141,7 +315,7 @@ impl Settings {
         self.patch(json!({"notify": level}), cx);
     }
 
-    fn patch(&mut self, body: Value, cx: &mut Context<Self>) {
+    pub fn patch(&mut self, body: Value, cx: &mut Context<Self>) {
         if self.busy {
             return;
         }

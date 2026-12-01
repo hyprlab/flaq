@@ -1,0 +1,9 @@
+{# The server's face and name over a page about it (site/): set tag to the
+   line under the name. #}
+<div class="auth-mark">
+  <span class="site-face">
+    {%- if server.icon_url %}<img src="{{ server.icon_url }}" alt="">{% else %}{{ server.name[:1]|upper }}{% endif -%}
+  </span>
+  <h1 class="wordmark">{{ server.name }}</h1>
+  <p class="auth-tag">{{ tag }}</p>
+</div>

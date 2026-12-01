@@ -78,14 +78,14 @@ def run_once(app: Flask) -> None:
 
 
 def _work() -> int:
-    """Clear statuses whose time is up, and remove uploads never sent.
+    """Clear statuses whose time is up, archive quiet threads, and remove uploads never sent.
     Returns the number of rows it changed, for the log."""
     from datetime import timedelta
 
-    from . import people_status, storage
+    from . import people_status, scheduled, storage, threads
     from .models import File, utcnow
 
-    touched = people_status.expire_statuses()
+    touched = people_status.expire_statuses() + threads.archive_quiet() + scheduled.start_due()
     abandoned = File.query.filter(File.message_id.is_(None), File.created_at < utcnow() - timedelta(days=1))
     keys = []
     for f in abandoned.limit(500).all():

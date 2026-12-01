@@ -44,6 +44,8 @@ fn main() {
         &Person { id: &bid, public_key: &bpk, signing_key: &bsk },
     )
     .unwrap();
+    let said = json!({"webhook": {"id": 4, "name": "CI"}, "content": TEXT, "embeds": []});
+    let hook = flaq_core::webhook::seal(&said, CONV, 9, &[(BOB, 1, &bpk)]).unwrap();
     let out = json!({
         "auth": auth,
         "alice": {"public_key": apk, "signing_key": ask},
@@ -57,6 +59,8 @@ fn main() {
         "files": files,
         "safety": safety,
         "servers": seal_servers(&derive_all("correct horse battery staple", &salt, 1000).listk, &aid, SERVERS),
+        "note": bob.seal_note(ALICE, "Met at the café; prefers mornings"),
+        "webhook": {"sealed": hook.0, "key": hook.1[0].1},
     });
     println!("{}", serde_json::to_string_pretty(&out).unwrap());
 }

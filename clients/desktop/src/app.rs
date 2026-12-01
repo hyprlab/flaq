@@ -7,7 +7,7 @@ use flaq_core::models::ServerInfo;
 use flaq_core::session::{Saved, Session, restore};
 use flaq_core::vault::{self, Accounts};
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, App, Context, Div, Entity, FocusHandle, FontWeight, Window, div, px};
+use gpui_kit::{AnyElement, App, Context, Div, Entity, FocusHandle, FontWeight, Window, div};
 
 use crate::app_settings::AppSection;
 use crate::chrome::{WindowBar, inner_radius, radius};
@@ -16,6 +16,7 @@ use crate::servers::{Entry, label};
 use crate::sign_in::{Cancelled, SignIn, SignedIn};
 use crate::ui::ghost;
 use crate::workspace::{HomeKey, SignedOut, Workspace, start};
+use crate::zoom::px;
 
 pub enum State {
     Opening,
@@ -25,6 +26,13 @@ pub enum State {
     /// It couldn't be reached, or answered with an error.
     Failed(String),
 }
+
+/// Every server's workspace that is open, for what spans servers: mutual
+/// servers on a profile, a friend or block made on each.
+#[derive(Default)]
+pub struct Signed(pub Vec<gpui_kit::WeakEntity<crate::workspace::Workspace>>);
+
+impl gpui_kit::Global for Signed {}
 
 pub struct Account {
     pub server: String,
@@ -72,6 +80,16 @@ pub struct FlaqApp {
     pub welcome_step: crate::welcome::WelcomeStep,
     /// A server found from an invite, to join once a Flaq account is made.
     pub pending_join: Option<String>,
+    /// Home, from the rail's mark: direct messages and friends from every server.
+    pub home_open: bool,
+    /// A server's menu on the rail, from a right click: which, and where.
+    pub rail_menu: Option<(usize, gpui_kit::Point<gpui_kit::Pixels>)>,
+    /// A folder's menu on the rail: which, where, and its name being typed.
+    /// App settings > Keybinds: the action whose new key is awaited.
+    pub capturing: Option<&'static str>,
+    /// The tray icon, where the desktop shows one (tray.rs).
+    pub tray: Option<crate::tray::Tray>,
+    pub folder_menu: Option<(usize, gpui_kit::Point<gpui_kit::Pixels>, Entity<gpui_kit::component::input::InputState>)>,
 }
 
 fn notice(p: &Palette, text: String) -> Div {
@@ -93,6 +111,8 @@ impl FlaqApp {
         let vault = vault::load();
         let theme = if vault.theme.is_empty() { "system" } else { vault.theme.as_str() };
         crate::palette::set_preference(theme, window, cx);
+        cx.set_global(crate::embeds_ui::LinkPreviews(!vault.link_previews_off));
+        crate::prefs::set(vault.prefs.clone(), cx);
         let settings_focus = cx.focus_handle();
         let connect_input =
             cx.new(|cx| gpui_kit::component::input::InputState::new(window, cx).placeholder("connect.example.com"));
@@ -121,6 +141,11 @@ impl FlaqApp {
             home_join,
             welcome_step: Default::default(),
             pending_join: None,
+            home_open: false,
+            rail_menu: None,
+            folder_menu: None,
+            capturing: None,
+            tray: None,
         };
         for saved in this.vault.sessions.clone() {
             this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
@@ -136,6 +161,7 @@ impl FlaqApp {
             this.refresh_home(window, cx);
         }
         this.keep_renewing(window, cx);
+        this.start_tray(window, cx);
         this.open_notified(window, cx);
         this
     }
@@ -310,7 +336,7 @@ impl FlaqApp {
         let Some(account) = self.accounts.get(ix) else { return };
         self.vault.active = Some(account.server.clone());
         self.save();
-        (self.active, self.adding) = (ix, None);
+        (self.active, self.adding, self.home_open) = (ix, None, false);
         cx.notify();
     }
 
@@ -348,6 +374,9 @@ impl FlaqApp {
         let Some(account) = self.accounts.get(self.active) else {
             return (self.home_pane(p, cx).unwrap_or_else(|| self.welcome(p, cx)), true);
         };
+        if self.home_open {
+            return (self.home_page(p, cx), true);
+        }
         match &account.state {
             State::Ready(ws) => (ws.clone().into_any_element(), false),
             State::SignIn(view) => (view.clone().into_any_element(), true),
@@ -371,6 +400,11 @@ impl Render for FlaqApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let p = palette(cx);
         let corner = radius(window);
+        let open = self.accounts.iter().filter_map(|a| match &a.state {
+            State::Ready(ws) => Some(ws.downgrade()),
+            _ => None,
+        });
+        cx.set_global(Signed(open.collect()));
         let (main, framed) = self.main(&p, cx);
         let bar = WindowBar::new().h(px(46.)).pr(px(6.));
         let main = div()
@@ -391,11 +425,17 @@ impl Render for FlaqApp {
             .text_color(p.ink)
             .bg(p.bg)
             .rounded(corner)
+            .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, _, cx| {
+                if this.capture_key(ev, cx) {
+                    cx.stop_propagation();
+                }
+            }))
             .when(corner > px(0.), |d| d.border_1().border_color(p.line_strong))
             .when(!self.accounts.is_empty() || self.vault.home.is_some(), |d| {
                 d.child(self.rail(inner_radius(window), cx))
             })
             .child(main)
+            .children(self.render_rail_menu(window, cx))
             .children(self.render_app_settings(window, cx))
             .children(self.home_settings.as_ref().map(|(view, _)| view.clone()))
     }

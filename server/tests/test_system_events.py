@@ -43,9 +43,9 @@ def events(person, conv_id):
 
 
 def test_the_apps_get_each_event_and_its_english_line(ada, grace):
-    conv = ada.channel("lunch")
+    conv = ada.channel("lunch", private=True)
     url = f"/conversations/{conv['id']}"
-    grace.ok("POST", url + "/join")
+    ada.ok("POST", url + "/members", {"user_ids": [grace.id]})
     ada.ok("PATCH", url, {"name": "brunch"})
     ada.ok("PATCH", url, {"topic": "Sundays"})
     assert events(ada, conv["id"]) == [

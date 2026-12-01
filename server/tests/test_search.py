@@ -8,7 +8,7 @@ import pytest
 
 from flaq.models import Message, db, utcnow
 
-MODS = ("from", "in", "has", "before", "after", "on")
+MODS = ("from", "mentions", "in", "has", "pinned", "before", "after", "during", "on")
 
 
 def hold_all(person) -> None:
@@ -184,18 +184,21 @@ def test_only_what_the_person_may_read_whatever_hashes_are_sent(ada, people):
     ada.send(public, "launch codes public")
     ada.send(dm(ada, grace), "launch codes private")
     assert len(texts(ada, "launch")) == 3
-    assert sorted(texts(grace, "launch")) == ["launch codes private", "launch codes secret"]
-    # Alan holds none of these keys; Ada's hashes, sent as his, find only
-    # the public channel he may read without joining.
+    assert sorted(texts(grace, "launch")) == [
+        "launch codes private",
+        "launch codes public",
+        "launch codes secret",
+    ]
+    # Alan may see only the public channel, which he is in like everyone;
+    # Ada's hashes, sent as his, find nothing more than his own do.
     hold_all(ada)
     stolen = body(ada, "launch")
     found = alan.ok("POST", "/api/v1/search", stolen)
     assert [m["conversation_id"] for m in found["messages"]] == [public]
-    assert [c["membership"] for c in found["conversations"]] == [None]
     assert alan.ok("POST", "/api/v1/search", dict(stolen, q="in:#secret"))["messages"] == []
-    assert texts(alan, "launch") == []  # with his own keys, nothing
+    assert texts(alan, "launch") == ["launch codes public"]
     listed = alan.ok("POST", "/api/v1/search", {"q": f"from:<@{ada.id}>"})["messages"]
-    assert {m["conversation_id"] for m in listed} == {public}  # locked to him, but his to see
+    assert {m["conversation_id"] for m in listed} == {public}
 
 
 def test_a_newcomer_finds_history_once_a_member_shares_keys(ada, people):
@@ -228,6 +231,39 @@ def test_paging(ada):
     second = find(ada, "update", page=1)
     assert len(second["messages"]) == 5 and not second["more"]
     assert not {m["id"] for m in first["messages"]} & {m["id"] for m in second["messages"]}
+
+
+def test_oldest_first_and_the_total(ada):
+    gen = conv_id(ada)
+    for n in range(3):
+        ada.send(gen, f"tally {n}")
+    found = find(ada, "tally", sort="oldest")
+    assert [ada.text(m) for m in found["messages"]] == ["tally 0", "tally 1", "tally 2"]
+    assert found["total"] == 3
+
+
+def test_mentions_pinned_and_more_kinds(ada, people):
+    grace = people("grace@example.com", "Grace")
+    gen = conv_id(ada)
+    handle = ada.user(grace.id)["handle"]
+    url = f"/api/v1/conversations/{gen}/messages"
+    ada.send(gen, f"memo for <@{grace.id}>")
+    ada.send(gen, "memo for no one")
+    pinned = ada.send(gen, "memo pinned")
+    ada.ok("POST", f"/api/v1/messages/{pinned['id']}/pin")
+    clip = ada.upload(b"frames", "clip.mp4", "video/mp4", kind="video")
+    ada.send(gen, "memo with a clip", files=[clip])
+    preview = ada.upload(b"a page's picture", "preview.png", "image/png", kind="image")
+    ada.ok("POST", url, {**ada.sealed(gen, "memo with a preview"), "embed_file_ids": [preview["id"]]})
+    ada.ok("POST", url, {**ada.sealed(gen, "memo poll"), "poll": {"answers": 2, "hours": 1}})
+    assert texts(ada, f"memo mentions:@{handle}") == [f"memo for <@{grace.id}>"]
+    assert texts(ada, "memo pinned:true") == ["memo pinned"]
+    assert "memo pinned" not in texts(ada, "memo pinned:false")
+    assert texts(ada, "memo has:video") == ["memo with a clip"]
+    assert texts(ada, "memo has:embed") == ["memo with a preview"]
+    assert "memo with a preview" not in texts(ada, "memo has:file")
+    assert texts(ada, "memo has:poll") == ["memo poll"]
+    assert len(texts(ada, "memo during:today")) == 6
 
 
 def test_a_word_with_no_hashes_matches_nothing(ada):

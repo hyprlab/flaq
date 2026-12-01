@@ -4,7 +4,20 @@ in one answer (docs/API.md, "Starting up")."""
 from flask import Blueprint, current_app, jsonify
 from flask_login import current_user, login_required
 
-from . import conversations, emoji, instance, unreads
+from . import (
+    automod,
+    bots,
+    community,
+    conversations,
+    emoji,
+    gifs,
+    instance,
+    layout,
+    permissions,
+    roles,
+    stickers,
+    unreads,
+)
 from .commands import listed as listed_commands
 from .messages import saved_ids
 from .models import User, int_setting
@@ -19,13 +32,21 @@ def bootstrap() -> dict:
         "me": me_json(current_user),
         "users": [user_json(u) for u in User.query.order_by(User.id).all()],
         "conversations": conversations.mine_json(current_user.id),
+        "categories": layout.categories_json(),
+        "roles": roles.roles_json(),
+        "permissions": permissions.server(current_user),
         "presence": presence_map(),
         "saved_ids": saved_ids(current_user.id),
         "thread_unreads": unreads.thread_unreads(current_user.id),
         "custom_emoji": emoji.custom_emoji_json(),
+        "stickers": stickers.stickers_json(),
         "commands": listed_commands(),
         "limits": {"upload_mb": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"])},
         "server": instance.server_json(),
+        "features": {"gifs": gifs.on()},
+        "community": community.settings(),
+        "automod": automod.rules_json(),
+        "app_commands": bots.commands_json(),
     }
 
 

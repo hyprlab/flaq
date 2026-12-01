@@ -1,6 +1,6 @@
 //! Everything the app draws that isn't code: Inter (static weights made
-//! from Inter's variable font), Flaq's icons as SVG,
-//! and the app icon.
+//! from Inter's variable font), Flaq's icons as SVG, the app icon, and the
+//! emoji's pictures, served from their pack as emoji/NAME.webp (emoji.rs).
 
 use std::borrow::Cow;
 
@@ -12,10 +12,14 @@ use rust_embed::RustEmbed;
 #[include = "icons/*.svg"]
 #[include = "img/*.png"]
 #[include = "fonts/*.ttf"]
+#[include = "emoji.pack"]
 pub struct Assets;
 
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
+        if let Some(name) = path.strip_prefix("emoji/").and_then(|p| p.strip_suffix(".webp")) {
+            return Ok(crate::emoji::bytes(name).map(Cow::Owned));
+        }
         if let Some(file) = Self::get(path) {
             return Ok(Some(file.data));
         }

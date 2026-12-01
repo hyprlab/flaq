@@ -3,7 +3,7 @@
 
 use flaq_core::models::Device;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, Stateful, Window, div};
 
 use crate::dialog::keep_focus;
 use crate::palette::{Palette, palette};
@@ -12,13 +12,15 @@ use crate::settings::{ACCOUNT, HOME_ACCOUNT, Section, Settings};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::time;
 use crate::ui::{clickable, field, ghost, icon, label, primary_button, unbuilt};
+use crate::zoom::px;
 
 impl Settings {
     fn nav(&self, p: &Palette, section: Section, cx: &mut Context<Self>) -> Stateful<Div> {
         let (text, icon_name, built) = section.about();
         let row = nav_row(p, text, icon_name, self.section == section);
         if built {
-            clickable(row, p.hover).on_click(cx.listener(move |this, _, _, cx| this.show(section, cx)))
+            clickable(row, p.hover)
+                .on_click(cx.listener(move |this, _, window, cx| this.open_section(section, window, cx)))
         } else {
             unbuilt(row)
         }
@@ -33,45 +35,34 @@ impl Settings {
             .child(div().px(px(10.)).pb(px(4.)).child(label(p, tr!("Your account"))))
             .children(ACCOUNT.map(|s| self.nav(p, s, cx)))
             .child(div().px(px(10.)).pt(px(16.)).pb(px(4.)).child(label(p, tr!("This server"))))
+            .when(self.me.is_admin, |d| d.child(self.nav(p, Section::Overview, cx)))
+            .when(self.can_roles, |d| d.child(self.nav(p, Section::Roles, cx)))
             .child(self.nav(p, Section::Emoji, cx))
-    }
-
-    fn profile(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let saving = if self.busy { tr!("Saving…") } else { tr!("Save changes") };
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(16.))
-            .max_w(px(460.))
-            .child(field(p, tr!("Full name"), &self.name))
-            .child(field(p, tr!("Username"), &self.handle))
-            .child(field(p, tr!("Title"), &self.title))
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(6.))
-                    .child(label(p, if self.me.home.is_some() { tr!("Account") } else { tr!("Email") }))
-                    .child(div().text_size(px(15.)).child(self.sign_in_name()))
-                    .child(hint(p, self.sign_in_hint())),
-            )
-            .child(
-                div().flex().child(
-                    primary_button(p, "profile-save", saving, self.busy)
-                        .on_click(cx.listener(|this, _, _, cx| this.save_profile(cx))),
-                ),
-            )
+            .child(self.nav(p, Section::Stickers, cx))
+            .when(self.may("kick_members") || self.may("ban_members") || self.may("moderate_members"), |d| {
+                d.child(self.nav(p, Section::Members, cx))
+            })
+            .when(self.may("ban_members"), |d| d.child(self.nav(p, Section::Bans, cx)))
+            .when(self.may("view_audit_log"), |d| d.child(self.nav(p, Section::AuditLog, cx)))
+            .when(self.may("manage_server"), |d| {
+                d.child(self.nav(p, Section::AutoMod, cx)).child(self.nav(p, Section::Community, cx))
+            })
+            .when(self.may("create_invite"), |d| d.child(self.nav(p, Section::Invites, cx)))
+            .when(self.may("manage_server"), |d| d.child(self.nav(p, Section::Integrations, cx)))
     }
 
     /// The email address, or for an account from another home its handle.
-    fn sign_in_name(&self) -> String {
+    pub(crate) fn sign_in_name(&self) -> String {
+        if crate::prefs::streamer() {
+            return tr!("Hidden in streamer mode");
+        }
         match (&self.me.home, &self.me.home_name) {
             (Some(home), Some(name)) => format!("@{name}@{home}"),
             _ => self.me.email.clone().unwrap_or_default(),
         }
     }
 
-    fn sign_in_hint(&self) -> String {
+    pub(crate) fn sign_in_hint(&self) -> String {
         match &self.me.home {
             Some(home) => tr!("Your account lives at {home}, where you sign in.", home = home),
             None => tr!("You sign in with it. It cannot be changed here."),
@@ -187,6 +178,7 @@ impl Settings {
                     "A conversation's own setting, where one is set, wins over this. Pausing notifications from the menu under your name stops them all for a while."
                 ),
             ))
+            .child(self.suppressions(p, cx))
     }
 
     /// `can_sign_out`: the server marks this app's own row, so it can be left out.
@@ -255,7 +247,19 @@ impl Settings {
             Section::Devices => self.devices(p, cx),
             Section::Account => self.account(p, cx),
             Section::Notifications => self.notifications(p, cx),
-            _ => self.profile(p, cx),
+            Section::Privacy => self.privacy(p, cx),
+            Section::Emoji => self.pictures_pane(p, crate::settings_pictures::Kind::Emoji, cx),
+            Section::Stickers => self.pictures_pane(p, crate::settings_pictures::Kind::Sticker, cx),
+            Section::Overview => self.server_pane(p, cx),
+            Section::Roles => self.roles_pane(p, cx),
+            Section::Members => self.members_pane(p, cx),
+            Section::Bans => self.bans_pane(p, cx),
+            Section::AuditLog => self.audit_pane(p, cx),
+            Section::AutoMod => self.automod_pane(p, cx),
+            Section::Community => self.community_pane(p, cx),
+            Section::Invites => self.invites_pane(p, cx),
+            Section::Integrations => self.integrations_pane(p, cx),
+            Section::Profile => self.profile(p, cx),
         }
     }
 }

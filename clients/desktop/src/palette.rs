@@ -2,6 +2,7 @@
 //! global the views read, and pushed into the component library's theme so
 //! its inputs match.
 
+use crate::zoom::px;
 use gpui_kit::component::theme::Theme;
 use gpui_kit::{App, Global, Hsla, Rgba, Window, WindowAppearance, rgb, rgba};
 
@@ -12,6 +13,9 @@ pub struct Palette {
     pub accent_ink: Hsla,
     pub mention_ink: Hsla,
     pub online: Hsla,
+    pub idle: Hsla,
+    pub dnd: Hsla,
+    pub offline: Hsla,
     pub danger: Hsla,
     pub bg: Hsla,
     pub panel: Hsla,
@@ -48,6 +52,9 @@ pub const LIGHT: fn() -> Palette = || Palette {
     accent_ink: c(0xFFFFFF),
     mention_ink: c(0x4B33D6),
     online: c(0x1FA463),
+    idle: c(0xD9900B),
+    dnd: c(0xD83A3F),
+    offline: c(0x8A8A8A),
     danger: c(0xAC362E),
     bg: c(0xF6F6F6),
     panel: c(0xEFEFEF),
@@ -71,6 +78,9 @@ pub const DARK: fn() -> Palette = || Palette {
     accent: c(0x9D84F5),
     mention_ink: c(0x9D84F5),
     online: c(0x3DD68C),
+    idle: c(0xF0B232),
+    dnd: c(0xF0565A),
+    offline: c(0x8A8A8A),
     danger: c(0xEC7A70),
     bg: c(0x202020),
     panel: c(0x1A1A1A),
@@ -119,11 +129,11 @@ pub fn apply(window: &mut Window, cx: &mut App) {
     Theme::change(mode, None, cx);
     Theme::update(cx, |t| {
         t.font_family = "Inter".into();
-        t.font_size = gpui_kit::px(15.);
-        t.radius = gpui_kit::px(10.);
+        t.font_size = px(15.);
+        t.radius = px(10.);
         // The app draws the window's surface and outline itself (chrome.rs),
         // so the corners can stay round whenever the window is not maximized.
-        t.window_radius = gpui_kit::px(crate::chrome::RADIUS);
+        t.window_radius = px(crate::chrome::RADIUS);
         t.colors.window_border = gpui_kit::transparent_black();
         t.colors.background = gpui_kit::transparent_black();
         t.colors.foreground = p.ink;

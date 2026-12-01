@@ -12,9 +12,7 @@ use flaq_core::members::{self, Member};
 use flaq_core::models::{Conversation, User};
 use gpui_kit::component::input::{InputEvent, InputState};
 use gpui_kit::prelude::*;
-use gpui_kit::{
-    AppContext, Context, Div, EventEmitter, FocusHandle, FontWeight, Stateful, Subscription, Window, div, px,
-};
+use gpui_kit::{AppContext, Context, Div, EventEmitter, FocusHandle, FontWeight, Stateful, Subscription, Window, div};
 
 use crate::dialog::{DialogEvent, closer, frame, keep_focus};
 use crate::io::io;
@@ -22,6 +20,7 @@ use crate::palette::{Palette, palette};
 use crate::security_dialog::SecurityCode;
 use crate::ui::{avatar, clickable, field, icon};
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// How many people the add field offers at once.
 const OFFERED: usize = 6;
@@ -237,7 +236,7 @@ impl Members {
             .py(px(7.))
             .rounded(px(10.))
             .on_click(cx.listener(move |this, _, window, cx| this.change(id, true, window, cx)))
-            .child(avatar(Some(u), id, 28.))
+            .child(avatar(Some(u), id, 28., cx))
             .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).child(u.display_name.clone()))
             .child(div().text_size(px(13.)).text_color(p.muted).child(format!("@{}", u.handle)))
             .child(div().ml_auto().child(icon("plus", 16., p.muted)))
@@ -276,7 +275,7 @@ impl Members {
             .gap(px(10.))
             .px(px(10.))
             .py(px(6.))
-            .child(avatar(Some(&m.user), id, 30.))
+            .child(avatar(Some(&m.user), id, 30., cx))
             .child(
                 div()
                     .flex()

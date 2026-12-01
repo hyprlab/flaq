@@ -92,6 +92,7 @@ def test_nothing_about_a_name_reaches_the_server(app, ada):
         "kind",
         "storage_key",
         "created_at",
+        "embed",
     }
     files_dir = Path(app.config["FILES_DIR"])
     assert not any("merger" in p.name for p in files_dir.rglob("*"))

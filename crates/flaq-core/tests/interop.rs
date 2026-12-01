@@ -20,6 +20,7 @@ const CONV: i64 = 3;
 const EPOCH: i64 = 2;
 const ALICE: i64 = 1;
 const BOB: i64 = 2;
+const NOTE: &str = "Met at the café; prefers mornings";
 
 fn vectors() -> Value {
     serde_json::from_str(include_str!("vectors.json")).expect("vectors.json is JSON")
@@ -83,6 +84,14 @@ fn opens_everything_the_reference_sealed() {
     let listk = derive_all(PASSWORD, &salt(), ITERATIONS).listk;
     let list = open_servers(&listk, &a.0, s(&v, &["servers"])).expect("the server list opens");
     assert_eq!(list, br#"[{"id":"q3k7m2","address":"https://chat.example"}]"#);
+
+    assert_eq!(bob.open_note(ALICE, s(&v, &["note"])).expect("the note opens"), NOTE);
+    assert!(bob.open_note(BOB, s(&v, &["note"])).is_err(), "a note is about one person");
+
+    let sealed = serde_json::from_value(v["webhook"]["sealed"].clone()).unwrap();
+    let key = serde_json::from_value(v["webhook"]["key"].clone()).unwrap();
+    let said = flaq_core::webhook::open(&sealed, &key, CONV, 9, BOB, &bob).expect("the webhook's message opens");
+    assert_eq!(said, serde_json::json!({"webhook": {"id": 4, "name": "CI"}, "content": TEXT, "embeds": []}));
 }
 
 #[test]

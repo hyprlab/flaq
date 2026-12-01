@@ -23,15 +23,28 @@ pub struct User {
     pub handle: String,
     pub name: String,
     pub display_name: String,
+    /// Shown in place of the name on this server; empty for none.
+    pub nickname: String,
     pub title: String,
     pub is_admin: bool,
+    pub is_bot: bool,
     pub is_active: bool,
+    /// The roles they hold (docs/API.md#roles).
+    pub role_ids: Vec<i64>,
     /// At a Connect that is a home: whether the email address is confirmed,
     /// which joining servers waits for. A server doesn't say.
     pub confirmed: Option<bool>,
     pub avatar_url: Option<String>,
     pub status: Status,
     pub away: bool,
+    /// Their profile beside the name (docs/API.md#users).
+    pub pronouns: String,
+    pub bio: String,
+    pub accent_color: Option<i64>,
+    pub banner_url: Option<String>,
+    pub joined_at: Option<String>,
+    /// Timed out until then: can read, not post (docs/API.md#moderation).
+    pub timeout_until: Option<String>,
     pub dnd_until: Option<String>,
     pub timezone: String,
     pub public_key: Option<String>,
@@ -45,11 +58,22 @@ pub struct User {
     pub home_name: Option<String>,
     // Me only.
     pub email: Option<String>,
+    /// What you chose to show as: online, idle, dnd or invisible.
+    pub presence: Option<String>,
     pub theme: Option<String>,
     pub enter_sends: Option<bool>,
     pub compact: Option<bool>,
     /// Which messages notify: "all", "mentions" or "none".
     pub notify: Option<String>,
+    /// Whether @everyone and @here, and role mentions, call on you.
+    pub suppress_everyone: Option<bool>,
+    pub suppress_roles: Option<bool>,
+    /// Privacy: new direct messages from anyone here, and friend requests.
+    pub allow_dms: Option<bool>,
+    pub allow_friend_requests: Option<bool>,
+    /// The server's rules accepted, and onboarding answered.
+    pub rules_accepted: Option<bool>,
+    pub onboarded: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -59,6 +83,8 @@ pub struct Membership {
     pub last_read_id: Option<i64>,
     pub notify: String,
     pub muted: bool,
+    /// A mute for a while ends then; none while muted until unmuted.
+    pub muted_until: Option<String>,
     pub starred: bool,
     pub hidden: bool,
 }
@@ -83,6 +109,56 @@ pub struct Conversation {
     pub membership: Option<Membership>,
     pub current_epoch: i64,
     pub needs_rotation: bool,
+    /// Channels: their category, their place in it, and what they are for
+    /// ("text", "announcement", "forum" or "media"; empty from an older server).
+    pub category_id: Option<i64>,
+    pub position: i64,
+    /// Seconds each person waits between messages; 0 for none.
+    pub slowmode: i64,
+    pub channel_type: String,
+    /// A forum's tags.
+    pub forum_tags: Vec<ForumTag>,
+    /// What you may do in it, as bits (docs/API.md#roles); none from a
+    /// server older than roles.
+    pub permissions: Option<i64>,
+    pub overwrites: Vec<Overwrite>,
+}
+
+/// A role (docs/API.md#roles).
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Role {
+    pub id: i64,
+    pub name: String,
+    /// 0xRRGGBB; 0 for none.
+    pub color: i64,
+    pub position: i64,
+    pub hoist: bool,
+    pub mentionable: bool,
+    pub permissions: i64,
+    /// @everyone, which everyone holds.
+    pub everyone: bool,
+}
+
+/// What a category or channel allows and denies a role, or one person.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Overwrite {
+    pub role_id: Option<i64>,
+    pub user_id: Option<i64>,
+    pub allow: i64,
+    pub deny: i64,
+}
+
+/// A named group of channels in the sidebar.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Category {
+    pub id: i64,
+    pub name: String,
+    pub position: i64,
+    /// What it allows and denies roles and people, for its channels.
+    pub overwrites: Vec<Overwrite>,
 }
 
 impl User {
@@ -96,6 +172,11 @@ impl User {
 impl Conversation {
     pub fn is_channel(&self) -> bool {
         self.kind == "channel" || self.kind == "private"
+    }
+
+    /// What the channel is for: "text" unless the server says otherwise.
+    pub fn channel_type(&self) -> &str {
+        if self.channel_type.is_empty() { "text" } else { &self.channel_type }
     }
 }
 
@@ -121,6 +202,18 @@ pub struct FileEntry {
     pub height: Option<i64>,
     /// A small preview, a `data:` URL (WebP or JPEG).
     pub thumb: Option<String>,
+    /// Hidden until clicked, as Discord's spoiler attachments are.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spoiler: bool,
+    /// What a picture shows, for those who can't see it (alt text).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub alt: String,
+    /// A sound's or video's length in seconds, and a sound's loudness as
+    /// 64 bytes (base64), for its waveform before it is downloaded.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub duration: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub waveform: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -140,12 +233,26 @@ pub struct Message {
     pub user_id: Option<i64>,
     pub thread_id: Option<i64>,
     pub broadcast: bool,
+    /// The message an inline reply answers.
+    pub reply_to: Option<i64>,
     pub kind: String,
     pub cipher: Option<Cipher>,
     /// A system line in English, for a line from before `event`.
     pub text: String,
     /// What a system line says happened, for the app to word.
     pub event: Option<Event>,
+    /// A webhook's message: {webhook: {id, name}, sealed} as the server
+    /// sealed it, {webhook} once a member's app sealed it again, or from
+    /// before sealing, in plain: {webhook, content, embeds}.
+    pub webhook: Option<Value>,
+    /// This reader's wrapped key to a webhook's message the server sealed.
+    pub webhook_key: Option<crate::webhook::WrappedKey>,
+    /// Seen only by this person and its author (a bot's ephemeral reply).
+    pub visible_to: Option<i64>,
+    /// Its link previews, sealed apart after it was sent.
+    pub embed_cipher: Option<Cipher>,
+    /// A webhook's message: the member whose app sealed it.
+    pub sealed_by: Option<i64>,
     pub mention_all: Option<String>,
     pub mentions: Vec<i64>,
     pub created_at: String,
@@ -157,6 +264,50 @@ pub struct Message {
     pub pinned: bool,
     pub reactions: Vec<Reaction>,
     pub files: Vec<FileInfo>,
+    /// A message that can start a thread: that thread; none for a reply.
+    pub thread: Option<ThreadInfo>,
+    /// Its poll's shape and votes; the words are in the cipher.
+    pub poll: Option<PollInfo>,
+}
+
+/// A poll as the server keeps it (docs/API.md#messages).
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct PollInfo {
+    pub answers: i64,
+    pub multi: bool,
+    pub ends_at: Option<String>,
+    pub ended: bool,
+    pub votes: Vec<Vote>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct Vote {
+    pub user_id: i64,
+    pub answer: i64,
+}
+
+/// A thread as Discord has them (docs/API.md#messages): its name, sealed by
+/// whoever gave it (`by`), whether it is archived and after how many quiet
+/// minutes it archives itself, and a forum post's tags.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct ThreadInfo {
+    pub name: Option<Cipher>,
+    pub by: Option<i64>,
+    pub archived: bool,
+    pub archive_after: i64,
+    pub tag_ids: Vec<i64>,
+}
+
+/// One of a forum's tags.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct ForumTag {
+    pub id: i64,
+    pub name: String,
+    pub emoji: String,
 }
 
 /// A channel event: `joined`, `left`, `removed`, `renamed` (with `name`),
@@ -175,6 +326,31 @@ pub struct Event {
 #[serde(default)]
 pub struct Presence {
     pub active: Vec<i64>,
+    /// Everyone shown online, as "online", "idle" or "dnd", by id; none
+    /// from a server older than these.
+    pub status: HashMap<String, String>,
+}
+
+/// A sticker, sent on its own (docs/API.md#stickers).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Sticker {
+    pub id: i64,
+    pub name: String,
+    /// The picture, a path on the server.
+    pub url: String,
+    pub user_id: Option<i64>,
+}
+
+/// A custom emoji, `:name:` in text and reactions (docs/API.md#custom-emoji).
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
+#[serde(default)]
+pub struct CustomEmoji {
+    pub name: String,
+    /// The image, a path on the server.
+    pub url: String,
+    pub user_id: Option<i64>,
+    pub created_at: String,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -188,6 +364,23 @@ pub struct Bootstrap {
     pub saved_ids: Vec<i64>,
     pub thread_unreads: HashMap<String, i64>,
     pub limits: Value,
+    pub custom_emoji: Vec<CustomEmoji>,
+    pub stickers: Vec<Sticker>,
+    pub categories: Vec<Category>,
+    pub roles: Vec<Role>,
+    /// Your permissions on the server; none from a server older than roles.
+    pub permissions: Option<i64>,
+    pub features: Features,
+    pub community: crate::moderation::Community,
+    pub automod: Vec<crate::moderation::Rule>,
+    pub app_commands: Vec<crate::bots::AppCommand>,
+}
+
+/// What this server offers that it may not: GIF search (with a KLIPY key).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Features {
+    pub gifs: bool,
 }
 
 /// A thread (GET /api/v1/messages/<id>/replies).

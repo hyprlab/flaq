@@ -5,13 +5,14 @@
 
 use flaq_core::reach::{DEFAULT_CONNECT, check_connect};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, px};
+use gpui_kit::{Context, Div, FontWeight, div};
 
 use crate::app::FlaqApp;
 use crate::io::io;
 use crate::palette::Palette;
 use crate::settings_frame::hint;
 use crate::ui::{field, ghost, primary_button};
+use crate::zoom::px;
 
 impl FlaqApp {
     fn connect_row(&self, p: &Palette, ix: usize, host: &str, cx: &mut Context<Self>) -> Div {

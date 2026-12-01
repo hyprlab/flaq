@@ -1,5 +1,5 @@
 //! The files a message carries: a picture's preview (opened in the
-//! system's viewer on a click), and a card for any other file (saved to
+//! viewer on a click, viewer.rs), and a card for any other file (saved to
 //! Downloads on a click). Each is downloaded and opened with the key the
 //! message holds (flaq_core::uploads::download).
 
@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use flaq_core::models::FileEntry;
 use flaq_core::uploads::{download, kind_of};
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Div, FontWeight, ObjectFit, div, img, px};
+use gpui_kit::{App, Context, Div, FontWeight, ObjectFit, div, img};
 
 use crate::composer_files::size_text;
 use crate::io::io;
@@ -16,6 +16,7 @@ use crate::palette::Palette;
 use crate::timeline::Row;
 use crate::ui::icon;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// Opening for a look (a picture): the cache. Keeping: Downloads.
 #[derive(Clone, Copy)]
@@ -99,26 +100,71 @@ impl Workspace {
     }
 }
 
-fn picture(ws: &Workspace, row: &Row, f: &FileEntry) -> Option<Div> {
-    let image = row.thumbs.get(&f.id)?.clone();
+/// A label over a picture: SPOILER in its middle, ALT in its corner.
+fn badge(text: String) -> Div {
+    div()
+        .px(px(7.))
+        .py(px(2.))
+        .rounded(px(6.))
+        .bg(gpui_kit::hsla(0., 0., 0., 0.7))
+        .text_color(gpui_kit::white())
+        .text_size(px(11.5))
+        .font_weight(FontWeight::BOLD)
+        .child(text)
+}
+
+pub fn picture(ws: &Workspace, row: &Row, f: &FileEntry) -> Option<Div> {
+    let shown = row.thumbs.get(&f.id)?.clone();
+    let hidden = f.spoiler && !ws.revealed_files.contains(&f.id);
+    let image = if hidden { row.veils.get(&f.id).cloned() } else { Some(shown) };
     let (w, h) = (f.width.unwrap_or(400).max(1) as f32, f.height.unwrap_or(300).max(1) as f32);
     let scale = (360. / w).min(280. / h).min(1.);
-    let (weak, entry) = (ws.weak.clone(), f.clone());
-    Some(
-        div().child(
-            div()
-                .id(("picture", f.id as u64))
-                .w(px(w * scale))
-                .h(px(h * scale))
-                .rounded(px(10.))
-                .overflow_hidden()
-                .cursor_pointer()
-                .on_click(move |_, _, cx: &mut App| {
-                    let _ = weak.update(cx, |ws, cx| ws.fetch_file(entry.clone(), Fetch::View, cx));
-                })
-                .child(img(image).size_full().rounded(px(10.)).object_fit(ObjectFit::Cover)),
-        ),
-    )
+    let (weak, id, alt) = (ws.weak.clone(), f.id, f.alt.clone());
+    let face = div()
+        .id(("picture", f.id as u64))
+        .relative()
+        .w(px(w * scale))
+        .h(px(h * scale))
+        .rounded(px(10.))
+        .overflow_hidden()
+        .bg(gpui_kit::hsla(0., 0., 0.5, 0.3))
+        .cursor_pointer()
+        .on_click(move |_, window, cx: &mut App| {
+            let _ = weak.update(cx, |ws, cx| {
+                if hidden {
+                    ws.revealed_files.insert(id);
+                    cx.notify();
+                } else {
+                    ws.view_picture(id, window, cx);
+                }
+            });
+        })
+        .children(image.map(|i| img(i).size_full().rounded(px(10.)).object_fit(ObjectFit::Cover)))
+        .when(!hidden && crate::animated::moves(f), |d| {
+            // The id keeps which frame it's on between draws.
+            let playing = img(crate::animated::source(&ws.client, f))
+                .id(("playing", id as u64))
+                .size_full()
+                .object_fit(ObjectFit::Cover);
+            d.child(div().absolute().inset_0().rounded(px(10.)).overflow_hidden().child(playing))
+        })
+        .when(hidden, |d| {
+            d.child(div().absolute().inset_0().flex().items_center().justify_center().child(badge(tr!("SPOILER"))))
+        })
+        .when(!hidden && !alt.is_empty(), |d| {
+            d.child(
+                div()
+                    .id(("alt", id as u64))
+                    .absolute()
+                    .left(px(8.))
+                    .bottom(px(8.))
+                    .tooltip(move |window, cx| {
+                        gpui_kit::component::tooltip::Tooltip::new(alt.clone()).build(window, cx)
+                    })
+                    .child(badge(tr!("ALT"))),
+            )
+        });
+    Some(div().child(face))
 }
 
 fn card(ws: &Workspace, f: &FileEntry, p: &Palette) -> Div {
@@ -129,7 +175,13 @@ fn card(ws: &Workspace, f: &FileEntry, p: &Palette) -> Div {
         _ => "file",
     };
     let (weak, entry, hover) = (ws.weak.clone(), f.clone(), p.hover);
-    let tip = tr!("Save {name} to Downloads", name = f.name);
+    // A video plays in the computer's own player until the app plays one in place.
+    let video = glyph == "video";
+    let (tip, fetch) = if video {
+        (tr!("Play {name} in your video player", name = f.name), Fetch::View)
+    } else {
+        (tr!("Save {name} to Downloads", name = f.name), Fetch::Keep)
+    };
     div().child(
         div()
             .id(("file", f.id as u64))
@@ -147,7 +199,7 @@ fn card(ws: &Workspace, f: &FileEntry, p: &Palette) -> Div {
             .hover(move |s| s.bg(hover))
             .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(tip.clone()).build(window, cx))
             .on_click(move |_, _, cx: &mut App| {
-                let _ = weak.update(cx, |ws, cx| ws.fetch_file(entry.clone(), Fetch::Keep, cx));
+                let _ = weak.update(cx, |ws, cx| ws.fetch_file(entry.clone(), fetch, cx));
             })
             .child(
                 div()
@@ -168,7 +220,7 @@ fn card(ws: &Workspace, f: &FileEntry, p: &Palette) -> Div {
                     .child(div().text_size(px(14.)).font_weight(FontWeight::SEMIBOLD).truncate().child(f.name.clone()))
                     .child(div().text_size(px(12.5)).text_color(p.muted).child(size_text(f.size.max(0) as u64))),
             )
-            .child(div().ml_auto().child(icon("download", 17., p.muted))),
+            .child(div().ml_auto().child(icon(if video { "play" } else { "download" }, 17., p.muted))),
     )
 }
 
@@ -178,7 +230,13 @@ pub fn files(ws: &Workspace, row: &Row, p: &Palette) -> Option<Div> {
     if files.is_empty() {
         return None;
     }
-    let items = files.iter().map(|f| picture(ws, row, f).unwrap_or_else(|| card(ws, f, p)));
+    let items = files.iter().map(|f| {
+        picture(ws, row, f).unwrap_or_else(|| match kind_of(&f.mime) {
+            "audio" => ws.audio_card(f, p),
+            "video" if crate::video::plays(&f.mime) => ws.video_card(f, p),
+            _ => card(ws, f, p),
+        })
+    });
     Some(div().flex().flex_col().gap(px(6.)).mt(px(6.)).children(items))
 }
 

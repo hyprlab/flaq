@@ -3,9 +3,11 @@
  * list itself is admin-people.js, the invite links admin-invites.js. */
 import { addPerson, loadPeople } from "./admin-people.js";
 import "./admin-connect.js";
+import "./admin-gifs.js";
 import "./admin-homes.js";
 import "./admin-invites.js";
 import "./admin-mail.js";
+import "./admin-moderation.js";
 import "./admin-server.js";
 import "./turnstile.js";
 import { api } from "./api.js";

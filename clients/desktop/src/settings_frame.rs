@@ -4,12 +4,13 @@
 //! beside it, over everything it belongs to.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Div, FocusHandle, FontWeight, SharedString, Stateful, Window, div, px, relative};
+use gpui_kit::{App, Div, FocusHandle, FontWeight, SharedString, Stateful, Window, div, relative};
 
 use crate::dialog::{on_escape, scrim};
 use crate::palette::Palette;
 use crate::sidebar::iconbtn;
 use crate::ui::{clickable, icon};
+use crate::zoom::px;
 
 pub fn hint(p: &Palette, text: impl Into<SharedString>) -> Div {
     div().text_size(px(13.)).text_color(p.muted).child(text.into())

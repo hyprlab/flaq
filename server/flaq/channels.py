@@ -9,10 +9,11 @@ do in Slack, and every change is published to the people it concerns.
 import re
 
 from flask_login import current_user
+from sqlalchemy import func
 
-from . import epochs, events, messaging
+from . import events, messaging, permissions
 from .i18n import N_, _, ngettext
-from .models import Conversation, Membership, User, db, utcnow
+from .models import CHANNEL_TYPES, Category, Conversation, Membership, Overwrite, User, db, utcnow
 from .serialize import conversation_json
 from .validation import refuse
 
@@ -58,12 +59,33 @@ def conversation_event(conv: Conversation, user_ids=None, kind: str = "conversat
         events.to_user(m.user_id, {"type": kind, "conversation": data})
 
 
+def _placing(channel_type, category_id) -> tuple[str, int | None, int]:
+    """What a new channel is for, and its category and place at the end of it."""
+    if channel_type not in CHANNEL_TYPES:
+        refuse(_("That is not a kind of channel."))
+    if category_id is not None and (
+        type(category_id) is not int or db.session.get(Category, category_id) is None
+    ):
+        refuse(_("That category does not exist."), 404)
+    last = db.session.query(func.max(Conversation.position)).filter(Conversation.category_id == category_id)
+    return channel_type, category_id, (last.scalar() or 0) + 1
+
+
 def create_channel(
-    name: str, purpose: str = "", private: bool = False, default: bool = False
+    name: str,
+    purpose: str = "",
+    private: bool = False,
+    default: bool = False,
+    channel_type: str = "text",
+    category_id: int | None = None,
 ) -> Conversation:
     name = clean_name(name)
     _name_free(name)
+    channel_type, category_id, position = _placing(channel_type, category_id)
     conv = Conversation(
+        channel_type=channel_type,
+        category_id=category_id,
+        position=position,
         kind="private" if private else "channel",
         name=name,
         purpose=purpose.strip()[:250] if isinstance(purpose, str) else "",
@@ -74,26 +96,53 @@ def create_channel(
     db.session.flush()
     if conv.created_by:
         db.session.add(Membership(conversation_id=conv.id, user_id=conv.created_by, role="owner"))
+    _first_overwrites(conv, private)
     db.session.commit()
     if conv.created_by:
         conversation_event(conv, [conv.created_by], "conversation.added")
+    permissions.sync(conv_ids=[conv.id])
     return conv
 
 
+def _first_overwrites(conv: Conversation, private: bool) -> None:
+    """A private channel is hidden from @everyone but its maker; in an
+    announcement channel @everyone replies in threads but doesn't post."""
+    base = permissions.everyone().id
+    if private:
+        db.session.add(Overwrite(conversation_id=conv.id, role_id=base, allow=0, deny=permissions.VIEW))
+        if conv.created_by:
+            db.session.add(
+                Overwrite(conversation_id=conv.id, user_id=conv.created_by, allow=permissions.VIEW, deny=0)
+            )
+    if conv.channel_type == "announcement":
+        db.session.add(Overwrite(conversation_id=conv.id, role_id=base, allow=0, deny=permissions.SEND))
+
+
+def let_view(conv: Conversation, user_ids, allow: bool) -> None:
+    """A person's own overwrite on the channel, letting them view it or not."""
+    for uid in user_ids:
+        row = Overwrite.query.filter_by(conversation_id=conv.id, user_id=uid).first()
+        if row is None:
+            row = Overwrite(conversation_id=conv.id, user_id=uid, allow=0, deny=0)
+            db.session.add(row)
+        if allow:
+            row.allow, row.deny = row.allow | permissions.VIEW, row.deny & ~permissions.VIEW
+        else:
+            row.allow, row.deny = row.allow & ~permissions.VIEW, row.deny | permissions.VIEW
+
+
 def add_members(conv: Conversation, ids: list[int], announce: bool = True) -> list[int]:
-    """Add people who aren't in it yet. Returns who was added."""
+    """Lets people who can't see the channel yet see it, which makes them
+    members (permissions.sync). Returns who was added."""
     present = set(events.member_ids(conv.id))
     wanted = set(ids) - present
     users = User.query.filter(User.id.in_(wanted), User.is_active.is_(True)).all() if wanted else []
-    for u in users:
-        db.session.add(Membership(conversation_id=conv.id, user_id=u.id, last_read_id=conv.last_message_id))
+    let_view(conv, [u.id for u in users], True)
     db.session.commit()
-    added = [u.id for u in users]
+    permissions.sync(conv_ids=[conv.id], user_ids=[u.id for u in users])
+    added = sorted(set(events.member_ids(conv.id)) - present)
     if added:
-        conversation_event(conv, added, "conversation.added")
         conversation_event(conv, list(present))
-        # The members' apps share the conversation's keys with the newcomers.
-        epochs.needed([conv.id], present)
         if announce:
             for uid in added:
                 messaging.post_system(conv, uid, {"type": "joined"})
@@ -101,26 +150,35 @@ def add_members(conv: Conversation, ids: list[int], announce: bool = True) -> li
 
 
 def remove_member(conv: Conversation, user_id: int, by_self: bool = True) -> None:
+    """Leaving hides the channel from your sidebar: as in Discord, whoever
+    may see a channel is in it. Removing someone stops them seeing it, so
+    they leave it and its keys rotate (permissions.sync)."""
     mine = Membership.query.filter_by(conversation_id=conv.id, user_id=user_id).first()
     if mine is None:
         return
     if conv.is_default and by_self:
         refuse(_("Everyone is in #%(name)s. It cannot be left.") % {"name": conv.name})
-    db.session.delete(mine)
-    conv.needs_rotation = True  # what follows must be sealed under a key they don't hold
+    if by_self:
+        mine.hidden = True
+        db.session.commit()
+        conversation_event(conv, [user_id])
+        return
+    let_view(conv, [user_id], False)
     db.session.commit()
-    events.to_user(user_id, {"type": "conversation.removed", "conversation_id": conv.id})
-    messaging.post_system(conv, user_id, {"type": "left" if by_self else "removed"})
+    permissions.sync(conv_ids=[conv.id], user_ids=[user_id])
+    messaging.post_system(conv, user_id, {"type": "removed"})
     conversation_event(conv)
 
 
 def join_default_channels(user: User) -> None:
-    for conv in Conversation.query.filter_by(is_default=True, archived_at=None):
-        if Membership.query.filter_by(conversation_id=conv.id, user_id=user.id).first() is None:
-            db.session.add(
-                Membership(conversation_id=conv.id, user_id=user.id, last_read_id=conv.last_message_id)
-            )
-    db.session.commit()
+    """Someone new is in every channel they may see."""
+    permissions.sync(user_ids=[user.id])
+
+
+def _takes_dms_from(other: User, user_id: int) -> bool:
+    from .friends import kind_of
+
+    return other.allow_dms or kind_of(other.id, user_id) == "friend"
 
 
 def open_direct(people) -> Conversation:
@@ -141,6 +199,12 @@ def open_direct(people) -> Conversation:
         refuse(_("One of those people is not on this server anymore."), 404)
     key = ":".join(str(i) for i in ids)
     conv = Conversation.query.filter_by(dm_key=key).first()
+    if conv is None and len(ids) == 2:
+        from .friends import blocked_between
+
+        other = db.session.get(User, next(i for i in ids if i != current_user.id))
+        if blocked_between(*ids) or not _takes_dms_from(other, current_user.id):
+            refuse(_("You can't message this person."), 403)
     if conv is None:
         conv = Conversation(kind="dm" if len(ids) <= 2 else "group", dm_key=key, created_by=current_user.id)
         db.session.add(conv)
@@ -162,6 +226,9 @@ def rename(conv: Conversation, raw) -> None:
     if name == conv.name:
         return
     _name_free(name, conv.id)
+    from . import audit
+
+    audit.record("channel.rename", "channel", conv.id, before=conv.name, name=name)
     conv.name = name
     db.session.commit()
     messaging.post_system(conv, current_user.id, {"type": "renamed", "name": name})
@@ -177,6 +244,22 @@ def set_text(conv: Conversation, field: str, raw) -> None:
     db.session.commit()
     kind = {"topic": "topic", "purpose": "description"}[field]
     messaging.post_system(conv, current_user.id, {"type": kind, "value": value})
+    conversation_event(conv)
+
+
+SLOWMODES = (0, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200, 21600)
+
+
+def set_slowmode(conv: Conversation, mine, seconds) -> None:
+    """How long each person waits between messages here: Manage Channels."""
+    from . import access, audit
+
+    access.require_manage(conv, mine)
+    if seconds not in SLOWMODES:
+        refuse(_("Choose a slowmode from the list."))
+    conv.slowmode = seconds
+    audit.record("channel.slowmode", "channel", conv.id, seconds=seconds)
+    db.session.commit()
     conversation_event(conv)
 
 

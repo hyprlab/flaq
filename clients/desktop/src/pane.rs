@@ -1,15 +1,16 @@
 //! The conversation pane: its title bar, the messages and the composer.
 
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Pixels, div, list, px};
+use gpui_kit::{Context, Div, FontWeight, Pixels, div, list};
 
 use crate::chrome::{WindowBar, inner_radius, owns_press};
 use crate::messages::render_row;
 use crate::palette::{Palette, palette};
 use crate::sidebar::iconbtn;
-use crate::ui::{clickable, icon, unbuilt};
+use crate::ui::{clickable, icon};
 use crate::views::View;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
 /// The bar along the top of the pane: it moves the window and holds its
 /// controls, and `content` (a conversation's title, a view's name). `ends`
@@ -27,26 +28,17 @@ impl Workspace {
         let p = palette(cx);
         let conv = self.active.and_then(|id| self.convs.get(&id));
         let title = conv.map(|c| self.title(c)).unwrap_or_default();
-        let glyph = conv
-            .filter(|c| c.is_channel())
-            .map(|c| icon(if c.kind == "private" { "lock" } else { "hash" }, 19., p.muted));
-        let count = conv.and_then(|c| c.member_count.or_else(|| c.member_ids.as_ref().map(|m| m.len() as i64)));
-        let members = count.filter(|_| conv.is_some_and(|c| c.kind != "dm")).map(|n| {
-            clickable(owns_press(div().id("members")), p.hover)
-                .flex()
-                .items_center()
-                .gap(px(6.))
-                .h(px(34.))
-                .px(px(10.))
-                .border_1()
-                .border_color(p.line)
-                .rounded(px(10.))
-                .text_size(px(13.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(p.muted)
-                .on_click(cx.listener(|this, _, window, cx| this.open_members(window, cx)))
-                .child(icon("people", 17., p.muted))
-                .child(n.to_string())
+        let glyph = conv.filter(|c| c.is_channel()).map(|c| icon(crate::categories::channel_icon(c), 19., p.muted));
+        let topic = conv.and_then(|c| c.topic.clone()).filter(|t| !t.trim().is_empty());
+        let listing = self.member_list;
+        let members = conv.filter(|c| c.kind != "dm").map(|_| {
+            clickable(iconbtn(&p, "members", "people", 20.), p.hover)
+                .when(listing, |d| d.bg(p.selected))
+                .tooltip(move |window, cx| {
+                    let tip = if listing { tr!("Hide Member List") } else { tr!("Show Member List") };
+                    gpui_kit::component::tooltip::Tooltip::new(tip).build(window, cx)
+                })
+                .on_click(cx.listener(|this, _, _, cx| this.toggle_member_list(cx)))
         });
         let partner = self.active.and_then(|id| self.dm_partner(id));
         let security = partner.map(|them| {
@@ -71,12 +63,63 @@ impl Workspace {
             .h_full()
             .pl(px(36.))
             .pr(px(12.))
-            .child(div().flex().flex_1().min_w_0().items_center().gap(px(6.)).children(glyph).child(
-                div().text_size(px(17.)).font_weight(FontWeight::BOLD).text_color(p.ink).truncate().child(title),
-            ))
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .min_w_0()
+                    .items_center()
+                    .gap(px(6.))
+                    .children(glyph)
+                    .child(
+                        div()
+                            .flex_none()
+                            .text_size(px(17.))
+                            .font_weight(FontWeight::BOLD)
+                            .text_color(p.ink)
+                            .truncate()
+                            .max_w(px(320.))
+                            .child(title),
+                    )
+                    .children(topic.map(|t| {
+                        div()
+                            .flex()
+                            .items_center()
+                            .min_w_0()
+                            .gap(px(10.))
+                            .ml(px(6.))
+                            .child(div().w(px(1.)).h(px(20.)).bg(p.line_strong))
+                            .child(div().min_w_0().truncate().text_size(px(13.5)).text_color(p.muted).child(t))
+                    })),
+            )
             .children(members)
             .children(security)
-            .child(unbuilt(iconbtn(&p, "pins", "bookmark", 20.)))
+            .children(conv.filter(|c| c.is_channel()).map(|_| {
+                clickable(iconbtn(&p, "threads", "thread", 20.), p.hover)
+                    .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(tr!("Threads")).build(window, cx))
+                    .on_click(cx.listener(|this, ev: &gpui_kit::ClickEvent, window, cx| {
+                        let at = ev.position() + gpui_kit::point(px(18.), px(24.));
+                        this.open_threads_list(at, window, cx);
+                    }))
+            }))
+            .children(conv.map(|_| {
+                clickable(iconbtn(&p, "pins", "pin", 20.), p.hover)
+                    .tooltip(|window, cx| {
+                        gpui_kit::component::tooltip::Tooltip::new(tr!("Pinned Messages")).build(window, cx)
+                    })
+                    .on_click(cx.listener(|this, ev: &gpui_kit::ClickEvent, window, cx| {
+                        let at = ev.position() + gpui_kit::point(px(18.), px(24.));
+                        this.open_pins(at, window, cx);
+                    }))
+            }))
+            .child(
+                clickable(iconbtn(&p, "inbox", "inbox", 20.), p.hover)
+                    .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(tr!("Inbox")).build(window, cx))
+                    .on_click(cx.listener(|this, ev: &gpui_kit::ClickEvent, window, cx| {
+                        let at = ev.position() + gpui_kit::point(px(18.), px(24.));
+                        this.open_inbox(at, window, cx);
+                    })),
+            )
             .child(
                 clickable(iconbtn(&p, "search", "search", 20.), p.hover)
                     .on_click(cx.listener(|this, _, window, cx| this.show_view(View::Search, window, cx))),
@@ -84,14 +127,21 @@ impl Workspace {
         pane_bar(&p, corner, (true, self.thread.is_none()), content)
     }
 
-    pub fn render_pane(&self, corner: Pixels, cx: &mut Context<Self>) -> Div {
+    /// The pane, with `side` (the member list) beside all but its bar.
+    pub fn render_pane(&self, corner: Pixels, side: Option<Div>, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
         if let Some(view) = self.view {
-            return self.render_view(view, corner, cx);
+            return self.render_view(view, corner, cx).into_any_element();
         }
         // A thread beside it takes the window's right corners.
         let corner = if self.thread.is_some() { px(0.) } else { corner };
         let p = palette(cx);
+        let forum = self.active.filter(|id| self.is_forum(*id));
         let messages = match self.active.and_then(|id| self.timelines.get(&id).map(|t| (id, t))) {
+            _ if forum.is_some() => self.render_forum(forum.unwrap_or_default(), cx),
+            // Nothing said yet: the top of its history, at the bottom.
+            Some((conv_id, t)) if t.loaded && t.rows.is_empty() => {
+                div().flex().flex_col().flex_1().justify_end().children(self.beginning(conv_id, cx)).into_any_element()
+            }
             Some((conv_id, t)) => {
                 let weak = cx.entity().downgrade();
                 list(t.list.clone(), move |ix, _, cx| match weak.upgrade() {
@@ -110,6 +160,37 @@ impl Workspace {
             }
             None => div().flex_1().into_any_element(),
         };
+        let drop = p.wash;
+        div()
+            .id("pane")
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .bg(p.chat)
+            .rounded_tr(corner)
+            .rounded_br(corner)
+            .drag_over::<gpui_kit::ExternalPaths>(move |s, _, _, _| s.bg(drop))
+            .on_drop(cx.listener(|this, paths: &gpui_kit::ExternalPaths, _, cx| {
+                let paths = paths.paths().to_vec();
+                this.composer.update(cx, |c, cx| paths.into_iter().for_each(|path| c.attach(path, cx)));
+            }))
+            .child(self.topbar(corner, cx))
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .min_h_0()
+                    .rounded_br(corner)
+                    .overflow_hidden()
+                    .child(self.pane_body(&p, messages, forum.is_some(), cx))
+                    .children(side),
+            )
+            .into_any_element()
+    }
+
+    fn pane_body(&self, p: &Palette, messages: gpui_kit::AnyElement, forum: bool, cx: &mut Context<Self>) -> Div {
         let banner = self.error.clone().map(|e| {
             div()
                 .id("error")
@@ -135,29 +216,79 @@ impl Workspace {
             .flex_col()
             .flex_1()
             .min_w_0()
-            .h_full()
-            .bg(p.chat)
-            .rounded_tr(corner)
-            .rounded_br(corner)
-            .child(self.topbar(corner, cx))
-            .children(self.trust_banner(&p, cx))
-            .child(div().flex().flex_col().flex_1().min_h_0().child(messages))
+            .children(self.trust_banner(p, cx))
+            .child(
+                div().relative().flex().flex_col().flex_1().min_h_0().child(messages).children(self.present_bar(p, cx)),
+            )
             .children(banner)
-            .child(div().flex_none().px(px(20.)).pb(px(16.)).child(self.composer.clone()))
+            .when(!forum, |d| {
+                d.child(
+                    div()
+                        .flex_none()
+                        .px(px(20.))
+                        .children(self.reply_bar(p, cx))
+                        .child(self.composer_or_notice(p, cx))
+                        .child(self.typing_line((self.active.unwrap_or_default(), None), p)),
+                )
+            })
+    }
+}
+
+impl Workspace {
+    /// The composer, or in an announcement channel for someone who can't
+    /// post there, why not.
+    fn composer_or_notice(&self, p: &crate::palette::Palette, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
+        let conv = self.active.and_then(|id| self.convs.get(&id));
+        let closed = conv.is_some_and(|c| !self.can(Some(c), "send_messages"));
+        let gate = self.active.and_then(|id| self.post_gate(id, p, cx));
+        if !closed {
+            return match gate {
+                Some((true, notice)) => notice,
+                Some((false, line)) => div().child(line).child(self.composer.clone()).into_any_element(),
+                None => self.composer.clone().into_any_element(),
+            };
+        }
+        let announcing = conv.is_some_and(|c| c.channel_type() == "announcement");
+        div()
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .px(px(16.))
+            .py(px(14.))
+            .rounded(px(14.))
+            .bg(p.surface)
+            .border_1()
+            .border_color(p.line)
+            .text_size(px(14.))
+            .text_color(p.muted)
+            .child(icon(if announcing { "announce" } else { "lock" }, 18., p.muted))
+            .child(if announcing {
+                tr!("Only some people post here. Reply to a post in its thread.")
+            } else {
+                tr!("You don't have permission to post in this channel.")
+            })
+            .into_any_element()
     }
 }
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut gpui_kit::Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if std::mem::take(&mut self.clear_title) {
+            self.post_title.update(cx, |t, cx| t.set_value("", window, cx));
+        }
         let corner = inner_radius(window);
+        let side = self.render_member_list(cx);
         div()
             .relative()
             .flex()
             .size_full()
+            .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .child(self.render_sidebar(cx))
-            .child(self.render_pane(corner, cx))
+            .child(self.render_pane(corner, side, cx))
             .children(if self.view.is_none() { self.render_thread(corner, cx) } else { None })
             .children(self.render_me_menu(cx))
+            .children(self.render_popover(window, cx))
+            .children(self.render_viewer(window, cx))
             .children(self.overlay.as_ref().map(|(view, _)| view.clone()))
     }
 }

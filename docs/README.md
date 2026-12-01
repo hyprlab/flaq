@@ -13,6 +13,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | [ENCRYPTION.md](ENCRYPTION.md) | What is encrypted, with which keys, and what that protects against |
 | [CONNECT.md](CONNECT.md) | Flaq Connect, the gate and the relay: finding a server with no domain, and who learns its address |
 | [IDENTITY.md](IDENTITY.md) | Planned: accounts with a home and an `@name@home` handle, signed in once for every server |
+| [BOTS.md](BOTS.md) | Bots, their slash commands and buttons, the Python bot library, and incoming webhooks |
 | [DESIGN.md](DESIGN.md) | The design system: tokens, components, and the interface rules |
 | [TRANSLATING.md](TRANSLATING.md) | Translating Flaq, and marking text for translation in the code |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Commits, prose style, code, credit, issue replies |
@@ -33,6 +34,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | Anything about keys or what is encrypted | [ENCRYPTION.md](ENCRYPTION.md) |
 | How apps find and reach a server through Connect | [CONNECT.md](CONNECT.md) |
 | Accounts across servers: homes, handles, passports | [IDENTITY.md](IDENTITY.md) |
+| Bots, slash commands and webhooks | [BOTS.md](BOTS.md) |
 | A new component, token or interface rule | [DESIGN.md](DESIGN.md) |
 | Anything about languages and translations | [TRANSLATING.md](TRANSLATING.md) |
 | A convention for anyone editing the repository | [CONTRIBUTING.md](CONTRIBUTING.md) |

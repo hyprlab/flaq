@@ -83,9 +83,9 @@ def test_marking_read_and_unread(app):
 
 def test_reading_needs_membership(app):
     ada, grace = team(app)
-    ada.ok("POST", "/api/v1/channels", {"name": "quiet"})
+    ada.ok("POST", "/api/v1/channels", {"name": "quiet", "private": True})
     quiet = ada.channel("quiet")["id"]
-    assert read(grace, quiet, 1).status_code == 403
+    assert read(grace, quiet, 1).status_code == 404
 
 
 def test_thread_unreads_follow_the_read_position(app):

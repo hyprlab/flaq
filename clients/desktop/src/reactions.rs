@@ -7,7 +7,7 @@
 use flaq_core::conversation;
 use flaq_core::models::{Message, Reaction};
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Entity, FontWeight, Window, div, px};
+use gpui_kit::{AppContext, Context, Div, Entity, FontWeight, Window, div};
 use serde_json::Value;
 
 use crate::composer::Composer;
@@ -16,13 +16,20 @@ use crate::emoji_picker::{EmojiPicker, Picked};
 use crate::io::io;
 use crate::palette::Palette;
 use crate::workspace::Workspace;
+use crate::zoom::px;
 
-/// A custom emoji is `:name:`; there is no picture for it here yet.
-fn face(emoji: &str) -> Div {
-    if emoji.starts_with(':') { div().text_size(px(13.)).child(emoji.to_owned()) } else { glyph(emoji.to_owned(), 16.) }
+/// A reaction's emoji: the character, or a custom one's picture (`:name:`),
+/// or its name while the app doesn't know it.
+fn face(ws: &Workspace, emoji: &str, cx: &gpui_kit::App) -> Div {
+    let name = emoji.strip_prefix(':').and_then(|e| e.strip_suffix(':'));
+    match name.map(|n| ws.custom_emoji.get(n)) {
+        Some(Some(url)) => crate::emoji::custom(url, 18., cx),
+        Some(None) => div().text_size(px(13.)).child(emoji.to_owned()),
+        None => glyph(emoji.to_owned(), 16.),
+    }
 }
 
-pub fn chips(ws: &Workspace, m: &Message, p: &Palette) -> Option<Div> {
+pub fn chips(ws: &Workspace, m: &Message, p: &Palette, cx: &gpui_kit::App) -> Option<Div> {
     if m.reactions.is_empty() || m.deleted {
         return None;
     }
@@ -48,7 +55,7 @@ pub fn chips(ws: &Workspace, m: &Message, p: &Palette) -> Option<Div> {
             .on_click(move |_, _, cx| {
                 let _ = weak.update(cx, |ws, cx| ws.react(id, &emoji, !mine, cx));
             })
-            .child(face(&r.emoji))
+            .child(face(ws, &r.emoji, cx))
             .child(
                 div()
                     .text_size(px(12.5))
@@ -94,8 +101,16 @@ impl Workspace {
         .detach();
     }
 
+    /// The server's own emoji, by name, for the picker.
+    fn custom_choices(&self) -> Vec<(String, String)> {
+        let mut out: Vec<_> = self.custom_emoji.iter().map(|(n, u)| (n.clone(), u.clone())).collect();
+        out.sort();
+        out
+    }
+
     pub fn open_reactions(&mut self, m: Message, window: &mut Window, cx: &mut Context<Self>) {
-        let view = cx.new(|cx| EmojiPicker::new(tr!("Add a reaction"), window, cx));
+        let custom = self.custom_choices();
+        let view = cx.new(|cx| EmojiPicker::new(tr!("Add a reaction"), custom, window, cx));
         let (id, mine): (i64, Vec<String>) =
             (m.id, m.reactions.iter().filter(|r| r.user_ids.contains(&self.me.id)).map(|r| r.emoji.clone()).collect());
         let picked = cx.subscribe_in(&view, window, move |this, _, ev: &Picked, window, cx| {
@@ -108,7 +123,8 @@ impl Workspace {
 
     /// The composer's emoji button: the picker, then the emoji at its cursor.
     pub fn pick_emoji_for(&mut self, composer: Entity<Composer>, window: &mut Window, cx: &mut Context<Self>) {
-        let view = cx.new(|cx| EmojiPicker::new(tr!("Insert an emoji"), window, cx));
+        let custom = self.custom_choices();
+        let view = cx.new(|cx| EmojiPicker::new(tr!("Insert an emoji"), custom, window, cx));
         let picked = cx.subscribe_in(&view, window, move |this, _, ev: &Picked, window, cx| {
             this.close_overlay(window, cx);
             composer.update(cx, |c, cx| c.insert(&ev.0, window, cx));

@@ -1,0 +1,13 @@
+[package]
+name = "flaq-vpx"
+description = "VP8 and VP9 decoding for the desktop app: libvpx's decoders, built from the C source here"
+version.workspace = true
+edition.workspace = true
+# Flaq's own code here (shim.c, the Rust) is AGPL; libvpx/ is libvpx's,
+# under its BSD license and patent grant (libvpx/LICENSE, libvpx/PATENTS).
+license = "AGPL-3.0-or-later AND BSD-3-Clause"
+publish.workspace = true
+links = "vpx"
+
+[build-dependencies]
+cc = "1"

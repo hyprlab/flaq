@@ -5,7 +5,7 @@ carries what happens next, to everyone it concerns: ``events.publish()``
 after a commit. A client sends only small, disposable things up the socket:
 typing, idleness, and pings. After a reconnect it catches up over HTTP.
 
-    → {"type": "hello", "user_id": 7, "presence": {"active": [1, 7]}}
+    → {"type": "hello", "user_id": 7, "presence": {"active": [1, 7], "status": {"1": "online", ...}}}
     → {"type": "message.new", "message": {...}}, and the rest in docs/API.md
     ← {"type": "typing", "conversation_id": 3, "thread_id": null}
     ← {"type": "idle", "idle": true}
@@ -53,25 +53,45 @@ def _heartbeat(app: Flask) -> None:
         try:
             broker.touch(hub.user_ids())
             for uid in broker.reap():
-                events.publish(None, {"type": "presence", "user_id": uid, "presence": "away"})
+                _gone(uid)
         except Exception:
             log.exception("presence heartbeat failed")
 
 
 def presence_map() -> dict:
-    """Who is active right now: online, not idle, and not set away."""
+    """How everyone shown online shows: "status" maps each to online, idle
+    or dnd, and "active" lists those online or dnd, not idle (what older apps
+    and @here read). Someone invisible, or with no app open, is in neither."""
     broker = current_app.extensions["broker"]
-    online = broker.online() - broker.idle()
+    online = broker.online()
     if not online:
-        return {"active": []}
-    away = {u for (u,) in db.session.query(User.id).filter(User.id.in_(online), User.away.is_(True))}
-    return {"active": sorted(online - away)}
+        return {"active": [], "status": {}}
+    idle = broker.idle()
+    chosen = dict(db.session.query(User.id, User.presence).filter(User.id.in_(online)).all())
+    status = {}
+    for uid in sorted(online):
+        pick = chosen.get(uid, "online")
+        if pick == "dnd" or pick == "invisible":
+            status[uid] = pick
+        else:
+            status[uid] = "idle" if pick == "idle" or uid in idle else "online"
+    shown = {uid: s for uid, s in status.items() if s != "invisible"}
+    return {
+        "active": [uid for uid, s in shown.items() if s != "idle"],
+        "status": {str(uid): s for uid, s in shown.items()},
+    }
+
+
+def _gone(user_id: int) -> None:
+    events.publish(None, {"type": "presence", "user_id": user_id, "presence": "away", "status": "offline"})
 
 
 def announce(user_id: int) -> None:
     """Tell everyone this user's presence as it now stands."""
-    state = "active" if user_id in presence_map()["active"] else "away"
-    events.publish(None, {"type": "presence", "user_id": user_id, "presence": state})
+    shown = presence_map()
+    status = shown["status"].get(str(user_id), "offline")
+    state = "active" if user_id in shown["active"] else "away"
+    events.publish(None, {"type": "presence", "user_id": user_id, "presence": state, "status": status})
 
 
 def _origin_ok() -> bool:
@@ -116,7 +136,7 @@ def socket(ws):
             broker.release(user_id)
             broker.set_idle(user_id, False)
             if user_id not in broker.online():
-                events.publish(None, {"type": "presence", "user_id": user_id, "presence": "away"})
+                _gone(user_id)
         db.session.remove()
 
 
