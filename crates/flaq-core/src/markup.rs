@@ -19,6 +19,16 @@ pub enum Atom {
     /// `:name:`, a shortcode: a custom emoji, a standard one, or neither,
     /// as the app knows them.
     Emoji(String),
+    /// `<@&7>`, a role.
+    Role(i64),
+    /// `[label](https://...)`, a link under other words.
+    Masked {
+        label: String,
+        url: String,
+    },
+    /// `<t:1700000000:R>`, a moment shown in each reader's time: its Unix
+    /// time and Discord's style letter (t T d D f F R).
+    Time(i64, char),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -26,6 +36,8 @@ pub struct Style {
     pub bold: bool,
     pub italic: bool,
     pub strike: bool,
+    pub underline: bool,
+    pub spoiler: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -42,20 +54,43 @@ pub enum Block {
     Line(Line),
     Quote(Vec<Line>),
     Pre(String),
+    /// A code block with its language, as Discord writes ```rust.
+    Code {
+        lang: String,
+        code: String,
+    },
+    /// `#`, `##` or `###`: 1, 2 or 3.
+    Heading(u8, Line),
+    /// `-#`: small, muted text.
+    Subtext(Line),
+    /// A list item: its number for `1.`, how deep it is, and its text.
+    Item {
+        number: Option<u32>,
+        depth: u8,
+        line: Line,
+    },
 }
 
-const HOLE: char = '\u{0}';
-const MARKS: [(char, char); 3] = [('\u{E000}', '\u{E001}'), ('\u{E002}', '\u{E003}'), ('\u{E004}', '\u{E005}')];
+pub(crate) const HOLE: char = '\u{0}';
+/// Where each style begins and ends in text being parsed: bold, italic,
+/// strike, underline and spoiler.
+pub(crate) const MARKS: [(char, char); 5] = [
+    ('\u{E000}', '\u{E001}'),
+    ('\u{E002}', '\u{E003}'),
+    ('\u{E004}', '\u{E005}'),
+    ('\u{E006}', '\u{E007}'),
+    ('\u{E008}', '\u{E009}'),
+];
 
-fn re(pattern: &str) -> Regex {
+pub(crate) fn re(pattern: &str) -> Regex {
     Regex::new(pattern).expect("valid pattern")
 }
 
-static PRE: LazyLock<Regex> = LazyLock::new(|| re(r"```\n?([\s\S]*?)```\n?"));
-static CODE: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`\n]+)`"));
-static URL: LazyLock<Regex> = LazyLock::new(|| re(r#"\bhttps?://[^\s<]+[^\s<.,:;"')\]!?*_~]"#));
+pub(crate) static PRE: LazyLock<Regex> = LazyLock::new(|| re(r"```\n?([\s\S]*?)```\n?"));
+pub(crate) static CODE: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`\n]+)`"));
+pub(crate) static URL: LazyLock<Regex> = LazyLock::new(|| re(r#"\bhttps?://[^\s<]+[^\s<.,:;"')\]!?*_~]"#));
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| re(r"<(@|#)(\d+)>|<!(here|channel|everyone)>"));
-static SHORTCODE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w:]):([a-z0-9_+-]{1,64}):(?![\w:])"));
+pub(crate) static SHORTCODE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w:]):([a-z0-9_+-]{1,64}):(?![\w:])"));
 static EMPHASIS: LazyLock<[Regex; 3]> = LazyLock::new(|| {
     let (edge, end) = (r"(^|[\s(>\x{0}])", r"(?=$|[\s).,!?:;<\x{0}])");
     ['*', '_', '~'].map(|c| re(&format!(r"{edge}\{c}(?!\s)([^\{c}\n]+?)\{c}{end}")))
@@ -66,7 +101,12 @@ fn hole(holes: &mut Vec<Atom>, atom: Atom) -> String {
     format!("{HOLE}{}{HOLE}", holes.len() - 1)
 }
 
-fn lift(text: &str, pattern: &Regex, holes: &mut Vec<Atom>, make: impl Fn(&fancy_regex::Captures) -> Atom) -> String {
+pub(crate) fn lift(
+    text: &str,
+    pattern: &Regex,
+    holes: &mut Vec<Atom>,
+    make: impl Fn(&fancy_regex::Captures) -> Atom,
+) -> String {
     let mut out = String::with_capacity(text.len());
     let mut last = 0;
     for caps in pattern.captures_iter(text).flatten() {
@@ -79,7 +119,7 @@ fn lift(text: &str, pattern: &Regex, holes: &mut Vec<Atom>, make: impl Fn(&fancy
     out
 }
 
-fn token(caps: &fancy_regex::Captures) -> Atom {
+pub(crate) fn token(caps: &fancy_regex::Captures) -> Atom {
     if let Some(all) = caps.get(3) {
         return Atom::All(all.as_str().to_owned());
     }
@@ -96,7 +136,7 @@ fn emphasize(text: &str) -> String {
 }
 
 /// Walks a line with its marks and holes into styled spans.
-fn spans(line: &str, holes: &[Atom]) -> Line {
+pub(crate) fn spans(line: &str, holes: &[Atom]) -> Line {
     let (mut out, mut style, mut text) = (Vec::new(), Style::default(), String::new());
     let mut chars = line.chars();
     let flush = |text: &mut String, out: &mut Line, style: Style| {
@@ -112,7 +152,9 @@ fn spans(line: &str, holes: &[Atom]) -> Line {
             match i {
                 0 => style.bold = on,
                 1 => style.italic = on,
-                _ => style.strike = on,
+                2 => style.strike = on,
+                3 => style.underline = on,
+                _ => style.spoiler = on,
             }
         } else if c == HOLE {
             flush(&mut text, &mut out, style);

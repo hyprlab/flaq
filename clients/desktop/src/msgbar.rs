@@ -16,7 +16,10 @@ use crate::workspace::Workspace;
 
 #[derive(Clone, Copy)]
 pub enum Action {
+    /// Inline, as Discord replies.
     Reply,
+    /// In the message's thread.
+    Thread,
     React,
     Edit,
     Delete,
@@ -30,7 +33,8 @@ pub enum Action {
 impl Action {
     fn icon(self) -> &'static str {
         match self {
-            Action::Reply => "thread",
+            Action::Reply => "reply",
+            Action::Thread => "thread",
             Action::React => "emoji-add",
             Action::Edit => "edit",
             Action::Delete => "delete",
@@ -44,7 +48,8 @@ impl Action {
     /// Marked with tr_noop!: the button's id as it is, its tooltip translated.
     fn tip(self) -> &'static str {
         match self {
-            Action::Reply => tr_noop!("Reply in thread"),
+            Action::Reply => tr_noop!("Reply"),
+            Action::Thread => tr_noop!("Reply in thread"),
             Action::React => tr_noop!("Add a reaction"),
             Action::Edit => tr_noop!("Edit"),
             Action::Delete => tr_noop!("Delete"),
@@ -71,8 +76,11 @@ fn actions(ws: &Workspace, row: &Row, in_thread: bool) -> Vec<Action> {
     if mine && readable {
         out.push(Action::Edit);
     }
-    if !in_thread && m.thread_id.is_none() {
+    if readable && !in_thread {
         out.push(Action::Reply);
+    }
+    if !in_thread && m.thread_id.is_none() {
+        out.push(Action::Thread);
     }
     out.push(Action::More);
     out
@@ -125,17 +133,24 @@ pub fn toolbar(ws: &Workspace, row: &Row, in_thread: bool, p: &Palette) -> Optio
 impl Workspace {
     pub fn act_on(&mut self, act: Action, m: &Message, window: &mut Window, cx: &mut Context<Self>) {
         match act {
-            Action::Reply => self.open_thread(m.conversation_id, m.id, window, cx),
+            Action::Thread => self.open_thread(m.conversation_id, m.id, window, cx),
+            Action::Reply => {
+                // Discord mentions whoever you answer, unless it is you.
+                let ping = m.user_id.filter(|id| *id != self.me.id);
+                self.replying = Some((Box::new(m.clone()), ping.is_some()));
+                self.composer.update(cx, |c, cx| c.focus(window, cx));
+                cx.notify();
+            }
             Action::React => self.open_reactions(m.clone(), window, cx),
             Action::Edit => {
-                let Some((text, files)) = self.text_of(m) else { return };
+                let Some((text, files, fmt)) = self.text_of(m) else { return };
                 let handles = self.users.values().map(|u| (u.id, u.handle.clone())).collect();
                 let channels = self.convs.values().filter(|c| c.is_channel()).map(|c| (c.id, c.name.clone())).collect();
                 let typed = editable(&text, &handles, &channels);
                 let (handles, channels) = self.name_maps();
                 let names = NameMaps { handles, channels };
                 let both = (self.client.clone(), self.keyring.clone());
-                let view = cx.new(|cx| EditMessage::new(both, (m.clone(), files), typed, names, window, cx));
+                let view = cx.new(|cx| EditMessage::new(both, (m.clone(), files, fmt), typed, names, window, cx));
                 self.show_dialog(view, window, cx);
             }
             Action::Delete => {
@@ -228,9 +243,9 @@ impl Workspace {
 
     /// A message's opened text and files, from the conversation or the
     /// thread it shows in.
-    fn text_of(&self, m: &Message) -> Option<(String, Vec<FileEntry>)> {
+    fn text_of(&self, m: &Message) -> Option<(String, Vec<FileEntry>, u8)> {
         match &self.row_of(m.id)?.body {
-            Body::Text { text, files, .. } => Some((text.clone(), files.clone())),
+            Body::Text { text, files, fmt, .. } => Some((text.clone(), files.clone(), *fmt)),
             _ => None,
         }
     }

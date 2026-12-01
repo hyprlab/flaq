@@ -18,6 +18,7 @@ pub mod identity;
 pub mod keyring;
 pub mod layout;
 pub mod lists;
+pub mod markdown;
 pub mod markup;
 pub mod members;
 pub mod message;

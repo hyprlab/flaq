@@ -82,6 +82,25 @@ def _thread_root(conv: Conversation, thread_id) -> Message | None:
     return root
 
 
+def _answered(conv: Conversation, root: Message | None, raw) -> int | None:
+    """The message an inline reply answers: in this conversation, and in
+    the same thread or, outside one, also outside it."""
+    if raw is None:
+        return None
+    (answered_id,) = _ids([raw], _("That message is not in this conversation."), 404)
+    answered = db.session.get(Message, answered_id)
+    place = root.id if root else None
+    if (
+        answered is None
+        or answered.conversation_id != conv.id
+        or (answered.thread_id or None) not in (place, None)
+    ):
+        refuse(_("That message is not in this conversation."), 404)
+    if answered.kind == "system":
+        refuse(_("System messages cannot be replied to."))
+    return answered.id
+
+
 def _attach(msg: Message, conv: Conversation, file_ids) -> list[File]:
     ids = _ids(file_ids or [], _("One of the files is gone. Upload it again."))[:MAX_FILES]
     if not ids:
@@ -169,6 +188,7 @@ def post(conv: Conversation, author: Membership, data: dict) -> Message:
         user_id=author.user_id,
         thread_id=root.id if root else None,
         broadcast=bool(root and data.get("broadcast")),
+        reply_to=_answered(conv, root, data.get("reply_to")),
         cipher=cipher,
         created_at=utcnow(),
     )

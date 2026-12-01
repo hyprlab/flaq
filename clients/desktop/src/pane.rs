@@ -212,6 +212,7 @@ impl Workspace {
                     div()
                         .flex_none()
                         .px(px(20.))
+                        .children(self.reply_bar(&p, cx))
                         .child(self.composer_or_notice(&p))
                         .child(self.typing_line((self.active.unwrap_or_default(), None), &p)),
                 )

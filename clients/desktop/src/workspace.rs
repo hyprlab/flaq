@@ -94,6 +94,10 @@ pub struct Workspace {
     /// Threads' names, opened: by the thread's first message, with the
     /// sealed name's nonce, to notice a rename.
     pub thread_names: HashMap<i64, (String, String)>,
+    /// Messages whose spoilers were clicked to show.
+    pub revealed: HashSet<i64>,
+    /// The message being answered inline, and whether to mention its author.
+    pub replying: Option<(Box<flaq_core::models::Message>, bool)>,
     /// The server's roles, and your permissions on it (perms.rs).
     pub roles: Vec<flaq_core::models::Role>,
     pub my_perms: Option<i64>,
@@ -186,6 +190,8 @@ impl Workspace {
             post_title,
             clear_title: false,
             thread_names: HashMap::new(),
+            revealed: HashSet::new(),
+            replying: None,
             roles: Vec::new(),
             my_perms: None,
             categories: Vec::new(),
@@ -332,6 +338,7 @@ impl Workspace {
 
     pub fn open(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
         if self.active != Some(conv_id) {
+            self.replying = None;
             let draft = self.drafts.remove(&conv_id).unwrap_or_default();
             let left = self.composer.update(cx, |c, cx| {
                 let left = c.text(cx);
@@ -414,7 +421,11 @@ impl Workspace {
         if self.is_forum(conv_id) {
             return self.send_post(conv_id, out, cx);
         }
-        self.send_to(conv_id, out, Place::default(), cx);
+        let place = match self.replying.take().filter(|(m, _)| m.conversation_id == conv_id) {
+            Some((m, ping)) => Place { reply_to: Some(m.id), ping: m.user_id.filter(|_| ping), ..Place::default() },
+            None => Place::default(),
+        };
+        self.send_to(conv_id, out, place, cx);
     }
 
     /// Who `@handle` and `#channel` name, for turning them into mentions.

@@ -152,6 +152,9 @@ impl Workspace {
             .when(readable, |d| {
                 d.child(item("m-react", "emoji-add", tr!("Add Reaction"), false).on_click(act(Action::React, m)))
             })
+            .when(readable && !in_thread, |d| {
+                d.child(item("m-reply", "reply", tr!("Reply"), false).on_click(act(Action::Reply, m)))
+            })
             .when(mine && readable, |d| {
                 d.child(item("m-edit", "edit", tr!("Edit Message"), false).on_click(act(Action::Edit, m)))
             })
@@ -165,7 +168,7 @@ impl Workspace {
                         this.ask_name(naming, window, cx);
                     },
                 ));
-                let reply = item("m-thread", "message", tr!("Reply in Thread"), false).on_click(act(Action::Reply, m));
+                let reply = item("m-thread", "message", tr!("Reply in Thread"), false).on_click(act(Action::Thread, m));
                 d.when(m.thread.as_ref().is_none_or(|t| t.name.is_none()), |d| d.child(start)).child(reply)
             })
             .when(can_pin, |d| {

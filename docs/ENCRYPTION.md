@@ -144,14 +144,16 @@ sign-in.
 ## Messages
 
 ```
-payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries]}
+payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries], "fmt": 2}
 aad     = "flaq/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
 ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
 sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)
 cipher  = {"v": 1, "epoch": epoch, "kv": sender keys_version, "iv": nonce, "ct": ct, "sig": sig}
 ```
 
-A thread's name, and a forum post's title, is sealed the same way with
+`fmt` says which rules the text follows: 2, Discord's markdown, or with no
+`fmt`, Flaq's first rules (`*bold*`, `_italic_`, `~strike~`), which a
+message keeps when edited. A thread's name, and a forum post's title, is sealed the same way with
 `"kind": "thread"` and its text, by whoever names it; the app checks it
 against that person's signature (the thread's `by`).
 

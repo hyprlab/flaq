@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 23:38+0000\n"
+"POT-Creation-Date: 2026-11-30 23:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -197,12 +197,12 @@ msgid "Category name"
 msgstr ""
 
 #: clients/desktop/src/category_menu.rs:100 clients/desktop/src/category_menu.rs:102
-#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/msgbar.rs:52
+#: clients/desktop/src/message_dialogs.rs:113 clients/desktop/src/msgbar.rs:57
 #: clients/desktop/src/status_dialog.rs:189
 msgid "Save"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:101 clients/desktop/src/popover.rs:160
+#: clients/desktop/src/category_menu.rs:101 clients/desktop/src/popover.rs:163
 msgid "Create Thread"
 msgstr ""
 
@@ -220,8 +220,8 @@ msgstr ""
 
 #: clients/desktop/src/channel_perms.rs:97 clients/desktop/src/forum.rs:240
 #: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
-#: clients/desktop/src/messages.rs:67 clients/desktop/src/messages.rs:124
-#: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:253
+#: clients/desktop/src/messages.rs:97 clients/desktop/src/messages.rs:154
+#: clients/desktop/src/notifications.rs:64 clients/desktop/src/popover.rs:256
 msgid "Someone"
 msgstr ""
 
@@ -247,7 +247,7 @@ msgstr ""
 msgid "What this channel is for"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/message_dialogs.rs:111
+#: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/message_dialogs.rs:113
 #: clients/desktop/src/settings_server.rs:71 clients/desktop/src/settings_view.rs:42
 #: clients/desktop/src/status_dialog.rs:189
 msgid "Saving…"
@@ -588,7 +588,7 @@ msgid ""
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:207 clients/desktop/src/members.rs:302
-#: clients/desktop/src/popover.rs:214 clients/desktop/src/settings_emoji.rs:108
+#: clients/desktop/src/popover.rs:217 clients/desktop/src/settings_emoji.rs:108
 #: clients/desktop/src/settings_view.rs:254 clients/desktop/src/threads_ui.rs:140
 #: clients/desktop/src/views.rs:161
 msgid "Loading…"
@@ -685,7 +685,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:330
+#: clients/desktop/src/workspace.rs:336
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -698,32 +698,32 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:76
+#: clients/desktop/src/message_dialogs.rs:78
 msgid "A message needs some text. To remove it, delete it instead."
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:109 clients/desktop/src/message_dialogs.rs:179
+#: clients/desktop/src/message_dialogs.rs:111 clients/desktop/src/message_dialogs.rs:181
 #: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/status_dialog.rs:211
 msgid "Cancel"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:128
+#: clients/desktop/src/message_dialogs.rs:130
 msgid "Edit message"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:180
+#: clients/desktop/src/message_dialogs.rs:182
 msgid "Deleting…"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:180 clients/desktop/src/msgbar.rs:50
+#: clients/desktop/src/message_dialogs.rs:182 clients/desktop/src/msgbar.rs:55
 msgid "Delete"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:188
+#: clients/desktop/src/message_dialogs.rs:190
 msgid "Delete this message for everyone? This cannot be undone."
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:191
+#: clients/desktop/src/message_dialogs.rs:193
 msgid "Delete message"
 msgstr ""
 
@@ -737,50 +737,54 @@ msgstr ""
 msgid "Save {name} to Downloads"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:58
+#: clients/desktop/src/messages.rs:88
 msgid "This message will appear when another member's app is online to share its key."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:60
+#: clients/desktop/src/messages.rs:90
 msgid "This message could not be verified, so it is not shown."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:61
+#: clients/desktop/src/messages.rs:91
 msgid "This message was deleted."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:135
+#: clients/desktop/src/messages.rs:165
 msgid "(edited)"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:194
+#: clients/desktop/src/messages.rs:225
 #, python-brace-format
 msgid "{n} reply"
 msgid_plural "{n} replies"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/msgbar.rs:47
+#: clients/desktop/src/msgbar.rs:51 clients/desktop/src/popover.rs:156
+msgid "Reply"
+msgstr ""
+
+#: clients/desktop/src/msgbar.rs:52
 msgid "Reply in thread"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:48 clients/desktop/src/reactions.rs:112
+#: clients/desktop/src/msgbar.rs:53 clients/desktop/src/reactions.rs:112
 msgid "Add a reaction"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:49
+#: clients/desktop/src/msgbar.rs:54
 msgid "Edit"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:51
+#: clients/desktop/src/msgbar.rs:56
 msgid "Pin"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:53
+#: clients/desktop/src/msgbar.rs:58
 msgid "Mark unread"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:54
+#: clients/desktop/src/msgbar.rs:59
 msgid "More"
 msgstr ""
 
@@ -903,15 +907,15 @@ msgstr ""
 msgid "Threads"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:115 clients/desktop/src/popover.rs:211
+#: clients/desktop/src/pane.rs:115 clients/desktop/src/popover.rs:214
 msgid "Pinned Messages"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:247
+#: clients/desktop/src/pane.rs:248
 msgid "Only some people post here. Reply to a post in its thread."
 msgstr ""
 
-#: clients/desktop/src/pane.rs:249
+#: clients/desktop/src/pane.rs:250
 msgid "You don't have permission to post in this channel."
 msgstr ""
 
@@ -919,55 +923,55 @@ msgstr ""
 msgid "Add Reaction"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:156
+#: clients/desktop/src/popover.rs:159
 msgid "Edit Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:168
+#: clients/desktop/src/popover.rs:171
 msgid "Reply in Thread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:183
+#: clients/desktop/src/popover.rs:186
 msgid "Copy Text"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:188
+#: clients/desktop/src/popover.rs:191
 msgid "Mark Unread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:189
+#: clients/desktop/src/popover.rs:192
 msgid "Copy Message Link"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:197
+#: clients/desktop/src/popover.rs:200
 msgid "Delete Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:215
+#: clients/desktop/src/popover.rs:218
 msgid "Nothing is pinned here yet. Pin a message from its menu to keep it here."
 msgstr ""
 
-#: clients/desktop/src/popover.rs:280
+#: clients/desktop/src/popover.rs:283
 msgid "Jump"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:291
+#: clients/desktop/src/popover.rs:294
 msgid "Unpin"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:315
+#: clients/desktop/src/popover.rs:318
 msgid "Unpin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:315
+#: clients/desktop/src/popover.rs:318
 msgid "Pin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:319
+#: clients/desktop/src/popover.rs:322
 msgid "Remove from Saved"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:319
+#: clients/desktop/src/popover.rs:322
 msgid "Save Message"
 msgstr ""
 
@@ -980,14 +984,43 @@ msgstr ""
 msgid "Insert an emoji"
 msgstr ""
 
+#: clients/desktop/src/replies.rs:37
+msgid "Click to see the attachment"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:39
+msgid "The original message was deleted."
+msgstr ""
+
 #. a mention of someone this app doesn't know, after an @.
-#: clients/desktop/src/rich.rs:84
+#: clients/desktop/src/replies.rs:48 clients/desktop/src/rich.rs:87
 msgid "someone"
 msgstr ""
 
+#: clients/desktop/src/replies.rs:68
+msgid "On"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:68
+msgid "Off"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:85
+#, python-brace-format
+msgid "Replying to {name}"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:110
+msgid "Click to see the original message"
+msgstr ""
+
 #. a link to a channel you can't see, after a #, written as a channel's name is.
-#: clients/desktop/src/rich.rs:89
+#: clients/desktop/src/rich.rs:92
 msgid "private-channel"
+msgstr ""
+
+#: clients/desktop/src/rich.rs:98
+msgid "deleted-role"
 msgstr ""
 
 #: clients/desktop/src/security_dialog.rs:35
@@ -1822,7 +1855,7 @@ msgid "Yesterday"
 msgstr ""
 
 #. a date in another year, as strftime lays it out: "March 1, 2024". %B is the month, %-d the day.
-#: clients/desktop/src/time.rs:28
+#: clients/desktop/src/time.rs:28 clients/desktop/src/time.rs:63
 #, python-format
 msgid "%B %-d, %Y"
 msgstr ""
@@ -1858,6 +1891,81 @@ msgstr ""
 #: clients/desktop/src/time.rs:47
 #, python-format
 msgid "%b %-d"
+msgstr ""
+
+#. a time with seconds, as strftime lays it out: "9:03:15 AM".
+#: clients/desktop/src/time.rs:60
+msgid "%-I:%M:%S %p"
+msgstr ""
+
+#. a short date, as strftime lays it out: "11/30/2026".
+#: clients/desktop/src/time.rs:62
+#, python-format
+msgid "%m/%d/%Y"
+msgstr ""
+
+#. a date and time, as strftime lays them out: "Monday, November 30, 2026 9:03 AM".
+#: clients/desktop/src/time.rs:65
+#, python-format
+msgid "%A, %B %-d, %Y %-I:%M %p"
+msgstr ""
+
+#. a date and time, as strftime lays them out: "November 30, 2026 9:03 AM".
+#: clients/desktop/src/time.rs:68
+#, python-format
+msgid "%B %-d, %Y %-I:%M %p"
+msgstr ""
+
+#: clients/desktop/src/time.rs:85
+#, python-brace-format
+msgid "{n} second"
+msgid_plural "{n} seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:86
+#, python-brace-format
+msgid "{n} minute"
+msgid_plural "{n} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:87
+#, python-brace-format
+msgid "{n} hour"
+msgid_plural "{n} hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:88
+#, python-brace-format
+msgid "{n} day"
+msgid_plural "{n} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:89
+#, python-brace-format
+msgid "{n} month"
+msgid_plural "{n} months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:90
+#, python-brace-format
+msgid "{n} year"
+msgid_plural "{n} years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/time.rs:92
+#, python-brace-format
+msgid "in {amount}"
+msgstr ""
+
+#: clients/desktop/src/time.rs:92
+#, python-brace-format
+msgid "{amount} ago"
 msgstr ""
 
 #: clients/desktop/src/typing.rs:83
@@ -2040,20 +2148,20 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:142
+#: clients/desktop/src/workspace.rs:146
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:354
+#: clients/desktop/src/workspace.rs:361
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:356
+#: clients/desktop/src/workspace.rs:363
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:358
+#: clients/desktop/src/workspace.rs:365
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""

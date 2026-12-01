@@ -211,7 +211,8 @@ to word in its reader's language: `{"type": "joined"}`, `left`, `removed`,
 `created_at`,
 `edited_at`, `deleted`, `reply_count`, `last_reply_at`, `reply_user_ids`,
 `pinned`, `pinned_by`, `reactions` `[{emoji, count, user_ids}]`, `files`
-`[file]`. The text, its `me` kind, and each file's name, type, key and
+`[file]`, `reply_to` (the message an inline reply answers, or null) and
+`thread` (see Conversations). The text, its `me` kind, and each file's name, type, key and
 preview are inside `cipher`.
 
 **Cipher**: `{v: 1, epoch, kv, iv, ct, sig}`, made and opened as in
@@ -272,7 +273,7 @@ null.
 | Route | |
 | --- | --- |
 | `GET /api/v1/conversations/<id>/messages` | `?limit=50` and one of `before=<id>`, `after=<id>`, `around=<id>`; oldest first, with `more_before` and `more_after`. Thread replies appear only when also sent to the channel |
-| `POST /api/v1/conversations/<id>/messages` | `{cipher, mentions, mention_all, tokens, thread_id, broadcast, file_ids, local_id}` → 201 `{message}`. 409 when the epoch changed: seal again |
+| `POST /api/v1/conversations/<id>/messages` | `{cipher, mentions, mention_all, tokens, thread_id, broadcast, reply_to, file_ids, local_id}` → 201 `{message}`. 409 when the epoch changed: seal again. `reply_to` names the message an inline reply answers, in the same conversation and thread |
 | `POST /api/v1/conversations/<id>/commands` | `{name, args, thread_id}` → `{ok, command, notice}`: every slash command but `/me` and `/shrug`, which the app carries out and seals |
 | `GET /api/v1/messages/<id>` | One |
 | `PATCH /api/v1/messages/<id>` | `{cipher, mentions, mention_all, tokens}`, your own, sealed under the current epoch |

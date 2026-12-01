@@ -48,10 +48,16 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   app's): your presence, setting or clearing a status (`status_dialog.rs`),
   away or active, pausing notifications, your account's settings on that
   server, and the admin console for admins.
-- Conversations: messages opened end to end, with Flaq's
-  formatting, mentions, quotes, code, links, day dividers and thread
-  summaries; messages whose key hasn't arrived yet open by themselves when it
-  does.
+- Conversations: messages opened end to end, with mentions, links, day
+  dividers and thread summaries; messages whose key hasn't arrived yet open
+  by themselves when it does. New messages follow Discord's formatting
+  (flaq-core's `markdown`: headings, subtext, lists, quotes, spoilers that
+  show on a click, masked links, `<t:...>` times, code blocks colored by
+  `highlight.rs`); a message written before keeps Flaq's first rules
+  (`markup`), by the `fmt` it was sealed with, through any edit.
+- Inline replies (`replies.rs`): Reply quotes the message above the
+  composer, with Discord's mention toggle; a reply shows what it answers
+  above it, jumping there on a click.
 - Threads (`thread.rs`, `threads_ui.rs`): a pane beside the conversation
   with the first message and every reply, opened from the card under the
   message that starts one or from its menu (Create Thread asks for a name);
@@ -179,8 +185,9 @@ to the system's font.
 on saginaw and the Windows laptop, runs both against one seeded server at
 the same size and scale (125%, the laptop's), steps through a set of
 scenes, and compares the screenshots: every pixel, and after shrinking
-both, which ignores the fraction of a pixel by which the two systems' text
-rasterizers place letters. Each phase of work adds its scenes. Xvfb has no
+both, which ignores most of the fraction of a pixel by which the two
+systems' text rasterizers place letters (still up to about 0.6% of a scene:
+it fails above 1%). Each phase of work adds its scenes. Xvfb has no
 window manager, so on Linux there the app falls back to the system's frame
 and draws no window controls; the tool leaves that corner out, and the frame
 is checked under GNOME by hand.

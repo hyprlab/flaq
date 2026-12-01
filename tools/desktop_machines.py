@@ -88,11 +88,11 @@ class Linux:
 
     def step(self, step: tuple) -> None:
         kind, *args = step
-        if kind in ("click", "right"):
+        if kind in ("click", "right", "move"):
             left, top, _, _ = self.geometry()
             x, y = (round(a * self.scale) for a in args)
-            button = 3 if kind == "right" else 1
-            run(f"DISPLAY=:78 xdotool mousemove {left + x} {top + y} click {button}", self.host)
+            button = {"right": " click 3", "click": " click 1"}.get(kind, "")
+            run(f"DISPLAY=:78 xdotool mousemove {left + x} {top + y}{button}", self.host)
         elif kind == "keys":
             run(f"DISPLAY=:78 xdotool key {args[0]}", self.host)
         else:
@@ -153,10 +153,10 @@ class Windows:
 
     def step(self, step: tuple) -> None:
         kind, *args = step
-        if kind in ("click", "right"):
+        if kind in ("click", "right", "move"):
             x, y = (round(a * self.scale) for a in args)
-            right = " -Right" if kind == "right" else ""
-            self.session(rf"& '{self.helpers}\input.ps1' -Click '{x},{y}'{right}")
+            how = {"right": " -Right", "move": " -Move"}.get(kind, "")
+            self.session(rf"& '{self.helpers}\input.ps1' -Click '{x},{y}'{how}")
         elif kind == "keys":
             self.session(rf"& '{self.helpers}\input.ps1' -Keys {args[0]}")
         else:

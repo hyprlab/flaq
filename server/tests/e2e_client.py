@@ -188,7 +188,7 @@ class Person:
     # ———— messages ————
 
     def sealed(
-        self, conv_id: int, text: str, files=(), mentions=None, mention_all=None, kind: str = "text"
+        self, conv_id: int, text: str, files=(), mentions=None, mention_all=None, kind: str = "text", fmt=None
     ) -> dict:
         """The body of a sealed message. Mentions not given are read off the
         text's tokens, as outgoing.js does."""
@@ -198,6 +198,8 @@ class Person:
             mention_all = mention_all or next((w for w in ("channel", "here") if f"<!{w}>" in plain), None)
         epoch, secret = self.send_key(conv_id)
         payload = {"text": text, "kind": kind, "files": list(files)}
+        if fmt:
+            payload["fmt"] = fmt  # 2: Discord's markdown (docs/ENCRYPTION.md#messages)
         names = " ".join([text] + [f.get("name", "") for f in files])
         return {
             "cipher": tc.seal(payload, secret, conv_id, epoch, self.id, self.identity, self.version),
@@ -207,7 +209,7 @@ class Person:
         }
 
     def send(self, conv_id: int, text: str, **extra) -> dict:
-        sealing = {k: extra.pop(k) for k in ("files", "mentions", "mention_all", "kind") if k in extra}
+        sealing = {k: extra.pop(k) for k in ("files", "mentions", "mention_all", "kind", "fmt") if k in extra}
         body = {**self.sealed(conv_id, text, **sealing), **extra}
         body["file_ids"] = [f["id"] for f in sealing.get("files", [])]
         return self.ok("POST", f"/api/v1/conversations/{conv_id}/messages", body)["message"]

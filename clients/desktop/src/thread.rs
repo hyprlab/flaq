@@ -87,7 +87,7 @@ impl Workspace {
 
     pub fn send_reply(&mut self, out: Outgoing, broadcast: bool, cx: &mut Context<Self>) {
         let Some((conv_id, root)) = self.thread.as_ref().map(|t| (t.conv_id, t.root_id)) else { return };
-        self.send_to(conv_id, out, Place { thread: Some(root), broadcast }, cx);
+        self.send_to(conv_id, out, Place { thread: Some(root), broadcast, ..Place::default() }, cx);
     }
 
     pub fn send_to(&mut self, conv_id: i64, out: Outgoing, place: Place, cx: &mut Context<Self>) {

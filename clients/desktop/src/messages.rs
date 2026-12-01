@@ -45,14 +45,44 @@ fn stand_in(p: &Palette, text: String) -> Div {
     div().text_size(px(15.)).line_height(px(22.5)).italic().text_color(p.faint).child(text)
 }
 
+fn has_spoiler(blocks: &[flaq_core::markup::Block]) -> bool {
+    use flaq_core::markup::Block;
+    let line = |l: &flaq_core::markup::Line| l.iter().any(|s| s.style.spoiler);
+    blocks.iter().any(|b| match b {
+        Block::Line(l) | Block::Heading(_, l) | Block::Subtext(l) => line(l),
+        Block::Item { line: l, .. } => line(l),
+        Block::Quote(lines) => lines.iter().any(line),
+        _ => false,
+    })
+}
+
 /// A message's text, or what stands in for it.
 pub fn content(ws: &Workspace, row: &Row, cx: &App) -> Div {
     let p = palette(cx);
     match &row.body {
         Body::Text { me, .. } => {
-            let names = Names { users: &ws.users, convs: &ws.convs, me: ws.me.id, emoji: &ws.custom_emoji };
+            let revealed = ws.revealed.contains(&row.m.id);
+            let names = Names {
+                users: &ws.users,
+                convs: &ws.convs,
+                me: ws.me.id,
+                emoji: &ws.custom_emoji,
+                roles: &ws.roles,
+                revealed,
+            };
             let text = body(format!("m{}", row.m.id), &row.blocks, &names, cx);
-            if *me { text.italic() } else { text }
+            let text = if *me { text.italic() } else { text };
+            if revealed || !has_spoiler(&row.blocks) {
+                return text;
+            }
+            // A click shows the message's spoilers.
+            let (id, weak) = (row.m.id, ws.weak.clone());
+            div().child(text.id(("spoilers", id as u64)).cursor_pointer().on_click(move |_, _, cx| {
+                let _ = weak.update(cx, |ws, cx| {
+                    ws.revealed.insert(id);
+                    cx.notify();
+                });
+            }))
         }
         Body::Locked => {
             stand_in(&p, tr!("This message will appear when another member's app is online to share its key."))
@@ -140,13 +170,14 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
     let hover = p.msg_hover;
     let (weak, menu_for) = (ws.weak.clone(), m.clone());
     let flash = ws.flash == Some(m.id);
+    let replied = crate::replies::reply_line(ws, m, &p, cx);
     let mut out = div()
         .id(("msg", m.id as u64))
         .group("msg")
         .relative()
         .w_full()
         .flex()
-        .gap(px(10.))
+        .flex_col()
         .px(px(20.))
         .pt(px(if continued { 1. } else { 7. }))
         .pb(px(if continued { 3. } else { 5. }))
@@ -155,8 +186,8 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         .on_mouse_down(MouseButton::Right, move |ev, window, cx| {
             let _ = weak.update(cx, |ws, cx| ws.message_menu_at(&menu_for, ev.position, in_thread, window, cx));
         })
-        .child(gutter)
-        .child(main)
+        .children(replied)
+        .child(div().flex().gap(px(10.)).w_full().child(gutter).child(main))
         .children(toolbar(ws, row, in_thread, &p));
     if mentions_me(ws, row) {
         out = out.bg(p.highlight).border_l(px(3.)).border_color(rgb(0xE6A700)).pl(px(17.));

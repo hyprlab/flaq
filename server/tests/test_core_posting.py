@@ -205,3 +205,22 @@ def test_a_body_that_is_not_an_object_is_refused_not_a_crash(app):
     ada.say(general, "makes the first epoch")
     assert "is not sealed" in ada.refused("POST", url(general), [1, 2])
     assert "is not sealed" in ada.refused("POST", url(general), "text")
+
+
+def test_an_inline_reply_names_the_message_it_answers(app):
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    first = ada.say(general, "Lunch at noon?")
+    reply = grace.say(general, "Yes", reply_to=first["id"])
+    assert reply["reply_to"] == first["id"] and reply["thread_id"] is None
+    in_thread = grace.say(general, "In the thread", thread_id=first["id"], reply_to=first["id"])
+    assert in_thread["reply_to"] == first["id"]
+    other = ada.dm(grace)["id"]
+    assert "not in this conversation" in grace.refused(
+        "POST", url(other), {**grace.sealed(other, "x"), "reply_to": first["id"]}, 404
+    )
+    assert "not in this conversation" in grace.refused(
+        "POST", url(general), {**grace.sealed(general, "x"), "reply_to": 999}, 404
+    )
+    ada.ok("DELETE", f"/api/v1/messages/{first['id']}")
+    assert grace.history(general)["messages"][-1]["reply_to"] == first["id"]  # kept when it is deleted

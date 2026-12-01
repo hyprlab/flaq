@@ -1,9 +1,9 @@
 # Clicks in the Flaq window (physical pixels from its client area's corner),
 # or presses keys by name with real scan codes, which GPUI needs: SendKeys'
 # Tab and Enter never reach it. Run in the session.
-#   input.ps1 -Click "x,y" [-Right]      input.ps1 -Keys ctrl+k,esc
+#   input.ps1 -Click "x,y" [-Right|-Move]   input.ps1 -Keys ctrl+k,esc
 #   input.ps1 -Text "words"
-param([string]$Click, [switch]$Right, [string[]]$Keys, [string]$Text)
+param([string]$Click, [switch]$Right, [switch]$Move, [string[]]$Keys, [string]$Text)
 . "$PSScriptRoot\window.ps1"
 Add-Type @"
 using System; using System.Runtime.InteropServices;
@@ -20,6 +20,7 @@ if ($Click) {
     $cx, $cy = $Click.Split(",") | ForEach-Object { [int]$_ }
     [I]::SetCursorPos($wx + $cx, $wy + $cy) | Out-Null
     Start-Sleep -Milliseconds 200
+    if ($Move) { exit }
     $down, $up = if ($Right) { 0x8, 0x10 } else { 0x2, 0x4 }
     [I]::mouse_event($down, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 40
     [I]::mouse_event($up, 0, 0, 0, [IntPtr]::Zero)

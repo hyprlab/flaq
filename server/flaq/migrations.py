@@ -155,4 +155,11 @@ def migrate(app: Flask) -> None:
         _roles_from_private_channels()
         db.session.commit()
         app.logger.info("migrated: roles, and everyone in the channels they may see")
+
+    # 1.1: inline replies.
+    if "reply_to" not in columns("messages"):
+        column = "reply_to INTEGER REFERENCES messages(id) ON DELETE SET NULL"
+        db.session.execute(text(f"ALTER TABLE messages ADD COLUMN {column}"))
+        db.session.commit()
+        app.logger.info("migrated: added messages.reply_to")
     # fmt: on

@@ -20,6 +20,9 @@ pub enum Body {
         text: String,
         me: bool,
         files: Vec<FileEntry>,
+        /// Which rules the text follows: 1, Flaq's first (markup.rs), or 2,
+        /// Discord's (markdown.rs).
+        fmt: u8,
     },
     /// A system line: "joined", "renamed the channel to #x".
     System(String),
@@ -43,6 +46,7 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
             text: payload["text"].as_str().unwrap_or_default().to_owned(),
             me: payload["kind"] == "me",
             files: serde_json::from_value(payload["files"].clone()).unwrap_or_default(),
+            fmt: payload["fmt"].as_u64().map_or(1, |f| f.min(2) as u8),
         },
         Err(_) => Body::Broken,
     }
@@ -70,11 +74,14 @@ struct Posted {
 }
 
 /// Where a message goes: the conversation itself, or a thread in it, and
-/// then also to the conversation when `broadcast`.
+/// then also to the conversation when `broadcast`; and the message it
+/// answers inline, if any, with its author to mention (Discord's ping).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Place {
     pub thread: Option<i64>,
     pub broadcast: bool,
+    pub reply_to: Option<i64>,
+    pub ping: Option<i64>,
 }
 
 /// What a message says: its text as typed, and the files it carries, already
@@ -85,11 +92,29 @@ pub struct Outgoing {
     pub files: Vec<FileEntry>,
 }
 
+/// The rules new messages' text follows: Discord's (markdown.rs).
+pub const FMT: u8 = 2;
+
+/// Blocks from a message's text, by the rules it was written to.
+pub fn blocks(text: &str, fmt: u8) -> Vec<crate::markup::Block> {
+    if fmt >= 2 { crate::markdown::parse(text) } else { crate::markup::parse(text) }
+}
+
 /// The cipher and the facts beside it that a new message and an edit share.
-pub(crate) async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str, files: &[FileEntry]) -> ApiResult<Value> {
+pub(crate) async fn sealed(
+    keyring: &Arc<Keyring>,
+    conv_id: i64,
+    text: &str,
+    files: &[FileEntry],
+    fmt: u8,
+) -> ApiResult<Value> {
     let (epoch, keys) = keyring.send_key(conv_id).await?;
     let me = Sender { id: keyring.user_id, version: keyring.version, identity: keyring.identity() };
-    let cipher = seal(&json!({"text": text, "kind": "text", "files": files}), &keys, conv_id, epoch, &me);
+    let mut payload = json!({"text": text, "kind": "text", "files": files});
+    if fmt >= 2 {
+        payload["fmt"] = json!(fmt);
+    }
+    let cipher = seal(&payload, &keys, conv_id, epoch, &me);
     let (mentions, mention_all) = mentions_of(text);
     Ok(json!({
         "cipher": cipher,
@@ -107,9 +132,15 @@ async fn post_once(
     place: Place,
     local_id: &str,
 ) -> ApiResult<Message> {
-    let mut body = sealed(keyring, conv_id, &out.text, &out.files).await?;
+    let mut body = sealed(keyring, conv_id, &out.text, &out.files, FMT).await?;
     body["thread_id"] = json!(place.thread);
     body["broadcast"] = json!(place.broadcast && place.thread.is_some());
+    body["reply_to"] = json!(place.reply_to);
+    if let (Some(author), Some(list)) = (place.ping, body["mentions"].as_array_mut())
+        && !list.iter().any(|m| m.as_i64() == Some(author))
+    {
+        list.push(json!(author));
+    }
     body["file_ids"] = json!(out.files.iter().map(|f| f.id).collect::<Vec<_>>());
     body["local_id"] = json!(local_id);
     let posted: Posted = client.post(&format!("/api/v1/conversations/{conv_id}/messages"), &body).await?;
@@ -145,9 +176,10 @@ pub async fn edit(
     typed: &str,
     files: &[FileEntry],
     names: &Names<'_>,
+    fmt: u8,
 ) -> ApiResult<()> {
     let text = normalize(typed, names);
-    let body = sealed(keyring, m.conversation_id, &text, files).await?;
+    let body = sealed(keyring, m.conversation_id, &text, files, fmt).await?;
     client.act(Method::PATCH, &format!("/api/v1/messages/{}", m.id), Some(&body)).await
 }
 

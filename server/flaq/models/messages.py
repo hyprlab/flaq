@@ -19,6 +19,9 @@ class Message(db.Model):
     thread_id = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), index=True)
     # A reply also sent to the channel shows in both places.
     broadcast = db.Column(db.Boolean, default=False, nullable=False)
+    # An inline reply, as Discord has them: the message it answers, in the
+    # same conversation and thread.
+    reply_to = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="SET NULL"))
     kind = db.Column(db.String(10), default="text", nullable=False)  # text|system
     # A person's message is ciphertext the server can't read (docs/ENCRYPTION.md):
     # JSON {v, epoch, iv, ct, sig}. Only system lines ("joined") have text.

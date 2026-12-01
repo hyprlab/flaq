@@ -147,6 +147,7 @@ def message_json(m: Message) -> dict:
         "user_id": m.user_id,
         "thread_id": m.thread_id,
         "broadcast": m.broadcast,
+        "reply_to": m.reply_to,
         "kind": m.kind,
         # A person's message is ciphertext; only system lines have text.
         "cipher": None if deleted or not m.cipher else json.loads(m.cipher),

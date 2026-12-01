@@ -28,8 +28,10 @@ pub struct EditMessage {
     client: Client,
     keyring: Arc<Keyring>,
     message: Message,
-    /// The files it carries, sealed again with the new text.
+    /// The files it carries, sealed again with the new text, and the rules
+    /// its text follows, which it keeps.
     files: Vec<FileEntry>,
+    fmt: u8,
     names: NameMaps,
     input: Entity<TextareaState>,
     form: FormState,
@@ -55,7 +57,7 @@ fn error(p: &Palette, form: &FormState) -> Option<Div> {
 impl EditMessage {
     pub fn new(
         (client, keyring): (Client, Arc<Keyring>),
-        (message, files): (Message, Vec<FileEntry>),
+        (message, files, fmt): (Message, Vec<FileEntry>, u8),
         typed: String,
         names: NameMaps,
         window: &mut Window,
@@ -64,7 +66,7 @@ impl EditMessage {
         let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(3, 14).default_value(typed));
         input.update(cx, |i, cx| i.focus(window, cx));
         let focus = cx.focus_handle();
-        Self { client, keyring, message, files, names, input, form: FormState::default(), focus }
+        Self { client, keyring, message, files, fmt, names, input, form: FormState::default(), focus }
     }
 
     fn save(&mut self, cx: &mut Context<Self>) {
@@ -78,13 +80,13 @@ impl EditMessage {
         }
         (self.form.busy, self.form.error) = (true, None);
         cx.notify();
-        let (client, keyring, m, files) =
-            (self.client.clone(), self.keyring.clone(), self.message.clone(), self.files.clone());
+        let (client, keyring, m, files, fmt) =
+            (self.client.clone(), self.keyring.clone(), self.message.clone(), self.files.clone(), self.fmt);
         let (handles, channels) = (self.names.handles.clone(), self.names.channels.clone());
         cx.spawn(async move |this, cx| {
             let done = io(async move {
                 let names = Names { handles: &handles, channels: &channels };
-                conversation::edit(&client, &keyring, &m, &typed, &files, &names).await
+                conversation::edit(&client, &keyring, &m, &typed, &files, &names, fmt).await
             })
             .await;
             let _ = this.update(cx, |this, cx| {

@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use flaq_core::conversation::Body;
-use flaq_core::markup::{Block, parse};
+use flaq_core::markup::Block;
 use flaq_core::models::Message;
 use flaq_core::uploads::thumb_bytes;
 use gpui_kit::{Image, ImageFormat, ListAlignment, ListOffset, ListState, px};
@@ -24,7 +24,7 @@ pub struct Row {
 impl Row {
     pub fn new(m: Message, body: Body) -> Self {
         let (blocks, thumbs) = match &body {
-            Body::Text { text, files, .. } => {
+            Body::Text { text, files, fmt, .. } => {
                 let thumbs = files
                     .iter()
                     .filter_map(|f| {
@@ -37,7 +37,7 @@ impl Row {
                         Some((f.id, Arc::new(Image::from_bytes(format, bytes))))
                     })
                     .collect();
-                (parse(text), thumbs)
+                (flaq_core::conversation::blocks(text, *fmt), thumbs)
             }
             _ => (Vec::new(), HashMap::new()),
         };
@@ -51,7 +51,7 @@ impl Row {
         if a.user_id != b.user_id || a.kind == "system" || b.kind == "system" || a.deleted {
             return false;
         }
-        if a.broadcast || b.broadcast || b.pinned {
+        if a.broadcast || b.broadcast || b.pinned || b.reply_to.is_some() {
             return false;
         }
         match (time::parse(&a.created_at), time::parse(&b.created_at)) {

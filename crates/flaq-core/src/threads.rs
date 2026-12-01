@@ -71,7 +71,7 @@ pub async fn post(
         message: Message,
     }
     let text = normalize(&typed.text, names);
-    let mut body = sealed(keyring, conv_id, &text, &typed.files).await?;
+    let mut body = sealed(keyring, conv_id, &text, &typed.files, crate::conversation::FMT).await?;
     body["thread_name"] = json!(seal_name(keyring, conv_id, title).await?);
     body["tag_ids"] = json!(tag_ids);
     body["file_ids"] = json!(typed.files.iter().map(|f| f.id).collect::<Vec<_>>());

@@ -193,6 +193,8 @@ pub struct Message {
     pub user_id: Option<i64>,
     pub thread_id: Option<i64>,
     pub broadcast: bool,
+    /// The message an inline reply answers.
+    pub reply_to: Option<i64>,
     pub kind: String,
     pub cipher: Option<Cipher>,
     /// A system line in English, for a line from before `event`.

@@ -22,6 +22,9 @@ pub struct Names<'a> {
     pub me: i64,
     /// The server's own emoji: name and picture's full address.
     pub emoji: &'a HashMap<String, String>,
+    pub roles: &'a [flaq_core::models::Role],
+    /// The message's spoilers are shown.
+    pub revealed: bool,
 }
 
 struct Piece {
@@ -59,8 +62,8 @@ fn run(len: usize, font: Font, color: Hsla) -> TextRun {
     TextRun { len, font, color, background_color: None, underline: None, strikethrough: None }
 }
 
-fn piece(span: &Span, names: &Names, p: &Palette, mono: &SharedString) -> Piece {
-    let f = base_font(span, FontWeight::NORMAL);
+fn piece(span: &Span, names: &Names, p: &Palette, mono: &SharedString, weight: FontWeight) -> Piece {
+    let f = base_font(span, weight);
     let mention = |text: String, me: bool| {
         let mut r =
             run(text.len(), Font { weight: FontWeight::SEMIBOLD, ..f.clone() }, if me { p.ink } else { p.mention_ink });
@@ -90,6 +93,27 @@ fn piece(span: &Span, names: &Names, p: &Palette, mono: &SharedString) -> Piece 
             mention(format!("#{name}"), false)
         }
         Atom::All(word) => mention(format!("@{word}"), true),
+        Atom::Role(id) => {
+            let role = names.roles.iter().find(|r| r.id == *id);
+            let name = role.map_or_else(|| tr!("deleted-role"), |r| r.name.clone());
+            let mut piece = mention(format!("@{name}"), false);
+            if let Some(color) = role.filter(|r| r.color != 0).map(|r| gpui_kit::rgb(r.color as u32)) {
+                piece.run.color = color.into();
+                piece.run.background_color = Some(Hsla::from(color).opacity(0.15));
+            }
+            piece
+        }
+        Atom::Masked { label, url } => {
+            let mut r = run(label.len(), f, p.accent);
+            r.underline = Some(UnderlineStyle { thickness: px(1.), color: Some(p.accent), wavy: false });
+            Piece { link: Some(url.clone()), ..Piece::new(label.clone(), r) }
+        }
+        Atom::Time(unix, style) => {
+            let text = crate::time::stamp(*unix, *style);
+            let mut r = run(text.len(), f, p.ink);
+            r.background_color = Some(p.field);
+            Piece::new(text, r)
+        }
         Atom::Emoji(name) => {
             let text = match crate::emoji_picker::standard(name) {
                 Some(e) => e.to_owned(),
@@ -101,6 +125,18 @@ fn piece(span: &Span, names: &Names, p: &Palette, mono: &SharedString) -> Piece 
     };
     if span.style.strike {
         out.run.strikethrough = Some(StrikethroughStyle { thickness: px(1.), color: Some(out.run.color) });
+    }
+    if span.style.underline && out.run.underline.is_none() {
+        out.run.underline = Some(UnderlineStyle { thickness: px(1.), color: Some(out.run.color), wavy: false });
+    }
+    if span.style.spoiler {
+        // Hidden behind a bar until the message's spoilers are shown.
+        let bar = if names.revealed { p.field } else { p.line_strong };
+        out.run.background_color = Some(bar);
+        if !names.revealed {
+            out.run.color = p.line_strong;
+            out.link = None;
+        }
     }
     out
 }
@@ -163,7 +199,20 @@ fn with_pictures(id: ElementId, pieces: Vec<Piece>, cx: &App) -> AnyElement {
 }
 
 fn line(id: ElementId, spans: &Line, names: &Names, p: &Palette, mono: &SharedString, cx: &App) -> AnyElement {
-    let pieces: Vec<Piece> = spans.iter().map(|s| piece(s, names, p, mono)).collect();
+    weighted(id, spans, names, p, mono, FontWeight::NORMAL, cx)
+}
+
+/// A line whose plain text is `weight`: a heading's is bold.
+fn weighted(
+    id: ElementId,
+    spans: &Line,
+    names: &Names,
+    p: &Palette,
+    mono: &SharedString,
+    weight: FontWeight,
+    cx: &App,
+) -> AnyElement {
+    let pieces: Vec<Piece> = spans.iter().map(|s| piece(s, names, p, mono, weight)).collect();
     if pieces.is_empty() {
         return div().h(px(22.5)).into_any_element();
     }
@@ -210,22 +259,61 @@ pub fn body(id: impl Into<SharedString>, blocks: &[Block], names: &Names, cx: &A
                     lines.iter().enumerate().map(|(i, l)| line(key(n * 1000 + i), l, names, &muted(p), &mono, cx)),
                 )
                 .into_any_element(),
-            Block::Pre(code) => div()
-                .my(px(6.))
-                .px(px(12.))
-                .py(px(10.))
-                .rounded(px(10.))
-                .bg(p.field)
-                .border_1()
-                .border_color(p.line)
-                .font_family(mono.clone())
-                .text_size(px(13.))
-                .line_height(px(19.5))
-                .child(code.clone())
+            Block::Pre(code) => code_block(&p, &mono, "", code),
+            Block::Code { lang, code } => code_block(&p, &mono, lang, code),
+            Block::Heading(level, l) => {
+                let (size, height) = match level {
+                    1 => (24., 32.),
+                    2 => (20., 28.),
+                    _ => (17., 24.),
+                };
+                div()
+                    .mt(px(6.))
+                    .text_size(px(size))
+                    .line_height(px(height))
+                    .child(weighted(key(n), l, names, &p, &mono, FontWeight::EXTRA_BOLD, cx))
+                    .into_any_element()
+            }
+            Block::Subtext(l) => div()
+                .text_size(px(12.5))
+                .line_height(px(18.))
+                .child(line(key(n), l, names, &muted(p), &mono, cx))
                 .into_any_element(),
+            Block::Item { number, depth, line: l } => {
+                let marker = number.map_or_else(|| "•".to_owned(), |n| format!("{n}."));
+                div()
+                    .flex()
+                    .pl(px(6. + f32::from(*depth) * 20.))
+                    .child(div().w(px(22.)).flex_none().text_color(p.muted).child(marker))
+                    .child(div().flex_1().min_w_0().child(line(key(n), l, names, &p, &mono, cx)))
+                    .into_any_element()
+            }
         });
     }
     out
+}
+
+/// A code block, colored for its language (highlight.rs), named in its corner.
+fn code_block(p: &Palette, mono: &SharedString, lang: &str, code: &str) -> AnyElement {
+    let font = Font { family: mono.clone(), ..font("") };
+    let runs = crate::highlight::runs(code, lang, &font, p);
+    div()
+        .relative()
+        .my(px(6.))
+        .px(px(12.))
+        .py(px(10.))
+        .rounded(px(10.))
+        .bg(p.field)
+        .border_1()
+        .border_color(p.line)
+        .font_family(mono.clone())
+        .text_size(px(13.))
+        .line_height(px(19.5))
+        .children((!lang.is_empty()).then(|| {
+            div().absolute().top(px(6.)).right(px(10.)).text_size(px(11.)).text_color(p.faint).child(lang.to_owned())
+        }))
+        .child(StyledText::new(code.to_owned()).with_runs(runs))
+        .into_any_element()
 }
 
 /// Quotes draw their text muted.
