@@ -14,11 +14,15 @@ use crate::app::FlaqApp;
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
 use crate::rail_folders::{DraggedServer, ServerPreview};
+use crate::rail_pop::reach;
 use crate::ui::{hue, icon, initials, mark};
 use crate::zoom::px;
 
 /// How far a folder's places sit in from the rail's edges.
 const FOLDER_INSET: f32 = 12.;
+/// A place's face, and the part of Flaq's mark that is drawn: 34 of its 40.
+const FACE: f32 = 44.;
+const MARK_DRAWN: f32 = 34.;
 
 /// The address without its scheme: flaq.example.com.
 pub fn host(server: &str) -> &str {
@@ -153,7 +157,7 @@ impl FlaqApp {
             format!("{} · {host}", e.label)
         };
         let radius = if on_screen { 14. } else { 22. };
-        let shown = face(&e.label, &e.server, e.icon, 44., radius).group_hover(id.clone(), |s| s.rounded(px(14.)));
+        let shown = face(&e.label, &e.server, e.icon, FACE, radius).group_hover(id.clone(), |s| s.rounded(px(14.)));
         let inner = div().relative().child(shown).when(e.mentions > 0, |d| d.child(badge(p, e.mentions)));
         let dragged = DraggedServer { server: e.server.clone(), entry_label: e.label.clone() };
         let target = e.server.clone();
@@ -167,7 +171,7 @@ impl FlaqApp {
                 gpui_kit::MouseButton::Right,
                 cx.listener(move |this, _, window, cx| this.open_server_menu(ix, window, cx)),
             );
-        self.rail_pop(place, id, tip, inset, self.server_menu(ix, cx), cx)
+        self.rail_pop(place, id, tip, reach(inset, FACE), self.server_menu(ix, cx), cx)
     }
 
     /// A folder: closed, its servers' faces in small; open, its servers.
@@ -200,7 +204,7 @@ impl FlaqApp {
         )
         .drag_over::<DraggedServer>(move |s, _, _, _| s.bg(wash))
         .on_drop(cx.listener(move |this, d: &DraggedServer, _, cx| this.drop_onto(d, first.clone(), cx)));
-        let head = self.rail_pop(head, id, tip, FOLDER_INSET, self.folder_menu(f, cx), cx);
+        let head = self.rail_pop(head, id, tip, reach(FOLDER_INSET, FACE), self.folder_menu(f, cx), cx);
         let mut inner = div().flex().flex_col().mx(px(FOLDER_INSET)).rounded(px(16.)).child(head);
         if folder.open {
             inner = inner.bg(self.folder_color(p, folder).opacity(0.12));
@@ -222,13 +226,13 @@ impl FlaqApp {
         let on = self.home_open && self.adding.is_none();
         let place = slot(p, "home".into(), on, false, div().child(mark(40.)))
             .on_click(cx.listener(|this, _, _, cx| this.toggle_home(cx)));
-        self.rail_pop(place, "home".into(), tr!("Home"), 0., None, cx)
+        self.rail_pop(place, "home".into(), tr!("Home"), reach(0., MARK_DRAWN), None, cx)
     }
 
     fn add_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         let on = self.adding.is_some() && !self.accounts.is_empty();
         let plus = div()
-            .size(px(44.))
+            .size(px(FACE))
             .rounded(px(if on { 14. } else { 22. }))
             .group_hover("server-add", |s| s.rounded(px(14.)))
             .bg(if on { p.accent_fill } else { p.hover })
@@ -238,14 +242,14 @@ impl FlaqApp {
             .child(icon("plus", 22., if on { p.accent_ink } else { p.accent }));
         let place = slot(p, "server-add".into(), on, false, plus)
             .on_click(cx.listener(|this, _, window, cx| this.start_adding(window, cx)));
-        self.rail_pop(place, "server-add".into(), tr!("Add a server"), 0., None, cx)
+        self.rail_pop(place, "server-add".into(), tr!("Add a server"), reach(0., FACE), None, cx)
     }
 
     /// The app's settings, at the rail's foot: what isn't any one server's.
     fn settings_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         let on = self.app_settings.is_some();
         let gear = div()
-            .size(px(44.))
+            .size(px(FACE))
             .rounded(px(if on { 14. } else { 22. }))
             .group_hover("app-settings", |s| s.rounded(px(14.)))
             .bg(if on { p.selected } else { p.hover })
@@ -256,7 +260,7 @@ impl FlaqApp {
         let place = slot(p, "app-settings".into(), on, false, gear).on_click(cx.listener(|this, _, window, cx| {
             this.open_app_settings(crate::app_settings::AppSection::Appearance, window, cx)
         }));
-        self.rail_pop(place, "app-settings".into(), tr!("App settings"), 0., None, cx)
+        self.rail_pop(place, "app-settings".into(), tr!("App settings"), reach(0., FACE), None, cx)
     }
 
     /// The rail, at the window's left edge; between its icons it moves the window.

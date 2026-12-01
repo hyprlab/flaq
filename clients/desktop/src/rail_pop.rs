@@ -13,9 +13,10 @@ use crate::app::FlaqApp;
 use crate::palette::{Palette, palette};
 use crate::zoom::px;
 
-/// The rail's width, and the room between its edge and the arrow's tip.
-const RAIL: f32 = 72.;
-const GAP: f32 = 6.;
+/// The rail's width inside its border, and the room between a place's face
+/// and the arrow's tip.
+const RAIL: f32 = 71.;
+const GAP: f32 = 4.;
 /// The arrow's outline; its fill lies 1.5 inside, and over the panel's
 /// border, so the two read as one shape. It must meet the panel where its
 /// edge is straight, short of the corners' curves: the bubble's straight
@@ -65,20 +66,29 @@ fn bubble(p: &Palette, text: String) -> Div {
         .child(text)
 }
 
+/// Where a face `face` wide, centered on the rail, ends: from the left edge
+/// of its place, which sits `inset` in from the rail's (in a folder).
+pub fn reach(inset: f32, face: f32) -> f32 {
+    RAIL / 2. - inset + face / 2.
+}
+
 impl FlaqApp {
-    /// `slot`, a place on the rail `inset` in from its left edge, with its
-    /// name beside it while the pointer is over it, or `menu` while open.
+    /// `slot`, a place on the rail whose face ends `reach` from its left
+    /// edge, with its name beside it while the pointer is over it, or
+    /// `menu` while open.
     pub fn rail_pop(
         &self,
         slot: Stateful<Div>,
         id: SharedString,
         name: String,
-        inset: f32,
+        reach: f32,
         menu: Option<Div>,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         let p = palette(cx);
-        let tip = RAIL - inset + GAP;
+        // What's anchored lands on whole pixels, and a face on the rail ends
+        // half way through one: the tip goes to the face's side of it.
+        let tip = (reach + GAP).floor();
         let edge = tip + ARROW_W - 1.;
         let menus = self.rail_menu.is_some() || self.folder_menu.is_some();
         let panel = match menu {
