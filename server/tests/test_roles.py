@@ -1,5 +1,7 @@
 """Roles, permissions and overwrites, and channels' members following them."""
 
+import pytest
+
 from flaq.permissions import BIT, VIEW
 
 from .core_support import drain, listen, team, types
@@ -153,7 +155,18 @@ def test_overwrites_are_checked_and_a_categorys_apply_to_its_channels(app):
     assert "Manage Roles" in grace.refused("PUT", channel_url, {"overwrites": []}, 403)
 
 
-def test_the_migration_makes_private_channels_overwrites_and_fills_channels(app):
+# A later step's columns, which an older database lacks while this step runs.
+LATER_COLUMNS = [
+    ("users", "suppress_everyone"),
+    ("users", "suppress_roles"),
+    ("users", "allow_dms"),
+    ("users", "allow_friend_requests"),
+    ("memberships", "muted_until"),
+]
+
+
+@pytest.mark.parametrize("older", [False, True])
+def test_the_migration_makes_private_channels_overwrites_and_fills_channels(app, older):
     from sqlalchemy import text
 
     from flaq.migrations import migrate
@@ -169,7 +182,11 @@ def test_the_migration_makes_private_channels_overwrites_and_fills_channels(app)
         Role.query.delete()
         Membership.query.filter_by(conversation_id=plans, user_id=alan.id).delete()
         db.session.commit()
-        db.session.execute(text("SELECT 1"))
+        if older and db.engine.dialect.name != "sqlite":
+            pytest.skip("drops columns the SQLite way")
+        for table, column in LATER_COLUMNS if older else []:
+            db.session.execute(text(f"ALTER TABLE {table} DROP COLUMN {column}"))
+        db.session.commit()
         migrate(app)
         assert Role.query.filter_by(is_default=True).count() == 1
         sees = {

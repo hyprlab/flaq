@@ -11,6 +11,10 @@ from .models import db
 
 SCHEMA_LOCK = 0x7461636B  # "flaq"
 
+# Work a step leaves until every step has run: the models read their tables
+# whole, so they wait until later steps have added the columns they expect.
+_LATER: list = []
+
 
 @contextmanager
 def schema_lock():
@@ -48,18 +52,22 @@ def _account_ids() -> None:
 
 
 def _roles_from_private_channels() -> None:
-    """@everyone; each private channel's overwrites; then the members of
-    every channel exactly those who may see it, with nothing unread."""
+    """@everyone and each private channel's overwrites, in the step's own
+    transaction, so a failure leaves the step to run again; then, once every
+    step has run, the members of every channel exactly those who may see it,
+    with nothing unread. Only ids are read here: the conversations table may
+    still lack columns a later step adds."""
     from . import permissions
-    from .models import Conversation, Membership, Overwrite
+    from .models import Conversation, Membership, Overwrite, Role
 
-    base = permissions.everyone().id
-    for conv in Conversation.query.filter_by(kind="private"):
-        db.session.add(Overwrite(conversation_id=conv.id, role_id=base, allow=0, deny=permissions.VIEW))
-        for (uid,) in db.session.query(Membership.user_id).filter_by(conversation_id=conv.id):
-            db.session.add(Overwrite(conversation_id=conv.id, user_id=uid, allow=permissions.VIEW, deny=0))
-    db.session.commit()
-    permissions.sync(quiet=True)
+    base = Role(name="@everyone", permissions=permissions.EVERYONE, is_default=True, position=0)
+    db.session.add(base)
+    db.session.flush()
+    for (conv_id,) in db.session.query(Conversation.id).filter_by(kind="private"):
+        db.session.add(Overwrite(conversation_id=conv_id, role_id=base.id, allow=0, deny=permissions.VIEW))
+        for (uid,) in db.session.query(Membership.user_id).filter_by(conversation_id=conv_id):
+            db.session.add(Overwrite(conversation_id=conv_id, user_id=uid, allow=permissions.VIEW, deny=0))
+    _LATER.append(lambda: permissions.sync(quiet=True))
 
 
 def migrate(app: Flask) -> None:
@@ -244,3 +252,7 @@ def migrate(app: Flask) -> None:
         db.session.commit()
         app.logger.info("migrated: added automod_rules.salt")
     # fmt: on
+
+    while _LATER:
+        _LATER.pop(0)()
+        db.session.commit()
