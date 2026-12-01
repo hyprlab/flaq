@@ -84,7 +84,7 @@ Long-form text uses `.prose` at 16.5px and 1.72.
 | Avatars | A rounded square; initials on a hue from the id when there is no picture, and a presence dot |
 | Messages | Grouped under their author's first, highlighted when they name you; a day divider and a "New" line |
 | The composer | Writing a message, with `@` and `#` completion |
-| Dialogs | In the browser, over a scrim, closed with Escape or a click outside. In the desktop app, a sheet filling the area beside the server rail, dimming nothing, under a bar with the title, a close button and the window controls; closed with Escape (`dialog.rs`) |
+| Dialogs | In the browser, over a scrim, closed with Escape or a click outside. In the desktop app, a sheet filling the area beside the server rail, dimming nothing, under a bar with a back arrow at its left, the title and the window controls; the arrow or Escape closes it (`dialog.rs`) |
 | Settings | A rail of sections beside the chosen one, on the same sheet for the app's settings and a server's |
 | Toasts | A confirmation or an error, with an optional action such as Undo |
 | Card pages | The browser's setup, public page, sign-in and errors |

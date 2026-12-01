@@ -1,6 +1,6 @@
 //! The app's windows (dialogs, settings) as sheets: each fills the main area
-//! beside the rail, dimming nothing, under a bar with its title, its close
-//! button and the window controls. Escape closes it.
+//! beside the rail, dimming nothing, under a bar with a back arrow, its
+//! title and the window controls. The arrow and Escape close it.
 
 use std::rc::Rc;
 
@@ -47,7 +47,7 @@ pub fn on_escape(el: Div, focus: &FocusHandle, close: impl Fn(&mut Window, &mut 
 type Close = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// One of the app's windows, filling the main area beside the rail: a bar
-/// with its title, its close button and the window controls, `rail` (a
+/// with a back arrow at its left, its title and the window controls, `rail` (a
 /// settings window's sections) at its left, and `body` below the bar.
 #[derive(IntoElement)]
 pub struct Sheet {
@@ -82,24 +82,26 @@ impl RenderOnce for Sheet {
         let corner = inner_radius(window);
         let Sheet { id, title, focus, close, rail, body } = self;
         let button = close.clone();
-        let bar = WindowBar::new()
-            .h(px(58.))
-            .pr(px(6.))
-            .gap(px(8.))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .pl(px(28.))
-                    .truncate()
-                    .text_size(px(17.))
-                    .font_weight(FontWeight::BOLD)
-                    .child(title),
-            )
-            .child(
-                clickable(iconbtn(&p, "sheet-close", "close", 20.), p.hover)
-                    .on_click(move |_, window, cx| button(window, cx)),
-            );
+        // Back out at the top left, as Discord's settings do.
+        let back = clickable(iconbtn(&p, "sheet-back", "back", 22.), p.hover)
+            .on_click(move |_, window, cx| button(window, cx));
+        let head = div().flex_1().min_w_0().truncate().text_size(px(17.)).font_weight(FontWeight::BOLD).child(title);
+        let bar = |ends: (bool, bool)| WindowBar::new().ends(ends.0, ends.1).h(px(58.)).px(px(10.)).gap(px(8.));
+        let underlined = |bar: WindowBar| div().flex_none().border_b_1().border_color(p.line).child(bar);
+        let (side, top) = match rail {
+            // With a rail of sections, the back arrow heads the rail.
+            Some(rail) => {
+                let side = div()
+                    .flex_none()
+                    .h_full()
+                    .flex()
+                    .flex_col()
+                    .child(underlined(bar((true, false)).child(back)).w(px(232.)).bg(p.panel).border_r_1())
+                    .child(div().id("sheet-rail").flex_1().min_h_0().overflow_y_scroll().child(rail.min_h_full()));
+                (Some(side), bar((false, true)).pl(px(28.)).child(head))
+            }
+            None => (None, bar((true, true)).child(back).child(head)),
+        };
         let scroller = div()
             .id("sheet-body")
             .flex_1()
@@ -108,25 +110,16 @@ impl RenderOnce for Sheet {
             .px(px(28.))
             .py(px(22.))
             .child(body.max_w(px(720.)));
-        let pane = div()
+        let pane = div().flex().flex_col().flex_1().min_w_0().child(underlined(top)).child(scroller);
+        let sheet = div()
+            .size_full()
             .flex()
-            .flex_col()
-            .flex_1()
-            .min_w_0()
-            .child(div().flex_none().border_b_1().border_color(p.line).child(bar))
-            .child(scroller);
-        let sheet =
-            div()
-                .size_full()
-                .flex()
-                .bg(p.surface)
-                .text_color(p.ink)
-                .rounded_tr(corner)
-                .rounded_br(corner)
-                .children(rail.map(|rail| {
-                    div().id("sheet-rail").flex_none().h_full().overflow_y_scroll().child(rail.min_h_full())
-                }))
-                .child(pane);
+            .bg(p.surface)
+            .text_color(p.ink)
+            .rounded_tr(corner)
+            .rounded_br(corner)
+            .children(side)
+            .child(pane);
         div().id(id).occlude().absolute().inset_0().child(on_escape(sheet, &focus, move |window, cx| close(window, cx)))
     }
 }

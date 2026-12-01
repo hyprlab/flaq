@@ -17,9 +17,12 @@ use crate::zoom::px;
 const RAIL: f32 = 72.;
 const GAP: f32 = 6.;
 /// The arrow's outline; its fill lies 1.5 inside, and over the panel's
-/// border, so the two read as one shape.
-const ARROW_W: f32 = 10.5;
-const ARROW_H: f32 = 21.;
+/// border, so the two read as one shape. It must meet the panel where its
+/// edge is straight, short of the corners' curves: the bubble's straight
+/// edge is about 22 high, and a menu's starts 16 below its top.
+/// 9 wide, the panel's edge falls on a whole pixel at 100% and 200%.
+const ARROW_W: f32 = 9.;
+const ARROW_H: f32 = 18.;
 /// The middle of a place, 48 high, where the arrow points.
 const MIDDLE: f32 = 24.;
 /// How far below a menu's top the arrow points: at its first item.
@@ -33,6 +36,10 @@ fn arrow(p: &Palette) -> Div {
         .h(px(ARROW_H))
         .child(tip(ARROW_W, ARROW_H, p.line_strong).absolute().left_0().top_0())
         .child(tip(ARROW_W - 1.5, ARROW_H - 3., p.surface).absolute().left(px(1.5)).top(px(1.5)))
+        // The panel's border where the arrow joins it, covered however the
+        // two round to the screen's pixels: from just inside the fill's
+        // base, well into the panel.
+        .child(div().absolute().left(px(ARROW_W - 1.5)).top(px(3.)).w(px(3.)).h(px(ARROW_H - 6.)).bg(p.surface))
 }
 
 /// `el` over the app with its `anchor` at (x, y) from the place's corner.
@@ -46,7 +53,7 @@ fn bubble(p: &Palette, text: String) -> Div {
     div()
         .px(px(12.))
         .py(px(8.))
-        .rounded(px(10.))
+        .rounded(px(8.))
         .bg(p.surface)
         .border_1()
         .border_color(p.line_strong)
