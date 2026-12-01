@@ -109,6 +109,21 @@ impl Workspace {
     /// conversation, unless it is a reply kept to its thread, and the thread
     /// open beside it, if it belongs there.
     fn take_message(&mut self, m: Message, new: bool, cx: &mut Context<Self>) {
+        // A webhook's message the server sealed: an event carries no one's
+        // key to it, so it is fetched again with this reader's.
+        if flaq_core::conversation::webhook_needs_key(&self.keyring, &m) {
+            let client = self.client.clone();
+            cx.spawn(async move |this, cx| {
+                let full = io(async move { flaq_core::conversation::message(&client, m.id).await }).await;
+                let _ = this.update(cx, |this, cx| this.take_message_now(full.unwrap_or(m), new, cx));
+            })
+            .detach();
+            return;
+        }
+        self.take_message_now(m, new, cx);
+    }
+
+    fn take_message_now(&mut self, m: Message, new: bool, cx: &mut Context<Self>) {
         let in_conv = m.thread_id.is_none() || m.broadcast;
         // A reply elsewhere is opened only to say it arrived, if it should.
         if !in_conv && !self.in_open_thread(&m) && !new {

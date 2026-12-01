@@ -1,10 +1,12 @@
 """Incoming webhooks (docs/API.md#webhooks): a channel's address that a
 service posts to, Discord's or Slack's way, as a name of its choosing.
 
-The service has the text in plain already, so a webhook's message is kept
-as it comes, with kind "webhook", and the apps mark it "Not end-to-end
-encrypted". No conversation key ever reaches the server. Manage Webhooks in
-the channel makes, lists and deletes them.
+The service sends its text in plain, so the server reads it once, in
+memory, and seals it at once for the channel's members (webhook_crypto.py):
+nothing of it is stored or sent on in plain. The first member's app to open
+it seals it again as a message of its own (previews.py). No conversation key
+ever reaches the server. Manage Webhooks in the channel makes, lists and
+deletes them.
 """
 
 import json
@@ -14,9 +16,9 @@ from collections import defaultdict, deque
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
-from . import access, audit, gates, permissions
+from . import access, audit, epochs, gates, permissions, webhook_crypto
 from .i18n import _
-from .models import Conversation, Message, Webhook, db, utcnow
+from .models import Conversation, Message, User, Webhook, WebhookKey, db, utcnow
 from .models.base import iso
 from .templating import server_address
 from .validation import json_body, refuse
@@ -105,6 +107,19 @@ def _embeds(raw) -> list[dict]:
     return out
 
 
+def _seal(msg: Message, said: dict) -> None:
+    """The words sealed for the members who have an identity, the key
+    wrapped for each; only the webhook's name stays readable."""
+    versions = epochs.recipients(msg.conversation_id)
+    keys = dict(db.session.query(User.id, User.public_key).filter(User.id.in_(versions)).all())
+    members = {uid: (version, keys[uid]) for uid, version in versions.items()}
+    sealed, wrapped = webhook_crypto.seal(said, msg.conversation_id, msg.id, members)
+    msg.event = json.dumps({"webhook": said["webhook"], "sealed": sealed})
+    db.session.add_all(
+        WebhookKey(message_id=msg.id, user_id=uid, wrapped=json.dumps(w)) for uid, w in wrapped.items()
+    )
+
+
 def _too_fast(hook_id: int) -> bool:
     now, seen = time.monotonic(), _recent[hook_id]
     while seen and now - seen[0] > 60:
@@ -131,15 +146,10 @@ def execute(hook_id, token):
     name = str(data.get("username") or hook.name).strip()[:80] or hook.name
     conv = db.session.get(Conversation, hook.conversation_id)
     said = {"webhook": {"id": hook.id, "name": name}, "content": content, "embeds": embeds}
-    msg = Message(
-        conversation_id=conv.id,
-        kind="webhook",
-        text=content[:400],
-        event=json.dumps(said),
-        created_at=utcnow(),
-    )
+    msg = Message(conversation_id=conv.id, kind="webhook", created_at=utcnow())
     db.session.add(msg)
     db.session.flush()
+    _seal(msg, said)
     conv.last_message_id, conv.last_message_at = msg.id, msg.created_at
     db.session.commit()
     from .serialize import message_json

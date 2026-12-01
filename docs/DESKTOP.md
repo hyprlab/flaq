@@ -317,8 +317,9 @@ yet, or different:
 - Messages are sealed, so the server can't read them: link previews are
   made by the sender's app and follow the message a moment later,
   AutoMod's keyword and link rules are enforced by the apps (which can
-  test guesses against its hidden keywords), and webhooks' messages pass
-  through the server in plain text until a member's app seals them.
+  test guesses against its hidden keywords), and a webhook's words reach
+  the server in plain text, as the posting service sends them; it seals
+  them at once (docs/ENCRYPTION.md#webhooks).
 
 Controls for what isn't built yet are drawn in place without a hover or hand
 cursor, with a tooltip saying they aren't in the desktop app yet

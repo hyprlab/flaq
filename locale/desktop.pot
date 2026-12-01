@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 15:42+0000\n"
+"POT-Creation-Date: 2026-12-01 16:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -368,7 +368,7 @@ msgstr ""
 msgid "This server"
 msgstr ""
 
-#: clients/desktop/src/bots_ui.rs:139 clients/desktop/src/channel_perms.rs:103
+#: clients/desktop/src/bots_ui.rs:141 clients/desktop/src/channel_perms.rs:103
 #: clients/desktop/src/forum.rs:241 clients/desktop/src/forward_ui.rs:125
 #: clients/desktop/src/friends_ui.rs:189 clients/desktop/src/home_page.rs:92
 #: clients/desktop/src/inbox.rs:89 clients/desktop/src/inbox.rs:117 clients/desktop/src/inbox.rs:122
@@ -381,16 +381,20 @@ msgstr ""
 msgid "Someone"
 msgstr ""
 
-#: clients/desktop/src/bots_ui.rs:188
+#: clients/desktop/src/bots_ui.rs:191
 msgid "Only you can see this"
 msgstr ""
 
-#: clients/desktop/src/bots_ui.rs:193
+#: clients/desktop/src/bots_ui.rs:196
 #, python-brace-format
-msgid "Sent by a webhook in plain text, then sealed by {name}'s app"
+msgid "Sent by a webhook: the server read it once as it arrived, then {name}'s app sealed it"
 msgstr ""
 
-#: clients/desktop/src/bots_ui.rs:195
+#: clients/desktop/src/bots_ui.rs:202
+msgid "Sent by a webhook: the server read it once as it arrived and sealed it"
+msgstr ""
+
+#: clients/desktop/src/bots_ui.rs:204
 msgid "Not end-to-end encrypted: sent by a webhook"
 msgstr ""
 

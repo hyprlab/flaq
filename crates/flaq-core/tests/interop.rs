@@ -87,6 +87,11 @@ fn opens_everything_the_reference_sealed() {
 
     assert_eq!(bob.open_note(ALICE, s(&v, &["note"])).expect("the note opens"), NOTE);
     assert!(bob.open_note(BOB, s(&v, &["note"])).is_err(), "a note is about one person");
+
+    let sealed = serde_json::from_value(v["webhook"]["sealed"].clone()).unwrap();
+    let key = serde_json::from_value(v["webhook"]["key"].clone()).unwrap();
+    let said = flaq_core::webhook::open(&sealed, &key, CONV, 9, BOB, &bob).expect("the webhook's message opens");
+    assert_eq!(said, serde_json::json!({"webhook": {"id": 4, "name": "CI"}, "content": TEXT, "embeds": []}));
 }
 
 #[test]

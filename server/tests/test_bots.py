@@ -1,5 +1,5 @@
 """Bots: made with a token shown once, their slash commands, messages only
-one person sees, and incoming webhooks stored as they come."""
+one person sees, and incoming webhooks sealed as they arrive."""
 
 import sys
 from pathlib import Path
@@ -9,6 +9,16 @@ from .core_support import drain, listen, team
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
 import flaqcrypto as tc  # noqa: E402
+
+
+def hook_said(person, conv_id: int) -> dict:
+    """The last message, a webhook's, opened as a member's app opens it."""
+    m = person.history(conv_id)["messages"][-1]
+    key = m["webhook_key"]
+    assert key["for"] == person.id
+    return tc.open_webhook(
+        m["webhook"]["sealed"], key, conv_id, m["id"], person.id, person.keys.identity.ecdh
+    )
 
 
 def make_bot(admin, name="Helper"):
@@ -86,7 +96,7 @@ def test_a_message_one_person_sees(app):
     assert refused.status_code == 400 and "bot" in refused.get_json()["error"]
 
 
-def test_webhooks_post_plain_and_are_managed(app):
+def test_webhooks_are_sealed_as_they_arrive_and_are_managed(app):
     ada, grace = team(app)
     general = ada.channel("general")["id"]
     assert "Manage Webhooks" in grace.refused("POST", f"/api/v1/conversations/{general}/webhooks", {}, 403)
@@ -106,13 +116,21 @@ def test_webhooks_post_plain_and_are_managed(app):
         ).status_code
         == 204
     )
+    said = hook_said(grace, general)
+    assert said["content"] == "Deployed" and said["webhook"]["name"] == "Deploy bot"
+    assert said["embeds"][0]["fields"] == [{"name": "Branch", "value": "main", "inline": False}]
     assert client.post(path, json={"text": "From Slack"}).status_code == 204
+    assert hook_said(ada, general)["content"] == "From Slack"
     assert client.post(path, json={}).status_code == 400
     assert client.post(path.rsplit("/", 1)[0] + "/wrong", json={"text": "x"}).status_code == 404
     new = [e["message"] for e in drain(inbox) if e.get("type") == "message.new"]
+    # Nothing in plain, stored or sent on, and no one's key in an event.
     assert new[0]["kind"] == "webhook" and new[0]["webhook"]["webhook"]["name"] == "Deploy bot"
-    assert new[0]["webhook"]["embeds"][0]["fields"] == [{"name": "Branch", "value": "main", "inline": False}]
-    assert new[1]["webhook"]["content"] == "From Slack" and new[1]["event"] is None
+    assert set(new[0]["webhook"]) == {"webhook", "sealed"} and new[0]["webhook_key"] is None
+    with app.app_context():
+        from flaq.models import Message
+
+        assert not any("Deployed" in (m.event or "") + m.text for m in Message.query)
     listed = ada.ok("GET", f"/api/v1/conversations/{general}/webhooks")["webhooks"]
     assert [w["name"] for w in listed] == ["CI"]
     ada.ok("DELETE", f"/api/v1/webhooks/{hook['id']}")
@@ -132,7 +150,8 @@ def test_what_bots_and_webhooks_turn_down(app, monkeypatch):
     path = hook["url"].split("localhost", 1)[1]
     client = app.test_client()
     posted = client.post(path + "?wait=true", json={"content": "x", "embeds": ["junk", {"footer": "plain"}]})
-    assert posted.get_json()["message"]["webhook"]["embeds"][0]["footer"] == ""
+    assert posted.get_json()["message"]["kind"] == "webhook"
+    assert hook_said(grace, general)["embeds"][0]["footer"] == ""
     monkeypatch.setattr(webhooks, "PER_MINUTE", 1)
     webhooks._recent.clear()
     assert client.post(path, json={"text": "one"}).status_code == 204
@@ -157,6 +176,11 @@ def test_a_webhooks_message_sealed_by_a_member(app):
     seen = ada.history(general)["messages"][-1]
     assert seen["sealed_by"] == grace.id and seen["webhook"] == {"webhook": {"id": hook["id"], "name": "CI"}}
     assert seen["text"] == "Deployed"  # opened from the cipher, the server's copy gone
+    assert seen["webhook_key"] is None
+    with app.app_context():
+        from flaq.models import WebhookKey
+
+        assert WebhookKey.query.filter_by(message_id=msg["id"]).count() == 0
     said = ada.say(general, "plain")
     assert "webhook" in ada.refused("POST", f"/api/v1/messages/{said['id']}/seal", {"cipher": body["cipher"]})
 
@@ -172,3 +196,25 @@ def test_previews_sealed_apart_leave_a_message_unedited(app):
     assert "author" in grace.refused("PUT", f"/api/v1/messages/{said['id']}/embeds", {"cipher": None}, 403)
     ada.ok("PUT", f"/api/v1/messages/{said['id']}/embeds", {"cipher": None})
     assert grace.history(general)["messages"][-1]["embed_cipher"] is None
+
+
+def test_a_plain_webhook_message_from_before_is_sealed_the_same_way(app):
+    import json
+
+    from flaq.models import Message, db
+
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    with app.app_context():
+        said = {"webhook": {"id": 1, "name": "Old"}, "content": "Kept plain", "embeds": []}
+        msg = Message(conversation_id=general, kind="webhook", text="Kept plain", event=json.dumps(said))
+        db.session.add(msg)
+        db.session.commit()
+        msg_id = msg.id
+    seen = grace.history(general)["messages"][-1]
+    assert seen["webhook"]["content"] == "Kept plain" and seen["webhook_key"] is None
+    body = grace.sealed(general, "Kept plain")
+    grace.ok("POST", f"/api/v1/messages/{msg_id}/seal", {"cipher": body["cipher"], "tokens": body["tokens"]})
+    with app.app_context():
+        kept = db.session.get(Message, msg_id)
+        assert kept.text == "" and json.loads(kept.event) == {"webhook": {"id": 1, "name": "Old"}}

@@ -44,6 +44,7 @@ pub mod threads;
 pub mod trust;
 pub mod uploads;
 pub mod vault;
+pub mod webhook;
 
 /// The building blocks, shared with Connect's protocol.
 pub use flaq_proto::codec;

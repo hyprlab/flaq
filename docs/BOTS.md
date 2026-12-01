@@ -92,7 +92,13 @@ curl -X POST https://chat.example.com/api/webhooks/7/TOKEN \
   -H 'Content-Type: application/json' -d '{"content": "Deployed", "username": "CI"}'
 ```
 
-The service has the text in plain already, so a webhook's message is kept as
-it comes: the apps show it under the name it gives, with an APP badge, and
-say it is not end-to-end encrypted. No conversation key ever reaches the
-server. A webhook takes at most 30 messages a minute.
+The service sends its text in plain, so the server reads it once as it
+arrives and seals it at once for the channel's members, keeping nothing of
+it in plain; the first member's app to open it seals it again as a message
+of its own (docs/ENCRYPTION.md#webhooks). The apps show it under the name it
+gives, with an APP badge, and say the server read it as it arrived. No
+conversation key ever reaches the server. A webhook takes at most 30
+messages a minute.
+
+For words the server never reads at all, post through a bot instead: it
+seals before sending, so the service's side is end-to-end too.

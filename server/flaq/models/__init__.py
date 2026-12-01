@@ -18,7 +18,16 @@ from .conversations import (
 )
 from .files import File
 from .invites import Invite
-from .messages import Mention, Message, PollVote, Reaction, SavedItem, SearchToken, ThreadFollow
+from .messages import (
+    Mention,
+    Message,
+    PollVote,
+    Reaction,
+    SavedItem,
+    SearchToken,
+    ThreadFollow,
+    WebhookKey,
+)
 from .moderation import AuditEntry, AutoModRule, Ban, EventInterest, ScheduledEvent
 from .roles import MemberRole, Overwrite, Role
 from .social import Note, Relationship
@@ -32,6 +41,7 @@ __all__ = [
     "ApiToken",
     "BotCommand",
     "Webhook",
+    "WebhookKey",
     "AuditEntry",
     "AutoModRule",
     "Ban",

@@ -241,8 +241,12 @@ pub struct Message {
     pub text: String,
     /// What a system line says happened, for the app to word.
     pub event: Option<Event>,
-    /// A webhook's message, in plain text: {webhook: {id, name}, content, embeds}.
+    /// A webhook's message: {webhook: {id, name}, sealed} as the server
+    /// sealed it, {webhook} once a member's app sealed it again, or from
+    /// before sealing, in plain: {webhook, content, embeds}.
     pub webhook: Option<Value>,
+    /// This reader's wrapped key to a webhook's message the server sealed.
+    pub webhook_key: Option<crate::webhook::WrappedKey>,
     /// Seen only by this person and its author (a bot's ephemeral reply).
     pub visible_to: Option<i64>,
     /// Its link previews, sealed apart after it was sent.

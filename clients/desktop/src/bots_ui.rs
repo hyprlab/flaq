@@ -49,14 +49,16 @@ impl Workspace {
         .detach();
     }
 
-    /// Webhook messages that came in plain text, sealed by this app under
-    /// the conversation's key; the server then forgets the text. Each is
-    /// tried once: another member's app may have sealed it first.
+    /// Webhook messages the server sealed for the members (or, from before,
+    /// kept in plain), sealed again by this app under the conversation's
+    /// key; the server then drops its copy. Each is tried once: another
+    /// member's app may have sealed it first.
     pub fn seal_webhooks<'a>(&self, messages: impl IntoIterator<Item = &'a Message>) {
         static TRIED: Mutex<BTreeSet<i64>> = Mutex::new(BTreeSet::new());
         let plain: Vec<Message> = messages
             .into_iter()
             .filter(|m| m.kind == "webhook" && m.cipher.is_none() && !m.deleted)
+            .filter(|m| !conversation::webhook_needs_key(&self.keyring, m))
             .filter(|m| TRIED.lock().map(|mut t| t.insert(m.id)).unwrap_or(false))
             .cloned()
             .collect();
@@ -137,6 +139,7 @@ impl Workspace {
         let hook = row.m.webhook.is_some();
         let sealer =
             row.m.sealed_by.map(|id| self.user(id).map(|u| u.display_name.clone()).unwrap_or_else(|| tr!("Someone")));
+        let server_sealed = row.m.webhook.as_ref().is_some_and(|w| w.get("sealed").is_some());
         if components.is_empty() && !ephemeral && !hook {
             return None;
         }
@@ -190,8 +193,14 @@ impl Workspace {
                     d.child(match sealer {
                         Some(name) => note(
                             "lock",
-                            tr!("Sent by a webhook in plain text, then sealed by {name}'s app", name = name),
+                            tr!(
+                                "Sent by a webhook: the server read it once as it arrived, then {name}'s app sealed it",
+                                name = name
+                            ),
                         ),
+                        None if server_sealed => {
+                            note("lock", tr!("Sent by a webhook: the server read it once as it arrived and sealed it"))
+                        }
                         None => note("lock", tr!("Not end-to-end encrypted: sent by a webhook")),
                     })
                 }),

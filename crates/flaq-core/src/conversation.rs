@@ -68,7 +68,7 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
         return Body::Deleted;
     }
     if m.kind == "webhook" && m.cipher.is_none() {
-        return webhook_body(m);
+        return webhook_said(keyring, m).map_or(Body::Locked, |said| webhook_body(&said));
     }
     let Some(cipher) = &m.cipher else { return Body::System(m.text.clone()) };
     // A webhook's message is signed by the member whose app sealed it.
@@ -124,19 +124,46 @@ pub async fn set_previews(client: &Client, keyring: &Arc<Keyring>, m: &Message, 
     client.act(Method::PUT, &format!("/api/v1/messages/{}/embeds", m.id), Some(&body)).await
 }
 
-/// A webhook's message, which came in plain text, sealed by this app: the
-/// server then forgets the text (docs/API.md#webhooks).
+/// A webhook's message the server sealed for its members, or one from before
+/// that came in plain, sealed again by this app as a message of its own: the
+/// server then drops its copy (docs/API.md#webhooks).
 pub async fn seal_webhook(client: &Client, keyring: &Arc<Keyring>, m: &Message) -> ApiResult<()> {
-    let Body::Text { text, embeds, .. } = webhook_body(m) else { return Ok(()) };
+    let Some(said) = webhook_said(keyring, m) else { return Ok(()) };
+    let Body::Text { text, embeds, .. } = webhook_body(&said) else { return Ok(()) };
     let extras = Extras::new(&[], &embeds);
     let body = sealed(keyring, m.conversation_id, &text, extras).await?;
     let send = json!({ "cipher": body["cipher"], "tokens": body["tokens"] });
     client.act(Method::POST, &format!("/api/v1/messages/{}/seal", m.id), Some(&send)).await
 }
 
-/// A webhook's message, which arrives in plain text (docs/API.md#webhooks).
-fn webhook_body(m: &Message) -> Body {
-    let said = m.webhook.clone().unwrap_or_default();
+/// Whether a webhook's message the server sealed lacks this reader's key:
+/// an event carries none, so the message is fetched again for it.
+pub fn webhook_needs_key(keyring: &Keyring, m: &Message) -> bool {
+    m.kind == "webhook"
+        && m.cipher.is_none()
+        && m.webhook.as_ref().is_some_and(|w| w.get("sealed").is_some())
+        && m.webhook_key.as_ref().is_none_or(|k| k.for_id != Some(keyring.user_id))
+}
+
+/// One message, as the server shows it to this reader.
+pub async fn message(client: &Client, id: i64) -> ApiResult<Message> {
+    Ok(client.get::<Posted>(&format!("/api/v1/messages/{id}")).await?.message)
+}
+
+/// What a webhook said, from the server's sealing with this reader's key,
+/// or as it came in plain before sealing; None while the key is missing.
+fn webhook_said(keyring: &Keyring, m: &Message) -> Option<Value> {
+    let hook = m.webhook.as_ref()?;
+    let Some(sealed) = hook.get("sealed") else {
+        return hook.get("content").is_some().then(|| hook.clone());
+    };
+    let key = m.webhook_key.as_ref().filter(|k| k.for_id == Some(keyring.user_id))?;
+    let sealed: crate::webhook::Sealed = serde_json::from_value(sealed.clone()).ok()?;
+    crate::webhook::open(&sealed, key, m.conversation_id, m.id, keyring.user_id, keyring.identity()).ok()
+}
+
+/// A webhook's message, from what it said (docs/API.md#webhooks).
+fn webhook_body(said: &Value) -> Body {
     Body::Text {
         text: said["content"].as_str().unwrap_or_default().to_owned(),
         me: false,

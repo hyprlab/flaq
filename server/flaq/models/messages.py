@@ -86,6 +86,17 @@ class Message(db.Model):
         self.last_reply_at = at
 
 
+class WebhookKey(db.Model):
+    """A webhook message's key, wrapped for one member (webhook_crypto.py),
+    until a member's app seals the message again; then they all go."""
+
+    __tablename__ = "webhook_keys"
+
+    message_id = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="CASCADE"), primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    wrapped = db.Column(db.Text, nullable=False)
+
+
 class Reaction(db.Model):
     __tablename__ = "reactions"
     __table_args__ = (db.UniqueConstraint("message_id", "user_id", "emoji", name="uq_reaction"),)

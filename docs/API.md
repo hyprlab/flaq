@@ -222,6 +222,7 @@ to word in its reader's language: `{"type": "joined"}`, `left`, `removed`,
 `[file]`, `reply_to` (the message an inline reply answers, or null),
 `embed_cipher` (its link previews, sealed apart after it was sent, or
 null), `sealed_by` (for a webhook's message, the member whose app sealed it),
+`webhook` and `webhook_key` (see Webhooks),
 `thread` (see Conversations) and `poll`: `{answers, multi, ends_at, ended,
 votes: [{user_id, answer}]}` or null. A new message carries a poll as
 `poll: {answers, multi, hours}` beside its cipher (1 to 10 answers; 1, 4, 8,
@@ -574,12 +575,19 @@ one to a bot (a press on its button). See [BOTS.md](BOTS.md).
 | `DELETE /api/v1/webhooks/<id>` | |
 | `POST /api/webhooks/<id>/<token>` | No sign-in: Discord's `{content, username, embeds}` or Slack's `{text}`; 204, or the message with `?wait=true`; at most 30 a minute |
 
-A webhook's message has `kind` `webhook`, no cipher, and `webhook`:
+A webhook's message has `kind` `webhook` and no cipher. The server seals it
+as it arrives (docs/ENCRYPTION.md#webhooks): `webhook` is
+`{webhook: {id, name}, sealed: {iv, ct}}`, and `webhook_key`
+`{for, eph, iv, ct, rv}` is the reader's wrapped key to it, given to that
+reader alone over HTTP and null in socket events. Sealed is what came:
 `{webhook: {id, name}, content, embeds: [{title, description, url, color, fields: [{name, value, inline}], footer}]}`.
+Once a member's app seals it again, `webhook` is `{webhook: {id, name}}`,
+the message has a cipher, and `sealed_by` says whose. A message from before
+sealing on arrival has the plain fields in `webhook` instead of `sealed`.
 
 | Route | |
 | --- | --- |
-| `POST /api/v1/messages/<id>/seal` | `{cipher, tokens}`: a webhook's message, sealed by a member's app → `{ok, sealed}`. The first app wins (`sealed: false` for the rest); the server then keeps only `webhook: {webhook: {id, name}}` and sets `sealed_by` |
+| `POST /api/v1/messages/<id>/seal` | `{cipher, tokens}`: a webhook's message, sealed again by a member's app → `{ok, sealed}`. The first app wins (`sealed: false` for the rest); the server then drops its sealing and the wrapped keys, keeps only `webhook: {webhook: {id, name}}`, and sets `sealed_by` |
 
 ## Events
 

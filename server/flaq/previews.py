@@ -4,9 +4,11 @@ message (docs/ENCRYPTION.md#messages).
 The author's app sends a message at once and seals its link previews apart
 when they are made (`embed_cipher`), so they neither hold the message up
 nor mark it edited; removing one seals the rest again. A webhook's message
-arrives in plain text; the first member's app to see it seals it under the
-conversation's key, and the server then forgets the text, keeping only the
-webhook's name.
+arrives sealed by the server for each member (webhooks.py); the first
+member's app to open it seals it again under the conversation's key, and the
+server then drops what it sealed and the wrapped keys, keeping only the
+webhook's name. A message from before that came in plain is sealed the same
+way, and its text forgotten.
 """
 
 import json
@@ -16,7 +18,7 @@ from flask_login import current_user, login_required
 
 from . import access, messaging
 from .i18n import _
-from .models import Message, db
+from .models import Message, WebhookKey, db
 from .validation import json_body, refuse
 
 bp = Blueprint("previews", __name__, url_prefix="/api/v1")
@@ -57,6 +59,7 @@ def seal(msg_id):
     if not won:
         db.session.rollback()
         return jsonify(ok=True, sealed=False)
+    WebhookKey.query.filter_by(message_id=msg.id).delete()
     db.session.refresh(msg)
     messaging.index(msg, messaging.clean_tokens(data.get("tokens")))
     db.session.commit()

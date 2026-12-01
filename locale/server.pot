@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 15:42+0000\n"
+"POT-Creation-Date: 2026-12-01 16:55+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1277,11 +1277,11 @@ msgstr ""
 msgid "Only whoever made the poll can end it."
 msgstr ""
 
-#: server/flaq/previews.py:32
+#: server/flaq/previews.py:34
 msgid "Only its author can change a message's previews."
 msgstr ""
 
-#: server/flaq/previews.py:48
+#: server/flaq/previews.py:50
 msgid "Only a webhook's message is sealed after the fact."
 msgstr ""
 
@@ -1568,23 +1568,23 @@ msgstr ""
 msgid "%(setting)s must be a number."
 msgstr ""
 
-#: server/flaq/webhooks.py:42
+#: server/flaq/webhooks.py:44
 msgid "You need Manage Webhooks in this channel."
 msgstr ""
 
-#: server/flaq/webhooks.py:59
+#: server/flaq/webhooks.py:61
 msgid "Webhook"
 msgstr ""
 
-#: server/flaq/webhooks.py:123
+#: server/flaq/webhooks.py:138
 msgid "Unknown webhook."
 msgstr ""
 
-#: server/flaq/webhooks.py:125
+#: server/flaq/webhooks.py:140
 msgid "Too many messages. Slow down."
 msgstr ""
 
-#: server/flaq/webhooks.py:130
+#: server/flaq/webhooks.py:145
 msgid "Send content or embeds."
 msgstr ""
 

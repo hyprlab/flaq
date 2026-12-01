@@ -13,6 +13,7 @@ ciphertext.
 
 import hashlib
 import hmac
+import importlib
 import importlib.util
 import json
 import os
@@ -29,29 +30,30 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 
-def _passports():
-    """server/flaq/passports.py: the server's own module where the server is
+def _server_module(name: str):
+    """server/flaq/<name>.py: the server's own module where the server is
     importable, as in its tests, so there is one copy loaded; otherwise
     loaded from its file, which needs `cryptography` and nothing of the
     server, so the tools run where Flask isn't installed."""
     try:
-        from flaq import passports
-
-        return passports
+        return importlib.import_module(f"flaq.{name}")
     except ImportError:
         pass
-    if "flaq_passports" not in sys.modules:
-        path = Path(__file__).resolve().parent.parent / "server" / "flaq" / "passports.py"
-        spec = importlib.util.spec_from_file_location("flaq_passports", path)
-        sys.modules["flaq_passports"] = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(sys.modules["flaq_passports"])
-    return sys.modules["flaq_passports"]
+    if f"flaq_{name}" not in sys.modules:
+        path = Path(__file__).resolve().parent.parent / "server" / "flaq" / f"{name}.py"
+        spec = importlib.util.spec_from_file_location(f"flaq_{name}", path)
+        sys.modules[f"flaq_{name}"] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[f"flaq_{name}"])
+    return sys.modules[f"flaq_{name}"]
 
 
 # The encodings and signatures every format shares, from the server's copy.
-passports = _passports()
+passports = _server_module("passports")
 Refused, account_id, b64d, b64e = passports.Refused, passports.account_id, passports.b64d, passports.b64e
 load_public, sign, spki, verify = passports.load_public, passports.sign, passports.spki, passports.verify
+# A webhook's message, sealed by the server as it arrives: the server's copy.
+webhooks = _server_module("webhook_crypto")
+seal_webhook, open_webhook = webhooks.seal, webhooks.open_sealed
 
 CHUNK = 65536
 FILE_MAGIC = b"FLAQE1"

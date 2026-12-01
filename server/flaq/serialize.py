@@ -4,10 +4,10 @@ it (docs/API.md). Times are ISO 8601 UTC with a Z; ids are integers."""
 import json
 from collections import defaultdict
 
-from flask import url_for
+from flask import has_request_context, url_for
 from flask_login import current_user
 
-from .models import Conversation, File, Membership, Message, User
+from .models import Conversation, File, Membership, Message, User, WebhookKey, db
 from .models.base import iso, utcnow
 
 
@@ -156,6 +156,16 @@ def reactions_json(m: Message) -> list[dict]:
     return [{"emoji": e, "user_ids": ids, "count": len(ids)} for e, ids in groups.items()]
 
 
+def _webhook_key(m: Message) -> dict | None:
+    """The reader's wrapped key to a webhook's message the server sealed,
+    with whom it is for: an event another member's request sends goes to
+    everyone alike, and their key opens nothing for the rest."""
+    if not has_request_context() or not current_user.is_authenticated:
+        return None
+    row = db.session.get(WebhookKey, (m.id, current_user.id))
+    return {"for": current_user.id, **json.loads(row.wrapped)} if row else None
+
+
 def message_json(m: Message) -> dict:
     deleted = m.deleted_at is not None
     return {
@@ -173,8 +183,11 @@ def message_json(m: Message) -> dict:
         "sealed_by": m.sealed_by,
         "text": "" if deleted else m.text,
         "event": json.loads(m.event) if m.event and not deleted and m.kind == "system" else None,
-        # A webhook's message, as it came: {webhook: {id, name}, content, embeds}.
+        # A webhook's message: {webhook: {id, name}, sealed} until a member's
+        # app seals it again (from before: {webhook, content, embeds}), then
+        # {webhook}; webhook_key is the reader's wrapped key to it.
         "webhook": json.loads(m.event) if m.event and not deleted and m.kind == "webhook" else None,
+        "webhook_key": _webhook_key(m) if m.kind == "webhook" and not deleted and not m.cipher else None,
         "mention_all": m.mention_all,
         "mentions": [] if deleted else sorted(r.user_id for r in m.mention_rows),
         "created_at": iso(m.created_at),

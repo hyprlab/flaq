@@ -29,7 +29,7 @@ here.
 | | Channel names, topics and descriptions; people's names, statuses, avatars, banners, pronouns and About Me; who shows as online, idle or do not disturb, and that someone chose invisible; custom emoji and stickers (which sticker a message sends is sealed) |
 | | System lines such as "joined" and "renamed the channel" |
 | | Bots' slash commands' names, descriptions and options; who a message is shown to alone |
-| | Webhooks' messages until a member's app seals them: they arrive in plain text from the service posting them |
+| | A webhook's message as it arrives, in plain text from the service posting it: the server seals it at once and keeps nothing in plain |
 | | What is typed into the GIF picker, which the server passes to KLIPY; the GIF sent is a sealed file |
 
 Everything also travels over TLS.
@@ -191,12 +191,7 @@ removing a preview seals the rest again, and neither marks the message
 edited. An edit seals its previews inside the message and clears
 `embed_cipher`.
 
-A webhook's message arrives in plain text from the service posting it. The
-first member's app to see it seals it as a message of its own (text and
-`embeds`), and the server keeps only the webhook's name from then on and
-records who sealed it (`sealed_by`); readers check the signature against
-that member's key, and the app says the message came in plain text and who
-sealed it.
+A webhook's message: see [Webhooks](#webhooks).
 
 Text uses the tokens in [API.md](API.md#message-text) for mentions. The app
 also sends, beside the cipher, who the message mentions (`mentions`,
@@ -243,6 +238,42 @@ note    = base64url(nonce ‖ AES-256-GCM(notekey, nonce, text, aad "flaq/note|"
 `about_id` is the person's id on that server, so a note can't be moved onto
 someone else. A new identity, after a password reset, can't open the notes
 made under the old one; they are lost with it.
+
+## Webhooks
+
+A service posting to a webhook sends its words in plain text, over TLS, so
+the server reads them once, in memory, as they arrive. It seals them at
+once and keeps nothing of them in plain, stored or sent on:
+
+```
+key       = 32 random bytes, kept nowhere
+label     = "flaq/webhook|<conversation id>|<message id>"
+sealed    = {"iv": nonce, "ct": AES-256-GCM(key, nonce, said as JSON, aad label)}
+said      = {"webhook": {"id", "name"}, "content", "embeds"}
+for each member with an identity:
+  there   = label ‖ "|<member id>|<member keys_version>"
+  kek     = HKDF(ECDH(eph.private, member.ecdh_public), info there, 32 bytes)
+  wrapped = {"eph": SPKI, "iv": nonce, "ct": AES-256-GCM(kek, nonce, key, aad there), "rv": keys_version}
+```
+
+`eph` is a fresh key pair for each member. The wrapped key is unsigned: the
+server is the only one vouching for a webhook's words, as it is the only one
+that received them. The server gives each reader their own wrapped key with
+the message (`webhook_key`, with `for`, their id); a socket event carries
+none, so the app fetches the message again.
+
+The first member's app to open it seals it again as a message of its own
+(text and `embeds`), signed by that member; the server then drops what it
+sealed and every wrapped key, keeps only the webhook's name, and records who
+sealed it (`sealed_by`). Readers check the signature against that member's
+key, and the app says who sealed it. Someone who joins before any member's
+app has done so has no key and sees the message once one has. A message from
+before this, kept in plain, is sealed again the same way.
+
+`server/flaq/webhook_crypto.py` and flaq-core's `webhook.rs` are the two
+copies, held together by the test vectors. A service that must be end-to-end
+from its own side posts through a bot instead (docs/BOTS.md), which seals
+before sending.
 
 ## Search
 
