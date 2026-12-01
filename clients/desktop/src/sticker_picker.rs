@@ -102,7 +102,11 @@ impl Workspace {
 
     pub fn open_stickers(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let stickers = self.stickers.clone();
-        let view = cx.new(|cx| StickerPicker { stickers, focus: cx.focus_handle() });
+        let view = cx.new(|cx| {
+            let focus = cx.focus_handle();
+            focus.focus(window, cx);
+            StickerPicker { stickers, focus }
+        });
         let chosen = cx.subscribe_in(&view, window, |this, _, ev: &StickerChosen, window, cx| {
             this.close_overlay(window, cx);
             if let Some(conv) = this.active {

@@ -48,6 +48,8 @@ SCENES = {
     "shortcuts": [("click", 800, 711), ("keys", "ctrl+slash")],
     "me-menu": [("click", 150, 760)],
     "emoji-picker": [("click", 606, 755)],
+    "sticker-picker": [("click", 635, 755)],
+    "poll-dialog": [("click", 664, 755)],
 }
 
 
@@ -101,7 +103,7 @@ def shoot(machine, name: str, steps: list, out: Path) -> None:
     time.sleep(SETTLE)
     machine.shot(out)
     machine.step(("keys", "Escape" if isinstance(machine, Linux) else "esc"))
-    machine.step(("click", 150, 380))
+    machine.step(("click", 150, 337))  # #general
 
 
 def main() -> None:
