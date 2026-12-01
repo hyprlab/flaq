@@ -130,6 +130,8 @@ pub struct Workspace {
     pub events: Vec<flaq_core::moderation::ScheduledEvent>,
     pub sent_at: HashMap<i64, std::time::Instant>,
     pub onboarding_shown: bool,
+    /// Bots' slash commands (bots_ui.rs).
+    pub app_commands: Vec<flaq_core::bots::AppCommand>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -269,6 +271,7 @@ impl Workspace {
             events: Vec::new(),
             sent_at: HashMap::new(),
             onboarding_shown: false,
+            app_commands: Vec::new(),
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
@@ -311,7 +314,7 @@ impl Workspace {
         self.take_custom_emoji(boot.custom_emoji, cx);
         self.take_stickers(boot.stickers, cx);
         self.load_relations(cx);
-        (self.community, self.automod) = (boot.community, boot.automod);
+        (self.community, self.automod, self.app_commands) = (boot.community, boot.automod, boot.app_commands);
         self.load_events(cx);
         let gifs = boot.features.gifs;
         self.composer.update(cx, |c, cx| {
@@ -508,6 +511,8 @@ impl Workspace {
             Some((m, ping)) => Place { reply_to: Some(m.id), ping: m.user_id.filter(|_| ping), ..Place::default() },
             None => Place::default(),
         };
+        let mut out = out;
+        out.interaction = self.as_command(&out.text);
         if let Some(rule) = self.automod_breaks(self.me.id, &out.text) {
             cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(out.text.clone()));
             self.error = Some(tr!(
@@ -572,10 +577,12 @@ impl Workspace {
         let own = self.server.name.clone();
         let (people, can_roles) = (self.users.values().cloned().collect(), self.can(None, "manage_roles"));
         let perms = self.my_perms.unwrap_or_default();
+        let channels = self.convs.values().filter(|c| c.is_channel()).map(|c| (c.id, c.name.clone())).collect();
         view.update(cx, |s, cx| {
             s.server_name_is(&own, window, cx);
             (s.people, s.can_roles) = (people, can_roles);
             s.moderation.perms = perms;
+            s.channels = channels;
             s.open_section(section, window, cx);
         });
         self.show_account_view(view, window, cx);

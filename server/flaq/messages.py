@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import or_
 
-from . import access, actions, commands, messaging, moderation, permissions
+from . import access, actions, commands, gates, messaging, moderation, permissions
 from .i18n import _
 from .models import Message, SavedItem, ThreadFollow, db
 from .serialize import message_json
@@ -28,6 +28,7 @@ def _channel_view(conv_id: int):
         Message.conversation_id == conv_id,
         or_(Message.thread_id.is_(None), Message.broadcast.is_(True)),
         or_(Message.deleted_at.is_(None), Message.reply_count > 0),
+        gates.seen_by_me(),
     )
 
 
@@ -121,7 +122,9 @@ def replies(msg_id):
     root, _conv, _mine = access.visible_message(msg_id)
     if root.thread_id is not None:
         root = db.session.get(Message, root.thread_id)
-    query = Message.query.filter(Message.thread_id == root.id, Message.deleted_at.is_(None))
+    query = Message.query.filter(
+        Message.thread_id == root.id, Message.deleted_at.is_(None), gates.seen_by_me()
+    )
     after = request.args.get("after", type=int)
     if after:
         query = query.filter(Message.id > after)

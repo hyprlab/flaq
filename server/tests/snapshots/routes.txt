@@ -180,3 +180,13 @@
 /api/v1/users/<int:user_id>/ban POST moderation.ban
 /api/v1/users/<int:user_id>/kick POST moderation.kick
 /api/v1/users/<int:user_id>/timeout PUT moderation.timeout
+/api/v1/app-commands GET bots.app_commands
+/api/v1/bots GET bots.listing
+/api/v1/bots POST bots.create
+/api/v1/bots/<int:bot_id> DELETE bots.remove
+/api/v1/bots/<int:bot_id>/token POST bots.new_token
+/api/v1/bots/@me/commands PUT bots.register_commands
+/api/v1/conversations/<int:conv_id>/webhooks GET webhooks.listing
+/api/v1/conversations/<int:conv_id>/webhooks POST webhooks.create
+/api/v1/webhooks/<int:hook_id> DELETE webhooks.delete
+/api/webhooks/<int:hook_id>/<token> POST webhooks.execute

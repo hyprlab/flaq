@@ -6,6 +6,7 @@ from flask_login import current_user, login_required
 
 from . import (
     automod,
+    bots,
     community,
     conversations,
     emoji,
@@ -45,6 +46,7 @@ def bootstrap() -> dict:
         "features": {"gifs": gifs.on()},
         "community": community.settings(),
         "automod": automod.rules_json(),
+        "app_commands": bots.commands_json(),
     }
 
 

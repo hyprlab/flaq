@@ -32,6 +32,7 @@ def test_bootstrap_contents(app):
         "stickers",
         "community",
         "automod",
+        "app_commands",
     }
     assert boot["me"]["email"] == ada.email and boot["me"]["id"] == ada.id
     assert [u["id"] for u in boot["users"]] == [ada.id, grace.id]

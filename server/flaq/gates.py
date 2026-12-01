@@ -9,7 +9,7 @@ from datetime import timedelta
 from flask_login import current_user
 
 from . import automod, community, friends, moderation, permissions
-from .i18n import ngettext
+from .i18n import _, ngettext
 from .models import Conversation, Membership, Message, utcnow
 from .validation import refuse
 
@@ -42,3 +42,40 @@ def check_post(conv: Conversation, author: Membership, data: dict) -> None:
     community.check_screening(current_user)
     _slowmode(conv, author)
     automod.check_mentions(data)
+
+
+def visible_to(conv: Conversation, raw) -> int | None:
+    """Who alone sees a new message: a bot's ephemeral reply goes to any
+    member, and anyone's press on a bot's button goes to that bot."""
+    if raw is None:
+        return None
+    from .models import User, db
+
+    target = db.session.get(User, raw) if type(raw) is int else None
+    member = (
+        target is not None and Membership.query.filter_by(conversation_id=conv.id, user_id=target.id).first()
+    )
+    if not member or not (current_user.is_bot or target.is_bot):
+        refuse(_("Only a bot's messages, or messages to a bot, can be seen by one person."))
+    return target.id
+
+
+def publish(msg: Message, event: dict) -> None:
+    """To everyone in the conversation, or to the one who sees it and its author."""
+    from . import events
+
+    if msg.visible_to is None:
+        events.to_conversation(msg.conversation_id, event)
+    else:
+        events.publish(sorted({msg.visible_to, msg.user_id} - {None}), event)
+
+
+def seen_by_me():
+    """A filter on messages: those everyone sees, or this person does."""
+    from sqlalchemy import or_
+
+    return or_(
+        Message.visible_to.is_(None),
+        Message.visible_to == current_user.id,
+        Message.user_id == current_user.id,
+    )

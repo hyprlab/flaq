@@ -90,6 +90,7 @@ impl Workspace {
             "roles.changed" => self.reload_roles(cx),
             "relationship.changed" | "note.changed" => self.on_relation(e),
             "event.changed" => self.load_events(cx),
+            "commands.changed" => self.reload_commands(cx),
             "event.started" => self.event_started(e["title"].as_str().unwrap_or_default()),
             "automod.changed" | "community.changed" => self.reload_community(cx),
             "server.updated" => {

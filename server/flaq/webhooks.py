@@ -1,0 +1,148 @@
+"""Incoming webhooks (docs/API.md#webhooks): a channel's address that a
+service posts to, Discord's or Slack's way, as a name of its choosing.
+
+The service has the text in plain already, so a webhook's message is kept
+as it comes, with kind "webhook", and the apps mark it "Not end-to-end
+encrypted". No conversation key ever reaches the server. Manage Webhooks in
+the channel makes, lists and deletes them.
+"""
+
+import json
+import time
+from collections import defaultdict, deque
+
+from flask import Blueprint, jsonify, request
+from flask_login import current_user, login_required
+
+from . import access, audit, gates, permissions
+from .i18n import _
+from .models import Conversation, Message, Webhook, db, utcnow
+from .models.base import iso
+from .templating import server_address
+from .validation import json_body, refuse
+
+bp = Blueprint("webhooks", __name__)
+
+MAX_TEXT = 2000
+MAX_EMBEDS = 10
+PER_MINUTE = 30
+_recent: dict[int, deque] = defaultdict(deque)
+
+
+def webhook_json(w: Webhook, with_url: bool = False) -> dict:
+    data = {"id": w.id, "conversation_id": w.conversation_id, "name": w.name, "created_at": iso(w.created_at)}
+    if with_url:
+        data["url"] = f"{server_address()}/api/webhooks/{w.id}/{w.token}"
+    return data
+
+
+def _manager(conv_id: int) -> Conversation:
+    conv, _mine = access.visible_conversation(conv_id)
+    if not conv.is_channel or not permissions.can(current_user, conv, "manage_webhooks"):
+        refuse(_("You need Manage Webhooks in this channel."), 403)
+    return conv
+
+
+@bp.get("/api/v1/conversations/<int:conv_id>/webhooks")
+@login_required
+def listing(conv_id):
+    _manager(conv_id)
+    rows = Webhook.query.filter_by(conversation_id=conv_id).order_by(Webhook.id)
+    return jsonify(webhooks=[webhook_json(w, with_url=True) for w in rows])
+
+
+@bp.post("/api/v1/conversations/<int:conv_id>/webhooks")
+@login_required
+def create(conv_id):
+    """{name}: a webhook, with the address to post to."""
+    _manager(conv_id)
+    name = str(json_body().get("name") or "").strip()[:80] or _("Webhook")
+    hook = Webhook(conversation_id=conv_id, name=name, created_by=current_user.id)
+    db.session.add(hook)
+    db.session.flush()
+    audit.record("webhook.create", "channel", conv_id, name=name)
+    db.session.commit()
+    return jsonify(webhook=webhook_json(hook, with_url=True)), 201
+
+
+@bp.delete("/api/v1/webhooks/<int:hook_id>")
+@login_required
+def delete(hook_id):
+    hook = db.get_or_404(Webhook, hook_id)
+    _manager(hook.conversation_id)
+    audit.record("webhook.delete", "channel", hook.conversation_id, name=hook.name)
+    db.session.delete(hook)
+    db.session.commit()
+    return jsonify(ok=True)
+
+
+def _embeds(raw) -> list[dict]:
+    """Discord's embeds, the fields an app draws, as plain text."""
+    out = []
+    for e in (raw if isinstance(raw, list) else [])[:MAX_EMBEDS]:
+        if not isinstance(e, dict):
+            continue
+        fields = [
+            {
+                "name": str(f.get("name") or "")[:256],
+                "value": str(f.get("value") or "")[:1024],
+                "inline": bool(f.get("inline")),
+            }
+            for f in (e.get("fields") or [])[:25]
+            if isinstance(f, dict)
+        ]
+        footer = e.get("footer")
+        out.append(
+            {
+                "title": str(e.get("title") or "")[:256],
+                "description": str(e.get("description") or "")[:4096],
+                "url": str(e.get("url") or "")[:2000],
+                "color": e.get("color") if type(e.get("color")) is int else None,
+                "fields": fields,
+                "footer": str((footer or {}).get("text") or "")[:2048] if isinstance(footer, dict) else "",
+            }
+        )
+    return out
+
+
+def _too_fast(hook_id: int) -> bool:
+    now, seen = time.monotonic(), _recent[hook_id]
+    while seen and now - seen[0] > 60:
+        seen.popleft()
+    if len(seen) >= PER_MINUTE:
+        return True
+    seen.append(now)
+    return False
+
+
+@bp.post("/api/webhooks/<int:hook_id>/<token>")
+def execute(hook_id, token):
+    """Discord's {content, username, embeds} or Slack's {text}."""
+    hook = db.session.get(Webhook, hook_id)
+    if hook is None or not token or hook.token != token:
+        refuse(_("Unknown webhook."), 404)
+    if _too_fast(hook.id):
+        refuse(_("Too many messages. Slow down."), 429)
+    data = request.get_json(silent=True) or {}
+    content = str(data.get("content") or data.get("text") or "")[:MAX_TEXT]
+    embeds = _embeds(data.get("embeds"))
+    if not content.strip() and not embeds:
+        refuse(_("Send content or embeds."))
+    name = str(data.get("username") or hook.name).strip()[:80] or hook.name
+    conv = db.session.get(Conversation, hook.conversation_id)
+    said = {"webhook": {"id": hook.id, "name": name}, "content": content, "embeds": embeds}
+    msg = Message(
+        conversation_id=conv.id,
+        kind="webhook",
+        text=content[:400],
+        event=json.dumps(said),
+        created_at=utcnow(),
+    )
+    db.session.add(msg)
+    db.session.flush()
+    conv.last_message_id, conv.last_message_at = msg.id, msg.created_at
+    db.session.commit()
+    from .serialize import message_json
+
+    gates.publish(msg, {"type": "message.new", "message": message_json(msg)})
+    return ("", 204) if request.args.get("wait") != "true" else jsonify(message=message_json(msg))

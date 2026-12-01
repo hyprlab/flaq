@@ -41,6 +41,8 @@ pub fn word_at(text: &str, cursor: usize) -> Option<(usize, char, String)> {
     let query = word[kind.len_utf8()..].to_owned();
     let ok = match kind {
         '@' | '#' => query.chars().all(|c| c.is_alphanumeric() || "._-".contains(c)),
+        // A bot's command, at the very start.
+        '/' => start == 0 && query.chars().all(|c| c.is_alphanumeric() || "_-".contains(c)),
         ':' => query.chars().count() >= 2 && query.chars().all(|c| c.is_alphanumeric() || "_+-".contains(c)),
         _ => false,
     };

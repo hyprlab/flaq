@@ -533,6 +533,32 @@ the rules (`automod`), and `automod.changed` tells apps of a change.
 
 An invite carries `channel_id` (where it lands) and `vanity`.
 
+## Bots
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/bots` | `{bots: [user]}`; POST `{name, handle}` answers `{bot, token}`, the token shown only then; Manage Server |
+| `POST /api/v1/bots/<id>/token` | `{token}`: a new one, ending the old |
+| `DELETE /api/v1/bots/<id>` | Deactivated and signed out |
+| `PUT /api/v1/bots/@me/commands` | `{commands: [{name, description, options: [{name, description, type, required}]}]}`, from the bot itself; `type` is string, integer, boolean, user or channel |
+| `GET /api/v1/app-commands` | `{commands: [{id, bot_id, name, description, options}]}`; also `app_commands` in the bootstrap, and `commands.changed` |
+
+A user has `is_bot`. A new message may carry `visible_to`, a member's id:
+then only that person and its author see it, in history and over the
+socket. A bot may send one to anyone (an ephemeral reply); anyone may send
+one to a bot (a press on its button). See [BOTS.md](BOTS.md).
+
+## Webhooks
+
+| Route | |
+| --- | --- |
+| `GET`, `POST /api/v1/conversations/<id>/webhooks` | `{webhooks: [{id, conversation_id, name, url}]}`; POST `{name}`; Manage Webhooks in the channel |
+| `DELETE /api/v1/webhooks/<id>` | |
+| `POST /api/webhooks/<id>/<token>` | No sign-in: Discord's `{content, username, embeds}` or Slack's `{text}`; 204, or the message with `?wait=true`; at most 30 a minute |
+
+A webhook's message has `kind` `webhook`, no cipher, and `webhook`:
+`{webhook: {id, name}, content, embeds: [{title, description, url, color, fields: [{name, value, inline}], footer}]}`.
+
 ## Events
 
 Open a WebSocket to `/api/v1/ws`, with the bearer token as `?token=` (some

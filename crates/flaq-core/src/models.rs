@@ -25,6 +25,7 @@ pub struct User {
     pub display_name: String,
     pub title: String,
     pub is_admin: bool,
+    pub is_bot: bool,
     pub is_active: bool,
     /// The roles they hold (docs/API.md#roles).
     pub role_ids: Vec<i64>,
@@ -230,6 +231,10 @@ pub struct Message {
     pub text: String,
     /// What a system line says happened, for the app to word.
     pub event: Option<Event>,
+    /// A webhook's message, in plain text: {webhook: {id, name}, content, embeds}.
+    pub webhook: Option<Value>,
+    /// Seen only by this person and its author (a bot's ephemeral reply).
+    pub visible_to: Option<i64>,
     pub mention_all: Option<String>,
     pub mentions: Vec<i64>,
     pub created_at: String,
@@ -350,6 +355,7 @@ pub struct Bootstrap {
     pub features: Features,
     pub community: crate::moderation::Community,
     pub automod: Vec<crate::moderation::Rule>,
+    pub app_commands: Vec<crate::bots::AppCommand>,
 }
 
 /// What this server offers that it may not: GIF search (with a KLIPY key).

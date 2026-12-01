@@ -18,6 +18,8 @@ use crate::stickers::StickerRef;
 
 /// What a message says, once this app has tried to open it.
 #[derive(Clone, Debug, PartialEq)]
+// Text is what nearly every row holds, so boxing it would only add a step.
+#[allow(clippy::large_enum_variant)]
 pub enum Body {
     Text {
         text: String,
@@ -34,6 +36,10 @@ pub enum Body {
         forward: Option<Forward>,
         /// The sticker it sends (stickers.rs).
         sticker: Option<StickerRef>,
+        /// A command for a bot, or a press on its button (bots.rs).
+        interaction: Option<Box<crate::bots::Interaction>>,
+        /// A bot's buttons.
+        components: Vec<crate::bots::Component>,
     },
     /// A system line: "joined", "renamed the channel to #x".
     System(String),
@@ -61,6 +67,9 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
     if m.deleted {
         return Body::Deleted;
     }
+    if m.kind == "webhook" {
+        return webhook_body(m);
+    }
     let Some(cipher) = &m.cipher else { return Body::System(m.text.clone()) };
     let Some(keys) = keyring.keys_for(m.conversation_id, cipher.epoch).await else { return Body::Locked };
     let sender = m.user_id.unwrap_or_default();
@@ -75,8 +84,27 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
             embeds: serde_json::from_value(payload["embeds"].clone()).unwrap_or_default(),
             forward: serde_json::from_value(payload["forward"].clone()).ok(),
             sticker: serde_json::from_value(payload["sticker"].clone()).ok(),
+            interaction: serde_json::from_value(payload["interaction"].clone()).ok().map(Box::new),
+            components: serde_json::from_value(payload["components"].clone()).unwrap_or_default(),
         },
         Err(_) => Body::Broken,
+    }
+}
+
+/// A webhook's message, which arrives in plain text (docs/API.md#webhooks).
+fn webhook_body(m: &Message) -> Body {
+    let said = m.webhook.clone().unwrap_or_default();
+    Body::Text {
+        text: said["content"].as_str().unwrap_or_default().to_owned(),
+        me: false,
+        files: Vec::new(),
+        fmt: FMT,
+        poll: None,
+        embeds: serde_json::from_value(said["embeds"].clone()).unwrap_or_default(),
+        forward: None,
+        sticker: None,
+        interaction: None,
+        components: Vec::new(),
     }
 }
 
@@ -128,6 +156,10 @@ pub struct Outgoing {
     pub forward: Option<Forward>,
     pub fmt: Option<u8>,
     pub sticker: Option<StickerRef>,
+    /// A command for a bot, or a press on its button, sealed with it.
+    pub interaction: Option<crate::bots::Interaction>,
+    /// Seen only by this person and you: a press goes to its bot alone.
+    pub visible_to: Option<i64>,
 }
 
 /// A poll's words, sealed in its message.
@@ -164,11 +196,12 @@ pub(crate) struct Extras<'a> {
     pub embeds: &'a [Embed],
     pub forward: Option<&'a Forward>,
     pub sticker: Option<&'a StickerRef>,
+    pub interaction: Option<&'a crate::bots::Interaction>,
 }
 
 impl<'a> Extras<'a> {
     pub fn new(files: &'a [FileEntry], embeds: &'a [Embed]) -> Self {
-        Self { files, fmt: FMT, poll: None, embeds, forward: None, sticker: None }
+        Self { files, fmt: FMT, poll: None, embeds, forward: None, sticker: None, interaction: None }
     }
 }
 
@@ -197,6 +230,9 @@ pub(crate) async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str, ext
     if let Some(sticker) = extras.sticker {
         payload["sticker"] = json!(sticker);
     }
+    if let Some(interaction) = extras.interaction {
+        payload["interaction"] = json!(interaction);
+    }
     let cipher = seal(&payload, &keys, conv_id, epoch, &me);
     let (mentions, mention_all) = mentions_of(text);
     Ok(json!({
@@ -221,6 +257,7 @@ async fn post_once(
         fmt: out.fmt.unwrap_or(FMT),
         forward: out.forward.as_ref(),
         sticker: out.sticker.as_ref(),
+        interaction: out.interaction.as_ref(),
         ..Extras::new(&out.files, &out.embeds)
     };
     let mut body = sealed(keyring, conv_id, &out.text, extras).await?;
@@ -237,6 +274,9 @@ async fn post_once(
     also_mention(&mut body, place.ping.as_slice());
     body["file_ids"] = json!(out.files.iter().map(|f| f.id).collect::<Vec<_>>());
     body["local_id"] = json!(local_id);
+    if let Some(to) = out.visible_to {
+        body["visible_to"] = json!(to);
+    }
     let posted: Posted = client.post(&format!("/api/v1/conversations/{conv_id}/messages"), &body).await?;
     Ok(posted.message)
 }

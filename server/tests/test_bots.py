@@ -1,0 +1,139 @@
+"""Bots: made with a token shown once, their slash commands, messages only
+one person sees, and incoming webhooks stored as they come."""
+
+import sys
+from pathlib import Path
+
+from .core_support import drain, listen, team
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+
+import flaqcrypto as tc  # noqa: E402
+
+
+def make_bot(admin, name="Helper"):
+    made = admin.ok("POST", "/api/v1/bots", {"name": name}, 201)
+    return made["bot"], made["token"]
+
+
+class BotKeys:
+    """A bot's own client: its token, and an identity it makes."""
+
+    def __init__(self, app, token: str):
+        self.client, self.token = app.test_client(), token
+        self.identity = tc.Identity.generate()
+
+    def call(self, method, url, body=None):
+        return self.client.open(
+            url, method=method, json=body, headers={"Authorization": f"Bearer {self.token}"}
+        )
+
+
+def test_a_bot_is_made_by_manage_server_and_signs_in_by_token(app):
+    ada, grace = team(app)
+    assert "Manage Server" in grace.refused("POST", "/api/v1/bots", {"name": "x"}, 403)
+    bot, token = make_bot(ada)
+    assert bot["is_bot"] is True and bot["handle"] == "helper"
+    me = BotKeys(app, token).call("GET", "/api/v1/me").get_json()["user"]
+    assert me["id"] == bot["id"]
+    assert [b["id"] for b in grace.ok("GET", "/api/v1/bots")["bots"]] == [bot["id"]]
+    fresh = ada.ok("POST", f"/api/v1/bots/{bot['id']}/token")["token"]
+    assert BotKeys(app, token).call("GET", "/api/v1/me").status_code == 401
+    assert BotKeys(app, fresh).call("GET", "/api/v1/me").status_code == 200
+    ada.refused("POST", f"/api/v1/bots/{grace.id}/token", None, 404)
+
+
+def test_commands_registered_and_offered(app):
+    ada, grace = team(app)
+    bot, token = make_bot(ada)
+    inbox = listen(app, grace.id)
+    commands = [
+        {"name": "bad name!", "description": "The weather", "options": [{"name": "city", "required": True}]}
+    ]
+    keys = BotKeys(app, token)
+    assert keys.call("PUT", "/api/v1/bots/@me/commands", {"commands": commands}).status_code == 400
+    commands[0]["name"] = "weather"
+    reply = keys.call("PUT", "/api/v1/bots/@me/commands", {"commands": commands}).get_json()
+    assert reply["commands"][0]["options"] == [
+        {"name": "city", "description": "", "type": "string", "required": True}
+    ]
+    assert {"type": "commands.changed"} in drain(inbox)
+    assert grace.ok("GET", "/api/v1/bootstrap")["app_commands"][0]["name"] == "weather"
+    assert "Only a bot" in grace.refused("PUT", "/api/v1/bots/@me/commands", {"commands": []}, 403)
+    bad = [{"name": "x", "options": [{"name": "y", "type": "colour"}]}]
+    assert keys.call("PUT", "/api/v1/bots/@me/commands", {"commands": bad}).status_code == 400
+    ada.ok("DELETE", f"/api/v1/bots/{bot['id']}")
+    assert grace.ok("GET", "/api/v1/app-commands")["commands"] == []
+
+
+def test_a_message_one_person_sees(app):
+    ada, grace, alan = team(app, 3)
+    bot, _token = make_bot(ada)
+    general = grace.channel("general")["id"]
+    watching = listen(app, alan.id)
+    body = grace.sealed(general, "pressed")
+    body["visible_to"] = bot["id"]
+    sent = grace.call("POST", f"/api/v1/conversations/{general}/messages", body)
+    assert sent.status_code == 201
+    msg = sent.get_json()["message"]
+    assert msg["visible_to"] == bot["id"]
+    assert not any(e.get("type") == "message.new" for e in drain(watching))
+    assert msg["id"] not in [m["id"] for m in alan.history(general)["messages"]]
+    assert msg["id"] in [m["id"] for m in grace.history(general)["messages"]]
+    body = grace.sealed(general, "psst")
+    body["visible_to"] = alan.id
+    refused = grace.call("POST", f"/api/v1/conversations/{general}/messages", body)
+    assert refused.status_code == 400 and "bot" in refused.get_json()["error"]
+
+
+def test_webhooks_post_plain_and_are_managed(app):
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    assert "Manage Webhooks" in grace.refused("POST", f"/api/v1/conversations/{general}/webhooks", {}, 403)
+    hook = ada.ok("POST", f"/api/v1/conversations/{general}/webhooks", {"name": "CI"}, 201)["webhook"]
+    path = hook["url"].split("localhost", 1)[1]
+    inbox = listen(app, grace.id)
+    client = app.test_client()
+    embed = {
+        "title": "Build",
+        "color": 0x10B981,
+        "fields": [{"name": "Branch", "value": "main"}],
+        "footer": {"text": "ok"},
+    }
+    assert (
+        client.post(
+            path, json={"content": "Deployed", "username": "Deploy bot", "embeds": [embed]}
+        ).status_code
+        == 204
+    )
+    assert client.post(path, json={"text": "From Slack"}).status_code == 204
+    assert client.post(path, json={}).status_code == 400
+    assert client.post(path.rsplit("/", 1)[0] + "/wrong", json={"text": "x"}).status_code == 404
+    new = [e["message"] for e in drain(inbox) if e.get("type") == "message.new"]
+    assert new[0]["kind"] == "webhook" and new[0]["webhook"]["webhook"]["name"] == "Deploy bot"
+    assert new[0]["webhook"]["embeds"][0]["fields"] == [{"name": "Branch", "value": "main", "inline": False}]
+    assert new[1]["webhook"]["content"] == "From Slack" and new[1]["event"] is None
+    listed = ada.ok("GET", f"/api/v1/conversations/{general}/webhooks")["webhooks"]
+    assert [w["name"] for w in listed] == ["CI"]
+    ada.ok("DELETE", f"/api/v1/webhooks/{hook['id']}")
+    assert client.post(path, json={"text": "gone"}).status_code == 404
+
+
+def test_what_bots_and_webhooks_turn_down(app, monkeypatch):
+    from flaq import webhooks
+
+    ada, grace = team(app)
+    assert ada.refused("POST", "/api/v1/bots", {"name": " "}) == "Name the bot."
+    _bot, token = make_bot(ada)
+    many = {"commands": [{"name": f"c{n}"} for n in range(51)]}
+    assert BotKeys(app, token).call("PUT", "/api/v1/bots/@me/commands", many).status_code == 400
+    general = ada.channel("general")["id"]
+    hook = ada.ok("POST", f"/api/v1/conversations/{general}/webhooks", {"name": ""}, 201)["webhook"]
+    path = hook["url"].split("localhost", 1)[1]
+    client = app.test_client()
+    posted = client.post(path + "?wait=true", json={"content": "x", "embeds": ["junk", {"footer": "plain"}]})
+    assert posted.get_json()["message"]["webhook"]["embeds"][0]["footer"] == ""
+    monkeypatch.setattr(webhooks, "PER_MINUTE", 1)
+    webhooks._recent.clear()
+    assert client.post(path, json={"text": "one"}).status_code == 204
+    assert client.post(path, json={"text": "two"}).status_code == 429

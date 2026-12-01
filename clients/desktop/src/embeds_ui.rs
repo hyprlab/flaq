@@ -111,18 +111,43 @@ fn card(ws: &Workspace, row: &Row, e: &Embed, p: &Palette) -> Div {
                 .gap(px(6.))
                 .p(px(12.))
                 .pr(px(28.))
-                .child(div().text_size(px(12.5)).text_color(p.faint).child(e.site.clone()))
+                .when(!e.site.is_empty(), |d| {
+                    d.child(div().text_size(px(12.5)).text_color(p.faint).child(e.site.clone()))
+                })
                 .children(title)
                 .children(words)
-                .children(picture),
+                .children(fields(e, p))
+                .children(picture)
+                .when(!e.footer.is_empty(), |d| {
+                    d.child(div().text_size(px(12.)).text_color(p.faint).child(e.footer.clone()))
+                }),
         )
-        .when(mine, |d| d.child(remover(ws, row.m.id, &e.url, p)))
+        .when(mine && e.fields.is_empty(), |d| d.child(remover(ws, row.m.id, &e.url, p)))
+}
+
+/// A bot's or webhook's fields: name over value, inline ones side by side.
+fn fields(e: &Embed, p: &Palette) -> Option<Div> {
+    if e.fields.is_empty() {
+        return None;
+    }
+    let one = |f: &flaq_core::embeds::EmbedField| {
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(2.))
+            .when(f.inline, |d| d.w(px(120.)))
+            .when(!f.inline, |d| d.w_full())
+            .child(div().text_size(px(13.)).font_weight(FontWeight::BOLD).text_color(p.ink).child(f.name.clone()))
+            .child(div().text_size(px(13.5)).text_color(p.muted).child(f.value.clone()))
+    };
+    Some(div().flex().flex_wrap().gap(px(8.)).children(e.fields.iter().map(one)))
 }
 
 /// A message's link previews, under its text.
 pub fn embeds(ws: &Workspace, row: &Row, p: &Palette, cx: &App) -> Option<Div> {
     let Body::Text { embeds, .. } = &row.body else { return None };
-    if embeds.is_empty() || !previews_on(cx) {
+    let from_app = row.m.webhook.is_some() || ws.user(row.m.user_id.unwrap_or_default()).is_some_and(|u| u.is_bot);
+    if embeds.is_empty() || !(previews_on(cx) || from_app) {
         return None;
     }
     let cards = embeds.iter().map(|e| card(ws, row, e, p));

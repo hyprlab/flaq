@@ -47,6 +47,7 @@ impl Settings {
                 d.child(self.nav(p, Section::AutoMod, cx)).child(self.nav(p, Section::Community, cx))
             })
             .when(self.may("create_invite"), |d| d.child(self.nav(p, Section::Invites, cx)))
+            .when(self.may("manage_server"), |d| d.child(self.nav(p, Section::Integrations, cx)))
     }
 
     /// The email address, or for an account from another home its handle.
@@ -256,6 +257,7 @@ impl Settings {
             Section::AutoMod => self.automod_pane(p, cx),
             Section::Community => self.community_pane(p, cx),
             Section::Invites => self.invites_pane(p, cx),
+            Section::Integrations => self.integrations_pane(p, cx),
             Section::Profile => self.profile(p, cx),
         }
     }

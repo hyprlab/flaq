@@ -180,6 +180,12 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
     let p = palette(cx);
     let m = &row.m;
     let sender = m.user_id.unwrap_or_default();
+    // A press on a bot's button is for the bot; nothing to show.
+    if let Body::Text { interaction: Some(i), .. } = &row.body
+        && i.kind == "component"
+    {
+        return div().into_any_element();
+    }
     if ws.is_blocked(sender) && !ws.shown_blocked.contains(&m.id) {
         return blocked(ws, m, &p, tr!("Blocked message"));
     }
@@ -232,9 +238,15 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
                 .font_weight(FontWeight::BOLD)
                 .text_color(ws.name_color(sender).unwrap_or(p.ink))
                 .hover(|s| s.underline())
-                .child(ws.user(sender).map_or_else(|| tr!("Someone"), |u| u.display_name.clone())),
+                .child(
+                    Workspace::webhook_name(row)
+                        .or_else(|| ws.user(sender).map(|u| u.display_name.clone()))
+                        .unwrap_or_else(|| tr!("Someone")),
+                ),
             sender,
         ))
+        .when(ws.is_bot(sender), |d| d.child(crate::bots_ui::badge(&p, tr!("BOT"))))
+        .when(m.webhook.is_some(), |d| d.child(crate::bots_ui::badge(&p, tr!("APP"))))
         .when(!compact, |d| d.child(div().text_size(px(12.)).text_color(p.faint).child(when)));
     let main = div()
         .flex()
@@ -247,6 +259,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
             d.child(div().text_size(px(12.)).text_color(p.faint).child(tr!("(edited)")))
         })
         .children(crate::polls_ui::poll_card(ws, row, &p))
+        .children(ws.bot_parts(row, &p))
         .children(crate::reactions::chips(ws, m, &p, cx))
         .when(starts_thread(ws, m) && !in_thread, |d| d.child(crate::threads_ui::thread_chip(ws, row, &p, cx)));
     let hover = p.msg_hover;

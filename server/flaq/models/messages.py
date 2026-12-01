@@ -22,7 +22,10 @@ class Message(db.Model):
     # An inline reply, as Discord has them: the message it answers, in the
     # same conversation and thread.
     reply_to = db.Column(db.Integer, db.ForeignKey("messages.id", ondelete="SET NULL"))
-    kind = db.Column(db.String(10), default="text", nullable=False)  # text|system
+    kind = db.Column(db.String(10), default="text", nullable=False)  # text|system|webhook
+    # Shown only to this person and its author: a bot's ephemeral reply, or
+    # a press on a bot's button, told to the bot alone.
+    visible_to = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"))
     # A person's message is ciphertext the server can't read (docs/ENCRYPTION.md):
     # JSON {v, epoch, iv, ct, sig}. Only system lines ("joined") have text.
     cipher = db.Column(db.Text)

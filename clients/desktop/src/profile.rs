@@ -215,7 +215,14 @@ impl Workspace {
                 div()
                     .flex()
                     .flex_col()
-                    .child(div().text_size(px(20.)).font_weight(FontWeight::BOLD).text_color(p.ink).child(name))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(8.))
+                            .child(div().text_size(px(20.)).font_weight(FontWeight::BOLD).text_color(p.ink).child(name))
+                            .when(self.is_bot(user_id), |d| d.child(crate::bots_ui::badge(p, tr!("BOT")))),
+                    )
                     .child(div().text_size(px(13.5)).text_color(p.muted).child(handle))
                     .children(status.map(|s| {
                         div()

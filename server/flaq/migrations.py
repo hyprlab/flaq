@@ -215,4 +215,12 @@ def migrate(app: Flask) -> None:
         db.session.execute(text(f"ALTER TABLE invites ADD COLUMN {column}"))
         db.session.commit()
         app.logger.info("migrated: added timeouts, kicks, screening, slowmode and invites' channels")
+
+    # 1.1: bots, and messages one person sees.
+    if "is_bot" not in columns("users"):
+        db.session.execute(text("ALTER TABLE users ADD COLUMN is_bot BOOLEAN NOT NULL DEFAULT FALSE"))
+        column = "visible_to INTEGER REFERENCES users(id) ON DELETE CASCADE"
+        db.session.execute(text(f"ALTER TABLE messages ADD COLUMN {column}"))
+        db.session.commit()
+        app.logger.info("migrated: added users.is_bot and messages.visible_to")
     # fmt: on

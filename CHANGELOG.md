@@ -91,6 +91,8 @@ version. The format follows
 - Rules and screening, a verification wait for new accounts, a welcome, and onboarding questions that give roles
 - Scheduled events with Interested, and a notification when one starts
 - Invites from the desktop app, each landing in a channel, a vanity code, and Server settings > Members with search, role filters and pruning
+- Bots: made in Server settings > Integrations, members with their own keys, so encryption holds for them; their slash commands in the composer, embeds, buttons and replies only you can see. A Python library and an example bot are in `bots/` (docs/BOTS.md)
+- Incoming webhooks for a channel, taking Discord's or Slack's payload; their messages are marked as not end-to-end encrypted
 
 ### Changed
 

@@ -20,6 +20,7 @@ def user_json(u: User) -> dict:
         "display_name": u.display_name,
         "title": u.title or "",
         "is_admin": u.is_admin,
+        "is_bot": u.is_bot,
         "role_ids": sorted(r.role_id for r in u.member_roles),
         "is_active": u.is_active,
         "avatar_url": url_for("people.avatar", user_id=u.id, v=u.avatar_version) if u.avatar else None,
@@ -163,11 +164,14 @@ def message_json(m: Message) -> dict:
         "thread_id": m.thread_id,
         "broadcast": m.broadcast,
         "reply_to": m.reply_to,
+        "visible_to": m.visible_to,
         "kind": m.kind,
         # A person's message is ciphertext; only system lines have text.
         "cipher": None if deleted or not m.cipher else json.loads(m.cipher),
         "text": "" if deleted else m.text,
-        "event": json.loads(m.event) if m.event and not deleted else None,
+        "event": json.loads(m.event) if m.event and not deleted and m.kind == "system" else None,
+        # A webhook's message, as it came: {webhook: {id, name}, content, embeds}.
+        "webhook": json.loads(m.event) if m.event and not deleted and m.kind == "webhook" else None,
         "mention_all": m.mention_all,
         "mentions": [] if deleted else sorted(r.user_id for r in m.mention_rows),
         "created_at": iso(m.created_at),

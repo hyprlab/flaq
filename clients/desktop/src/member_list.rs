@@ -144,11 +144,18 @@ impl Workspace {
                     .min_w_0()
                     .child(
                         div()
-                            .text_size(px(14.5))
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(self.name_color(user_id).unwrap_or(p.ink))
-                            .truncate()
-                            .child(name),
+                            .flex()
+                            .items_center()
+                            .gap(px(6.))
+                            .child(
+                                div()
+                                    .text_size(px(14.5))
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .text_color(self.name_color(user_id).unwrap_or(p.ink))
+                                    .truncate()
+                                    .child(name),
+                            )
+                            .when(self.is_bot(user_id), |d| d.child(crate::bots_ui::badge(p, tr!("BOT")))),
                     )
                     .children(line),
             )

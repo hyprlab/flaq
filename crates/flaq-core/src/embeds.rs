@@ -24,11 +24,35 @@ pub struct Embed {
     pub site: String,
     pub title: String,
     pub description: String,
-    /// The page's theme color, `#rrggbb`.
+    /// The page's theme color, `#rrggbb` (a bot's or webhook's may be 0xRRGGBB).
+    #[serde(deserialize_with = "color")]
     pub color: Option<String>,
     pub image: Option<FileEntry>,
     /// The link is the picture itself: drawn as the picture alone.
     pub bare: bool,
+    /// A bot's or webhook's: name and value pairs, and a line under it all.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<EmbedField>,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub footer: String,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct EmbedField {
+    pub name: String,
+    pub value: String,
+    pub inline: bool,
+}
+
+/// `#rrggbb`, from that or from a number as Discord's embeds give it.
+fn color<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    let raw: Option<serde_json::Value> = serde::Deserialize::deserialize(d)?;
+    Ok(match raw {
+        Some(serde_json::Value::String(s)) => Some(s),
+        Some(serde_json::Value::Number(n)) => n.as_u64().map(|n| format!("#{n:06x}")),
+        _ => None,
+    })
 }
 
 /// At most this many links in a message are previewed, as in Discord.
@@ -242,7 +266,7 @@ async fn one(client: &Client, web: &reqwest::Client, link: String) -> Option<Emb
         description: clip(description, 350),
         color,
         image,
-        bare: false,
+        ..Embed::default()
     })
 }
 

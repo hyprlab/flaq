@@ -41,6 +41,7 @@ pub enum Section {
     AutoMod,
     Community,
     Invites,
+    Integrations,
 }
 
 /// Yours on this server; then the server's own.
@@ -68,6 +69,7 @@ impl Section {
             Section::AutoMod => (tr_noop!("AutoMod"), "shield", true),
             Section::Community => (tr_noop!("Community"), "announce", true),
             Section::Invites => (tr_noop!("Invites"), "link", true),
+            Section::Integrations => (tr_noop!("Integrations"), "code", true),
         }
     }
 }
@@ -114,6 +116,9 @@ pub struct Settings {
     /// settings_community.rs).
     pub moderation: crate::settings_moderation::State,
     pub community: crate::settings_community::State,
+    pub integrations: crate::settings_integrations::State,
+    /// The server's channels, for choosing one (Integrations' webhooks).
+    pub channels: Vec<(i64, String)>,
     /// Account: the current password, the new one, and the new one again.
     pub passwords: [Entity<InputState>; 3],
     pub busy: bool,
@@ -172,6 +177,8 @@ impl Settings {
             can_roles: false,
             moderation: Default::default(),
             community: Default::default(),
+            integrations: Default::default(),
+            channels: Vec::new(),
             passwords,
             busy: false,
             error: None,
@@ -215,6 +222,9 @@ impl Settings {
         self.show(section, cx);
         if matches!(section, Section::AutoMod | Section::Community | Section::Invites) {
             self.load_community(window, cx);
+        }
+        if section == Section::Integrations {
+            self.load_integrations(self.channels.clone(), window, cx);
         }
         if section == Section::Members && self.moderation.search.is_none() {
             let search = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("Search members")));

@@ -177,7 +177,7 @@ def _after_reply(msg: Message, root: Message, mentioned: set[int]) -> None:
 
 
 def _touch_conversation(conv: Conversation, msg: Message, author: Membership) -> None:
-    if msg.thread_id is None or msg.broadcast:
+    if (msg.thread_id is None or msg.broadcast) and msg.visible_to is None:
         conv.last_message_id, conv.last_message_at = msg.id, msg.created_at
         author.last_read_id = max(author.last_read_id, msg.id)
     if conv.is_direct:
@@ -197,6 +197,7 @@ def post(conv: Conversation, author: Membership, data: dict) -> Message:
         thread_id=root.id if root else None,
         broadcast=bool(root and data.get("broadcast")),
         reply_to=_answered(conv, root, data.get("reply_to")),
+        visible_to=gates.visible_to(conv, data.get("visible_to")),
         cipher=cipher,
         created_at=utcnow(),
     )
@@ -245,13 +246,13 @@ def _publish_new(msg: Message, root: Message | None, local_id) -> None:
     event = {"type": "message.new", "message": message_json(msg)}
     if local_id:
         event["local_id"] = str(local_id)[:64]
-    events.to_conversation(msg.conversation_id, event)
+    gates.publish(msg, event)
     if root is not None:
         updated(root)
 
 
 def updated(msg: Message) -> None:
-    events.to_conversation(msg.conversation_id, {"type": "message.updated", "message": message_json(msg)})
+    gates.publish(msg, {"type": "message.updated", "message": message_json(msg)})
 
 
 def edit(msg: Message, conv: Conversation, data: dict) -> Message:

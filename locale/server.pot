@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 12:14+0000\n"
+"POT-Creation-Date: 2026-12-01 12:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -220,7 +220,8 @@ msgstr ""
 msgid "That link no longer works. Sign in here instead."
 msgstr ""
 
-#: server/flaq/automod.py:47 server/flaq/community.py:86 server/flaq/invites_app.py:84
+#: server/flaq/automod.py:47 server/flaq/bots.py:34 server/flaq/community.py:86
+#: server/flaq/invites_app.py:84
 msgid "You need Manage Server to do that."
 msgstr ""
 
@@ -238,6 +239,31 @@ msgid "Blocked by AutoMod: a message here may mention %(n)s person at most."
 msgid_plural "Blocked by AutoMod: a message here may mention %(n)s people at most."
 msgstr[0] ""
 msgstr[1] ""
+
+#: server/flaq/bots.py:40
+msgid "That bot is not on this server."
+msgstr ""
+
+#: server/flaq/bots.py:82
+msgid "Name the bot."
+msgstr ""
+
+#: server/flaq/bots.py:127
+msgid "Each option needs a name and a type: string, integer, boolean, user or channel."
+msgstr ""
+
+#: server/flaq/bots.py:141
+msgid "Only a bot registers commands."
+msgstr ""
+
+#: server/flaq/bots.py:144
+#, python-format
+msgid "Send a list of up to %(n)d commands."
+msgstr ""
+
+#: server/flaq/bots.py:149
+msgid "A command's name is lower-case letters, numbers, dashes and underscores."
+msgstr ""
 
 #: server/flaq/channels.py:29
 msgid "Channel names use lower-case letters, numbers, dashes and underscores, up to 80 characters."
@@ -678,6 +704,10 @@ msgid_plural "Slowmode is on. Wait %(n)s seconds."
 msgstr[0] ""
 msgstr[1] ""
 
+#: server/flaq/gates.py:59
+msgid "Only a bot's messages, or messages to a bot, can be seen by one person."
+msgstr ""
+
 #: server/flaq/gifs.py:54
 msgid "KLIPY did not accept the API key."
 msgstr ""
@@ -934,19 +964,19 @@ msgstr ""
 msgid "The mail server said: %(why)s"
 msgstr ""
 
-#: server/flaq/messages.py:73
+#: server/flaq/messages.py:74
 msgid "You don't have permission to post here."
 msgstr ""
 
-#: server/flaq/messages.py:144
+#: server/flaq/messages.py:147
 msgid "Say which reply was read."
 msgstr ""
 
-#: server/flaq/messages.py:167
+#: server/flaq/messages.py:170
 msgid "You can only add to the reactions already there."
 msgstr ""
 
-#: server/flaq/messages.py:181
+#: server/flaq/messages.py:184
 msgid "You don't have permission to pin messages here."
 msgstr ""
 
@@ -1002,15 +1032,15 @@ msgstr ""
 msgid "Mentions must be people."
 msgstr ""
 
-#: server/flaq/messaging.py:259
+#: server/flaq/messaging.py:260
 msgid "You can only edit your own messages."
 msgstr ""
 
-#: server/flaq/messaging.py:261
+#: server/flaq/messaging.py:262
 msgid "That message was deleted."
 msgstr ""
 
-#: server/flaq/messaging.py:280
+#: server/flaq/messaging.py:281
 msgid "You can only delete your own messages."
 msgstr ""
 
@@ -1424,6 +1454,26 @@ msgstr ""
 #: server/flaq/validation.py:91
 #, python-format
 msgid "%(setting)s must be a number."
+msgstr ""
+
+#: server/flaq/webhooks.py:42
+msgid "You need Manage Webhooks in this channel."
+msgstr ""
+
+#: server/flaq/webhooks.py:59
+msgid "Webhook"
+msgstr ""
+
+#: server/flaq/webhooks.py:123
+msgid "Unknown webhook."
+msgstr ""
+
+#: server/flaq/webhooks.py:125
+msgid "Too many messages. Slow down."
+msgstr ""
+
+#: server/flaq/webhooks.py:130
+msgid "Send content or embeds."
 msgstr ""
 
 #: server/flaq/static/js/admin-people.js:28 server/flaq/templates/admin/base.html:5

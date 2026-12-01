@@ -6,6 +6,7 @@ apps and are stored as the ciphertext they are (docs/ENCRYPTION.md).
 """
 
 from .base import Setting, db, get_setting, int_setting, set_setting, utcnow
+from .bots import BotCommand, Webhook
 from .conversations import (
     CHANNEL_TYPES,
     KINDS,
@@ -29,6 +30,8 @@ __all__ = [
     "NOTIFY_LEVELS",
     "HANDLE_RE",
     "ApiToken",
+    "BotCommand",
+    "Webhook",
     "AuditEntry",
     "AutoModRule",
     "Ban",

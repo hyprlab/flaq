@@ -45,6 +45,7 @@ NAMES = (
     "administrator",
     # Added since; a new one goes last, so the bits above keep their meaning.
     "embed_links",
+    "manage_webhooks",
 )
 BIT = {name: 1 << n for n, name in enumerate(NAMES)}
 ALL = (1 << len(NAMES)) - 1
@@ -62,7 +63,7 @@ EVERYONE = bits(
     "mention_everyone read_history pin_messages change_nickname create_invite"
 )
 # In a direct or group message, everyone may do what a conversation allows.
-DIRECT = ALL & ~sum(BIT[n] for n in ("manage_channels", "manage_roles", "administrator"))
+DIRECT = ALL & ~sum(BIT[n] for n in ("manage_channels", "manage_roles", "administrator", "manage_webhooks"))
 
 
 # How many of NAMES a server's @everyone has had its defaults for: 23 before

@@ -79,6 +79,7 @@ class User(UserMixin, db.Model):
     # Community: the rules accepted (screening), and onboarding answered.
     rules_accepted_at = db.Column(db.DateTime)
     onboarded = db.Column(db.Boolean, default=False, nullable=False)
+    is_bot = db.Column(db.Boolean, default=False, nullable=False)  # made in Integrations, signed in by token
     dnd_until = db.Column(db.DateTime)  # notifications paused until
     timezone = db.Column(db.String(64), default="", nullable=False)
     # Preferences live on the account, not in localStorage, so they follow the

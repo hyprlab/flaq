@@ -9,6 +9,7 @@ extern crate flaq_i18n;
 const I18N_DOMAIN: &str = "desktop";
 
 pub mod api;
+pub mod bots;
 pub mod conversation;
 pub mod embeds;
 pub mod emoji;

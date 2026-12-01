@@ -15,6 +15,7 @@ impl Workspace {
         let mut out = match kind {
             '@' => self.mention_suggestions(&q),
             '#' => self.channel_suggestions(&q),
+            '/' => self.command_suggestions(&q),
             _ => self.emoji_suggestions(&q),
         };
         out.truncate(MOST);

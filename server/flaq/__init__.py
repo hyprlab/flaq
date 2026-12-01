@@ -20,6 +20,7 @@ from . import (
     auth,
     automod,
     bootstrap,
+    bots,
     cli,
     commands,
     community,
@@ -61,6 +62,7 @@ from . import (
     threads,
     tokens,
     turnstile,
+    webhooks,
     worker,
 )
 from .config import Config
@@ -109,6 +111,8 @@ BLUEPRINTS = (
     gifs.bp,
     stickers.bp,
     friends.bp,
+    bots.bp,
+    webhooks.bp,
     audit.bp,
     automod.bp,
     community.bp,

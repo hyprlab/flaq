@@ -28,6 +28,8 @@ here.
 | Notes you keep about people | Friends, friend requests and blocks; whether you have a note about someone |
 | | Channel names, topics and descriptions; people's names, statuses, avatars, banners, pronouns and About Me; who shows as online, idle or do not disturb, and that someone chose invisible; custom emoji and stickers (which sticker a message sends is sealed) |
 | | System lines such as "joined" and "renamed the channel" |
+| | Bots' slash commands' names, descriptions and options; who a message is shown to alone |
+| | Webhooks' messages, which arrive in plain text from the service posting them and are marked so |
 | | What is typed into the GIF picker, which the server passes to KLIPY; the GIF sent is a sealed file |
 
 Everything also travels over TLS.
@@ -149,7 +151,9 @@ sign-in.
 ```
 payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries], "fmt": 2, "poll": {"question", "answers": [...]},
                 "embeds": [{"url", "site", "title", "description", "color", "image": file entry, "bare"}],
-                "forward": {"conversation_id", "message_id", "at"}, "sticker": {"id", "name"}}
+                "forward": {"conversation_id", "message_id", "at"}, "sticker": {"id", "name"},
+                "interaction": {"type", "bot_id", "command", "options", "message_id", "custom_id"},
+                "components": [{"type", "label", "style", "custom_id", "url"}]}
 aad     = "flaq/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
 ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
 sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)
@@ -181,6 +185,11 @@ Text uses the tokens in [API.md](API.md#message-text) for mentions. The app
 also sends, beside the cipher, who the message mentions (`mentions`,
 `mention_all`) and its search tokens, which are all the server sees. An edit
 replaces the cipher, under the current epoch.
+
+`interaction` is a slash command for a bot, or a press on its button, and
+`components` a bot's buttons; a bot's `embeds` may also carry `fields` and a
+`footer` (docs/BOTS.md). A message sent with `visible_to` is sealed like any
+other; the server hands it only to that person and its author.
 
 A message whose key the app doesn't have yet shows that it will unlock when a
 member's app is online, and unlocks itself when the key arrives.

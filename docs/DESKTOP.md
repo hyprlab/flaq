@@ -101,6 +101,13 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - Events (`events_ui.rs`): the sidebar's Events row opens the server's
   events, each with Interested, and Create Event; the interested get a
   notification when one starts.
+- Bots and webhooks (`bots_ui.rs`, `settings_integrations.rs`): a BOT badge
+  by a bot's name; its slash commands offered after `/` in the composer and
+  sent as sealed invocations; its embeds with fields, its buttons (a press
+  goes to the bot alone), and "Only you can see this" under an ephemeral
+  reply. A webhook's message shows its name with an APP badge and says it
+  isn't end-to-end encrypted. Server settings > Integrations makes bots
+  (their token shown once) and each channel's webhooks.
 - Home (`home_page.rs`), from Flaq's mark at the top of the rail: your
   direct messages from every server you're signed in to, newest first,
   friends online on any of them, and friend requests waiting; each a click
