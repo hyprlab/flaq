@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use flaq_core::api::Client;
-use flaq_core::conversation;
+use flaq_core::conversation::{self, Outgoing};
 use flaq_core::embeds::Embed;
 use flaq_core::keyring::Keyring;
 use flaq_core::models::{FileEntry, Message};
@@ -14,6 +14,7 @@ use gpui_kit::component::input::{Textarea, TextareaState};
 use gpui_kit::prelude::*;
 use gpui_kit::{App, AppContext, Context, Div, Entity, EventEmitter, FocusHandle, Window, div, px};
 
+use crate::autocomplete::{RoleMention, apply_roles};
 use crate::dialog::{DialogEvent, Form, FormState, closer, frame, keep_focus};
 use crate::io::io;
 use crate::palette::{Palette, palette};
@@ -23,6 +24,8 @@ use crate::ui::{ghost, primary_button};
 pub struct NameMaps {
     pub handles: HashMap<String, i64>,
     pub channels: HashMap<String, i64>,
+    /// The roles `@Role` names.
+    pub roles: Vec<RoleMention>,
 }
 
 /// What a message holds beside its text, kept through an edit: its files,
@@ -92,11 +95,15 @@ impl EditMessage {
         let (client, keyring, m, said) =
             (self.client.clone(), self.keyring.clone(), self.message.clone(), self.said.clone());
         let (handles, channels) = (self.names.handles.clone(), self.names.channels.clone());
+        let roles = self.names.roles.clone();
         cx.spawn(async move |this, cx| {
             let done = io(async move {
                 let names = Names { handles: &handles, channels: &channels };
                 let embeds = flaq_core::embeds::remake(&client, &typed, &said.embeds, said.previews).await;
-                conversation::edit(&client, &keyring, &m, &typed, &names, (&said.files, said.fmt), &embeds).await
+                let mut out =
+                    Outgoing { text: typed, files: said.files, embeds, fmt: Some(said.fmt), ..Outgoing::default() };
+                apply_roles(&mut out, &roles);
+                conversation::edit(&client, &keyring, &m, &out, &names).await
             })
             .await;
             let _ = this.update(cx, |this, cx| {

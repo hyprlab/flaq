@@ -119,15 +119,43 @@ impl Workspace {
         custom.chain(standard).collect()
     }
 
-    /// `@Role` made into its token, and everyone holding it mentioned.
+    /// The roles a message can mention: each one's name, id and holders.
+    pub fn mentionable(&self) -> Vec<RoleMention> {
+        let roles = self.roles.iter().filter(|r| !r.everyone);
+        roles
+            .map(|r| RoleMention {
+                name: r.name.clone(),
+                id: r.id,
+                holders: self.users.values().filter(|u| u.role_ids.contains(&r.id)).map(|u| u.id).collect(),
+            })
+            .collect()
+    }
+
     pub fn role_mentions(&self, out: &mut Outgoing) {
-        for r in self.roles.iter().filter(|r| !r.everyone) {
-            let typed = format!("@{}", r.name);
-            if !out.text.contains(&typed) {
-                continue;
-            }
+        apply_roles(out, &self.mentionable());
+    }
+}
+
+/// A role as a message mentions it.
+#[derive(Clone)]
+pub struct RoleMention {
+    pub name: String,
+    pub id: i64,
+    pub holders: Vec<i64>,
+}
+
+/// `@Role` made into its token, and everyone holding it mentioned.
+pub fn apply_roles(out: &mut Outgoing, roles: &[RoleMention]) {
+    for r in roles {
+        let typed = format!("@{}", r.name);
+        if out.text.contains(&typed) {
             out.text = out.text.replace(&typed, &format!("<@&{}>", r.id));
-            out.mentions.extend(self.users.values().filter(|u| u.role_ids.contains(&r.id)).map(|u| u.id));
+            out.mentions.extend(&r.holders);
         }
     }
+}
+
+/// `<@&3>` as it was typed: `@Role`.
+pub fn typed_roles(text: &str, roles: &[RoleMention]) -> String {
+    roles.iter().fold(text.to_owned(), |t, r| t.replace(&format!("<@&{}>", r.id), &format!("@{}", r.name)))
 }

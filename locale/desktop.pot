@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 01:13+0000\n"
+"POT-Creation-Date: 2026-12-01 01:20+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -227,7 +227,7 @@ msgid "Category name"
 msgstr ""
 
 #: clients/desktop/src/category_menu.rs:103 clients/desktop/src/category_menu.rs:105
-#: clients/desktop/src/category_menu.rs:106 clients/desktop/src/message_dialogs.rs:123
+#: clients/desktop/src/category_menu.rs:106 clients/desktop/src/message_dialogs.rs:130
 #: clients/desktop/src/msgbar.rs:59 clients/desktop/src/status_dialog.rs:174
 msgid "Save"
 msgstr ""
@@ -286,7 +286,7 @@ msgstr ""
 msgid "What this channel is for"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/message_dialogs.rs:123
+#: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/message_dialogs.rs:130
 #: clients/desktop/src/settings_server.rs:71 clients/desktop/src/settings_view.rs:42
 #: clients/desktop/src/status_dialog.rs:174
 msgid "Saving…"
@@ -420,7 +420,7 @@ msgstr ""
 msgid "Mute Conversation"
 msgstr ""
 
-#: clients/desktop/src/embeds_ui.rs:64
+#: clients/desktop/src/embeds_ui.rs:67
 msgid "Remove preview"
 msgstr ""
 
@@ -775,32 +775,32 @@ msgstr ""
 msgid "Members"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:87
+#: clients/desktop/src/message_dialogs.rs:90
 msgid "A message needs some text. To remove it, delete it instead."
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:121 clients/desktop/src/message_dialogs.rs:191
+#: clients/desktop/src/message_dialogs.rs:128 clients/desktop/src/message_dialogs.rs:198
 #: clients/desktop/src/sign_in_view.rs:260 clients/desktop/src/status_dialog.rs:196
 msgid "Cancel"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:140
+#: clients/desktop/src/message_dialogs.rs:147
 msgid "Edit message"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:192
+#: clients/desktop/src/message_dialogs.rs:199
 msgid "Deleting…"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:192 clients/desktop/src/msgbar.rs:57
+#: clients/desktop/src/message_dialogs.rs:199 clients/desktop/src/msgbar.rs:57
 msgid "Delete"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:200
+#: clients/desktop/src/message_dialogs.rs:207
 msgid "Delete this message for everyone? This cannot be undone."
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:203
+#: clients/desktop/src/message_dialogs.rs:210
 msgid "Delete message"
 msgstr ""
 

@@ -152,7 +152,7 @@ impl Workspace {
                 said.previews = self.makes_previews(m.conversation_id, cx);
                 let typed = self.typed_form(&text);
                 let (handles, channels) = self.name_maps();
-                let names = NameMaps { handles, channels };
+                let names = NameMaps { handles, channels, roles: self.mentionable() };
                 let both = (self.client.clone(), self.keyring.clone());
                 let view = cx.new(|cx| EditMessage::new(both, (m.clone(), said), typed, names, window, cx));
                 self.show_dialog(view, window, cx);
@@ -250,7 +250,7 @@ impl Workspace {
     pub fn typed_form(&self, text: &str) -> String {
         let handles = self.users.values().map(|u| (u.id, u.handle.clone())).collect();
         let channels = self.convs.values().filter(|c| c.is_channel()).map(|c| (c.id, c.name.clone())).collect();
-        editable(text, &handles, &channels)
+        crate::autocomplete::typed_roles(&editable(text, &handles, &channels), &self.mentionable())
     }
 
     /// A message's opened text and files, from the conversation or the

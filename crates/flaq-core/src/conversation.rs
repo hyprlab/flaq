@@ -217,28 +217,30 @@ async fn post_once(
     if out.forward.is_some() {
         (body["mentions"], body["mention_all"]) = (json!([]), Value::Null);
     }
+    also_mention(&mut body, &out.mentions);
     if let Some(poll) = &out.poll {
         body["poll"] = json!({"answers": poll.text.answers.len(), "multi": poll.multi, "hours": poll.hours});
     }
     body["thread_id"] = json!(place.thread);
     body["broadcast"] = json!(place.broadcast && place.thread.is_some());
     body["reply_to"] = json!(place.reply_to);
+    also_mention(&mut body, place.ping.as_slice());
+    body["file_ids"] = json!(out.files.iter().map(|f| f.id).collect::<Vec<_>>());
+    body["local_id"] = json!(local_id);
+    let posted: Posted = client.post(&format!("/api/v1/conversations/{conv_id}/messages"), &body).await?;
+    Ok(posted.message)
+}
+
+/// Adds people to a sealed body's mentions: a role's holders, or the author
+/// an inline reply pings.
+fn also_mention(body: &mut Value, ids: &[i64]) {
     if let Some(list) = body["mentions"].as_array_mut() {
-        for id in &out.mentions {
+        for id in ids {
             if !list.iter().any(|m| m.as_i64() == Some(*id)) {
                 list.push(json!(id));
             }
         }
     }
-    if let (Some(author), Some(list)) = (place.ping, body["mentions"].as_array_mut())
-        && !list.iter().any(|m| m.as_i64() == Some(author))
-    {
-        list.push(json!(author));
-    }
-    body["file_ids"] = json!(out.files.iter().map(|f| f.id).collect::<Vec<_>>());
-    body["local_id"] = json!(local_id);
-    let posted: Posted = client.post(&format!("/api/v1/conversations/{conv_id}/messages"), &body).await?;
-    Ok(posted.message)
 }
 
 /// Seals and sends; sealing again once if the epoch changed meanwhile (409).
@@ -262,20 +264,21 @@ pub async fn send(
 }
 
 /// Your own message, said again: sealed afresh under the current epoch,
-/// with the files it carried, by the rules it was written to, and its link
-/// previews (embeds::remake; those already attached are not sent again).
+/// with the files it carried, by the rules it was written to (`fmt`), and
+/// its link previews (embeds::remake; those already attached are not sent
+/// again).
 pub async fn edit(
     client: &Client,
     keyring: &Arc<Keyring>,
     m: &Message,
-    typed: &str,
+    typed: &Outgoing,
     names: &Names<'_>,
-    was: (&[FileEntry], u8),
-    embeds: &[Embed],
 ) -> ApiResult<()> {
-    let text = normalize(typed, names);
-    let (files, fmt) = was;
-    let mut body = sealed(keyring, m.conversation_id, &text, Extras { fmt, ..Extras::new(files, embeds) }).await?;
+    let text = normalize(&typed.text, names);
+    let extras = Extras { fmt: typed.fmt.unwrap_or(FMT), ..Extras::new(&typed.files, &typed.embeds) };
+    let mut body = sealed(keyring, m.conversation_id, &text, extras).await?;
+    also_mention(&mut body, &typed.mentions);
+    let embeds = &typed.embeds;
     let attached: Vec<i64> = m.files.iter().map(|f| f.id).collect();
     body["embed_file_ids"] =
         json!(embed_file_ids(embeds).into_iter().filter(|id| !attached.contains(id)).collect::<Vec<_>>());
