@@ -19,6 +19,7 @@ from .files import File
 from .invites import Invite
 from .messages import Mention, Message, PollVote, Reaction, SavedItem, SearchToken, ThreadFollow
 from .roles import MemberRole, Overwrite, Role
+from .social import Note, Relationship
 from .users import HANDLE_RE, ApiToken, CustomEmoji, KnownHome, Sticker, User, UserKey
 
 __all__ = [
@@ -38,10 +39,12 @@ __all__ = [
     "MemberRole",
     "Membership",
     "Mention",
+    "Note",
     "Message",
     "Overwrite",
     "PollVote",
     "Reaction",
+    "Relationship",
     "Role",
     "SavedItem",
     "SearchToken",

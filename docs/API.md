@@ -183,12 +183,15 @@ Then open the socket ([Events](#events)). After a reconnect, fetch
 
 **User**: `id`, `handle` (what @mentions use), `name`, `display_name`, `title`,
 `is_admin`, `is_active`, `avatar_url` (or null for initials), `status`
-`{emoji, text, expires_at}`, `away`, `dnd_until` (notifications paused until),
+`{emoji, text, expires_at}`, `away`, the profile: `pronouns`, `bio` (About
+Me, up to 190 characters), `accent_color` (0xRRGGBB or null), `banner_url`
+(or null), `joined_at`; `dnd_until` (notifications paused until),
 `timezone`, and the current identity: `public_key`, `signing_key`,
 `keys_version` (null keys until the person's first sign-in), `account` (the
 permanent id the security code is made from, null until the first identity),
 and for an account from another home, `home` and `home_name` (both null for
-the server's own). **Me** adds `email`, `theme`, `notify` (`all`, `mentions`,
+the server's own). **Me** adds `email`, `presence` (what you chose to show
+as: `online`, `idle`, `dnd` or `invisible`; no one else sees it), `theme`, `notify` (`all`, `mentions`,
 `none`), `notify_sound`, `enter_sends`, `compact`.
 
 **Conversation**: `id`, `kind` (`channel`, `private`, `dm`, `group`), `name`
@@ -340,14 +343,25 @@ after a day.
 
 | Route | |
 | --- | --- |
-| `GET /api/v1/me`, `PATCH /api/v1/me` | `{name, handle, title, timezone, theme, notify, notify_sound, enter_sends, compact}` |
+| `GET /api/v1/me`, `PATCH /api/v1/me` | `{name, handle, title, pronouns, bio, accent_color, timezone, theme, notify, notify_sound, enter_sends, compact}` |
 | `POST`, `DELETE /api/v1/me/avatar` | multipart `file`; stored as a 256px WebP |
+| `POST`, `DELETE /api/v1/me/banner` | multipart `file`; cropped to 680 by 240, as WebP |
+| `PUT /api/v1/me/presence` | `{presence}`: `online`, `idle`, `dnd` (also pauses notifications in the apps) or `invisible` (shown offline) |
 | `PUT /api/v1/me/status` | `{emoji, text, minutes}`; minutes null keeps it until cleared |
-| `PUT /api/v1/me/away` | `{away}` |
+| `PUT /api/v1/me/away` | `{away}`: the same as presence `idle` or `online` |
 | `PUT /api/v1/me/dnd` | `{minutes}` pauses notifications; null resumes |
 | `GET /api/v1/users`, `GET /api/v1/users/<id>` | `?deactivated=1` includes deactivated accounts |
-| `GET /api/v1/users/<id>/avatar` | The image |
-| `GET /api/v1/presence` | `{"active": [ids]}` |
+| `GET /api/v1/users/<id>/avatar`, `.../banner` | The image |
+| `GET /api/v1/presence` | `{"active": [ids], "status": {"<id>": "online" \| "idle" \| "dnd"}}`: everyone shown online; `active` is those not idle |
+| `GET /api/v1/relationships` | `{relationships: [{user_id, type, since}]}`, `type` `friend`, `outgoing` (you asked), `incoming` (they asked) or `blocked` |
+| `POST /api/v1/relationships` | `{handle}`: a friend request by username |
+| `PUT /api/v1/relationships/<id>` | `{type}`: `friend` asks, or accepts their request; `blocked` blocks, ending a friendship or request |
+| `DELETE /api/v1/relationships/<id>` | Unfriends, cancels or turns down a request, or unblocks |
+| `GET /api/v1/notes`, `PUT /api/v1/notes/<id>` | `{notes: {"<id>": sealed}}`; `{note}` sealed by the app ([ENCRYPTION.md](ENCRYPTION.md#notes)), empty removes it |
+
+A block closes the direct message between the two people both ways (403)
+and refuses a new one; group messages and channels stay open, and the
+blocker's apps fold the other's messages away.
 
 ## Lists and search
 
@@ -458,7 +472,7 @@ happen, and a `{"type": "ping"}` when the line has been quiet; answer it with
 a ping of your own or ignore it.
 
 ```
-→ {"type": "hello", "user_id": 7, "presence": {"active": [1, 7]}}
+→ {"type": "hello", "user_id": 7, "presence": {"active": [1, 7], "status": {"1": "online", "7": "dnd"}}}
 ← {"type": "typing", "conversation_id": 3, "thread_id": null}     at most every few seconds while typing
 ← {"type": "idle", "idle": true}                                   after ten idle minutes; false on return
 ← {"type": "ping"}                                                 → {"type": "pong"}
@@ -476,7 +490,9 @@ a ping of your own or ignore it.
 | `thread.read`, `thread.follow` | `thread_id` and `last_read_id` or `following` |
 | `saved` | `message_id`, `saved` |
 | `typing` | `conversation_id`, `thread_id`, `user_id` |
-| `presence` | `user_id`, `presence` (`active` or `away`) |
+| `presence` | `user_id`, `status` (`online`, `idle`, `dnd` or `offline`, which is also how someone invisible shows), and `presence` (`active` or `away`) for older apps |
+| `relationship.changed` | `user_id`, `relationship`: how they now stand toward you, or null |
+| `note.changed` | `user_id`, `note`: your sealed note about them, from another of your devices, or null |
 | `user.updated` | `user` |
 | `emoji.changed` | Custom emoji were added or removed: fetch them again |
 | `stickers.changed` | Stickers were added or removed: fetch them again |

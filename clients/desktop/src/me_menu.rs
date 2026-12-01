@@ -13,9 +13,10 @@ use serde_json::{Value, json};
 use crate::dialog::on_escape;
 use crate::io::io;
 use crate::palette::{Palette, palette};
+use crate::presence::{Shown, corner, mark};
 use crate::status_dialog::StatusDialog;
 use crate::time;
-use crate::ui::{avatar, clickable, icon, menu_item, menu_separator, presence};
+use crate::ui::{avatar, clickable, icon, menu_item, menu_separator};
 use crate::workspace::Workspace;
 
 /// Minutes until 9:00 tomorrow, and that time as shown.
@@ -68,13 +69,14 @@ impl Workspace {
     }
 
     fn head(&self, p: &Palette, cx: &App) -> Div {
-        let away = self.me.away || !self.connected;
+        let shown = self.shown(self.me.id);
+        let chosen = if self.me.presence.as_deref() == Some("invisible") { tr!("Invisible") } else { shown.label() };
         div()
             .flex()
             .items_center()
             .gap(px(12.))
             .p(px(8.))
-            .child(avatar(Some(&self.me), self.me.id, 40., cx).relative().child(presence(p, !away, p.surface, px(12.))))
+            .child(avatar(Some(&self.me), self.me.id, 40., cx).relative().child(corner(p, shown, p.surface, 15.)))
             .child(
                 div()
                     .flex()
@@ -88,11 +90,7 @@ impl Workspace {
                             .truncate()
                             .child(self.me.display_name.clone()),
                     )
-                    .child(div().text_size(px(13.5)).text_color(p.muted).child(if away {
-                        tr!("Away")
-                    } else {
-                        tr!("Active")
-                    })),
+                    .child(div().text_size(px(13.5)).text_color(p.muted).child(chosen)),
             )
     }
 
@@ -119,6 +117,42 @@ impl Workspace {
             .on_click(cx.listener(|this, _, window, cx| this.open_status(window, cx)))
             .child(face)
             .child(div().flex_1().min_w_0().truncate().child(text))
+    }
+
+    /// Online, Idle, Do Not Disturb and Invisible, the one chosen ticked.
+    fn presence_rows(&self, p: &Palette, cx: &mut Context<Self>) -> Vec<Stateful<Div>> {
+        let chosen = self.me.presence.clone().unwrap_or_else(|| (if self.me.away { "idle" } else { "online" }).into());
+        let rows = [
+            ("online", Shown::Online, tr!("Online"), None),
+            ("idle", Shown::Idle, tr!("Idle"), None),
+            ("dnd", Shown::Dnd, tr!("Do Not Disturb"), Some(tr!("You won't get notifications."))),
+            ("invisible", Shown::Offline, tr!("Invisible"), Some(tr!("You'll show as offline."))),
+        ];
+        rows.into_iter()
+            .enumerate()
+            .map(|(ix, (value, shown, name, note))| {
+                clickable(div().id(("me-presence", ix as u64)), p.hover)
+                    .flex()
+                    .items_start()
+                    .gap(px(12.))
+                    .px(px(12.))
+                    .py(px(7.))
+                    .rounded(px(9.))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.put_me("/api/v1/me/presence", json!({ "presence": value }), cx)
+                    }))
+                    .child(div().pt(px(3.)).child(mark(p, shown, p.surface, 14.)))
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .flex_1()
+                            .child(div().text_size(px(14.)).text_color(p.ink).child(name))
+                            .children(note.map(|n| div().text_size(px(12.5)).text_color(p.muted).child(n))),
+                    )
+                    .when(chosen == value, |d| d.child(icon("tick", 16., p.accent)))
+            })
+            .collect()
     }
 
     fn pause_options(&self, p: &Palette, paused: bool, cx: &mut Context<Self>) -> Vec<Stateful<Div>> {
@@ -159,7 +193,6 @@ impl Workspace {
             Some(t) => tr!("Paused until {time}", time = time::clock(&t)),
             None => tr!("Pause notifications"),
         };
-        let away = me.away;
         let pause =
             menu_item(p, "me-pause", if paused_until.is_some() { "bell-off" } else { "bell" }, pause_label, false)
                 .child(div().ml_auto().child(icon("chevron-down", 16., p.muted)))
@@ -187,18 +220,8 @@ impl Workspace {
                 ))
             })
             .child(menu_separator(p))
-            .child(
-                menu_item(
-                    p,
-                    "me-away",
-                    if away { "tick" } else { "moon" },
-                    if away { tr!("Set yourself active") } else { tr!("Set yourself away") },
-                    false,
-                )
-                .on_click(
-                    cx.listener(move |this, _, _, cx| this.put_me("/api/v1/me/away", json!({"away": !away}), cx)),
-                ),
-            )
+            .children(self.presence_rows(p, cx))
+            .child(menu_separator(p))
             .child(pause)
             .when(pause_open, |d| d.children(self.pause_options(p, paused_until.is_some(), cx)))
             .child(menu_separator(p))

@@ -138,7 +138,7 @@ fn slot(p: &Palette, id: SharedString, tip: String, on_screen: bool, unread: boo
 
 impl FlaqApp {
     fn entry_slot(&self, p: &Palette, ix: usize, e: Entry, cx: &mut Context<Self>) -> Stateful<Div> {
-        let on_screen = self.adding.is_none() && ix == self.active;
+        let on_screen = self.adding.is_none() && !self.home_open && ix == self.active;
         let id: SharedString = format!("server-{ix}").into();
         let host = host(&e.server).to_owned();
         let tip = if e.label == host { host } else { format!("{} · {host}", e.label) };
@@ -146,6 +146,13 @@ impl FlaqApp {
         let shown = face(&e.label, &e.server, e.icon, 44., radius).group_hover(id.clone(), |s| s.rounded(px(14.)));
         let inner = div().relative().child(shown).when(e.mentions > 0, |d| d.child(badge(p, e.mentions)));
         slot(p, id, tip, on_screen, e.unread, inner).on_click(cx.listener(move |this, _, _, cx| this.select(ix, cx)))
+    }
+
+    /// Flaq's mark: Home, with your direct messages and friends from everywhere.
+    fn home_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
+        let on = self.home_open && self.adding.is_none();
+        slot(p, "home".into(), tr!("Home"), on, false, div().child(mark(40.)))
+            .on_click(cx.listener(|this, _, _, cx| this.toggle_home(cx)))
     }
 
     fn add_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -206,8 +213,7 @@ impl FlaqApp {
                     .flex_col()
                     .gap(px(8.))
                     .py(px(14.))
-                    // Flaq's mark, only a mark: the window moves from it like the rail.
-                    .child(div().flex_none().h(px(48.)).flex().items_center().justify_center().child(mark(40.)))
+                    .child(self.home_slot(&p, cx))
                     .child(div().flex_none().mx_auto().w(px(32.)).h(px(2.)).rounded_full().bg(p.line))
                     .children(slots)
                     .child(self.add_slot(&p, cx)),

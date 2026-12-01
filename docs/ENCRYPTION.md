@@ -25,7 +25,8 @@ here.
 | File contents, names, types, image previews and dimensions | A file's size and kind (image, video, audio, file) |
 | Search terms (a blind index the server can't reverse) | Who a message mentions, so it can badge and notify them |
 | Each person's private keys (a backup sealed by their password) | Reactions, pins, saves, read positions |
-| | Channel names, topics and descriptions; people's names, statuses and avatars; custom emoji and stickers (which sticker a message sends is sealed) |
+| Notes you keep about people | Friends, friend requests and blocks; whether you have a note about someone |
+| | Channel names, topics and descriptions; people's names, statuses, avatars, banners, pronouns and About Me; who shows as online, idle or do not disturb, and that someone chose invisible; custom emoji and stickers (which sticker a message sends is sealed) |
 | | System lines such as "joined" and "renamed the channel" |
 | | What is typed into the GIF picker, which the server passes to KLIPY; the GIF sent is a sealed file |
 
@@ -202,6 +203,20 @@ The message's payload carries each file's entry:
 picture as a `data:` URL (WebP or JPEG, longest side at most 400 pixels and
 under about 40 KB), inside the encrypted payload. The server stores the blob, knows its size and kind, and nothing
 else.
+
+## Notes
+
+A note someone keeps about another person is sealed by their app with a key
+only their identity gives, and the server keeps the sealed note:
+
+```
+notekey = HKDF-SHA256(ecdh private scalar, 32 bytes big-endian, info "flaq/notes")
+note    = base64url(nonce ‖ AES-256-GCM(notekey, nonce, text, aad "flaq/note|" ‖ about_id))
+```
+
+`about_id` is the person's id on that server, so a note can't be moved onto
+someone else. A new identity, after a password reset, can't open the notes
+made under the old one; they are lost with it.
 
 ## Search
 

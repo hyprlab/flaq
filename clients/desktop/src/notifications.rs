@@ -33,7 +33,8 @@ impl Workspace {
         if looking {
             return false;
         }
-        let paused = self.me.dnd_until.as_deref().and_then(time::parse).is_some_and(|t| t > chrono::Local::now());
+        let paused = self.me.presence.as_deref() == Some("dnd")
+            || self.me.dnd_until.as_deref().and_then(time::parse).is_some_and(|t| t > chrono::Local::now());
         let membership = conv.membership.as_ref();
         let person = self.me.notify.as_deref().unwrap_or("all");
         let lvl = level(person, membership.map_or("", |m| m.notify.as_str()));

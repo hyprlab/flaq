@@ -7,8 +7,9 @@ use gpui_kit::{Context, Div, FontWeight, Stateful, div, px, relative};
 
 use crate::chrome::{drag_region, owns_press};
 use crate::palette::{Palette, palette};
+use crate::presence::corner;
 use crate::servers::{face, label as server_label};
-use crate::ui::{avatar, clickable, icon, label, presence};
+use crate::ui::{avatar, clickable, icon, label};
 use crate::views::View;
 use crate::workspace::Workspace;
 
@@ -24,7 +25,7 @@ fn row(p: &Palette, id: impl Into<gpui_kit::ElementId>, active: bool) -> Statefu
     if active { base.bg(p.selected).child(active_bar(p)) } else { base }
 }
 
-fn badge(p: &Palette, n: i64) -> Div {
+pub fn badge(p: &Palette, n: i64) -> Div {
     div()
         .ml_auto()
         .min_w(px(20.))
@@ -85,7 +86,9 @@ impl Workspace {
                 clickable(iconbtn(&p, "new-message", "edit", 20.), p.hover)
                     .on_click(cx.listener(|this, _, window, cx| this.open_new_dm(window, cx))),
             );
+        let pending = self.relations.values().filter(|k| **k == flaq_core::people::Kind::Incoming).count() as i64;
         let views = View::ALL.map(|(view, name, icon_name)| {
+            let waiting = if view == View::People { pending } else { 0 };
             clickable(row(&p, name, self.view == Some(view)), p.hover)
                 .on_click(cx.listener(move |this, _, window, cx| this.show_view(view, window, cx)))
                 .gap(px(11.))
@@ -94,7 +97,8 @@ impl Workspace {
                 .text_size(px(14.))
                 .font_weight(FontWeight::MEDIUM)
                 .child(icon(icon_name, 18., p.muted))
-                .child(tr_dyn!(name))
+                .child(div().flex_1().child(tr_dyn!(name)))
+                .when(waiting > 0, |d| d.child(badge(&p, waiting)))
         });
         let section = |title: String, id: &'static str, cx: &mut Context<Self>| {
             let add = clickable(iconbtn(&p, id, "plus", 17.), p.hover)
@@ -147,12 +151,7 @@ impl Workspace {
             div().w(px(20.)).flex().justify_center().child(icon(crate::categories::channel_icon(c), 16., p.muted))
         } else {
             let other = c.member_ids.iter().flatten().copied().find(|u| *u != self.me.id).unwrap_or(self.me.id);
-            avatar(self.user(other), other, 20., cx).relative().child(presence(
-                &p,
-                self.presence.contains(&other),
-                p.panel,
-                px(9.),
-            ))
+            avatar(self.user(other), other, 20., cx).relative().child(corner(&p, self.shown(other), p.panel, 10.))
         };
         let weight = if active {
             FontWeight::SEMIBOLD
@@ -188,12 +187,7 @@ impl Workspace {
     fn account_row(&self, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let me = &self.me;
-        let face = avatar(Some(me), me.id, 36., cx).relative().child(presence(
-            &p,
-            self.connected && !me.away,
-            p.panel,
-            px(11.),
-        ));
+        let face = avatar(Some(me), me.id, 36., cx).relative().child(corner(&p, self.shown(me.id), p.panel, 13.));
         let meta = div()
             .flex()
             .flex_col()

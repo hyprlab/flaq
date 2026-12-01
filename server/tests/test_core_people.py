@@ -122,11 +122,28 @@ def test_away_announces_presence(app):
     app.extensions["broker"].touch([ada.id])
     inbox = listen(app, grace.id)
     assert ada.ok("PUT", "/api/v1/me/away", {"away": True})["user"]["away"] is True
-    assert {"type": "presence", "user_id": ada.id, "presence": "away"} in drain(inbox)
-    assert ada.ok("GET", "/api/v1/presence") == {"active": []}
+    assert {"type": "presence", "user_id": ada.id, "presence": "away", "status": "idle"} in drain(inbox)
+    assert ada.ok("GET", "/api/v1/presence") == {"active": [], "status": {str(ada.id): "idle"}}
     ada.ok("PUT", "/api/v1/me/away", {"away": False})
-    assert {"type": "presence", "user_id": ada.id, "presence": "active"} in drain(inbox)
-    assert ada.ok("GET", "/api/v1/presence") == {"active": [ada.id]}
+    assert {"type": "presence", "user_id": ada.id, "presence": "active", "status": "online"} in drain(inbox)
+    assert ada.ok("GET", "/api/v1/presence") == {"active": [ada.id], "status": {str(ada.id): "online"}}
+
+
+def test_presence_choices(app):
+    ada, grace = team(app)
+    app.extensions["broker"].touch([ada.id])
+    inbox = listen(app, grace.id)
+    assert ada.ok("PUT", "/api/v1/me/presence", {"presence": "dnd"})["user"]["presence"] == "dnd"
+    assert {"type": "presence", "user_id": ada.id, "presence": "active", "status": "dnd"} in drain(inbox)
+    ada.ok("PUT", "/api/v1/me/presence", {"presence": "invisible"})
+    assert {"type": "presence", "user_id": ada.id, "presence": "away", "status": "offline"} in drain(inbox)
+    assert grace.ok("GET", "/api/v1/presence") == {"active": [], "status": {}}
+    # Others never learn that someone is invisible rather than gone.
+    assert "presence" not in grace.ok("GET", f"/api/v1/users/{ada.id}")["user"]
+    assert "online, idle" in ada.refused("PUT", "/api/v1/me/presence", {"presence": "busy"})
+    app.extensions["broker"].set_idle(ada.id, True)
+    ada.ok("PUT", "/api/v1/me/presence", {"presence": "online"})
+    assert grace.ok("GET", "/api/v1/presence")["status"] == {str(ada.id): "idle"}
 
 
 def test_dnd_bounds(app):

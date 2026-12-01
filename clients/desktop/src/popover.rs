@@ -32,6 +32,8 @@ pub enum Popover {
     Threads { conv_id: i64, at: Point<Pixels>, archived: bool, list: Option<Vec<Message>> },
     /// A category's menu (category_menu.rs); 0 is the "Channels" header.
     Category { id: i64, at: Point<Pixels> },
+    /// Someone's profile card (profile.rs).
+    Profile(Box<crate::profile::Card>),
 }
 
 impl Workspace {
@@ -42,6 +44,7 @@ impl Workspace {
     }
 
     pub fn close_popover(&mut self, cx: &mut Context<Self>) {
+        self.keep_note(cx);
         self.popover = None;
         cx.notify();
     }
@@ -81,6 +84,10 @@ impl Workspace {
             Popover::Pins { at, rows, .. } => (self.pins_panel(rows.as_deref(), &p, cx), *at, Anchor::TopRight),
             Popover::Threads { at, archived, list, .. } => {
                 (self.threads_panel(*archived, list.as_deref(), &p, cx), *at, Anchor::TopRight)
+            }
+            Popover::Profile(card) => {
+                let corner = if card.left { Anchor::TopRight } else { Anchor::TopLeft };
+                (self.profile_card(card, &p, cx), card.at, corner)
             }
             Popover::Category { id, at } => (crate::category_menu::menu(self, *id, &p, cx)?, *at, Anchor::TopLeft),
             Popover::Conversation { conv_id, at } => {

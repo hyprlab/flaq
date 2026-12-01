@@ -146,3 +146,12 @@
 /api/v1/stickers POST stickers.create
 /api/v1/stickers/<int:sticker_id> DELETE stickers.delete
 /stickers/<int:sticker_id> GET stickers.image
+/api/v1/me/banner DELETE,POST people.set_banner
+/api/v1/me/presence PUT people.set_presence
+/api/v1/users/<int:user_id>/banner GET people.banner
+/api/v1/relationships GET friends.listed
+/api/v1/relationships POST friends.by_handle
+/api/v1/relationships/<int:user_id> PUT friends.change
+/api/v1/relationships/<int:user_id> DELETE friends.end
+/api/v1/notes GET friends.notes
+/api/v1/notes/<int:user_id> PUT friends.set_note

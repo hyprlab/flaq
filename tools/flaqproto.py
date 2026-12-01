@@ -162,3 +162,20 @@ def seal_servers(listk: bytes, account: str, plain: bytes) -> str:
 def open_servers(listk: bytes, account: str, sealed: str) -> bytes:
     raw = fc.b64d(sealed)
     return fc._gcm_open(listk, raw[:12], raw[12:], f"flaq/servers|{account}".encode())
+
+
+# ———— notes about people, sealed for their writer (docs/ENCRYPTION.md#notes) ————
+
+
+def note_key(me: fc.Identity) -> bytes:
+    return fc.hkdf(me.ecdh.private_numbers().private_value.to_bytes(32, "big"), "flaq/notes")
+
+
+def seal_note(me: fc.Identity, about_id: int, text: str) -> str:
+    nonce, ct = fc._gcm_seal(note_key(me), text.encode(), f"flaq/note|{about_id}".encode())
+    return fc.b64e(nonce + ct)
+
+
+def open_note(me: fc.Identity, about_id: int, sealed: str) -> str:
+    raw = fc.b64d(sealed)
+    return fc._gcm_open(note_key(me), raw[:12], raw[12:], f"flaq/note|{about_id}".encode()).decode()

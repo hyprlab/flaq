@@ -38,7 +38,7 @@ def test_bootstrap_contents(app):
     assert (convs["general"]["unread"], convs["general"]["mentions"]) == (1, 1)
     assert boot["saved_ids"] == [root["id"]]
     assert boot["thread_unreads"] == {str(root["id"]): 1}
-    assert boot["presence"] == {"active": []}
+    assert boot["presence"] == {"active": [], "status": {}}
     assert boot["limits"]["upload_mb"] > 0
     assert any(c["name"] == "shrug" for c in boot["commands"])
     assert set(boot["server"]) == {

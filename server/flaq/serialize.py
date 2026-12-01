@@ -29,6 +29,11 @@ def user_json(u: User) -> dict:
             "expires_at": iso(u.status_expires_at) if status_live else None,
         },
         "away": u.away,
+        "pronouns": u.pronouns or "",
+        "bio": u.bio or "",
+        "accent_color": u.accent_color,
+        "banner_url": url_for("people.banner", user_id=u.id, v=u.banner_version) if u.banner else None,
+        "joined_at": iso(u.created_at),
         "dnd_until": iso(u.dnd_until) if u.dnd_until and u.dnd_until > utcnow() else None,
         "timezone": u.timezone or "",
         # The identity apps wrap keys for and check signatures with; null
@@ -49,6 +54,7 @@ def me_json(u: User) -> dict:
     data = user_json(u)
     data.update(
         email=u.username,
+        presence=u.presence,
         theme=u.theme,
         notify=u.notify,
         notify_sound=u.notify_sound,

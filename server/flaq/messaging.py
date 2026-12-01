@@ -11,7 +11,7 @@ import re
 
 from flask_login import current_user
 
-from . import events, permissions, storage, system_events
+from . import events, friends, permissions, storage, system_events
 from .i18n import _
 from .models import (
     Conversation,
@@ -187,6 +187,7 @@ def _touch_conversation(conv: Conversation, msg: Message, author: Membership) ->
 def post(conv: Conversation, author: Membership, data: dict) -> Message:
     """A new message from author. data, as the app sent it: cipher, thread_id,
     broadcast, file_ids, embed_file_ids, mentions, mention_all, tokens, local_id."""
+    friends.check_not_blocked(conv, author.user_id)
     cipher = clean_cipher(data.get("cipher"), conv)
     tokens = clean_tokens(data.get("tokens"))
     root = _thread_root(conv, data.get("thread_id"))

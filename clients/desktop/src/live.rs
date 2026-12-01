@@ -60,11 +60,11 @@ impl Workspace {
                 }
             }
             "presence" => {
-                if e["presence"] == "active" {
-                    self.presence.insert(id("user_id"));
-                } else {
-                    self.presence.remove(&id("user_id"));
-                }
+                let said = e["status"].as_str().or(e["presence"].as_str()).unwrap_or_default();
+                match crate::presence::Shown::parse(said) {
+                    crate::presence::Shown::Offline => self.presence.remove(&id("user_id")),
+                    shown => self.presence.insert(id("user_id"), shown),
+                };
             }
             "user.updated" => {
                 if let Some(u) = parse::<User>(&e["user"]) {
@@ -88,6 +88,7 @@ impl Workspace {
             "stickers.changed" => self.reload_stickers(cx),
             "layout.changed" => self.reload_layout(cx),
             "roles.changed" => self.reload_roles(cx),
+            "relationship.changed" | "note.changed" => self.on_relation(e),
             "server.updated" => {
                 if let Some(server) = parse(&e["server"]) {
                     self.take_server(server, cx);

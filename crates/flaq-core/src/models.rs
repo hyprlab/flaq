@@ -34,6 +34,12 @@ pub struct User {
     pub avatar_url: Option<String>,
     pub status: Status,
     pub away: bool,
+    /// Their profile beside the name (docs/API.md#users).
+    pub pronouns: String,
+    pub bio: String,
+    pub accent_color: Option<i64>,
+    pub banner_url: Option<String>,
+    pub joined_at: Option<String>,
     pub dnd_until: Option<String>,
     pub timezone: String,
     pub public_key: Option<String>,
@@ -47,6 +53,8 @@ pub struct User {
     pub home_name: Option<String>,
     // Me only.
     pub email: Option<String>,
+    /// What you chose to show as: online, idle, dnd or invisible.
+    pub presence: Option<String>,
     pub theme: Option<String>,
     pub enter_sends: Option<bool>,
     pub compact: Option<bool>,
@@ -280,6 +288,9 @@ pub struct Event {
 #[serde(default)]
 pub struct Presence {
     pub active: Vec<i64>,
+    /// Everyone shown online, as "online", "idle" or "dnd", by id; none
+    /// from a server older than these.
+    pub status: HashMap<String, String>,
 }
 
 /// A sticker, sent on its own (docs/API.md#stickers).

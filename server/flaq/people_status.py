@@ -47,15 +47,25 @@ def from_command(rest: str) -> dict:
     return {"ok": True, "command": "status", "notice": _("Status set.")}
 
 
-def set_away(away: bool) -> User:
+PRESENCES = ("online", "idle", "dnd", "invisible")
+
+
+def set_presence(presence: str) -> User:
+    """What others see you as; idle is also "set away", as before."""
+    if presence not in PRESENCES:
+        refuse(_("Choose online, idle, do not disturb or invisible."))
     user = _me()
-    user.away = away
+    user.presence, user.away = presence, presence == "idle"
     db.session.commit()
     publish_user(user)
     from .realtime import announce
 
     announce(user.id)
     return user
+
+
+def set_away(away: bool) -> User:
+    return set_presence("idle" if away else "online")
 
 
 def toggle_away() -> dict:

@@ -74,6 +74,10 @@ pub struct Settings {
     pub name: Entity<InputState>,
     pub handle: Entity<InputState>,
     pub title: Entity<InputState>,
+    /// Profile: pronouns, About Me, and the accent color chosen, not yet saved.
+    pub pronouns: Entity<InputState>,
+    pub bio: Entity<InputState>,
+    pub accent: Option<i64>,
     pub devices: Option<Vec<Device>>,
     /// Emoji: the server's own, once fetched, and the name for a new one.
     pub emoji: Option<Vec<crate::settings_pictures::Named>>,
@@ -117,6 +121,9 @@ impl Settings {
             input(&server_label, String::new()),
             input("", String::new()),
         );
+        let pronouns = input(&me.pronouns, tr!("they/them"));
+        let bio = input(&me.bio, tr!("A little about you"));
+        let accent = me.accent_color;
         let passwords = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx).masked(true)));
         let focus = cx.focus_handle();
         focus.focus(window, cx);
@@ -129,6 +136,9 @@ impl Settings {
             name,
             handle,
             title,
+            pronouns,
+            bio,
+            accent,
             devices: None,
             emoji: None,
             emoji_name,
@@ -179,19 +189,27 @@ impl Settings {
 
     pub fn save_profile(&mut self, cx: &mut Context<Self>) {
         let text = |input: &Entity<InputState>| input.read(cx).value().trim().to_owned();
-        let body = json!({"name": text(&self.name), "handle": text(&self.handle), "title": text(&self.title)});
+        let body = json!({
+            "name": text(&self.name),
+            "handle": text(&self.handle),
+            "title": text(&self.title),
+            "pronouns": text(&self.pronouns),
+            "bio": text(&self.bio),
+            "accent_color": self.accent,
+        });
         self.patch(body, cx);
     }
 
-    /// Your picture: chosen from the files on this computer, then uploaded.
-    pub fn choose_avatar(&mut self, cx: &mut Context<Self>) {
+    /// Your picture, or with `banner` your profile's banner: chosen from the
+    /// files on this computer, then uploaded.
+    pub fn choose_picture(&mut self, banner: bool, cx: &mut Context<Self>) {
         let options = PathPromptOptions { files: true, directories: false, multiple: false, prompt: None };
         let chosen = cx.prompt_for_paths(options);
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(paths))) = chosen.await else { return };
             let Some(path) = paths.into_iter().next() else { return };
             let _ = this.update(cx, |this, cx| match std::fs::read(&path) {
-                Ok(bytes) => this.put_avatar(Some(bytes), cx),
+                Ok(bytes) => this.put_picture(banner, Some(bytes), cx),
                 Err(err) => {
                     this.error = Some(err.to_string());
                     cx.notify();
@@ -201,8 +219,8 @@ impl Settings {
         .detach();
     }
 
-    /// Uploads a new picture, or with None removes yours.
-    pub fn put_avatar(&mut self, image: Option<Vec<u8>>, cx: &mut Context<Self>) {
+    /// Uploads a new picture or banner, or with None removes it.
+    pub fn put_picture(&mut self, banner: bool, image: Option<Vec<u8>>, cx: &mut Context<Self>) {
         if self.busy {
             return;
         }
@@ -210,7 +228,14 @@ impl Settings {
         cx.notify();
         let client = self.client.clone();
         cx.spawn(async move |this, cx| {
-            let reply = io(async move { flaq_core::uploads::set_avatar(&client, image).await }).await;
+            let reply = io(async move {
+                if banner {
+                    flaq_core::uploads::set_banner(&client, image).await
+                } else {
+                    flaq_core::uploads::set_avatar(&client, image).await
+                }
+            })
+            .await;
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match reply {

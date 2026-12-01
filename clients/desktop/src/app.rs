@@ -72,6 +72,8 @@ pub struct FlaqApp {
     pub welcome_step: crate::welcome::WelcomeStep,
     /// A server found from an invite, to join once a Flaq account is made.
     pub pending_join: Option<String>,
+    /// Home, from the rail's mark: direct messages and friends from every server.
+    pub home_open: bool,
 }
 
 fn notice(p: &Palette, text: String) -> Div {
@@ -122,6 +124,7 @@ impl FlaqApp {
             home_join,
             welcome_step: Default::default(),
             pending_join: None,
+            home_open: false,
         };
         for saved in this.vault.sessions.clone() {
             this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
@@ -311,7 +314,7 @@ impl FlaqApp {
         let Some(account) = self.accounts.get(ix) else { return };
         self.vault.active = Some(account.server.clone());
         self.save();
-        (self.active, self.adding) = (ix, None);
+        (self.active, self.adding, self.home_open) = (ix, None, false);
         cx.notify();
     }
 
@@ -349,6 +352,9 @@ impl FlaqApp {
         let Some(account) = self.accounts.get(self.active) else {
             return (self.home_pane(p, cx).unwrap_or_else(|| self.welcome(p, cx)), true);
         };
+        if self.home_open {
+            return (self.home_page(p, cx), true);
+        }
         match &account.state {
             State::Ready(ws) => (ws.clone().into_any_element(), false),
             State::SignIn(view) => (view.clone().into_any_element(), true),

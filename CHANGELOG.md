@@ -76,6 +76,14 @@ version. The format follows
 - Desktop app: a welcome the first time it opens, with three ways to start: an invite link, an account you already have, or a new Flaq account, which it explains first: one account for every server that takes Flaq accounts, kept at Flaq Connect, never your messages, and when you don't need one. A server from an invite that takes Flaq accounts offers to make one first
 - Desktop app: signed in at a Flaq Connect with no server yet, the window guides the next steps: confirm your email, with the email sent again if it didn't come, then join your first server by pasting its invite link. Account settings (your password and signed-in devices) and Use another account are there too, and the rail with App settings stays
 - Flaq can be translated: the desktop app, the Messaging Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. Channel events such as "Ada renamed the channel" and dates, times, numbers and file sizes follow each reader's language too. English is the only language so far; docs/TRANSLATING.md says how to add one
+- Desktop app: show as online, idle, do not disturb or invisible, from the menu under your name; everyone's picture carries a mark for how they show, and do not disturb also stops notifications
+- Desktop app: a member list beside channels and groups, grouped by hoisted role, then online and offline, shown or hidden from the bar
+- Desktop app: profile cards from a click on a name or picture, with banner, pronouns, About Me, roles (given and taken there by those allowed), when the person joined, a private note and a box to message them
+- Profiles: pronouns, About Me, an accent color and a banner picture, set in Account settings > Profile
+- Friends: friend requests by username, accepted or turned down, and the Friends view with Online, All, Pending and Blocked
+- Blocking someone ends any friendship, closes direct messages between you, and folds their messages away in the desktop app
+- Notes about people, kept on the server sealed so only your own apps can read them
+- Desktop app: Home, from Flaq's mark at the top of the rail, with your direct messages from every server, friends online and friend requests waiting
 
 ### Changed
 

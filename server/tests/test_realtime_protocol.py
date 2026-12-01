@@ -74,15 +74,16 @@ def test_idle_and_presence(app, three):
     ada, grace, alan = three
     broker = app.extensions["broker"]
     broker.touch([ada.id, grace.id])
-    assert realtime.presence_map() == {"active": [ada.id, grace.id]}
+    on = {str(ada.id): "online", str(grace.id): "online"}
+    assert realtime.presence_map() == {"active": [ada.id, grace.id], "status": on}
     inbox = listen(app, alan.id)
     handle(Connection(ada.id), {"type": "idle", "idle": True})
-    assert drain(inbox) == [{"type": "presence", "user_id": ada.id, "presence": "away"}]
-    assert realtime.presence_map() == {"active": [grace.id]}
+    assert drain(inbox) == [{"type": "presence", "user_id": ada.id, "presence": "away", "status": "idle"}]
+    assert realtime.presence_map()["active"] == [grace.id]
     handle(Connection(ada.id), {"type": "idle", "idle": False})
-    assert drain(inbox) == [{"type": "presence", "user_id": ada.id, "presence": "active"}]
+    assert drain(inbox) == [{"type": "presence", "user_id": ada.id, "presence": "active", "status": "online"}]
     grace.ok("PUT", "/api/v1/me/away", {"away": True})
-    assert realtime.presence_map() == {"active": [ada.id]}
+    assert realtime.presence_map() == {"active": [ada.id], "status": {**on, str(grace.id): "idle"}}
 
 
 @pytest.mark.parametrize(
@@ -141,12 +142,13 @@ def test_a_socket_from_hello_to_goodbye(app, three):
     ws = FakeSocket(up)
     run_socket(app, ada.id, ws)
     hello, *rest = ws.sent
-    assert hello == {"type": "hello", "user_id": ada.id, "presence": {"active": [ada.id]}}
+    shown = {"active": [ada.id], "status": {str(ada.id): "online"}}
+    assert hello == {"type": "hello", "user_id": ada.id, "presence": shown}
     assert {"type": "pong"} in rest
     events = drain(watcher)
-    assert events[0] == {"type": "presence", "user_id": ada.id, "presence": "active"}
+    assert events[0] == {"type": "presence", "user_id": ada.id, "presence": "active", "status": "online"}
     assert events[1]["type"] == "typing"
-    assert events[-1] == {"type": "presence", "user_id": ada.id, "presence": "away"}
+    assert events[-1] == {"type": "presence", "user_id": ada.id, "presence": "away", "status": "offline"}
     hub = app.extensions["hub"]
     assert ada.id not in hub.user_ids() and app.extensions["broker"].online() == set()
 

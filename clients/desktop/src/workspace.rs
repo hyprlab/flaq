@@ -42,7 +42,7 @@ pub struct Workspace {
     pub me: User,
     pub users: HashMap<i64, User>,
     pub convs: HashMap<i64, Conversation>,
-    pub presence: HashSet<i64>,
+    pub presence: HashMap<i64, crate::presence::Shown>,
     pub active: Option<i64>,
     pub timelines: HashMap<i64, Timeline>,
     pub composer: Entity<Composer>,
@@ -110,6 +110,19 @@ pub struct Workspace {
     /// The sidebar's categories, and those folded away.
     pub categories: Vec<flaq_core::models::Category>,
     pub collapsed: HashSet<i64>,
+    /// The member list shows beside channels and groups; who is in each,
+    /// with the member count it was fetched at (-1 while fetching).
+    pub member_list: bool,
+    pub members: HashMap<i64, (i64, Option<Vec<i64>>)>,
+    /// Friends, requests and blocks, and your notes about people (friends_ui.rs).
+    pub relations: HashMap<i64, flaq_core::people::Kind>,
+    pub notes: HashMap<i64, String>,
+    /// The Friends page's tab, its Add Friend box and what sending said.
+    pub friends_tab: crate::friends_ui::Tab,
+    pub add_friend: Entity<InputState>,
+    pub friend_note: Option<(bool, String)>,
+    /// Blocked people's messages shown anyway, with a click.
+    pub shown_blocked: HashSet<i64>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -173,6 +186,13 @@ impl Workspace {
             cx.notify();
         });
         refused.detach();
+        let add_friend = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("Their username, such as ada")));
+        let asked = cx.subscribe(&add_friend, |this: &mut Self, _, ev: &InputEvent, cx| {
+            if matches!(ev, InputEvent::PressEnter { .. }) {
+                this.send_request(cx);
+            }
+        });
+        asked.detach();
         let post_title = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("What is it about?")));
         let titled = cx.subscribe(&post_title, |this: &mut Self, _, _: &InputEvent, cx| this.gate_composer(cx));
         titled.detach();
@@ -188,7 +208,7 @@ impl Workspace {
             me: boot.me.clone(),
             users: HashMap::new(),
             convs: HashMap::new(),
-            presence: boot.presence.active.iter().copied().collect(),
+            presence: crate::presence::from_map(&boot.presence),
             active: None,
             timelines: HashMap::new(),
             composer,
@@ -229,6 +249,14 @@ impl Workspace {
             my_perms: None,
             categories: Vec::new(),
             collapsed: HashSet::new(),
+            member_list: true,
+            members: HashMap::new(),
+            relations: HashMap::new(),
+            notes: HashMap::new(),
+            friends_tab: Default::default(),
+            add_friend,
+            friend_note: None,
+            shown_blocked: HashSet::new(),
             _tasks: Vec::new(),
         };
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
@@ -263,13 +291,14 @@ impl Workspace {
         for c in boot.conversations {
             self.take_conversation(c);
         }
-        self.presence = boot.presence.active.into_iter().collect();
+        self.presence = crate::presence::from_map(&boot.presence);
         self.saved = boot.saved_ids.into_iter().collect();
         self.categories = boot.categories;
         self.roles = boot.roles;
         self.my_perms = boot.permissions;
         self.take_custom_emoji(boot.custom_emoji, cx);
         self.take_stickers(boot.stickers, cx);
+        self.load_relations(cx);
         let gifs = boot.features.gifs;
         self.composer.update(cx, |c, cx| {
             c.gifs = gifs;

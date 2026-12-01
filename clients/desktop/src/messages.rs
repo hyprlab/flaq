@@ -137,10 +137,48 @@ fn mentions_me(ws: &Workspace, row: &Row) -> bool {
     row.m.user_id != Some(ws.me.id) && (row.m.mentions.contains(&ws.me.id) || row.m.mention_all.is_some())
 }
 
+/// A name or picture that opens its person's profile card beside it.
+fn opens_profile(ws: &Workspace, el: gpui_kit::Stateful<Div>, user_id: i64) -> gpui_kit::Stateful<Div> {
+    let weak = ws.weak.clone();
+    el.on_click(move |ev, window, cx| {
+        let at = ev.position() + gpui_kit::point(px(12.), px(-40.));
+        let _ = weak.update(cx, |ws, cx| ws.open_profile(user_id, at, false, window, cx));
+    })
+}
+
+/// A blocked person's message, folded to one line that shows it on a click.
+fn blocked(ws: &Workspace, m: &flaq_core::models::Message, p: &Palette) -> AnyElement {
+    let (weak, id) = (ws.weak.clone(), m.id);
+    div()
+        .id(("blocked", m.id as u64))
+        .flex()
+        .items_center()
+        .gap(px(8.))
+        .px(px(20.))
+        .pl(px(66.))
+        .py(px(4.))
+        .text_size(px(13.5))
+        .text_color(p.muted)
+        .cursor_pointer()
+        .on_click(move |_, _, cx| {
+            let _ = weak.update(cx, |ws, cx| {
+                ws.shown_blocked.insert(id);
+                cx.notify();
+            });
+        })
+        .child(crate::ui::icon("block", 15., p.muted))
+        .child(tr!("Blocked message"))
+        .child(div().text_color(p.accent).child(tr!("Show message")))
+        .into_any_element()
+}
+
 fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App) -> AnyElement {
     let p = palette(cx);
     let m = &row.m;
     let sender = m.user_id.unwrap_or_default();
+    if ws.is_blocked(sender) && !ws.shown_blocked.contains(&m.id) {
+        return blocked(ws, m, &p);
+    }
     let when = time::parse(&m.created_at).map(|t| time::clock(&t)).unwrap_or_default();
     let gutter = if continued {
         div().w(px(36.)).flex_none().child(
@@ -155,19 +193,25 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
                 .child(when.clone()),
         )
     } else {
-        div().pt(px(2.)).child(avatar(ws.user(sender), sender, 36., cx))
+        let face = div().id(("face", m.id as u64)).cursor_pointer().child(avatar(ws.user(sender), sender, 36., cx));
+        div().pt(px(2.)).child(opens_profile(ws, face, sender))
     };
     let head = div()
         .flex()
         .items_baseline()
         .gap(px(7.))
-        .child(
+        .child(opens_profile(
+            ws,
             div()
+                .id(("author", m.id as u64))
+                .cursor_pointer()
                 .text_size(px(15.))
                 .font_weight(FontWeight::BOLD)
                 .text_color(ws.name_color(sender).unwrap_or(p.ink))
+                .hover(|s| s.underline())
                 .child(ws.user(sender).map_or_else(|| tr!("Someone"), |u| u.display_name.clone())),
-        )
+            sender,
+        ))
         .child(div().text_size(px(12.)).text_color(p.faint).child(when));
     let main = div()
         .flex()

@@ -44,10 +44,28 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   A new channel is text, announcement, forum or media (`new_channel.rs`),
   each with its icon; in an announcement channel only its owner and admins
   post.
-- The menu from your name in the sidebar's foot (`me_menu.rs`, like the web
-  app's): your presence, setting or clearing a status (`status_dialog.rs`),
-  away or active, pausing notifications, your account's settings on that
-  server, and the admin console for admins.
+- The menu from your name in the sidebar's foot (`me_menu.rs`): setting or
+  clearing a status (`status_dialog.rs`), showing as online, idle, do not
+  disturb (which also stops notifications) or invisible, pausing
+  notifications, your account's settings on that server, and the admin
+  console for admins. Everyone's picture carries Discord's marks for these
+  (`presence.rs`): a dot, a moon, a bar, or a ring for offline.
+- The member list (`member_list.rs`), beside a channel or group and shown or
+  hidden from the people button in its bar: those online under their highest
+  hoisted role, then Online, then Offline, drawn only as far as is on
+  screen. A click on someone there, or on a name or picture in a message,
+  opens their profile card (`profile.rs`): banner or accent color, how they
+  show, pronouns, status, About Me, when they joined, roles (given and taken
+  there by whoever may manage roles), a private note, friend and block
+  buttons, and a box that messages them.
+- Friends (`friends_ui.rs`), the sidebar's Friends view: Online, All,
+  Pending (with its count in the sidebar), Blocked, Everyone on the server,
+  and Add Friend by username. A blocked person's messages fold to "Blocked
+  message" until shown, and direct messages between you close.
+- Home (`home_page.rs`), from Flaq's mark at the top of the rail: your
+  direct messages from every server you're signed in to, newest first,
+  friends online on any of them, and friend requests waiting; each a click
+  from its server.
 - Conversations: messages opened end to end, with mentions, links, day
   dividers and thread summaries; messages whose key hasn't arrived yet open
   by themselves when it does. New messages follow Discord's formatting
@@ -165,7 +183,7 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - Live updates over the socket, reconnecting with a backoff; keys shared
   with members who lack them, in the background, as every member's app does.
 - The sidebar's views in place of a conversation (`views.rs`): Channels and
-  People, and the lists of Threads, Activity and Saved (`lists_view.rs`,
+  Friends, and the lists of Threads, Activity and Saved (`lists_view.rs`,
   fetched by flaq-core's `lists`).
 - New conversations: a direct or group message (`new_dm.rs`) and a channel,
   public or private (`new_channel.rs`), in the dialog frame of `dialog.rs`.
@@ -174,11 +192,11 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   dark or the system's, kept on this computer for every server rather than
   on any account; the servers signed in to, each with Sign out, and adding
   one; and About. Account settings, in the menu from your name, are that
-  server's (`settings.rs`): your profile there (picture, name, username, title), your password
+  server's (`settings.rs`, `settings_profile.rs`): your profile there (picture, banner, accent color, name, username, pronouns, About Me, title), your password
   (Account: the keys stay the same, their backup sealed again under the new
   one, and your other apps are signed out), and the apps signed in to your
   account (signing one out); Notifications; and the server's Emoji
-  (`settings_emoji.rs`), added from an image and removed by whoever added
+  (`settings_pictures.rs`), added from an image and removed by whoever added
   one or an admin; and for an admin, the server's Overview
   (`settings_server.rs`): its name and icon, which every app hears of
   (`server.updated`); and for whoever may manage roles, Roles
@@ -199,8 +217,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   (a password reset) a quiet notice that can be dismissed. The security code
   dialog (`security_dialog.rs`) shows the twelve groups and marks the pair
   verified, which lapses by itself when either identity changes.
-- The members dialog (`members.rs`), from the count in a channel's or group's
-  bar: everyone with their part, each one's security code, someone whose
+- The members dialog (`members.rs`), from Manage members atop a channel's
+  member list: everyone with their part, each one's security code, someone whose
   keys changed marked, adding people to a channel, and removing someone for
   the channel's owner or an admin.
 

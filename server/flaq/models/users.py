@@ -57,6 +57,14 @@ class User(UserMixin, db.Model):
     status_text = db.Column(db.String(100), default="", nullable=False)
     status_expires_at = db.Column(db.DateTime)
     away = db.Column(db.Boolean, default=False, nullable=False)  # set away by hand
+    # What others see: online, idle, dnd or invisible (shown offline).
+    presence = db.Column(db.String(10), default="online", nullable=False)
+    # The profile others see beside the name: server-visible, like the name.
+    pronouns = db.Column(db.String(40), default="", nullable=False)
+    bio = db.Column(db.Text, default="", nullable=False)
+    accent_color = db.Column(db.Integer)  # 0xRRGGBB, or none
+    banner = db.Column(db.LargeBinary)  # a 680x240 WebP, or none
+    banner_version = db.Column(db.Integer, default=0, nullable=False)
     dnd_until = db.Column(db.DateTime)  # notifications paused until
     timezone = db.Column(db.String(64), default="", nullable=False)
     # Preferences live on the account, not in localStorage, so they follow the

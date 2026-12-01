@@ -153,17 +153,26 @@ pub fn thumb_bytes(thumb: &str) -> Option<(Vec<u8>, &str)> {
 /// it with None. Unlike a message's files it isn't sealed: the server makes
 /// a square WebP of it and shows it to everyone there, like your name.
 pub async fn set_avatar(client: &Client, image: Option<Vec<u8>>) -> ApiResult<crate::models::User> {
+    set_picture(client, "avatar", image).await
+}
+
+/// The wide picture atop your profile, likewise: the server crops it.
+pub async fn set_banner(client: &Client, image: Option<Vec<u8>>) -> ApiResult<crate::models::User> {
+    set_picture(client, "banner", image).await
+}
+
+async fn set_picture(client: &Client, which: &str, image: Option<Vec<u8>>) -> ApiResult<crate::models::User> {
     #[derive(serde::Deserialize)]
     struct Reply {
         user: crate::models::User,
     }
+    let path = format!("/api/v1/me/{which}");
     let reply: Reply = match image {
         Some(data) => {
-            let form =
-                reqwest::multipart::Form::new().part("file", reqwest::multipart::Part::bytes(data).file_name("avatar"));
-            client.upload("/api/v1/me/avatar", form).await?
+            let part = reqwest::multipart::Part::bytes(data).file_name(which.to_owned());
+            client.upload(&path, reqwest::multipart::Form::new().part("file", part)).await?
         }
-        None => client.call(crate::api::Method::DELETE, "/api/v1/me/avatar", None).await?,
+        None => client.call(crate::api::Method::DELETE, &path, None).await?,
     };
     Ok(reply.user)
 }

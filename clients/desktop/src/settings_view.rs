@@ -11,7 +11,7 @@ use crate::servers::host;
 use crate::settings::{ACCOUNT, HOME_ACCOUNT, Section, Settings};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
 use crate::time;
-use crate::ui::{avatar, clickable, field, ghost, icon, label, primary_button, unbuilt};
+use crate::ui::{clickable, field, ghost, icon, label, primary_button, unbuilt};
 
 impl Settings {
     fn nav(&self, p: &Palette, section: Section, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -39,62 +39,15 @@ impl Settings {
             .child(self.nav(p, Section::Stickers, cx))
     }
 
-    fn profile(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let saving = if self.busy { tr!("Saving…") } else { tr!("Save changes") };
-        let mut me = self.me.clone();
-        me.avatar_url =
-            me.avatar_url.map(|u| if u.starts_with('/') { format!("{}{u}", self.client.server()) } else { u });
-        let has_picture = me.avatar_url.is_some();
-        let picture = div().flex().items_center().gap(px(16.)).child(avatar(Some(&me), me.id, 72., cx)).child(
-            div()
-                .flex()
-                .gap(px(8.))
-                .child(
-                    ghost(p, "avatar-change", tr!("Change picture"))
-                        .on_click(cx.listener(|this, _, _, cx| this.choose_avatar(cx))),
-                )
-                .when(has_picture, |d| {
-                    d.child(
-                        ghost(p, "avatar-remove", tr!("Remove"))
-                            .on_click(cx.listener(|this, _, _, cx| this.put_avatar(None, cx))),
-                    )
-                }),
-        );
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(16.))
-            .max_w(px(460.))
-            .child(picture)
-            .child(field(p, tr!("Full name"), &self.name))
-            .child(field(p, tr!("Username"), &self.handle))
-            .child(field(p, tr!("Title"), &self.title))
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .gap(px(6.))
-                    .child(label(p, if self.me.home.is_some() { tr!("Account") } else { tr!("Email") }))
-                    .child(div().text_size(px(15.)).child(self.sign_in_name()))
-                    .child(hint(p, self.sign_in_hint())),
-            )
-            .child(
-                div().flex().child(
-                    primary_button(p, "profile-save", saving, self.busy)
-                        .on_click(cx.listener(|this, _, _, cx| this.save_profile(cx))),
-                ),
-            )
-    }
-
     /// The email address, or for an account from another home its handle.
-    fn sign_in_name(&self) -> String {
+    pub(crate) fn sign_in_name(&self) -> String {
         match (&self.me.home, &self.me.home_name) {
             (Some(home), Some(name)) => format!("@{name}@{home}"),
             _ => self.me.email.clone().unwrap_or_default(),
         }
     }
 
-    fn sign_in_hint(&self) -> String {
+    pub(crate) fn sign_in_hint(&self) -> String {
         match &self.me.home {
             Some(home) => tr!("Your account lives at {home}, where you sign in.", home = home),
             None => tr!("You sign in with it. It cannot be changed here."),

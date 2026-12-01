@@ -28,6 +28,7 @@ pub mod message;
 pub mod models;
 pub mod notify;
 pub mod outgoing;
+pub mod people;
 pub mod reach;
 pub mod roles;
 pub mod safety;

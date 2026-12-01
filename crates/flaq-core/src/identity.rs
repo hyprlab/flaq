@@ -87,4 +87,28 @@ impl Identity {
     pub fn import(ecdh: &str, signing: &str) -> Result<Self> {
         Ok(Self { ecdh: load_private(ecdh)?, signing: load_private(signing)? })
     }
+
+    /// What you wrote about someone, sealed so only your apps open it
+    /// (docs/ENCRYPTION.md#notes).
+    pub fn seal_note(&self, about_id: i64, text: &str) -> String {
+        let (nonce, ct) = gcm_seal(&self.note_key(), text.as_bytes(), &note_aad(about_id));
+        b64e(&[nonce.as_slice(), &ct].concat())
+    }
+
+    pub fn open_note(&self, about_id: i64, sealed: &str) -> Result<String> {
+        let raw = b64d(sealed)?;
+        if raw.len() < 12 {
+            return Err(Refused::Malformed("note"));
+        }
+        let plain = gcm_open(&self.note_key(), &raw[..12], &raw[12..], &note_aad(about_id))?;
+        String::from_utf8(plain).map_err(|_| Refused::Malformed("note"))
+    }
+
+    fn note_key(&self) -> [u8; 32] {
+        hkdf(&self.ecdh.to_bytes(), "flaq/notes")
+    }
+}
+
+fn note_aad(about_id: i64) -> Vec<u8> {
+    format!("flaq/note|{about_id}").into_bytes()
 }

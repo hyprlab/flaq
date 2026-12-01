@@ -76,6 +76,9 @@ impl Workspace {
             self.fetch_picture(&url, cx);
             u.avatar_url = Some(url);
         }
+        // Fetched when a profile shows it.
+        u.banner_url =
+            u.banner_url.take().map(|path| if path.starts_with('/') { self.full_address(&path) } else { path });
         u
     }
 }

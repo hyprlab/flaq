@@ -14,7 +14,7 @@ use crate::chrome::owns_press;
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::pane::pane_bar;
-use crate::ui::{avatar, clickable, ghost, icon, presence};
+use crate::ui::{avatar, clickable, ghost, icon};
 use crate::workspace::Workspace;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -36,7 +36,7 @@ impl View {
         (View::Activity, tr_noop!("Activity"), "activity"),
         (View::Saved, tr_noop!("Saved"), "bookmark"),
         (View::Channels, tr_noop!("Channels"), "hash"),
-        (View::People, tr_noop!("People"), "people"),
+        (View::People, tr_noop!("Friends"), "people"),
     ];
 
     /// What the view's search box says before anything is typed.
@@ -46,7 +46,7 @@ impl View {
             View::Activity => tr!("Search activity"),
             View::Saved => tr!("Search saved"),
             View::Channels => tr!("Search channels"),
-            View::People => tr!("Search people"),
+            View::People => tr!("Search"),
             // Translators: from:, in:, has: and before: are typed as they are, in any language.
             View::Search => tr!("Words to find, and filters such as from:@name in:#channel has:image"),
         }
@@ -54,7 +54,7 @@ impl View {
 }
 
 /// Whether any of `fields` holds what was typed, ignoring case.
-fn found(typed: &str, fields: &[&str]) -> bool {
+pub fn found(typed: &str, fields: &[&str]) -> bool {
     typed.is_empty() || fields.iter().any(|f| f.to_lowercase().contains(typed))
 }
 
@@ -112,7 +112,7 @@ impl Workspace {
         self.post_and_open(format!("/api/v1/conversations/{id}/join"), json!({}), window, cx);
     }
 
-    fn message_person(&mut self, id: i64, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn message_person(&mut self, id: i64, window: &mut Window, cx: &mut Context<Self>) {
         self.post_and_open("/api/v1/dms".into(), json!({"user_ids": [id]}), window, cx);
     }
 
@@ -184,11 +184,11 @@ impl Workspace {
             .rounded(px(14.))
             .border_1()
             .border_color(p.line)
-            .child(avatar(Some(u), id, 56., cx).relative().child(presence(
+            .child(avatar(Some(u), id, 56., cx).relative().child(crate::presence::corner(
                 p,
-                self.presence.contains(&id),
+                self.shown(id),
                 p.chat,
-                px(14.),
+                16.,
             )))
             .child(div().mt(px(6.)).text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).truncate().child(name))
             .child(div().text_size(px(13.)).text_color(p.muted).truncate().child(line));
@@ -200,7 +200,7 @@ impl Workspace {
         }
     }
 
-    fn people(&self, p: &Palette, typed: &str, cx: &mut Context<Self>) -> Div {
+    pub fn people(&self, p: &Palette, typed: &str, cx: &mut Context<Self>) -> Div {
         let mut everyone: Vec<&User> = self.users.values().filter(|u| u.is_active).collect();
         everyone.sort_by_key(|u| u.display_name.to_lowercase());
         let cards: Vec<_> = everyone
@@ -228,11 +228,21 @@ impl Workspace {
             owns_press(ghost(&p, "view-new-channel", tr!("New channel")))
                 .on_click(cx.listener(|this, _, window, cx| this.open_new_channel_in(None, window, cx)))
         });
-        let content =
-            div().flex().flex_1().items_center().h_full().pl(px(36.)).pr(px(12.)).child(title).children(new_channel);
+        let tabs = (view == View::People).then(|| self.friends_tabs(&p, cx));
+        let content = div()
+            .flex()
+            .flex_1()
+            .items_center()
+            .gap(px(16.))
+            .h_full()
+            .pl(px(36.))
+            .pr(px(12.))
+            .child(title)
+            .children(tabs)
+            .children(new_channel);
         let list = match view {
             View::Channels => self.channels(&p, &typed, cx),
-            View::People => self.people(&p, &typed, cx),
+            View::People => self.friends_list(&p, &typed, cx),
             View::Search => self.render_found(&p, cx),
             _ => self.render_list(&p, view, &typed, cx),
         };

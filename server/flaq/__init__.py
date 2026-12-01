@@ -26,6 +26,7 @@ from . import (
     errors,
     files,
     forgot,
+    friends,
     gate_api,
     gifs,
     health,
@@ -101,6 +102,7 @@ BLUEPRINTS = (
     mail.bp,
     gifs.bp,
     stickers.bp,
+    friends.bp,
 )
 
 

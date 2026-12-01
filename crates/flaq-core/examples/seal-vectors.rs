@@ -57,6 +57,7 @@ fn main() {
         "files": files,
         "safety": safety,
         "servers": seal_servers(&derive_all("correct horse battery staple", &salt, 1000).listk, &aid, SERVERS),
+        "note": bob.seal_note(ALICE, "Met at the café; prefers mornings"),
     });
     println!("{}", serde_json::to_string_pretty(&out).unwrap());
 }

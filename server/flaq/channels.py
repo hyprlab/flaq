@@ -193,6 +193,11 @@ def open_direct(people) -> Conversation:
         refuse(_("One of those people is not on this server anymore."), 404)
     key = ":".join(str(i) for i in ids)
     conv = Conversation.query.filter_by(dm_key=key).first()
+    if conv is None and len(ids) == 2:
+        from .friends import blocked_between
+
+        if blocked_between(*ids):
+            refuse(_("You can't message this person."), 403)
     if conv is None:
         conv = Conversation(kind="dm" if len(ids) <= 2 else "group", dm_key=key, created_by=current_user.id)
         db.session.add(conv)

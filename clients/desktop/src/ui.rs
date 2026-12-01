@@ -4,9 +4,7 @@ use flaq_core::models::User;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
-use gpui_kit::{
-    App, Div, ElementId, Entity, FontWeight, Hsla, Pixels, SharedString, Stateful, Svg, div, hsla, img, px, svg,
-};
+use gpui_kit::{App, Div, ElementId, Entity, FontWeight, Hsla, SharedString, Stateful, Svg, div, hsla, img, px, svg};
 
 use crate::palette::Palette;
 
@@ -53,12 +51,6 @@ pub fn avatar(user: Option<&User>, user_id: i64, size: f32, cx: &App) -> Div {
         .text_size(px(size * 0.38))
         .font_weight(gpui_kit::FontWeight::BOLD)
         .child(initials(name))
-}
-
-/// The presence dot in an avatar's corner.
-pub fn presence(p: &Palette, active: bool, ring: Hsla, size: Pixels) -> Div {
-    let dot = div().absolute().right(px(-2.)).bottom(px(-2.)).size(size).rounded_full().border_2().border_color(ring);
-    if active { dot.bg(p.online) } else { dot.bg(ring).border_color(p.faint) }
 }
 
 /// The uppercase label above a sidebar list.

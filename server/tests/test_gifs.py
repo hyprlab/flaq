@@ -85,3 +85,31 @@ def test_search_and_pictures_go_through_the_server(app, klipy):
         "https://klipy.com.evil.io/x",
     ):
         assert grace.call("GET", f"/api/v1/gifs/media?u={elsewhere}").status_code == 404
+
+
+def test_what_klipy_sends_that_is_not_kept(app, monkeypatch):
+    ada, _ = team(app)
+    answers = iter([Answer(body={"data": {"data": []}}), Answer(500)])
+    monkeypatch.setattr(gifs.requests, "get", lambda *a, **k: next(answers))
+    ada.ok("POST", "/admin/gifs", {"key": "good-key-1234"})
+    assert "did not answer" in ada.refused("GET", "/api/v1/gifs?q=cat", status=502)
+    assert gifs.gif_json({"type": "gif", "file": {}}) is None
+    assert gifs.gif_json("junk") is None
+    with app.app_context():
+        assert gifs.klipy_address("http://static.klipy.com/a.gif") is None
+        assert gifs.klipy_address("https://klipy.com.evil.example/a.gif") is None
+
+
+def test_a_picture_too_large_or_not_a_picture(app, monkeypatch):
+    ada, _ = team(app)
+    monkeypatch.setattr(gifs.requests, "get", lambda *a, **k: Answer(body={"data": {"data": []}}))
+    ada.ok("POST", "/admin/gifs", {"key": "good-key-1234"})
+    url = "/api/v1/gifs/media?u=https%3A%2F%2Fstatic.klipy.com%2Fa.gif"
+    monkeypatch.setattr(gifs, "MOST_BYTES", 4)
+    monkeypatch.setattr(gifs.requests, "get", lambda *a, **k: Answer(data=b"GIF89a"))
+    assert "too large" in ada.refused("GET", url, status=413)
+    monkeypatch.setattr(gifs, "MOST_BYTES", 1 << 20)
+    monkeypatch.setattr(gifs.requests, "get", lambda *a, **k: Answer(data=b"<html>", kind="text/html"))
+    assert ada.call("GET", url).mimetype == "application/octet-stream"
+    monkeypatch.setattr(gifs.requests, "get", lambda *a, **k: Answer(503))
+    assert "did not answer" in ada.refused("GET", url, status=502)

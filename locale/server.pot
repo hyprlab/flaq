@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 01:59+0000\n"
+"POT-Creation-Date: 2026-12-01 11:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -32,24 +32,28 @@ msgstr ""
 msgid "Only the channel's owner or an admin can do that."
 msgstr ""
 
-#: server/flaq/account.py:34
+#: server/flaq/account.py:35
 msgid "Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40 characters."
 msgstr ""
 
-#: server/flaq/account.py:40
+#: server/flaq/account.py:41
 #, python-format
 msgid "@%(handle)s is taken."
 msgstr ""
 
-#: server/flaq/account.py:52
+#: server/flaq/account.py:53
 msgid "Choose a time zone from the list."
 msgstr ""
 
-#: server/flaq/account.py:60 server/flaq/auth.py:125 server/flaq/static/js/wizard.js:47
+#: server/flaq/account.py:61 server/flaq/auth.py:125 server/flaq/static/js/wizard.js:47
 msgid "Enter your full name."
 msgstr ""
 
-#: server/flaq/account.py:95
+#: server/flaq/account.py:82
+msgid "Choose a color."
+msgstr ""
+
+#: server/flaq/account.py:111
 msgid "Your current password is not right."
 msgstr ""
 
@@ -253,7 +257,11 @@ msgstr[1] ""
 msgid "One of those people is not on this server anymore."
 msgstr ""
 
-#: server/flaq/channels.py:237
+#: server/flaq/channels.py:200
+msgid "You can't message this person."
+msgstr ""
+
+#: server/flaq/channels.py:242
 #, python-format
 msgid "#%(name)s is where everyone is. It cannot be archived."
 msgstr ""
@@ -454,7 +462,7 @@ msgstr ""
 msgid "There is already a custom emoji called :%(name)s:."
 msgstr ""
 
-#: server/flaq/emoji.py:88 server/flaq/people.py:108
+#: server/flaq/emoji.py:88 server/flaq/people.py:116
 msgid "That is not an image Flaq can read. Try a PNG, JPEG, GIF or WebP."
 msgstr ""
 
@@ -591,6 +599,30 @@ msgstr ""
 
 #: server/flaq/forgot.py:113
 msgid "This link was used already, or is more than an hour old."
+msgstr ""
+
+#: server/flaq/friends.py:49
+msgid "Your message could not be delivered. One of you has blocked the other."
+msgstr ""
+
+#: server/flaq/friends.py:79
+msgid "That person is not on this server."
+msgstr ""
+
+#: server/flaq/friends.py:87
+msgid "You can't send this person a friend request."
+msgstr ""
+
+#: server/flaq/friends.py:119
+msgid "No one here has that username. Check its spelling."
+msgstr ""
+
+#: server/flaq/friends.py:139
+msgid "Choose friend or blocked."
+msgstr ""
+
+#: server/flaq/friends.py:175
+msgid "That note is too long."
 msgstr ""
 
 #: server/flaq/gifs.py:54
@@ -901,15 +933,15 @@ msgstr ""
 msgid "Mentions must be people."
 msgstr ""
 
-#: server/flaq/messaging.py:258
+#: server/flaq/messaging.py:259
 msgid "You can only edit your own messages."
 msgstr ""
 
-#: server/flaq/messaging.py:260
+#: server/flaq/messaging.py:261
 msgid "That message was deleted."
 msgstr ""
 
-#: server/flaq/messaging.py:275
+#: server/flaq/messaging.py:276
 msgid "You can only delete your own messages."
 msgstr ""
 
@@ -917,15 +949,15 @@ msgstr ""
 msgid "This app is out of date. Please update it."
 msgstr ""
 
-#: server/flaq/people.py:40
+#: server/flaq/people.py:41
 msgid "Choose when the status clears."
 msgstr ""
 
-#: server/flaq/people.py:56
+#: server/flaq/people.py:64
 msgid "Choose for how long."
 msgstr ""
 
-#: server/flaq/people.py:97
+#: server/flaq/people.py:105
 msgid "Choose an image of up to 10 MB."
 msgstr ""
 
@@ -937,31 +969,35 @@ msgstr ""
 msgid "Status set."
 msgstr ""
 
-#: server/flaq/people_status.py:66
+#: server/flaq/people_status.py:56
+msgid "Choose online, idle, do not disturb or invisible."
+msgstr ""
+
+#: server/flaq/people_status.py:76
 msgid "You are set away."
 msgstr ""
 
-#: server/flaq/people_status.py:66
+#: server/flaq/people_status.py:76
 msgid "You are active."
 msgstr ""
 
-#: server/flaq/people_status.py:73
+#: server/flaq/people_status.py:83
 msgid "Notifications can be paused for up to a week."
 msgstr ""
 
-#: server/flaq/people_status.py:87
+#: server/flaq/people_status.py:97
 msgid "Notifications resumed."
 msgstr ""
 
-#: server/flaq/people_status.py:87
+#: server/flaq/people_status.py:97
 msgid "Paused for an hour."
 msgstr ""
 
-#: server/flaq/people_status.py:92
+#: server/flaq/people_status.py:102
 msgid "Say for how many minutes: /dnd 30"
 msgstr ""
 
-#: server/flaq/people_status.py:94
+#: server/flaq/people_status.py:104
 #, python-format
 msgid "Paused for %(n)s minute."
 msgid_plural "Paused for %(n)s minutes."

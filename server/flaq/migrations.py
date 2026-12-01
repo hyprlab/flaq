@@ -182,4 +182,17 @@ def migrate(app: Flask) -> None:
     if permissions.grant_new_defaults():
         db.session.commit()
         app.logger.info("migrated: gave @everyone the permissions added since")
+
+    # 1.1: presence as Discord has it, and profiles.
+    if "presence" not in columns("users"):
+        blob = "BYTEA" if db.engine.dialect.name == "postgresql" else "BLOB"
+        for column in (
+            "presence VARCHAR(10) NOT NULL DEFAULT 'online'", "pronouns VARCHAR(40) NOT NULL DEFAULT ''",
+            "bio TEXT NOT NULL DEFAULT ''", "accent_color INTEGER", f"banner {blob}",
+            "banner_version INTEGER NOT NULL DEFAULT 0",
+        ):
+            db.session.execute(text(f"ALTER TABLE users ADD COLUMN {column}"))
+        db.session.execute(text("UPDATE users SET presence = 'idle' WHERE away"))
+        db.session.commit()
+        app.logger.info("migrated: added users.presence, pronouns, bio, accent_color and banner")
     # fmt: on
