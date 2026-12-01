@@ -49,7 +49,7 @@ impl Asset for Opened {
 
 /// Whether a file may move: a GIF or WebP small enough to open whole.
 pub fn moves(f: &FileEntry) -> bool {
-    matches!(f.mime.as_str(), "image/gif" | "image/webp") && f.size <= MOST
+    !crate::prefs::reduced_motion() && matches!(f.mime.as_str(), "image/gif" | "image/webp") && f.size <= MOST
 }
 
 /// The file, playing once opened; nothing until then.

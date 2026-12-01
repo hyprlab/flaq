@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 11:23+0000\n"
+"POT-Creation-Date: 2026-12-01 11:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -32,28 +32,28 @@ msgstr ""
 msgid "Only the channel's owner or an admin can do that."
 msgstr ""
 
-#: server/flaq/account.py:35
+#: server/flaq/account.py:43
 msgid "Usernames use lower-case letters, numbers, dots, dashes and underscores, up to 40 characters."
 msgstr ""
 
-#: server/flaq/account.py:41
+#: server/flaq/account.py:49
 #, python-format
 msgid "@%(handle)s is taken."
 msgstr ""
 
-#: server/flaq/account.py:53
+#: server/flaq/account.py:61
 msgid "Choose a time zone from the list."
 msgstr ""
 
-#: server/flaq/account.py:61 server/flaq/auth.py:125 server/flaq/static/js/wizard.js:47
+#: server/flaq/account.py:69 server/flaq/auth.py:125 server/flaq/static/js/wizard.js:47
 msgid "Enter your full name."
 msgstr ""
 
-#: server/flaq/account.py:82
+#: server/flaq/account.py:90
 msgid "Choose a color."
 msgstr ""
 
-#: server/flaq/account.py:111
+#: server/flaq/account.py:119
 msgid "Your current password is not right."
 msgstr ""
 
@@ -220,7 +220,7 @@ msgstr ""
 msgid "Channel names use lower-case letters, numbers, dashes and underscores, up to 80 characters."
 msgstr ""
 
-#: server/flaq/channels.py:34 server/flaq/conversations.py:189
+#: server/flaq/channels.py:34 server/flaq/conversations.py:194
 msgid "Choose who to add."
 msgstr ""
 
@@ -242,26 +242,26 @@ msgstr ""
 msgid "Everyone is in #%(name)s. It cannot be left."
 msgstr ""
 
-#: server/flaq/channels.py:181
+#: server/flaq/channels.py:187
 msgid "Choose who to message."
 msgstr ""
 
-#: server/flaq/channels.py:185
+#: server/flaq/channels.py:191
 #, python-format
 msgid "Group messages hold up to %(n)s person. Create a private channel instead."
 msgid_plural "Group messages hold up to %(n)s people. Create a private channel instead."
 msgstr[0] ""
 msgstr[1] ""
 
-#: server/flaq/channels.py:193
+#: server/flaq/channels.py:199
 msgid "One of those people is not on this server anymore."
 msgstr ""
 
-#: server/flaq/channels.py:200
+#: server/flaq/channels.py:207
 msgid "You can't message this person."
 msgstr ""
 
-#: server/flaq/channels.py:242
+#: server/flaq/channels.py:249
 #, python-format
 msgid "#%(name)s is where everyone is. It cannot be archived."
 msgstr ""
@@ -415,32 +415,40 @@ msgstr ""
 msgid "A name has 3 to 32 lower-case letters, digits and single hyphens, and is not a word Connects keep."
 msgstr ""
 
-#: server/flaq/conversations.py:128 server/flaq/conversations.py:147
+#: server/flaq/conversations.py:133 server/flaq/conversations.py:152
 msgid "This channel is archived."
 msgstr ""
 
-#: server/flaq/conversations.py:145
+#: server/flaq/conversations.py:150
 msgid "Only public channels can be joined. Ask someone in it to add you."
 msgstr ""
 
-#: server/flaq/conversations.py:162
+#: server/flaq/conversations.py:167
 msgid "Direct messages can be closed, not left."
 msgstr ""
 
-#: server/flaq/conversations.py:186
+#: server/flaq/conversations.py:191
 msgid "Start a new group message to add people."
 msgstr ""
 
-#: server/flaq/conversations.py:198
+#: server/flaq/conversations.py:203
 msgid "Leave the channel instead."
 msgstr ""
 
-#: server/flaq/conversations.py:201
+#: server/flaq/conversations.py:206
 #, python-format
 msgid "Everyone is in #%(name)s."
 msgstr ""
 
-#: server/flaq/conversations.py:229
+#: server/flaq/conversations.py:226
+msgid "A mute"
+msgstr ""
+
+#: server/flaq/conversations.py:238
+msgid "Say which conversations were read."
+msgstr ""
+
+#: server/flaq/conversations.py:253
 msgid "Say which message was read."
 msgstr ""
 
@@ -609,7 +617,7 @@ msgstr ""
 msgid "That person is not on this server."
 msgstr ""
 
-#: server/flaq/friends.py:87
+#: server/flaq/friends.py:88
 msgid "You can't send this person a friend request."
 msgstr ""
 

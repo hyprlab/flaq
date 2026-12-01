@@ -19,33 +19,37 @@ use crate::workspace::Workspace;
 const LONGEST: usize = 180;
 
 impl Workspace {
-    /// Whether this message is worth telling the person about now.
-    fn should_notify(&self, m: &Message, text: &str) -> bool {
+    /// Whether this message is worth telling the person about now, and
+    /// whether it calls on them by name.
+    fn should_notify(&self, m: &Message, text: &str) -> Option<bool> {
         let me = self.me.id;
-        let Some(conv) = self.convs.get(&m.conversation_id) else { return false };
-        if m.user_id == Some(me) || m.kind == "system" {
-            return false;
+        let conv = self.convs.get(&m.conversation_id)?;
+        if m.user_id == Some(me) || m.kind == "system" || self.is_blocked(m.user_id.unwrap_or_default()) {
+            return None;
         }
         let looking = self.window_active
             && self.view.is_none()
             && (self.active == Some(m.conversation_id) && m.thread_id.is_none()
                 || self.thread.as_ref().is_some_and(|t| m.thread_id == Some(t.root_id)));
         if looking {
-            return false;
+            return None;
         }
         let paused = self.me.presence.as_deref() == Some("dnd")
             || self.me.dnd_until.as_deref().and_then(time::parse).is_some_and(|t| t > chrono::Local::now());
         let membership = conv.membership.as_ref();
         let person = self.me.notify.as_deref().unwrap_or("all");
         let lvl = level(person, membership.map_or("", |m| m.notify.as_str()));
+        let by_name = text.contains(&format!("<@{me}>"));
+        // Named through a role only: the app put them among the mentions.
+        let by_role = !by_name && m.mentions.contains(&me) && m.mention_all.is_none() && conv.is_channel();
         let seen = Seen {
-            named: text.contains(&format!("<@{me}>")),
-            called: m.mention_all.is_some(),
+            named: by_name || (by_role && self.me.suppress_roles != Some(true)),
+            called: m.mention_all.is_some() && self.me.suppress_everyone != Some(true),
             direct: !conv.is_channel(),
             reply: m.thread_id.is_some() && !m.broadcast,
             following: m.thread_id.is_some_and(|root| self.takes_part_in(m.conversation_id, root)),
         };
-        wanted(lvl, membership.is_some_and(|m| m.muted), paused, seen)
+        wanted(lvl, membership.is_some_and(|m| m.muted), paused, seen).then_some(seen.named || seen.called)
     }
 
     /// You started the thread, or have replied in it, as far as this app knows.
@@ -58,7 +62,12 @@ impl Workspace {
     /// Shows a notification for a new message, if it is wanted.
     pub fn notify(&mut self, m: &Message, body: &Body, cx: &mut Context<Self>) {
         let Body::Text { text, files, .. } = body else { return };
-        if !self.should_notify(m, text) {
+        let Some(called) = self.should_notify(m, text) else { return };
+        let prefs = crate::prefs::prefs(cx);
+        if !prefs.sounds_off {
+            crate::sounds::play(if called { crate::sounds::Sound::Mention } else { crate::sounds::Sound::Message });
+        }
+        if prefs.notifications_off {
             return;
         }
         let Some(conv) = self.convs.get(&m.conversation_id) else { return };

@@ -146,7 +146,7 @@ impl Workspace {
                 d.on_mouse_down(
                     MouseButton::Right,
                     cx.listener(|this, ev: &MouseDownEvent, window, cx| {
-                        let menu = crate::popover::Popover::Category { id: 0, at: ev.position };
+                        let menu = crate::popover::Popover::Category { id: 0, at: ev.position, more: false };
                         this.show_popover(menu, window, cx);
                     }),
                 )
@@ -197,7 +197,7 @@ impl Workspace {
                 .on_mouse_down(
                     MouseButton::Right,
                     cx.listener(move |this, ev: &MouseDownEvent, window, cx| {
-                        let menu = crate::popover::Popover::Category { id, at: ev.position };
+                        let menu = crate::popover::Popover::Category { id, at: ev.position, more: false };
                         this.show_popover(menu, window, cx);
                     }),
                 )

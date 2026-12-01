@@ -28,6 +28,7 @@ pub enum SettingsEvent {
 pub enum Section {
     Profile,
     Notifications,
+    Privacy,
     Account,
     Devices,
     Overview,
@@ -37,7 +38,8 @@ pub enum Section {
 }
 
 /// Yours on this server; then the server's own.
-pub const ACCOUNT: [Section; 4] = [Section::Profile, Section::Notifications, Section::Account, Section::Devices];
+pub const ACCOUNT: [Section; 5] =
+    [Section::Profile, Section::Notifications, Section::Privacy, Section::Account, Section::Devices];
 /// An account at a Connect, which has no conversations: its password and devices.
 pub const HOME_ACCOUNT: [Section; 2] = [Section::Account, Section::Devices];
 
@@ -47,6 +49,7 @@ impl Section {
         match self {
             Section::Profile => (tr_noop!("Profile"), "account", true),
             Section::Notifications => (tr_noop!("Notifications"), "bell", true),
+            Section::Privacy => (tr_noop!("Privacy & Safety"), "shield", true),
             Section::Account => (tr_noop!("Account"), "key", true),
             Section::Devices => (tr_noop!("Devices"), "devices", true),
             Section::Overview => (tr_noop!("Overview"), "settings", true),
@@ -257,7 +260,7 @@ impl Settings {
         self.patch(json!({"notify": level}), cx);
     }
 
-    fn patch(&mut self, body: Value, cx: &mut Context<Self>) {
+    pub fn patch(&mut self, body: Value, cx: &mut Context<Self>) {
         if self.busy {
             return;
         }

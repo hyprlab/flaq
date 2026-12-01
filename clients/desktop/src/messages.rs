@@ -180,7 +180,20 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         return blocked(ws, m, &p);
     }
     let when = time::parse(&m.created_at).map(|t| time::clock(&t)).unwrap_or_default();
-    let gutter = if continued {
+    let compact = crate::prefs::compact();
+    let gutter = if compact {
+        // Compact: no picture, every line headed by its time.
+        div().w(px(56.)).flex_none().child(
+            div()
+                .flex()
+                .justify_end()
+                .whitespace_nowrap()
+                .text_size(px(11.))
+                .line_height(px(22.))
+                .text_color(p.faint)
+                .child(when.clone()),
+        )
+    } else if continued {
         div().w(px(36.)).flex_none().child(
             div()
                 .flex()
@@ -212,7 +225,7 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
                 .child(ws.user(sender).map_or_else(|| tr!("Someone"), |u| u.display_name.clone())),
             sender,
         ))
-        .child(div().text_size(px(12.)).text_color(p.faint).child(when));
+        .when(!compact, |d| d.child(div().text_size(px(12.)).text_color(p.faint).child(when)));
     let main = div()
         .flex()
         .flex_col()
@@ -238,8 +251,8 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         .flex()
         .flex_col()
         .px(px(20.))
-        .pt(px(if continued { 1. } else { 7. }))
-        .pb(px(if continued { 3. } else { 5. }))
+        .pt(px(if continued || compact { 1. } else { 7. }))
+        .pb(px(if continued || compact { 2. } else { 5. }))
         .hover(move |s| s.bg(hover))
         .when(flash, |d| d.bg(p.wash))
         .on_mouse_down(MouseButton::Right, move |ev, window, cx| {

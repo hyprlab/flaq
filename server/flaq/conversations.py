@@ -1,17 +1,22 @@
 """/api/v1 routes for conversations: listing, browsing, making, joining,
 membership settings, and read positions."""
 
+from datetime import timedelta
+
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import func, select
 
 from . import access, actions, channels, events, unreads
-from .i18n import _
-from .models import Conversation, Membership, User, db
+from .channels import id_list
+from .i18n import N_, _
+from .models import Conversation, Membership, User, db, utcnow
 from .serialize import conversation_json, user_json
-from .validation import json_body, refuse
+from .validation import bounded_int, json_body, refuse
 
 bp = Blueprint("conversations", __name__, url_prefix="/api/v1")
+
+MAX_MUTE = 30 * 24 * 60  # a mute for a while: up to a month; longer is until unmuted
 
 
 def _json(conv: Conversation, mine, counts=None) -> dict:
@@ -215,9 +220,28 @@ def membership_settings(conv_id):
     for flag in ("muted", "starred", "hidden"):
         if flag in data:
             setattr(mine, flag, bool(data[flag]))
+    if "muted" in data:
+        mine.muted_until = None
+    if "mute_minutes" in data:
+        minutes = bounded_int(data["mute_minutes"], 1, MAX_MUTE, N_("A mute"), " minutes")
+        mine.muted, mine.muted_until = True, utcnow() + timedelta(minutes=minutes)
     db.session.commit()
     channels.conversation_event(conv, [current_user.id])
     return jsonify(conversation=_json(conv, mine))
+
+
+@bp.post("/conversations/read")
+@login_required
+def read_all():
+    """{conversation_ids}: each read to its newest message (Mark As Read on
+    a category or the whole server)."""
+    ids = id_list(json_body().get("conversation_ids"), N_("Say which conversations were read."))
+    rows = Membership.query.filter(Membership.user_id == current_user.id, Membership.conversation_id.in_(ids))
+    for mine in rows.all():
+        conv = db.session.get(Conversation, mine.conversation_id)
+        if conv.last_message_id and conv.last_message_id > mine.last_read_id:
+            actions.mark_read(mine, conv.last_message_id)
+    return jsonify(ok=True)
 
 
 @bp.post("/conversations/<int:conv_id>/read")

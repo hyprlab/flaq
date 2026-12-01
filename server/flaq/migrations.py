@@ -195,4 +195,13 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("UPDATE users SET presence = 'idle' WHERE away"))
         db.session.commit()
         app.logger.info("migrated: added users.presence, pronouns, bio, accent_color and banner")
+
+    # 1.1: notification and privacy settings, and mutes for a while.
+    if "allow_dms" not in columns("users"):
+        for column in ("suppress_everyone", "suppress_roles", "allow_dms", "allow_friend_requests"):
+            on = "TRUE" if column.startswith("allow") else "FALSE"
+            db.session.execute(text(f"ALTER TABLE users ADD COLUMN {column} BOOLEAN NOT NULL DEFAULT {on}"))
+        db.session.execute(text("ALTER TABLE memberships ADD COLUMN muted_until TIMESTAMP"))
+        db.session.commit()
+        app.logger.info("migrated: added notification and privacy settings, and memberships.muted_until")
     # fmt: on

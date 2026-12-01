@@ -65,6 +65,13 @@ class User(UserMixin, db.Model):
     accent_color = db.Column(db.Integer)  # 0xRRGGBB, or none
     banner = db.Column(db.LargeBinary)  # a 680x240 WebP, or none
     banner_version = db.Column(db.Integer, default=0, nullable=False)
+    # Notifications: whether @everyone and @here, and role mentions, call on them.
+    suppress_everyone = db.Column(db.Boolean, default=False, nullable=False)
+    suppress_roles = db.Column(db.Boolean, default=False, nullable=False)
+    # Privacy: new direct messages from anyone here or only friends, and
+    # whether anyone may send a friend request.
+    allow_dms = db.Column(db.Boolean, default=True, nullable=False)
+    allow_friend_requests = db.Column(db.Boolean, default=True, nullable=False)
     dnd_until = db.Column(db.DateTime)  # notifications paused until
     timezone = db.Column(db.String(64), default="", nullable=False)
     # Preferences live on the account, not in localStorage, so they follow the

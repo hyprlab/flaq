@@ -83,9 +83,9 @@ def _other(user_id: int) -> User:
 def befriend(other: User) -> str:
     """A request, or accepting theirs; what you now are to them."""
     me = current_user.id
-    if blocked_between(me, other.id):
-        refuse(_("You can't send this person a friend request."), 403)
     theirs = kind_of(other.id, me)
+    if blocked_between(me, other.id) or (theirs != "outgoing" and not other.allow_friend_requests):
+        refuse(_("You can't send this person a friend request."), 403)
     if theirs in ("outgoing", "friend"):
         _set(me, other.id, "friend")
         _set(other.id, me, "friend")

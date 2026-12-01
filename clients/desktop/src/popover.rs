@@ -26,14 +26,31 @@ pub enum Popover {
     Message { m: Box<Message>, at: Point<Pixels>, in_thread: bool },
     /// A conversation's pinned messages, under the button; None while they load.
     Pins { at: Point<Pixels>, rows: Option<Vec<Row>> },
-    /// A conversation's menu, from a right click on it in the sidebar.
-    Conversation { conv_id: i64, at: Point<Pixels> },
+    /// A conversation's menu, from a right click on it in the sidebar, and
+    /// its submenu open: 1 muting, 2 notifications.
+    Conversation { conv_id: i64, at: Point<Pixels>, more: u8 },
     /// A channel's threads, active or archived; None while they load.
     Threads { conv_id: i64, at: Point<Pixels>, archived: bool, list: Option<Vec<Message>> },
     /// A category's menu (category_menu.rs); 0 is the "Channels" header.
-    Category { id: i64, at: Point<Pixels> },
+    Category { id: i64, at: Point<Pixels>, more: bool },
     /// Someone's profile card (profile.rs).
     Profile(Box<crate::profile::Card>),
+    /// The Inbox (inbox.rs).
+    Inbox(Box<crate::inbox::Inbox>),
+}
+
+/// Copy ID, in developer mode (App settings > Advanced).
+pub fn copy_id(
+    p: &Palette,
+    key: &'static str,
+    text: String,
+    id: i64,
+    cx: &mut Context<Workspace>,
+) -> gpui_kit::Stateful<Div> {
+    menu_item(p, key, "copy", text, false).on_click(cx.listener(move |this, _, _, cx| {
+        cx.write_to_clipboard(ClipboardItem::new_string(id.to_string()));
+        this.close_popover(cx);
+    }))
 }
 
 impl Workspace {
@@ -85,12 +102,13 @@ impl Workspace {
             Popover::Threads { at, archived, list, .. } => {
                 (self.threads_panel(*archived, list.as_deref(), &p, cx), *at, Anchor::TopRight)
             }
+            Popover::Inbox(inbox) => (self.inbox_panel(inbox, &p, cx), inbox.at, Anchor::TopRight),
             Popover::Profile(card) => {
                 let corner = if card.left { Anchor::TopRight } else { Anchor::TopLeft };
                 (self.profile_card(card, &p, cx), card.at, corner)
             }
-            Popover::Category { id, at } => (crate::category_menu::menu(self, *id, &p, cx)?, *at, Anchor::TopLeft),
-            Popover::Conversation { conv_id, at } => {
+            Popover::Category { id, at, .. } => (crate::category_menu::menu(self, *id, &p, cx)?, *at, Anchor::TopLeft),
+            Popover::Conversation { conv_id, at, .. } => {
                 (crate::conversation_menu::menu(self, *conv_id, &p, window, cx)?, *at, Anchor::TopLeft)
             }
         };
@@ -139,6 +157,7 @@ impl Workspace {
         }));
         let item =
             |id: &'static str, glyph: &'static str, text: String, danger: bool| menu_item(p, id, glyph, text, danger);
+        let developer = crate::prefs::developer().then(|| copy_id(p, "m-id", tr!("Copy Message ID"), m.id, cx));
         let act = |act: Action, m: &Message| {
             let m = m.clone();
             cx.listener(move |this: &mut Workspace, _, window, cx| {
@@ -205,6 +224,7 @@ impl Workspace {
                     this.close_popover(cx);
                 },
             )))
+            .children(developer)
             .when(mine || self.can(self.convs.get(&m.conversation_id), "manage_messages"), |d| {
                 d.child(menu_separator(p))
                     .child(item("m-delete", "delete", tr!("Delete Message"), true).on_click(act(Action::Delete, m)))

@@ -155,3 +155,4 @@
 /api/v1/relationships/<int:user_id> DELETE friends.end
 /api/v1/notes GET friends.notes
 /api/v1/notes/<int:user_id> PUT friends.set_note
+/api/v1/conversations/read POST conversations.read_all

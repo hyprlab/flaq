@@ -84,6 +84,7 @@ class Membership(db.Model):
     last_read_id = db.Column(db.Integer, default=0, nullable=False)
     notify = db.Column(db.String(10), default="default", nullable=False)  # NOTIFY_LEVELS
     muted = db.Column(db.Boolean, default=False, nullable=False)
+    muted_until = db.Column(db.DateTime)  # a mute for a while ends by itself
     starred = db.Column(db.Boolean, default=False, nullable=False)
     # A direct message closed from the sidebar; the next message reopens it.
     hidden = db.Column(db.Boolean, default=False, nullable=False)

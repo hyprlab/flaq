@@ -4,7 +4,7 @@
 use flaq_core::api::Method;
 use flaq_core::models::Conversation;
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Window, px};
+use gpui_kit::{AppContext, Context, Div, Window, div, px};
 use serde_json::{Value, json};
 
 use crate::channel_settings::ChannelSettings;
@@ -24,11 +24,32 @@ pub fn menu(ws: &Workspace, conv_id: i64, p: &Palette, _: &mut Window, cx: &mut 
             this.mark_read(conv_id, cx);
         }))
     });
-    let mute = item("c-mute", if muted { "bell" } else { "bell-off" }, mute_label(c.is_channel(), muted), false)
-        .on_click(cx.listener(move |this, _, _, cx| {
+    let more = match &ws.popover {
+        Some(crate::popover::Popover::Conversation { more, .. }) => *more,
+        _ => 0,
+    };
+    let until = c.membership.as_ref().and_then(|m| m.muted_until.as_deref()).and_then(crate::time::parse);
+    let mute = if muted {
+        let label = match until {
+            Some(t) => {
+                format!("{} · {}", mute_label(c.is_channel(), true), tr!("until {time}", time = crate::time::clock(&t)))
+            }
+            None => mute_label(c.is_channel(), true),
+        };
+        item("c-mute", "bell", label, false).on_click(cx.listener(move |this, _, _, cx| {
             this.close_popover(cx);
-            this.change_conversation(conv_id, "/membership", json!({"muted": !muted}), cx);
-        }));
+            this.change_conversation(conv_id, "/membership", json!({"muted": false}), cx);
+        }))
+    } else {
+        item("c-mute", "bell-off", mute_label(c.is_channel(), false), false)
+            .child(div().ml_auto().child(crate::ui::icon("chevron-down", 15., p.muted)))
+            .on_click(open_more(1, cx))
+    };
+    let notify = item("c-notify", "bell", tr!("Notification Settings"), false)
+        .child(div().ml_auto().child(crate::ui::icon("chevron-down", 15., p.muted)))
+        .on_click(open_more(2, cx));
+    let mute_for = if more == 1 { ws.mute_choices(p, vec![conv_id], cx) } else { Vec::new() };
+    let levels = if more == 2 { ws.notify_choices(p, conv_id, cx) } else { Vec::new() };
     let edit = c.is_channel().then(|| {
         item("c-edit", "settings", tr!("Edit Channel"), false).on_click(cx.listener(move |this, _, window, cx| {
             this.close_popover(cx);
@@ -55,10 +76,29 @@ pub fn menu(ws: &Workspace, conv_id: i64, p: &Palette, _: &mut Window, cx: &mut 
             .gap(px(2.))
             .children(read)
             .child(mute)
+            .children(mute_for)
+            .child(notify)
+            .children(levels)
             .children(edit)
+            .when(crate::prefs::developer(), |d| {
+                d.child(crate::popover::copy_id(p, "c-id", tr!("Copy Channel ID"), conv_id, cx))
+            })
             .when(leave.is_some(), |d| d.child(menu_separator(p)))
             .children(leave),
     )
+}
+
+/// Opens or closes a submenu of the conversation's menu.
+fn open_more(
+    which: u8,
+    cx: &mut Context<Workspace>,
+) -> impl Fn(&gpui_kit::ClickEvent, &mut Window, &mut gpui_kit::App) + 'static {
+    cx.listener(move |this: &mut Workspace, _, _, cx| {
+        if let Some(crate::popover::Popover::Conversation { more, .. }) = this.popover.as_mut() {
+            *more = if *more == which { 0 } else { which };
+        }
+        cx.notify();
+    })
 }
 
 fn mute_label(channel: bool, muted: bool) -> String {

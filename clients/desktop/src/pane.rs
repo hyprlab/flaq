@@ -112,6 +112,14 @@ impl Workspace {
                     }))
             }))
             .child(
+                clickable(iconbtn(&p, "inbox", "inbox", 20.), p.hover)
+                    .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(tr!("Inbox")).build(window, cx))
+                    .on_click(cx.listener(|this, ev: &gpui_kit::ClickEvent, window, cx| {
+                        let at = ev.position() + gpui_kit::point(px(18.), px(24.));
+                        this.open_inbox(at, window, cx);
+                    })),
+            )
+            .child(
                 clickable(iconbtn(&p, "search", "search", 20.), p.hover)
                     .on_click(cx.listener(|this, _, window, cx| this.show_view(View::Search, window, cx))),
             );

@@ -240,7 +240,10 @@ impl Workspace {
             .children(self.roles_part(p, card, cx))
             .when(!me, |d| d.child(section(p, tr!("Note")).child(text_box(p, &card.note))))
             .children((!me).then(|| self.relation_bar(p, user_id, cx)))
-            .when(!me && self.relation(user_id) != Some(Kind::Blocked), |d| d.child(text_box(p, &card.say)));
+            .when(!me && self.relation(user_id) != Some(Kind::Blocked), |d| d.child(text_box(p, &card.say)))
+            .when(crate::prefs::developer(), |d| {
+                d.child(crate::popover::copy_id(p, "profile-id", tr!("Copy User ID"), user_id, cx))
+            });
         div()
             .w(px(WIDTH))
             .rounded(px(14.))

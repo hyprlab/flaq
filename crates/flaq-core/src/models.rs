@@ -60,6 +60,12 @@ pub struct User {
     pub compact: Option<bool>,
     /// Which messages notify: "all", "mentions" or "none".
     pub notify: Option<String>,
+    /// Whether @everyone and @here, and role mentions, call on you.
+    pub suppress_everyone: Option<bool>,
+    pub suppress_roles: Option<bool>,
+    /// Privacy: new direct messages from anyone here, and friend requests.
+    pub allow_dms: Option<bool>,
+    pub allow_friend_requests: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -69,6 +75,8 @@ pub struct Membership {
     pub last_read_id: Option<i64>,
     pub notify: String,
     pub muted: bool,
+    /// A mute for a while ends then; none while muted until unmuted.
+    pub muted_until: Option<String>,
     pub starred: bool,
     pub hidden: bool,
 }

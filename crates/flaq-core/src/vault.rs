@@ -30,6 +30,42 @@ pub struct Accounts {
     /// The account's home, once signed in at one (docs/IDENTITY.md): it
     /// signs this app in to the account's other servers.
     pub home: Option<crate::home::Home>,
+    /// The app's preferences from App settings, kept on this computer.
+    pub prefs: Prefs,
+    /// Folders on the rail: each a name, a color and its servers' addresses.
+    pub folders: Vec<Folder>,
+}
+
+/// What App settings chooses beyond the theme; each false or empty to start.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Prefs {
+    pub notifications_off: bool,
+    pub sounds_off: bool,
+    /// Messages without pictures beside them, each on a line with its time.
+    pub compact: bool,
+    pub reduced_motion: bool,
+    pub role_colors_off: bool,
+    /// A language tag, or empty for the computer's.
+    pub language: String,
+    pub start_at_login: bool,
+    /// The window's close button minimizes it instead, so notifications go on.
+    pub keep_running: bool,
+    /// Email addresses and server addresses hidden, for sharing the screen.
+    pub streamer_mode: bool,
+    /// Copy ID in menus.
+    pub developer_mode: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Folder {
+    pub name: String,
+    /// 0xRRGGBB, or 0 for none.
+    pub color: i64,
+    pub servers: Vec<String>,
+    /// Opened on the rail, showing its servers.
+    pub open: bool,
 }
 
 impl Accounts {

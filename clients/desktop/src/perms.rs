@@ -34,6 +34,9 @@ impl Workspace {
 
     /// The color of someone's name: their highest role's that has one.
     pub fn name_color(&self, user_id: i64) -> Option<Hsla> {
+        if !crate::prefs::role_colors() {
+            return None;
+        }
         let held = &self.user(user_id)?.role_ids;
         let top = self.roles.iter().filter(|r| r.color != 0 && held.contains(&r.id)).max_by_key(|r| r.position)?;
         Some(gpui_kit::rgb(top.color as u32).into())

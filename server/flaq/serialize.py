@@ -60,6 +60,10 @@ def me_json(u: User) -> dict:
         notify_sound=u.notify_sound,
         enter_sends=u.enter_sends,
         compact=u.compact,
+        suppress_everyone=u.suppress_everyone,
+        suppress_roles=u.suppress_roles,
+        allow_dms=u.allow_dms,
+        allow_friend_requests=u.allow_friend_requests,
     )
     return data
 
@@ -71,7 +75,8 @@ def membership_json(m: Membership | None) -> dict | None:
         "role": m.role,
         "last_read_id": m.last_read_id,
         "notify": m.notify,
-        "muted": m.muted,
+        "muted": m.muted and (m.muted_until is None or m.muted_until > utcnow()),
+        "muted_until": iso(m.muted_until) if m.muted and m.muted_until else None,
         "starred": m.starred,
         "hidden": m.hidden,
     }

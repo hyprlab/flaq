@@ -41,6 +41,9 @@ impl Settings {
 
     /// The email address, or for an account from another home its handle.
     pub(crate) fn sign_in_name(&self) -> String {
+        if crate::prefs::streamer() {
+            return tr!("Hidden in streamer mode");
+        }
         match (&self.me.home, &self.me.home_name) {
             (Some(home), Some(name)) => format!("@{name}@{home}"),
             _ => self.me.email.clone().unwrap_or_default(),
@@ -163,6 +166,7 @@ impl Settings {
                     "A conversation's own setting, where one is set, wins over this. Pausing notifications from the menu under your name stops them all for a while."
                 ),
             ))
+            .child(self.suppressions(p, cx))
     }
 
     /// `can_sign_out`: the server marks this app's own row, so it can be left out.
@@ -231,6 +235,7 @@ impl Settings {
             Section::Devices => self.devices(p, cx),
             Section::Account => self.account(p, cx),
             Section::Notifications => self.notifications(p, cx),
+            Section::Privacy => self.privacy(p, cx),
             Section::Emoji => self.pictures_pane(p, crate::settings_pictures::Kind::Emoji, cx),
             Section::Stickers => self.pictures_pane(p, crate::settings_pictures::Kind::Sticker, cx),
             Section::Overview => self.server_pane(p, cx),

@@ -41,7 +41,40 @@ pub fn menu(ws: &Workspace, id: i64, p: &Palette, cx: &mut Context<Workspace>) -
             }));
         div().flex().flex_col().gap(px(2.)).child(menu_separator(p)).child(rename).child(remove)
     });
-    Some(menu_panel(p, 230.).flex().flex_col().gap(px(2.)).child(create).child(add).children(own))
+    let channels = ws.channels_in(id);
+    let unread = channels.iter().any(|c| ws.convs.get(c).is_some_and(|c| c.unread > 0));
+    let read = unread.then(|| {
+        let ids = channels.clone();
+        item("cat-read", "done", tr!("Mark As Read"), false).on_click(cx.listener(move |this, _, _, cx| {
+            this.close_popover(cx);
+            this.mark_many_read(ids.clone(), cx);
+        }))
+    });
+    let open = matches!(ws.popover, Some(crate::popover::Popover::Category { more: true, .. }));
+    let mute = (!channels.is_empty()).then(|| {
+        item("cat-mute", "bell-off", tr!("Mute Category"), false)
+            .child(div().ml_auto().child(crate::ui::icon("chevron-down", 15., p.muted)))
+            .on_click(cx.listener(|this, _, _, cx| {
+                if let Some(crate::popover::Popover::Category { more, .. }) = this.popover.as_mut() {
+                    *more = !*more;
+                }
+                cx.notify();
+            }))
+    });
+    let mute_for = if open { ws.mute_choices(p, channels, cx) } else { Vec::new() };
+    Some(
+        menu_panel(p, 240.)
+            .flex()
+            .flex_col()
+            .gap(px(2.))
+            .children(read)
+            .children(mute)
+            .children(mute_for)
+            .child(menu_separator(p))
+            .child(create)
+            .child(add)
+            .children(own),
+    )
 }
 
 /// What a name is asked for.

@@ -183,9 +183,11 @@ fn control(button: WindowButton, maximized: bool, ink: Hsla) -> Stateful<Div> {
         .flex_none()
         .items_center()
         .justify_center()
-        .on_click(move |_, window, _| match button {
+        .on_click(move |_, window, cx| match button {
             WindowButton::Minimize => window.minimize_window(),
             WindowButton::Maximize => window.zoom_window(),
+            // With "Minimize instead of closing", notifications keep coming.
+            WindowButton::Close if crate::prefs::prefs(cx).keep_running => window.minimize_window(),
             WindowButton::Close => window.remove_window(),
         })
         .child(disc)

@@ -175,6 +175,12 @@ def join_default_channels(user: User) -> None:
     permissions.sync(user_ids=[user.id])
 
 
+def _takes_dms_from(other: User, user_id: int) -> bool:
+    from .friends import kind_of
+
+    return other.allow_dms or kind_of(other.id, user_id) == "friend"
+
+
 def open_direct(people) -> Conversation:
     """The direct (two people, or yourself) or group conversation of exactly
     these people and the current user, made if it doesn't exist yet."""
@@ -196,7 +202,8 @@ def open_direct(people) -> Conversation:
     if conv is None and len(ids) == 2:
         from .friends import blocked_between
 
-        if blocked_between(*ids):
+        other = db.session.get(User, next(i for i in ids if i != current_user.id))
+        if blocked_between(*ids) or not _takes_dms_from(other, current_user.id):
             refuse(_("You can't message this person."), 403)
     if conv is None:
         conv = Conversation(kind="dm" if len(ids) <= 2 else "group", dm_key=key, created_by=current_user.id)

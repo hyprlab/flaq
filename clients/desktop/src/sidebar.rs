@@ -175,7 +175,7 @@ impl Workspace {
             .on_mouse_down(
                 gpui_kit::MouseButton::Right,
                 cx.listener(move |this, ev: &gpui_kit::MouseDownEvent, window, cx| {
-                    let menu = crate::popover::Popover::Conversation { conv_id: id, at: ev.position };
+                    let menu = crate::popover::Popover::Conversation { conv_id: id, at: ev.position, more: 0 };
                     this.show_popover(menu, window, cx);
                 }),
             )

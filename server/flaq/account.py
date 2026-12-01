@@ -20,7 +20,15 @@ bp = Blueprint("account", __name__)
 
 THEMES = ("system", "light", "dark")
 NOTIFY = ("all", "mentions", "none")
-FLAGS = ("notify_sound", "enter_sends", "compact")
+FLAGS = (
+    "notify_sound",
+    "enter_sends",
+    "compact",
+    "suppress_everyone",
+    "suppress_roles",
+    "allow_dms",
+    "allow_friend_requests",
+)
 MAX_BIO = 190  # as Discord's About Me
 # What a mention can't be, because it already means a group of people.
 RESERVED_HANDLES = ("channel", "here", "everyone")

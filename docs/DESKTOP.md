@@ -62,6 +62,28 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   Pending (with its count in the sidebar), Blocked, Everyone on the server,
   and Add Friend by username. A blocked person's messages fold to "Blocked
   message" until shown, and direct messages between you close.
+- Muting and notifications from the sidebar's menus (`notify_menus.rs`): a
+  conversation, or every channel in a category, muted for 15 minutes to a
+  day or until unmuted; a conversation's notification level; Mark As Read on
+  a category, and on a whole server from its menu on the rail
+  (`rail_menu.rs`). A server's settings add whether @everyone and role
+  mentions call on you, and Privacy & Safety: direct messages from anyone
+  there or only friends, and friend requests (`settings_privacy.rs`).
+- The Inbox (`inbox.rs`), from the tray in a conversation's bar: For You
+  (friend requests, mentions, reactions to your messages) and Unreads, each
+  to open or mark read.
+- The rail arranged by dragging (`rail_folders.rs`): a server dropped
+  between two others moves there, and onto another makes a folder of both;
+  a folder opens and closes with a click and is named and colored from its
+  right-click menu. The order and folders are kept on this computer.
+- App settings (`app_prefs.rs`, `prefs.rs`) also has Accessibility (reduced
+  motion, which keeps GIFs still, and role colors in names), Notifications
+  (desktop notifications, and Flaq's own sounds, `sounds.rs`, made in code
+  and played by the system's player), Keybinds, Language, Window (open at
+  sign-in, and minimize instead of closing), Streamer Mode (email and server
+  addresses hidden), Advanced (developer mode's Copy ID), and compact
+  messages under Appearance. There is no tray icon yet: GNOME shows none
+  without an extension, so "minimize instead of closing" stands in.
 - Home (`home_page.rs`), from Flaq's mark at the top of the rail: your
   direct messages from every server you're signed in to, newest first,
   friends online on any of them, and friend requests waiting; each a click

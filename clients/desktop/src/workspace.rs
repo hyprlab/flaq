@@ -536,6 +536,11 @@ impl Workspace {
     }
 
     pub fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_settings_at(crate::settings::Section::Profile, window, cx);
+    }
+
+    /// Account settings, at `section`.
+    pub fn open_settings_at(&mut self, section: crate::settings::Section, window: &mut Window, cx: &mut Context<Self>) {
         let (client, me) = (self.client.clone(), self.me.clone());
         let name = crate::servers::label(&self.server, self.client.server());
         let view = cx.new(|cx| Settings::new(client, name, me, window, cx));
@@ -544,6 +549,7 @@ impl Workspace {
         view.update(cx, |s, cx| {
             s.server_name_is(&own, window, cx);
             (s.people, s.can_roles) = (people, can_roles);
+            s.show(section, cx);
         });
         self.show_account_view(view, window, cx);
     }

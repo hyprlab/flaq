@@ -192,7 +192,10 @@ permanent id the security code is made from, null until the first identity),
 and for an account from another home, `home` and `home_name` (both null for
 the server's own). **Me** adds `email`, `presence` (what you chose to show
 as: `online`, `idle`, `dnd` or `invisible`; no one else sees it), `theme`, `notify` (`all`, `mentions`,
-`none`), `notify_sound`, `enter_sends`, `compact`.
+`none`), `notify_sound`, `enter_sends`, `compact`, `suppress_everyone` and
+`suppress_roles` (whether @everyone and @here, and role mentions, notify
+you), `allow_dms` (new direct messages from anyone here, or only friends)
+and `allow_friend_requests`.
 
 **Conversation**: `id`, `kind` (`channel`, `private`, `dm`, `group`), `name`
 (channels), `topic`, `purpose`, `is_default` (everyone is in it), `archived`,
@@ -200,7 +203,7 @@ as: `online`, `idle`, `dnd` or `invisible`; no one else sees it), `theme`, `noti
 `member_count`, `member_ids` (direct and group messages only), `unread`,
 `mentions`, and `membership` (null when not a member): `role` (`owner`,
 `member`), `last_read_id`, `notify` (`default`, `all`, `mentions`, `none`),
-`muted`, `starred`, `hidden`; and `current_epoch` (0 until the first message)
+`muted`, `muted_until` (a mute for a while ends then; null until unmuted), `starred`, `hidden`; and `current_epoch` (0 until the first message)
 and `needs_rotation` (someone left: the next sender makes a new epoch).
 
 **Message**: `id`, `conversation_id`, `user_id`, `thread_id` (null for a
@@ -255,8 +258,9 @@ can't. `:shortcode:` emoji are drawn by the app. Up to 40,000 characters.
 | `GET /api/v1/conversations/<id>/members` | Users, each with `role` |
 | `POST /api/v1/conversations/<id>/members` | `{user_ids}` → `{added}` |
 | `DELETE /api/v1/conversations/<id>/members/<user_id>` | The owner or an admin |
-| `PATCH /api/v1/conversations/<id>/membership` | `{notify, muted, starred, hidden}` |
+| `PATCH /api/v1/conversations/<id>/membership` | `{notify, muted, mute_minutes, starred, hidden}`: `mute_minutes` (1 to 43200) mutes for a while; `muted` mutes until unmuted |
 | `POST /api/v1/conversations/<id>/read` | `{message_id}`: the read position; an earlier id marks unread |
+| `POST /api/v1/conversations/read` | `{conversation_ids}`: each read to its newest message (a category or the whole server) |
 | `GET /api/v1/conversations/<id>/pins` | Pinned messages |
 | `GET /api/v1/conversations/<id>/files` | `{messages, more}`: the messages with files, newest first, `?before=<id>` |
 | `GET /api/v1/conversations/<id>/threads` | `{messages}`: the thread roots, the most recently active first; `?archived=1` for the archived; a forum's posts |
@@ -343,7 +347,7 @@ after a day.
 
 | Route | |
 | --- | --- |
-| `GET /api/v1/me`, `PATCH /api/v1/me` | `{name, handle, title, pronouns, bio, accent_color, timezone, theme, notify, notify_sound, enter_sends, compact}` |
+| `GET /api/v1/me`, `PATCH /api/v1/me` | `{name, handle, title, pronouns, bio, accent_color, timezone, theme, notify, notify_sound, enter_sends, compact, suppress_everyone, suppress_roles, allow_dms, allow_friend_requests}` |
 | `POST`, `DELETE /api/v1/me/avatar` | multipart `file`; stored as a 256px WebP |
 | `POST`, `DELETE /api/v1/me/banner` | multipart `file`; cropped to 680 by 240, as WebP |
 | `PUT /api/v1/me/presence` | `{presence}`: `online`, `idle`, `dnd` (also pauses notifications in the apps) or `invisible` (shown offline) |
