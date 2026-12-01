@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use flaq_core::conversation::Body;
 use flaq_core::markup::Block;
 use flaq_core::models::Message;
-use flaq_core::uploads::thumb_bytes;
+use flaq_core::uploads::{thumb_bytes, veiled};
 use gpui_kit::{Image, ImageFormat, ListAlignment, ListOffset, ListState, px};
 
 use crate::time;
@@ -19,6 +19,8 @@ pub struct Row {
     pub blocks: Vec<Block>,
     /// Each file's preview, by file id, from its `data:` URL.
     pub thumbs: HashMap<i64, Arc<Image>>,
+    /// Spoiler pictures' blurred stand-ins, by file id.
+    pub veils: HashMap<i64, Arc<Image>>,
 }
 
 impl Row {
@@ -42,7 +44,13 @@ impl Row {
             }
             _ => (Vec::new(), HashMap::new()),
         };
-        Self { m, body, blocks, thumbs }
+        let veils = body
+            .files()
+            .into_iter()
+            .filter(|f| f.spoiler)
+            .filter_map(|f| Some((f.id, Arc::new(Image::from_bytes(ImageFormat::Jpeg, veiled(f.thumb.as_deref()?)?)))))
+            .collect();
+        Self { m, body, blocks, thumbs, veils }
     }
 
     /// Follows the one before it closely enough to drop the name and face.

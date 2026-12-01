@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use flaq_core::models::FileEntry;
 use flaq_core::uploads::upload;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, PathPromptOptions, Window, div, px};
+use gpui_kit::{Context, Div, FontWeight, PathPromptOptions, Stateful, Window, div, px};
 
 use crate::composer::Composer;
 use crate::io::io;
@@ -33,6 +33,28 @@ pub struct Upload {
     pub state: State,
     /// Which of the tray's uploads this is, for when one finishes.
     pub key: u64,
+    /// Sent as a spoiler (or named SPOILER_..., as Discord takes it), and
+    /// its description, for those who can't see it.
+    pub spoiler: bool,
+    pub alt: String,
+}
+
+/// The describe button on an upload: the workspace asks for its alt text.
+pub struct Describe {
+    pub key: u64,
+    pub alt: String,
+}
+
+impl gpui_kit::EventEmitter<Describe> for Composer {}
+
+fn tray_button(p: &Palette, id: (&'static str, u64), glyph: &'static str, color: gpui_kit::Hsla) -> Stateful<Div> {
+    clickable(div().id(id), p.hover)
+        .size(px(22.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(6.))
+        .child(icon(glyph, 14., color))
 }
 
 /// 3.4 MB, 820 KB, 12 bytes, with the language's decimal point.
@@ -90,7 +112,8 @@ impl Composer {
 
     fn start_upload(&mut self, name: String, size: u64, source: Source, cx: &mut Context<Self>) {
         let key = self.tray.iter().map(|u| u.key + 1).max().unwrap_or(0);
-        self.tray.push(Upload { name: name.clone(), size, state: State::Uploading, key });
+        let spoiler = name.starts_with("SPOILER_");
+        self.tray.push(Upload { name: name.clone(), size, state: State::Uploading, key, spoiler, alt: String::new() });
         cx.notify();
         let client = self.client.clone();
         cx.spawn(async move |this, cx| {
@@ -123,11 +146,25 @@ impl Composer {
         for u in &self.tray {
             match &u.state {
                 State::Uploading => return None,
-                State::Ready(entry) => out.push(entry.clone()),
+                State::Ready(entry) => out.push(FileEntry { spoiler: u.spoiler, alt: u.alt.clone(), ..entry.clone() }),
                 State::Failed(_) => {}
             }
         }
         Some(out)
+    }
+
+    pub fn set_alt(&mut self, key: u64, alt: String, cx: &mut Context<Self>) {
+        if let Some(u) = self.tray.iter_mut().find(|u| u.key == key) {
+            u.alt = alt;
+            cx.notify();
+        }
+    }
+
+    fn toggle_spoiler(&mut self, key: u64, cx: &mut Context<Self>) {
+        if let Some(u) = self.tray.iter_mut().find(|u| u.key == key) {
+            u.spoiler = !u.spoiler;
+            cx.notify();
+        }
     }
 
     fn remove(&mut self, key: u64, cx: &mut Context<Self>) {
@@ -145,7 +182,7 @@ impl Composer {
                 State::Ready(_) => (size_text(u.size), p.muted),
                 State::Failed(why) => (why.clone(), p.danger),
             };
-            let key = u.key;
+            let (key, spoiler, alt) = (u.key, u.spoiler, u.alt.clone());
             div()
                 .flex()
                 .items_center()
@@ -169,14 +206,28 @@ impl Composer {
                         .child(div().text_size(px(12.)).text_color(color).truncate().child(status)),
                 )
                 .child(
-                    clickable(div().id(("tray-remove", key)), p.hover)
-                        .size(px(22.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .rounded(px(6.))
-                        .on_click(cx.listener(move |this, _, _, cx| this.remove(key, cx)))
-                        .child(icon("close", 14., p.muted)),
+                    tray_button(
+                        p,
+                        ("tray-spoiler", key),
+                        if u.spoiler { "eye-off" } else { "eye" },
+                        if u.spoiler { p.accent } else { p.muted },
+                    )
+                    .tooltip(move |window, cx| {
+                        let tip = if spoiler { tr!("Show it") } else { tr!("Mark as spoiler") };
+                        gpui_kit::component::tooltip::Tooltip::new(tip).build(window, cx)
+                    })
+                    .on_click(cx.listener(move |this, _, _, cx| this.toggle_spoiler(key, cx))),
+                )
+                .child(
+                    tray_button(p, ("tray-describe", key), "edit", if u.alt.is_empty() { p.muted } else { p.accent })
+                        .tooltip(|window, cx| {
+                            gpui_kit::component::tooltip::Tooltip::new(tr!("Describe it")).build(window, cx)
+                        })
+                        .on_click(cx.listener(move |_, _, _, cx| cx.emit(Describe { key, alt: alt.clone() }))),
+                )
+                .child(
+                    tray_button(p, ("tray-remove", key), "close", p.muted)
+                        .on_click(cx.listener(move |this, _, _, cx| this.remove(key, cx))),
                 )
         });
         Some(div().flex().flex_wrap().gap(px(6.)).px(px(12.)).pb(px(6.)).children(items))

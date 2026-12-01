@@ -65,6 +65,10 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   message alone, with Remove preview for the author. Unlike Discord, the
   message waits for its previews before it goes, and removing one marks
   the message edited.
+- Spoilers and descriptions (`composer_files.rs`, `message_files.rs`): each
+  upload in the composer can be marked as a spoiler and described (alt
+  text); a spoiler picture is drawn from a blurred copy of its preview
+  until clicked, and a described one has an ALT badge with the description.
 - Forwarding (`forward_ui.rs`, flaq-core's `forward`): Forward in a
   message's menu chooses up to five conversations and an optional message;
   the message is sealed again in each, its files uploaded again under new

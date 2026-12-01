@@ -17,6 +17,7 @@ use gpui_kit::{
 };
 
 use crate::composer::{Composer, EditLast, PickEmoji, PickPoll, Refused, Submit, Typed};
+use crate::composer_files::Describe;
 use crate::dialog::DialogEvent;
 use crate::io::io;
 use crate::lists_view::Listed;
@@ -96,6 +97,8 @@ pub struct Workspace {
     pub thread_names: HashMap<i64, (String, String)>,
     /// Messages whose spoilers were clicked to show.
     pub revealed: HashSet<i64>,
+    /// Spoiler pictures shown with a click, by file id.
+    pub revealed_files: HashSet<i64>,
     /// The message being answered inline, and whether to mention its author.
     pub replying: Option<(Box<flaq_core::models::Message>, bool)>,
     /// The server's roles, and your permissions on it (perms.rs).
@@ -122,6 +125,13 @@ impl Workspace {
                 this.pick_emoji_for(c.clone(), window, cx)
             })
         });
+        for c in [&composer, &thread_composer] {
+            let describe = cx.subscribe_in(c, window, |this: &mut Self, c, ev: &Describe, window, cx| {
+                let naming = crate::category_menu::Naming::Attachment(c.downgrade(), ev.key, ev.alt.clone());
+                this.ask_name(naming, window, cx);
+            });
+            describe.detach();
+        }
         let typed = [
             cx.subscribe(&composer, |this: &mut Self, _, _: &Typed, _| {
                 if let Some(id) = this.active {
@@ -201,6 +211,7 @@ impl Workspace {
             clear_title: false,
             thread_names: HashMap::new(),
             revealed: HashSet::new(),
+            revealed_files: HashSet::new(),
             replying: None,
             roles: Vec::new(),
             my_perms: None,

@@ -174,6 +174,12 @@ pub struct FileEntry {
     pub height: Option<i64>,
     /// A small preview, a `data:` URL (WebP or JPEG).
     pub thumb: Option<String>,
+    /// Hidden until clicked, as Discord's spoiler attachments are.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub spoiler: bool,
+    /// What a picture shows, for those who can't see it (alt text).
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub alt: String,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]

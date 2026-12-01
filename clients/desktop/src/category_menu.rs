@@ -52,6 +52,9 @@ pub enum Naming {
     Category(i64, String),
     /// A thread's name: the message it starts from, and the name it has.
     Thread(Box<flaq_core::models::Message>, String),
+    /// An upload's description (alt text): its composer, which of its
+    /// uploads, and the one it has. It may be left empty.
+    Attachment(gpui_kit::WeakEntity<crate::composer::Composer>, u64, String),
 }
 
 pub struct Named(pub String);
@@ -70,7 +73,7 @@ impl EventEmitter<Named> for NameDialog {}
 impl NameDialog {
     pub fn new(naming: Naming, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let now = match &naming {
-            Naming::Category(_, name) | Naming::Thread(_, name) => name.clone(),
+            Naming::Category(_, name) | Naming::Thread(_, name) | Naming::Attachment(_, _, name) => name.clone(),
             Naming::NewCategory => String::new(),
         };
         let input = cx.new(|cx| InputState::new(window, cx).default_value(now));
@@ -85,7 +88,7 @@ impl NameDialog {
 
     fn done(&mut self, cx: &mut Context<Self>) {
         let name = self.input.read(cx).value().trim().to_owned();
-        if !name.is_empty() {
+        if !name.is_empty() || matches!(self.naming, Naming::Attachment(..)) {
             cx.emit(Named(name));
         }
     }
@@ -100,6 +103,7 @@ impl Render for NameDialog {
             Naming::Category(..) => (tr!("Rename Category"), tr!("Save"), tr!("Category name")),
             Naming::Thread(_, now) if now.is_empty() => (tr!("Create Thread"), tr!("Create"), tr!("Thread name")),
             Naming::Thread(..) => (tr!("Rename Thread"), tr!("Save"), tr!("Thread name")),
+            Naming::Attachment(..) => (tr!("Describe It"), tr!("Save"), tr!("Description (alt text)")),
         };
         let body = div().flex().flex_col().gap(px(16.)).child(field(&p, what, &self.input)).child(
             div().flex().justify_end().child(
@@ -122,6 +126,9 @@ impl Workspace {
                     this.run(async move { layout::rename_category(&client, id, &name).await }, cx)
                 }
                 Naming::Thread(root, _) => this.rename_thread((**root).clone(), name, cx),
+                Naming::Attachment(composer, key, _) => {
+                    let _ = composer.update(cx, |c, cx| c.set_alt(*key, name, cx));
+                }
             }
             this.close_overlay(window, cx);
         });

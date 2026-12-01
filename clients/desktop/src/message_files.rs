@@ -99,26 +99,63 @@ impl Workspace {
     }
 }
 
+/// A label over a picture: SPOILER in its middle, ALT in its corner.
+fn badge(text: String) -> Div {
+    div()
+        .px(px(7.))
+        .py(px(2.))
+        .rounded(px(6.))
+        .bg(gpui_kit::hsla(0., 0., 0., 0.7))
+        .text_color(gpui_kit::white())
+        .text_size(px(11.5))
+        .font_weight(FontWeight::BOLD)
+        .child(text)
+}
+
 pub fn picture(ws: &Workspace, row: &Row, f: &FileEntry) -> Option<Div> {
-    let image = row.thumbs.get(&f.id)?.clone();
+    let shown = row.thumbs.get(&f.id)?.clone();
+    let hidden = f.spoiler && !ws.revealed_files.contains(&f.id);
+    let image = if hidden { row.veils.get(&f.id).cloned() } else { Some(shown) };
     let (w, h) = (f.width.unwrap_or(400).max(1) as f32, f.height.unwrap_or(300).max(1) as f32);
     let scale = (360. / w).min(280. / h).min(1.);
-    let (weak, entry) = (ws.weak.clone(), f.clone());
-    Some(
-        div().child(
-            div()
-                .id(("picture", f.id as u64))
-                .w(px(w * scale))
-                .h(px(h * scale))
-                .rounded(px(10.))
-                .overflow_hidden()
-                .cursor_pointer()
-                .on_click(move |_, window, cx: &mut App| {
-                    let _ = weak.update(cx, |ws, cx| ws.view_picture(entry.id, window, cx));
-                })
-                .child(img(image).size_full().rounded(px(10.)).object_fit(ObjectFit::Cover)),
-        ),
-    )
+    let (weak, id, alt) = (ws.weak.clone(), f.id, f.alt.clone());
+    let face = div()
+        .id(("picture", f.id as u64))
+        .relative()
+        .w(px(w * scale))
+        .h(px(h * scale))
+        .rounded(px(10.))
+        .overflow_hidden()
+        .bg(gpui_kit::hsla(0., 0., 0.5, 0.3))
+        .cursor_pointer()
+        .on_click(move |_, window, cx: &mut App| {
+            let _ = weak.update(cx, |ws, cx| {
+                if hidden {
+                    ws.revealed_files.insert(id);
+                    cx.notify();
+                } else {
+                    ws.view_picture(id, window, cx);
+                }
+            });
+        })
+        .children(image.map(|i| img(i).size_full().rounded(px(10.)).object_fit(ObjectFit::Cover)))
+        .when(hidden, |d| {
+            d.child(div().absolute().inset_0().flex().items_center().justify_center().child(badge(tr!("SPOILER"))))
+        })
+        .when(!hidden && !alt.is_empty(), |d| {
+            d.child(
+                div()
+                    .id(("alt", id as u64))
+                    .absolute()
+                    .left(px(8.))
+                    .bottom(px(8.))
+                    .tooltip(move |window, cx| {
+                        gpui_kit::component::tooltip::Tooltip::new(alt.clone()).build(window, cx)
+                    })
+                    .child(badge(tr!("ALT"))),
+            )
+        });
+    Some(div().child(face))
 }
 
 fn card(ws: &Workspace, f: &FileEntry, p: &Palette) -> Div {

@@ -118,6 +118,7 @@ pub async fn upload(client: &Client, data: Vec<u8>, name: &str) -> ApiResult<Fil
         width,
         height,
         thumb,
+        ..FileEntry::default()
     })
 }
 
@@ -133,6 +134,16 @@ pub async fn download(client: &Client, entry: &FileEntry) -> ApiResult<Vec<u8>> 
 }
 
 /// A preview's bytes and whether they are WebP (else JPEG or PNG), from its `data:` URL.
+/// A spoiler picture's stand-in: its preview, blurred past knowing, as JPEG.
+pub fn veiled(thumb: &str) -> Option<Vec<u8>> {
+    let (bytes, _) = thumb_bytes(thumb)?;
+    let img = ImageReader::new(Cursor::new(bytes)).with_guessed_format().ok()?.decode().ok()?;
+    let blurred = img.resize(48, 48, FilterType::Triangle).blur(5.).resize(160, 160, FilterType::CatmullRom);
+    let mut out = Vec::new();
+    JpegEncoder::new_with_quality(&mut out, 70).encode_image(&blurred.to_rgb8()).ok()?;
+    Some(out)
+}
+
 pub fn thumb_bytes(thumb: &str) -> Option<(Vec<u8>, &str)> {
     let (head, data) = thumb.strip_prefix("data:")?.split_once(";base64,")?;
     Some((STANDARD.decode(data).ok()?, head))

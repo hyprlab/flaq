@@ -160,6 +160,9 @@ message keeps when edited. A thread's name, and a forum post's title, is sealed 
 `"kind": "thread"` and its text, by whoever names it; the app checks it
 against that person's signature (the thread's `by`).
 
+A file entry may also carry `"spoiler": true` and `"alt"`, its description;
+both are left out when unset.
+
 `forward` marks a message forwarded from another conversation: the
 forwarder's app seals the original's text, files and previews again under
 the new conversation's keys, uploading each file again under a new key, and

@@ -24,7 +24,7 @@ pub struct Forward {
 async fn copy(client: &Client, f: &FileEntry) -> ApiResult<FileEntry> {
     let data = download(client, f).await?;
     let copied = upload(client, data, &f.name).await?;
-    Ok(FileEntry { mime: f.mime.clone(), ..copied })
+    Ok(FileEntry { mime: f.mime.clone(), spoiler: f.spoiler, alt: f.alt.clone(), ..copied })
 }
 
 /// The message `m`, which says `body`, ready to send elsewhere.

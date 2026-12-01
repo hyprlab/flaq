@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 00:54+0000\n"
+"POT-Creation-Date: 2026-12-01 01:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -206,11 +206,11 @@ msgstr ""
 msgid "Create Channel"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:25 clients/desktop/src/category_menu.rs:99
+#: clients/desktop/src/category_menu.rs:25 clients/desktop/src/category_menu.rs:102
 msgid "Create Category"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:30 clients/desktop/src/category_menu.rs:100
+#: clients/desktop/src/category_menu.rs:30 clients/desktop/src/category_menu.rs:103
 msgid "Rename Category"
 msgstr ""
 
@@ -218,30 +218,38 @@ msgstr ""
 msgid "Delete Category"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:99 clients/desktop/src/category_menu.rs:101
+#: clients/desktop/src/category_menu.rs:102 clients/desktop/src/category_menu.rs:104
 msgid "Create"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:99 clients/desktop/src/category_menu.rs:100
+#: clients/desktop/src/category_menu.rs:102 clients/desktop/src/category_menu.rs:103
 msgid "Category name"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:100 clients/desktop/src/category_menu.rs:102
-#: clients/desktop/src/message_dialogs.rs:123 clients/desktop/src/msgbar.rs:59
-#: clients/desktop/src/status_dialog.rs:174
+#: clients/desktop/src/category_menu.rs:103 clients/desktop/src/category_menu.rs:105
+#: clients/desktop/src/category_menu.rs:106 clients/desktop/src/message_dialogs.rs:123
+#: clients/desktop/src/msgbar.rs:59 clients/desktop/src/status_dialog.rs:174
 msgid "Save"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:101 clients/desktop/src/popover.rs:166
+#: clients/desktop/src/category_menu.rs:104 clients/desktop/src/popover.rs:166
 msgid "Create Thread"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:101 clients/desktop/src/category_menu.rs:102
+#: clients/desktop/src/category_menu.rs:104 clients/desktop/src/category_menu.rs:105
 msgid "Thread name"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:102
+#: clients/desktop/src/category_menu.rs:105
 msgid "Rename Thread"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:106
+msgid "Describe It"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:106
+msgid "Description (alt text)"
 msgstr ""
 
 #: clients/desktop/src/channel_perms.rs:93
@@ -335,7 +343,7 @@ msgstr ""
 msgid "Also send to the conversation"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:41
+#: clients/desktop/src/composer_files.rs:63
 #, python-brace-format
 msgid "{n} byte"
 msgid_plural "{n} bytes"
@@ -343,29 +351,41 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. a file's size in kilobytes; {size} is the number.
-#: clients/desktop/src/composer_files.rs:50
+#: clients/desktop/src/composer_files.rs:72
 #, python-brace-format
 msgid "{size} KB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:51
+#: clients/desktop/src/composer_files.rs:73
 #, python-brace-format
 msgid "{size} MB"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:52
+#: clients/desktop/src/composer_files.rs:74
 #, python-brace-format
 msgid "{size} GB"
 msgstr ""
 
 #. the name a pasted picture is sent with; {ext} is its kind, such as png.
-#: clients/desktop/src/composer_files.rs:87
+#: clients/desktop/src/composer_files.rs:109
 #, python-brace-format
 msgid "pasted-image.{ext}"
 msgstr ""
 
-#: clients/desktop/src/composer_files.rs:144
+#: clients/desktop/src/composer_files.rs:181
 msgid "Uploading…"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:216
+msgid "Show it"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:216
+msgid "Mark as spoiler"
+msgstr ""
+
+#: clients/desktop/src/composer_files.rs:224
+msgid "Describe it"
 msgstr ""
 
 #: clients/desktop/src/conversation_menu.rs:22
@@ -749,7 +769,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:346
+#: clients/desktop/src/workspace.rs:357
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -796,7 +816,15 @@ msgstr ""
 msgid "Could not open the file: {error}"
 msgstr ""
 
-#: clients/desktop/src/message_files.rs:132
+#: clients/desktop/src/message_files.rs:143
+msgid "SPOILER"
+msgstr ""
+
+#: clients/desktop/src/message_files.rs:155
+msgid "ALT"
+msgstr ""
+
+#: clients/desktop/src/message_files.rs:169
 #, python-brace-format
 msgid "Save {name} to Downloads"
 msgstr ""
@@ -2303,20 +2331,20 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:156
+#: clients/desktop/src/workspace.rs:166
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:371
+#: clients/desktop/src/workspace.rs:382
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:373
+#: clients/desktop/src/workspace.rs:384
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:375
+#: clients/desktop/src/workspace.rs:386
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""
@@ -2586,7 +2614,7 @@ msgstr ""
 msgid "They have no keys yet."
 msgstr ""
 
-#: crates/flaq-core/src/uploads.rs:128
+#: crates/flaq-core/src/uploads.rs:129
 msgid "That file's key could not be read."
 msgstr ""
 
