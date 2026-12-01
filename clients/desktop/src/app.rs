@@ -80,6 +80,8 @@ pub struct FlaqApp {
     /// A folder's menu on the rail: which, where, and its name being typed.
     /// App settings > Keybinds: the action whose new key is awaited.
     pub capturing: Option<&'static str>,
+    /// The tray icon, where the desktop shows one (tray.rs).
+    pub tray: Option<crate::tray::Tray>,
     pub folder_menu: Option<(usize, gpui_kit::Point<gpui_kit::Pixels>, Entity<gpui_kit::component::input::InputState>)>,
 }
 
@@ -136,6 +138,7 @@ impl FlaqApp {
             rail_menu: None,
             folder_menu: None,
             capturing: None,
+            tray: None,
         };
         for saved in this.vault.sessions.clone() {
             this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
@@ -151,6 +154,7 @@ impl FlaqApp {
             this.refresh_home(window, cx);
         }
         this.keep_renewing(window, cx);
+        this.start_tray(window, cx);
         this.open_notified(window, cx);
         this
     }

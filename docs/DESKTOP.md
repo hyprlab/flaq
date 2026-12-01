@@ -86,8 +86,12 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   and played by the system's player), Keybinds, Language, Window (open at
   sign-in, and minimize instead of closing), Streamer Mode (email and server
   addresses hidden), Advanced (developer mode's Copy ID), and compact
-  messages under Appearance. There is no tray icon yet: GNOME shows none
-  without an extension, so "minimize instead of closing" stands in.
+  messages under Appearance.
+- The tray icon (`tray.rs`): Flaq's mark, with a red dot while a mention
+  waits, a click bringing the window back, and Open and Quit in its menu;
+  a StatusNotifierItem on Linux (ksni: KDE, Ubuntu's GNOME, and GNOME with
+  the AppIndicator extension show it) and a notification-area icon on
+  Windows.
 - Moderation (`moderation_ui.rs`): a right click on someone in the member
   list or on their name opens what may be done to them: Timeout (60 seconds
   to a week), Kick and Ban, each with a reason, a ban with how much of what

@@ -104,6 +104,7 @@ mod thread;
 mod threads_ui;
 mod time;
 mod timeline;
+mod tray;
 mod typing;
 mod ui;
 mod updates;

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 15:01+0000\n"
+"POT-Creation-Date: 2026-12-01 15:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,24 +16,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: clients/desktop/src/app.rs:176
+#: clients/desktop/src/app.rs:180
 #, python-brace-format
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:297
+#: clients/desktop/src/app.rs:301
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:372
+#: clients/desktop/src/app.rs:376
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:375
+#: clients/desktop/src/app.rs:379
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:378
+#: clients/desktop/src/app.rs:382
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
@@ -3413,6 +3413,14 @@ msgstr ""
 #: clients/desktop/src/time.rs:92
 #, python-brace-format
 msgid "{amount} ago"
+msgstr ""
+
+#: clients/desktop/src/tray.rs:123 clients/desktop/src/tray.rs:209
+msgid "Open Flaq"
+msgstr ""
+
+#: clients/desktop/src/tray.rs:131 clients/desktop/src/tray.rs:209
+msgid "Quit Flaq"
 msgstr ""
 
 #: clients/desktop/src/typing.rs:84

@@ -98,6 +98,7 @@ version. The format follows
 - Desktop app: videos play in the conversation (MP4 with H.264, decoded with Cisco's OpenH264, fetched from Cisco the first time), with a poster made by the sender's app; Opus sounds play too, and sounds show their waveform before they are downloaded
 - Desktop app: record and send voice messages from the composer's microphone, encoded to Opus and sealed like any file
 - Desktop app: zoom the whole window from 80% to 150%, set the chat's text size, and change keyboard shortcuts in App settings, with new ones for the Inbox, search and the member list
+- Desktop app: a tray icon, with a dot while a mention waits, that brings the window back, and Open and Quit in its menu
 
 ### Changed
 
