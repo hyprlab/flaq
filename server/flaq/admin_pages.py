@@ -27,6 +27,7 @@ SECTIONS = (
     ("overview", N_("Overview"), "activity"),
     ("people", N_("People"), "people"),
     ("settings", N_("Server settings"), "sliders"),
+    ("moderation", N_("Moderation"), "shield"),
     ("connect", N_("Flaq Connect"), "link"),
     ("security", N_("Security"), "security"),
 )
@@ -80,6 +81,14 @@ def settings():
         mail=mail.settings_json(),
         gifs_on=gifs.on(),
     )
+
+
+@bp.get("/moderation")
+@admin_required
+def moderation():
+    from . import moderation as mod
+
+    return _page("moderation", bans=mod.bans_shown(), entries=mod.audit_shown())
 
 
 @bp.get("/connect")

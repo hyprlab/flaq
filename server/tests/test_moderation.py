@@ -107,3 +107,10 @@ def test_unknown_people_and_rules_with_odd_values(app):
         "POST", "/api/v1/automod", {"name": "", "kind": "mentions", "limit": 500, "exempt_role_ids": "x"}
     )
     assert (made["rule"]["limit"], made["rule"]["exempt_role_ids"], made["rule"]["name"]) == (5, [], "Rule")
+
+
+def test_the_consoles_moderation_page(app):
+    ada, grace = team(app)
+    ada.ok("POST", f"/api/v1/users/{grace.id}/ban", {"reason": "spam"})
+    page = ada.client.get("/admin/moderation").get_data(as_text=True)
+    assert "spam" in page and "Unban" in page and "banned" in page and "Grace" in page

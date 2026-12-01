@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 13:11+0000\n"
+"POT-Creation-Date: 2026-12-01 13:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -129,49 +129,53 @@ msgid "Server settings"
 msgstr ""
 
 #: server/flaq/admin_pages.py:30
+msgid "Moderation"
+msgstr ""
+
+#: server/flaq/admin_pages.py:31
 msgid "Flaq Connect"
 msgstr ""
 
-#: server/flaq/admin_pages.py:31 server/flaq/templates/admin/settings.html:81
+#: server/flaq/admin_pages.py:32 server/flaq/templates/admin/settings.html:81
 msgid "Security"
 msgstr ""
 
-#: server/flaq/admin_pages.py:47
+#: server/flaq/admin_pages.py:48
 msgid "Database"
 msgstr ""
 
-#: server/flaq/admin_pages.py:48
+#: server/flaq/admin_pages.py:49
 msgid "Live updates"
 msgstr ""
 
-#: server/flaq/admin_pages.py:48
+#: server/flaq/admin_pages.py:49
 msgid "Shared through Redis"
 msgstr ""
 
-#: server/flaq/admin_pages.py:48
+#: server/flaq/admin_pages.py:49
 msgid "Within one process"
 msgstr ""
 
-#: server/flaq/admin_pages.py:50 server/flaq/templates/admin/settings.html:26
+#: server/flaq/admin_pages.py:51 server/flaq/templates/admin/settings.html:26
 msgid "Sign-up"
 msgstr ""
 
-#: server/flaq/admin_pages.py:51
+#: server/flaq/admin_pages.py:52
 msgid "Open: anyone with the address can create an account in the app"
 msgstr ""
 
-#: server/flaq/admin_pages.py:53
+#: server/flaq/admin_pages.py:54
 msgid "Closed: people join by invite link, or admins add them"
 msgstr ""
 
 #. Turnstile is Cloudflare's product name; On and Off say whether it is in use.
 #. whether Turnstile is turned on.
-#: server/flaq/admin_pages.py:56 server/flaq/static/js/turnstile.js:46
+#: server/flaq/admin_pages.py:57 server/flaq/static/js/turnstile.js:46
 #: server/flaq/templates/admin/security.html:13
 msgid "On"
 msgstr ""
 
-#: server/flaq/admin_pages.py:56 server/flaq/static/js/turnstile.js:46
+#: server/flaq/admin_pages.py:57 server/flaq/static/js/turnstile.js:46
 #: server/flaq/templates/admin/security.html:13
 msgid "Off"
 msgstr ""
@@ -282,7 +286,7 @@ msgstr ""
 msgid "That is not a kind of channel."
 msgstr ""
 
-#: server/flaq/channels.py:69 server/flaq/layout.py:66 server/flaq/roles.py:234
+#: server/flaq/channels.py:69 server/flaq/layout.py:71 server/flaq/roles.py:234
 msgid "That category does not exist."
 msgstr ""
 
@@ -907,29 +911,29 @@ msgstr ""
 msgid "Say which epoch this is."
 msgstr ""
 
-#: server/flaq/layout.py:46
+#: server/flaq/layout.py:51
 msgid "You need Manage Channels to arrange the channels."
 msgstr ""
 
-#: server/flaq/layout.py:59
+#: server/flaq/layout.py:64
 msgid "Give the category a name of up to 100 characters."
 msgstr ""
 
-#: server/flaq/layout.py:82
+#: server/flaq/layout.py:87
 #, python-format
 msgid "A server has at most %(n)d categories."
 msgstr ""
 
-#: server/flaq/layout.py:114
+#: server/flaq/layout.py:119
 #, python-format
 msgid "Send the %(what)s as a list of ids."
 msgstr ""
 
-#: server/flaq/layout.py:128
+#: server/flaq/layout.py:133
 msgid "Send the categories as a list."
 msgstr ""
 
-#: server/flaq/layout.py:138
+#: server/flaq/layout.py:143
 msgid "That channel does not exist."
 msgstr ""
 
@@ -1079,6 +1083,98 @@ msgstr ""
 
 #: server/flaq/moderation.py:184
 msgid "Choose 7 or 30 days."
+msgstr ""
+
+#: server/flaq/moderation.py:209
+msgid "kicked"
+msgstr ""
+
+#: server/flaq/moderation.py:210
+msgid "banned"
+msgstr ""
+
+#: server/flaq/moderation.py:211
+msgid "unbanned"
+msgstr ""
+
+#: server/flaq/moderation.py:212
+msgid "timed out"
+msgstr ""
+
+#: server/flaq/moderation.py:213
+msgid "pruned members"
+msgstr ""
+
+#: server/flaq/moderation.py:214
+msgid "changed the roles of"
+msgstr ""
+
+#: server/flaq/moderation.py:215
+msgid "created the role"
+msgstr ""
+
+#: server/flaq/moderation.py:216
+msgid "changed the role"
+msgstr ""
+
+#: server/flaq/moderation.py:217
+msgid "deleted the role"
+msgstr ""
+
+#: server/flaq/moderation.py:218
+msgid "renamed a channel to"
+msgstr ""
+
+#: server/flaq/moderation.py:219
+msgid "set slowmode in a channel"
+msgstr ""
+
+#: server/flaq/moderation.py:220
+msgid "added an emoji"
+msgstr ""
+
+#: server/flaq/moderation.py:221
+msgid "removed an emoji"
+msgstr ""
+
+#: server/flaq/moderation.py:222
+msgid "made an invite"
+msgstr ""
+
+#: server/flaq/moderation.py:223
+msgid "revoked an invite"
+msgstr ""
+
+#: server/flaq/moderation.py:224
+msgid "set the vanity code"
+msgstr ""
+
+#: server/flaq/moderation.py:225
+msgid "made the bot"
+msgstr ""
+
+#: server/flaq/moderation.py:226
+msgid "removed the bot"
+msgstr ""
+
+#: server/flaq/moderation.py:227
+msgid "made the webhook"
+msgstr ""
+
+#: server/flaq/moderation.py:228
+msgid "deleted the webhook"
+msgstr ""
+
+#: server/flaq/moderation.py:229
+msgid "created the event"
+msgstr ""
+
+#: server/flaq/moderation.py:230
+msgid "changed the community settings"
+msgstr ""
+
+#: server/flaq/moderation.py:267
+msgid "Someone"
 msgstr ""
 
 #: server/flaq/passwords.py:51
@@ -1679,6 +1775,41 @@ msgid ""
 "the Docker image and needs UDP port 4433 forwarded to it."
 msgstr ""
 
+#: server/flaq/templates/admin/moderation.html:2
+msgid ""
+"Who is banned, and what moderators and admins have done. Kicking, banning and timeouts are done "
+"from the desktop app, with a right click on someone."
+msgstr ""
+
+#: server/flaq/templates/admin/moderation.html:4
+msgid "Bans"
+msgstr ""
+
+#: server/flaq/templates/admin/moderation.html:10
+msgid "No reason given"
+msgstr ""
+
+#: server/flaq/templates/admin/moderation.html:12
+msgid "Unban"
+msgstr ""
+
+#: server/flaq/templates/admin/moderation.html:18
+msgid "No one is banned."
+msgstr ""
+
+#: server/flaq/templates/admin/moderation.html:21
+msgid "Audit log"
+msgstr ""
+
+#: server/flaq/templates/admin/moderation.html:27
+#, python-format
+msgid "Reason: %(reason)s"
+msgstr ""
+
+#: server/flaq/templates/admin/moderation.html:32
+msgid "Nothing yet."
+msgstr ""
+
 #: server/flaq/templates/admin/overview.html:2
 msgid ""
 "What is on this server and how it runs. Messages and files are end-to-end encrypted: the numbers "
@@ -1776,7 +1907,7 @@ msgstr ""
 msgid "Create link"
 msgstr ""
 
-#: server/flaq/static/js/admin-invites.js:100 server/flaq/static/js/admin.js:73
+#: server/flaq/static/js/admin-invites.js:100 server/flaq/static/js/admin.js:74
 #: server/flaq/templates/admin/people.html:29 server/flaq/templates/admin/people.html:57
 msgid "Creating…"
 msgstr ""
@@ -2460,6 +2591,10 @@ msgstr ""
 msgid "Test message sent"
 msgstr ""
 
+#: server/flaq/static/js/admin-moderation.js:15
+msgid "Unbanned. An invite lets them back in."
+msgstr ""
+
 #: server/flaq/static/js/admin-people.js:22
 msgid "you"
 msgstr ""
@@ -2551,23 +2686,23 @@ msgstr ""
 msgid "Icon removed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:24
+#: server/flaq/static/js/admin.js:25
 msgid "Sign-up is open"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:24
+#: server/flaq/static/js/admin.js:25
 msgid "Sign-up is closed"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:32
+#: server/flaq/static/js/admin.js:33
 msgid "Background interval saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:33
+#: server/flaq/static/js/admin.js:34
 msgid "Largest upload saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:77
+#: server/flaq/static/js/admin.js:78
 #, python-format
 msgid "Account created for %(email)s"
 msgstr ""

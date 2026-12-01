@@ -14,7 +14,7 @@ from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 
 from . import audit, epochs, events, people_status, permissions
-from .i18n import _
+from .i18n import N_, _
 from .models import ApiToken, Ban, Conversation, MemberRole, Membership, Message, User, db, utcnow
 from .models.base import iso
 from .validation import json_body, refuse
@@ -200,3 +200,78 @@ def prune():
         for user in quiet:
             remove(user)
     return jsonify(count=len(quiet))
+
+
+# ———— the admin console's Moderation page (admin_pages.py) ————
+
+# What each audit entry's action reads as, after who did it.
+ACTIONS = {
+    "member.kick": N_("kicked"),
+    "member.ban": N_("banned"),
+    "member.unban": N_("unbanned"),
+    "member.timeout": N_("timed out"),
+    "member.prune": N_("pruned members"),
+    "member.roles": N_("changed the roles of"),
+    "role.create": N_("created the role"),
+    "role.update": N_("changed the role"),
+    "role.delete": N_("deleted the role"),
+    "channel.rename": N_("renamed a channel to"),
+    "channel.slowmode": N_("set slowmode in a channel"),
+    "emoji.create": N_("added an emoji"),
+    "emoji.delete": N_("removed an emoji"),
+    "invite.create": N_("made an invite"),
+    "invite.revoke": N_("revoked an invite"),
+    "invite.vanity": N_("set the vanity code"),
+    "bot.create": N_("made the bot"),
+    "bot.delete": N_("removed the bot"),
+    "webhook.create": N_("made the webhook"),
+    "webhook.delete": N_("deleted the webhook"),
+    "event.create": N_("created the event"),
+    "server.community": N_("changed the community settings"),
+}
+
+
+def _names(ids) -> dict[int, str]:
+    rows = User.query.filter(User.id.in_({i for i in ids if i})).all() if ids else []
+    return {u.id: u.display_name for u in rows}
+
+
+def bans_shown() -> list[dict]:
+    from .formats import short_date
+
+    rows = Ban.query.order_by(Ban.created_at.desc()).all()
+    names = _names([b.user_id for b in rows])
+    return [
+        {
+            "user_id": b.user_id,
+            "name": names.get(b.user_id, "?"),
+            "reason": b.reason,
+            "when": short_date(b.created_at),
+        }
+        for b in rows
+    ]
+
+
+def audit_shown(limit: int = 100) -> list[dict]:
+    import json
+
+    from .formats import short_date
+    from .models import AuditEntry
+
+    rows = AuditEntry.query.order_by(AuditEntry.id.desc()).limit(limit).all()
+    names = _names([e.user_id for e in rows] + [e.target_id for e in rows if e.target_type == "user"])
+    shown = []
+    for e in rows:
+        details = json.loads(e.details or "{}")
+        target = names.get(e.target_id, "") if e.target_type == "user" else details.get("name", "")
+        actor = names.get(e.user_id) or _("Someone")
+        shown.append(
+            {
+                "actor": actor,
+                "action": e.action,
+                "target": target,
+                "reason": details.get("reason"),
+                "when": short_date(e.created_at),
+            }
+        )
+    return shown

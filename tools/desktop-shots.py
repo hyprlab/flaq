@@ -50,6 +50,10 @@ SCENES = {
     "emoji-picker": [("click", 606, 755)],
     "sticker-picker": [("click", 635, 755)],
     "poll-dialog": [("click", 664, 755)],
+    "profile-card": [("click", 1127, 210)],
+    "member-menu": [("right", 1127, 210)],
+    "friends": [("click", 150, 251)],
+    "inbox": [("click", 1201, 29)],
 }
 
 
@@ -103,7 +107,7 @@ def shoot(machine, name: str, steps: list, out: Path) -> None:
     time.sleep(SETTLE)
     machine.shot(out)
     machine.step(("keys", "Escape" if isinstance(machine, Linux) else "esc"))
-    machine.step(("click", 150, 337))  # #general
+    machine.step(("click", 150, 378))  # #general, under the Events row
 
 
 def main() -> None:

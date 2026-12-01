@@ -123,6 +123,14 @@ For testing, Cloudflare publishes
 that always pass: site key `1x00000000000000000000AA`, secret
 `1x0000000000000000000000000000000AA`.
 
+## Moderation
+
+Kicking, banning and timeouts are done in the desktop app, with a right click
+on someone, by people whose roles allow it; so are slowmode, AutoMod, the
+rules and onboarding, bots and webhooks (Server settings, docs/BOTS.md). The
+console's Moderation page (`/admin/moderation`) lists who is banned, with
+**Unban**, and the audit log's latest hundred entries: who did what to whom.
+
 ## Invite links
 
 An invite link lets someone create an account in the app even while sign-up

@@ -190,3 +190,4 @@
 /api/v1/conversations/<int:conv_id>/webhooks POST webhooks.create
 /api/v1/webhooks/<int:hook_id> DELETE webhooks.delete
 /api/webhooks/<int:hook_id>/<token> POST webhooks.execute
+/admin/moderation GET admin_pages.moderation
