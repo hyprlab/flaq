@@ -14,6 +14,10 @@ use crate::views::View;
 use crate::workspace::Workspace;
 use crate::zoom::px;
 
+/// The sidebar's width, which a settings sheet's sections take too, so
+/// moving between the two doesn't shift the line beside them.
+pub const SIDEBAR_W: f32 = 276.;
+
 /// The short accent bar touching a chosen row's left edge from outside.
 fn active_bar(p: &Palette) -> Div {
     div().absolute().left(px(-3.)).top(relative(0.2)).bottom(relative(0.2)).w(px(3.)).rounded_full().bg(p.accent)
@@ -150,7 +154,7 @@ impl Workspace {
             .child(section(tr!("Direct messages"), "new-dm", cx))
             .children(dms.into_iter().map(|c| self.conversation_row(c, cx)));
         div()
-            .w(px(276.))
+            .w(px(SIDEBAR_W))
             .flex_none()
             .h_full()
             .flex()

@@ -8,6 +8,7 @@ use gpui_kit::{App, Div, FocusHandle, FontWeight, SharedString, Stateful, Window
 
 use crate::dialog::Sheet;
 use crate::palette::Palette;
+use crate::sidebar::SIDEBAR_W;
 use crate::ui::icon;
 use crate::zoom::px;
 
@@ -37,7 +38,7 @@ pub fn nav_row(p: &Palette, text: &'static str, icon_name: &'static str, active:
 /// The rail, headed by `title` and, smaller, `subtitle`; the caller adds the rows.
 pub fn rail(p: &Palette, title: String, subtitle: Option<String>) -> Div {
     div()
-        .w(px(232.))
+        .w(px(SIDEBAR_W))
         .flex_none()
         .flex()
         .flex_col()

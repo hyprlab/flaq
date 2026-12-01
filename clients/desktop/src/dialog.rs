@@ -14,7 +14,7 @@ use serde_json::Value;
 use crate::chrome::{WindowBar, inner_radius};
 use crate::io::io;
 use crate::palette::palette;
-use crate::sidebar::iconbtn;
+use crate::sidebar::{SIDEBAR_W, iconbtn};
 use crate::ui::clickable;
 use crate::zoom::px;
 
@@ -96,7 +96,7 @@ impl RenderOnce for Sheet {
                     .h_full()
                     .flex()
                     .flex_col()
-                    .child(underlined(bar((true, false)).child(back)).w(px(232.)).bg(p.panel).border_r_1())
+                    .child(underlined(bar((true, false)).child(back)).w(px(SIDEBAR_W)).bg(p.panel).border_r_1())
                     .child(div().id("sheet-rail").flex_1().min_h_0().overflow_y_scroll().child(rail.min_h_full()));
                 (Some(side), bar((false, true)).pl(px(28.)).child(head))
             }
