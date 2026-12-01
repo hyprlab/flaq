@@ -33,13 +33,21 @@ pub fn menu(ws: &Workspace, id: i64, p: &Palette, cx: &mut Context<Workspace>) -
                 this.ask_name(Naming::Category(id, name.clone()), window, cx);
             },
         ));
+        let perms = ws.can(None, "manage_roles").then(|| {
+            item("cat-perms", "lock", tr!("Category Permissions"), false).on_click(cx.listener(
+                move |this, _, window, cx| {
+                    this.close_popover(cx);
+                    this.open_category_settings(id, window, cx);
+                },
+            ))
+        });
         let remove =
             item("cat-delete", "delete", tr!("Delete Category"), true).on_click(cx.listener(move |this, _, _, cx| {
                 this.close_popover(cx);
                 let client = this.client.clone();
                 this.run(async move { layout::remove_category(&client, id).await }, cx);
             }));
-        div().flex().flex_col().gap(px(2.)).child(menu_separator(p)).child(rename).child(remove)
+        div().flex().flex_col().gap(px(2.)).child(menu_separator(p)).child(rename).children(perms).child(remove)
     });
     let channels = ws.channels_in(id);
     let unread = channels.iter().any(|c| ws.convs.get(c).is_some_and(|c| c.unread > 0));

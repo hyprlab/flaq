@@ -36,6 +36,8 @@ pub struct ChannelSettings {
     pub(crate) me: i64,
     pub(crate) overwrites: Vec<flaq_core::models::Overwrite>,
     pub(crate) perm_target: Option<crate::channel_perms::Target>,
+    /// A category's permissions, edited here as a channel's are.
+    pub(crate) category: Option<i64>,
     can_roles: bool,
     /// Its owner, or an admin: may rename and archive it.
     manage: bool,
@@ -79,6 +81,7 @@ impl ChannelSettings {
             me: names.me,
             overwrites,
             perm_target: None,
+            category: None,
             can_roles,
             manage,
             name,
@@ -88,6 +91,24 @@ impl ChannelSettings {
             error: None,
             focus,
         }
+    }
+
+    /// A category's settings: its permissions alone, for its channels.
+    pub fn for_category(
+        client: Client,
+        category: &flaq_core::models::Category,
+        names: crate::channel_perms::Names,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let conv = Conversation {
+            name: category.name.clone(),
+            overwrites: category.overwrites.clone(),
+            ..Conversation::default()
+        };
+        let mut this = Self::new(client, conv, (false, true), names, window, cx);
+        (this.category, this.section) = (Some(category.id), ChannelSection::Permissions);
+        this
     }
 
     fn patch(&mut self, body: Value, then_close: bool, cx: &mut Context<Self>) {
@@ -194,8 +215,14 @@ impl Render for ChannelSettings {
                 },
             ))
         };
-        let rail = rail(&p, format!("#{}", self.conv.name), Some(tr!("Channel settings")))
-            .child(nav(ChannelSection::Overview, tr_noop!("Overview"), "settings", cx))
+        let (head, kind) = match self.category {
+            Some(_) => (self.conv.name.to_uppercase(), tr!("Category settings")),
+            None => (format!("#{}", self.conv.name), tr!("Channel settings")),
+        };
+        let rail = rail(&p, head, Some(kind))
+            .when(self.category.is_none(), |d| {
+                d.child(nav(ChannelSection::Overview, tr_noop!("Overview"), "settings", cx))
+            })
             .when(self.can_roles, |d| d.child(nav(ChannelSection::Permissions, tr_noop!("Permissions"), "lock", cx)));
         let (title, body) = match section {
             ChannelSection::Permissions => (tr!("Permissions"), self.permissions_pane(&p, cx)),

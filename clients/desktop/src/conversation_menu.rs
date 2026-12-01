@@ -116,6 +116,18 @@ impl Workspace {
         self.can(Some(c), "manage_channels") || c.membership.as_ref().is_some_and(|m| m.role == "owner")
     }
 
+    pub fn open_category_settings(&mut self, id: i64, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(category) = self.category(id).cloned() else { return };
+        let names = crate::channel_perms::Names {
+            roles: self.roles.clone(),
+            people: self.users.values().cloned().collect(),
+            me: self.me.id,
+        };
+        let client = self.client.clone();
+        let view = cx.new(|cx| ChannelSettings::for_category(client, &category, names, window, cx));
+        self.show_dialog(view, window, cx);
+    }
+
     pub fn open_channel_settings(&mut self, conv_id: i64, window: &mut Window, cx: &mut Context<Self>) {
         let Some(c) = self.convs.get(&conv_id).cloned() else { return };
         let (client, manage, can_roles) =

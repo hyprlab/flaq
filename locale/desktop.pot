@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 13:04+0000\n"
+"POT-Creation-Date: 2026-12-01 13:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -365,67 +365,71 @@ msgstr ""
 msgid "Create Channel"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:25 clients/desktop/src/category_menu.rs:135
+#: clients/desktop/src/category_menu.rs:25 clients/desktop/src/category_menu.rs:143
 msgid "Create Category"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:30 clients/desktop/src/category_menu.rs:136
+#: clients/desktop/src/category_menu.rs:30 clients/desktop/src/category_menu.rs:144
 msgid "Rename Category"
 msgstr ""
 
 #: clients/desktop/src/category_menu.rs:37
+msgid "Category Permissions"
+msgstr ""
+
+#: clients/desktop/src/category_menu.rs:45
 msgid "Delete Category"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:48 clients/desktop/src/conversation_menu.rs:22
+#: clients/desktop/src/category_menu.rs:56 clients/desktop/src/conversation_menu.rs:22
 #: clients/desktop/src/rail_menu.rs:83
 msgid "Mark As Read"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:55
+#: clients/desktop/src/category_menu.rs:63
 msgid "Mute Category"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:135 clients/desktop/src/category_menu.rs:137
+#: clients/desktop/src/category_menu.rs:143 clients/desktop/src/category_menu.rs:145
 msgid "Create"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:135 clients/desktop/src/category_menu.rs:136
+#: clients/desktop/src/category_menu.rs:143 clients/desktop/src/category_menu.rs:144
 msgid "Category name"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:136 clients/desktop/src/category_menu.rs:138
-#: clients/desktop/src/category_menu.rs:139 clients/desktop/src/message_dialogs.rs:130
+#: clients/desktop/src/category_menu.rs:144 clients/desktop/src/category_menu.rs:146
+#: clients/desktop/src/category_menu.rs:147 clients/desktop/src/message_dialogs.rs:130
 #: clients/desktop/src/msgbar.rs:59 clients/desktop/src/settings_community.rs:314
 #: clients/desktop/src/status_dialog.rs:174
 msgid "Save"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:137 clients/desktop/src/popover.rs:200
+#: clients/desktop/src/category_menu.rs:145 clients/desktop/src/popover.rs:200
 msgid "Create Thread"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:137 clients/desktop/src/category_menu.rs:138
+#: clients/desktop/src/category_menu.rs:145 clients/desktop/src/category_menu.rs:146
 msgid "Thread name"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:138
+#: clients/desktop/src/category_menu.rs:146
 msgid "Rename Thread"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:139
+#: clients/desktop/src/category_menu.rs:147
 msgid "Describe It"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:139
+#: clients/desktop/src/category_menu.rs:147
 msgid "Description (alt text)"
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:93
+#: clients/desktop/src/channel_perms.rs:99
 msgid "A role"
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:96 clients/desktop/src/forum.rs:240
+#: clients/desktop/src/channel_perms.rs:102 clients/desktop/src/forum.rs:240
 #: clients/desktop/src/forward_ui.rs:126 clients/desktop/src/friends_ui.rs:153
 #: clients/desktop/src/home_page.rs:91 clients/desktop/src/inbox.rs:88 clients/desktop/src/inbox.rs:116
 #: clients/desktop/src/inbox.rs:121 clients/desktop/src/lists_view.rs:81
@@ -437,77 +441,81 @@ msgstr ""
 msgid "Someone"
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:135
+#: clients/desktop/src/channel_perms.rs:141
 msgid "Private channel"
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:136
+#: clients/desktop/src/channel_perms.rs:142
 msgid ""
 "Only the roles and people allowed to view a private channel are in it, and only they hold its "
 "keys."
 msgstr ""
 
-#: clients/desktop/src/channel_perms.rs:141
+#: clients/desktop/src/channel_perms.rs:147
 msgid "Roles and people"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:67
+#: clients/desktop/src/channel_settings.rs:69
 msgid "What's being talked about now"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:68
+#: clients/desktop/src/channel_settings.rs:70
 msgid "What this channel is for"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/message_dialogs.rs:130
+#: clients/desktop/src/channel_settings.rs:148 clients/desktop/src/message_dialogs.rs:130
 #: clients/desktop/src/settings_profile.rs:91 clients/desktop/src/settings_server.rs:71
 #: clients/desktop/src/status_dialog.rs:174
 msgid "Saving…"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/settings_profile.rs:91
+#: clients/desktop/src/channel_settings.rs:148 clients/desktop/src/settings_profile.rs:91
 #: clients/desktop/src/settings_server.rs:71
 msgid "Save changes"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:129 clients/desktop/src/channel_settings.rs:135
+#: clients/desktop/src/channel_settings.rs:150 clients/desktop/src/channel_settings.rs:156
 msgid "Channel name"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:137
+#: clients/desktop/src/channel_settings.rs:158
 msgid "Only its owner or an admin can rename it."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:147 clients/desktop/src/thread.rs:136
+#: clients/desktop/src/channel_settings.rs:168 clients/desktop/src/thread.rs:136
 msgid "Archive"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:150
+#: clients/desktop/src/channel_settings.rs:171
 msgid "Archiving hides the channel from everyone's sidebar and stops new messages. Its history stays."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:156
+#: clients/desktop/src/channel_settings.rs:177
 msgid "Archive channel"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:168
+#: clients/desktop/src/channel_settings.rs:189
 msgid "Topic"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:169 clients/desktop/src/events_ui.rs:250
+#: clients/desktop/src/channel_settings.rs:190 clients/desktop/src/events_ui.rs:250
 msgid "Description"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:197
+#: clients/desktop/src/channel_settings.rs:219
+msgid "Category settings"
+msgstr ""
+
+#: clients/desktop/src/channel_settings.rs:220
 msgid "Channel settings"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:198 clients/desktop/src/channel_settings.rs:202
+#: clients/desktop/src/channel_settings.rs:224 clients/desktop/src/channel_settings.rs:229
 #: clients/desktop/src/settings.rs:62
 msgid "Overview"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:199 clients/desktop/src/channel_settings.rs:201
+#: clients/desktop/src/channel_settings.rs:226 clients/desktop/src/channel_settings.rs:228
 #: clients/desktop/src/settings_roles.rs:194
 msgid "Permissions"
 msgstr ""

@@ -260,7 +260,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   conversation (`perms.rs`); names take their highest role's color. A
   channel's settings > Permissions (`channel_perms.rs`) makes it private or
   not and sets, for each role or person, every permission to allow, deny or
-  their roles'.
+  their roles'. A category's menu has Category Permissions, the same editor
+  for what its channels take first.
 - For an admin, Server admin opens the admin console in the browser, already
   signed in (`POST /api/v1/admin/session`).
 - Trusting keys (docs/ENCRYPTION.md#trusting-keys): flaq-core's `trust`

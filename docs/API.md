@@ -265,7 +265,7 @@ can't. `:shortcode:` emoji are drawn by the app. Up to 40,000 characters.
 | `GET /api/v1/conversations/<id>/files` | `{messages, more}`: the messages with files, newest first, `?before=<id>` |
 | `GET /api/v1/conversations/<id>/threads` | `{messages}`: the thread roots, the most recently active first; `?archived=1` for the archived; a forum's posts |
 | `PUT /api/v1/conversations/<id>/tags` | `{tags: [{id?, name, emoji}]}` (the owner or an admin): a forum's tags in order; one without an id is new |
-| `GET /api/v1/layout` | `{categories: [{id, name, position}], channels: [{id, category_id, position}]}`: the channels you may see |
+| `GET /api/v1/layout` | `{categories: [{id, name, position, overwrites}], channels: [{id, category_id, position}]}`: the channels you may see |
 | `PUT /api/v1/layout` | `{categories: [{id, channel_ids}], uncategorized: [ids]}` (admins): the categories in this order, each with its channels in order |
 | `POST /api/v1/categories` | `{name}` (admins) → 201 `{category}`, last |
 | `PATCH`, `DELETE /api/v1/categories/<id>` | `{name}` (admins); deleting leaves its channels outside any category |

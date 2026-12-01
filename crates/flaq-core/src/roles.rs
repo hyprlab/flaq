@@ -107,6 +107,12 @@ pub async fn give(client: &Client, user_id: i64, ids: &[i64]) -> ApiResult<()> {
     client.act(Method::PUT, &format!("/api/v1/users/{user_id}/roles"), Some(&json!({"role_ids": ids}))).await
 }
 
+/// A category's overwrites, all of them; its channels take them first.
+pub async fn set_category_overwrites(client: &Client, category_id: i64, overwrites: &[Overwrite]) -> ApiResult<()> {
+    let body = json!({"overwrites": overwrites});
+    client.act(Method::PUT, &format!("/api/v1/categories/{category_id}/overwrites"), Some(&body)).await
+}
+
 /// A channel's overwrites, all of them.
 pub async fn set_overwrites(client: &Client, conv_id: i64, overwrites: &[Overwrite]) -> ApiResult<()> {
     let body = json!({"overwrites": overwrites});

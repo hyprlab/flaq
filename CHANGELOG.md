@@ -94,6 +94,7 @@ version. The format follows
 - Bots: made in Server settings > Integrations, members with their own keys, so encryption holds for them; their slash commands in the composer, embeds, buttons and replies only you can see. A Python library and an example bot are in `bots/` (docs/BOTS.md)
 - Incoming webhooks for a channel, taking Discord's or Slack's payload; their messages are marked as not end-to-end encrypted
 - Desktop app: sound files and voice messages play in the conversation, with a waveform to follow and jump along; videos open in your video player
+- Desktop app: Category Permissions, from a category's menu, set what each role or person may do in all its channels
 
 ### Changed
 

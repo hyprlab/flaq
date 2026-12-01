@@ -155,6 +155,8 @@ pub struct Category {
     pub id: i64,
     pub name: String,
     pub position: i64,
+    /// What it allows and denies roles and people, for its channels.
+    pub overwrites: Vec<Overwrite>,
 }
 
 impl User {

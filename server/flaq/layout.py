@@ -19,7 +19,16 @@ MAX_CATEGORIES = 100
 
 
 def category_json(c: Category) -> dict:
-    return {"id": c.id, "name": c.name, "position": c.position}
+    from .models import Overwrite
+    from .serialize import overwrite_json
+
+    rows = Overwrite.query.filter_by(category_id=c.id)
+    return {
+        "id": c.id,
+        "name": c.name,
+        "position": c.position,
+        "overwrites": [overwrite_json(o) for o in rows],
+    }
 
 
 def categories_json() -> list[dict]:

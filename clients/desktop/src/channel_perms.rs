@@ -51,9 +51,15 @@ impl ChannelSettings {
         if o.allow != 0 || o.deny != 0 {
             self.overwrites.push(o);
         }
-        let (client, id, all) = (self.client.clone(), self.conv.id, self.overwrites.clone());
+        let (client, id, all, category) = (self.client.clone(), self.conv.id, self.overwrites.clone(), self.category);
         cx.spawn(async move |this, cx| {
-            let done = io(async move { roles::set_overwrites(&client, id, &all).await }).await;
+            let done = io(async move {
+                match category {
+                    Some(c) => roles::set_category_overwrites(&client, c, &all).await,
+                    None => roles::set_overwrites(&client, id, &all).await,
+                }
+            })
+            .await;
             let _ = this.update(cx, |this, cx| {
                 if let Err(err) = done {
                     this.error = Some(err.message);

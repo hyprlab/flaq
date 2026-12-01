@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 12:45+0000\n"
+"POT-Creation-Date: 2026-12-01 13:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -282,7 +282,7 @@ msgstr ""
 msgid "That is not a kind of channel."
 msgstr ""
 
-#: server/flaq/channels.py:69 server/flaq/layout.py:62 server/flaq/roles.py:234
+#: server/flaq/channels.py:69 server/flaq/layout.py:66 server/flaq/roles.py:234
 msgid "That category does not exist."
 msgstr ""
 
@@ -907,29 +907,29 @@ msgstr ""
 msgid "Say which epoch this is."
 msgstr ""
 
-#: server/flaq/layout.py:42
+#: server/flaq/layout.py:46
 msgid "You need Manage Channels to arrange the channels."
 msgstr ""
 
-#: server/flaq/layout.py:55
+#: server/flaq/layout.py:59
 msgid "Give the category a name of up to 100 characters."
 msgstr ""
 
-#: server/flaq/layout.py:78
+#: server/flaq/layout.py:82
 #, python-format
 msgid "A server has at most %(n)d categories."
 msgstr ""
 
-#: server/flaq/layout.py:110
+#: server/flaq/layout.py:114
 #, python-format
 msgid "Send the %(what)s as a list of ids."
 msgstr ""
 
-#: server/flaq/layout.py:124
+#: server/flaq/layout.py:128
 msgid "Send the categories as a list."
 msgstr ""
 
-#: server/flaq/layout.py:134
+#: server/flaq/layout.py:138
 msgid "That channel does not exist."
 msgstr ""
 
