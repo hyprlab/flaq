@@ -25,7 +25,7 @@ async fn main() {
     let channels: HashMap<_, _> =
         boot.conversations.iter().filter(|c| c.is_channel()).map(|c| (c.name.clone(), c.id)).collect();
     let names = Names { handles: &handles, channels: &channels };
-    let out = Outgoing { text: "Hello from the *desktop* app, @bob".into(), files: Vec::new() };
+    let out = Outgoing { text: "Hello from the *desktop* app, @bob".into(), ..Outgoing::default() };
     let sent = send(&session.client, &session.keyring, general.id, &out, &names, Place::default(), "smoke-1")
         .await
         .expect("sends");

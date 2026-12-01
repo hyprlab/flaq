@@ -111,7 +111,10 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   Alt+Down, the conversation above or below, with Shift the next unread;
   Ctrl+/, the sheet of shortcuts.
 - The composer's emoji button opens the picker and puts the emoji at the
-  cursor.
+  cursor; its formatting buttons wrap the selection in Discord's marks. As
+  you type it suggests (`composer_suggest.rs`, `autocomplete.rs`) people,
+  roles, @everyone and @here after `@`, channels after `#` and emoji after
+  `:`; a role named in a message mentions everyone holding it.
 - Search (the conversation bar's magnifier, `views.rs` and `lists_view.rs`):
   each word sent as its hashes under every key this app holds
   (flaq-core's `conversation::search` and `search::parse_query`), with

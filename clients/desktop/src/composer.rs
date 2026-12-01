@@ -12,7 +12,7 @@ use gpui_kit::{Context, Entity, EventEmitter, Focusable, Subscription, Window, d
 
 use crate::composer_files::Upload;
 use crate::palette::palette;
-use crate::ui::{clickable, icon, unbuilt};
+use crate::ui::{clickable, icon};
 
 /// What the person asked to send, and whether a thread's reply also goes
 /// to the conversation.
@@ -32,7 +32,12 @@ pub struct EditLast;
 
 pub struct Composer {
     pub client: Client,
-    input: Entity<TextareaState>,
+    pub(crate) input: Entity<TextareaState>,
+    /// What the word at the cursor could become (composer_suggest.rs), the
+    /// one chosen, and where that word starts and its kind.
+    pub(crate) suggestions: Vec<crate::composer_suggest::Suggestion>,
+    pub(crate) picked: usize,
+    pub(crate) word: Option<(usize, char)>,
     pending_placeholder: Option<String>,
     /// In a thread: whether "Also send to the conversation" is ticked.
     broadcast: Option<bool>,
@@ -47,6 +52,7 @@ impl EventEmitter<Submit> for Composer {}
 impl EventEmitter<PickEmoji> for Composer {}
 impl EventEmitter<Typed> for Composer {}
 impl EventEmitter<Refused> for Composer {}
+impl EventEmitter<crate::composer_suggest::Suggest> for Composer {}
 impl EventEmitter<EditLast> for Composer {}
 
 impl Composer {
@@ -54,10 +60,26 @@ impl Composer {
         let input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(1, 12).submit_on_enter(true));
         let sub = cx.subscribe_in(&input, window, |this, _, ev: &InputEvent, window, cx| match ev {
             InputEvent::PressEnter { shift: false, .. } => this.submit(window, cx),
-            InputEvent::Change if !this.input.read(cx).value().is_empty() => cx.emit(Typed),
+            InputEvent::Change => {
+                if !this.input.read(cx).value().is_empty() {
+                    cx.emit(Typed);
+                }
+                this.look_for_word(cx);
+            }
             _ => {}
         });
-        Self { client, input, pending_placeholder: None, broadcast: None, tray: Vec::new(), blocked: None, _sub: sub }
+        Self {
+            client,
+            input,
+            suggestions: Vec::new(),
+            picked: 0,
+            word: None,
+            pending_placeholder: None,
+            broadcast: None,
+            tray: Vec::new(),
+            blocked: None,
+            _sub: sub,
+        }
     }
 
     /// A thread's composer, with "Also send to the conversation".
@@ -80,6 +102,9 @@ impl Composer {
     }
 
     fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.suggestions.is_empty() {
+            return self.accept(self.picked, window, cx);
+        }
         if let Some(why) = self.blocked.clone() {
             cx.emit(Refused(why));
             return;
@@ -96,7 +121,7 @@ impl Composer {
         if self.broadcast.is_some() {
             self.broadcast = Some(false);
         }
-        cx.emit(Submit(Outgoing { text, files }, broadcast));
+        cx.emit(Submit(Outgoing { text, files, mentions: Vec::new() }, broadcast));
     }
 
     /// Puts an emoji, or any text, where the cursor is.
@@ -111,7 +136,9 @@ impl Composer {
     /// attached, where text pasted goes into the box as usual.
     fn key(&mut self, ev: &gpui_kit::KeyDownEvent, cx: &mut Context<Self>) {
         let k = &ev.keystroke;
-        if k.key == "up" && k.modifiers.number_of_modifiers() == 0 && self.text(cx).is_empty() {
+        if self.suggestion_key(ev, cx) {
+            cx.stop_propagation();
+        } else if k.key == "up" && k.modifiers.number_of_modifiers() == 0 && self.text(cx).is_empty() {
             cx.emit(EditLast);
             cx.stop_propagation();
         } else if k.key == "v" && k.modifiers.secondary(cx) && !k.modifiers.shift {
@@ -143,7 +170,15 @@ impl Composer {
     }
 }
 
-const FORMAT: [&str; 6] = ["bold", "italic", "strike", "code", "codeblock", "list"];
+/// The formatting buttons: icon, and the marks they put around the selection.
+const FORMAT: [(&str, &str, &str); 6] = [
+    ("bold", "**", "**"),
+    ("italic", "*", "*"),
+    ("strike", "~~", "~~"),
+    ("code", "`", "`"),
+    ("codeblock", "```\n", "\n```"),
+    ("list", "- ", ""),
+];
 
 fn tool(
     p: &crate::palette::Palette,
@@ -180,16 +215,12 @@ impl Render for Composer {
             .px(px(6.))
             .pt(px(4.))
             .pb(px(6.))
-            .child(
-                div()
-                    .flex()
-                    .gap(px(1.))
-                    .pr(px(6.))
-                    .mr(px(4.))
-                    .border_r_1()
-                    .border_color(p.line)
-                    .children(FORMAT.map(|n| tool(&p, unbuilt(div().id(n)), n))),
-            )
+            .child(div().flex().gap(px(1.)).pr(px(6.)).mr(px(4.)).border_r_1().border_color(p.line).children(
+                FORMAT.map(|(n, open, close)| {
+                    tool(&p, clickable(div().id(n), p.hover), n)
+                        .on_click(cx.listener(move |this, _, window, cx| this.wrap(open, close, window, cx)))
+                }),
+            ))
             .child(
                 div()
                     .flex()
@@ -233,9 +264,12 @@ impl Render for Composer {
                 )
                 .child(tr!("Also send to the conversation"))
         });
+        let suggestions = self.render_suggestions(&p, cx);
         div()
+            .relative()
             .flex()
             .flex_col()
+            .children(suggestions)
             .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, _, cx| this.key(ev, cx)))
             .rounded(px(14.))
             .border_1()

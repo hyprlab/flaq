@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-11-30 23:54+0000\n"
+"POT-Creation-Date: 2026-12-01 00:05+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -168,6 +168,22 @@ msgstr ""
 msgid "For every server"
 msgstr ""
 
+#: clients/desktop/src/autocomplete.rs:56
+msgid "Role"
+msgstr ""
+
+#: clients/desktop/src/autocomplete.rs:64
+msgid "Everyone in this channel"
+msgstr ""
+
+#: clients/desktop/src/autocomplete.rs:64
+msgid "Everyone here and online"
+msgstr ""
+
+#: clients/desktop/src/autocomplete.rs:100 clients/desktop/src/settings_view.rs:35
+msgid "This server"
+msgstr ""
+
 #: clients/desktop/src/categories.rs:143 clients/desktop/src/views.rs:38
 msgid "Channels"
 msgstr ""
@@ -266,7 +282,7 @@ msgstr ""
 msgid "Only its owner or an admin can rename it."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:147 clients/desktop/src/thread.rs:131
+#: clients/desktop/src/channel_settings.rs:147 clients/desktop/src/thread.rs:132
 msgid "Archive"
 msgstr ""
 
@@ -300,7 +316,7 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: clients/desktop/src/composer.rs:234
+#: clients/desktop/src/composer.rs:265
 msgid "Also send to the conversation"
 msgstr ""
 
@@ -369,15 +385,15 @@ msgstr ""
 msgid "Mute Conversation"
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:107
+#: clients/desktop/src/emoji_picker.rs:119
 msgid "Search emoji"
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:179
+#: clients/desktop/src/emoji_picker.rs:191
 msgid "No emoji match that."
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:189 clients/desktop/src/settings.rs:53
+#: clients/desktop/src/emoji_picker.rs:201 clients/desktop/src/settings.rs:53
 msgid "Emoji"
 msgstr ""
 
@@ -568,7 +584,7 @@ msgstr ""
 msgid "{name} reacted"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:116
+#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:117
 #: clients/desktop/src/threads_ui.rs:167 clients/desktop/src/threads_ui.rs:208
 msgid "Thread"
 msgstr ""
@@ -685,7 +701,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:336
+#: clients/desktop/src/workspace.rs:343
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -1376,10 +1392,6 @@ msgstr ""
 msgid "Your account"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:35
-msgid "This server"
-msgstr ""
-
 #: clients/desktop/src/settings_view.rs:52
 msgid "Change picture"
 msgstr ""
@@ -1817,19 +1829,19 @@ msgstr ""
 msgid "Reply…"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:123
+#: clients/desktop/src/thread.rs:124
 msgid "Name the thread"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:131
+#: clients/desktop/src/thread.rs:132
 msgid "Unarchive"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:147
+#: clients/desktop/src/thread.rs:148
 msgid "Following"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:147
+#: clients/desktop/src/thread.rs:148
 msgid "Follow"
 msgstr ""
 
@@ -2148,20 +2160,20 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:146
+#: clients/desktop/src/workspace.rs:153
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:361
+#: clients/desktop/src/workspace.rs:368
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:363
+#: clients/desktop/src/workspace.rs:370
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:365
+#: clients/desktop/src/workspace.rs:372
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""

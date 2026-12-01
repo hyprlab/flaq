@@ -138,6 +138,13 @@ impl Workspace {
             this.edit_last(window, cx);
         });
         edit_last.detach();
+        let suggest = [&composer, &thread_composer].map(|c| {
+            cx.subscribe(c, |this: &mut Self, c, ev: &crate::composer_suggest::Suggest, cx| {
+                let list = ev.0.as_ref().map(|(kind, q)| this.suggestions(*kind, q)).unwrap_or_default();
+                c.update(cx, |c, cx| c.set_suggestions(list, cx));
+            })
+        });
+        suggest.into_iter().for_each(Subscription::detach);
         let refused = cx.subscribe(&composer, |this: &mut Self, _, ev: &Refused, cx| {
             this.error = Some(ev.0.clone());
             cx.notify();

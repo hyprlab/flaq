@@ -90,7 +90,8 @@ impl Workspace {
         self.send_to(conv_id, out, Place { thread: Some(root), broadcast, ..Place::default() }, cx);
     }
 
-    pub fn send_to(&mut self, conv_id: i64, out: Outgoing, place: Place, cx: &mut Context<Self>) {
+    pub fn send_to(&mut self, conv_id: i64, mut out: Outgoing, place: Place, cx: &mut Context<Self>) {
+        self.role_mentions(&mut out);
         let (handles, channels) = self.name_maps();
         let (client, keyring) = (self.client.clone(), self.keyring.clone());
         cx.spawn(async move |this, cx| {

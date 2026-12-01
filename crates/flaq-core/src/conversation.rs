@@ -90,6 +90,8 @@ pub struct Place {
 pub struct Outgoing {
     pub text: String,
     pub files: Vec<FileEntry>,
+    /// People it mentions beyond those its text names: a role's holders.
+    pub mentions: Vec<i64>,
 }
 
 /// The rules new messages' text follows: Discord's (markdown.rs).
@@ -136,6 +138,13 @@ async fn post_once(
     body["thread_id"] = json!(place.thread);
     body["broadcast"] = json!(place.broadcast && place.thread.is_some());
     body["reply_to"] = json!(place.reply_to);
+    if let Some(list) = body["mentions"].as_array_mut() {
+        for id in &out.mentions {
+            if !list.iter().any(|m| m.as_i64() == Some(*id)) {
+                list.push(json!(id));
+            }
+        }
+    }
     if let (Some(author), Some(list)) = (place.ping, body["mentions"].as_array_mut())
         && !list.iter().any(|m| m.as_i64() == Some(author))
     {
@@ -157,7 +166,7 @@ pub async fn send(
     place: Place,
     local_id: &str,
 ) -> ApiResult<Message> {
-    let out = Outgoing { text: normalize(&typed.text, names), files: typed.files.clone() };
+    let out = Outgoing { text: normalize(&typed.text, names), ..typed.clone() };
     match post_once(client, keyring, conv_id, &out, place, local_id).await {
         Err(err) if err.is(409) => {
             keyring.forget_epoch(conv_id);

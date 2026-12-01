@@ -60,6 +60,18 @@ static SHORTCODES: LazyLock<HashMap<&'static str, &'static str>> = LazyLock::new
     DATA.groups.iter().flat_map(|g| &g.2).flat_map(|i| i.2.iter().map(|c| (c.as_str(), i.0.as_str()))).collect()
 });
 
+/// The standard emoji whose shortcodes start with `q`, then those that have
+/// it elsewhere: (shortcode, emoji), for the composer's suggestions.
+pub fn shortcodes_matching(q: &str) -> Vec<(&'static str, &'static str)> {
+    let all = DATA.groups.iter().flat_map(|g| &g.2).flat_map(|i| i.2.iter().map(move |c| (c.as_str(), i.0.as_str())));
+    let (mut first, mut then): (Vec<_>, Vec<_>) =
+        all.filter(|(c, _)| c.contains(q)).partition(|(c, _)| c.starts_with(q));
+    first.sort_by_key(|(c, _)| c.len());
+    first.append(&mut then);
+    first.truncate(20);
+    first
+}
+
 /// The standard emoji a shortcode names (`smile` → 😄), if any.
 pub fn standard(code: &str) -> Option<&'static str> {
     SHORTCODES.get(code).copied()
