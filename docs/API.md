@@ -173,6 +173,7 @@ screen:
 | `commands` | The slash commands, for autocomplete |
 | `limits` | `{"upload_mb": 1024}` |
 | `features` | `{"gifs": true}` when the server offers [GIF search](#gifs) |
+| `stickers` | The server's [stickers](#stickers) |
 | `server` | The server's own name, icon and id: `{name, icon_url, id, registration}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console, or by an admin's app with `POST /admin/server/name` `{name}` and `POST`/`DELETE /admin/server/icon` (multipart `file`) |
 
 Then open the socket ([Events](#events)). After a reconnect, fetch
@@ -419,6 +420,18 @@ carries the `roles` and your server `permissions`.
 | `POST /api/v1/emoji` | multipart `name` and `image` |
 | `DELETE /api/v1/emoji/<name>` | Who added it, or an admin |
 
+## Stickers
+
+| Route | |
+| --- | --- |
+| `GET /api/v1/stickers` | `{stickers: [{id, name, url, user_id}]}`, also in the bootstrap as `stickers` |
+| `POST /api/v1/stickers` | multipart `name` (2 to 30 characters) and `image`, kept as WebP up to 320 pixels, animated ones animated → 201 `{sticker}` |
+| `DELETE /api/v1/stickers/<id>` | Who added it, or Manage Emoji |
+| `GET /stickers/<id>` | The picture |
+
+A change reaches everyone as `stickers.changed`. A sticker message seals
+which sticker it sends ([ENCRYPTION.md](ENCRYPTION.md#messages)).
+
 ## GIFs
 
 Through KLIPY, once an admin saves a KLIPY API key (console Settings, or
@@ -466,6 +479,7 @@ a ping of your own or ignore it.
 | `presence` | `user_id`, `presence` (`active` or `away`) |
 | `user.updated` | `user` |
 | `emoji.changed` | Custom emoji were added or removed: fetch them again |
+| `stickers.changed` | Stickers were added or removed: fetch them again |
 | `server.updated` | `server`: the server's new name or icon |
 | `roles.changed` | Roles were made, changed, reordered or removed: fetch `GET /api/v1/roles` |
 | `layout.changed` | Categories or the order of channels changed: fetch `GET /api/v1/layout` |

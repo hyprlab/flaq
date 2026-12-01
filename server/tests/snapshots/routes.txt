@@ -142,3 +142,7 @@
 /admin/gifs POST gifs.save_key
 /api/v1/gifs GET gifs.search
 /api/v1/gifs/media GET gifs.media
+/api/v1/stickers GET stickers.listing
+/api/v1/stickers POST stickers.create
+/api/v1/stickers/<int:sticker_id> DELETE stickers.delete
+/stickers/<int:sticker_id> GET stickers.image

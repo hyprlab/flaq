@@ -282,6 +282,17 @@ pub struct Presence {
     pub active: Vec<i64>,
 }
 
+/// A sticker, sent on its own (docs/API.md#stickers).
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Sticker {
+    pub id: i64,
+    pub name: String,
+    /// The picture, a path on the server.
+    pub url: String,
+    pub user_id: Option<i64>,
+}
+
 /// A custom emoji, `:name:` in text and reactions (docs/API.md#custom-emoji).
 #[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(default)]
@@ -305,6 +316,7 @@ pub struct Bootstrap {
     pub thread_unreads: HashMap<String, i64>,
     pub limits: Value,
     pub custom_emoji: Vec<CustomEmoji>,
+    pub stickers: Vec<Sticker>,
     pub categories: Vec<Category>,
     pub roles: Vec<Role>,
     /// Your permissions on the server; none from a server older than roles.

@@ -177,11 +177,16 @@ pub async fn custom_emoji(client: &Client) -> ApiResult<Vec<crate::models::Custo
     Ok(client.get::<Listing>("/api/v1/emoji").await?.emoji)
 }
 
-/// Adds a custom emoji from an image file's bytes; the server scales it.
-pub async fn add_emoji(client: &Client, name: &str, image: Vec<u8>) -> ApiResult<()> {
-    let part = reqwest::multipart::Part::bytes(image).file_name("emoji");
+/// Adds a named picture, a custom emoji or a sticker, from an image file's
+/// bytes; the server scales it.
+pub(crate) async fn add_named(client: &Client, path: &str, name: &str, image: Vec<u8>) -> ApiResult<()> {
+    let part = reqwest::multipart::Part::bytes(image).file_name("image");
     let form = reqwest::multipart::Form::new().text("name", name.to_owned()).part("image", part);
-    client.upload::<serde_json::Value>("/api/v1/emoji", form).await.map(|_| ())
+    client.upload::<serde_json::Value>(path, form).await.map(|_| ())
+}
+
+pub async fn add_emoji(client: &Client, name: &str, image: Vec<u8>) -> ApiResult<()> {
+    add_named(client, "/api/v1/emoji", name, image).await
 }
 
 pub async fn remove_emoji(client: &Client, name: &str) -> ApiResult<()> {

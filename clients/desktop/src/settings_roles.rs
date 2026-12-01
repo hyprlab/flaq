@@ -49,7 +49,7 @@ fn about(name: &str) -> (String, String) {
         "manage_roles" => {
             (tr!("Manage Roles"), tr!("Make and give roles below their own, and set channels' permissions."))
         }
-        "manage_emoji" => (tr!("Manage Emoji"), tr!("Remove anyone's custom emoji.")),
+        "manage_emoji" => (tr!("Manage Emoji and Stickers"), tr!("Remove anyone's custom emoji and stickers.")),
         "manage_nicknames" => (tr!("Manage Nicknames"), tr!("Change other people's nicknames.")),
         "change_nickname" => (tr!("Change Nickname"), tr!("Change their own nickname.")),
         "create_invite" => (tr!("Create Invite"), tr!("Invite people to the server.")),

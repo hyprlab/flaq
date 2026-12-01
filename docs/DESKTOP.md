@@ -65,6 +65,9 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   message alone, with Remove preview for the author. Unlike Discord, the
   message waits for its previews before it goes, and removing one marks
   the message edited.
+- Stickers (`sticker_picker.rs`, `settings_pictures.rs`, flaq-core's
+  `stickers`): Server settings > Stickers adds and removes them as Emoji
+  does emoji; the composer's sticker button sends one, drawn at 160 pixels.
 - GIFs (`gif_picker.rs`, flaq-core's `gifs`): the composer's GIF button,
   when the server has a KLIPY key, opens trending GIFs and results as you
   type, all through the server; a click uploads the GIF sealed and sends it.

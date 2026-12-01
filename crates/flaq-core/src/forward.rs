@@ -29,7 +29,7 @@ async fn copy(client: &Client, f: &FileEntry) -> ApiResult<FileEntry> {
 
 /// The message `m`, which says `body`, ready to send elsewhere.
 pub async fn outgoing(client: &Client, m: &Message, body: &Body) -> ApiResult<Outgoing> {
-    let Body::Text { text, files, fmt, embeds, poll: None, .. } = body else {
+    let Body::Text { text, files, fmt, embeds, sticker, poll: None, .. } = body else {
         return Err(ApiError::new(tr!("This message can't be forwarded.")));
     };
     let mut copies = Vec::with_capacity(files.len());
@@ -49,6 +49,7 @@ pub async fn outgoing(client: &Client, m: &Message, body: &Body) -> ApiResult<Ou
         embeds: previews,
         forward: Some(from),
         fmt: Some(*fmt),
+        sticker: sticker.clone(),
         ..Outgoing::default()
     })
 }

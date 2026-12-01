@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 01:47+0000\n"
+"POT-Creation-Date: 2026-12-01 01:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -39,7 +39,8 @@ msgid "Could not open {server}: {err}"
 msgstr ""
 
 #: clients/desktop/src/app_connects.rs:21 clients/desktop/src/settings_emoji.rs:100
-#: clients/desktop/src/settings_roles.rs:313 clients/desktop/src/settings_view.rs:57
+#: clients/desktop/src/settings_pictures.rs:188 clients/desktop/src/settings_roles.rs:313
+#: clients/desktop/src/settings_view.rs:58
 msgid "Remove"
 msgstr ""
 
@@ -132,7 +133,7 @@ msgid "Server admin"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:154 clients/desktop/src/app_settings.rs:181
-#: clients/desktop/src/settings_view.rs:243
+#: clients/desktop/src/settings_view.rs:244
 msgid "Sign out"
 msgstr ""
 
@@ -258,8 +259,8 @@ msgstr ""
 
 #: clients/desktop/src/channel_perms.rs:96 clients/desktop/src/forum.rs:240
 #: clients/desktop/src/forward_ui.rs:126 clients/desktop/src/lists_view.rs:81
-#: clients/desktop/src/lists_view.rs:93 clients/desktop/src/messages.rs:100
-#: clients/desktop/src/messages.rs:168 clients/desktop/src/notifications.rs:64
+#: clients/desktop/src/lists_view.rs:93 clients/desktop/src/messages.rs:101
+#: clients/desktop/src/messages.rs:169 clients/desktop/src/notifications.rs:64
 #: clients/desktop/src/popover.rs:259
 msgid "Someone"
 msgstr ""
@@ -287,13 +288,13 @@ msgid "What this channel is for"
 msgstr ""
 
 #: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/message_dialogs.rs:130
-#: clients/desktop/src/settings_server.rs:71 clients/desktop/src/settings_view.rs:42
+#: clients/desktop/src/settings_server.rs:71 clients/desktop/src/settings_view.rs:43
 #: clients/desktop/src/status_dialog.rs:174
 msgid "Saving…"
 msgstr ""
 
 #: clients/desktop/src/channel_settings.rs:127 clients/desktop/src/settings_server.rs:71
-#: clients/desktop/src/settings_view.rs:42
+#: clients/desktop/src/settings_view.rs:43
 msgid "Save changes"
 msgstr ""
 
@@ -330,7 +331,7 @@ msgid "Channel settings"
 msgstr ""
 
 #: clients/desktop/src/channel_settings.rs:198 clients/desktop/src/channel_settings.rs:202
-#: clients/desktop/src/settings.rs:51
+#: clients/desktop/src/settings.rs:52
 msgid "Overview"
 msgstr ""
 
@@ -339,7 +340,7 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: clients/desktop/src/composer.rs:293
+#: clients/desktop/src/composer.rs:301
 msgid "Also send to the conversation"
 msgstr ""
 
@@ -432,7 +433,7 @@ msgstr ""
 msgid "No emoji match that."
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:201 clients/desktop/src/settings.rs:53
+#: clients/desktop/src/emoji_picker.rs:201 clients/desktop/src/settings.rs:54
 msgid "Emoji"
 msgstr ""
 
@@ -507,8 +508,9 @@ msgstr ""
 
 #: clients/desktop/src/gif_picker.rs:121 clients/desktop/src/lists_view.rs:160
 #: clients/desktop/src/members.rs:302 clients/desktop/src/popover.rs:220
-#: clients/desktop/src/settings_emoji.rs:108 clients/desktop/src/settings_view.rs:254
-#: clients/desktop/src/threads_ui.rs:140 clients/desktop/src/views.rs:161
+#: clients/desktop/src/settings_emoji.rs:108 clients/desktop/src/settings_pictures.rs:197
+#: clients/desktop/src/settings_view.rs:255 clients/desktop/src/threads_ui.rs:140
+#: clients/desktop/src/views.rs:161
 msgid "Loading…"
 msgstr ""
 
@@ -780,7 +782,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:272 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:367
+#: clients/desktop/src/workspace.rs:375
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -840,23 +842,23 @@ msgstr ""
 msgid "Save {name} to Downloads"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:91
+#: clients/desktop/src/messages.rs:92
 msgid "This message will appear when another member's app is online to share its key."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:93
+#: clients/desktop/src/messages.rs:94
 msgid "This message could not be verified, so it is not shown."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:94
+#: clients/desktop/src/messages.rs:95
 msgid "This message was deleted."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:179
+#: clients/desktop/src/messages.rs:180
 msgid "(edited)"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:239
+#: clients/desktop/src/messages.rs:240
 #, python-brace-format
 msgid "{n} reply"
 msgid_plural "{n} replies"
@@ -953,6 +955,7 @@ msgid "Create channel"
 msgstr ""
 
 #: clients/desktop/src/new_channel.rs:156 clients/desktop/src/settings_emoji.rs:124
+#: clients/desktop/src/settings_pictures.rs:209
 msgid "Name"
 msgstr ""
 
@@ -1186,33 +1189,38 @@ msgstr ""
 msgid "Insert an emoji"
 msgstr ""
 
-#: clients/desktop/src/replies.rs:37
+#: clients/desktop/src/replies.rs:35 clients/desktop/src/sticker_picker.rs:73
+#, python-brace-format
+msgid "Sticker: {name}"
+msgstr ""
+
+#: clients/desktop/src/replies.rs:38
 msgid "Click to see the attachment"
 msgstr ""
 
-#: clients/desktop/src/replies.rs:39
+#: clients/desktop/src/replies.rs:40
 msgid "The original message was deleted."
 msgstr ""
 
 #. a mention of someone this app doesn't know, after an @.
-#: clients/desktop/src/replies.rs:48 clients/desktop/src/rich.rs:87
+#: clients/desktop/src/replies.rs:49 clients/desktop/src/rich.rs:87
 msgid "someone"
 msgstr ""
 
-#: clients/desktop/src/replies.rs:68
+#: clients/desktop/src/replies.rs:69
 msgid "On"
 msgstr ""
 
-#: clients/desktop/src/replies.rs:68
+#: clients/desktop/src/replies.rs:69
 msgid "Off"
 msgstr ""
 
-#: clients/desktop/src/replies.rs:85
+#: clients/desktop/src/replies.rs:86
 #, python-brace-format
 msgid "Replying to {name}"
 msgstr ""
 
-#: clients/desktop/src/replies.rs:110
+#: clients/desktop/src/replies.rs:111
 msgid "Click to see the original message"
 msgstr ""
 
@@ -1288,58 +1296,80 @@ msgstr ""
 msgid "via {connect}"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:47
+#: clients/desktop/src/settings.rs:48
 msgid "Profile"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:48
+#: clients/desktop/src/settings.rs:49
 msgid "Notifications"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:49 clients/desktop/src/settings_view.rs:76
+#: clients/desktop/src/settings.rs:50 clients/desktop/src/settings_view.rs:77
 msgid "Account"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:50
+#: clients/desktop/src/settings.rs:51
 msgid "Devices"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:52
+#: clients/desktop/src/settings.rs:53
 msgid "Roles"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:109
+#: clients/desktop/src/settings.rs:55 clients/desktop/src/sticker_picker.rs:60
+msgid "Stickers"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:114
 msgid "A few words about you"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:110
+#: clients/desktop/src/settings.rs:115
 msgid "party_parrot"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:254
+#: clients/desktop/src/settings.rs:116
+msgid "Big wave"
+msgstr ""
+
+#: clients/desktop/src/settings.rs:265
 msgid "Enter your current password."
 msgstr ""
 
-#: clients/desktop/src/settings.rs:271
+#: clients/desktop/src/settings.rs:282
 msgid "Password changed. Your other apps were signed out."
 msgstr ""
 
-#: clients/desktop/src/settings_emoji.rs:34
+#: clients/desktop/src/settings_emoji.rs:34 clients/desktop/src/settings_pictures.rs:68
 msgid "Give the emoji a name first."
 msgstr ""
 
-#: clients/desktop/src/settings_emoji.rs:109
+#: clients/desktop/src/settings_emoji.rs:109 clients/desktop/src/settings_pictures.rs:67
 msgid "No one has added an emoji here yet."
 msgstr ""
 
-#: clients/desktop/src/settings_emoji.rs:119
+#: clients/desktop/src/settings_emoji.rs:119 clients/desktop/src/settings_pictures.rs:64
 msgid ""
 "Anyone on this server can add an emoji for everyone here to use in messages and reactions as "
 ":name:. A PNG, JPEG, GIF or WebP; animated ones stay animated."
 msgstr ""
 
-#: clients/desktop/src/settings_emoji.rs:125
+#: clients/desktop/src/settings_emoji.rs:125 clients/desktop/src/settings_pictures.rs:210
 msgid "Choose image…"
+msgstr ""
+
+#: clients/desktop/src/settings_pictures.rs:71
+msgid ""
+"Anyone on this server can add a sticker for everyone here to send from the composer's sticker "
+"button. A PNG, JPEG, GIF or WebP, shown up to 320 pixels; animated ones stay animated."
+msgstr ""
+
+#: clients/desktop/src/settings_pictures.rs:74
+msgid "No one has added a sticker here yet."
+msgstr ""
+
+#: clients/desktop/src/settings_pictures.rs:75
+msgid "Give the sticker a name first."
 msgstr ""
 
 #: clients/desktop/src/settings_roles.rs:34
@@ -1455,11 +1485,11 @@ msgid "Make and give roles below their own, and set channels' permissions."
 msgstr ""
 
 #: clients/desktop/src/settings_roles.rs:52
-msgid "Manage Emoji"
+msgid "Manage Emoji and Stickers"
 msgstr ""
 
 #: clients/desktop/src/settings_roles.rs:52
-msgid "Remove anyone's custom emoji."
+msgid "Remove anyone's custom emoji and stickers."
 msgstr ""
 
 #: clients/desktop/src/settings_roles.rs:53
@@ -1608,127 +1638,127 @@ msgstr ""
 msgid "Your account"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:52
+#: clients/desktop/src/settings_view.rs:53
 msgid "Change picture"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:68 clients/desktop/src/sign_in_view.rs:122
+#: clients/desktop/src/settings_view.rs:69 clients/desktop/src/sign_in_view.rs:122
 msgid "Full name"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:69 clients/desktop/src/sign_in_view.rs:196
+#: clients/desktop/src/settings_view.rs:70 clients/desktop/src/sign_in_view.rs:196
 msgid "Username"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:70
+#: clients/desktop/src/settings_view.rs:71
 msgid "Title"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:76 clients/desktop/src/sign_in_view.rs:124
+#: clients/desktop/src/settings_view.rs:77 clients/desktop/src/sign_in_view.rs:124
 #: clients/desktop/src/sign_in_view.rs:128
 msgid "Email"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:98
+#: clients/desktop/src/settings_view.rs:99
 #, python-brace-format
 msgid "Your account lives at {home}, where you sign in."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:99
+#: clients/desktop/src/settings_view.rs:100
 msgid "You sign in with it. It cannot be changed here."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:116
+#: clients/desktop/src/settings_view.rs:117
 #, python-brace-format
 msgid "You sign in with {email}. Servers that take accounts from here let you join as this handle."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:126
+#: clients/desktop/src/settings_view.rs:127
 #, python-brace-format
 msgid "Your password is kept at your home, {home}. Change it there."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:129
+#: clients/desktop/src/settings_view.rs:130
 msgid "Changing…"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:129
+#: clients/desktop/src/settings_view.rs:130
 msgid "Change password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:139
+#: clients/desktop/src/settings_view.rs:140
 msgid ""
 "Your password unlocks your messages on every device, and never leaves this computer. Changing it "
 "signs your other apps out; they sign in again with the new one."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:142
+#: clients/desktop/src/settings_view.rs:143
 msgid "Current password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:143
+#: clients/desktop/src/settings_view.rs:144
 msgid "New password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:144
+#: clients/desktop/src/settings_view.rs:145
 msgid "New password again"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:156
+#: clients/desktop/src/settings_view.rs:157
 msgid "All new messages"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:156
+#: clients/desktop/src/settings_view.rs:157
 msgid "Every message in your conversations, as it arrives."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:159
+#: clients/desktop/src/settings_view.rs:160
 msgid "Mentions and direct messages"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:160
+#: clients/desktop/src/settings_view.rs:161
 msgid "When someone names you, calls on everyone, or writes to you directly."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:162
+#: clients/desktop/src/settings_view.rs:163
 msgid "Nothing"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:162
+#: clients/desktop/src/settings_view.rs:163
 msgid "No notifications from this server."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:204
+#: clients/desktop/src/settings_view.rs:205
 msgid "On this server, notify me about:"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:208
+#: clients/desktop/src/settings_view.rs:209
 msgid ""
 "A conversation's own setting, where one is set, wins over this. Pausing notifications from the "
 "menu under your name stops them all for a while."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:217
+#: clients/desktop/src/settings_view.rs:218
 #, python-brace-format
 msgid "Last used {when}"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:219
+#: clients/desktop/src/settings_view.rs:220
 #, python-brace-format
 msgid "Signed in {day}"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:231
+#: clients/desktop/src/settings_view.rs:232
 msgid "This app"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:260
+#: clients/desktop/src/settings_view.rs:261
 msgid ""
 "Your server is too old to say which of these is this app. Ask its admin to update it to sign them"
 " out here."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:270
+#: clients/desktop/src/settings_view.rs:271
 msgid "The apps signed in to your account. Signing one out removes its keys from it."
 msgstr ""
 
@@ -1983,6 +2013,10 @@ msgstr ""
 
 #: clients/desktop/src/status_dialog.rs:215
 msgid "Set a status"
+msgstr ""
+
+#: clients/desktop/src/sticker_picker.rs:56
+msgid "No stickers here yet. Anyone can add one in Server settings > Stickers."
 msgstr ""
 
 #: clients/desktop/src/switcher.rs:90
@@ -2364,20 +2398,20 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:170
+#: clients/desktop/src/workspace.rs:176
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:392
+#: clients/desktop/src/workspace.rs:400
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:394
+#: clients/desktop/src/workspace.rs:402
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:396
+#: clients/desktop/src/workspace.rs:404
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""

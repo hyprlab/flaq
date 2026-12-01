@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 01:48+0000\n"
+"POT-Creation-Date: 2026-12-01 01:59+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1088,6 +1088,27 @@ msgstr ""
 
 #: server/flaq/setup.py:119
 msgid "Anything that does not fit elsewhere."
+msgstr ""
+
+#: server/flaq/stickers.py:52
+msgid "Give the sticker a name of 2 to 30 characters."
+msgstr ""
+
+#: server/flaq/stickers.py:55
+msgid "Choose an image for the sticker."
+msgstr ""
+
+#: server/flaq/stickers.py:58
+#, python-format
+msgid "Sticker images are limited to %(mb)s MB."
+msgstr ""
+
+#: server/flaq/stickers.py:71
+msgid "That sticker does not exist."
+msgstr ""
+
+#: server/flaq/stickers.py:73
+msgid "Only the person who added this sticker, or an admin, can remove it."
 msgstr ""
 
 #: server/flaq/templating.py:84

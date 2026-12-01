@@ -33,6 +33,7 @@ pub enum Section {
     Overview,
     Roles,
     Emoji,
+    Stickers,
 }
 
 /// Yours on this server; then the server's own.
@@ -51,6 +52,7 @@ impl Section {
             Section::Overview => (tr_noop!("Overview"), "settings", true),
             Section::Roles => (tr_noop!("Roles"), "people", true),
             Section::Emoji => (tr_noop!("Emoji"), "emoji", true),
+            Section::Stickers => (tr_noop!("Stickers"), "sticker", true),
         }
     }
 }
@@ -74,8 +76,11 @@ pub struct Settings {
     pub title: Entity<InputState>,
     pub devices: Option<Vec<Device>>,
     /// Emoji: the server's own, once fetched, and the name for a new one.
-    pub emoji: Option<Vec<flaq_core::models::CustomEmoji>>,
+    pub emoji: Option<Vec<crate::settings_pictures::Named>>,
     pub emoji_name: Entity<InputState>,
+    /// Stickers: the same.
+    pub stickers: Option<Vec<crate::settings_pictures::Named>>,
+    pub sticker_name: Entity<InputState>,
     /// Overview (admins): the server's name.
     pub server_name: Entity<InputState>,
     /// Roles (Manage Roles): the server's roles once fetched, the one open,
@@ -103,11 +108,12 @@ impl Settings {
             let value = value.to_owned();
             cx.new(|cx| InputState::new(window, cx).placeholder(placeholder).default_value(value))
         };
-        let (name, handle, title, emoji_name, server_name, role_name) = (
+        let (name, handle, title, emoji_name, sticker_name, server_name, role_name) = (
             input(&me.name, String::new()),
             input(&me.handle, String::new()),
             input(&me.title, tr!("A few words about you")),
             input("", tr!("party_parrot")),
+            input("", tr!("Big wave")),
             input(&server_label, String::new()),
             input("", String::new()),
         );
@@ -126,6 +132,8 @@ impl Settings {
             devices: None,
             emoji: None,
             emoji_name,
+            stickers: None,
+            sticker_name,
             server_name,
             roles: None,
             role_open: None,
@@ -154,7 +162,10 @@ impl Settings {
             self.load_devices(cx);
         }
         if section == Section::Emoji {
-            self.load_emoji(cx);
+            self.load_pictures(crate::settings_pictures::Kind::Emoji, cx);
+        }
+        if section == Section::Stickers {
+            self.load_pictures(crate::settings_pictures::Kind::Sticker, cx);
         }
         if section == Section::Roles {
             self.load_roles(cx);

@@ -178,6 +178,19 @@ class CustomEmoji(db.Model):
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
 
 
+class Sticker(db.Model):
+    """A picture anyone can send on its own, as Discord's stickers."""
+
+    __tablename__ = "stickers"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(30), nullable=False)
+    image = db.Column(db.LargeBinary, nullable=False)
+    mime = db.Column(db.String(40), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
 class UserKey(db.Model):
     """Every identity a person has had, so what they signed before a reset
     still checks out after it (docs/ENCRYPTION.md)."""

@@ -34,6 +34,7 @@ pub mod safety;
 pub mod search;
 pub mod session;
 pub mod socket;
+pub mod stickers;
 pub mod system_line;
 pub mod threads;
 pub mod trust;

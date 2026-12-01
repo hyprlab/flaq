@@ -19,7 +19,7 @@ from .files import File
 from .invites import Invite
 from .messages import Mention, Message, PollVote, Reaction, SavedItem, SearchToken, ThreadFollow
 from .roles import MemberRole, Overwrite, Role
-from .users import HANDLE_RE, ApiToken, CustomEmoji, KnownHome, User, UserKey
+from .users import HANDLE_RE, ApiToken, CustomEmoji, KnownHome, Sticker, User, UserKey
 
 __all__ = [
     "CHANNEL_TYPES",
@@ -31,6 +31,7 @@ __all__ = [
     "Conversation",
     "ConversationKey",
     "CustomEmoji",
+    "Sticker",
     "File",
     "Invite",
     "KnownHome",

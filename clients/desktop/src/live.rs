@@ -85,6 +85,7 @@ impl Workspace {
             "reaction.added" | "reaction.removed" => self.on_reaction(e, e["type"] == "reaction.added"),
             "typing" => self.on_typing(e, cx),
             "emoji.changed" => self.reload_custom_emoji(cx),
+            "stickers.changed" => self.reload_stickers(cx),
             "layout.changed" => self.reload_layout(cx),
             "roles.changed" => self.reload_roles(cx),
             "server.updated" => {

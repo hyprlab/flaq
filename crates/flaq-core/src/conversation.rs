@@ -14,6 +14,7 @@ use crate::message::{Sender, open, seal};
 use crate::models::{Conversation, FileEntry, Message, MessagePage, ThreadPage};
 use crate::outgoing::{Names, mentions_of, normalize};
 use crate::search::index_tokens;
+use crate::stickers::StickerRef;
 
 /// What a message says, once this app has tried to open it.
 #[derive(Clone, Debug, PartialEq)]
@@ -31,6 +32,8 @@ pub enum Body {
         embeds: Vec<Embed>,
         /// Where it was forwarded from (forward.rs).
         forward: Option<Forward>,
+        /// The sticker it sends (stickers.rs).
+        sticker: Option<StickerRef>,
     },
     /// A system line: "joined", "renamed the channel to #x".
     System(String),
@@ -71,6 +74,7 @@ pub async fn open_body(keyring: &Keyring, m: &Message) -> Body {
             poll: serde_json::from_value(payload["poll"].clone()).ok(),
             embeds: serde_json::from_value(payload["embeds"].clone()).unwrap_or_default(),
             forward: serde_json::from_value(payload["forward"].clone()).ok(),
+            sticker: serde_json::from_value(payload["sticker"].clone()).ok(),
         },
         Err(_) => Body::Broken,
     }
@@ -123,6 +127,7 @@ pub struct Outgoing {
     /// written to, which it keeps; it mentions no one.
     pub forward: Option<Forward>,
     pub fmt: Option<u8>,
+    pub sticker: Option<StickerRef>,
 }
 
 /// A poll's words, sealed in its message.
@@ -158,11 +163,12 @@ pub(crate) struct Extras<'a> {
     pub poll: Option<&'a PollText>,
     pub embeds: &'a [Embed],
     pub forward: Option<&'a Forward>,
+    pub sticker: Option<&'a StickerRef>,
 }
 
 impl<'a> Extras<'a> {
     pub fn new(files: &'a [FileEntry], embeds: &'a [Embed]) -> Self {
-        Self { files, fmt: FMT, poll: None, embeds, forward: None }
+        Self { files, fmt: FMT, poll: None, embeds, forward: None, sticker: None }
     }
 }
 
@@ -188,6 +194,9 @@ pub(crate) async fn sealed(keyring: &Arc<Keyring>, conv_id: i64, text: &str, ext
     if let Some(forward) = extras.forward {
         payload["forward"] = json!(forward);
     }
+    if let Some(sticker) = extras.sticker {
+        payload["sticker"] = json!(sticker);
+    }
     let cipher = seal(&payload, &keys, conv_id, epoch, &me);
     let (mentions, mention_all) = mentions_of(text);
     Ok(json!({
@@ -211,6 +220,7 @@ async fn post_once(
         poll: out.poll.as_ref().map(|p| &p.text),
         fmt: out.fmt.unwrap_or(FMT),
         forward: out.forward.as_ref(),
+        sticker: out.sticker.as_ref(),
         ..Extras::new(&out.files, &out.embeds)
     };
     let mut body = sealed(keyring, conv_id, &out.text, extras).await?;

@@ -36,6 +36,7 @@ impl Settings {
             .when(self.me.is_admin, |d| d.child(self.nav(p, Section::Overview, cx)))
             .when(self.can_roles, |d| d.child(self.nav(p, Section::Roles, cx)))
             .child(self.nav(p, Section::Emoji, cx))
+            .child(self.nav(p, Section::Stickers, cx))
     }
 
     fn profile(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
@@ -277,7 +278,8 @@ impl Settings {
             Section::Devices => self.devices(p, cx),
             Section::Account => self.account(p, cx),
             Section::Notifications => self.notifications(p, cx),
-            Section::Emoji => self.emoji_pane(p, cx),
+            Section::Emoji => self.pictures_pane(p, crate::settings_pictures::Kind::Emoji, cx),
+            Section::Stickers => self.pictures_pane(p, crate::settings_pictures::Kind::Sticker, cx),
             Section::Overview => self.server_pane(p, cx),
             Section::Roles => self.roles_pane(p, cx),
             Section::Profile => self.profile(p, cx),

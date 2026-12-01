@@ -36,6 +36,9 @@ pub struct PickPoll;
 /// The GIF button: the workspace opens the GIF picker.
 pub struct PickGif;
 
+/// The sticker button: the workspace opens the sticker picker.
+pub struct PickSticker;
+
 pub struct Composer {
     pub client: Client,
     pub(crate) input: Entity<TextareaState>,
@@ -64,6 +67,7 @@ impl EventEmitter<crate::composer_suggest::Suggest> for Composer {}
 impl EventEmitter<EditLast> for Composer {}
 impl EventEmitter<PickPoll> for Composer {}
 impl EventEmitter<PickGif> for Composer {}
+impl EventEmitter<PickSticker> for Composer {}
 
 impl Composer {
     pub fn new(client: Client, window: &mut Window, cx: &mut Context<Self>) -> Self {
@@ -268,6 +272,10 @@ impl Render for Composer {
                     })
                     .when(self.broadcast.is_none(), |d| {
                         d.child(
+                            tool(&p, clickable(div().id("sticker"), p.hover), "sticker")
+                                .on_click(cx.listener(|_, _, _, cx| cx.emit(PickSticker))),
+                        )
+                        .child(
                             tool(&p, clickable(div().id("poll"), p.hover), "poll")
                                 .on_click(cx.listener(|_, _, _, cx| cx.emit(PickPoll))),
                         )

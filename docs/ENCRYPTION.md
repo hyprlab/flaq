@@ -25,7 +25,7 @@ here.
 | File contents, names, types, image previews and dimensions | A file's size and kind (image, video, audio, file) |
 | Search terms (a blind index the server can't reverse) | Who a message mentions, so it can badge and notify them |
 | Each person's private keys (a backup sealed by their password) | Reactions, pins, saves, read positions |
-| | Channel names, topics and descriptions; people's names, statuses and avatars; custom emoji |
+| | Channel names, topics and descriptions; people's names, statuses and avatars; custom emoji and stickers (which sticker a message sends is sealed) |
 | | System lines such as "joined" and "renamed the channel" |
 | | What is typed into the GIF picker, which the server passes to KLIPY; the GIF sent is a sealed file |
 
@@ -148,7 +148,7 @@ sign-in.
 ```
 payload = JSON {"text": ..., "kind": "text"|"me"|"thread", "files": [file entries], "fmt": 2, "poll": {"question", "answers": [...]},
                 "embeds": [{"url", "site", "title", "description", "color", "image": file entry, "bare"}],
-                "forward": {"conversation_id", "message_id", "at"}}
+                "forward": {"conversation_id", "message_id", "at"}, "sticker": {"id", "name"}}
 aad     = "flaq/msg|<conversation id>|<epoch>|<sender id>|<sender keys_version>"
 ct      = AES-256-GCM(msgkey, nonce, payload UTF-8, aad)
 sig     = ECDSA(sender.sign_private, aad ‖ nonce ‖ ct)

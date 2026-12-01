@@ -16,7 +16,7 @@ use gpui_kit::{
     Task, WeakEntity, Window,
 };
 
-use crate::composer::{Composer, EditLast, PickEmoji, PickGif, PickPoll, Refused, Submit, Typed};
+use crate::composer::{Composer, EditLast, PickEmoji, PickGif, PickPoll, PickSticker, Refused, Submit, Typed};
 use crate::composer_files::Describe;
 use crate::dialog::DialogEvent;
 use crate::io::io;
@@ -86,6 +86,8 @@ pub struct Workspace {
     pub flash: Option<i64>,
     /// The server's own emoji: name and picture's full address.
     pub custom_emoji: HashMap<String, String>,
+    /// The server's stickers, each with its picture's full address.
+    pub stickers: Vec<(flaq_core::models::Sticker, String)>,
     /// The picture viewer, while open.
     pub viewer: Option<crate::viewer::Viewer>,
     /// Forum and media channels' posts, and the new post's title (forum.rs).
@@ -154,6 +156,10 @@ impl Workspace {
         let gif = cx
             .subscribe_in(&composer, window, |this: &mut Self, _, _: &PickGif, window, cx| this.open_gifs(window, cx));
         gif.detach();
+        let sticker = cx.subscribe_in(&composer, window, |this: &mut Self, _, _: &PickSticker, window, cx| {
+            this.open_stickers(window, cx)
+        });
+        sticker.detach();
         poll.detach();
         let suggest = [&composer, &thread_composer].map(|c| {
             cx.subscribe(c, |this: &mut Self, c, ev: &crate::composer_suggest::Suggest, cx| {
@@ -210,6 +216,7 @@ impl Workspace {
             saved: HashSet::new(),
             flash: None,
             custom_emoji: HashMap::new(),
+            stickers: Vec::new(),
             viewer: None,
             forums: HashMap::new(),
             post_title,
@@ -262,6 +269,7 @@ impl Workspace {
         self.roles = boot.roles;
         self.my_perms = boot.permissions;
         self.take_custom_emoji(boot.custom_emoji, cx);
+        self.take_stickers(boot.stickers, cx);
         let gifs = boot.features.gifs;
         self.composer.update(cx, |c, cx| {
             c.gifs = gifs;

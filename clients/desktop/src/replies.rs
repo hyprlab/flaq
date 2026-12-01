@@ -32,6 +32,7 @@ fn first_words(blocks: &[Block]) -> String {
 pub fn excerpt(ws: &Workspace, id: i64) -> Option<String> {
     let row = ws.row_of(id)?;
     match &row.body {
+        Body::Text { sticker: Some(s), .. } => Some(tr!("Sticker: {name}", name = s.name)),
         Body::Text { files, .. } => {
             let line = first_words(&row.blocks);
             Some(if line.is_empty() && !files.is_empty() { tr!("Click to see the attachment") } else { line })

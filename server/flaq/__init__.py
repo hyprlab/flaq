@@ -49,6 +49,7 @@ from . import (
     serverkey,
     setup,
     site,
+    stickers,
     templating,
     threads,
     tokens,
@@ -99,6 +100,7 @@ BLUEPRINTS = (
     hiding.bp,
     mail.bp,
     gifs.bp,
+    stickers.bp,
 )
 
 
