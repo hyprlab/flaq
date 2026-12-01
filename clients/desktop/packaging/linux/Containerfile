@@ -14,4 +14,8 @@ ENV PATH=/root/.cargo/bin:$PATH
 RUN curl -sSfL -o /usr/local/bin/appimagetool \
       "https://github.com/AppImage/appimagetool/releases/download/${APPIMAGETOOL}/appimagetool-x86_64.AppImage" \
     && chmod +x /usr/local/bin/appimagetool
+# The runtime each AppImage starts with, kept in the image: appimagetool
+# would otherwise fetch it from GitHub on every build, which fails at times.
+RUN curl -sSfL --retry 5 -o /usr/local/share/appimage-runtime-x86_64 \
+      "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
 WORKDIR /src
