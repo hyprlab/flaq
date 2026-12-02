@@ -278,7 +278,7 @@ impl Workspace {
             .flex()
             .flex_col()
             .child(self.banner(p, user_id, cx))
-            .child(div().px(px(12.)).mt(px(-46.)).child(face))
+            .child(div().flex().px(px(12.)).mt(px(-46.)).child(face))
             .child(body)
     }
 }
