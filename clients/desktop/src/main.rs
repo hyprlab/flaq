@@ -15,6 +15,8 @@ mod app;
 mod app_connects;
 mod app_prefs;
 mod app_settings;
+#[cfg(target_os = "linux")]
+mod appimage;
 mod assets;
 mod audio;
 mod audio_ui;
@@ -137,6 +139,9 @@ fn main() {
     if links::hand_over(link.as_deref()) {
         return;
     }
+    // Its icon and links, for an AppImage, which no package installs.
+    #[cfg(target_os = "linux")]
+    appimage::integrate();
     flaq_core::api::set_user_agent(concat!("Flaq-Desktop/", env!("CARGO_PKG_VERSION")).into());
     // The computer's language, for the app's text and the servers' answers.
     flaq_i18n::set_language(&flaq_i18n::system_language());

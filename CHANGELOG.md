@@ -120,6 +120,7 @@ version. The format follows
 
 ### Fixed
 
+- Desktop app: the Linux AppImage shows Flaq's icon on its window and in the dock, where it showed a generic one, and opens `flaq://` links
 - Desktop app: on Linux, emoji typed into a text box show in color instead of as a blank space
 - Desktop app: the picture on a profile card keeps its rounded corners inside its ring, and the status mark no longer runs into the ring
 - Desktop app: the window's own menu opens only from a right click on the title bar, no longer from the rail or the top of the sidebar, nor under a server's menu in the rail

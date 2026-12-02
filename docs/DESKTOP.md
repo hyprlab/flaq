@@ -423,6 +423,13 @@ runs on any distribution with glibc 2.35 or newer. It links only xcb and
 xkbcommon, which every Linux desktop has, and loads Wayland or X11, Vulkan
 and the fonts it needs at run time.
 
+Desktops find a window's icon, and the app for `flaq://` links, through a
+desktop file named for the app's id, which an AppImage carries only inside
+the image. So on each start the AppImage writes `org.hyprlab.Flaq.desktop`,
+starting the image where it now is, to `~/.local/share/applications`, and
+its icon to `~/.local/share/icons/hicolor` (`appimage.rs`); a file already
+the same is left alone.
+
 The app draws its own window frame, as GNOME's apps do: corners rounded to
 12 pixels, square only when the window is maximized or fullscreen; a top bar
 that moves the window, maximizes it on a double click and opens the window
