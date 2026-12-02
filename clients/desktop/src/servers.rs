@@ -148,7 +148,7 @@ fn slot(p: &Palette, id: SharedString, on_screen: bool, unread: bool, inner: Div
 impl FlaqApp {
     /// A server's place, `inset` in from the rail's edge (in a folder).
     fn entry_slot(&self, p: &Palette, ix: usize, e: Entry, inset: f32, cx: &mut Context<Self>) -> Stateful<Div> {
-        let on_screen = self.adding.is_none() && !self.home_open && ix == self.active;
+        let on_screen = self.place_shown() && !self.home_open && ix == self.active;
         let id: SharedString = format!("server-{ix}").into();
         let host = host(&e.server).to_owned();
         let tip = if e.label == host || crate::prefs::streamer() {
@@ -221,10 +221,16 @@ impl FlaqApp {
         inner
     }
 
+    /// Whether the window shows a server or Home, and not the add-a-server
+    /// page or app settings, which mark their own place on the rail.
+    fn place_shown(&self) -> bool {
+        self.adding.is_none() && self.app_settings.is_none()
+    }
+
     /// Flaq's mark: Home, with your direct messages and friends from everywhere.
     fn home_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         // With no server, the welcome or the home account is what shows.
-        let on = (self.home_open || self.accounts.is_empty()) && self.adding.is_none();
+        let on = (self.home_open || self.accounts.is_empty()) && self.place_shown();
         let place = slot(p, "home".into(), on, false, div().child(mark(40.)))
             .on_click(cx.listener(|this, _, _, cx| this.toggle_home(cx)));
         self.rail_pop(place, "home".into(), tr!("Home"), reach(0., MARK_DRAWN), None, cx)

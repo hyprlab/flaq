@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-02 17:46+0000\n"
+"POT-Creation-Date: 2026-12-02 19:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -306,7 +306,7 @@ msgstr ""
 msgid "The Flaq servers this app is signed in to, in the rail's order."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:199 clients/desktop/src/servers.rs:246
+#: clients/desktop/src/app_settings.rs:199 clients/desktop/src/servers.rs:252
 msgid "Add a server"
 msgstr ""
 
@@ -340,7 +340,7 @@ msgstr ""
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:267 clients/desktop/src/servers.rs:264
+#: clients/desktop/src/app_settings.rs:267 clients/desktop/src/servers.rs:270
 msgid "App settings"
 msgstr ""
 
@@ -2126,7 +2126,7 @@ msgstr ""
 msgid "via {connect}"
 msgstr ""
 
-#: clients/desktop/src/servers.rs:230
+#: clients/desktop/src/servers.rs:236
 msgid "Home"
 msgstr ""
 
