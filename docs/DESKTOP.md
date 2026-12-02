@@ -33,7 +33,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   each server's icon, or its initials on a color of its own, as its admin
   set them (`GET /api/v1/server`); the one on screen marked; unread dots and
   mention counts on the others, which stay connected; and a plus to sign in
-  to one more. Signing out of a server takes it off the rail.
+  to one more. Signing out of a server takes it off the rail; the rail
+  stays, with Home, the plus and app settings, even with no server at all.
 - The sidebar: the server's name and icon, channels, direct messages,
   unread and mention counts, and presence. Channels sit as Discord lays
   them out (`categories.rs`): those outside any category, then each

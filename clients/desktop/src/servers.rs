@@ -223,14 +223,15 @@ impl FlaqApp {
 
     /// Flaq's mark: Home, with your direct messages and friends from everywhere.
     fn home_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
-        let on = self.home_open && self.adding.is_none();
+        // With no server, the welcome or the home account is what shows.
+        let on = (self.home_open || self.accounts.is_empty()) && self.adding.is_none();
         let place = slot(p, "home".into(), on, false, div().child(mark(40.)))
             .on_click(cx.listener(|this, _, _, cx| this.toggle_home(cx)));
         self.rail_pop(place, "home".into(), tr!("Home"), reach(0., MARK_DRAWN), None, cx)
     }
 
     fn add_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
-        let on = self.adding.is_some() && !self.accounts.is_empty();
+        let on = self.adding.is_some();
         let plus = div()
             .size(px(FACE))
             .rounded(px(if on { 14. } else { 22. }))

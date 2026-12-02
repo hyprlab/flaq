@@ -436,9 +436,7 @@ impl Render for FlaqApp {
                 }
             }))
             .when(corner > px(0.), |d| d.border_1().border_color(p.line_strong))
-            .when(!self.accounts.is_empty() || self.vault.home.is_some(), |d| {
-                d.child(self.rail(inner_radius(window), cx))
-            })
+            .child(self.rail(inner_radius(window), cx))
             .child(main)
             .children(self.render_rail_layer(window, cx))
     }
