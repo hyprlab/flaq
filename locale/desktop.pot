@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-02 20:36+0000\n"
+"POT-Creation-Date: 2026-12-02 21:21+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3066,7 +3066,7 @@ msgid "Viewing as {role}"
 msgstr ""
 
 #: clients/desktop/src/sidebar.rs:147 clients/desktop/src/sign_in_view.rs:261
-#: clients/desktop/src/welcome.rs:157
+#: clients/desktop/src/welcome.rs:172
 msgid "Back"
 msgstr ""
 
@@ -3154,7 +3154,7 @@ msgstr ""
 msgid "Type the address of the server your account is on, such as chat.example.com, or your handle there."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:82 clients/desktop/src/welcome.rs:127
+#: clients/desktop/src/sign_in_view.rs:82 clients/desktop/src/welcome.rs:142
 msgid "Create a Flaq account"
 msgstr ""
 
@@ -3648,67 +3648,71 @@ msgstr ""
 msgid "Recording {time}"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:103
-msgid "Self-host a server"
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:121
-msgid "I have an invite link"
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:128
-msgid "One account for every server that takes Flaq accounts."
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:131
-msgid "Sign into a server"
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:136
-msgid "Welcome to Flaq"
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:137
+#: clients/desktop/src/welcome.rs:99
 msgid "Join a server to get started. Messages are end-to-end encrypted."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:154
+#: clients/desktop/src/welcome.rs:100 clients/desktop/src/welcome.rs:102
+msgid "Learn more"
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:118
+msgid "Self-host a server"
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:136
+msgid "I have an invite link"
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:143
+msgid "One account for every server that takes Flaq accounts."
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:146
+msgid "Sign into a server"
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:151
+msgid "Welcome to Flaq"
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:169
 msgid "Create my Flaq account"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:165
+#: clients/desktop/src/welcome.rs:180
 #, python-brace-format
 msgid "Then {server}"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:166
+#: clients/desktop/src/welcome.rs:181
 #, python-brace-format
 msgid "Once your account is made and your email confirmed, Flaq joins {server} with it."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:171
+#: clients/desktop/src/welcome.rs:186
 msgid "A Flaq account"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:172
+#: clients/desktop/src/welcome.rs:187
 msgid "Sign in once, and join servers without making an account on each."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:181
+#: clients/desktop/src/welcome.rs:196
 msgid "One account, many servers"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:182
+#: clients/desktop/src/welcome.rs:197
 msgid ""
 "A server that takes Flaq accounts lets you in as your handle, such as @you@flaq.dev, with no new "
 "password."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:186
+#: clients/desktop/src/welcome.rs:201
 msgid "Kept at Flaq Connect"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:187
+#: clients/desktop/src/welcome.rs:202
 #, python-brace-format
 msgid ""
 "It lives at {connect}, run by the makers of Flaq. It keeps your email address, a check of your "
@@ -3716,11 +3720,11 @@ msgid ""
 "on the servers you join."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:191
+#: clients/desktop/src/welcome.rs:206
 msgid "When you don't need one"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:192
+#: clients/desktop/src/welcome.rs:207
 msgid ""
 "If your group's server lets you make an account there, an account on that server is enough. You "
 "can make a Flaq account later."

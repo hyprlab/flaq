@@ -6,7 +6,10 @@
 
 use flaq_core::reach::DEFAULT_CONNECT;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, FontWeight, SharedString, Stateful, Window, div};
+use gpui_kit::{
+    AnyElement, Context, Div, FontWeight, HighlightStyle, InteractiveText, SharedString, Stateful, StyledText, Window,
+    div,
+};
 
 use crate::app::FlaqApp;
 use crate::palette::Palette;
@@ -15,6 +18,7 @@ use crate::ui::{clickable, ghost, icon, mark, primary_button};
 use crate::zoom::px;
 
 const SELF_HOSTING: &str = "https://flaq.dev/docs/install-the-server";
+const ENCRYPTION: &str = "https://flaq.dev/docs/how-encryption-works";
 
 /// Where the welcome is.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
@@ -29,7 +33,7 @@ fn heading(p: &Palette, text: String) -> Div {
     div().w_full().text_center().text_size(px(26.)).font_weight(FontWeight::EXTRA_BOLD).text_color(p.ink).child(text)
 }
 
-fn lede(p: &Palette, text: String) -> Div {
+fn lede(p: &Palette, text: impl IntoElement) -> Div {
     div().w_full().text_center().text_size(px(15.)).text_color(p.muted).child(text)
 }
 
@@ -90,6 +94,17 @@ fn point(p: &Palette, name: String, text: String) -> Div {
         .child(div().text_size(px(14.)).text_color(p.muted).child(text))
 }
 
+/// What to do first, and that messages are sealed, with a link to how.
+fn start_lede(p: &Palette) -> Div {
+    let text = format!("{} ", tr!("Join a server to get started. Messages are end-to-end encrypted."));
+    let more = text.len()..text.len() + tr!("Learn more").len();
+    let link = HighlightStyle { color: Some(p.accent), font_weight: Some(FontWeight::MEDIUM), ..Default::default() };
+    let styled = StyledText::new(text + &tr!("Learn more")).with_highlights([(more.clone(), link)]);
+    let text = InteractiveText::new("welcome-encryption", styled)
+        .on_click(vec![more], |_, window, cx| crate::links::open(ENCRYPTION, window, cx));
+    lede(p, text)
+}
+
 /// The guide to running a Messaging Server of your own, on flaq.dev.
 fn self_host(p: &Palette) -> Stateful<Div> {
     div()
@@ -134,7 +149,7 @@ impl FlaqApp {
             card(p)
                 .child(div().flex().justify_center().child(mark(56.)))
                 .child(heading(p, tr!("Welcome to Flaq")))
-                .child(lede(p, tr!("Join a server to get started. Messages are end-to-end encrypted.")))
+                .child(start_lede(p))
                 .child(
                     div()
                         .pt(px(8.))
