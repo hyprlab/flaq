@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-02 17:08+0000\n"
+"POT-Creation-Date: 2026-12-02 17:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,19 +21,19 @@ msgstr ""
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:311
+#: clients/desktop/src/app.rs:312
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:386
+#: clients/desktop/src/app.rs:388
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:389
+#: clients/desktop/src/app.rs:391
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:392
+#: clients/desktop/src/app.rs:394
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
@@ -259,92 +259,92 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:102
+#: clients/desktop/src/app_settings.rs:110
 msgid "Theme"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:106
+#: clients/desktop/src/app_settings.rs:114
 msgid "For every server in this app. System follows this computer."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:110
+#: clients/desktop/src/app_settings.rs:118
 msgid "Chat"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:115
+#: clients/desktop/src/app_settings.rs:123
 msgid "Show link previews"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:121
+#: clients/desktop/src/app_settings.rs:129
 msgid ""
 "Previews of links in messages. Your app makes them for yours by visiting each page you link, so "
 "the people reading never reach it."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:136
+#: clients/desktop/src/app_settings.rs:144
 msgid "Connected"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:137 clients/desktop/src/new_dm.rs:112
+#: clients/desktop/src/app_settings.rs:145 clients/desktop/src/new_dm.rs:112
 msgid "Opening…"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:138
+#: clients/desktop/src/app_settings.rs:146
 msgid "Signed out. Select it on the left to sign in again."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:146 clients/desktop/src/me_menu.rs:206
+#: clients/desktop/src/app_settings.rs:154 clients/desktop/src/me_menu.rs:206
 msgid "Server admin"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:175 clients/desktop/src/app_settings.rs:202
+#: clients/desktop/src/app_settings.rs:183 clients/desktop/src/app_settings.rs:210
 #: clients/desktop/src/settings_view.rs:229
 msgid "Sign out"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:187
+#: clients/desktop/src/app_settings.rs:195
 msgid "The Flaq servers this app is signed in to, in the rail's order."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:189 clients/desktop/src/servers.rs:246
+#: clients/desktop/src/app_settings.rs:199 clients/desktop/src/servers.rs:246
 msgid "Add a server"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:207 clients/desktop/src/home_view.rs:56
+#: clients/desktop/src/app_settings.rs:215 clients/desktop/src/home_view.rs:56
 #: clients/desktop/src/me_menu.rs:230 clients/desktop/src/settings_view.rs:40
 msgid "Account settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:210
+#: clients/desktop/src/app_settings.rs:218
 msgid "Move to another home"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:225
+#: clients/desktop/src/app_settings.rs:233
 msgid "Your account: you sign in to it once, and join servers that take it."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:237
+#: clients/desktop/src/app_settings.rs:245
 msgid "Check for updates"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:247
+#: clients/desktop/src/app_settings.rs:255
 msgid "Flaq for desktop"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:249
+#: clients/desktop/src/app_settings.rs:257
 #, python-brace-format
 msgid "Version {version}"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:250
+#: clients/desktop/src/app_settings.rs:258
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:259 clients/desktop/src/servers.rs:264
+#: clients/desktop/src/app_settings.rs:267 clients/desktop/src/servers.rs:264
 msgid "App settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:259
+#: clients/desktop/src/app_settings.rs:267
 msgid "For every server"
 msgstr ""
 
@@ -370,7 +370,7 @@ msgstr ""
 
 #: clients/desktop/src/bots_ui.rs:141 clients/desktop/src/channel_perms.rs:103
 #: clients/desktop/src/forum.rs:241 clients/desktop/src/forward_ui.rs:125
-#: clients/desktop/src/friends_ui.rs:189 clients/desktop/src/home_page.rs:92
+#: clients/desktop/src/friends_ui.rs:189 clients/desktop/src/home_page.rs:93
 #: clients/desktop/src/inbox.rs:89 clients/desktop/src/inbox.rs:117 clients/desktop/src/inbox.rs:122
 #: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
 #: clients/desktop/src/member_list.rs:106 clients/desktop/src/messages.rs:102
@@ -937,7 +937,7 @@ msgstr ""
 msgid "Send Friend Request"
 msgstr ""
 
-#: clients/desktop/src/friends_ui.rs:371 clients/desktop/src/home_page.rs:200
+#: clients/desktop/src/friends_ui.rs:371 clients/desktop/src/home_page.rs:201
 #, python-brace-format
 msgid "Online — {n}"
 msgstr ""
@@ -1051,22 +1051,22 @@ msgstr ""
 msgid "New"
 msgstr ""
 
-#: clients/desktop/src/home_page.rs:166
+#: clients/desktop/src/home_page.rs:167
 #, python-brace-format
 msgid "{n} friend request on {server}"
 msgid_plural "{n} friend requests on {server}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/home_page.rs:191
+#: clients/desktop/src/home_page.rs:192
 msgid "Direct Messages"
 msgstr ""
 
-#: clients/desktop/src/home_page.rs:193
+#: clients/desktop/src/home_page.rs:194
 msgid "Your direct messages from every server show here."
 msgstr ""
 
-#: clients/desktop/src/home_page.rs:201
+#: clients/desktop/src/home_page.rs:202
 msgid "No friends online right now."
 msgstr ""
 

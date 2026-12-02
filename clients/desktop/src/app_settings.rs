@@ -67,6 +67,14 @@ impl FlaqApp {
         cx.notify();
     }
 
+    /// A click on the rail goes where it points, so the settings over the
+    /// window (the app's, or the home account's) close; whether any were open.
+    pub fn leave_settings(&mut self) -> bool {
+        let open = self.app_settings.is_some() || self.home_settings.is_some();
+        (self.app_settings, self.home_settings) = (None, None);
+        open
+    }
+
     fn set_theme(&mut self, theme: &'static str, window: &mut Window, cx: &mut Context<Self>) {
         self.vault.theme = theme.to_owned();
         self.save();
@@ -186,12 +194,12 @@ impl FlaqApp {
             .children(self.home_row(p, cx))
             .child(hint(p, tr!("The Flaq servers this app is signed in to, in the rail's order.")))
             .child(div().flex().flex_col().children(rows))
-            .child(div().pt(px(8.)).flex().child(ghost(p, "settings-add-server", tr!("Add a server")).on_click(
-                cx.listener(|this, _, window, cx| {
-                    this.app_settings = None;
-                    this.start_adding(window, cx);
-                }),
-            )))
+            .child(
+                div().pt(px(8.)).flex().child(
+                    ghost(p, "settings-add-server", tr!("Add a server"))
+                        .on_click(cx.listener(|this, _, window, cx| this.start_adding(window, cx))),
+                ),
+            )
     }
 
     /// The account's home, when there is one: where the app signs in once.

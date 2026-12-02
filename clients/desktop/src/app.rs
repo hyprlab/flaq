@@ -208,6 +208,7 @@ impl FlaqApp {
 
     /// The rail's plus: the sign-in form in place of the server on screen.
     pub fn start_adding(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.leave_settings();
         self.adding = Some(self.sign_in_view(None, None, window, cx));
         cx.notify();
     }
@@ -338,6 +339,7 @@ impl FlaqApp {
     pub fn select(&mut self, ix: usize, cx: &mut Context<Self>) {
         let Some(account) = self.accounts.get(ix) else { return };
         self.vault.active = Some(account.server.clone());
+        self.leave_settings();
         self.save();
         (self.active, self.adding, self.home_open) = (ix, None, false);
         cx.notify();

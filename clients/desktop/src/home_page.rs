@@ -24,8 +24,9 @@ struct Found {
 }
 
 impl FlaqApp {
+    /// Home opens or closes; from settings it always opens.
     pub fn toggle_home(&mut self, cx: &mut Context<Self>) {
-        self.home_open = !self.home_open;
+        self.home_open = self.leave_settings() || !self.home_open;
         self.adding = None;
         cx.notify();
     }

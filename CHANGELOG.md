@@ -120,6 +120,7 @@ version. The format follows
 
 ### Fixed
 
+- Desktop app: a click on Home, a server or the plus in the rail closes app settings and goes there; Home stayed under the settings
 - Desktop app: signed out of every server, or before the first, the server rail stays, with Home, Add a server and app settings, instead of a sign-in screen with no way out
 - Desktop app: the Linux AppImage shows Flaq's icon on its window and in the dock, where it showed a generic one, even where another tool left an icon cache, and opens `flaq://` links
 - Desktop app: on Linux, emoji typed into a text box show in color instead of as a blank space
