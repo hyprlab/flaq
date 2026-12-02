@@ -107,7 +107,7 @@ version. The format follows
 - Desktop app: settings and every other window open across the whole area beside the server rail instead of floating over a dimmed app, with a back arrow at the top left; the rail and the window controls stay as they are
 - Desktop app: Account settings and Server settings are separate, each from its own item in the menu at your name and in a server's right-click menu on the rail
 - Desktop app: About Me is a box of several lines, and the profile card shows it as a message is shown, emoji as pictures and Markdown as in Discord; every text box has more room around its text
-- Desktop app: your name at the foot of the sidebar sits in a rounded box, as in Discord, stays in place over Account settings and Server settings, and its menu opens just as wide above it
+- Desktop app: your name at the foot of the sidebar sits in a rounded, outlined box, as in Discord, stays in place over Account settings and Server settings, and its menu opens just as wide above it
 - Desktop app: a server's name shows beside it on the rail the moment the pointer is over it, and its right-click menu opens in the same place, pointing at it
 - Everyone is in every channel they may see, as in Discord, with nothing unread to start; leaving a channel hides it from the sidebar until it is joined again. Server admins don't see a private channel they aren't let into
 - Desktop app: a message goes out without waiting for its link previews, which follow a moment later, sealed apart; removing a preview no longer marks the message edited

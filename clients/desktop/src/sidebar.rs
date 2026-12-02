@@ -263,6 +263,8 @@ impl Workspace {
             .gap(px(4.))
             .px(px(6.))
             .rounded(px(14.))
+            .border_1()
+            .border_color(p.line)
             .bg(p.bg)
             .child(
                 clickable(div().id("me"), p.hover)
