@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-02 19:41+0000\n"
+"POT-Creation-Date: 2026-12-02 20:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3066,7 +3066,7 @@ msgid "Viewing as {role}"
 msgstr ""
 
 #: clients/desktop/src/sidebar.rs:147 clients/desktop/src/sign_in_view.rs:261
-#: clients/desktop/src/welcome.rs:160
+#: clients/desktop/src/welcome.rs:157
 msgid "Back"
 msgstr ""
 
@@ -3154,7 +3154,7 @@ msgstr ""
 msgid "Type the address of the server your account is on, such as chat.example.com, or your handle there."
 msgstr ""
 
-#: clients/desktop/src/sign_in_view.rs:82 clients/desktop/src/welcome.rs:117
+#: clients/desktop/src/sign_in_view.rs:82 clients/desktop/src/welcome.rs:127
 msgid "Create a Flaq account"
 msgstr ""
 
@@ -3648,81 +3648,67 @@ msgstr ""
 msgid "Recording {time}"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:109
+#: clients/desktop/src/welcome.rs:103
+msgid "Self-host a server"
+msgstr ""
+
+#: clients/desktop/src/welcome.rs:121
 msgid "I have an invite link"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:110
-msgid "Someone sent you a link to their server. Join it here."
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:118
+#: clients/desktop/src/welcome.rs:128
 msgid "One account for every server that takes Flaq accounts."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:125
-msgid "I already have an account"
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:127
-msgid "Sign in with your handle, or on your server."
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:129
-msgid "Sign in on the server your account is on."
+#: clients/desktop/src/welcome.rs:131
+msgid "Sign into a server"
 msgstr ""
 
 #: clients/desktop/src/welcome.rs:136
 msgid "Welcome to Flaq"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:139
-msgid ""
-"Private messaging for your group, end-to-end encrypted. Conversations live on servers that people"
-" run for their groups: to start, join one."
+#: clients/desktop/src/welcome.rs:137
+msgid "Join a server to get started. Messages are end-to-end encrypted."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:152
-msgid "Not sure? Ask whoever invited you which one to choose."
-msgstr ""
-
-#: clients/desktop/src/welcome.rs:157
+#: clients/desktop/src/welcome.rs:154
 msgid "Create my Flaq account"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:168
+#: clients/desktop/src/welcome.rs:165
 #, python-brace-format
 msgid "Then {server}"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:169
+#: clients/desktop/src/welcome.rs:166
 #, python-brace-format
 msgid "Once your account is made and your email confirmed, Flaq joins {server} with it."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:174
+#: clients/desktop/src/welcome.rs:171
 msgid "A Flaq account"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:175
+#: clients/desktop/src/welcome.rs:172
 msgid "Sign in once, and join servers without making an account on each."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:184
+#: clients/desktop/src/welcome.rs:181
 msgid "One account, many servers"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:185
+#: clients/desktop/src/welcome.rs:182
 msgid ""
 "A server that takes Flaq accounts lets you in as your handle, such as @you@flaq.dev, with no new "
 "password."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:189
+#: clients/desktop/src/welcome.rs:186
 msgid "Kept at Flaq Connect"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:190
+#: clients/desktop/src/welcome.rs:187
 #, python-brace-format
 msgid ""
 "It lives at {connect}, run by the makers of Flaq. It keeps your email address, a check of your "
@@ -3730,11 +3716,11 @@ msgid ""
 "on the servers you join."
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:194
+#: clients/desktop/src/welcome.rs:191
 msgid "When you don't need one"
 msgstr ""
 
-#: clients/desktop/src/welcome.rs:195
+#: clients/desktop/src/welcome.rs:192
 msgid ""
 "If your group's server lets you make an account there, an account on that server is enough. You "
 "can make a Flaq account later."
