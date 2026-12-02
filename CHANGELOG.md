@@ -120,6 +120,7 @@ version. The format follows
 
 ### Fixed
 
+- Desktop app: on Linux, emoji typed into a text box show in color instead of as a blank space
 - Desktop app: the picture on a profile card keeps its rounded corners inside its ring, and the status mark no longer runs into the ring
 - Desktop app: the window's own menu opens only from a right click on the title bar, no longer from the rail or the top of the sidebar, nor under a server's menu in the rail
 - A server upgraded from 1.0.0-beta.7 or earlier sets up roles and private channels again; the upgrade could skip them after a failed start

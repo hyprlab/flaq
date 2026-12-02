@@ -351,7 +351,10 @@ picture looks the same on each. `assets/emoji.pack` holds Noto Color Emoji's,
 64 pixels wide, made by `dev/emoji-images.py`; `emoji.rs` cuts text into
 words and emoji (flaq-core's `emoji::ranges` finds them) and draws each from
 the pack, as `rich.rs` draws a custom emoji. An emoji the pack lacks is left
-to the system's font.
+to the system's font. A text box can only draw from a font, so the Linux
+build also carries Noto Color Emoji as one, renamed "Flaq Emoji"
+(`assets/linux/FlaqEmoji.ttf`, made by `dev/emoji-font.py`), as the
+fallback after Inter; Windows falls back to Segoe UI Emoji.
 
 **The same on Linux and Windows.** `tools/desktop-shots.py` builds the app
 on saginaw and the Windows laptop, runs both against one seeded server at

@@ -16,7 +16,8 @@ No outside contributions yet.
   License 1.1, embedded in `server/flaq/static/fonts/` and the desktop app.
 - [Noto Color Emoji](https://github.com/googlefonts/noto-emoji) by Google,
   under the SIL Open Font License 1.1: its pictures, in the desktop app
-  (`clients/desktop/assets/emoji.pack`).
+  (`clients/desktop/assets/emoji.pack`), and the font itself, renamed, in
+  the Linux build (`clients/desktop/assets/linux/FlaqEmoji.ttf`).
 - [libvpx](https://chromium.googlesource.com/webm/libvpx) by the WebM
   Project authors, under a BSD license with Google's patent grant: its VP8
   and VP9 decoders, built into the desktop app (`crates/flaq-vpx/libvpx/`).

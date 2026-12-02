@@ -1,6 +1,9 @@
 //! Everything the app draws that isn't code: Inter (static weights made
 //! from Inter's variable font), Flaq's icons as SVG, the app icon, and the
 //! emoji's pictures, served from their pack as emoji/NAME.webp (emoji.rs).
+//! The Linux build adds Noto Color Emoji as a font, renamed "Flaq Emoji"
+//! (dev/emoji-font.py), for the emoji typed into text boxes: GPUI paints
+//! none of the COLRv1 emoji fonts Linux systems ship. Windows has its own.
 
 use std::borrow::Cow;
 
@@ -32,7 +35,21 @@ impl AssetSource for Assets {
 }
 
 pub fn load_fonts(cx: &App) {
-    let fonts =
-        Assets::iter().filter(|p| p.starts_with("fonts/")).filter_map(|p| Assets::get(&p)).map(|f| f.data).collect();
-    cx.text_system().add_fonts(fonts).expect("the bundled fonts load");
+    let fonts = Assets::iter().filter(|p| p.starts_with("fonts/")).filter_map(|p| Assets::get(&p)).map(|f| f.data);
+    #[cfg(target_os = "linux")]
+    let fonts = fonts.chain([Cow::Borrowed(&include_bytes!("../assets/linux/FlaqEmoji.ttf")[..])]);
+    cx.text_system().add_fonts(fonts.collect()).expect("the bundled fonts load");
+}
+
+/// Has the window's text fall back to the emoji font for an emoji Inter
+/// lacks (only Linux carries one; Windows falls back to Segoe UI Emoji).
+#[cfg(target_os = "linux")]
+pub fn emoji_fallback<E: gpui_kit::Styled>(mut el: E) -> E {
+    el.text_style().font_fallbacks = Some(gpui_kit::FontFallbacks::from_fonts(vec!["Flaq Emoji".into()]));
+    el
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn emoji_fallback<E: gpui_kit::Styled>(el: E) -> E {
+    el
 }

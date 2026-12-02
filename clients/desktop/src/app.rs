@@ -422,7 +422,7 @@ impl Render for FlaqApp {
         // The window's surface and outline, round unless the window fills
         // the screen (chrome.rs); the rail and the views round the corners
         // they touch.
-        div()
+        crate::assets::emoji_fallback(div())
             .relative()
             .flex()
             .size_full()
