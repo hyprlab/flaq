@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-02 10:51+0000\n"
+"POT-Creation-Date: 2026-12-02 11:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -398,7 +398,7 @@ msgstr ""
 msgid "Not end-to-end encrypted: sent by a webhook"
 msgstr ""
 
-#: clients/desktop/src/categories.rs:145 clients/desktop/src/views.rs:39
+#: clients/desktop/src/categories.rs:145 clients/desktop/src/views.rs:38
 msgid "Channels"
 msgstr ""
 
@@ -442,7 +442,7 @@ msgstr ""
 #: clients/desktop/src/category_menu.rs:150 clients/desktop/src/category_menu.rs:152
 #: clients/desktop/src/category_menu.rs:153 clients/desktop/src/category_menu.rs:154
 #: clients/desktop/src/message_dialogs.rs:131 clients/desktop/src/msgbar.rs:60
-#: clients/desktop/src/settings_community.rs:320 clients/desktop/src/status_dialog.rs:175
+#: clients/desktop/src/settings_community.rs:316 clients/desktop/src/status_dialog.rs:175
 msgid "Save"
 msgstr ""
 
@@ -838,7 +838,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: clients/desktop/src/forward_ui.rs:46 clients/desktop/src/keybinds.rs:19
-#: clients/desktop/src/views.rs:50 clients/desktop/src/views.rs:220
+#: clients/desktop/src/views.rs:49 clients/desktop/src/views.rs:219
 msgid "Search"
 msgstr ""
 
@@ -888,7 +888,7 @@ msgstr ""
 msgid "Block"
 msgstr ""
 
-#: clients/desktop/src/friends_ui.rs:182 clients/desktop/src/views.rs:40
+#: clients/desktop/src/friends_ui.rs:182 clients/desktop/src/views.rs:39
 msgid "Friends"
 msgstr ""
 
@@ -980,11 +980,11 @@ msgstr ""
 #: clients/desktop/src/gif_picker.rs:122 clients/desktop/src/inbox.rs:102
 #: clients/desktop/src/lists_view.rs:161 clients/desktop/src/members.rs:301
 #: clients/desktop/src/popover.rs:256 clients/desktop/src/settings_community.rs:108
-#: clients/desktop/src/settings_community.rs:166 clients/desktop/src/settings_community.rs:278
+#: clients/desktop/src/settings_community.rs:162 clients/desktop/src/settings_community.rs:274
 #: clients/desktop/src/settings_emoji.rs:109 clients/desktop/src/settings_moderation.rs:221
 #: clients/desktop/src/settings_moderation.rs:256 clients/desktop/src/settings_pictures.rs:198
 #: clients/desktop/src/settings_view.rs:240 clients/desktop/src/threads_ui.rs:141
-#: clients/desktop/src/views.rs:162
+#: clients/desktop/src/views.rs:161
 msgid "Loading…"
 msgstr ""
 
@@ -1112,7 +1112,7 @@ msgid ""
 "works for an hour."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:128 clients/desktop/src/views.rs:127
+#: clients/desktop/src/home_view.rs:128 clients/desktop/src/views.rs:126
 msgid "Join"
 msgstr ""
 
@@ -1248,7 +1248,7 @@ msgstr ""
 msgid "Messages you save show here."
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:38
+#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:37
 msgid "Saved"
 msgstr ""
 
@@ -1347,7 +1347,7 @@ msgid "Offline"
 msgstr ""
 
 #: clients/desktop/src/member_list.rs:159 clients/desktop/src/messages.rs:249
-#: clients/desktop/src/profile.rs:240
+#: clients/desktop/src/profile.rs:242
 msgid "BOT"
 msgstr ""
 
@@ -1385,7 +1385,7 @@ msgstr ""
 msgid "Admin"
 msgstr ""
 
-#: clients/desktop/src/members.rs:271 clients/desktop/src/views.rs:175
+#: clients/desktop/src/members.rs:271 clients/desktop/src/views.rs:174
 #: clients/desktop/src/workspace.rs:436
 #, python-brace-format
 msgid "{name} (you)"
@@ -1413,7 +1413,7 @@ msgid "Deleting…"
 msgstr ""
 
 #: clients/desktop/src/message_dialogs.rs:200 clients/desktop/src/msgbar.rs:58
-#: clients/desktop/src/settings_community.rs:208 clients/desktop/src/settings_integrations.rs:196
+#: clients/desktop/src/settings_community.rs:204 clients/desktop/src/settings_integrations.rs:196
 msgid "Delete"
 msgstr ""
 
@@ -1683,7 +1683,7 @@ msgstr ""
 msgid "Purpose"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:173 clients/desktop/src/views.rs:229
+#: clients/desktop/src/new_channel.rs:173 clients/desktop/src/views.rs:228
 msgid "New channel"
 msgstr ""
 
@@ -1699,7 +1699,7 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: clients/desktop/src/new_dm.rs:118 clients/desktop/src/views.rs:212
+#: clients/desktop/src/new_dm.rs:118 clients/desktop/src/views.rs:211
 msgid "No one matches."
 msgstr ""
 
@@ -1772,7 +1772,7 @@ msgstr ""
 msgid "Security code"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:99 clients/desktop/src/threads_ui.rs:135 clients/desktop/src/views.rs:36
+#: clients/desktop/src/pane.rs:99 clients/desktop/src/threads_ui.rs:135 clients/desktop/src/views.rs:35
 msgid "Threads"
 msgstr ""
 
@@ -1960,7 +1960,7 @@ msgstr ""
 msgid "Roles"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:257 clients/desktop/src/settings_profile.rs:112
+#: clients/desktop/src/profile.rs:258 clients/desktop/src/settings_profile.rs:112
 msgid "About Me"
 msgstr ""
 
@@ -1972,12 +1972,12 @@ msgstr ""
 msgid "Note"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:303
+#: clients/desktop/src/profile.rs:317
 #, python-brace-format
 msgid "Mutual Friends — {n}"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:309
+#: clients/desktop/src/profile.rs:323
 #, python-brace-format
 msgid "Mutual Servers — {n}"
 msgstr ""
@@ -2186,19 +2186,19 @@ msgstr ""
 msgid "they/them"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:159
+#: clients/desktop/src/settings.rs:162
 msgid "A little about you"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:244
+#: clients/desktop/src/settings.rs:249
 msgid "Search members"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:354
+#: clients/desktop/src/settings.rs:359
 msgid "Enter your current password."
 msgstr ""
 
-#: clients/desktop/src/settings.rs:371
+#: clients/desktop/src/settings.rs:376
 msgid "Password changed. Your other apps were signed out."
 msgstr ""
 
@@ -2238,112 +2238,112 @@ msgstr ""
 msgid "Rules"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:146
+#: clients/desktop/src/settings_community.rs:142
 msgid "One rule a line. Members read them from the notice over the composer."
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:150
+#: clients/desktop/src/settings_community.rs:146
 msgid "Members accept the rules before they post"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:154
+#: clients/desktop/src/settings_community.rs:150
 msgid "Verification wait"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:156
+#: clients/desktop/src/settings_community.rs:152
 msgid "How long someone must have been on the server before they post."
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:157
+#: clients/desktop/src/settings_community.rs:153
 msgid "Welcome"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:158
+#: clients/desktop/src/settings_community.rs:154
 msgid "Shown to new members once, with the onboarding questions."
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:170
+#: clients/desktop/src/settings_community.rs:166
 #, python-brace-format
 msgid "At most {n} mention"
 msgid_plural "At most {n} mentions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/settings_community.rs:171
+#: clients/desktop/src/settings_community.rs:167
 msgid "No links"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:172
+#: clients/desktop/src/settings_community.rs:168
 #, python-brace-format
 msgid "Links only to {list}"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:174
+#: clients/desktop/src/settings_community.rs:170
 #, python-brace-format
 msgid "{n} hidden word"
 msgid_plural "{n} hidden words"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/settings_community.rs:215
+#: clients/desktop/src/settings_community.rs:211
 msgid "Keywords"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:215
+#: clients/desktop/src/settings_community.rs:211
 msgid "Links"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:215
+#: clients/desktop/src/settings_community.rs:211
 msgid "Mention spam"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:223
+#: clients/desktop/src/settings_community.rs:219
 msgid "Add rule"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:230
+#: clients/desktop/src/settings_community.rs:226
 msgid ""
 "Messages are sealed, so each member's app checks keywords and links before sending, and folds "
 "away any that slip through. Keywords are hidden once saved: apps can match them but not show "
 "them. The server counts mentions itself."
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:232
+#: clients/desktop/src/settings_community.rs:228
 msgid "New rule"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:236
+#: clients/desktop/src/settings_community.rs:232
 msgid ""
 "For mention spam, the most mentions a message may have, such as 5. A * at either end of a word "
 "matches more letters."
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:289
+#: clients/desktop/src/settings_community.rs:285
 msgid "Never"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:290 clients/desktop/src/settings_integrations.rs:121
+#: clients/desktop/src/settings_community.rs:286 clients/desktop/src/settings_integrations.rs:121
 #: clients/desktop/src/settings_view.rs:73
 msgid "Hidden in streamer mode"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:302
+#: clients/desktop/src/settings_community.rs:298
 msgid "Revoke"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:309
+#: clients/desktop/src/settings_community.rs:305
 msgid "Make an invite"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:331
+#: clients/desktop/src/settings_community.rs:327
 msgid "Vanity code"
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:339
+#: clients/desktop/src/settings_community.rs:335
 msgid "A short invite of the server's own that never runs out. Empty removes it."
 msgstr ""
 
-#: clients/desktop/src/settings_community.rs:345
+#: clients/desktop/src/settings_community.rs:341
 msgid "No invites working now."
 msgstr ""
 
@@ -3590,43 +3590,43 @@ msgstr ""
 msgid "Save to Downloads"
 msgstr ""
 
-#: clients/desktop/src/views.rs:37
+#: clients/desktop/src/views.rs:36
 msgid "Activity"
 msgstr ""
 
-#: clients/desktop/src/views.rs:46
+#: clients/desktop/src/views.rs:45
 msgid "Search threads"
 msgstr ""
 
-#: clients/desktop/src/views.rs:47
+#: clients/desktop/src/views.rs:46
 msgid "Search activity"
 msgstr ""
 
-#: clients/desktop/src/views.rs:48
+#: clients/desktop/src/views.rs:47
 msgid "Search saved"
 msgstr ""
 
-#: clients/desktop/src/views.rs:49
+#: clients/desktop/src/views.rs:48
 msgid "Search channels"
 msgstr ""
 
 #. from:, in:, has: and before: are typed as they are, in any language.
-#: clients/desktop/src/views.rs:52
+#: clients/desktop/src/views.rs:51
 msgid "Words to find, and filters such as from:@name in:#channel has:image"
 msgstr ""
 
-#: clients/desktop/src/views.rs:125
+#: clients/desktop/src/views.rs:124
 msgid "Joined"
 msgstr ""
 
-#: clients/desktop/src/views.rs:156
+#: clients/desktop/src/views.rs:155
 #, python-brace-format
 msgid "{n} member"
 msgid_plural "{n} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/views.rs:169
+#: clients/desktop/src/views.rs:168
 msgid "No channels match."
 msgstr ""
 

@@ -8,7 +8,7 @@ use gpui_kit::{Context, Div, ObjectFit, div, img};
 use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
-use crate::ui::{avatar, clickable, field, ghost, icon, label, primary_button};
+use crate::ui::{area_field, avatar, clickable, field, ghost, icon, label, primary_button};
 use crate::zoom::px;
 
 /// The accent colors offered, as Discord's profile color picker has a few.
@@ -109,7 +109,7 @@ impl Settings {
             .child(field(p, tr!("Full name"), &self.name))
             .child(field(p, tr!("Username"), &self.handle))
             .child(field(p, tr!("Pronouns"), &self.pronouns))
-            .child(field(p, tr!("About Me"), &self.bio))
+            .child(area_field(p, tr!("About Me"), &self.bio))
             .child(field(p, tr!("Title"), &self.title))
             .child(self.accent_part(p, cx))
             .child(self.banner_part(p, cx))

@@ -215,12 +215,14 @@ impl Workspace {
         let status = user.map(|u| u.status.clone()).filter(|s| !s.text.is_empty() || !s.emoji.is_empty());
         let bio = user.map(|u| u.bio.clone()).filter(|b| !b.trim().is_empty());
         let joined = user.and_then(|u| u.joined_at.as_deref()).and_then(crate::time::parse);
-        let face = avatar(user, user_id, 84., cx)
-            .relative()
-            .border_4()
-            .border_color(p.surface)
-            .rounded_full()
-            .child(corner(p, self.shown(user_id), p.surface, 22.));
+        // The picture keeps its shape, a rounded square, in a ring of the
+        // card's color that the status mark sits on.
+        let face = div()
+            .flex_none()
+            .p(px(4.))
+            .rounded(px(26.))
+            .bg(p.surface)
+            .child(avatar(user, user_id, 84., cx).relative().child(corner(p, self.shown(user_id), p.surface, 24.)));
         let body = div()
             .flex()
             .flex_col()
@@ -253,9 +255,7 @@ impl Workspace {
                     })),
             )
             .child(div().h(px(1.)).bg(p.line))
-            .children(
-                bio.map(|b| section(p, tr!("About Me")).child(div().text_size(px(13.5)).text_color(p.ink).child(b))),
-            )
+            .children(bio.map(|b| section(p, tr!("About Me")).child(self.bio_text(user_id, &b, cx))))
             .children(joined.map(|t| {
                 let date = t.format("%b %-d, %Y").to_string();
                 section(p, tr!("Member Since")).child(div().text_size(px(13.5)).text_color(p.ink).child(date))
@@ -284,6 +284,20 @@ impl Workspace {
 }
 
 impl Workspace {
+    /// Someone's About Me, drawn as a message is: emoji as pictures, and
+    /// Markdown by Discord's rules, mentions and links.
+    fn bio_text(&self, user_id: i64, bio: &str, cx: &mut Context<Self>) -> Div {
+        let names = crate::rich::Names {
+            users: &self.users,
+            convs: &self.convs,
+            me: self.me.id,
+            emoji: &self.custom_emoji,
+            roles: &self.roles,
+            revealed: true,
+        };
+        crate::rich::body(format!("bio-{user_id}"), &flaq_core::markdown::parse(bio), &names, cx)
+    }
+
     /// Mutual Friends and Mutual Servers, where there are any.
     fn mutual_part(&self, p: &Palette, card: &Card, cx: &mut Context<Self>) -> Option<Div> {
         let friends: Vec<i64> = card.mutual.clone().unwrap_or_default();

@@ -5,7 +5,7 @@
 //! Onboarding's questions are set through the API (docs/API.md#community).
 
 use flaq_core::moderation::{self, Community, Invite, Rule};
-use gpui_kit::component::input::{InputState, Textarea, TextareaState};
+use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::prelude::*;
 use gpui_kit::{AppContext, Context, Div, Entity, FontWeight, Window, div};
 use serde_json::json;
@@ -138,11 +138,7 @@ impl Settings {
             .gap(px(12.))
             .max_w(px(560.))
             .child(label(p, tr!("Rules")))
-            .children(
-                s.rules
-                    .as_ref()
-                    .map(|r| div().p(px(10.)).rounded(px(10.)).bg(p.field).child(Textarea::new(r).appearance(false))),
-            )
+            .children(s.rules.as_ref().map(|r| crate::ui::text_area(p, r)))
             .child(hint(p, tr!("One rule a line. Members read them from the notice over the composer.")))
             .child(switch(
                 p,

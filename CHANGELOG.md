@@ -106,6 +106,7 @@ version. The format follows
 
 - Desktop app: settings and every other window open across the whole area beside the server rail instead of floating over a dimmed app, with a back arrow at the top left; the rail and the window controls stay as they are
 - Desktop app: Account settings and Server settings are separate, each from its own item in the menu at your name and in a server's right-click menu on the rail
+- Desktop app: About Me is a box of several lines, and the profile card shows it as a message is shown, emoji as pictures and Markdown as in Discord; every text box has more room around its text
 - Desktop app: your name at the foot of the sidebar sits in a rounded box, as in Discord, stays in place over Account settings and Server settings, and its menu opens just as wide above it
 - Desktop app: a server's name shows beside it on the rail the moment the pointer is over it, and its right-click menu opens in the same place, pointing at it
 - Everyone is in every channel they may see, as in Discord, with nothing unread to start; leaving a channel hides it from the sidebar until it is joined again. Server admins don't see a private channel they aren't let into
@@ -119,6 +120,7 @@ version. The format follows
 
 ### Fixed
 
+- Desktop app: the picture on a profile card keeps its rounded corners inside its ring, and the status mark no longer runs into the ring
 - Desktop app: the window's own menu opens only from a right click on the title bar, no longer from the rail or the top of the sidebar, nor under a server's menu in the rail
 - A server upgraded from 1.0.0-beta.7 or earlier sets up roles and private channels again; the upgrade could skip them after a failed start
 - Desktop app for Windows: emoji show, drawn as pictures that look the same as on Linux

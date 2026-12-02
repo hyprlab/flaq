@@ -7,7 +7,7 @@
 use flaq_core::api::{ApiError, Client, Method};
 use flaq_core::models::{Device, User, UserReply};
 use flaq_core::session::{change_password, password_problem};
-use gpui_kit::component::input::InputState;
+use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, PathPromptOptions, Window};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -101,7 +101,7 @@ pub struct Settings {
     pub title: Entity<InputState>,
     /// Profile: pronouns, About Me, and the accent color chosen, not yet saved.
     pub pronouns: Entity<InputState>,
-    pub bio: Entity<InputState>,
+    pub bio: Entity<TextareaState>,
     pub accent: Option<i64>,
     pub devices: Option<Vec<Device>>,
     /// Emoji: the server's own, once fetched, and the name for a new one.
@@ -156,7 +156,12 @@ impl Settings {
             input("", String::new()),
         );
         let pronouns = input(&me.pronouns, tr!("they/them"));
-        let bio = input(&me.bio, tr!("A little about you"));
+        let bio = cx.new(|cx| {
+            TextareaState::new(window, cx)
+                .auto_grow(3, 8)
+                .placeholder(tr!("A little about you"))
+                .default_value(me.bio.clone())
+        });
         let accent = me.accent_color;
         let passwords = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx).masked(true)));
         let focus = cx.focus_handle();
@@ -258,7 +263,7 @@ impl Settings {
             "handle": text(&self.handle),
             "title": text(&self.title),
             "pronouns": text(&self.pronouns),
-            "bio": text(&self.bio),
+            "bio": self.bio.read(cx).value().trim().to_owned(),
             "accent_color": self.accent,
         });
         self.patch(body, cx);

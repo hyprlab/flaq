@@ -1,7 +1,7 @@
 //! Small pieces every view draws the same way: icons, avatars, the mark.
 
 use flaq_core::models::User;
-use gpui_kit::component::input::{Input, InputState};
+use gpui_kit::component::input::{Input, InputState, Textarea, TextareaState};
 use gpui_kit::component::tooltip::Tooltip;
 use gpui_kit::prelude::*;
 use gpui_kit::{App, Div, ElementId, Entity, FontWeight, Hsla, SharedString, Stateful, Svg, div, hsla, img, svg};
@@ -76,6 +76,15 @@ pub fn unbuilt(el: Stateful<Div>) -> Stateful<Div> {
 
 /// A text box, with `label` above it in capitals.
 pub fn field(p: &Palette, label: impl Into<SharedString>, input: &Entity<InputState>) -> Div {
+    labeled(p, label, text_box(p, input))
+}
+
+/// A text area of several lines, with `label` above it in capitals.
+pub fn area_field(p: &Palette, label: impl Into<SharedString>, input: &Entity<TextareaState>) -> Div {
+    labeled(p, label, text_area(p, input))
+}
+
+fn labeled(p: &Palette, label: impl Into<SharedString>, control: impl IntoElement) -> Div {
     div()
         .flex()
         .flex_col()
@@ -87,12 +96,32 @@ pub fn field(p: &Palette, label: impl Into<SharedString>, input: &Entity<InputSt
                 .text_color(p.muted)
                 .child(label.into().to_uppercase()),
         )
-        .child(text_box(p, input))
+        .child(control)
 }
+
+/// The room inside a text box around its text, across and down: 4 more
+/// than the kit's, which a text area's editor keeps inside it.
+const BOX_X: f32 = 14.;
+const BOX_Y: f32 = 12.;
+const KIT_X: f32 = 10.;
+const KIT_Y: f32 = 8.;
+/// A text box's height: the kit's, 2 rem of 15, and the 4 more above and below.
+const BOX_H: f32 = 30. + 2. * (BOX_Y - KIT_Y);
 
 /// A text box with no label above it.
 pub fn text_box(p: &Palette, input: &Entity<InputState>) -> Input {
-    Input::new(input).h(px(45.)).bg(p.field).rounded(px(10.)).text_size(px(15.))
+    // `Input::h` sets a text area's height alone; this is the box's.
+    Styled::h(Input::new(input), px(BOX_H)).px(px(BOX_X)).py(px(BOX_Y)).bg(p.field).rounded(px(10.)).text_size(px(15.))
+}
+
+/// A text box of several lines, padded as `text_box`.
+pub fn text_area(p: &Palette, input: &Entity<TextareaState>) -> Div {
+    div()
+        .px(px(BOX_X - KIT_X))
+        .py(px(BOX_Y - KIT_Y))
+        .rounded(px(10.))
+        .bg(p.field)
+        .child(Textarea::new(input).appearance(false).text_size(px(15.)))
 }
 
 /// A check box, ticked when on: square, or round for one choice of several.
