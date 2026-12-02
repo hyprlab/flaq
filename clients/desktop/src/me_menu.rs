@@ -1,7 +1,7 @@
 //! The menu from your name in the sidebar's foot: your face,
 //! name and presence; setting or clearing your status; away or active;
-//! pausing notifications; and the way to your account's settings on this
-//! server and, for an admin, the server's admin console. The app's own
+//! pausing notifications; and the ways to your account's settings on this
+//! server, the server's settings and, for an admin, its admin console. The app's own
 //! settings are the gear at the rail's foot, not here.
 
 use chrono::{Duration, Local, NaiveTime};
@@ -14,11 +14,16 @@ use crate::dialog::on_escape;
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::presence::{Shown, corner, mark};
+use crate::sidebar::SIDEBAR_W;
 use crate::status_dialog::StatusDialog;
 use crate::time;
 use crate::ui::{avatar, clickable, icon, menu_item, menu_separator};
 use crate::workspace::Workspace;
 use crate::zoom::px;
+
+/// The room on either side of the menu, inside the sidebar and its border:
+/// the sidebar's own.
+const MARGIN: f32 = 14.;
 
 /// Minutes until 9:00 tomorrow, and that time as shown.
 fn tomorrow_morning() -> (i64, String) {
@@ -226,10 +231,16 @@ impl Workspace {
             .child(pause)
             .when(pause_open, |d| d.children(self.pause_options(p, paused_until.is_some(), cx)))
             .child(menu_separator(p))
-            .child(menu_item(p, "me-settings", "settings", tr!("Account settings"), false).on_click(cx.listener(
+            .child(menu_item(p, "me-settings", "account", tr!("Account settings"), false).on_click(cx.listener(
                 |this, _, window, cx| {
                     this.close_me_menu(cx);
                     this.open_settings(window, cx);
+                },
+            )))
+            .child(menu_item(p, "me-server-settings", "settings", tr!("Server settings"), false).on_click(cx.listener(
+                |this, _, window, cx| {
+                    this.close_me_menu(cx);
+                    this.open_server_settings(window, cx);
                 },
             )))
             .children(admin)
@@ -242,9 +253,9 @@ impl Workspace {
         let p = palette(cx);
         let popover = div()
             .absolute()
-            .left(px(14.))
+            .left(px(MARGIN))
             .bottom(px(78.))
-            .w(px(260.))
+            .w(px(SIDEBAR_W - 1. - 2. * MARGIN))
             .p(px(8.))
             .rounded(px(16.))
             .bg(p.surface)

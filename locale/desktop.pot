@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 23:10+0000\n"
+"POT-Creation-Date: 2026-12-02 02:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -211,7 +211,7 @@ msgstr ""
 msgid "Accessibility"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:38 clients/desktop/src/settings.rs:60
+#: clients/desktop/src/app_settings.rs:38 clients/desktop/src/settings.rs:66
 msgid "Notifications"
 msgstr ""
 
@@ -293,12 +293,12 @@ msgstr ""
 msgid "Signed out. Select it on the left to sign in again."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:146 clients/desktop/src/me_menu.rs:205
+#: clients/desktop/src/app_settings.rs:146 clients/desktop/src/me_menu.rs:210
 msgid "Server admin"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:175 clients/desktop/src/app_settings.rs:202
-#: clients/desktop/src/settings_view.rs:213
+#: clients/desktop/src/settings_view.rs:226
 msgid "Sign out"
 msgstr ""
 
@@ -311,7 +311,7 @@ msgid "Add a server"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:207 clients/desktop/src/home_view.rs:56
-#: clients/desktop/src/me_menu.rs:229
+#: clients/desktop/src/me_menu.rs:234 clients/desktop/src/settings_view.rs:37
 msgid "Account settings"
 msgstr ""
 
@@ -364,7 +364,7 @@ msgstr ""
 msgid "Everyone here and online"
 msgstr ""
 
-#: clients/desktop/src/autocomplete.rs:101 clients/desktop/src/settings_view.rs:37
+#: clients/desktop/src/autocomplete.rs:101
 msgid "This server"
 msgstr ""
 
@@ -423,7 +423,7 @@ msgid "Delete Category"
 msgstr ""
 
 #: clients/desktop/src/category_menu.rs:57 clients/desktop/src/conversation_menu.rs:23
-#: clients/desktop/src/rail_menu.rs:93
+#: clients/desktop/src/rail_menu.rs:97
 msgid "Mark As Read"
 msgstr ""
 
@@ -549,7 +549,7 @@ msgid "Channel settings"
 msgstr ""
 
 #: clients/desktop/src/channel_settings.rs:225 clients/desktop/src/channel_settings.rs:230
-#: clients/desktop/src/settings.rs:64
+#: clients/desktop/src/settings.rs:70
 msgid "Overview"
 msgstr ""
 
@@ -661,7 +661,7 @@ msgstr ""
 msgid "until {time}"
 msgstr ""
 
-#: clients/desktop/src/conversation_menu.rs:49 clients/desktop/src/rail_menu.rs:111
+#: clients/desktop/src/conversation_menu.rs:49 clients/desktop/src/rail_menu.rs:114
 msgid "Notification Settings"
 msgstr ""
 
@@ -722,7 +722,7 @@ msgstr ""
 msgid "No emoji match that."
 msgstr ""
 
-#: clients/desktop/src/emoji_picker.rs:202 clients/desktop/src/settings.rs:66
+#: clients/desktop/src/emoji_picker.rs:202 clients/desktop/src/settings.rs:72
 msgid "Emoji"
 msgstr ""
 
@@ -908,7 +908,7 @@ msgstr ""
 msgid "Remove Friend"
 msgstr ""
 
-#: clients/desktop/src/friends_ui.rs:290 clients/desktop/src/me_menu.rs:127
+#: clients/desktop/src/friends_ui.rs:290 clients/desktop/src/me_menu.rs:132
 #: clients/desktop/src/member_list.rs:98 clients/desktop/src/presence.rs:34
 msgid "Online"
 msgstr ""
@@ -983,7 +983,7 @@ msgstr ""
 #: clients/desktop/src/settings_community.rs:166 clients/desktop/src/settings_community.rs:278
 #: clients/desktop/src/settings_emoji.rs:109 clients/desktop/src/settings_moderation.rs:221
 #: clients/desktop/src/settings_moderation.rs:256 clients/desktop/src/settings_pictures.rs:198
-#: clients/desktop/src/settings_view.rs:224 clients/desktop/src/threads_ui.rs:141
+#: clients/desktop/src/settings_view.rs:237 clients/desktop/src/threads_ui.rs:141
 #: clients/desktop/src/views.rs:162
 msgid "Loading…"
 msgstr ""
@@ -1277,65 +1277,69 @@ msgstr[1] ""
 msgid "Nothing matches."
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:74 clients/desktop/src/me_menu.rs:130
+#: clients/desktop/src/me_menu.rs:79 clients/desktop/src/me_menu.rs:135
 msgid "Invisible"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:105
+#: clients/desktop/src/me_menu.rs:110
 msgid "Set a status…"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:128 clients/desktop/src/presence.rs:35
+#: clients/desktop/src/me_menu.rs:133 clients/desktop/src/presence.rs:35
 msgid "Idle"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:129 clients/desktop/src/presence.rs:36
+#: clients/desktop/src/me_menu.rs:134 clients/desktop/src/presence.rs:36
 msgid "Do Not Disturb"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:129
+#: clients/desktop/src/me_menu.rs:134
 msgid "You won't get notifications."
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:130
+#: clients/desktop/src/me_menu.rs:135
 msgid "You'll show as offline."
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:162 clients/desktop/src/status_dialog.rs:25
+#: clients/desktop/src/me_menu.rs:167 clients/desktop/src/status_dialog.rs:25
 #: clients/desktop/src/status_dialog.rs:34
 msgid "30 minutes"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:163 clients/desktop/src/polls_ui.rs:30
+#: clients/desktop/src/me_menu.rs:168 clients/desktop/src/polls_ui.rs:30
 #: clients/desktop/src/settings_community.rs:37 clients/desktop/src/status_dialog.rs:24
 #: clients/desktop/src/status_dialog.rs:35
 msgid "1 hour"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:164
+#: clients/desktop/src/me_menu.rs:169
 msgid "2 hours"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:165
+#: clients/desktop/src/me_menu.rs:170
 #, python-brace-format
 msgid "Until tomorrow, {time}"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:168
+#: clients/desktop/src/me_menu.rs:173
 msgid "Resume notifications"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:194
+#: clients/desktop/src/me_menu.rs:199
 #, python-brace-format
 msgid "Paused until {time}"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:195
+#: clients/desktop/src/me_menu.rs:200
 msgid "Pause notifications"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:217
+#: clients/desktop/src/me_menu.rs:222
 msgid "Clear status"
+msgstr ""
+
+#: clients/desktop/src/me_menu.rs:240 clients/desktop/src/settings_view.rs:39
+msgid "Server settings"
 msgstr ""
 
 #: clients/desktop/src/member_list.rs:99 clients/desktop/src/presence.rs:37
@@ -1391,7 +1395,7 @@ msgstr ""
 msgid "Add people"
 msgstr ""
 
-#: clients/desktop/src/members.rs:312 clients/desktop/src/settings.rs:68
+#: clients/desktop/src/members.rs:312 clients/desktop/src/settings.rs:74
 #: clients/desktop/src/settings_roles.rs:197
 msgid "Members"
 msgstr ""
@@ -1507,7 +1511,7 @@ msgstr ""
 msgid "1 Week"
 msgstr ""
 
-#: clients/desktop/src/moderation_ui.rs:53 clients/desktop/src/settings.rs:59
+#: clients/desktop/src/moderation_ui.rs:53 clients/desktop/src/settings.rs:65
 msgid "Profile"
 msgstr ""
 
@@ -1752,7 +1756,7 @@ msgstr ""
 msgid "Only @mentions"
 msgstr ""
 
-#: clients/desktop/src/notify_menus.rs:69 clients/desktop/src/settings_view.rs:131
+#: clients/desktop/src/notify_menus.rs:69 clients/desktop/src/settings_view.rs:144
 msgid "Nothing"
 msgstr ""
 
@@ -1952,7 +1956,7 @@ msgstr ""
 msgid "Message @{name}"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:200 clients/desktop/src/settings.rs:65
+#: clients/desktop/src/profile.rs:200 clients/desktop/src/settings.rs:71
 msgid "Roles"
 msgstr ""
 
@@ -1978,16 +1982,20 @@ msgstr ""
 msgid "Mutual Servers — {n}"
 msgstr ""
 
-#: clients/desktop/src/rail_menu.rs:38
+#: clients/desktop/src/rail_menu.rs:42
 msgid "Folder name"
 msgstr ""
 
-#: clients/desktop/src/rail_menu.rs:63
+#: clients/desktop/src/rail_menu.rs:67
 msgid "Remove Folder"
 msgstr ""
 
-#: clients/desktop/src/rail_menu.rs:112
+#: clients/desktop/src/rail_menu.rs:118
 msgid "Account Settings"
+msgstr ""
+
+#: clients/desktop/src/rail_menu.rs:119
+msgid "Server Settings"
 msgstr ""
 
 #: clients/desktop/src/reactions.rs:41
@@ -2122,75 +2130,75 @@ msgstr ""
 msgid "Home"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:61
+#: clients/desktop/src/settings.rs:67
 msgid "Privacy & Safety"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:62 clients/desktop/src/settings_profile.rs:121
+#: clients/desktop/src/settings.rs:68 clients/desktop/src/settings_profile.rs:121
 msgid "Account"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:63
+#: clients/desktop/src/settings.rs:69
 msgid "Devices"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:67 clients/desktop/src/sticker_picker.rs:61
+#: clients/desktop/src/settings.rs:73 clients/desktop/src/sticker_picker.rs:61
 msgid "Stickers"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:69
+#: clients/desktop/src/settings.rs:75
 msgid "Bans"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:70
+#: clients/desktop/src/settings.rs:76
 msgid "Audit Log"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:71
+#: clients/desktop/src/settings.rs:77
 msgid "AutoMod"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:72
+#: clients/desktop/src/settings.rs:78
 msgid "Community"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:73
+#: clients/desktop/src/settings.rs:79
 msgid "Invites"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:74
+#: clients/desktop/src/settings.rs:80
 msgid "Integrations"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:146
+#: clients/desktop/src/settings.rs:152
 msgid "A few words about you"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:147
+#: clients/desktop/src/settings.rs:153
 msgid "party_parrot"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:148
+#: clients/desktop/src/settings.rs:154
 msgid "Big wave"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:152
+#: clients/desktop/src/settings.rs:158
 msgid "they/them"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:153
+#: clients/desktop/src/settings.rs:159
 msgid "A little about you"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:238
+#: clients/desktop/src/settings.rs:244
 msgid "Search members"
 msgstr ""
 
-#: clients/desktop/src/settings.rs:348
+#: clients/desktop/src/settings.rs:354
 msgid "Enter your current password."
 msgstr ""
 
-#: clients/desktop/src/settings.rs:365
+#: clients/desktop/src/settings.rs:371
 msgid "Password changed. Your other apps were signed out."
 msgstr ""
 
@@ -2315,7 +2323,7 @@ msgid "Never"
 msgstr ""
 
 #: clients/desktop/src/settings_community.rs:290 clients/desktop/src/settings_integrations.rs:121
-#: clients/desktop/src/settings_view.rs:57
+#: clients/desktop/src/settings_view.rs:70
 msgid "Hidden in streamer mode"
 msgstr ""
 
@@ -2953,106 +2961,102 @@ msgstr ""
 msgid "Remove icon"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:35
-msgid "Your account"
-msgstr ""
-
-#: clients/desktop/src/settings_view.rs:67
+#: clients/desktop/src/settings_view.rs:80
 #, python-brace-format
 msgid "Your account lives at {home}, where you sign in."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:68
+#: clients/desktop/src/settings_view.rs:81
 msgid "You sign in with it. It cannot be changed here."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:85
+#: clients/desktop/src/settings_view.rs:98
 #, python-brace-format
 msgid "You sign in with {email}. Servers that take accounts from here let you join as this handle."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:95
+#: clients/desktop/src/settings_view.rs:108
 #, python-brace-format
 msgid "Your password is kept at your home, {home}. Change it there."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:98
+#: clients/desktop/src/settings_view.rs:111
 msgid "Changing…"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:98
+#: clients/desktop/src/settings_view.rs:111
 msgid "Change password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:108
+#: clients/desktop/src/settings_view.rs:121
 msgid ""
 "Your password unlocks your messages on every device, and never leaves this computer. Changing it "
 "signs your other apps out; they sign in again with the new one."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:111
+#: clients/desktop/src/settings_view.rs:124
 msgid "Current password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:112
+#: clients/desktop/src/settings_view.rs:125
 msgid "New password"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:113
+#: clients/desktop/src/settings_view.rs:126
 msgid "New password again"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:125
+#: clients/desktop/src/settings_view.rs:138
 msgid "All new messages"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:125
+#: clients/desktop/src/settings_view.rs:138
 msgid "Every message in your conversations, as it arrives."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:128
+#: clients/desktop/src/settings_view.rs:141
 msgid "Mentions and direct messages"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:129
+#: clients/desktop/src/settings_view.rs:142
 msgid "When someone names you, calls on everyone, or writes to you directly."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:131
+#: clients/desktop/src/settings_view.rs:144
 msgid "No notifications from this server."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:173
+#: clients/desktop/src/settings_view.rs:186
 msgid "On this server, notify me about:"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:177
+#: clients/desktop/src/settings_view.rs:190
 msgid ""
 "A conversation's own setting, where one is set, wins over this. Pausing notifications from the "
 "menu under your name stops them all for a while."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:187
+#: clients/desktop/src/settings_view.rs:200
 #, python-brace-format
 msgid "Last used {when}"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:189
+#: clients/desktop/src/settings_view.rs:202
 #, python-brace-format
 msgid "Signed in {day}"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:201
+#: clients/desktop/src/settings_view.rs:214
 msgid "This app"
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:230
+#: clients/desktop/src/settings_view.rs:243
 msgid ""
 "Your server is too old to say which of these is this app. Ask its admin to update it to sign them"
 " out here."
 msgstr ""
 
-#: clients/desktop/src/settings_view.rs:240
+#: clients/desktop/src/settings_view.rs:253
 msgid "The apps signed in to your account. Signing one out removes its keys from it."
 msgstr ""
 

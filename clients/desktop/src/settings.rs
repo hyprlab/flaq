@@ -1,7 +1,7 @@
-//! One server's settings, from the gear in its sidebar: your profile, your
-//! password and your signed-in apps on it. Sections still to come are listed
-//! and say they aren't here yet. What is
-//! the app's own, the theme and the servers, is in app_settings.rs.
+//! One server's settings, as two sheets from the menu at your name: Account
+//! settings, your profile, password and signed-in apps on it; and Server
+//! settings, the server's own. What is the app's own, the theme and the
+//! servers, is in app_settings.rs.
 //! settings_view.rs draws it.
 
 use flaq_core::api::{ApiError, Client, Method};
@@ -46,13 +46,19 @@ pub enum Section {
     Integrations,
 }
 
-/// Yours on this server; then the server's own.
+/// Yours on this server, in Account settings; the rest, the server's own,
+/// are Server settings.
 pub const ACCOUNT: [Section; 5] =
     [Section::Profile, Section::Notifications, Section::Privacy, Section::Account, Section::Devices];
 /// An account at a Connect, which has no conversations: its password and devices.
 pub const HOME_ACCOUNT: [Section; 2] = [Section::Account, Section::Devices];
 
 impl Section {
+    /// Whether it is one of Account settings', not Server settings'.
+    pub fn is_account(self) -> bool {
+        ACCOUNT.contains(&self)
+    }
+
     /// Its name (marked with tr_noop!), icon, and whether the desktop app has it yet.
     pub fn about(self) -> (&'static str, &'static str, bool) {
         match self {

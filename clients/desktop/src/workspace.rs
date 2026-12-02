@@ -584,8 +584,22 @@ impl Workspace {
         self.open_settings_at(crate::settings::Section::Profile, window, cx);
     }
 
-    /// Account settings, at `section`.
+    /// Account or Server settings, whichever has `section`.
     pub fn open_settings_at(&mut self, section: crate::settings::Section, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_settings_with(move |_| section, window, cx);
+    }
+
+    /// Server settings, at the first section you may open.
+    pub fn open_server_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_settings_with(Settings::first_server_section, window, cx);
+    }
+
+    fn open_settings_with(
+        &mut self,
+        pick: impl FnOnce(&Settings) -> crate::settings::Section,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let (client, me) = (self.client.clone(), self.me.clone());
         let name = crate::servers::label(&self.server, self.client.server());
         let view = cx.new(|cx| Settings::new(client, name, me, window, cx));
@@ -598,6 +612,7 @@ impl Workspace {
             (s.people, s.can_roles) = (people, can_roles);
             s.moderation.perms = perms;
             s.channels = channels;
+            let section = pick(s);
             s.open_section(section, window, cx);
         });
         self.show_account_view(view, window, cx);

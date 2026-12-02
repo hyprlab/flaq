@@ -26,15 +26,17 @@ impl Settings {
         }
     }
 
+    /// The sections of the sheet open: Account settings' or Server settings'.
     fn rail(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        let head = rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()));
         if self.home_handle.is_some() {
-            return rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()))
-                .children(HOME_ACCOUNT.map(|s| self.nav(p, s, cx)));
+            return head.children(HOME_ACCOUNT.map(|s| self.nav(p, s, cx)));
         }
-        rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()))
-            .child(div().px(px(10.)).pb(px(4.)).child(label(p, tr!("Your account"))))
-            .children(ACCOUNT.map(|s| self.nav(p, s, cx)))
-            .child(div().px(px(10.)).pt(px(16.)).pb(px(4.)).child(label(p, tr!("This server"))))
+        let heading = |text| div().px(px(10.)).pb(px(4.)).child(label(p, text));
+        if self.section.is_account() {
+            return head.child(heading(tr!("Account settings"))).children(ACCOUNT.map(|s| self.nav(p, s, cx)));
+        }
+        head.child(heading(tr!("Server settings")))
             .when(self.me.is_admin, |d| d.child(self.nav(p, Section::Overview, cx)))
             .when(self.can_roles, |d| d.child(self.nav(p, Section::Roles, cx)))
             .child(self.nav(p, Section::Emoji, cx))
@@ -49,6 +51,17 @@ impl Settings {
             })
             .when(self.may("create_invite"), |d| d.child(self.nav(p, Section::Invites, cx)))
             .when(self.may("manage_server"), |d| d.child(self.nav(p, Section::Integrations, cx)))
+    }
+
+    /// Server settings' first section that you may open.
+    pub fn first_server_section(&self) -> Section {
+        if self.me.is_admin {
+            Section::Overview
+        } else if self.can_roles {
+            Section::Roles
+        } else {
+            Section::Emoji
+        }
     }
 
     /// The email address, or for an account from another home its handle.

@@ -47,8 +47,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - The menu from your name in the sidebar's foot (`me_menu.rs`): setting or
   clearing a status (`status_dialog.rs`), showing as online, idle, do not
   disturb (which also stops notifications) or invisible, pausing
-  notifications, your account's settings on that server, and the admin
-  console for admins. Everyone's picture carries Discord's marks for these
+  notifications, Account settings and Server settings for that server,
+  and the admin console for admins. Everyone's picture carries Discord's marks for these
   (`presence.rs`): a dot, a moon, a bar, or a ring for offline.
 - The member list (`member_list.rs`), beside a channel or group and shown or
   hidden from the people button in its bar: those online under their highest
@@ -290,7 +290,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   the foot of the rail opens the app's (`app_settings.rs`): the theme, light,
   dark or the system's, kept on this computer for every server rather than
   on any account; the servers signed in to, each with Sign out, and adding
-  one; and About. Account settings, in the menu from your name, are that
+  one; and About. Account settings and Server settings, separate sheets
+  from the menu at your name or a server's on the rail, are that
   server's (`settings.rs`, `settings_profile.rs`): your profile there (picture, banner, accent color, name, username, pronouns, About Me, title), your password
   (Account: the keys stay the same, their backup sealed again under the new
   one, and your other apps are signed out), and the apps signed in to your

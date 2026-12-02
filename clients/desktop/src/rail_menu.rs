@@ -15,7 +15,11 @@ use crate::dialog::on_escape;
 use crate::palette::palette;
 use crate::settings::Section;
 use crate::ui::{clickable, menu_item, menu_panel, text_box};
+use crate::workspace::Workspace;
 use crate::zoom::px;
+
+/// Where a server menu's settings item goes, in that server's workspace.
+type Go = fn(&mut Workspace, &mut Window, &mut Context<Workspace>);
 
 impl FlaqApp {
     fn close_rail_menu(&mut self, cx: &mut Context<Self>) {
@@ -89,28 +93,32 @@ impl FlaqApp {
         let State::Ready(ws) = &self.accounts.get(ix)?.state else { return None };
         let p = palette(cx);
         let ws = ws.clone();
-        let (read_ws, notify_ws, settings_ws) = (ws.clone(), ws.clone(), ws);
+        let read_ws = ws.clone();
         let read = menu_item(&p, "rail-read", "done", tr!("Mark As Read"), false).on_click(cx.listener(
             move |this, _, _, cx| {
                 this.close_rail_menu(cx);
                 read_ws.update(cx, |ws, cx| ws.mark_many_read(ws.all_mine(), cx));
             },
         ));
-        let open = |key: &'static str,
-                    glyph: &'static str,
-                    text: String,
-                    section: Section,
-                    ws: gpui_kit::Entity<crate::workspace::Workspace>,
-                    cx: &mut Context<Self>| {
+        let open = |key: &'static str, glyph: &'static str, text: String, go: Go, cx: &mut Context<Self>| {
+            let ws = ws.clone();
             menu_item(&p, key, glyph, text, false).on_click(cx.listener(move |this, _, window, cx| {
                 this.close_rail_menu(cx);
                 this.select(ix, cx);
-                ws.update(cx, |ws, cx| ws.open_settings_at(section, window, cx));
+                ws.update(cx, |ws, cx| go(ws, window, cx));
             }))
         };
-        let notify = open("rail-notify", "bell", tr!("Notification Settings"), Section::Notifications, notify_ws, cx);
-        let settings = open("rail-settings", "settings", tr!("Account Settings"), Section::Profile, settings_ws, cx);
-        let panel = menu_panel(&p, 230.).flex().flex_col().gap(px(2.)).child(read).child(notify).child(settings);
+        let notify = open(
+            "rail-notify",
+            "bell",
+            tr!("Notification Settings"),
+            |ws, window, cx| ws.open_settings_at(Section::Notifications, window, cx),
+            cx,
+        );
+        let account = open("rail-settings", "account", tr!("Account Settings"), Workspace::open_settings, cx);
+        let server = open("rail-server", "settings", tr!("Server Settings"), Workspace::open_server_settings, cx);
+        let panel =
+            menu_panel(&p, 230.).flex().flex_col().gap(px(2.)).child(read).child(notify).child(account).child(server);
         Some(self.escapes(panel, cx))
     }
 
