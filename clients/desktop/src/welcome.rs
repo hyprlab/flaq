@@ -96,13 +96,13 @@ fn point(p: &Palette, name: String, text: String) -> Div {
 
 /// What to do first, and that messages are sealed, with a link to how.
 fn start_lede(p: &Palette) -> Div {
-    let text = format!("{} ", tr!("Join a server to get started. Messages are end-to-end encrypted."));
+    let text = format!("{} ", tr!("Messages are end-to-end encrypted."));
     let more = text.len()..text.len() + tr!("Learn more").len();
     let link = HighlightStyle { color: Some(p.accent), font_weight: Some(FontWeight::MEDIUM), ..Default::default() };
     let styled = StyledText::new(text + &tr!("Learn more")).with_highlights([(more.clone(), link)]);
     let text = InteractiveText::new("welcome-encryption", styled)
         .on_click(vec![more], |_, window, cx| crate::links::open(ENCRYPTION, window, cx));
-    lede(p, text)
+    lede(p, div().flex().flex_col().child(tr!("Join a server to get started.")).child(text))
 }
 
 /// The guide to running a Messaging Server of your own, on flaq.dev.
