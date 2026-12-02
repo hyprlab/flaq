@@ -57,8 +57,10 @@ SCENES = {
     "friends": [("click", 150, 251)],
     "rail-hover": [("move", 36, 96)],
     "rail-menu": [("right", 36, 96)],
+    "rail-right": [("right", 36, 400)],
     "account-settings": [("right", 36, 96), ("click", 150, 172)],
     "app-settings": [("click", 36, 764)],
+    "server-settings": [("click", 150, 760), ("click", 150, 652)],
 }
 
 
