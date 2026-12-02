@@ -32,8 +32,10 @@ fn write_files(image: &Path) -> std::io::Result<()> {
         return Ok(());
     };
     let apps = data.join("applications");
-    let icon = data.join("icons/hicolor/512x512/apps").join(format!("{APP_ID}.png"));
+    let theme = data.join("icons/hicolor");
+    let icon = theme.join("512x512/apps").join(format!("{APP_ID}.png"));
     write_if_changed(&icon, ICON)?;
+    outdate_cache(&theme, &icon)?;
     if write_if_changed(&apps.join(format!("{APP_ID}.desktop")), entry(image).as_bytes())? {
         // The link handler's cache; desktops that lack the tool read the folder.
         let _ = std::process::Command::new("update-desktop-database").arg(&apps).status();
@@ -65,6 +67,24 @@ pub fn quoted(path: &str) -> String {
     }
     out.push('"');
     out
+}
+
+/// Has GTK pass over an icon cache made before the icon was written, as
+/// another app's tool may leave: it trusts a cache no older than the theme's
+/// folder (to the second), and one without the icon hid it. Touching the
+/// folder outdates the cache, and GTK looks in the folders themselves.
+fn outdate_cache(theme: &Path, icon: &Path) -> std::io::Result<()> {
+    let secs = |p: &Path| -> std::io::Result<u64> {
+        let at = std::fs::metadata(p)?.modified()?;
+        Ok(at.duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs()))
+    };
+    let Ok(cache) = secs(&theme.join("icon-theme.cache")) else {
+        return Ok(());
+    };
+    if cache >= secs(theme)? && cache < secs(icon)? {
+        std::fs::File::open(theme)?.set_modified(std::time::SystemTime::now())?;
+    }
+    Ok(())
 }
 
 /// Writes `bytes` unless the file holds them already; whether it wrote.
