@@ -14,16 +14,12 @@ use crate::dialog::on_escape;
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::presence::{Shown, corner, mark};
-use crate::sidebar::SIDEBAR_W;
+use crate::sidebar::{ACCOUNT_H, EDGE, SIDEBAR_W};
 use crate::status_dialog::StatusDialog;
 use crate::time;
 use crate::ui::{avatar, clickable, icon, menu_item, menu_separator};
 use crate::workspace::Workspace;
 use crate::zoom::px;
-
-/// The room on either side of the menu, inside the sidebar and its border:
-/// the sidebar's own.
-const MARGIN: f32 = 14.;
 
 /// Minutes until 9:00 tomorrow, and that time as shown.
 fn tomorrow_morning() -> (i64, String) {
@@ -253,9 +249,10 @@ impl Workspace {
         let p = palette(cx);
         let popover = div()
             .absolute()
-            .left(px(MARGIN))
-            .bottom(px(78.))
-            .w(px(SIDEBAR_W - 1. - 2. * MARGIN))
+            // Over the box with your name, as wide.
+            .left(px(EDGE))
+            .bottom(px(EDGE + ACCOUNT_H + 8.))
+            .w(px(SIDEBAR_W - 1. - 2. * EDGE))
             .p(px(8.))
             .rounded(px(16.))
             .bg(p.surface)

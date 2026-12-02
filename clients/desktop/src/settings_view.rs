@@ -10,6 +10,7 @@ use crate::palette::{Palette, palette};
 use crate::servers::host;
 use crate::settings::{ACCOUNT, HOME_ACCOUNT, Section, Settings};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
+use crate::sidebar::{ACCOUNT_H, EDGE};
 use crate::time;
 use crate::ui::{clickable, field, ghost, icon, label, primary_button, unbuilt};
 use crate::zoom::px;
@@ -32,6 +33,8 @@ impl Settings {
         if self.home_handle.is_some() {
             return head.children(HOME_ACCOUNT.map(|s| self.nav(p, s, cx)));
         }
+        // Clear of the box with your name, which the workspace lays over the rail's foot.
+        let head = head.pb(px(EDGE + ACCOUNT_H + 10.));
         let heading = |text| div().px(px(10.)).pb(px(4.)).child(label(p, text));
         if self.section.is_account() {
             return head.child(heading(tr!("Account settings"))).children(ACCOUNT.map(|s| self.nav(p, s, cx)));

@@ -79,7 +79,7 @@ Long-form text uses `.prose` at 16.5px and 1.72.
 | Fields | A label over the input, a hint under it, an error in a sentence |
 | Chips and counts | Small labels, mention counts in the accent, unread counts in grey |
 | The server rail | The servers signed in to, like Discord's (`servers.rs`): a face each, a pill for the one on screen, a dot for unread; under the pointer a place's name shows beside it at once, and a right click opens its menu there, both pointing at it with the same arrow (`rail_pop.rs`) |
-| The sidebar | The server's name, channels, direct messages and views; the head and foot stay pinned, only the middle scrolls |
+| The sidebar | The server's name, channels, direct messages and views; the head and foot stay pinned, only the middle scrolls; the foot is your name in a rounded box of the rail's color, which stays over Account and Server settings |
 | Sidebar rows | The chosen one gets the `selected` pill and a short rounded accent bar against its left edge |
 | Avatars | A rounded square; initials on a hue from the id when there is no picture, and a presence dot |
 | Messages | Grouped under their author's first, highlighted when they name you; a day divider and a "New" line |

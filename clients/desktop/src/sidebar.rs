@@ -17,6 +17,11 @@ use crate::zoom::px;
 /// The sidebar's width, which a settings sheet's sections take too, so
 /// moving between the two doesn't shift the line beside them.
 pub const SIDEBAR_W: f32 = 276.;
+/// The room between the sidebar's edges and what it holds.
+pub const EDGE: f32 = 14.;
+/// The box at the sidebar's foot with your name, which a settings sheet
+/// shows in the same place.
+pub const ACCOUNT_H: f32 = 56.;
 
 /// The short accent bar touching a chosen row's left edge from outside.
 fn active_bar(p: &Palette) -> Div {
@@ -163,12 +168,12 @@ impl Workspace {
             .border_r_1()
             .border_color(p.line)
             .pt(px(18.))
-            .px(px(14.))
-            .pb(px(14.))
+            .px(px(EDGE))
+            .pb(px(EDGE))
             .child(head)
             .children(viewing)
             .child(scroll)
-            .child(self.account_row(cx))
+            .child(self.account_row(cx).mt(px(10.)))
     }
 
     pub fn conversation_row(&self, c: &Conversation, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -213,10 +218,30 @@ impl Workspace {
             .when(mentions > 0, |d| d.child(badge(&p, mentions)))
     }
 
+    /// Over Account or Server settings, the box with your name where the
+    /// sidebar has it, so its menu is at hand there too. Its own id keeps
+    /// its controls' clicks apart from the sidebar's under the sheet.
+    pub fn render_account_foot(&self, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
+        let (view, _) = self.overlay.as_ref()?;
+        (view.entity_type() == std::any::TypeId::of::<crate::settings::Settings>()).then(|| {
+            div()
+                .id("account-foot")
+                .absolute()
+                .left_0()
+                .bottom_0()
+                .w(px(SIDEBAR_W - 1.))
+                .px(px(EDGE))
+                .pb(px(EDGE))
+                .child(self.account_row(cx))
+        })
+    }
+
+    /// Your face, name and handle in a box of the rail's color, as Discord's,
+    /// opening the menu at your name; and signing out.
     fn account_row(&self, cx: &mut Context<Self>) -> Div {
         let p = palette(cx);
         let me = &self.me;
-        let face = avatar(Some(me), me.id, 36., cx).relative().child(corner(&p, self.shown(me.id), p.panel, 13.));
+        let face = avatar(Some(me), me.id, 36., cx).relative().child(corner(&p, self.shown(me.id), p.bg, 13.));
         let meta = div()
             .flex()
             .flex_col()
@@ -233,11 +258,12 @@ impl Workspace {
         div()
             .flex()
             .items_center()
+            .flex_none()
+            .h(px(ACCOUNT_H))
             .gap(px(4.))
-            .pt(px(10.))
-            .px(px(2.))
-            .border_t_1()
-            .border_color(p.line)
+            .px(px(6.))
+            .rounded(px(14.))
+            .bg(p.bg)
             .child(
                 clickable(div().id("me"), p.hover)
                     .flex()
