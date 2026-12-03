@@ -369,7 +369,8 @@ impl Settings {
     }
 }
 
-fn dot(p: &Palette, color: i64) -> Div {
+/// A role's color, or a ring for a role with none.
+pub fn dot(p: &Palette, color: i64) -> Div {
     let d = div().size(px(12.)).flex_none().rounded_full();
     if color == 0 { d.border_1().border_color(p.line_strong) } else { d.bg(rgb(color as u32)) }
 }

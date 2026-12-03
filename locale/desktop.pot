@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-03 14:55+0000\n"
+"POT-Creation-Date: 2026-12-03 15:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -922,7 +922,7 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: clients/desktop/src/friends_ui.rs:294 clients/desktop/src/settings_moderation.rs:155
+#: clients/desktop/src/friends_ui.rs:294 clients/desktop/src/settings_moderation.rs:167
 msgid "Everyone"
 msgstr ""
 
@@ -984,8 +984,8 @@ msgstr ""
 #: clients/desktop/src/settings_admin.rs:265 clients/desktop/src/settings_admin_people.rs:37
 #: clients/desktop/src/settings_admin_people.rs:206 clients/desktop/src/settings_community.rs:122
 #: clients/desktop/src/settings_community.rs:176 clients/desktop/src/settings_community.rs:300
-#: clients/desktop/src/settings_emoji.rs:118 clients/desktop/src/settings_moderation.rs:222
-#: clients/desktop/src/settings_moderation.rs:257 clients/desktop/src/settings_pictures.rs:207
+#: clients/desktop/src/settings_emoji.rs:118 clients/desktop/src/settings_moderation.rs:234
+#: clients/desktop/src/settings_moderation.rs:269 clients/desktop/src/settings_pictures.rs:207
 #: clients/desktop/src/settings_view.rs:279 clients/desktop/src/threads_ui.rs:141
 #: clients/desktop/src/views.rs:161
 msgid "Loading…"
@@ -2918,61 +2918,61 @@ msgstr ""
 msgid "changed the community settings"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:116
+#: clients/desktop/src/settings_moderation.rs:128
 msgid "Timed out"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:174
+#: clients/desktop/src/settings_moderation.rs:186
 msgid "Right-click someone in a member list to time them out, kick or ban them."
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:183
+#: clients/desktop/src/settings_moderation.rs:195
 #, python-brace-format
 msgid "Remove {n} member"
 msgid_plural "Remove {n} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/settings_moderation.rs:184
+#: clients/desktop/src/settings_moderation.rs:196
 #, python-brace-format
 msgid "Inactive for {n} day"
 msgid_plural "Inactive for {n} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/settings_moderation.rs:193
+#: clients/desktop/src/settings_moderation.rs:205
 msgid "Prune"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:196
+#: clients/desktop/src/settings_moderation.rs:208
 msgid "Kicks everyone with no role who hasn't posted in that time. A first click counts them."
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:211
+#: clients/desktop/src/settings_moderation.rs:223
 #, python-brace-format
 msgid "Removed {n} member."
 msgid_plural "Removed {n} members."
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/settings_moderation.rs:224
+#: clients/desktop/src/settings_moderation.rs:236
 msgid "No one is banned."
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:243
+#: clients/desktop/src/settings_moderation.rs:255
 msgid "Unban"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:264
+#: clients/desktop/src/settings_moderation.rs:276
 #, python-brace-format
 msgid "Reason: {reason}"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:287
+#: clients/desktop/src/settings_moderation.rs:299
 msgid "Older"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:292
+#: clients/desktop/src/settings_moderation.rs:304
 msgid "Nothing yet."
 msgstr ""
 

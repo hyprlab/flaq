@@ -110,7 +110,19 @@ impl Settings {
             .iter()
             .flatten()
             .filter(|r| u.role_ids.contains(&r.id))
-            .map(|r| div().px(px(7.)).py(px(2.)).rounded(px(6.)).bg(p.field).text_size(px(12.)).child(r.name.clone()))
+            .map(|r| {
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(px(5.))
+                    .px(px(7.))
+                    .py(px(2.))
+                    .rounded(px(6.))
+                    .bg(p.field)
+                    .text_size(px(12.))
+                    .child(crate::settings_roles::dot(p, r.color).size(px(9.)))
+                    .child(r.name.clone())
+            })
             .collect();
         let timed =
             u.timeout_until.is_some().then(|| div().text_size(px(12.)).text_color(p.danger).child(tr!("Timed out")));
