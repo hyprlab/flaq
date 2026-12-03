@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-03 11:42+0000\n"
+"POT-Creation-Date: 2026-12-03 12:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -374,7 +374,7 @@ msgstr ""
 #: clients/desktop/src/member_list.rs:106 clients/desktop/src/messages.rs:102
 #: clients/desktop/src/messages.rs:245 clients/desktop/src/moderation_ui.rs:115
 #: clients/desktop/src/moderation_ui.rs:142 clients/desktop/src/notifications.rs:74
-#: clients/desktop/src/popover.rs:295 clients/desktop/src/profile.rs:210
+#: clients/desktop/src/popover.rs:295 clients/desktop/src/profile.rs:215
 #: clients/desktop/src/settings_moderation.rs:65
 msgid "Someone"
 msgstr ""
@@ -1350,7 +1350,7 @@ msgid "Offline"
 msgstr ""
 
 #: clients/desktop/src/member_list.rs:159 clients/desktop/src/messages.rs:249
-#: clients/desktop/src/profile.rs:242
+#: clients/desktop/src/profile.rs:247
 msgid "BOT"
 msgstr ""
 
@@ -1543,7 +1543,7 @@ msgstr ""
 msgid "Ban {name}"
 msgstr ""
 
-#: clients/desktop/src/moderation_ui.rs:132 clients/desktop/src/profile.rs:269
+#: clients/desktop/src/moderation_ui.rs:132 clients/desktop/src/profile.rs:274
 msgid "Copy User ID"
 msgstr ""
 
@@ -1963,28 +1963,28 @@ msgstr ""
 msgid "Message @{name}"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:200 clients/desktop/src/settings.rs:76
+#: clients/desktop/src/profile.rs:205 clients/desktop/src/settings.rs:76
 msgid "Roles"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:258 clients/desktop/src/settings_profile.rs:116
+#: clients/desktop/src/profile.rs:263 clients/desktop/src/settings_profile.rs:116
 msgid "About Me"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:261
+#: clients/desktop/src/profile.rs:266
 msgid "Member Since"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:265
+#: clients/desktop/src/profile.rs:270
 msgid "Note"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:317
+#: clients/desktop/src/profile.rs:322
 #, python-brace-format
 msgid "Mutual Friends — {n}"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:323
+#: clients/desktop/src/profile.rs:328
 #, python-brace-format
 msgid "Mutual Servers — {n}"
 msgstr ""

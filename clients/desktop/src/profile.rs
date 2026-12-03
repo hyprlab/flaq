@@ -157,8 +157,11 @@ impl Workspace {
         if held.is_empty() && !may {
             return None;
         }
+        let me = (self.me.id, self.me.is_admin);
         let chip = |r: &flaq_core::models::Role, has: bool, cx: &mut Context<Self>| {
             let (role_id, color) = (r.id, if r.color != 0 { gpui_kit::rgb(r.color as u32).into() } else { p.faint });
+            // Admin is given and taken by admins only, and not by themselves.
+            let may = may && (!r.admin || (me.1 && user_id != me.0));
             clickable(div().id(("profile-role", r.id as u64)), p.hover)
                 .flex()
                 .items_center()
@@ -176,7 +179,9 @@ impl Workspace {
         };
         let shown: Vec<_> = roles.iter().filter(|r| held.contains(&r.id)).map(|r| chip(r, true, cx)).collect();
         let offered: Vec<_> = if card.roles_open {
-            roles.iter().filter(|r| !held.contains(&r.id)).map(|r| chip(r, false, cx).opacity(0.7)).collect()
+            let offer =
+                |r: &&&flaq_core::models::Role| !held.contains(&r.id) && (!r.admin || (me.1 && user_id != me.0));
+            roles.iter().filter(offer).map(|r| chip(r, false, cx).opacity(0.7)).collect()
         } else {
             Vec::new()
         };
