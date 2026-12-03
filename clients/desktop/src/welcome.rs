@@ -97,9 +97,9 @@ fn start_lede(p: &Palette) -> Div {
         .items_center()
         .justify_center()
         .gap(px(6.))
-        .child(tr!("Messages are end-to-end encrypted."))
-        .child(icon("lock", 16., p.accent));
-    lede(p, div().flex().flex_col().gap(px(4.)).child(tr!("Join a server to get started.")).child(sealed))
+        .child(tr!("Messages are end-to-end encrypted"))
+        .child(icon("lock", 20., p.accent));
+    lede(p, div().flex().flex_col().gap(px(4.)).child(tr!("Join a server to get started")).child(sealed))
 }
 
 /// The guide to running a Messaging Server of your own, on flaq.dev.

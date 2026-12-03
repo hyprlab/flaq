@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-03 00:01+0000\n"
+"POT-Creation-Date: 2026-12-03 01:12+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3649,11 +3649,11 @@ msgid "Recording {time}"
 msgstr ""
 
 #: clients/desktop/src/welcome.rs:100
-msgid "Messages are end-to-end encrypted."
+msgid "Messages are end-to-end encrypted"
 msgstr ""
 
 #: clients/desktop/src/welcome.rs:102
-msgid "Join a server to get started."
+msgid "Join a server to get started"
 msgstr ""
 
 #: clients/desktop/src/welcome.rs:115
