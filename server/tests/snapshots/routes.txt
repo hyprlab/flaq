@@ -28,6 +28,7 @@
 /admin/server/icon DELETE,POST instance.set_icon
 /admin/server/name POST instance.rename
 /admin/settings GET admin_pages.settings
+/admin/state GET admin_state.state
 /admin/turnstile POST turnstile.enable
 /admin/turnstile/disable POST turnstile.disable
 /admin/users GET admin.people

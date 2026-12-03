@@ -15,6 +15,7 @@ can.
 """
 
 from flask import g, has_app_context
+from sqlalchemy import func
 
 from . import epochs, events
 from .models import Conversation, MemberRole, Membership, Overwrite, Role, Setting, User, db, get_setting
@@ -94,6 +95,27 @@ def everyone() -> Role:
     return role
 
 
+# The Admin role's color: Flaq's violet.
+ADMIN_COLOR = 0x7C5CFF
+
+
+def admin_role() -> Role:
+    """The Admin role, made with the server's first need of it, above every
+    other: the server's admins hold it, with every permission."""
+    cache = _cache()
+    if "admin_role" in cache:
+        return cache["admin_role"]
+    role = Role.query.filter_by(is_admin_role=True).first()
+    if role is None:
+        top = db.session.query(func.max(Role.position)).scalar() or 0
+        role = Role(name="Admin", color=ADMIN_COLOR, hoist=True, is_admin_role=True, position=top + 1)
+        role.permissions = BIT["administrator"]
+        db.session.add(role)
+        db.session.commit()
+    cache["admin_role"] = role
+    return role
+
+
 def _cache() -> dict:
     if not has_app_context():
         return {}
@@ -109,7 +131,12 @@ def forget() -> None:
 
 
 def role_ids(user_id: int) -> set[int]:
-    return {r for (r,) in db.session.query(MemberRole.role_id).filter_by(user_id=user_id)}
+    """The roles the person holds, Admin included for an admin."""
+    held = {r for (r,) in db.session.query(MemberRole.role_id).filter_by(user_id=user_id)}
+    user = db.session.get(User, user_id)
+    if user is not None and user.is_admin:
+        held.add(admin_role().id)
+    return held
 
 
 def server(user: User) -> int:

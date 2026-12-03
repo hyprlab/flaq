@@ -14,12 +14,42 @@ def role(person, **fields) -> dict:
 def test_everyone_starts_with_discords_defaults_and_admins_with_all(app):
     ada, grace = team(app)
     roles = grace.ok("GET", "/api/v1/roles")["roles"]
-    assert [r["name"] for r in roles] == ["@everyone"] and roles[0]["everyone"]
+    assert [r["name"] for r in roles] == ["Admin", "@everyone"] and roles[1]["everyone"] and roles[0]["admin"]
     mine = grace.ok("GET", "/api/v1/bootstrap")["permissions"]
     assert mine & BIT["send_messages"] and not mine & BIT["manage_channels"]
     assert ada.ok("GET", "/api/v1/bootstrap")["permissions"] & BIT["administrator"]
     general = grace.channel("general")
     assert general["permissions"] & BIT["view_channel"] and general["overwrites"] == []
+
+
+def _admin_role(person) -> dict:
+    return next(r for r in person.ok("GET", "/api/v1/roles")["roles"] if r["admin"])
+
+
+def test_admins_hold_the_admin_role_which_stays(app):
+    ada, grace = team(app)
+    admin = _admin_role(ada)
+    people = {u["id"]: u for u in grace.ok("GET", "/api/v1/bootstrap")["users"]}
+    assert people[ada.id]["role_ids"] == [admin["id"]] and people[grace.id]["role_ids"] == []
+    assert "can't be deleted" in ada.refused("DELETE", f"/api/v1/roles/{admin['id']}")
+    assert "every permission" in ada.refused("PATCH", f"/api/v1/roles/{admin['id']}", {"permissions": 1})
+    renamed = ada.ok(
+        "PATCH", f"/api/v1/roles/{admin['id']}", {"name": "Hosts", "permissions": admin["permissions"]}
+    )
+    assert renamed["role"]["name"] == "Hosts"
+
+
+def test_giving_the_admin_role_makes_an_admin(app):
+    ada, grace, alan = team(app, 3)
+    admin = _admin_role(ada)["id"]
+    assert ada.ok("PUT", f"/api/v1/users/{grace.id}/roles", {"role_ids": [admin]})["role_ids"] == [admin]
+    assert grace.ok("GET", "/api/v1/bootstrap")["me"]["is_admin"]
+    assert "your own" in grace.refused("PUT", f"/api/v1/users/{grace.id}/roles", {"role_ids": []})
+    assert grace.ok("PUT", f"/api/v1/users/{ada.id}/roles", {"role_ids": []})["role_ids"] == []
+    assert not ada.ok("GET", "/api/v1/bootstrap")["me"]["is_admin"]
+    lead = role(grace, name="Leads", permissions=BIT["administrator"])
+    grace.ok("PUT", f"/api/v1/users/{alan.id}/roles", {"role_ids": [lead["id"]]})
+    assert "Only an admin" in alan.refused("PUT", f"/api/v1/users/{ada.id}/roles", {"role_ids": [admin]}, 403)
 
 
 def test_a_role_gives_its_permissions_and_its_holders_show_it(app):
@@ -96,7 +126,8 @@ def test_roles_are_checked_and_kept_below_your_own(app):
         ada.refused("POST", "/api/v1/roles", {"name": "ok", **bad})
     keeper = role(ada, name="Keeper", permissions=BIT["manage_roles"] | BIT["manage_channels"])
     helper = role(ada, name="Helper")
-    ada.ok("PUT", "/api/v1/roles/order", {"role_ids": [keeper["id"], helper["id"]]})
+    admin = _admin_role(ada)["id"]
+    ada.ok("PUT", "/api/v1/roles/order", {"role_ids": [admin, keeper["id"], helper["id"]]})
     ada.ok("PUT", f"/api/v1/users/{grace.id}/roles", {"role_ids": [keeper["id"]]})
     # Grace manages the roles below hers, with no permission she lacks.
     assert (
@@ -113,7 +144,7 @@ def test_roles_are_checked_and_kept_below_your_own(app):
     )
     grace.ok("PUT", f"/api/v1/users/{alan.id}/roles", {"role_ids": [helper["id"]]})
     assert "below your highest" in grace.refused(
-        "PUT", "/api/v1/roles/order", {"role_ids": [helper["id"], keeper["id"]]}, 403
+        "PUT", "/api/v1/roles/order", {"role_ids": [admin, helper["id"], keeper["id"]]}, 403
     )
     assert "every role" in ada.refused("PUT", "/api/v1/roles/order", {"role_ids": [keeper["id"]]})
     assert "Choose the roles" in ada.refused("PUT", "/api/v1/users/999/roles", {"role_ids": []}, 404)

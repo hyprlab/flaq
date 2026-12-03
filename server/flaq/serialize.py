@@ -11,6 +11,16 @@ from .models import Conversation, File, Membership, Message, User, WebhookKey, d
 from .models.base import iso, utcnow
 
 
+def _role_ids(u: User) -> list[int]:
+    """The roles a person holds, Admin included for an admin."""
+    from .permissions import admin_role
+
+    held = {r.role_id for r in u.member_roles}
+    if u.is_admin:
+        held.add(admin_role().id)
+    return sorted(held)
+
+
 def user_json(u: User) -> dict:
     status_live = u.status_expires_at is None or u.status_expires_at > utcnow()
     return {
@@ -22,7 +32,7 @@ def user_json(u: User) -> dict:
         "title": u.title or "",
         "is_admin": u.is_admin,
         "is_bot": u.is_bot,
-        "role_ids": sorted(r.role_id for r in u.member_roles),
+        "role_ids": _role_ids(u),
         "is_active": u.is_active,
         "avatar_url": url_for("people.avatar", user_id=u.id, v=u.avatar_version) if u.avatar else None,
         "status": {

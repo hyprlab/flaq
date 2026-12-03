@@ -195,6 +195,11 @@ def _console_codes() -> URLSafeTimedSerializer:
 CONSOLE_CODE_SECONDS = 60
 
 
+# The console pages an app's link may open at; Security has the one
+# setting that needs a browser (Turnstile's widget).
+CONSOLE_PAGES = ("overview", "security")
+
+
 @bp.post("/api/v1/admin/session")
 @login_required
 def console_session():
@@ -202,7 +207,11 @@ def console_session():
     console, good for a minute, so the app can open it already signed in."""
     if not current_user.is_admin:
         return _refused(_("Only admins can open the admin console."), 403)
-    code = _console_codes().dumps({"u": current_user.id, "s": current_user.password_stamp})
+    page = (request.get_json(silent=True) or {}).get("page")
+    claim = {"u": current_user.id, "s": current_user.password_stamp}
+    if page in CONSOLE_PAGES:
+        claim["p"] = page
+    code = _console_codes().dumps(claim)
     return jsonify(url=url_for("auth.enter", code=code, _external=True))
 
 
@@ -220,4 +229,4 @@ def enter():
         flash(_("That link no longer works. Sign in here instead."), "error")
         return redirect(url_for("auth.login"))
     login_user(user)
-    return redirect(url_for("admin_pages.overview"))
+    return redirect(url_for(f"admin_pages.{claim.get('p', 'overview')}"))
