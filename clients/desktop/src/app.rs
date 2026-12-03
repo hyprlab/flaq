@@ -345,6 +345,15 @@ impl FlaqApp {
         cx.notify();
     }
 
+    /// A click on the server in the rail: the server, at its conversations,
+    /// whatever was open over them.
+    pub fn open_server(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.select(ix, cx);
+        if let Some(State::Ready(ws)) = self.accounts.get(ix).map(|a| &a.state) {
+            ws.clone().update(cx, |ws, cx| ws.back_to_server(window, cx));
+        }
+    }
+
     /// From app settings: signs out the way the server's own sidebar does,
     /// or, where it never opened, just forgets it.
     pub fn sign_out_of(&mut self, server: &str, window: &mut Window, cx: &mut Context<Self>) {

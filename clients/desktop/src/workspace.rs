@@ -569,6 +569,20 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Back to the conversations, from a click on this server in the rail:
+    /// settings, the status dialog, a popover, the menu at your name and the
+    /// picture viewer all close.
+    pub fn back_to_server(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.popover.is_some() {
+            self.close_popover(cx);
+        }
+        (self.me_menu, self.viewer) = (None, None);
+        if self.overlay.is_some() {
+            self.close_overlay(window, cx);
+        }
+        cx.notify();
+    }
+
     pub fn open_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.open_settings_at(crate::settings::Section::Profile, window, cx);
     }

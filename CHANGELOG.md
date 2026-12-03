@@ -128,6 +128,7 @@ version. The format follows
 
 ### Fixed
 
+- Desktop app: a click on a server in the rail always returns to its conversations, closing its Account settings, Server settings, a profile card or the picture viewer
 - Desktop app: a click on Home, a server or the plus in the rail closes app settings and goes there; Home stayed under the settings
 - Desktop app: with app settings open, only the gear is marked in the rail, not the server under it as well
 - Desktop app: signed out of every server, or before the first, the server rail stays, with Home, Add a server and app settings, instead of a sign-in screen with no way out

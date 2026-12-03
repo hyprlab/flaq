@@ -163,7 +163,7 @@ impl FlaqApp {
         let target = e.server.clone();
         let wash = p.wash;
         let place = slot(p, id.clone(), on_screen, e.unread, inner)
-            .on_click(cx.listener(move |this, _, _, cx| this.select(ix, cx)))
+            .on_click(cx.listener(move |this, _, window, cx| this.open_server(ix, window, cx)))
             .on_drag(dragged, |d, _, _, cx| cx.new(|_| ServerPreview(d.entry_label.clone())))
             .drag_over::<DraggedServer>(move |s, _, _, _| s.bg(wash))
             .on_drop(cx.listener(move |this, d: &DraggedServer, _, cx| this.drop_onto(d, target.clone(), cx)))

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-03 15:33+0000\n"
+"POT-Creation-Date: 2026-12-03 17:37+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,15 +25,15 @@ msgstr ""
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:388
+#: clients/desktop/src/app.rs:397
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:391
+#: clients/desktop/src/app.rs:400
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:394
+#: clients/desktop/src/app.rs:403
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
