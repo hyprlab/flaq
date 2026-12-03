@@ -11,6 +11,7 @@ version. The format follows
 ### Added
 - Desktop app: for admins, Server settings ends with a Server admin group that does what the admin console does: the server's numbers, creating accounts and setting a new password for someone who asks, deactivating, sign-up, the largest upload, background work, GIFs, email and which homes' accounts may join. The Server admin menu entry is gone; only turning Turnstile on still opens the console in the browser
 - An Admin role that the server's admins hold: it shows on their profile card, in the member list and in Account settings, giving it to someone makes them an admin, and it can't be deleted
+- Desktop app: Server settings > Roles shows the name of the role it opens first in the Role name box, which was empty until another role was clicked
 - An Owner role for the person who set the server up: no other admin can remove their admin rights, deactivate them or change their password, and they can hand the server to another admin. Desktop app: Make owner is in Server settings > Accounts
 - Desktop app: invite links have a Copy button, and a new invite can expire after 1, 7 or 30 days or never, and stop after a number of uses
 - Desktop app: deleting anything in settings, such as an emoji, a role, a rule, an invite, a webhook or your picture, asks first

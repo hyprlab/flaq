@@ -326,6 +326,7 @@ impl Settings {
 impl Render for Settings {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         keep_focus(&self.focus, window, cx);
+        self.fill_role_name(window, cx);
         let p = palette(cx);
         let this = cx.entity().downgrade();
         let close = move |_: &mut Window, cx: &mut gpui_kit::App| {

@@ -127,6 +127,8 @@ pub struct Settings {
     pub role_open: Option<i64>,
     pub role_tab: crate::settings_roles::RoleTab,
     pub role_name: Entity<InputState>,
+    /// The role whose name `role_name` was filled with (settings_roles.rs).
+    pub role_named: Option<i64>,
     pub people: Vec<User>,
     pub can_roles: bool,
     /// Moderation's and the community's sections (settings_moderation.rs,
@@ -200,6 +202,7 @@ impl Settings {
             role_open: None,
             role_tab: Default::default(),
             role_name,
+            role_named: None,
             people: Vec::new(),
             can_roles: false,
             moderation: Default::default(),

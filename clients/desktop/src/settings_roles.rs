@@ -7,7 +7,7 @@
 use flaq_core::models::Role;
 use flaq_core::roles::{self, SHOWN, bit, has};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, rgb};
+use gpui_kit::{Context, Div, FontWeight, Window, div, rgb};
 use serde_json::{Value, json};
 
 use crate::io::io;
@@ -126,6 +126,18 @@ impl Settings {
         self.send_role(async move { roles::give(&client, user_id, &ids).await }, cx);
     }
 
+    /// Puts the open role's name in the name box, once per role opened:
+    /// on a click, and for the role opened first when Roles loads.
+    pub fn fill_role_name(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(r) = self.opened() else { return };
+        if self.role_named == Some(r.id) {
+            return;
+        }
+        let (id, name) = (r.id, r.name.clone());
+        self.role_named = Some(id);
+        self.role_name.update(cx, |input, cx| input.set_value(name, window, cx));
+    }
+
     fn opened(&self) -> Option<&Role> {
         self.roles.as_ref()?.iter().find(|r| Some(r.id) == self.role_open)
     }
@@ -149,8 +161,7 @@ impl Settings {
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.role_open = Some(id);
                         this.role_tab = RoleTab::Display;
-                        let name = this.opened().map(|r| r.name.clone()).unwrap_or_default();
-                        this.role_name.update(cx, |input, cx| input.set_value(name, window, cx));
+                        this.fill_role_name(window, cx);
                         cx.notify();
                     }))
                     .child(dot(p, r.color))
