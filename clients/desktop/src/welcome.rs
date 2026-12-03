@@ -6,10 +6,7 @@
 
 use flaq_core::reach::DEFAULT_CONNECT;
 use gpui_kit::prelude::*;
-use gpui_kit::{
-    AnyElement, Context, Div, FontWeight, HighlightStyle, InteractiveText, SharedString, Stateful, StyledText, Window,
-    div,
-};
+use gpui_kit::{AnyElement, Context, Div, FontWeight, SharedString, Stateful, Window, div};
 
 use crate::app::FlaqApp;
 use crate::palette::Palette;
@@ -18,7 +15,6 @@ use crate::ui::{clickable, ghost, icon, mark, primary_button};
 use crate::zoom::px;
 
 const SELF_HOSTING: &str = "https://flaq.dev/docs/install-the-server";
-const ENCRYPTION: &str = "https://flaq.dev/docs/how-encryption-works";
 
 /// Where the welcome is.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
@@ -94,15 +90,16 @@ fn point(p: &Palette, name: String, text: String) -> Div {
         .child(div().text_size(px(14.)).text_color(p.muted).child(text))
 }
 
-/// What to do first, and that messages are sealed, with a link to how.
+/// What to do first, and that messages are sealed, with a lock.
 fn start_lede(p: &Palette) -> Div {
-    let text = format!("{} ", tr!("Messages are end-to-end encrypted."));
-    let more = text.len()..text.len() + tr!("Learn more").len();
-    let link = HighlightStyle { color: Some(p.accent), font_weight: Some(FontWeight::MEDIUM), ..Default::default() };
-    let styled = StyledText::new(text + &tr!("Learn more")).with_highlights([(more.clone(), link)]);
-    let text = InteractiveText::new("welcome-encryption", styled)
-        .on_click(vec![more], |_, window, cx| crate::links::open(ENCRYPTION, window, cx));
-    lede(p, div().flex().flex_col().child(tr!("Join a server to get started.")).child(text))
+    let sealed = div()
+        .flex()
+        .items_center()
+        .justify_center()
+        .gap(px(6.))
+        .child(tr!("Messages are end-to-end encrypted."))
+        .child(icon("lock", 16., p.accent));
+    lede(p, div().flex().flex_col().gap(px(4.)).child(tr!("Join a server to get started.")).child(sealed))
 }
 
 /// The guide to running a Messaging Server of your own, on flaq.dev.

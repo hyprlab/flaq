@@ -117,7 +117,7 @@ version. The format follows
 - Desktop app: an HEVC video, as iPhones record it, is converted to H.264 before it is sent, by the computer's own decoder, so everyone can play it in place
 - AutoMod keywords are hidden once saved: members' apps match messages against them but can't show them, and the desktop app lists a rule's word count instead
 - Flaq Connect and Flaq Relay are paused: their images are no longer published, the admin console shows the Flaq Connect page only with `FLAQ_CONNECT=1`, and the desktop app offers no Flaq accounts, finds no server by name and follows no Connect invite links. Their code stays, so they can return. A server at its own domain makes its own invite links instead
-- Desktop app: the welcome is shorter, with "Sign into a server" in place of "I already have an account", a "Learn more" link to how its encryption works, and a link to the guide to self-hosting a server
+- Desktop app: the welcome is shorter, with "Sign into a server" in place of "I already have an account", a lock beside "Messages are end-to-end encrypted", and a link to the guide to self-hosting a server
 
 ### Fixed
 
