@@ -27,8 +27,22 @@ pub struct State {
     pub rule_words: Option<Entity<InputState>>,
     pub rule_kind: &'static str,
     pub invites: Option<Vec<Invite>>,
+    /// A new invite's choices: indexes into DAYS and USES.
+    pub invite_days: usize,
+    pub invite_uses: usize,
     pub vanity: Option<Entity<InputState>>,
 }
+
+/// How long a new invite works, in days (None for never), first the usual.
+const DAYS: [(Option<i64>, &str); 4] = [
+    (Some(7), tr_noop!("7 days")),
+    (Some(1), tr_noop!("1 day")),
+    (Some(30), tr_noop!("30 days")),
+    (None, tr_noop!("Never")),
+];
+/// How many may join with it (None for no limit).
+const USES: [(Option<i64>, &str); 5] =
+    [(None, tr_noop!("No limit")), (Some(1), "1"), (Some(5), "5"), (Some(25), "25"), (Some(100), "100")];
 
 const WAITS: [(i64, &str); 5] = [
     (0, tr_noop!("None")),
@@ -202,9 +216,21 @@ impl Settings {
                     }),
                 ))
                 .child(ghost(p, ("rule-delete", id as u64), tr!("Delete")).on_click(cx.listener(
-                    move |this, _, window, cx| {
-                        let client = this.client.clone();
-                        this.automod_call(async move { moderation::remove_rule(&client, id).await }, window, cx);
+                    move |this, _, _, cx| {
+                        this.confirm(
+                            tr!("Delete this rule"),
+                            tr!("AutoMod stops checking messages against it. This can't be undone."),
+                            tr!("Delete"),
+                            move |this, window, cx| {
+                                let client = this.client.clone();
+                                this.automod_call(
+                                    async move { moderation::remove_rule(&client, id).await },
+                                    window,
+                                    cx,
+                                );
+                            },
+                            cx,
+                        );
                     },
                 )))
         });
@@ -284,6 +310,13 @@ impl Settings {
                 .and_then(crate::time::parse)
                 .map_or_else(|| tr!("Never"), |t| t.format("%b %-d").to_string());
             let link = if crate::prefs::streamer() { tr!("Hidden in streamer mode") } else { i.link.clone() };
+            let copied = i.link.clone();
+            let copy =
+                ghost(p, ("invite-copy", id as u64), tr!("Copy")).on_click(cx.listener(move |this, _, _, cx| {
+                    cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(copied.clone()));
+                    this.notice = Some(tr!("Invite link copied."));
+                    cx.notify();
+                }));
             div()
                 .flex()
                 .items_center()
@@ -295,18 +328,26 @@ impl Settings {
                 .child(div().w(px(120.)).text_size(px(13.)).text_color(p.muted).child(self.name_of_maker(i.created_by)))
                 .child(div().w(px(60.)).text_size(px(13.)).child(uses))
                 .child(div().w(px(70.)).text_size(px(13.)).text_color(p.muted).child(expires))
-                .child(ghost(p, ("revoke", id as u64), tr!("Revoke")).on_click(cx.listener(
-                    move |this, _, window, cx| {
-                        let client = this.client.clone();
-                        this.automod_call(async move { moderation::revoke_invite(&client, id).await }, window, cx);
-                    },
-                )))
+                .child(copy)
+                .child(ghost(p, ("revoke", id as u64), tr!("Revoke")).on_click(cx.listener(move |this, _, _, cx| {
+                    this.confirm(
+                        tr!("Revoke this invite"),
+                        tr!("The link stops working for anyone who hasn't joined with it yet."),
+                        tr!("Revoke"),
+                        move |this, window, cx| {
+                            let client = this.client.clone();
+                            this.automod_call(async move { moderation::revoke_invite(&client, id).await }, window, cx);
+                        },
+                        cx,
+                    );
+                })))
         });
         let make = primary_button(p, "invite-make", tr!("Make an invite"), false).on_click(cx.listener(
             |this, _, window, cx| {
+                let (days, uses) = (DAYS[this.community.invite_days].0, USES[this.community.invite_uses].0);
                 let client = this.client.clone();
                 this.automod_call(
-                    async move { moderation::make_invite(&client, None, Some(7)).await.map(|_| ()) },
+                    async move { moderation::make_invite(&client, None, days, uses).await.map(|_| ()) },
                     window,
                     cx,
                 );
@@ -340,8 +381,40 @@ impl Settings {
             .gap(px(8.))
             .when(invites.is_empty(), |d| d.child(div().text_color(p.muted).child(tr!("No invites working now."))))
             .children(rows.collect::<Vec<_>>())
+            .children(self.notice.clone().map(|n| hint(p, n)))
+            .child(self.invite_choices(p, cx))
             .child(div().flex().pt(px(8.)).child(make))
             .children(vanity)
+    }
+
+    /// A new invite's expiry and how many may join with it.
+    fn invite_choices(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        let (days, uses) = (self.community.invite_days, self.community.invite_uses);
+        let days = DAYS.iter().enumerate().map(|(ix, (_, name))| {
+            chip(p, ("invite-days", ix as u64), ix == days, tr_dyn!(name)).on_click(cx.listener(
+                move |this, _, _, cx| {
+                    this.community.invite_days = ix;
+                    cx.notify();
+                },
+            ))
+        });
+        let uses = USES.iter().enumerate().map(|(ix, (_, name))| {
+            chip(p, ("invite-uses", ix as u64), ix == uses, tr_dyn!(name)).on_click(cx.listener(
+                move |this, _, _, cx| {
+                    this.community.invite_uses = ix;
+                    cx.notify();
+                },
+            ))
+        });
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .pt(px(10.))
+            .child(label(p, tr!("Expires after")))
+            .child(div().flex().flex_wrap().gap(px(6.)).children(days))
+            .child(label(p, tr!("Max uses")))
+            .child(div().flex().flex_wrap().gap(px(6.)).children(uses))
     }
 
     fn name_of_maker(&self, id: Option<i64>) -> String {

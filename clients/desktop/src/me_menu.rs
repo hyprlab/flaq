@@ -1,8 +1,8 @@
 //! The menu from your name in the sidebar's foot: your face,
 //! name and presence; setting or clearing your status; away or active;
 //! pausing notifications; and the ways to your account's settings on this
-//! server, the server's settings and, for an admin, its admin console. The app's own
-//! settings are the gear at the rail's foot, not here.
+//! server and the server's settings, where an admin also runs the server.
+//! The app's own settings are the gear at the rail's foot, not here.
 
 use chrono::{Duration, Local, NaiveTime};
 use flaq_core::models::UserReply;
@@ -202,12 +202,6 @@ impl Workspace {
                     this.me_menu = Some(!pause_open);
                     cx.notify();
                 }));
-        let admin = me.is_admin.then(|| {
-            menu_item(p, "me-admin", "admin", tr!("Server admin"), false).on_click(cx.listener(|this, _, _, cx| {
-                this.close_me_menu(cx);
-                this.open_admin(cx);
-            }))
-        });
         div()
             .flex()
             .flex_col()
@@ -239,7 +233,6 @@ impl Workspace {
                     this.open_server_settings(window, cx);
                 },
             )))
-            .children(admin)
     }
 
     /// The menu over the workspace while open: a click anywhere else, or

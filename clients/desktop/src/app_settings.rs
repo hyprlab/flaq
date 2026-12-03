@@ -147,16 +147,6 @@ impl FlaqApp {
             State::Failed(err) => err.clone(),
         };
         let server = account.server.clone();
-        let admin = match &account.state {
-            State::Ready(ws) if ws.read(cx).me.is_admin => {
-                let ws = ws.clone();
-                Some(
-                    ghost(p, ("admin-server", ix as u64), tr!("Server admin"))
-                        .on_click(move |_, _, cx| ws.update(cx, |ws, cx| ws.open_admin(cx))),
-                )
-            }
-            _ => None,
-        };
         div()
             .flex()
             .items_center()
@@ -178,7 +168,6 @@ impl FlaqApp {
                         if crate::prefs::streamer() { status } else { format!("{} · {status}", host(&server)) },
                     )),
             )
-            .children(admin)
             .child(
                 ghost(p, ("sign-out-server", ix as u64), tr!("Sign out"))
                     .on_click(cx.listener(move |this, _, window, cx| this.sign_out_of(&server, window, cx))),

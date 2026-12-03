@@ -98,8 +98,16 @@ impl Settings {
                 );
             }));
         let remove = ghost(p, ("bot-remove", id as u64), tr!("Remove")).on_click(cx.listener(move |this, _, _, cx| {
-            let client = this.client.clone();
-            this.integration_call(async move { bots::remove_bot(&client, id).await }, |_, _| {}, cx);
+            this.confirm(
+                tr!("Remove this bot"),
+                tr!("It leaves the server and its token stops working. This can't be undone."),
+                tr!("Remove"),
+                move |this, _, cx| {
+                    let client = this.client.clone();
+                    this.integration_call(async move { bots::remove_bot(&client, id).await }, |_, _| {}, cx);
+                },
+                cx,
+            );
         }));
         div()
             .flex()
@@ -195,8 +203,20 @@ impl Settings {
                 )
                 .child(ghost(p, ("hook-remove", id as u64), tr!("Delete")).on_click(cx.listener(
                     move |this, _, _, cx| {
-                        let client = this.client.clone();
-                        this.integration_call(async move { bots::remove_webhook(&client, id).await }, |_, _| {}, cx);
+                        this.confirm(
+                            tr!("Delete this webhook"),
+                            tr!("Services posting to its address stop reaching the channel. This can't be undone."),
+                            tr!("Delete"),
+                            move |this, _, cx| {
+                                let client = this.client.clone();
+                                this.integration_call(
+                                    async move { bots::remove_webhook(&client, id).await },
+                                    |_, _| {},
+                                    cx,
+                                );
+                            },
+                            cx,
+                        );
                     },
                 )))
         });

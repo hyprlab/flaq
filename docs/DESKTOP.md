@@ -48,8 +48,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - The menu from your name in the sidebar's foot (`me_menu.rs`): setting or
   clearing a status (`status_dialog.rs`), showing as online, idle, do not
   disturb (which also stops notifications) or invisible, pausing
-  notifications, Account settings and Server settings for that server,
-  and the admin console for admins. Everyone's picture carries Discord's marks for these
+  notifications, and Account settings and Server settings for that server.
+  Everyone's picture carries Discord's marks for these
   (`presence.rs`): a dot, a moon, a bar, or a ring for offline.
 - The member list (`member_list.rs`), beside a channel or group and shown or
   hidden from the people button in its bar: those online under their highest
@@ -308,8 +308,21 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   not and sets, for each role or person, every permission to allow, deny or
   their roles'. A category's menu has Category Permissions, the same editor
   for what its channels take first.
-- For an admin, Server admin opens the admin console in the browser, already
-  signed in (`POST /api/v1/admin/session`).
+- For an admin, Server settings ends with a Server admin group that does
+  what the admin console does (`settings_admin.rs`, `settings_admin_people.rs`,
+  docs/API.md#administration): Overview with the server's numbers and how it
+  runs, Accounts (making accounts, new passwords derived in the app, admin
+  and active), Sign-up and limits (sign-up, the largest upload, background
+  work, GIFs), Email, and Security (which homes' accounts may join). Turning
+  Turnstile on needs Cloudflare's widget, so Security opens the console there,
+  already signed in (`POST /api/v1/admin/session` with `page`).
+- The Admin role is the server's admins: Roles lists it, holding it makes an
+  admin, and it can't be deleted. Account settings > Account shows your roles.
+- Deleting anything in settings (an emoji, a sticker, a role, a rule, an
+  invite, a webhook, a bot, the server's icon, your picture or banner), and
+  deactivating an account, asks first on a card over the sheet
+  (`settings_modal.rs`). Invites can be copied, and made with an expiry and a
+  limit on uses.
 - Trusting keys (docs/ENCRYPTION.md#trusting-keys): flaq-core's `trust`
   pins every identity version of each person the first time the app sees
   it, in a file per server and account beside `accounts.json`, forgotten at

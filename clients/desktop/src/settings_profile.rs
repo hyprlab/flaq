@@ -26,10 +26,14 @@ impl Settings {
                     .on_click(cx.listener(move |this, _, _, cx| this.choose_picture(banner, cx))),
             )
             .when(has, |d| {
-                d.child(
-                    ghost(p, remove, tr!("Remove"))
-                        .on_click(cx.listener(move |this, _, _, cx| this.put_picture(banner, None, cx))),
-                )
+                d.child(ghost(p, remove, tr!("Remove")).on_click(cx.listener(move |this, _, _, cx| {
+                    let (title, text) = if banner {
+                        (tr!("Remove your banner"), tr!("Your profile shows your accent color in its place."))
+                    } else {
+                        (tr!("Remove your picture"), tr!("You show as your initials in its place."))
+                    };
+                    this.confirm(title, text, tr!("Remove"), move |this, _, cx| this.put_picture(banner, None, cx), cx);
+                })))
             })
     }
 

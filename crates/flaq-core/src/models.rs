@@ -138,6 +138,8 @@ pub struct Role {
     pub permissions: i64,
     /// @everyone, which everyone holds.
     pub everyone: bool,
+    /// Admin, which the server's admins hold: giving it makes an admin.
+    pub admin: bool,
 }
 
 /// What a category or channel allows and denies a role, or one person.

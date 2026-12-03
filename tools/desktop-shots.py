@@ -60,8 +60,8 @@ SCENES = {
     "rail-right": [("right", 36, 400)],
     "account-settings": [("right", 36, 96), ("click", 150, 172)],
     "app-settings": [("click", 36, 764)],
-    "server-settings": [("click", 150, 760), ("click", 150, 652)],
-    "settings-me-menu": [("click", 150, 760), ("click", 150, 652), ("click", 150, 760)],
+    "server-settings": [("click", 150, 760), ("click", 150, 693)],
+    "settings-me-menu": [("click", 150, 760), ("click", 150, 693), ("click", 150, 760)],
 }
 
 

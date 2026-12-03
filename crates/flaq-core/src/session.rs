@@ -84,7 +84,7 @@ pub(crate) struct Signed {
 }
 
 /// What a password gives for an address, the slow way by design.
-async fn derive_full(client: &Client, email: &str, password: &str) -> ApiResult<Derived> {
+pub(crate) async fn derive_full(client: &Client, email: &str, password: &str) -> ApiResult<Derived> {
     let path = format!("/api/v1/auth/prelogin?email={}", crate::api::urlencode(email.trim()));
     let pre: Prelogin = client.get(&path).await?;
     let salt = b64d(&pre.salt)?;

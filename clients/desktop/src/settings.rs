@@ -44,6 +44,11 @@ pub enum Section {
     Community,
     Invites,
     Integrations,
+    /// Server admin's (settings_admin.rs), for the server's admins.
+    Accounts,
+    SignUp,
+    Email,
+    Security,
 }
 
 /// Yours on this server, in Account settings; the rest, the server's own,
@@ -78,6 +83,10 @@ impl Section {
             Section::Community => (tr_noop!("Community"), "announce", true),
             Section::Invites => (tr_noop!("Invites"), "link", true),
             Section::Integrations => (tr_noop!("Integrations"), "code", true),
+            Section::Accounts => (tr_noop!("Accounts"), "account", true),
+            Section::SignUp => (tr_noop!("Sign-up and limits"), "sliders", true),
+            Section::Email => (tr_noop!("Email"), "send", true),
+            Section::Security => (tr_noop!("Security"), "security", true),
         }
     }
 }
@@ -125,6 +134,9 @@ pub struct Settings {
     pub moderation: crate::settings_moderation::State,
     pub community: crate::settings_community::State,
     pub integrations: crate::settings_integrations::State,
+    /// Server admin's group, and the card over the sheet (settings_modal.rs).
+    pub admin: crate::settings_admin::State,
+    pub modal: Option<crate::settings_modal::Modal>,
     /// Community > Onboarding's questions, being written.
     pub onboarding: Vec<crate::settings_onboarding::Draft>,
     /// The server's channels, for choosing one (Integrations' webhooks).
@@ -193,6 +205,8 @@ impl Settings {
             moderation: Default::default(),
             community: Default::default(),
             integrations: Default::default(),
+            admin: Default::default(),
+            modal: None,
             onboarding: Vec::new(),
             channels: Vec::new(),
             passwords,
@@ -221,7 +235,7 @@ impl Settings {
         if section == Section::Stickers {
             self.load_pictures(crate::settings_pictures::Kind::Sticker, cx);
         }
-        if section == Section::Roles || section == Section::Members {
+        if matches!(section, Section::Roles | Section::Members | Section::Account) && self.home_handle.is_none() {
             self.load_roles(cx);
         }
         if section == Section::Bans {
@@ -245,6 +259,16 @@ impl Settings {
         if section == Section::Integrations {
             self.load_integrations(self.channels.clone(), window, cx);
         }
+        if matches!(
+            section,
+            Section::Overview | Section::Accounts | Section::SignUp | Section::Email | Section::Security
+        ) && self.me.is_admin
+        {
+            self.load_admin(window, cx);
+        }
+        if section == Section::Accounts {
+            self.load_accounts(cx);
+        }
         if section == Section::Members && self.moderation.search.is_none() {
             let search = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("Search members")));
             cx.observe(&search, |_, _, cx| cx.notify()).detach();
@@ -252,7 +276,11 @@ impl Settings {
         }
     }
 
+    /// Escape and the back arrow: the card over the sheet first, if any.
     pub fn close(&mut self, cx: &mut Context<Self>) {
+        if self.modal.is_some() {
+            return self.dismiss(cx);
+        }
         cx.emit(SettingsEvent::Close);
     }
 

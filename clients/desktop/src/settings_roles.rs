@@ -228,11 +228,20 @@ impl Settings {
                     this.patch_role(id, json!({"name": name}), cx);
                 })))
         });
-        let delete = (!r.everyone).then(|| {
+        let role_name = r.name.clone();
+        let delete = (!r.everyone && !r.admin).then(|| {
             ghost(p, "role-delete", tr!("Delete Role")).text_color(p.danger).on_click(cx.listener(
                 move |this, _, _, cx| {
-                    let client = this.client.clone();
-                    this.send_role(async move { roles::remove(&client, id).await }, cx);
+                    this.confirm(
+                        tr!("Delete {role}", role = role_name.clone()),
+                        tr!("Everyone who holds it loses it, with the permissions it gave. This can't be undone."),
+                        tr!("Delete"),
+                        move |this, _, cx| {
+                            let client = this.client.clone();
+                            this.send_role(async move { roles::remove(&client, id).await }, cx);
+                        },
+                        cx,
+                    );
                 },
             ))
         });
@@ -284,6 +293,14 @@ impl Settings {
     }
 
     fn role_permissions(&self, r: &Role, p: &Palette, cx: &mut Context<Self>) -> Div {
+        if r.admin {
+            return hint(
+                p,
+                tr!(
+                    "Admins have every permission on the server. A private channel stays hidden from them until someone lets them in."
+                ),
+            );
+        }
         let (id, perms) = (r.id, r.permissions);
         let rows = SHOWN.iter().map(|name| {
             let (title, text) = about(name);
@@ -301,9 +318,12 @@ impl Settings {
     }
 
     fn role_members(&self, r: &Role, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let role = r.id;
+        let (role, admin) = (r.id, r.admin);
+        // Only an admin makes or unmakes admins, and not themselves.
+        let may = !admin || self.me.is_admin;
         let rows = self.people.iter().filter(|u| u.is_active).map(|u| {
             let (uid, holds) = (u.id, u.role_ids.contains(&role));
+            let may = may && !(admin && uid == self.me.id);
             div()
                 .flex()
                 .items_center()
@@ -311,16 +331,25 @@ impl Settings {
                 .py(px(6.))
                 .child(avatar(Some(u), u.id, 28., cx))
                 .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).child(u.display_name.clone()))
-                .child(
-                    ghost(
-                        p,
-                        gpui_kit::SharedString::from(format!("hold-{uid}")),
-                        if holds { tr!("Remove") } else { tr!("Add") },
+                .when(may, |d| {
+                    d.child(
+                        ghost(
+                            p,
+                            gpui_kit::SharedString::from(format!("hold-{uid}")),
+                            if holds { tr!("Remove") } else { tr!("Add") },
+                        )
+                        .on_click(cx.listener(move |this, _, _, cx| this.give_role(uid, role, !holds, cx))),
                     )
-                    .on_click(cx.listener(move |this, _, _, cx| this.give_role(uid, role, !holds, cx))),
-                )
+                })
         });
-        div().flex().flex_col().child(hint(p, tr!("Who holds this role."))).children(rows)
+        let about = if admin {
+            tr!(
+                "Whoever holds this role is an admin and runs the server from Server admin. Only an admin can add or remove someone."
+            )
+        } else {
+            tr!("Who holds this role.")
+        };
+        div().flex().flex_col().child(hint(p, about)).children(rows)
     }
 }
 
