@@ -16,6 +16,7 @@ def test_the_name_starts_as_the_apps_and_there_is_no_icon(app):
     (ada,) = team(app, 1)
     server = ada.ok("GET", "/api/v1/server")["server"]
     assert (server["name"], server["icon_url"], server["registration"]) == ("Flaq", None, "open")
+    assert server["version"] == app.test_client().get("/healthz").get_json()["version"]
     assert ada.ok("GET", "/api/v1/bootstrap")["server"]["name"] == "Flaq"
 
 

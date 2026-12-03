@@ -52,6 +52,7 @@ def test_bootstrap_contents(app):
         "home",
         "accounts_from",
         "email_resets",
+        "version",
     }
 
 

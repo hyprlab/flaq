@@ -121,7 +121,12 @@ mod timeline;
 mod tray;
 mod typing;
 mod ui;
+mod update_ui;
 mod updates;
+#[cfg(target_os = "linux")]
+mod updates_linux;
+#[cfg(target_os = "windows")]
+mod updates_windows;
 mod video;
 mod video_mp4;
 mod video_ui;
@@ -155,6 +160,8 @@ fn main() {
         // and its toasts carry it (notifications.rs).
         cx.set_app_identity("org.hyprlab.Flaq", "Flaq");
         assets::load_fonts(cx);
+        // Before the window, which shows where updates stand.
+        updates::start(cx);
         // The app draws its own title bar and window controls (chrome.rs),
         // as GNOME and other Wayland desktops expect of an app.
         let options = WindowOptions {
@@ -175,7 +182,6 @@ fn main() {
         })
         .expect("the window opens");
         cx.on_window_closed(|cx, _| cx.quit()).detach();
-        updates::start(cx);
         cx.activate(true);
     });
 }

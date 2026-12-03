@@ -1,6 +1,6 @@
 //! The app's own settings, from the gear at the foot of the server rail:
 //! its theme, the servers it's signed in to, the Flaq Connects it looks
-//! names up on (app_connects.rs), and its version. A server's
+//! names up on (app_connects.rs), and its version and updates (update_ui.rs). A server's
 //! settings (your profile and devices on it) are Account settings, in the
 //! menu from your name in its sidebar, instead (settings.rs).
 
@@ -227,14 +227,7 @@ impl FlaqApp {
         )
     }
 
-    fn about_app(&self, p: &Palette) -> Div {
-        // Where the app updates itself through WinSparkle (updates.rs).
-        let check = crate::updates::available().then(|| {
-            div().mt(px(10.)).flex().child(
-                crate::ui::ghost(p, "check-updates", tr!("Check for updates"))
-                    .on_click(|_, _, _| crate::updates::check_now()),
-            )
-        });
+    fn about_app(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         div()
             .flex()
             .flex_col()
@@ -245,7 +238,7 @@ impl FlaqApp {
             )
             .child(hint(p, tr!("Version {version}", version = env!("CARGO_PKG_VERSION"))))
             .child(hint(p, tr!("Free software under the GNU AGPL-3.0. Built by Hyprlab.")))
-            .children(check)
+            .child(self.about_updates(p, cx))
     }
 
     /// The app's settings over the whole window, when open.
@@ -285,7 +278,7 @@ impl FlaqApp {
             AppSection::Advanced => self.advanced_section(&p, cx),
             AppSection::Servers => self.servers(&p, cx),
             AppSection::Connects => self.connects(&p, cx),
-            AppSection::About => self.about_app(&p),
+            AppSection::About => self.about_app(&p, cx),
         };
         let this = cx.entity().downgrade();
         let close = move |_: &mut Window, cx: &mut gpui_kit::App| {

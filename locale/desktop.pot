@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-03 17:37+0000\n"
+"POT-Creation-Date: 2026-12-03 21:51+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,7 +29,7 @@ msgstr ""
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:400
+#: clients/desktop/src/app.rs:400 clients/desktop/src/update_ui.rs:103
 msgid "Try again"
 msgstr ""
 
@@ -304,7 +304,7 @@ msgstr ""
 msgid "The Flaq servers this app is signed in to, in the rail's order."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:188 clients/desktop/src/servers.rs:252
+#: clients/desktop/src/app_settings.rs:188 clients/desktop/src/servers.rs:260
 msgid "Add a server"
 msgstr ""
 
@@ -321,28 +321,24 @@ msgstr ""
 msgid "Your account: you sign in to it once, and join servers that take it."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:234
-msgid "Check for updates"
-msgstr ""
-
-#: clients/desktop/src/app_settings.rs:244
+#: clients/desktop/src/app_settings.rs:237
 msgid "Flaq for desktop"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:246
+#: clients/desktop/src/app_settings.rs:239
 #, python-brace-format
 msgid "Version {version}"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:247
+#: clients/desktop/src/app_settings.rs:240
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:256 clients/desktop/src/servers.rs:270
+#: clients/desktop/src/app_settings.rs:249 clients/desktop/src/servers.rs:271
 msgid "App settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:256
+#: clients/desktop/src/app_settings.rs:249
 msgid "For every server"
 msgstr ""
 
@@ -1786,11 +1782,11 @@ msgstr ""
 msgid "Pinned Messages"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:266
+#: clients/desktop/src/pane.rs:267
 msgid "Only some people post here. Reply to a post in its thread."
 msgstr ""
 
-#: clients/desktop/src/pane.rs:268
+#: clients/desktop/src/pane.rs:269
 msgid "You don't have permission to post in this channel."
 msgstr ""
 
@@ -2128,12 +2124,12 @@ msgstr ""
 msgid "Mark as verified"
 msgstr ""
 
-#: clients/desktop/src/servers.rs:36
+#: clients/desktop/src/servers.rs:37
 #, python-brace-format
 msgid "via {connect}"
 msgstr ""
 
-#: clients/desktop/src/servers.rs:236
+#: clients/desktop/src/servers.rs:252
 msgid "Home"
 msgstr ""
 
@@ -4005,6 +4001,123 @@ msgstr ""
 
 #: clients/desktop/src/ui.rs:74
 msgid "Not in the desktop app yet"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:30 clients/desktop/src/update_ui.rs:98
+#, python-brace-format
+msgid "Downloading Flaq {version}: {done}%"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:32
+msgid "Restart to finish updating"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:33
+msgid "The update didn't finish"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:34
+#, python-brace-format
+msgid "Update to Flaq {version}"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:52
+msgid "A build between releases, which doesn't look for updates."
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:61
+#, python-brace-format
+msgid "What's new in {version}"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:65
+msgid "Check for updates"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:77
+msgid "Look for updates"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:78
+msgid ""
+"Every few hours the app asks flaq.dev for the newest version. It sends nothing about you or your "
+"servers."
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:91
+msgid "Looking for a newer Flaq…"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:92
+msgid "Flaq is up to date."
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:100
+#, python-brace-format
+msgid "Flaq {version} is downloaded. Restart Flaq to finish updating."
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:101 clients/desktop/src/update_ui.rs:125
+msgid "Restart Flaq"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:104
+#, python-brace-format
+msgid "Flaq {version} is out."
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:104
+msgid "Update now"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:106
+#, python-brace-format
+msgid "Flaq {version} is out. This copy of the app doesn't update itself."
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:107
+msgid "Download it"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:126
+msgid "Update"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:127
+msgid "Download"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:129
+#, python-brace-format
+msgid ""
+"{server} runs Flaq {version}, and this app is {mine}. Update the app to use everything the server"
+" offers."
+msgstr ""
+
+#: clients/desktop/src/updates.rs:215
+msgid "flaq.dev couldn't be reached. Check your connection and try again."
+msgstr ""
+
+#: clients/desktop/src/updates_linux.rs:72
+msgid "Only the AppImage updates itself."
+msgstr ""
+
+#: clients/desktop/src/updates_linux.rs:80
+msgid "The download didn't match what flaq.dev published, so it wasn't used. Try again."
+msgstr ""
+
+#: clients/desktop/src/updates_linux.rs:94 clients/desktop/src/updates_linux.rs:110
+msgid "The download from flaq.dev stopped. Try again."
+msgstr ""
+
+#: clients/desktop/src/updates_linux.rs:97
+#, python-brace-format
+msgid "Flaq couldn't write beside {path}: {err}"
+msgstr ""
+
+#: clients/desktop/src/updates_linux.rs:118
+#, python-brace-format
+msgid "Flaq couldn't replace {path}: {err}"
 msgstr ""
 
 #: clients/desktop/src/video_mp4.rs:43

@@ -61,6 +61,8 @@ pub struct Prefs {
     pub chat_size: f32,
     /// Keys chosen for the app's shortcuts, by action (keybinds.rs).
     pub keys: std::collections::BTreeMap<String, String>,
+    /// No looking for a newer Flaq on flaq.dev every few hours.
+    pub updates_off: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

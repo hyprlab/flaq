@@ -447,6 +447,9 @@ pub struct ServerInfo {
     /// Whether "Forgot your password?" emails a link from here.
     #[serde(default)]
     pub email_resets: bool,
+    /// Flaq's version on the server; empty from one too old to say. An app
+    /// older than it offers to update, for the features it lacks.
+    pub version: String,
     /// The code of the server's own invite link the address came with
     /// (docs/API.md, invites): it lets a new account in where sign-up is
     /// closed. The app's, never the server's to say.
@@ -503,7 +506,7 @@ impl ServerInfo {
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum WellKnown {
-    Server(ServerInfo),
+    Server(Box<ServerInfo>),
     Connect {
         #[serde(default)]
         version: i64,

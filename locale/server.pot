@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-03 14:04+0000\n"
+"POT-Creation-Date: 2026-12-03 21:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -789,11 +789,11 @@ msgstr ""
 msgid "That list of servers could not be read."
 msgstr ""
 
-#: server/flaq/instance.py:77
+#: server/flaq/instance.py:82
 msgid "Give the server a name."
 msgstr ""
 
-#: server/flaq/instance.py:81
+#: server/flaq/instance.py:86
 #, python-format
 msgid "A server name has at most %(n)s character."
 msgid_plural "A server name has at most %(n)s characters."

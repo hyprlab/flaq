@@ -1,6 +1,7 @@
 """What the server says about itself: its name and icon, set in the admin
 console and shown by the apps (the desktop app's server rail lists each
-server by them), its id (serverkey.py), and whether it takes new accounts.
+server by them), its id (serverkey.py), whether it takes new accounts, and
+its version, which an older app takes as a reason to update.
 `/.well-known/flaq` is how an app tells a server from a Flaq Connect
 (docs/CONNECT.md). The name defaults to APP_NAME; the icon is a square WebP
 beside the uploaded files, so a backup of those keeps it."""
@@ -31,6 +32,8 @@ def server_name() -> str:
 
 
 def server_json() -> dict:
+    from . import __version__  # set after the blueprints are imported
+
     version = int_setting("server_icon_version", 0)
     icon = url_for("instance.icon", v=version) if _icon_path().exists() else None
     return {
@@ -44,6 +47,8 @@ def server_json() -> dict:
         "accounts_from": joining.accepts_json(),
         # Whether "Forgot your password?" emails a link (forgot.py).
         "email_resets": mail.offers_resets(),
+        # Flaq's version here: an app older than it offers to update.
+        "version": __version__,
     }
 
 

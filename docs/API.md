@@ -200,7 +200,7 @@ screen:
 | `limits` | `{"upload_mb": 1024}` |
 | `features` | `{"gifs": true}` when the server offers [GIF search](#gifs) |
 | `stickers` | The server's [stickers](#stickers) |
-| `server` | The server's own name, icon and id: `{name, icon_url, id, registration}`, `icon_url` null without one. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console, or by an admin's app with `POST /admin/server/name` `{name}` and `POST`/`DELETE /admin/server/icon` (multipart `file`) |
+| `server` | The server's own name, icon and id: `{name, icon_url, id, registration, version}`, `icon_url` null without one; `version` is Flaq's version on the server, which `/healthz` also gives, and an app older than it offers to update. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console, or by an admin's app with `POST /admin/server/name` `{name}` and `POST`/`DELETE /admin/server/icon` (multipart `file`) |
 
 Then open the socket ([Events](#events)). After a reconnect, fetch
 `GET /api/v1/conversations` again and reload whatever is on screen.

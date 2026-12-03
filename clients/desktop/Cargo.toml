@@ -31,6 +31,7 @@ rav1d = { version = "1.1", default-features = false, features = ["bitdepth_8", "
 reqwest = "0.13"
 rand_core = { version = "0.6", features = ["getrandom"] }
 rust-embed = "8"
+semver = "1"
 serde = "1"
 serde_json = "1"
 symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "mkv", "vorbis", "ogg", "wav", "pcm"] }
@@ -38,6 +39,7 @@ tokio = { version = "1", features = ["fs", "rt-multi-thread", "sync"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 ksni = "0.3"
+sha1 = "0.11"
 
 [target.'cfg(windows)'.dependencies]
 libloading = "0.8"
