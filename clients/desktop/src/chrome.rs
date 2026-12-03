@@ -48,11 +48,18 @@ thread_local! {
     static PRESSED: Cell<bool> = const { Cell::new(false) };
 }
 
-/// A region that moves the window once a press on it moves, maximizes it on
-/// a double click and opens the window menu on a right click. Controls in it
-/// keep their own presses with `owns_press`. On Windows the system moves
-/// the window, so it does all this itself.
+/// A region that moves the window once a press on it moves and maximizes
+/// it on a double click. Controls in it keep their own presses with
+/// `owns_press`. On Windows the system moves the window, so it does all
+/// this itself. A right click on it is nobody's: the window menu is the
+/// title bar's alone (`WindowBar`), so it is kept from the system's too.
 pub fn drag_region(el: Div) -> Div {
+    mover(el)
+        .on_mouse_down(MouseButton::Right, |_, _, cx: &mut App| cx.stop_propagation())
+        .on_mouse_up(MouseButton::Right, |_, _, cx: &mut App| cx.stop_propagation())
+}
+
+fn mover(el: Div) -> Div {
     let el = if cfg!(target_os = "windows") { el.window_control_area(WindowControlArea::Drag) } else { el };
     el.on_mouse_down(MouseButton::Left, |ev, window: &mut Window, _| {
         if window.default_prevented() {
@@ -69,22 +76,29 @@ pub fn drag_region(el: Div) -> Div {
         }
     })
     .on_mouse_up(MouseButton::Left, |_, _, _| PRESSED.set(false))
-    .on_mouse_down(MouseButton::Right, |ev, window: &mut Window, _| {
+}
+
+/// The title bar: it moves the window, and a right click on it opens the
+/// window menu, which Windows opens itself.
+fn title_region(el: Div) -> Div {
+    mover(el).on_mouse_down(MouseButton::Right, |ev, window: &mut Window, _| {
         if !window.default_prevented() && drawn_by_app(window) {
             window.show_window_menu(ev.position);
         }
     })
 }
 
-/// A press on a control inside a drag region is the control's, not a drag.
+/// A press on a control inside a drag region is the control's, not a drag,
+/// and a right click on it is its own too, not the window menu's.
 /// On Windows the control also hides the region under it from the system.
 pub fn owns_press(el: Stateful<Div>) -> Stateful<Div> {
     let el = if cfg!(target_os = "windows") { el.occlude() } else { el };
     el.on_mouse_down(MouseButton::Left, |_, window: &mut Window, _| window.prevent_default())
+        .on_mouse_down(MouseButton::Right, |_, window: &mut Window, _| window.prevent_default())
 }
 
-/// A bar along the top of the window: it moves the window and holds the
-/// window controls where GNOME's button layout puts them. Where two bars sit
+/// A bar along the top of the window, its title bar: it moves the window,
+/// opens the window menu on a right click, and holds the window controls where GNOME's button layout puts them. Where two bars sit
 /// side by side (a conversation and its thread), each holds one end's.
 #[derive(IntoElement)]
 pub struct WindowBar {
@@ -126,7 +140,7 @@ impl RenderOnce for WindowBar {
         });
         let mut bar = div();
         *bar.style() = self.style;
-        drag_region(bar.flex().items_center())
+        title_region(bar.flex().items_center())
             .children(self.left.then(|| controls(layout.left, window, cx)).flatten())
             .child(div().flex().flex_1().min_w_0().h_full().items_center().children(self.children))
             .children(self.right.then(|| controls(layout.right, window, cx)).flatten())

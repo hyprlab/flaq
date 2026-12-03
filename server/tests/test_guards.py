@@ -21,10 +21,11 @@ ADMIN_POSTS = [
     "/admin/users/1/password",
     "/admin/users/1/toggle-admin",
     "/admin/users/1/active",
+    "/admin/owner",
     "/admin/server/name",
     "/admin/server/icon",
 ]
-ADMIN_GETS = ["/admin/users"]
+ADMIN_GETS = ["/admin/users", "/admin/state"]
 USER_POSTS = [
     "/api/v1/conversations/1/messages",
     "/api/v1/channels",

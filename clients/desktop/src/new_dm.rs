@@ -139,6 +139,6 @@ impl Render for NewDm {
         keep_focus(&self.focus, window, cx);
         let p = palette(cx);
         let body = self.body(&p, cx);
-        frame(&p, tr!("New message"), &self.focus, closer(cx), body)
+        frame(tr!("New message"), &self.focus, closer(cx), body)
     }
 }

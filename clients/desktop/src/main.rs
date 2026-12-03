@@ -15,6 +15,8 @@ mod app;
 mod app_connects;
 mod app_prefs;
 mod app_settings;
+#[cfg(target_os = "linux")]
+mod appimage;
 mod assets;
 mod audio;
 mod audio_ui;
@@ -81,6 +83,7 @@ mod presence;
 mod profile;
 mod rail_folders;
 mod rail_menu;
+mod rail_pop;
 mod reactions;
 mod recorder;
 mod replies;
@@ -89,9 +92,13 @@ mod search_view;
 mod security_dialog;
 mod servers;
 mod settings;
+mod settings_accounts;
+mod settings_admin;
+mod settings_admin_people;
 mod settings_community;
 mod settings_frame;
 mod settings_integrations;
+mod settings_modal;
 mod settings_moderation;
 mod settings_onboarding;
 mod settings_pictures;
@@ -136,6 +143,9 @@ fn main() {
     if links::hand_over(link.as_deref()) {
         return;
     }
+    // Its icon and links, for an AppImage, which no package installs.
+    #[cfg(target_os = "linux")]
+    appimage::integrate();
     flaq_core::api::set_user_agent(concat!("Flaq-Desktop/", env!("CARGO_PKG_VERSION")).into());
     // The computer's language, for the app's text and the servers' answers.
     flaq_i18n::set_language(&flaq_i18n::system_language());

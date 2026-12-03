@@ -256,6 +256,6 @@ impl Render for NewEvent {
                         .on_click(cx.listener(|this, _, _, cx| this.create(cx))),
                 ),
             );
-        frame(&p, tr!("Create Event"), &self.focus, closer(cx), body)
+        frame(tr!("Create Event"), &self.focus, closer(cx), body)
     }
 }

@@ -1,8 +1,8 @@
 //! The menu from your name in the sidebar's foot: your face,
 //! name and presence; setting or clearing your status; away or active;
-//! pausing notifications; and the way to your account's settings on this
-//! server and, for an admin, the server's admin console. The app's own
-//! settings are the gear at the rail's foot, not here.
+//! pausing notifications; and the ways to your account's settings on this
+//! server and the server's settings, where an admin also runs the server.
+//! The app's own settings are the gear at the rail's foot, not here.
 
 use chrono::{Duration, Local, NaiveTime};
 use flaq_core::models::UserReply;
@@ -14,6 +14,7 @@ use crate::dialog::on_escape;
 use crate::io::io;
 use crate::palette::{Palette, palette};
 use crate::presence::{Shown, corner, mark};
+use crate::sidebar::{ACCOUNT_H, EDGE, SIDEBAR_W};
 use crate::status_dialog::StatusDialog;
 use crate::time;
 use crate::ui::{avatar, clickable, icon, menu_item, menu_separator};
@@ -201,12 +202,6 @@ impl Workspace {
                     this.me_menu = Some(!pause_open);
                     cx.notify();
                 }));
-        let admin = me.is_admin.then(|| {
-            menu_item(p, "me-admin", "admin", tr!("Server admin"), false).on_click(cx.listener(|this, _, _, cx| {
-                this.close_me_menu(cx);
-                this.open_admin(cx);
-            }))
-        });
         div()
             .flex()
             .flex_col()
@@ -226,13 +221,18 @@ impl Workspace {
             .child(pause)
             .when(pause_open, |d| d.children(self.pause_options(p, paused_until.is_some(), cx)))
             .child(menu_separator(p))
-            .child(menu_item(p, "me-settings", "settings", tr!("Account settings"), false).on_click(cx.listener(
+            .child(menu_item(p, "me-settings", "account", tr!("Account settings"), false).on_click(cx.listener(
                 |this, _, window, cx| {
                     this.close_me_menu(cx);
                     this.open_settings(window, cx);
                 },
             )))
-            .children(admin)
+            .child(menu_item(p, "me-server-settings", "settings", tr!("Server settings"), false).on_click(cx.listener(
+                |this, _, window, cx| {
+                    this.close_me_menu(cx);
+                    this.open_server_settings(window, cx);
+                },
+            )))
     }
 
     /// The menu over the workspace while open: a click anywhere else, or
@@ -242,9 +242,10 @@ impl Workspace {
         let p = palette(cx);
         let popover = div()
             .absolute()
-            .left(px(14.))
-            .bottom(px(78.))
-            .w(px(260.))
+            // Over the box with your name, as wide.
+            .left(px(EDGE))
+            .bottom(px(EDGE + ACCOUNT_H + 8.))
+            .w(px(SIDEBAR_W - 1. - 2. * EDGE))
             .p(px(8.))
             .rounded(px(16.))
             .bg(p.surface)

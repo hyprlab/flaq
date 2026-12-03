@@ -286,9 +286,10 @@ impl Render for Workspace {
             .child(self.render_sidebar(cx))
             .child(self.render_pane(corner, side, cx))
             .children(if self.view.is_none() { self.render_thread(corner, cx) } else { None })
-            .children(self.render_me_menu(cx))
             .children(self.render_popover(window, cx))
             .children(self.render_viewer(window, cx))
             .children(self.overlay.as_ref().map(|(view, _)| view.clone()))
+            .children(self.render_account_foot(cx))
+            .children(self.render_me_menu(cx))
     }
 }

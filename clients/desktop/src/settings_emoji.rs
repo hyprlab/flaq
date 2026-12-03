@@ -99,7 +99,16 @@ impl Settings {
             .when(removable, |row| {
                 row.child(
                     ghost(p, gpui_kit::SharedString::from(format!("emoji-remove-{}", e.name)), tr!("Remove"))
-                        .on_click(cx.listener(move |this, _, _, cx| this.remove_emoji(name.clone(), cx))),
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            let name = name.clone();
+                            this.confirm(
+                                tr!("Delete :{name}:", name = name.clone()),
+                                tr!("Messages that used it show its name instead. This can't be undone."),
+                                tr!("Delete"),
+                                move |this, _, cx| this.remove_emoji(name.clone(), cx),
+                                cx,
+                            );
+                        })),
                 )
             })
     }

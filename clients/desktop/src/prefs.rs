@@ -92,7 +92,7 @@ pub fn start_at_login(on: bool) -> std::io::Result<()> {
         let exe = std::env::var_os("APPIMAGE").map(std::path::PathBuf::from).map_or_else(std::env::current_exe, Ok)?;
         std::fs::create_dir_all(&dir)?;
         let entry = format!(
-            "[Desktop Entry]\nType=Application\nName=Flaq\nExec=\"{}\"\nIcon=flaq\nX-GNOME-Autostart-enabled=true\n",
+            "[Desktop Entry]\nType=Application\nName=Flaq\nExec=\"{}\"\nIcon=org.hyprlab.Flaq\nX-GNOME-Autostart-enabled=true\n",
             exe.display()
         );
         std::fs::write(file, entry)

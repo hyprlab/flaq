@@ -93,11 +93,19 @@ impl Settings {
                         ghost(p, "server-icon", tr!("Change icon"))
                             .on_click(cx.listener(|this, _, _, cx| this.change_server_icon(false, cx))),
                     )
-                    .child(
-                        ghost(p, "server-icon-remove", tr!("Remove icon"))
-                            .on_click(cx.listener(|this, _, _, cx| this.change_server_icon(true, cx))),
-                    ),
+                    .child(ghost(p, "server-icon-remove", tr!("Remove icon")).on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.confirm(
+                                tr!("Remove the server's icon"),
+                                tr!("The server shows its initials in its place."),
+                                tr!("Remove"),
+                                |this, _, cx| this.change_server_icon(true, cx),
+                                cx,
+                            );
+                        },
+                    ))),
             )
             .children(self.notice.clone().map(|n| hint(p, n)))
+            .children(self.server_facts(p, cx))
     }
 }

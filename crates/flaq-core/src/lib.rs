@@ -8,6 +8,7 @@ extern crate flaq_i18n;
 /// The catalog this crate's messages are in, the desktop app's (docs/TRANSLATING.md).
 const I18N_DOMAIN: &str = "desktop";
 
+pub mod admin;
 pub mod api;
 pub mod automod;
 pub mod bots;

@@ -145,7 +145,7 @@ impl Render for EditMessage {
             )
             .children(error(&p, &self.form))
             .child(buttons(div().child(cancel), save));
-        frame(&p, tr!("Edit message"), &self.focus, close, body)
+        frame(tr!("Edit message"), &self.focus, close, body)
     }
 }
 
@@ -208,6 +208,6 @@ impl Render for DeleteMessage {
             .child(div().text_size(px(15.)).child(tr!("Delete this message for everyone? This cannot be undone.")))
             .children(error(&p, &self.form))
             .child(buttons(div().child(cancel), delete));
-        frame(&p, tr!("Delete message"), &self.focus, close, body)
+        frame(tr!("Delete message"), &self.focus, close, body)
     }
 }

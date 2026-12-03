@@ -309,6 +309,6 @@ impl Render for Members {
             })
             .children(self.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e)))
             .child(div().flex().flex_col().children(rows));
-        frame(&p, tr!("Members"), &self.focus, closer(cx), body)
+        frame(tr!("Members"), &self.focus, closer(cx), body)
     }
 }

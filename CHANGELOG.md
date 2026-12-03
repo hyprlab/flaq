@@ -11,6 +11,13 @@ version. The format follows
 ## [1.0.0-beta.9] — 2026-12-01
 
 ### Added
+- Desktop app: for admins, Server settings ends with a Server admin group that does what the admin console does: the server's numbers, creating accounts and setting a new password for someone who asks, deactivating, sign-up, the largest upload, background work, GIFs, email and which homes' accounts may join. The Server admin menu entry is gone; only turning Turnstile on still opens the console in the browser
+- An Admin role that the server's admins hold: it shows on their profile card, in the member list and in Account settings, giving it to someone makes them an admin, and it can't be deleted
+- Desktop app: the roles beside each person in Server settings > Members carry their role's color
+- Desktop app: Server settings > Roles shows the name of the role it opens first in the Role name box, which was empty until another role was clicked
+- An Owner role for the person who set the server up: no other admin can remove their admin rights, deactivate them or change their password, and they can hand the server to another admin. Desktop app: Make owner is in Server settings > Accounts
+- Desktop app: invite links have a Copy button, and a new invite can expire after 1, 7 or 30 days or never, and stop after a number of uses
+- Desktop app: deleting anything in settings, such as an emoji, a role, a rule, an invite, a webhook or your picture, asks first
 - Invite links, made on the admin console's People page: each can run out after a day, a week or a month, or never, and after a number of uses, and be revoked. Opened in a browser, a link shows the server's name and how to join; pasted into the app, it lets someone create an account even when sign-up is closed, or join with an account from another server this one accepts
 - Desktop app: pasting a server's invite link offers Create account even where sign-up is closed
 - Desktop app for Windows: an installer for one user, with no administrator needed, a Start menu entry, Windows notifications that open their conversation, and updates from flaq.dev
@@ -106,6 +113,11 @@ version. The format follows
 
 ### Changed
 
+- Desktop app: settings and every other window open across the whole area beside the server rail instead of floating over a dimmed app, with a back arrow at the top left; the rail and the window controls stay as they are
+- Desktop app: Account settings and Server settings are separate, each from its own item in the menu at your name and in a server's right-click menu on the rail
+- Desktop app: About Me is a box of several lines, and the profile card shows it as a message is shown, emoji as pictures and Markdown as in Discord; every text box has more room around its text
+- Desktop app: your name at the foot of the sidebar sits in a rounded, outlined box, as in Discord, stays in place over Account settings and Server settings, and its menu opens just as wide above it
+- Desktop app: a server's name shows beside it on the rail the moment the pointer is over it, and its right-click menu opens in the same place, pointing at it
 - Everyone is in every channel they may see, as in Discord, with nothing unread to start; leaving a channel hides it from the sidebar until it is joined again. Server admins don't see a private channel they aren't let into
 - Desktop app: a message goes out without waiting for its link previews, which follow a moment later, sealed apart; removing a preview no longer marks the message edited
 - Webhooks' messages are sealed by the server the moment they arrive, for the channel's members, and nothing of them is kept in plain; the first member's app to open one seals it again as a message of its own, and the app says who did
@@ -114,9 +126,17 @@ version. The format follows
 - Desktop app: an HEVC video, as iPhones record it, is converted to H.264 before it is sent, by the computer's own decoder, so everyone can play it in place
 - AutoMod keywords are hidden once saved: members' apps match messages against them but can't show them, and the desktop app lists a rule's word count instead
 - Flaq Connect and Flaq Relay are paused: their images are no longer published, the admin console shows the Flaq Connect page only with `FLAQ_CONNECT=1`, and the desktop app offers no Flaq accounts, finds no server by name and follows no Connect invite links. Their code stays, so they can return. A server at its own domain makes its own invite links instead
+- Desktop app: the welcome is shorter, with "Sign into a server" in place of "I already have an account", a lock beside "Messages are end-to-end encrypted", and a link to the guide to self-hosting a server
 
 ### Fixed
 
+- Desktop app: a click on Home, a server or the plus in the rail closes app settings and goes there; Home stayed under the settings
+- Desktop app: with app settings open, only the gear is marked in the rail, not the server under it as well
+- Desktop app: signed out of every server, or before the first, the server rail stays, with Home, Add a server and app settings, instead of a sign-in screen with no way out
+- Desktop app: the Linux AppImage shows Flaq's icon on its window and in the dock, where it showed a generic one, even where another tool left an icon cache, and opens `flaq://` links
+- Desktop app: on Linux, emoji typed into a text box show in color instead of as a blank space
+- Desktop app: the picture on a profile card keeps its rounded corners inside its ring, and the status mark no longer runs into the ring
+- Desktop app: the window's own menu opens only from a right click on the title bar, no longer from the rail or the top of the sidebar, nor under a server's menu in the rail
 - A server upgraded from 1.0.0-beta.7 or earlier sets up roles and private channels again; the upgrade could skip them after a failed start
 - Desktop app for Windows: emoji show, drawn as pictures that look the same as on Linux
 - Desktop app: a file someone shared is saved under a name every system accepts, so its name can never place it outside Downloads

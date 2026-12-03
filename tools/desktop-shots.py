@@ -38,8 +38,10 @@ PARK = (900, 30)
 # How far from the right the window controls reach, with the bar's buttons.
 CONTROLS = 300
 
-# name: steps, each ("click", x, y), ("right", x, y), ("keys", "ctrl+k") or
-# ("type", "text"), in logical pixels. Each scene starts from #general.
+# name: steps, each ("click", x, y), ("right", x, y), ("move", x, y),
+# ("keys", "ctrl+k") or ("type", "text"), in logical pixels. Each scene
+# starts from #general. One that ends in a move is shot with the pointer
+# there, for what shows on hover.
 SCENES = {
     "conversation": [],
     "message-menu": [("right", 600, 400)],
@@ -53,6 +55,13 @@ SCENES = {
     "profile-card": [("click", 1127, 210)],
     "member-menu": [("right", 1127, 210)],
     "friends": [("click", 150, 251)],
+    "rail-hover": [("move", 36, 96)],
+    "rail-menu": [("right", 36, 96)],
+    "rail-right": [("right", 36, 400)],
+    "account-settings": [("right", 36, 96), ("click", 150, 172)],
+    "app-settings": [("click", 36, 764)],
+    "server-settings": [("click", 150, 760), ("click", 150, 693)],
+    "settings-me-menu": [("click", 150, 760), ("click", 150, 693), ("click", 150, 760)],
 }
 
 
@@ -101,8 +110,10 @@ def compare(linux: Path, windows: Path, out: Path, scale: float) -> tuple[float,
 def shoot(machine, name: str, steps: list, out: Path) -> None:
     for step in steps:
         machine.step(step)
-    # The pointer away from anything that shows on hover.
-    machine.step(("move", *PARK))
+    # The pointer away from anything that shows on hover, unless the scene
+    # is what does.
+    if not steps or steps[-1][0] != "move":
+        machine.step(("move", *PARK))
     time.sleep(SETTLE)
     machine.shot(out)
     machine.step(("keys", "Escape" if isinstance(machine, Linux) else "esc"))

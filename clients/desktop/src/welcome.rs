@@ -1,7 +1,8 @@
 //! The first thing a new app shows, with no server and no account yet: what
 //! Flaq is and three ways to start, an invite link, an account there is
 //! already, or a new Flaq account, which is first explained. Each leads to
-//! the sign-in card (sign_in.rs) set for it; Back returns here.
+//! the sign-in card (sign_in.rs) set for it; Back returns here. Below them,
+//! a link to flaq.dev's guide to running a server of your own.
 
 use flaq_core::reach::DEFAULT_CONNECT;
 use gpui_kit::prelude::*;
@@ -12,6 +13,8 @@ use crate::palette::Palette;
 use crate::sign_in::{Cancelled, Purpose, SignIn, SignedIn, WantsFlaqAccount};
 use crate::ui::{clickable, ghost, icon, mark, primary_button};
 use crate::zoom::px;
+
+const SELF_HOSTING: &str = "https://flaq.dev/docs/install-the-server";
 
 /// Where the welcome is.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
@@ -26,7 +29,7 @@ fn heading(p: &Palette, text: String) -> Div {
     div().w_full().text_center().text_size(px(26.)).font_weight(FontWeight::EXTRA_BOLD).text_color(p.ink).child(text)
 }
 
-fn lede(p: &Palette, text: String) -> Div {
+fn lede(p: &Palette, text: impl IntoElement) -> Div {
     div().w_full().text_center().text_size(px(15.)).text_color(p.muted).child(text)
 }
 
@@ -43,8 +46,8 @@ fn card(p: &Palette) -> Div {
         .border_color(p.line)
 }
 
-/// One way to start: an icon, what it is, and who it is for.
-fn choice(p: &Palette, id: &'static str, icon_name: &str, name: String, about: String) -> Stateful<Div> {
+/// One way to start: an icon, what it is, and who it is for if that needs saying.
+fn choice(p: &Palette, id: &'static str, icon_name: &str, name: String, about: Option<String>) -> Stateful<Div> {
     clickable(div().id(id), p.hover)
         .flex()
         .items_center()
@@ -72,7 +75,7 @@ fn choice(p: &Palette, id: &'static str, icon_name: &str, name: String, about: S
                 .min_w_0()
                 .gap(px(2.))
                 .child(div().text_size(px(15.)).font_weight(FontWeight::SEMIBOLD).child(name))
-                .child(div().text_size(px(13.5)).text_color(p.muted).child(about)),
+                .children(about.map(|about| div().text_size(px(13.5)).text_color(p.muted).child(about))),
         )
         .child(icon("chevron-right", 16., p.muted))
 }
@@ -85,6 +88,31 @@ fn point(p: &Palette, name: String, text: String) -> Div {
         .gap(px(3.))
         .child(div().text_size(px(14.5)).font_weight(FontWeight::SEMIBOLD).child(name))
         .child(div().text_size(px(14.)).text_color(p.muted).child(text))
+}
+
+/// What to do first, and that messages are sealed, with a lock.
+fn start_lede(p: &Palette) -> Div {
+    let sealed = div()
+        .flex()
+        .items_center()
+        .justify_center()
+        .gap(px(6.))
+        .child(tr!("Messages are end-to-end encrypted"))
+        .child(icon("lock", 20., p.accent));
+    lede(p, div().flex().flex_col().gap(px(4.)).child(tr!("Join a server to get started")).child(sealed))
+}
+
+/// The guide to running a Messaging Server of your own, on flaq.dev.
+fn self_host(p: &Palette) -> Stateful<Div> {
+    div()
+        .id("welcome-self-host")
+        .text_size(px(14.))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(p.accent)
+        .cursor_pointer()
+        .hover(|s| s.underline())
+        .on_click(|_, window, cx| crate::links::open(SELF_HOSTING, window, cx))
+        .child(tr!("Self-host a server"))
 }
 
 fn scrolls(card: Div) -> AnyElement {
@@ -102,42 +130,23 @@ impl FlaqApp {
     }
 
     fn welcome_start(&self, p: &Palette, cx: &mut Context<Self>) -> AnyElement {
-        let invited = choice(
-            p,
-            "welcome-invite",
-            "link",
-            tr!("I have an invite link"),
-            tr!("Someone sent you a link to their server. Join it here."),
-        )
-        .on_click(cx.listener(|this, _, window, cx| this.begin(Purpose::Invite, None, window, cx)));
+        let invited = choice(p, "welcome-invite", "link", tr!("I have an invite link"), None)
+            .on_click(cx.listener(|this, _, window, cx| this.begin(Purpose::Invite, None, window, cx)));
         let create = choice(
             p,
             "welcome-create",
             "account",
             tr!("Create a Flaq account"),
-            tr!("One account for every server that takes Flaq accounts."),
+            Some(tr!("One account for every server that takes Flaq accounts.")),
         )
         .on_click(cx.listener(|this, _, _, cx| this.welcome_to(WelcomeStep::AboutAccounts, cx)));
-        let existing = choice(
-            p,
-            "welcome-sign-in",
-            "key",
-            tr!("I already have an account"),
-            if flaq_core::reach::CONNECT {
-                tr!("Sign in with your handle, or on your server.")
-            } else {
-                tr!("Sign in on the server your account is on.")
-            },
-        )
-        .on_click(cx.listener(|this, _, window, cx| this.begin(Purpose::Account, None, window, cx)));
+        let existing = choice(p, "welcome-sign-in", "key", tr!("Sign into a server"), None)
+            .on_click(cx.listener(|this, _, window, cx| this.begin(Purpose::Account, None, window, cx)));
         scrolls(
             card(p)
                 .child(div().flex().justify_center().child(mark(56.)))
                 .child(heading(p, tr!("Welcome to Flaq")))
-                .child(lede(
-                    p,
-                    tr!("Private messaging for your group, end-to-end encrypted. Conversations live on servers that people run for their groups: to start, join one."),
-                ))
+                .child(start_lede(p))
                 .child(
                     div()
                         .pt(px(8.))
@@ -149,7 +158,7 @@ impl FlaqApp {
                         .when(flaq_core::reach::CONNECT, |d| d.child(create))
                         .child(existing),
                 )
-                .child(lede(p, tr!("Not sure? Ask whoever invited you which one to choose."))),
+                .child(div().flex().justify_center().child(self_host(p))),
         )
     }
 

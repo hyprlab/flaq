@@ -157,8 +157,13 @@ impl Workspace {
         if held.is_empty() && !may {
             return None;
         }
+        let (me, owner) = ((self.me.id, self.me.is_admin), self.user(user_id)?.is_owner);
+        // Admin is given and taken by admins only, not by themselves and not
+        // from the owner; Owner moves only when the owner hands the server on.
+        let fixed = move |r: &flaq_core::models::Role| r.owner || (r.admin && (!me.1 || user_id == me.0 || owner));
         let chip = |r: &flaq_core::models::Role, has: bool, cx: &mut Context<Self>| {
             let (role_id, color) = (r.id, if r.color != 0 { gpui_kit::rgb(r.color as u32).into() } else { p.faint });
+            let may = may && !fixed(r);
             clickable(div().id(("profile-role", r.id as u64)), p.hover)
                 .flex()
                 .items_center()
@@ -176,7 +181,8 @@ impl Workspace {
         };
         let shown: Vec<_> = roles.iter().filter(|r| held.contains(&r.id)).map(|r| chip(r, true, cx)).collect();
         let offered: Vec<_> = if card.roles_open {
-            roles.iter().filter(|r| !held.contains(&r.id)).map(|r| chip(r, false, cx).opacity(0.7)).collect()
+            let offer = |r: &&&flaq_core::models::Role| !held.contains(&r.id) && !fixed(r);
+            roles.iter().filter(offer).map(|r| chip(r, false, cx).opacity(0.7)).collect()
         } else {
             Vec::new()
         };
@@ -215,12 +221,14 @@ impl Workspace {
         let status = user.map(|u| u.status.clone()).filter(|s| !s.text.is_empty() || !s.emoji.is_empty());
         let bio = user.map(|u| u.bio.clone()).filter(|b| !b.trim().is_empty());
         let joined = user.and_then(|u| u.joined_at.as_deref()).and_then(crate::time::parse);
-        let face = avatar(user, user_id, 84., cx)
-            .relative()
-            .border_4()
-            .border_color(p.surface)
-            .rounded_full()
-            .child(corner(p, self.shown(user_id), p.surface, 22.));
+        // The picture keeps its shape, a rounded square, in a ring of the
+        // card's color that the status mark sits on.
+        let face = div()
+            .flex_none()
+            .p(px(4.))
+            .rounded(px(26.))
+            .bg(p.surface)
+            .child(avatar(user, user_id, 84., cx).relative().child(corner(p, self.shown(user_id), p.surface, 24.)));
         let body = div()
             .flex()
             .flex_col()
@@ -253,9 +261,7 @@ impl Workspace {
                     })),
             )
             .child(div().h(px(1.)).bg(p.line))
-            .children(
-                bio.map(|b| section(p, tr!("About Me")).child(div().text_size(px(13.5)).text_color(p.ink).child(b))),
-            )
+            .children(bio.map(|b| section(p, tr!("About Me")).child(self.bio_text(user_id, &b, cx))))
             .children(joined.map(|t| {
                 let date = t.format("%b %-d, %Y").to_string();
                 section(p, tr!("Member Since")).child(div().text_size(px(13.5)).text_color(p.ink).child(date))
@@ -278,12 +284,26 @@ impl Workspace {
             .flex()
             .flex_col()
             .child(self.banner(p, user_id, cx))
-            .child(div().px(px(12.)).mt(px(-46.)).child(face))
+            .child(div().flex().px(px(12.)).mt(px(-46.)).child(face))
             .child(body)
     }
 }
 
 impl Workspace {
+    /// Someone's About Me, drawn as a message is: emoji as pictures, and
+    /// Markdown by Discord's rules, mentions and links.
+    fn bio_text(&self, user_id: i64, bio: &str, cx: &mut Context<Self>) -> Div {
+        let names = crate::rich::Names {
+            users: &self.users,
+            convs: &self.convs,
+            me: self.me.id,
+            emoji: &self.custom_emoji,
+            roles: &self.roles,
+            revealed: true,
+        };
+        crate::rich::body(format!("bio-{user_id}"), &flaq_core::markdown::parse(bio), &names, cx)
+    }
+
     /// Mutual Friends and Mutual Servers, where there are any.
     fn mutual_part(&self, p: &Palette, card: &Card, cx: &mut Context<Self>) -> Option<Div> {
         let friends: Vec<i64> = card.mutual.clone().unwrap_or_default();

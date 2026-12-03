@@ -1,7 +1,8 @@
 Copyright 2013-2022 Google Inc. (https://github.com/googlefonts/noto-emoji)
 
-FlaqEmoji.ttf is Noto Color Emoji with its family renamed "Flaq Emoji"
-(clients/desktop/dev/emoji-font.py). No Reserved Font Name is used.
+emoji.pack holds pictures cut from Noto Color Emoji (dev/emoji-images.py).
+linux/FlaqEmoji.ttf is Noto Color Emoji with its family renamed
+"Flaq Emoji" (dev/emoji-font.py). No Reserved Font Name is used.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

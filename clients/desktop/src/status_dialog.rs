@@ -213,6 +213,6 @@ impl Render for StatusDialog {
         let close = move |_: &mut Window, cx: &mut App| {
             let _ = this.update(cx, |this, cx| this.close(cx));
         };
-        frame(&p, tr!("Set a status"), &self.focus, close, body)
+        frame(tr!("Set a status"), &self.focus, close, body)
     }
 }

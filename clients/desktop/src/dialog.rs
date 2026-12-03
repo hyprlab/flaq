@@ -1,18 +1,20 @@
-//! Dialogs over the app: the dimmed backdrop, and the frame a
-//! dialog's form sits in, with its title and close button. Escape closes it.
+//! The app's windows (dialogs, settings) as sheets: each fills the main area
+//! beside the rail, dimming nothing, under a bar with a back arrow, its
+//! title and the window controls. The arrow and Escape close it.
+
+use std::rc::Rc;
 
 use flaq_core::api::Client;
 use flaq_core::conversation;
 use flaq_core::models::Conversation;
 use gpui_kit::prelude::*;
-use gpui_kit::{
-    App, Context, Div, EventEmitter, FocusHandle, FontWeight, KeyDownEvent, Stateful, Window, div, hsla, relative,
-};
+use gpui_kit::{App, Context, Div, EventEmitter, FocusHandle, FontWeight, KeyDownEvent, SharedString, Window, div};
 use serde_json::Value;
 
+use crate::chrome::{WindowBar, inner_radius};
 use crate::io::io;
-use crate::palette::Palette;
-use crate::sidebar::iconbtn;
+use crate::palette::palette;
+use crate::sidebar::{SIDEBAR_W, iconbtn};
 use crate::ui::clickable;
 use crate::zoom::px;
 
@@ -23,11 +25,6 @@ pub enum DialogEvent {
     Open(Box<Conversation>),
     /// Show the security code with this person.
     Security(i64),
-}
-
-/// The dimmed layer over the whole app that holds a dialog in its middle.
-pub fn scrim(id: &'static str) -> Stateful<Div> {
-    div().id(id).occlude().absolute().inset_0().bg(hsla(0., 0., 0., 0.45)).flex().items_center().justify_center()
 }
 
 /// A click on something that can't take focus leaves none, and Escape must
@@ -47,43 +44,94 @@ pub fn on_escape(el: Div, focus: &FocusHandle, close: impl Fn(&mut Window, &mut 
     })
 }
 
-/// A titled card with a close button around `body`, on the scrim.
+type Close = Rc<dyn Fn(&mut Window, &mut App)>;
+
+/// One of the app's windows, filling the main area beside the rail: a bar
+/// with a back arrow at its left, its title and the window controls, `rail` (a
+/// settings window's sections) at its left, and `body` below the bar.
+#[derive(IntoElement)]
+pub struct Sheet {
+    id: &'static str,
+    title: SharedString,
+    focus: FocusHandle,
+    close: Close,
+    rail: Option<Div>,
+    body: Div,
+}
+
+impl Sheet {
+    pub fn new(
+        id: &'static str,
+        title: impl Into<SharedString>,
+        focus: &FocusHandle,
+        close: impl Fn(&mut Window, &mut App) + 'static,
+        body: Div,
+    ) -> Self {
+        Self { id, title: title.into(), focus: focus.clone(), close: Rc::new(close), rail: None, body }
+    }
+
+    pub fn rail(mut self, rail: Div) -> Self {
+        self.rail = Some(rail);
+        self
+    }
+}
+
+impl RenderOnce for Sheet {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let p = palette(cx);
+        let corner = inner_radius(window);
+        let Sheet { id, title, focus, close, rail, body } = self;
+        let button = close.clone();
+        // Back out at the top left, as Discord's settings do.
+        let back = clickable(iconbtn(&p, "sheet-back", "back", 22.), p.hover)
+            .on_click(move |_, window, cx| button(window, cx));
+        let head = div().flex_1().min_w_0().truncate().text_size(px(17.)).font_weight(FontWeight::BOLD).child(title);
+        let bar = |ends: (bool, bool)| WindowBar::new().ends(ends.0, ends.1).h(px(58.)).px(px(10.)).gap(px(8.));
+        let underlined = |bar: WindowBar| div().flex_none().border_b_1().border_color(p.line).child(bar);
+        let (side, top) = match rail {
+            // With a rail of sections, the back arrow heads the rail.
+            Some(rail) => {
+                let side = div()
+                    .flex_none()
+                    .h_full()
+                    .flex()
+                    .flex_col()
+                    .child(underlined(bar((true, false)).child(back)).w(px(SIDEBAR_W)).bg(p.panel).border_r_1())
+                    .child(div().id("sheet-rail").flex_1().min_h_0().overflow_y_scroll().child(rail.min_h_full()));
+                (Some(side), bar((false, true)).pl(px(28.)).child(head))
+            }
+            None => (None, bar((true, true)).child(back).child(head)),
+        };
+        let scroller = div()
+            .id("sheet-body")
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
+            .px(px(28.))
+            .py(px(22.))
+            .child(body.max_w(px(720.)));
+        let pane = div().flex().flex_col().flex_1().min_w_0().child(underlined(top)).child(scroller);
+        let sheet = div()
+            .size_full()
+            .flex()
+            .bg(p.surface)
+            .text_color(p.ink)
+            .rounded_tr(corner)
+            .rounded_br(corner)
+            .children(side)
+            .child(pane);
+        div().id(id).occlude().absolute().inset_0().child(on_escape(sheet, &focus, move |window, cx| close(window, cx)))
+    }
+}
+
+/// A dialog: `body` on a sheet titled `title`.
 pub fn frame(
-    p: &Palette,
-    title: impl Into<gpui_kit::SharedString>,
+    title: impl Into<SharedString>,
     focus: &FocusHandle,
-    close: impl Fn(&mut Window, &mut App) + Clone + 'static,
+    close: impl Fn(&mut Window, &mut App) + 'static,
     body: impl IntoElement,
-) -> Stateful<Div> {
-    let button = close.clone();
-    let head = div()
-        .flex()
-        .items_center()
-        .justify_between()
-        .h(px(58.))
-        .pl(px(22.))
-        .pr(px(12.))
-        .border_b_1()
-        .border_color(p.line)
-        .child(div().text_size(px(17.)).font_weight(FontWeight::BOLD).child(title.into()))
-        .child(
-            clickable(iconbtn(p, "dialog-close", "close", 20.), p.hover)
-                .on_click(move |_, window, cx| button(window, cx)),
-        );
-    let card = div()
-        .w(px(480.))
-        .max_w(relative(0.94))
-        .max_h(relative(0.86))
-        .flex()
-        .flex_col()
-        .rounded(px(18.))
-        .bg(p.surface)
-        .text_color(p.ink)
-        .border_1()
-        .border_color(p.line)
-        .child(head)
-        .child(div().id("dialog-body").flex_1().min_h_0().overflow_y_scroll().p(px(22.)).child(body));
-    scrim("dialog").child(on_escape(card, focus, close))
+) -> Sheet {
+    Sheet::new("dialog", title, focus, close, div().w_full().child(body))
 }
 
 /// A form's progress: sending, and the server's refusal to show.

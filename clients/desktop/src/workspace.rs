@@ -370,17 +370,6 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The admin console in the browser, signed in already where the server
-    /// can hand the app a link for that.
-    pub fn open_admin(&mut self, cx: &mut Context<Self>) {
-        let client = self.client.clone();
-        cx.spawn(async move |_, cx| {
-            let url = io(async move { flaq_core::api::admin_console(&client).await }).await;
-            cx.update(|cx| cx.open_url(&url));
-        })
-        .detach();
-    }
-
     fn load_icon(&mut self, url: Option<String>, cx: &mut Context<Self>) {
         let Some(url) = url else {
             self.server_icon = None;
@@ -584,8 +573,22 @@ impl Workspace {
         self.open_settings_at(crate::settings::Section::Profile, window, cx);
     }
 
-    /// Account settings, at `section`.
+    /// Account or Server settings, whichever has `section`.
     pub fn open_settings_at(&mut self, section: crate::settings::Section, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_settings_with(move |_| section, window, cx);
+    }
+
+    /// Server settings, at the first section you may open.
+    pub fn open_server_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_settings_with(Settings::first_server_section, window, cx);
+    }
+
+    fn open_settings_with(
+        &mut self,
+        pick: impl FnOnce(&Settings) -> crate::settings::Section,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let (client, me) = (self.client.clone(), self.me.clone());
         let name = crate::servers::label(&self.server, self.client.server());
         let view = cx.new(|cx| Settings::new(client, name, me, window, cx));
@@ -598,6 +601,7 @@ impl Workspace {
             (s.people, s.can_roles) = (people, can_roles);
             s.moderation.perms = perms;
             s.channels = channels;
+            let section = pick(s);
             s.open_section(section, window, cx);
         });
         self.show_account_view(view, window, cx);

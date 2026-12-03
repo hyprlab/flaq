@@ -8,7 +8,7 @@ use gpui_kit::{Context, Div, ObjectFit, div, img};
 use crate::palette::Palette;
 use crate::settings::Settings;
 use crate::settings_frame::hint;
-use crate::ui::{avatar, clickable, field, ghost, icon, label, primary_button};
+use crate::ui::{area_field, avatar, clickable, field, ghost, icon, label, primary_button};
 use crate::zoom::px;
 
 /// The accent colors offered, as Discord's profile color picker has a few.
@@ -26,10 +26,14 @@ impl Settings {
                     .on_click(cx.listener(move |this, _, _, cx| this.choose_picture(banner, cx))),
             )
             .when(has, |d| {
-                d.child(
-                    ghost(p, remove, tr!("Remove"))
-                        .on_click(cx.listener(move |this, _, _, cx| this.put_picture(banner, None, cx))),
-                )
+                d.child(ghost(p, remove, tr!("Remove")).on_click(cx.listener(move |this, _, _, cx| {
+                    let (title, text) = if banner {
+                        (tr!("Remove your banner"), tr!("Your profile shows your accent color in its place."))
+                    } else {
+                        (tr!("Remove your picture"), tr!("You show as your initials in its place."))
+                    };
+                    this.confirm(title, text, tr!("Remove"), move |this, _, cx| this.put_picture(banner, None, cx), cx);
+                })))
             })
     }
 
@@ -109,7 +113,7 @@ impl Settings {
             .child(field(p, tr!("Full name"), &self.name))
             .child(field(p, tr!("Username"), &self.handle))
             .child(field(p, tr!("Pronouns"), &self.pronouns))
-            .child(field(p, tr!("About Me"), &self.bio))
+            .child(area_field(p, tr!("About Me"), &self.bio))
             .child(field(p, tr!("Title"), &self.title))
             .child(self.accent_part(p, cx))
             .child(self.banner_part(p, cx))

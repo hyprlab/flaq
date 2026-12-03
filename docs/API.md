@@ -63,7 +63,7 @@ with `PUT /api/v1/keys/identity`), `keys_version`.
 | `POST /api/v1/auth/register` | `{name, handle, email, auth, device, invite}` → 201, the same answer as `/api/v1/auth/token`, for a new account; 403 when the server isn't taking new accounts and no `invite` was sent, 404 or 410 when the invite doesn't work ([Invite links](#invite-links)), 409 when the email or the handle is taken, 400 when the handle breaks the username rules. Without `handle`, one is made from the email address. The first account on a server is its admin. A Connect that is a home answers the same, without invites |
 | `POST /api/v1/me/password` | `{current, new, key_backup}`: both secrets derived from the passwords, and the key backup sealed again under the new one ([ENCRYPTION.md](ENCRYPTION.md#passwords-and-the-identity)). The account's other apps are signed out |
 | `POST /api/v1/auth/forgot` | `{email}`: emails a link that sets a new password, when the address has an account here; the same answer either way. 409 when the server has no mail server set. The link opens `/account/reset/<token>`, a page that derives the new secret in the browser; it works once, within an hour, and starts a new identity, as an admin's reset does |
-| `POST /api/v1/admin/session` | For an admin: `{"url"}`, a link that signs the browser in to the admin console. It works once, within a minute |
+| `POST /api/v1/admin/session` | For an admin: `{page}`, optionally `overview` or `security`, → `{"url"}`, a link that signs the browser in to the admin console at that page. It works once, within a minute |
 
 Signing up derives `auth` the same way as signing in, from the salt
 `prelogin` gives for the new address, then makes the identity with
@@ -148,6 +148,32 @@ page an emailed link opens to set a new password and the page an invite link
 opens. The console signs in at `/admin/login` with the same derived secret,
 holds a session cookie, and sends the session's token as `X-CSRF`.
 
+### Administration
+
+What the console does, an admin's app does too, with its bearer token
+(the desktop app's Server settings > Server admin). Only turning Turnstile on
+needs the console, for Cloudflare's widget.
+
+The server's **owner** is the admin who set it up (on a server older than
+owners, its first admin), until they hand it to another admin. No other
+admin may unmake, deactivate or reset the password of the owner.
+
+| Route | |
+| --- | --- |
+| `GET /admin/state` | Everything the console shows: `{version, address, server_id, database, shared_events, stats: {people, channels, messages, storage, sockets}, registration_open, worker_minutes, max_upload_mb, gifs, mail: {host, port, security, username, from, has_password, links}, turnstile: {on, source, site_key}, homes: {policy, homes, may_leave, domain}}` |
+| `GET /admin/users` | `{users, stats}`: everyone, each with `email` (or `@name@home`), `created_at` and `messages` |
+| `POST /admin/users` | `{username, name, auth, is_admin}`: a new account, `auth` derived from the password the admin chose and the salt `prelogin` gives for that address; or `{handle, name}` for someone from another home → `{id, user}` |
+| `POST /admin/users/<id>/password` | `{auth}`: a new password, derived the same way; their apps are signed out and their next sign-in makes a new identity |
+| `POST /admin/users/<id>/toggle-admin` | → `{is_admin}`; not yourself, nor the owner. Giving or taking the Admin role does the same |
+| `POST /admin/users/<id>/active` | `{active}`: deactivating signs them out and rotates their conversations' keys; not yourself, nor the owner |
+| `POST /admin/owner` | `{user_id}`: the owner hands the server to another active admin and stays an admin → `{owner_id}` |
+| `POST /admin/registration` | `{open}`: whether anyone may create an account |
+| `POST /admin/instance` | `{max_upload_mb}` (1 to 4096), `{worker_minutes}` (0 to 1440) |
+| `POST /admin/gifs` | `{key}`: a KLIPY key, tried first; empty turns GIFs off |
+| `POST /admin/mail`, `POST /admin/mail/test` | `{host, port, security, username, password, from}`, an empty password keeping the saved one; the test goes to your own address |
+| `POST /admin/homes` | `{policy}` (`local`, `list` or `any`), `{homes}` (host names, spaced), `{may_leave}` |
+| `POST /admin/turnstile/disable` | Turns Turnstile off; its keys stay saved |
+
 ## Errors
 
 A refusal is a 4xx with `{"error": "..."}`, written for a person: show it as
@@ -182,7 +208,7 @@ Then open the socket ([Events](#events)). After a reconnect, fetch
 ## Shapes
 
 **User**: `id`, `handle` (what @mentions use), `name`, `display_name`, `title`,
-`is_admin`, `is_active`, `avatar_url` (or null for initials), `status`
+`is_admin`, `is_owner` (the server's owner), `is_active`, `avatar_url` (or null for initials), `status`
 `{emoji, text, expires_at}`, `away`, the profile: `pronouns`, `bio` (About
 Me, up to 190 characters), `accent_color` (0xRRGGBB or null), `banner_url`
 (or null), `joined_at`; `dnd_until` (notifications paused until),
@@ -412,6 +438,17 @@ keys never reach an admin outside it without anyone seeing them let in.
 Whoever may see a channel is in it: joining is automatic, and leaving one
 hides it (`membership.hidden`) until `join`.
 
+The **Admin** role (`admin` true) is the server's admins: an admin's
+`role_ids` carry it, it has `administrator`, and it starts above every other
+role. Giving it to someone with `PUT /api/v1/users/<id>/roles` makes them an
+admin and taking it away unmakes them, which only an admin may do, and not to
+themselves, nor from the owner. It can be renamed and recolored, but not
+deleted, and its permissions don't change.
+
+The **Owner** role (`owner` true) is the same for the server's owner
+([Administration](#administration)), above Admin: it moves only with
+`POST /admin/owner`, so a `role_ids` that adds or drops it is refused.
+
 Permissions are bits, in this order from 1: `view_channel`,
 `send_messages`, `send_in_threads`, `create_threads`, `attach_files`,
 `add_reactions`, `mention_everyone`, `read_history`, `pin_messages`,
@@ -424,7 +461,7 @@ have it.
 
 | Route | |
 | --- | --- |
-| `GET /api/v1/roles` | `{roles}`: `[{id, name, color, position, hoist, mentionable, permissions, everyone}]`, highest first, @everyone last |
+| `GET /api/v1/roles` | `{roles}`: `[{id, name, color, position, hoist, mentionable, permissions, everyone, admin}]`, highest first, @everyone last |
 | `POST /api/v1/roles` | `{name, color, hoist, mentionable, permissions}` (Manage Roles) → 201, just above @everyone |
 | `PATCH`, `DELETE /api/v1/roles/<id>` | Only roles below your highest, granting only permissions you have |
 | `PUT /api/v1/roles/order` | `{role_ids}`: every role but @everyone, highest first |

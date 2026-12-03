@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-01 16:55+0000\n"
+"POT-Creation-Date: 2026-12-03 14:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -77,43 +77,51 @@ msgstr ""
 msgid "That is not a message."
 msgstr ""
 
-#: server/flaq/admin.py:34 server/flaq/setup.py:95
+#: server/flaq/admin.py:35 server/flaq/setup.py:95
 msgid "The background interval"
 msgstr ""
 
-#: server/flaq/admin.py:35 server/flaq/setup.py:100
+#: server/flaq/admin.py:36 server/flaq/setup.py:100
 msgid "The largest upload"
 msgstr ""
 
-#: server/flaq/admin.py:113
+#: server/flaq/admin.py:114
 msgid "Give a handle such as @ana@chat.example.org."
 msgstr ""
 
-#: server/flaq/admin.py:115
+#: server/flaq/admin.py:116
 #, python-format
 msgid "@%(name)s@%(home)s is already here."
 msgstr ""
 
 #: server/flaq/admin.py:140
+msgid "The server's owner changes their password in their own account settings."
+msgstr ""
+
+#: server/flaq/admin.py:142
 #, python-format
 msgid "Only their home, %(home)s, can reset their password."
 msgstr ""
 
-#: server/flaq/admin.py:153
+#: server/flaq/admin.py:155
 msgid "Choose which homes to take accounts from."
 msgstr ""
 
-#: server/flaq/admin.py:159
+#: server/flaq/admin.py:161
 #, python-format
 msgid "%(home)s is not a host name, such as chat.example.org."
 msgstr ""
 
-#: server/flaq/admin.py:173
+#: server/flaq/admin.py:175 server/flaq/roles.py:213
 msgid "You cannot change your own admin status."
 msgstr ""
 
-#: server/flaq/admin.py:185
+#: server/flaq/admin.py:188
 msgid "You cannot deactivate your own account."
+msgstr ""
+
+#: server/flaq/admin.py:189
+msgid "The server's owner can't be deactivated."
 msgstr ""
 
 #: server/flaq/admin_pages.py:27
@@ -212,15 +220,15 @@ msgstr ""
 msgid "Wrong email or password."
 msgstr ""
 
-#: server/flaq/auth.py:204
+#: server/flaq/auth.py:209
 msgid "Only admins can open the admin console."
 msgstr ""
 
-#: server/flaq/auth.py:215
+#: server/flaq/auth.py:224
 msgid "That link has expired. Open the admin console from the app again, or sign in here."
 msgstr ""
 
-#: server/flaq/auth.py:220
+#: server/flaq/auth.py:229
 msgid "That link no longer works. Sign in here instead."
 msgstr ""
 
@@ -286,7 +294,7 @@ msgstr ""
 msgid "That is not a kind of channel."
 msgstr ""
 
-#: server/flaq/channels.py:69 server/flaq/layout.py:71 server/flaq/roles.py:234
+#: server/flaq/channels.py:69 server/flaq/layout.py:71 server/flaq/roles.py:262
 msgid "That category does not exist."
 msgstr ""
 
@@ -1181,8 +1189,24 @@ msgstr ""
 msgid "changed the community settings"
 msgstr ""
 
-#: server/flaq/moderation.py:285
+#: server/flaq/moderation.py:249
+msgid "handed the server to"
+msgstr ""
+
+#: server/flaq/moderation.py:286
 msgid "Someone"
+msgstr ""
+
+#: server/flaq/owner.py:18
+msgid "The server's owner stays an admin. They can hand the server to another admin first."
+msgstr ""
+
+#: server/flaq/owner.py:34
+msgid "Only the server's owner can hand it on."
+msgstr ""
+
+#: server/flaq/owner.py:38
+msgid "Choose another admin to own the server."
 msgstr ""
 
 #: server/flaq/passwords.py:51
@@ -1285,60 +1309,80 @@ msgstr ""
 msgid "Only a webhook's message is sealed after the fact."
 msgstr ""
 
-#: server/flaq/roles.py:55 server/flaq/roles.py:231
+#: server/flaq/roles.py:59 server/flaq/roles.py:259
 msgid "You need Manage Roles to do that."
 msgstr ""
 
-#: server/flaq/roles.py:62
+#: server/flaq/roles.py:66
 msgid "That role does not exist."
 msgstr ""
 
-#: server/flaq/roles.py:64 server/flaq/roles.py:118 server/flaq/roles.py:159
+#: server/flaq/roles.py:68 server/flaq/roles.py:124 server/flaq/roles.py:169
 msgid "You can only change roles below your highest."
 msgstr ""
 
-#: server/flaq/roles.py:71 server/flaq/roles.py:202
+#: server/flaq/roles.py:75 server/flaq/roles.py:230
 msgid "Those are not permissions this server knows."
 msgstr ""
 
-#: server/flaq/roles.py:73
+#: server/flaq/roles.py:77
 msgid "You can't give a permission you don't have."
 msgstr ""
 
-#: server/flaq/roles.py:81
+#: server/flaq/roles.py:85
 msgid "A role's name has up to 100 characters; @everyone's can't change."
 msgstr ""
 
-#: server/flaq/roles.py:85
+#: server/flaq/roles.py:89
 msgid "A color is a number from 0 to 0xFFFFFF."
 msgstr ""
 
-#: server/flaq/roles.py:112
+#: server/flaq/roles.py:96
+msgid "Admins have every permission; the Admin and Owner roles' can't change."
+msgstr ""
+
+#: server/flaq/roles.py:118
 #, python-format
 msgid "A server has at most %(n)d roles."
 msgstr ""
 
-#: server/flaq/roles.py:141
+#: server/flaq/roles.py:147
 msgid "@everyone can't be deleted."
 msgstr ""
 
-#: server/flaq/roles.py:156
+#: server/flaq/roles.py:149
+msgid "The Admin role can't be deleted: it is whoever is an admin."
+msgstr ""
+
+#: server/flaq/roles.py:151
+msgid "The Owner role can't be deleted: it is whoever owns the server."
+msgstr ""
+
+#: server/flaq/roles.py:166
 msgid "Send every role but @everyone, in order."
 msgstr ""
 
-#: server/flaq/roles.py:173
+#: server/flaq/roles.py:183
 msgid "Choose the roles for someone on this server."
 msgstr ""
 
-#: server/flaq/roles.py:194
+#: server/flaq/roles.py:189
+msgid "The Owner role moves only when the owner hands the server to another admin."
+msgstr ""
+
+#: server/flaq/roles.py:211
+msgid "Only an admin can make or unmake admins."
+msgstr ""
+
+#: server/flaq/roles.py:222
 msgid "Send the overwrites as a list."
 msgstr ""
 
-#: server/flaq/roles.py:199
+#: server/flaq/roles.py:227
 msgid "Each overwrite is for one role or one person."
 msgstr ""
 
-#: server/flaq/roles.py:213
+#: server/flaq/roles.py:241
 msgid "You need Manage Roles in this channel to change who may do what in it."
 msgstr ""
 

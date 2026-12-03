@@ -10,6 +10,7 @@ use crate::palette::{Palette, palette};
 use crate::servers::host;
 use crate::settings::{ACCOUNT, HOME_ACCOUNT, Section, Settings};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
+use crate::sidebar::{ACCOUNT_H, EDGE};
 use crate::time;
 use crate::ui::{clickable, field, ghost, icon, label, primary_button, unbuilt};
 use crate::zoom::px;
@@ -26,16 +27,19 @@ impl Settings {
         }
     }
 
+    /// The sections of the sheet open: Account settings' or Server settings'.
     fn rail(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        let head = rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()));
         if self.home_handle.is_some() {
-            return rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()))
-                .children(HOME_ACCOUNT.map(|s| self.nav(p, s, cx)));
+            return head.children(HOME_ACCOUNT.map(|s| self.nav(p, s, cx)));
         }
-        rail(p, self.server_label.clone(), Some(host(self.client.server()).to_owned()))
-            .child(div().px(px(10.)).pb(px(4.)).child(label(p, tr!("Your account"))))
-            .children(ACCOUNT.map(|s| self.nav(p, s, cx)))
-            .child(div().px(px(10.)).pt(px(16.)).pb(px(4.)).child(label(p, tr!("This server"))))
-            .when(self.me.is_admin, |d| d.child(self.nav(p, Section::Overview, cx)))
+        // Clear of the box with your name, which the workspace lays over the rail's foot.
+        let head = head.pb(px(EDGE + ACCOUNT_H + 10.));
+        let heading = |text| div().px(px(10.)).pb(px(4.)).child(label(p, text));
+        if self.section.is_account() {
+            return head.child(heading(tr!("Account settings"))).children(ACCOUNT.map(|s| self.nav(p, s, cx)));
+        }
+        head.child(heading(tr!("Server settings")))
             .when(self.can_roles, |d| d.child(self.nav(p, Section::Roles, cx)))
             .child(self.nav(p, Section::Emoji, cx))
             .child(self.nav(p, Section::Stickers, cx))
@@ -49,6 +53,23 @@ impl Settings {
             })
             .when(self.may("create_invite"), |d| d.child(self.nav(p, Section::Invites, cx)))
             .when(self.may("manage_server"), |d| d.child(self.nav(p, Section::Integrations, cx)))
+            .when(self.me.is_admin, |d| {
+                d.child(heading(tr!("Server admin")).pt(px(18.))).children(
+                    [Section::Overview, Section::Accounts, Section::SignUp, Section::Email, Section::Security]
+                        .map(|s| self.nav(p, s, cx)),
+                )
+            })
+    }
+
+    /// Server settings' first section that you may open.
+    pub fn first_server_section(&self) -> Section {
+        if self.me.is_admin {
+            Section::Overview
+        } else if self.can_roles {
+            Section::Roles
+        } else {
+            Section::Emoji
+        }
     }
 
     /// The email address, or for an account from another home its handle.
@@ -103,6 +124,7 @@ impl Settings {
             .gap(px(16.))
             .max_w(px(460.))
             .children(self.home_heading(p))
+            .children(self.my_roles(p))
             .child(hint(
                 p,
                 tr!("Your password unlocks your messages on every device, and never leaves this computer. \
@@ -118,6 +140,39 @@ impl Settings {
                         .on_click(cx.listener(|this, _, window, cx| this.change_password(window, cx))),
                 ),
             )
+    }
+
+    /// The roles you hold on this server, Admin among them for an admin.
+    fn my_roles(&self, p: &Palette) -> Option<Div> {
+        let mut held: Vec<_> =
+            self.roles.iter().flatten().filter(|r| !r.everyone && self.me.role_ids.contains(&r.id)).collect();
+        if held.is_empty() {
+            return None;
+        }
+        held.sort_by_key(|r| -r.position);
+        let chips = held.into_iter().map(|r| {
+            let color = if r.color != 0 { gpui_kit::rgb(r.color as u32).into() } else { p.faint };
+            div()
+                .flex()
+                .items_center()
+                .gap(px(6.))
+                .px(px(10.))
+                .py(px(4.))
+                .rounded(px(8.))
+                .bg(p.wash)
+                .text_size(px(13.))
+                .child(div().size(px(10.)).rounded_full().bg(color))
+                .child(r.name.clone())
+        });
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(6.))
+                .pb(px(6.))
+                .child(label(p, tr!("Your roles")))
+                .child(div().flex().flex_wrap().gap(px(6.)).children(chips)),
+        )
     }
 
     fn notifications(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
@@ -260,6 +315,10 @@ impl Settings {
             Section::Invites => self.invites_pane(p, cx),
             Section::Integrations => self.integrations_pane(p, cx),
             Section::Profile => self.profile(p, cx),
+            Section::Accounts => self.accounts_pane(p, cx),
+            Section::SignUp => self.signup_pane(p, cx),
+            Section::Email => self.email_pane(p, cx),
+            Section::Security => self.security_pane(p, cx),
         }
     }
 }
@@ -267,6 +326,7 @@ impl Settings {
 impl Render for Settings {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         keep_focus(&self.focus, window, cx);
+        self.fill_role_name(window, cx);
         let p = palette(cx);
         let this = cx.entity().downgrade();
         let close = move |_: &mut Window, cx: &mut gpui_kit::App| {
@@ -274,6 +334,10 @@ impl Render for Settings {
         };
         let (rail, body) = (self.rail(&p, cx), self.pane(&p, cx));
         let pane = Pane { title: tr_dyn!(self.section.about().0), error: self.error.clone(), body };
-        card(&p, "settings", rail, pane, &self.focus, close)
+        div()
+            .absolute()
+            .inset_0()
+            .child(card(&p, "settings", rail, pane, &self.focus, close))
+            .children(self.render_modal(&p, cx))
     }
 }

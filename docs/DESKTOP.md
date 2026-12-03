@@ -33,7 +33,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   each server's icon, or its initials on a color of its own, as its admin
   set them (`GET /api/v1/server`); the one on screen marked; unread dots and
   mention counts on the others, which stay connected; and a plus to sign in
-  to one more. Signing out of a server takes it off the rail.
+  to one more. Signing out of a server takes it off the rail; the rail
+  stays, with Home, the plus and app settings, even with no server at all.
 - The sidebar: the server's name and icon, channels, direct messages,
   unread and mention counts, and presence. Channels sit as Discord lays
   them out (`categories.rs`): those outside any category, then each
@@ -47,8 +48,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - The menu from your name in the sidebar's foot (`me_menu.rs`): setting or
   clearing a status (`status_dialog.rs`), showing as online, idle, do not
   disturb (which also stops notifications) or invisible, pausing
-  notifications, your account's settings on that server, and the admin
-  console for admins. Everyone's picture carries Discord's marks for these
+  notifications, and Account settings and Server settings for that server.
+  Everyone's picture carries Discord's marks for these
   (`presence.rs`): a dot, a moon, a bar, or a ring for offline.
 - The member list (`member_list.rs`), beside a channel or group and shown or
   hidden from the people button in its bar: those online under their highest
@@ -290,7 +291,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   the foot of the rail opens the app's (`app_settings.rs`): the theme, light,
   dark or the system's, kept on this computer for every server rather than
   on any account; the servers signed in to, each with Sign out, and adding
-  one; and About. Account settings, in the menu from your name, are that
+  one; and About. Account settings and Server settings, separate sheets
+  from the menu at your name or a server's on the rail, are that
   server's (`settings.rs`, `settings_profile.rs`): your profile there (picture, banner, accent color, name, username, pronouns, About Me, title), your password
   (Account: the keys stay the same, their backup sealed again under the new
   one, and your other apps are signed out), and the apps signed in to your
@@ -306,8 +308,24 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   not and sets, for each role or person, every permission to allow, deny or
   their roles'. A category's menu has Category Permissions, the same editor
   for what its channels take first.
-- For an admin, Server admin opens the admin console in the browser, already
-  signed in (`POST /api/v1/admin/session`).
+- For an admin, Server settings ends with a Server admin group that does
+  what the admin console does (`settings_admin.rs`, `settings_admin_people.rs`,
+  docs/API.md#administration): Overview with the server's numbers and how it
+  runs, Accounts (making accounts, new passwords derived in the app, admin
+  and active), Sign-up and limits (sign-up, the largest upload, background
+  work, GIFs), Email, and Security (which homes' accounts may join). Turning
+  Turnstile on needs Cloudflare's widget, so Security opens the console there,
+  already signed in (`POST /api/v1/admin/session` with `page`).
+- The Admin role is the server's admins: Roles lists it, holding it makes an
+  admin, and it can't be deleted. The Owner role is the server's owner, whom
+  no other admin can unmake, deactivate or give a new password; the owner
+  hands it to another admin with Make owner in Accounts. Account settings >
+  Account shows your roles.
+- Deleting anything in settings (an emoji, a sticker, a role, a rule, an
+  invite, a webhook, a bot, the server's icon, your picture or banner), and
+  deactivating an account, asks first on a card over the sheet
+  (`settings_modal.rs`). Invites can be copied, and made with an expiry and a
+  limit on uses.
 - Trusting keys (docs/ENCRYPTION.md#trusting-keys): flaq-core's `trust`
   pins every identity version of each person the first time the app sees
   it, in a file per server and account beside `accounts.json`, forgotten at
@@ -350,7 +368,10 @@ picture looks the same on each. `assets/emoji.pack` holds Noto Color Emoji's,
 64 pixels wide, made by `dev/emoji-images.py`; `emoji.rs` cuts text into
 words and emoji (flaq-core's `emoji::ranges` finds them) and draws each from
 the pack, as `rich.rs` draws a custom emoji. An emoji the pack lacks is left
-to the system's font.
+to the system's font. A text box can only draw from a font, so the Linux
+build also carries Noto Color Emoji as one, renamed "Flaq Emoji"
+(`assets/linux/FlaqEmoji.ttf`, made by `dev/emoji-font.py`), as the
+fallback after Inter; Windows falls back to Segoe UI Emoji.
 
 **The same on Linux and Windows.** `tools/desktop-shots.py` builds the app
 on saginaw and the Windows laptop, runs both against one seeded server at
@@ -418,6 +439,13 @@ The AppImage is built in an Ubuntu 22.04 container (podman or docker), so it
 runs on any distribution with glibc 2.35 or newer. It links only xcb and
 xkbcommon, which every Linux desktop has, and loads Wayland or X11, Vulkan
 and the fonts it needs at run time.
+
+Desktops find a window's icon, and the app for `flaq://` links, through a
+desktop file named for the app's id, which an AppImage carries only inside
+the image. So on each start the AppImage writes `org.hyprlab.Flaq.desktop`,
+starting the image where it now is, to `~/.local/share/applications`, and
+its icon to `~/.local/share/icons/hicolor` (`appimage.rs`); a file already
+the same is left alone.
 
 The app draws its own window frame, as GNOME's apps do: corners rounded to
 12 pixels, square only when the window is maximized or fullscreen; a top bar

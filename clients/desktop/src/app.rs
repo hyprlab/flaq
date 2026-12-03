@@ -82,14 +82,16 @@ pub struct FlaqApp {
     pub pending_join: Option<String>,
     /// Home, from the rail's mark: direct messages and friends from every server.
     pub home_open: bool,
-    /// A server's menu on the rail, from a right click: which, and where.
-    pub rail_menu: Option<(usize, gpui_kit::Point<gpui_kit::Pixels>)>,
-    /// A folder's menu on the rail: which, where, and its name being typed.
+    /// A server's menu on the rail, from a right click (rail_menu.rs).
+    pub rail_menu: Option<usize>,
+    /// The place on the rail under the pointer, whose name shows beside it.
+    pub rail_hover: Option<gpui_kit::SharedString>,
     /// App settings > Keybinds: the action whose new key is awaited.
     pub capturing: Option<&'static str>,
     /// The tray icon, where the desktop shows one (tray.rs).
     pub tray: Option<crate::tray::Tray>,
-    pub folder_menu: Option<(usize, gpui_kit::Point<gpui_kit::Pixels>, Entity<gpui_kit::component::input::InputState>)>,
+    /// A folder's menu on the rail: which, and its name being typed.
+    pub folder_menu: Option<(usize, Entity<gpui_kit::component::input::InputState>)>,
 }
 
 fn notice(p: &Palette, text: String) -> Div {
@@ -143,6 +145,7 @@ impl FlaqApp {
             pending_join: None,
             home_open: false,
             rail_menu: None,
+            rail_hover: None,
             folder_menu: None,
             capturing: None,
             tray: None,
@@ -205,6 +208,7 @@ impl FlaqApp {
 
     /// The rail's plus: the sign-in form in place of the server on screen.
     pub fn start_adding(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.leave_settings();
         self.adding = Some(self.sign_in_view(None, None, window, cx));
         cx.notify();
     }
@@ -335,6 +339,7 @@ impl FlaqApp {
     pub fn select(&mut self, ix: usize, cx: &mut Context<Self>) {
         let Some(account) = self.accounts.get(ix) else { return };
         self.vault.active = Some(account.server.clone());
+        self.leave_settings();
         self.save();
         (self.active, self.adding, self.home_open) = (ix, None, false);
         cx.notify();
@@ -413,11 +418,13 @@ impl Render for FlaqApp {
             .min_w_0()
             .h_full()
             .child(main)
-            .when(framed, |d| d.child(div().absolute().top_0().left_0().right_0().child(bar)));
+            .when(framed, |d| d.child(div().absolute().top_0().left_0().right_0().child(bar)))
+            .children(self.render_app_settings(window, cx))
+            .children(self.home_settings.as_ref().map(|(view, _)| view.clone()));
         // The window's surface and outline, round unless the window fills
         // the screen (chrome.rs); the rail and the views round the corners
         // they touch.
-        div()
+        crate::assets::emoji_fallback(div())
             .relative()
             .flex()
             .size_full()
@@ -431,12 +438,8 @@ impl Render for FlaqApp {
                 }
             }))
             .when(corner > px(0.), |d| d.border_1().border_color(p.line_strong))
-            .when(!self.accounts.is_empty() || self.vault.home.is_some(), |d| {
-                d.child(self.rail(inner_radius(window), cx))
-            })
+            .child(self.rail(inner_radius(window), cx))
             .child(main)
-            .children(self.render_rail_menu(window, cx))
-            .children(self.render_app_settings(window, cx))
-            .children(self.home_settings.as_ref().map(|(view, _)| view.clone()))
+            .children(self.render_rail_layer(window, cx))
     }
 }

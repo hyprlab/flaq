@@ -170,6 +170,6 @@ impl Render for NewChannel {
         keep_focus(&self.focus, window, cx);
         let p = palette(cx);
         let body = self.body(&p, cx);
-        frame(&p, tr!("New channel"), &self.focus, closer(cx), body)
+        frame(tr!("New channel"), &self.focus, closer(cx), body)
     }
 }

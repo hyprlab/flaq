@@ -187,7 +187,16 @@ impl Settings {
             .when(removable, |row| {
                 row.child(
                     ghost(p, gpui_kit::SharedString::from(format!("picture-remove-{}", n.key)), tr!("Remove"))
-                        .on_click(cx.listener(move |this, _, _, cx| this.remove_picture(kind, key.clone(), cx))),
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            let key = key.clone();
+                            this.confirm(
+                                tr!("Delete this sticker"),
+                                tr!("Messages that sent it show it no longer. This can't be undone."),
+                                tr!("Delete"),
+                                move |this, _, cx| this.remove_picture(kind, key.clone(), cx),
+                                cx,
+                            );
+                        })),
                 )
             })
     }

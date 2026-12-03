@@ -251,6 +251,18 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("ALTER TABLE automod_rules ADD COLUMN salt VARCHAR(64) NOT NULL DEFAULT ''"))
         db.session.commit()
         app.logger.info("migrated: added automod_rules.salt")
+
+    # 1.1: the Admin role, which the server's admins hold.
+    if "is_admin_role" not in columns("roles"):
+        db.session.execute(text("ALTER TABLE roles ADD COLUMN is_admin_role BOOLEAN NOT NULL DEFAULT FALSE"))
+        db.session.commit()
+        app.logger.info("migrated: added roles.is_admin_role")
+
+    # 1.1: the Owner role, which the server's owner holds.
+    if "is_owner_role" not in columns("roles"):
+        db.session.execute(text("ALTER TABLE roles ADD COLUMN is_owner_role BOOLEAN NOT NULL DEFAULT FALSE"))
+        db.session.commit()
+        app.logger.info("migrated: added roles.is_owner_role")
     # fmt: on
 
     while _LATER:

@@ -247,9 +247,9 @@ struct ConsoleLink {
 
 /// The admin console's address, signed in already when the server can hand
 /// an app a link for that (POST /api/v1/admin/session, from 2.0), else its
-/// sign-in page.
-pub async fn admin_console(client: &Client) -> String {
-    match client.post::<ConsoleLink>("/api/v1/admin/session", &serde_json::json!({})).await {
+/// sign-in page. `page` is the console page it opens at, such as `security`.
+pub async fn admin_console(client: &Client, page: &str) -> String {
+    match client.post::<ConsoleLink>("/api/v1/admin/session", &serde_json::json!({"page": page})).await {
         Ok(link) => link.url,
         Err(_) => format!("{}/admin", client.server()),
     }

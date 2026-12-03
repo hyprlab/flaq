@@ -1,13 +1,13 @@
-//! One server's settings, from the gear in its sidebar: your profile, your
-//! password and your signed-in apps on it. Sections still to come are listed
-//! and say they aren't here yet. What is
-//! the app's own, the theme and the servers, is in app_settings.rs.
+//! One server's settings, as two sheets from the menu at your name: Account
+//! settings, your profile, password and signed-in apps on it; and Server
+//! settings, the server's own. What is the app's own, the theme and the
+//! servers, is in app_settings.rs.
 //! settings_view.rs draws it.
 
 use flaq_core::api::{ApiError, Client, Method};
 use flaq_core::models::{Device, User, UserReply};
 use flaq_core::session::{change_password, password_problem};
-use gpui_kit::component::input::InputState;
+use gpui_kit::component::input::{InputState, TextareaState};
 use gpui_kit::{AppContext, Context, Entity, EventEmitter, FocusHandle, PathPromptOptions, Window};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -44,15 +44,26 @@ pub enum Section {
     Community,
     Invites,
     Integrations,
+    /// Server admin's (settings_admin.rs), for the server's admins.
+    Accounts,
+    SignUp,
+    Email,
+    Security,
 }
 
-/// Yours on this server; then the server's own.
+/// Yours on this server, in Account settings; the rest, the server's own,
+/// are Server settings.
 pub const ACCOUNT: [Section; 5] =
     [Section::Profile, Section::Notifications, Section::Privacy, Section::Account, Section::Devices];
 /// An account at a Connect, which has no conversations: its password and devices.
 pub const HOME_ACCOUNT: [Section; 2] = [Section::Account, Section::Devices];
 
 impl Section {
+    /// Whether it is one of Account settings', not Server settings'.
+    pub fn is_account(self) -> bool {
+        ACCOUNT.contains(&self)
+    }
+
     /// Its name (marked with tr_noop!), icon, and whether the desktop app has it yet.
     pub fn about(self) -> (&'static str, &'static str, bool) {
         match self {
@@ -72,6 +83,10 @@ impl Section {
             Section::Community => (tr_noop!("Community"), "announce", true),
             Section::Invites => (tr_noop!("Invites"), "link", true),
             Section::Integrations => (tr_noop!("Integrations"), "code", true),
+            Section::Accounts => (tr_noop!("Accounts"), "account", true),
+            Section::SignUp => (tr_noop!("Sign-up and limits"), "sliders", true),
+            Section::Email => (tr_noop!("Email"), "send", true),
+            Section::Security => (tr_noop!("Security"), "security", true),
         }
     }
 }
@@ -95,7 +110,7 @@ pub struct Settings {
     pub title: Entity<InputState>,
     /// Profile: pronouns, About Me, and the accent color chosen, not yet saved.
     pub pronouns: Entity<InputState>,
-    pub bio: Entity<InputState>,
+    pub bio: Entity<TextareaState>,
     pub accent: Option<i64>,
     pub devices: Option<Vec<Device>>,
     /// Emoji: the server's own, once fetched, and the name for a new one.
@@ -112,6 +127,8 @@ pub struct Settings {
     pub role_open: Option<i64>,
     pub role_tab: crate::settings_roles::RoleTab,
     pub role_name: Entity<InputState>,
+    /// The role whose name `role_name` was filled with (settings_roles.rs).
+    pub role_named: Option<i64>,
     pub people: Vec<User>,
     pub can_roles: bool,
     /// Moderation's and the community's sections (settings_moderation.rs,
@@ -119,6 +136,9 @@ pub struct Settings {
     pub moderation: crate::settings_moderation::State,
     pub community: crate::settings_community::State,
     pub integrations: crate::settings_integrations::State,
+    /// Server admin's group, and the card over the sheet (settings_modal.rs).
+    pub admin: crate::settings_admin::State,
+    pub modal: Option<crate::settings_modal::Modal>,
     /// Community > Onboarding's questions, being written.
     pub onboarding: Vec<crate::settings_onboarding::Draft>,
     /// The server's channels, for choosing one (Integrations' webhooks).
@@ -150,7 +170,12 @@ impl Settings {
             input("", String::new()),
         );
         let pronouns = input(&me.pronouns, tr!("they/them"));
-        let bio = input(&me.bio, tr!("A little about you"));
+        let bio = cx.new(|cx| {
+            TextareaState::new(window, cx)
+                .auto_grow(3, 8)
+                .placeholder(tr!("A little about you"))
+                .default_value(me.bio.clone())
+        });
         let accent = me.accent_color;
         let passwords = [(); 3].map(|_| cx.new(|cx| InputState::new(window, cx).masked(true)));
         let focus = cx.focus_handle();
@@ -177,11 +202,14 @@ impl Settings {
             role_open: None,
             role_tab: Default::default(),
             role_name,
+            role_named: None,
             people: Vec::new(),
             can_roles: false,
             moderation: Default::default(),
             community: Default::default(),
             integrations: Default::default(),
+            admin: Default::default(),
+            modal: None,
             onboarding: Vec::new(),
             channels: Vec::new(),
             passwords,
@@ -210,7 +238,7 @@ impl Settings {
         if section == Section::Stickers {
             self.load_pictures(crate::settings_pictures::Kind::Sticker, cx);
         }
-        if section == Section::Roles || section == Section::Members {
+        if matches!(section, Section::Roles | Section::Members | Section::Account) && self.home_handle.is_none() {
             self.load_roles(cx);
         }
         if section == Section::Bans {
@@ -234,6 +262,16 @@ impl Settings {
         if section == Section::Integrations {
             self.load_integrations(self.channels.clone(), window, cx);
         }
+        if matches!(
+            section,
+            Section::Overview | Section::Accounts | Section::SignUp | Section::Email | Section::Security
+        ) && self.me.is_admin
+        {
+            self.load_admin(window, cx);
+        }
+        if section == Section::Accounts {
+            self.load_accounts(cx);
+        }
         if section == Section::Members && self.moderation.search.is_none() {
             let search = cx.new(|cx| InputState::new(window, cx).placeholder(tr!("Search members")));
             cx.observe(&search, |_, _, cx| cx.notify()).detach();
@@ -241,7 +279,11 @@ impl Settings {
         }
     }
 
+    /// Escape and the back arrow: the card over the sheet first, if any.
     pub fn close(&mut self, cx: &mut Context<Self>) {
+        if self.modal.is_some() {
+            return self.dismiss(cx);
+        }
         cx.emit(SettingsEvent::Close);
     }
 
@@ -252,7 +294,7 @@ impl Settings {
             "handle": text(&self.handle),
             "title": text(&self.title),
             "pronouns": text(&self.pronouns),
-            "bio": text(&self.bio),
+            "bio": self.bio.read(cx).value().trim().to_owned(),
             "accent_color": self.accent,
         });
         self.patch(body, cx);

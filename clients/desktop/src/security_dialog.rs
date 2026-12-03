@@ -168,6 +168,6 @@ impl Render for SecurityCode {
                 .on_click(cx.listener(|this, _, _, cx| this.verify(cx)))
         });
         body = body.child(div().flex().justify_end().items_center().gap(px(8.)).child(done).children(verify));
-        frame(&p, tr!("Security code"), &self.focus, closer(cx), body)
+        frame(tr!("Security code"), &self.focus, closer(cx), body)
     }
 }

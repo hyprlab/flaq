@@ -235,12 +235,20 @@ pub async fn invites(client: &Client) -> ApiResult<Vec<Invite>> {
 }
 
 /// A link landing in `channel_id`, good for `days` (None: never).
-pub async fn make_invite(client: &Client, channel_id: Option<i64>, days: Option<i64>) -> ApiResult<Invite> {
+/// A new invite link: `days` until it ends (None for never), and at most
+/// `max_uses` joins (None for no limit).
+pub async fn make_invite(
+    client: &Client,
+    channel_id: Option<i64>,
+    days: Option<i64>,
+    max_uses: Option<i64>,
+) -> ApiResult<Invite> {
     #[derive(Deserialize)]
     struct Made {
         invite: Invite,
     }
-    let made: Made = client.post("/api/v1/invites", &json!({ "channel_id": channel_id, "days": days })).await?;
+    let body = json!({ "channel_id": channel_id, "days": days, "max_uses": max_uses });
+    let made: Made = client.post("/api/v1/invites", &body).await?;
     Ok(made.invite)
 }
 

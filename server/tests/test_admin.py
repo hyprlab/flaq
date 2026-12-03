@@ -79,6 +79,24 @@ def test_the_settings_page_shows_the_saved_values(client, post, admin):
     assert 'id="inst-upload" min="1" max="4096" step="1" value="60"' in html
 
 
+def test_an_app_reads_what_the_console_shows(client, post, admin):
+    post("/admin/instance", {"worker_minutes": 45, "max_upload_mb": 60})
+    post("/admin/registration", {"open": True})
+    state = client.get("/admin/state").get_json()
+    assert (state["worker_minutes"], state["max_upload_mb"], state["registration_open"]) == (45, 60, True)
+    assert state["database"] == "sqlite" and state["stats"]["people"] == 1 and state["address"]
+    assert state["mail"]["has_password"] is False and "password" not in state["mail"]
+    assert state["turnstile"]["on"] is False and "policy" in state["homes"] and state["version"]
+
+
+def test_an_apps_console_link_opens_the_page_asked_for(client, post, admin):
+    url = post("/api/v1/admin/session", {"page": "security"}).get_json()["url"]
+    landed = client.get(url.removeprefix("http://localhost"))
+    assert landed.status_code == 302 and landed.headers["Location"].endswith("/admin/security")
+    other = post("/api/v1/admin/session", {"page": "nowhere"}).get_json()["url"]
+    assert client.get(other.removeprefix("http://localhost")).headers["Location"].endswith("/admin")
+
+
 def test_the_settings_page_defaults(client, admin):
     html = client.get("/admin/settings").data.decode()
     # The wizard stored worker_minutes 0; nothing stored an upload limit.

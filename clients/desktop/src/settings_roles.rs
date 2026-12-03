@@ -7,7 +7,7 @@
 use flaq_core::models::Role;
 use flaq_core::roles::{self, SHOWN, bit, has};
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, div, rgb};
+use gpui_kit::{Context, Div, FontWeight, Window, div, rgb};
 use serde_json::{Value, json};
 
 use crate::io::io;
@@ -126,6 +126,18 @@ impl Settings {
         self.send_role(async move { roles::give(&client, user_id, &ids).await }, cx);
     }
 
+    /// Puts the open role's name in the name box, once per role opened:
+    /// on a click, and for the role opened first when Roles loads.
+    pub fn fill_role_name(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(r) = self.opened() else { return };
+        if self.role_named == Some(r.id) {
+            return;
+        }
+        let (id, name) = (r.id, r.name.clone());
+        self.role_named = Some(id);
+        self.role_name.update(cx, |input, cx| input.set_value(name, window, cx));
+    }
+
     fn opened(&self) -> Option<&Role> {
         self.roles.as_ref()?.iter().find(|r| Some(r.id) == self.role_open)
     }
@@ -149,8 +161,7 @@ impl Settings {
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.role_open = Some(id);
                         this.role_tab = RoleTab::Display;
-                        let name = this.opened().map(|r| r.name.clone()).unwrap_or_default();
-                        this.role_name.update(cx, |input, cx| input.set_value(name, window, cx));
+                        this.fill_role_name(window, cx);
                         cx.notify();
                     }))
                     .child(dot(p, r.color))
@@ -228,11 +239,20 @@ impl Settings {
                     this.patch_role(id, json!({"name": name}), cx);
                 })))
         });
-        let delete = (!r.everyone).then(|| {
+        let role_name = r.name.clone();
+        let delete = (!r.everyone && !r.admin && !r.owner).then(|| {
             ghost(p, "role-delete", tr!("Delete Role")).text_color(p.danger).on_click(cx.listener(
                 move |this, _, _, cx| {
-                    let client = this.client.clone();
-                    this.send_role(async move { roles::remove(&client, id).await }, cx);
+                    this.confirm(
+                        tr!("Delete {role}", role = role_name.clone()),
+                        tr!("Everyone who holds it loses it, with the permissions it gave. This can't be undone."),
+                        tr!("Delete"),
+                        move |this, _, cx| {
+                            let client = this.client.clone();
+                            this.send_role(async move { roles::remove(&client, id).await }, cx);
+                        },
+                        cx,
+                    );
                 },
             ))
         });
@@ -284,6 +304,14 @@ impl Settings {
     }
 
     fn role_permissions(&self, r: &Role, p: &Palette, cx: &mut Context<Self>) -> Div {
+        if r.admin || r.owner {
+            return hint(
+                p,
+                tr!(
+                    "Admins have every permission on the server. A private channel stays hidden from them until someone lets them in."
+                ),
+            );
+        }
         let (id, perms) = (r.id, r.permissions);
         let rows = SHOWN.iter().map(|name| {
             let (title, text) = about(name);
@@ -301,9 +329,13 @@ impl Settings {
     }
 
     fn role_members(&self, r: &Role, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let role = r.id;
+        let (role, admin, owner) = (r.id, r.admin, r.owner);
+        // Only an admin makes or unmakes admins, not themselves and not the
+        // owner; Owner moves only when the owner hands the server on.
+        let may = !owner && (!admin || self.me.is_admin);
         let rows = self.people.iter().filter(|u| u.is_active).map(|u| {
             let (uid, holds) = (u.id, u.role_ids.contains(&role));
+            let may = may && !(admin && (uid == self.me.id || u.is_owner));
             div()
                 .flex()
                 .items_center()
@@ -311,20 +343,34 @@ impl Settings {
                 .py(px(6.))
                 .child(avatar(Some(u), u.id, 28., cx))
                 .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).child(u.display_name.clone()))
-                .child(
-                    ghost(
-                        p,
-                        gpui_kit::SharedString::from(format!("hold-{uid}")),
-                        if holds { tr!("Remove") } else { tr!("Add") },
+                .when(may, |d| {
+                    d.child(
+                        ghost(
+                            p,
+                            gpui_kit::SharedString::from(format!("hold-{uid}")),
+                            if holds { tr!("Remove") } else { tr!("Add") },
+                        )
+                        .on_click(cx.listener(move |this, _, _, cx| this.give_role(uid, role, !holds, cx))),
                     )
-                    .on_click(cx.listener(move |this, _, _, cx| this.give_role(uid, role, !holds, cx))),
-                )
+                })
         });
-        div().flex().flex_col().child(hint(p, tr!("Who holds this role."))).children(rows)
+        let about = if owner {
+            tr!(
+                "Whoever owns the server: an admin no other admin can remove. The owner can hand the server to another admin in Server admin > Accounts."
+            )
+        } else if admin {
+            tr!(
+                "Whoever holds this role is an admin and runs the server from Server admin. Only an admin can add or remove someone."
+            )
+        } else {
+            tr!("Who holds this role.")
+        };
+        div().flex().flex_col().child(hint(p, about)).children(rows)
     }
 }
 
-fn dot(p: &Palette, color: i64) -> Div {
+/// A role's color, or a ring for a role with none.
+pub fn dot(p: &Palette, color: i64) -> Div {
     let d = div().size(px(12.)).flex_none().rounded_full();
     if color == 0 { d.border_1().border_color(p.line_strong) } else { d.bg(rgb(color as u32)) }
 }

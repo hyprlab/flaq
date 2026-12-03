@@ -11,6 +11,19 @@ from .models import Conversation, File, Membership, Message, User, WebhookKey, d
 from .models.base import iso, utcnow
 
 
+def _role_ids(u: User) -> list[int]:
+    """The roles a person holds, Admin included for an admin and Owner for the owner."""
+    from .permissions import builtin_ids
+
+    return sorted({r.role_id for r in u.member_roles} | builtin_ids(u))
+
+
+def _is_owner(u: User) -> bool:
+    from .permissions import owner_id
+
+    return u.is_admin and u.id == owner_id()
+
+
 def user_json(u: User) -> dict:
     status_live = u.status_expires_at is None or u.status_expires_at > utcnow()
     return {
@@ -21,8 +34,9 @@ def user_json(u: User) -> dict:
         "nickname": u.nickname or "",
         "title": u.title or "",
         "is_admin": u.is_admin,
+        "is_owner": _is_owner(u),
         "is_bot": u.is_bot,
-        "role_ids": sorted(r.role_id for r in u.member_roles),
+        "role_ids": _role_ids(u),
         "is_active": u.is_active,
         "avatar_url": url_for("people.avatar", user_id=u.id, v=u.avatar_version) if u.avatar else None,
         "status": {
