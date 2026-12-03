@@ -95,25 +95,52 @@ def everyone() -> Role:
     return role
 
 
-# The Admin role's color: Flaq's violet.
-ADMIN_COLOR = 0x7C5CFF
+# The built-in roles' colors: Flaq's violet for Admin, amber for Owner.
+ADMIN_COLOR, OWNER_COLOR = 0x7C5CFF, 0xE8A33D
+# The setting naming the server's owner.
+OWNER = "owner_id"
 
 
 def admin_role() -> Role:
     """The Admin role, made with the server's first need of it, above every
     other: the server's admins hold it, with every permission."""
+    return _builtin("is_admin_role", "Admin", ADMIN_COLOR, hoist=True)
+
+
+def owner_role() -> Role:
+    """The Owner role, above Admin: the server's owner holds it."""
+    admin_role()
+    return _builtin("is_owner_role", "Owner", OWNER_COLOR, hoist=False)
+
+
+def _builtin(flag: str, name: str, color: int, hoist: bool) -> Role:
     cache = _cache()
-    if "admin_role" in cache:
-        return cache["admin_role"]
-    role = Role.query.filter_by(is_admin_role=True).first()
+    if flag in cache:
+        return cache[flag]
+    role = Role.query.filter_by(**{flag: True}).first()
     if role is None:
         top = db.session.query(func.max(Role.position)).scalar() or 0
-        role = Role(name="Admin", color=ADMIN_COLOR, hoist=True, is_admin_role=True, position=top + 1)
-        role.permissions = BIT["administrator"]
+        role = Role(name=name, color=color, hoist=hoist, position=top + 1, permissions=BIT["administrator"])
+        setattr(role, flag, True)
         db.session.add(role)
         db.session.commit()
-    cache["admin_role"] = role
+    cache[flag] = role
     return role
+
+
+def owner_id() -> int | None:
+    """The server's owner: whoever made it, until they hand it to another
+    admin (owner.py). A server made before there was one takes its first admin."""
+    cache = _cache()
+    if OWNER not in cache:
+        raw = get_setting(OWNER)
+        if raw is None:
+            raw = db.session.query(func.min(User.id)).filter(User.is_admin.is_(True)).scalar()
+            if raw is not None:
+                db.session.merge(Setting(key=OWNER, value=str(raw)))
+                db.session.commit()
+        cache[OWNER] = int(raw) if raw is not None else None
+    return cache[OWNER]
 
 
 def _cache() -> dict:
@@ -131,11 +158,19 @@ def forget() -> None:
 
 
 def role_ids(user_id: int) -> set[int]:
-    """The roles the person holds, Admin included for an admin."""
+    """The roles the person holds, Admin included for an admin and Owner for the owner."""
     held = {r for (r,) in db.session.query(MemberRole.role_id).filter_by(user_id=user_id)}
     user = db.session.get(User, user_id)
-    if user is not None and user.is_admin:
-        held.add(admin_role().id)
+    if user is not None:
+        held |= builtin_ids(user)
+    return held
+
+
+def builtin_ids(user: User) -> set[int]:
+    """Admin and Owner, those the person holds."""
+    held = {admin_role().id} if user.is_admin else set()
+    if user.is_admin and user.id == owner_id():
+        held.add(owner_role().id)
     return held
 
 

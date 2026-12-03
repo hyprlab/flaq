@@ -13,6 +13,7 @@ from sqlalchemy import func
 from . import access, audit, events, permissions
 from .i18n import _
 from .models import Category, MemberRole, Overwrite, Role, User, db
+from .owner import OWNER_STAYS, spare_owner
 from .serialize import overwrite_json
 from .validation import json_body, refuse
 
@@ -32,12 +33,13 @@ def role_json(r: Role) -> dict:
         "permissions": r.permissions,
         "everyone": r.is_default,
         "admin": r.is_admin_role,
+        "owner": r.is_owner_role,
     }
 
 
 def roles_json() -> list[dict]:
     permissions.everyone()
-    permissions.admin_role()
+    permissions.owner_role()
     return [role_json(r) for r in Role.query.order_by(Role.position.desc(), Role.id)]
 
 
@@ -90,8 +92,8 @@ def _apply(r: Role, data: dict) -> None:
         if flag in data:
             setattr(r, flag, bool(data[flag]))
     if "permissions" in data and data["permissions"] != r.permissions:
-        if r.is_admin_role:
-            refuse(_("Admins have every permission; the Admin role's can't change."))
+        if r.is_admin_role or r.is_owner_role:
+            refuse(_("Admins have every permission; the Admin and Owner roles' can't change."))
         r.permissions = _bits(data["permissions"])
 
 
@@ -145,6 +147,8 @@ def delete(role_id):
         refuse(_("@everyone can't be deleted."))
     if r.is_admin_role:
         refuse(_("The Admin role can't be deleted: it is whoever is an admin."))
+    if r.is_owner_role:
+        refuse(_("The Owner role can't be deleted: it is whoever owns the server."))
     audit.record("role.delete", "role", r.id, name=r.name)
     db.session.delete(r)
     _changed()
@@ -180,11 +184,13 @@ def assign(user_id):
     held = permissions.role_ids(user.id)
     for role_id in set(ids) ^ held:
         _role(role_id, below)
-    admin = permissions.admin_role().id
+    admin, owner = permissions.admin_role().id, permissions.owner_role().id
+    if (owner in ids) != (owner in held):
+        refuse(_("The Owner role moves only when the owner hands the server to another admin."))
     if (admin in ids) != user.is_admin:
         _make_admin(user, admin in ids)
     MemberRole.query.filter_by(user_id=user.id).delete()
-    for role_id in sorted(set(ids) - {admin}):
+    for role_id in sorted(set(ids) - {admin, owner}):
         if not db.session.get(Role, role_id).is_default:
             db.session.add(MemberRole(user_id=user.id, role_id=role_id))
     audit.record(
@@ -205,6 +211,8 @@ def _make_admin(user: User, admin: bool) -> None:
         refuse(_("Only an admin can make or unmake admins."), 403)
     if user.id == current_user.id:
         refuse(_("You cannot change your own admin status."))
+    if not admin:
+        spare_owner(user, OWNER_STAYS)
     user.is_admin = admin
     permissions.forget()
 

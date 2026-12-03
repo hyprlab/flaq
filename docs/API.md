@@ -154,14 +154,19 @@ What the console does, an admin's app does too, with its bearer token
 (the desktop app's Server settings > Server admin). Only turning Turnstile on
 needs the console, for Cloudflare's widget.
 
+The server's **owner** is the admin who set it up (on a server older than
+owners, its first admin), until they hand it to another admin. No other
+admin may unmake, deactivate or reset the password of the owner.
+
 | Route | |
 | --- | --- |
 | `GET /admin/state` | Everything the console shows: `{version, address, server_id, database, shared_events, stats: {people, channels, messages, storage, sockets}, registration_open, worker_minutes, max_upload_mb, gifs, mail: {host, port, security, username, from, has_password, links}, turnstile: {on, source, site_key}, homes: {policy, homes, may_leave, domain}}` |
 | `GET /admin/users` | `{users, stats}`: everyone, each with `email` (or `@name@home`), `created_at` and `messages` |
 | `POST /admin/users` | `{username, name, auth, is_admin}`: a new account, `auth` derived from the password the admin chose and the salt `prelogin` gives for that address; or `{handle, name}` for someone from another home → `{id, user}` |
 | `POST /admin/users/<id>/password` | `{auth}`: a new password, derived the same way; their apps are signed out and their next sign-in makes a new identity |
-| `POST /admin/users/<id>/toggle-admin` | → `{is_admin}`; not yourself. Giving or taking the Admin role does the same |
-| `POST /admin/users/<id>/active` | `{active}`: deactivating signs them out and rotates their conversations' keys; not yourself |
+| `POST /admin/users/<id>/toggle-admin` | → `{is_admin}`; not yourself, nor the owner. Giving or taking the Admin role does the same |
+| `POST /admin/users/<id>/active` | `{active}`: deactivating signs them out and rotates their conversations' keys; not yourself, nor the owner |
+| `POST /admin/owner` | `{user_id}`: the owner hands the server to another active admin and stays an admin → `{owner_id}` |
 | `POST /admin/registration` | `{open}`: whether anyone may create an account |
 | `POST /admin/instance` | `{max_upload_mb}` (1 to 4096), `{worker_minutes}` (0 to 1440) |
 | `POST /admin/gifs` | `{key}`: a KLIPY key, tried first; empty turns GIFs off |
@@ -203,7 +208,7 @@ Then open the socket ([Events](#events)). After a reconnect, fetch
 ## Shapes
 
 **User**: `id`, `handle` (what @mentions use), `name`, `display_name`, `title`,
-`is_admin`, `is_active`, `avatar_url` (or null for initials), `status`
+`is_admin`, `is_owner` (the server's owner), `is_active`, `avatar_url` (or null for initials), `status`
 `{emoji, text, expires_at}`, `away`, the profile: `pronouns`, `bio` (About
 Me, up to 190 characters), `accent_color` (0xRRGGBB or null), `banner_url`
 (or null), `joined_at`; `dnd_until` (notifications paused until),
@@ -437,8 +442,12 @@ The **Admin** role (`admin` true) is the server's admins: an admin's
 `role_ids` carry it, it has `administrator`, and it starts above every other
 role. Giving it to someone with `PUT /api/v1/users/<id>/roles` makes them an
 admin and taking it away unmakes them, which only an admin may do, and not to
-themselves. It can be renamed and recolored, but not deleted, and its
-permissions don't change.
+themselves, nor from the owner. It can be renamed and recolored, but not
+deleted, and its permissions don't change.
+
+The **Owner** role (`owner` true) is the same for the server's owner
+([Administration](#administration)), above Admin: it moves only with
+`POST /admin/owner`, so a `role_ids` that adds or drops it is refused.
 
 Permissions are bits, in this order from 1: `view_channel`,
 `send_messages`, `send_in_threads`, `create_threads`, `attach_files`,

@@ -246,6 +246,7 @@ ACTIONS = {
     "webhook.delete": N_("deleted the webhook"),
     "event.create": N_("created the event"),
     "server.community": N_("changed the community settings"),
+    "server.owner": N_("handed the server to"),
 }
 
 

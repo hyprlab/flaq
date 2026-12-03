@@ -22,6 +22,7 @@
 /admin/logout POST auth.logout
 /admin/mail POST mail.save
 /admin/mail/test POST mail.test
+/admin/owner POST owner.transfer
 /admin/people GET admin_pages.people
 /admin/registration POST admin.registration
 /admin/security GET admin_pages.security

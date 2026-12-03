@@ -10,8 +10,10 @@ class Role(db.Model):
     more), whether the member list shows its people apart (hoist) and whether
     anyone may mention it, and the permissions it gives. Exactly one is
     @everyone (is_default), which everyone holds, and one is Admin
-    (is_admin_role), which the server's admins hold: it has no member rows,
-    since who holds it is `User.is_admin` (permissions.role_ids)."""
+    (is_admin_role), which the server's admins hold, and one Owner
+    (is_owner_role), which the server's owner holds: they have no member
+    rows, since who holds them is `User.is_admin` and the `owner_id` setting
+    (permissions.role_ids)."""
 
     __tablename__ = "roles"
 
@@ -24,6 +26,7 @@ class Role(db.Model):
     permissions = db.Column(db.BigInteger, default=0, nullable=False)
     is_default = db.Column(db.Boolean, default=False, nullable=False)
     is_admin_role = db.Column(db.Boolean, default=False, nullable=False)
+    is_owner_role = db.Column(db.Boolean, default=False, nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
 
 

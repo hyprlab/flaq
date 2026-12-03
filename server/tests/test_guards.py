@@ -21,6 +21,7 @@ ADMIN_POSTS = [
     "/admin/users/1/password",
     "/admin/users/1/toggle-admin",
     "/admin/users/1/active",
+    "/admin/owner",
     "/admin/server/name",
     "/admin/server/icon",
 ]

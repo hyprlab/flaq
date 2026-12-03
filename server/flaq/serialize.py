@@ -12,13 +12,16 @@ from .models.base import iso, utcnow
 
 
 def _role_ids(u: User) -> list[int]:
-    """The roles a person holds, Admin included for an admin."""
-    from .permissions import admin_role
+    """The roles a person holds, Admin included for an admin and Owner for the owner."""
+    from .permissions import builtin_ids
 
-    held = {r.role_id for r in u.member_roles}
-    if u.is_admin:
-        held.add(admin_role().id)
-    return sorted(held)
+    return sorted({r.role_id for r in u.member_roles} | builtin_ids(u))
+
+
+def _is_owner(u: User) -> bool:
+    from .permissions import owner_id
+
+    return u.is_admin and u.id == owner_id()
 
 
 def user_json(u: User) -> dict:
@@ -31,6 +34,7 @@ def user_json(u: User) -> dict:
         "nickname": u.nickname or "",
         "title": u.title or "",
         "is_admin": u.is_admin,
+        "is_owner": _is_owner(u),
         "is_bot": u.is_bot,
         "role_ids": _role_ids(u),
         "is_active": u.is_active,

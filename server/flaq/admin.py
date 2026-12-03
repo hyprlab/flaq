@@ -13,6 +13,7 @@ from .formats import file_size
 from .i18n import N_, _
 from .models import ApiToken, Conversation, File, Membership, Message, User, db, set_setting
 from .models.base import iso
+from .owner import OWNER_STAYS, spare_owner
 from .passwords import clean_auth
 from .security import admin_required
 from .serialize import user_json
@@ -136,6 +137,7 @@ def reset_password(user_id):
     old key backup without the old password, so the identity goes too: the
     next sign-in makes a new one, and other members' apps share keys with it."""
     user = db.get_or_404(User, user_id)
+    spare_owner(user, N_("The server's owner changes their password in their own account settings."))
     if user.home:
         refuse(_("Only their home, %(home)s, can reset their password.") % {"home": user.home})
     forgot.start_over(user, clean_auth(json_body().get("auth")))
@@ -171,6 +173,7 @@ def homes_json() -> dict:
 @admin_required
 def toggle_admin(user_id):
     user = _someone_else(user_id, N_("You cannot change your own admin status."))
+    spare_owner(user, OWNER_STAYS)
     user.is_admin = not user.is_admin
     db.session.commit()
     people_status.publish_user(user)
@@ -183,6 +186,7 @@ def set_active(user_id):
     """Deactivate or reactivate. A deactivated account can't sign in, its
     apps are signed out, and its messages stay, as in Slack."""
     user = _someone_else(user_id, N_("You cannot deactivate your own account."))
+    spare_owner(user, N_("The server's owner can't be deactivated."))
     user.is_active = bool(json_body().get("active"))
     if not user.is_active:
         ApiToken.query.filter_by(user_id=user.id).delete()
