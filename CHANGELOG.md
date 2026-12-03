@@ -8,7 +8,7 @@ version. The format follows
 
 ## Unreleased
 
-## [1.0.0-beta.9] — 2026-12-01
+## [1.0.0-beta.10] — 2026-12-03
 
 ### Added
 - Desktop app: for admins, Server settings ends with a Server admin group that does what the admin console does: the server's numbers, creating accounts and setting a new password for someone who asks, deactivating, sign-up, the largest upload, background work, GIFs, email and which homes' accounts may join. The Server admin menu entry is gone; only turning Turnstile on still opens the console in the browser
