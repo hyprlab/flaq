@@ -317,7 +317,10 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   Turnstile on needs Cloudflare's widget, so Security opens the console there,
   already signed in (`POST /api/v1/admin/session` with `page`).
 - The Admin role is the server's admins: Roles lists it, holding it makes an
-  admin, and it can't be deleted. Account settings > Account shows your roles.
+  admin, and it can't be deleted. The Owner role is the server's owner, whom
+  no other admin can unmake, deactivate or give a new password; the owner
+  hands it to another admin with Make owner in Accounts. Account settings >
+  Account shows your roles.
 - Deleting anything in settings (an emoji, a sticker, a role, a rule, an
   invite, a webhook, a bot, the server's icon, your picture or banner), and
   deactivating an account, asks first on a card over the sheet

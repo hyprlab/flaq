@@ -141,6 +141,11 @@ pub async fn set_active(client: &Client, user_id: i64, active: bool) -> ApiResul
     save(client, &format!("/admin/users/{user_id}/active"), &json!({"active": active})).await
 }
 
+/// The owner hands the server to another admin, and stays an admin.
+pub async fn transfer_owner(client: &Client, user_id: i64) -> ApiResult<()> {
+    save(client, "/admin/owner", &json!({"user_id": user_id})).await
+}
+
 /// Sends a test message to your own address through the saved mail server.
 pub async fn test_mail(client: &Client) -> ApiResult<()> {
     save(client, "/admin/mail/test", &json!({})).await

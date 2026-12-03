@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-03 12:09+0000\n"
+"POT-Creation-Date: 2026-12-03 14:04+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,7 +42,7 @@ msgstr ""
 #: clients/desktop/src/settings_integrations.rs:100 clients/desktop/src/settings_integrations.rs:104
 #: clients/desktop/src/settings_onboarding.rs:101 clients/desktop/src/settings_pictures.rs:189
 #: clients/desktop/src/settings_profile.rs:29 clients/desktop/src/settings_profile.rs:35
-#: clients/desktop/src/settings_roles.rs:339 clients/desktop/src/settings_server.rs:101
+#: clients/desktop/src/settings_roles.rs:340 clients/desktop/src/settings_server.rs:101
 msgid "Remove"
 msgstr ""
 
@@ -55,7 +55,7 @@ msgid "Checking…"
 msgstr ""
 
 #: clients/desktop/src/app_connects.rs:81 clients/desktop/src/settings_admin_people.rs:52
-#: clients/desktop/src/settings_roles.rs:339
+#: clients/desktop/src/settings_roles.rs:340
 msgid "Add"
 msgstr ""
 
@@ -374,8 +374,8 @@ msgstr ""
 #: clients/desktop/src/member_list.rs:106 clients/desktop/src/messages.rs:102
 #: clients/desktop/src/messages.rs:245 clients/desktop/src/moderation_ui.rs:115
 #: clients/desktop/src/moderation_ui.rs:142 clients/desktop/src/notifications.rs:74
-#: clients/desktop/src/popover.rs:295 clients/desktop/src/profile.rs:215
-#: clients/desktop/src/settings_moderation.rs:65
+#: clients/desktop/src/popover.rs:295 clients/desktop/src/profile.rs:216
+#: clients/desktop/src/settings_moderation.rs:66
 msgid "Someone"
 msgstr ""
 
@@ -442,7 +442,7 @@ msgstr ""
 #: clients/desktop/src/category_menu.rs:153 clients/desktop/src/category_menu.rs:154
 #: clients/desktop/src/message_dialogs.rs:131 clients/desktop/src/msgbar.rs:60
 #: clients/desktop/src/settings_admin.rs:194 clients/desktop/src/settings_admin.rs:205
-#: clients/desktop/src/settings_admin.rs:278 clients/desktop/src/settings_admin_people.rs:181
+#: clients/desktop/src/settings_admin.rs:278 clients/desktop/src/settings_admin_people.rs:221
 #: clients/desktop/src/settings_community.rs:357 clients/desktop/src/status_dialog.rs:175
 msgid "Save"
 msgstr ""
@@ -922,7 +922,7 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: clients/desktop/src/friends_ui.rs:294 clients/desktop/src/settings_moderation.rs:154
+#: clients/desktop/src/friends_ui.rs:294 clients/desktop/src/settings_moderation.rs:155
 msgid "Everyone"
 msgstr ""
 
@@ -982,10 +982,10 @@ msgstr ""
 #: clients/desktop/src/lists_view.rs:161 clients/desktop/src/members.rs:301
 #: clients/desktop/src/popover.rs:256 clients/desktop/src/settings_admin.rs:189
 #: clients/desktop/src/settings_admin.rs:265 clients/desktop/src/settings_admin_people.rs:37
-#: clients/desktop/src/settings_admin_people.rs:166 clients/desktop/src/settings_community.rs:122
+#: clients/desktop/src/settings_admin_people.rs:206 clients/desktop/src/settings_community.rs:122
 #: clients/desktop/src/settings_community.rs:176 clients/desktop/src/settings_community.rs:300
-#: clients/desktop/src/settings_emoji.rs:118 clients/desktop/src/settings_moderation.rs:221
-#: clients/desktop/src/settings_moderation.rs:256 clients/desktop/src/settings_pictures.rs:207
+#: clients/desktop/src/settings_emoji.rs:118 clients/desktop/src/settings_moderation.rs:222
+#: clients/desktop/src/settings_moderation.rs:257 clients/desktop/src/settings_pictures.rs:207
 #: clients/desktop/src/settings_view.rs:279 clients/desktop/src/threads_ui.rs:141
 #: clients/desktop/src/views.rs:161
 msgid "Loading…"
@@ -1350,7 +1350,7 @@ msgid "Offline"
 msgstr ""
 
 #: clients/desktop/src/member_list.rs:159 clients/desktop/src/messages.rs:249
-#: clients/desktop/src/profile.rs:247
+#: clients/desktop/src/profile.rs:248
 msgid "BOT"
 msgstr ""
 
@@ -1380,11 +1380,11 @@ msgstr ""
 msgid "Add someone by name or @handle"
 msgstr ""
 
-#: clients/desktop/src/members.rs:249
+#: clients/desktop/src/members.rs:249 clients/desktop/src/settings_admin_people.rs:128
 msgid "Owner"
 msgstr ""
 
-#: clients/desktop/src/members.rs:251 clients/desktop/src/settings_admin_people.rs:121
+#: clients/desktop/src/members.rs:251 clients/desktop/src/settings_admin_people.rs:128
 msgid "Admin"
 msgstr ""
 
@@ -1543,7 +1543,7 @@ msgstr ""
 msgid "Ban {name}"
 msgstr ""
 
-#: clients/desktop/src/moderation_ui.rs:132 clients/desktop/src/profile.rs:274
+#: clients/desktop/src/moderation_ui.rs:132 clients/desktop/src/profile.rs:275
 msgid "Copy User ID"
 msgstr ""
 
@@ -1963,28 +1963,28 @@ msgstr ""
 msgid "Message @{name}"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:205 clients/desktop/src/settings.rs:76
+#: clients/desktop/src/profile.rs:206 clients/desktop/src/settings.rs:76
 msgid "Roles"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:263 clients/desktop/src/settings_profile.rs:116
+#: clients/desktop/src/profile.rs:264 clients/desktop/src/settings_profile.rs:116
 msgid "About Me"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:266
+#: clients/desktop/src/profile.rs:267
 msgid "Member Since"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:270
+#: clients/desktop/src/profile.rs:271
 msgid "Note"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:322
+#: clients/desktop/src/profile.rs:323
 #, python-brace-format
 msgid "Mutual Friends — {n}"
 msgstr ""
 
-#: clients/desktop/src/profile.rs:328
+#: clients/desktop/src/profile.rs:329
 #, python-brace-format
 msgid "Mutual Servers — {n}"
 msgstr ""
@@ -2277,7 +2277,7 @@ msgstr ""
 msgid "Changing…"
 msgstr ""
 
-#: clients/desktop/src/settings_accounts.rs:116 clients/desktop/src/settings_admin_people.rs:80
+#: clients/desktop/src/settings_accounts.rs:116 clients/desktop/src/settings_admin_people.rs:81
 #: clients/desktop/src/settings_view.rs:119
 msgid "Change password"
 msgstr ""
@@ -2375,7 +2375,7 @@ msgstr ""
 msgid "Server id: {id}"
 msgstr ""
 
-#: clients/desktop/src/settings_admin.rs:210 clients/desktop/src/settings_admin_people.rs:219
+#: clients/desktop/src/settings_admin.rs:210 clients/desktop/src/settings_admin_people.rs:259
 msgid "Turn off"
 msgstr ""
 
@@ -2478,63 +2478,84 @@ msgstr ""
 msgid "joined {date}"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:85 clients/desktop/src/settings_admin_people.rs:93
+#: clients/desktop/src/settings_admin_people.rs:87 clients/desktop/src/settings_admin_people.rs:96
 msgid "Deactivate"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:85
+#: clients/desktop/src/settings_admin_people.rs:87
 msgid "Reactivate"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:91
+#: clients/desktop/src/settings_admin_people.rs:94
 #, python-brace-format
 msgid "Deactivate {name}"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:92
+#: clients/desktop/src/settings_admin_people.rs:95
 msgid ""
 "They are signed out everywhere and can't sign in. Their messages stay. You can reactivate them "
 "later."
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:153
+#: clients/desktop/src/settings_admin_people.rs:143 clients/desktop/src/settings_admin_people.rs:148
+msgid "Make owner"
+msgstr ""
+
+#: clients/desktop/src/settings_admin_people.rs:146
+#, python-brace-format
+msgid "Hand the server to {name}"
+msgstr ""
+
+#: clients/desktop/src/settings_admin_people.rs:147
+#, python-brace-format
+msgid ""
+"{name} becomes the server's owner, whom no other admin can remove. You stay an admin, and only "
+"they can hand it back."
+msgstr ""
+
+#: clients/desktop/src/settings_admin_people.rs:151
+#, python-brace-format
+msgid "{name} owns the server now."
+msgstr ""
+
+#: clients/desktop/src/settings_admin_people.rs:193
 #, python-brace-format
 msgid "@{handle} can join now."
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:168
+#: clients/desktop/src/settings_admin_people.rs:208
 msgid "This server's own accounts"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:169
+#: clients/desktop/src/settings_admin_people.rs:209
 msgid "And the homes listed"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:170
+#: clients/desktop/src/settings_admin_people.rs:210
 msgid "Any Flaq home"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:192
+#: clients/desktop/src/settings_admin_people.rs:232
 msgid "This server's accounts may join other servers"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:205
+#: clients/desktop/src/settings_admin_people.rs:245
 msgid "Accounts that may join"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:216
+#: clients/desktop/src/settings_admin_people.rs:256
 msgid "Set up in the browser"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:223
+#: clients/desktop/src/settings_admin_people.rs:263
 msgid "Turnstile: on"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:223
+#: clients/desktop/src/settings_admin_people.rs:263
 msgid "Turnstile: off"
 msgstr ""
 
-#: clients/desktop/src/settings_admin_people.rs:226
+#: clients/desktop/src/settings_admin_people.rs:266
 msgid ""
 "Cloudflare's check against automated sign-ups and sign-ins. Setting it up shows Cloudflare's "
 "widget, so it opens in your browser."
@@ -2846,108 +2867,112 @@ msgid "deleted a role"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:42
-msgid "renamed a channel"
+msgid "handed the server to"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:43
-msgid "set slowmode"
+msgid "renamed a channel"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:44
-msgid "added an emoji"
+msgid "set slowmode"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:45
-msgid "removed an emoji"
+msgid "added an emoji"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:46
-msgid "made an invite"
+msgid "removed an emoji"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:47
-msgid "revoked an invite"
+msgid "made an invite"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:48
-msgid "set the vanity code"
+msgid "revoked an invite"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:49
-msgid "changed AutoMod"
+msgid "set the vanity code"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:50
-msgid "created an event"
+msgid "changed AutoMod"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:51
-msgid "changed an event"
+msgid "created an event"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:52
-msgid "cancelled an event"
+msgid "changed an event"
 msgstr ""
 
 #: clients/desktop/src/settings_moderation.rs:53
+msgid "cancelled an event"
+msgstr ""
+
+#: clients/desktop/src/settings_moderation.rs:54
 msgid "changed the community settings"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:115
+#: clients/desktop/src/settings_moderation.rs:116
 msgid "Timed out"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:173
+#: clients/desktop/src/settings_moderation.rs:174
 msgid "Right-click someone in a member list to time them out, kick or ban them."
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:182
+#: clients/desktop/src/settings_moderation.rs:183
 #, python-brace-format
 msgid "Remove {n} member"
 msgid_plural "Remove {n} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/settings_moderation.rs:183
+#: clients/desktop/src/settings_moderation.rs:184
 #, python-brace-format
 msgid "Inactive for {n} day"
 msgid_plural "Inactive for {n} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/settings_moderation.rs:192
+#: clients/desktop/src/settings_moderation.rs:193
 msgid "Prune"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:195
+#: clients/desktop/src/settings_moderation.rs:196
 msgid "Kicks everyone with no role who hasn't posted in that time. A first click counts them."
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:210
+#: clients/desktop/src/settings_moderation.rs:211
 #, python-brace-format
 msgid "Removed {n} member."
 msgid_plural "Removed {n} members."
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/settings_moderation.rs:223
+#: clients/desktop/src/settings_moderation.rs:224
 msgid "No one is banned."
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:242
+#: clients/desktop/src/settings_moderation.rs:243
 msgid "Unban"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:263
+#: clients/desktop/src/settings_moderation.rs:264
 #, python-brace-format
 msgid "Reason: {reason}"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:286
+#: clients/desktop/src/settings_moderation.rs:287
 msgid "Older"
 msgstr ""
 
-#: clients/desktop/src/settings_moderation.rs:291
+#: clients/desktop/src/settings_moderation.rs:292
 msgid "Nothing yet."
 msgstr ""
 
@@ -3362,13 +3387,19 @@ msgid ""
 "it there."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:346
+#: clients/desktop/src/settings_roles.rs:347
+msgid ""
+"Whoever owns the server: an admin no other admin can remove. The owner can hand the server to "
+"another admin in Server admin > Accounts."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:351
 msgid ""
 "Whoever holds this role is an admin and runs the server from Server admin. Only an admin can add "
 "or remove someone."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:350
+#: clients/desktop/src/settings_roles.rs:355
 msgid "Who holds this role."
 msgstr ""
 

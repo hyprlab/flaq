@@ -76,22 +76,28 @@ impl Settings {
         let joined = crate::time::parse(&w.created_at).map(|t| t.format("%b %-d, %Y").to_string()).unwrap_or_default();
         let about = trn!("{n} message", "{n} messages", w.messages) + " · " + &tr!("joined {date}", date = joined);
         let person = w.clone();
-        let password = (!me && u.home.is_none()).then(|| {
+        // No other admin can lock out or remove the owner (owner.py).
+        let password = (!me && !u.is_owner && u.home.is_none()).then(|| {
             ghost(p, ("admin-password", id as u64), tr!("Change password"))
                 .on_click(cx.listener(move |this, _, window, cx| this.open_password(&person, window, cx)))
         });
         let name = u.display_name.clone();
-        let activity = (!me).then(|| {
+        let hand_on = (self.me.is_owner && !me && u.is_admin && active).then(|| self.hand_on_button(p, id, &name, cx));
+        let activity = (!me && !u.is_owner).then(|| {
             let label = if active { tr!("Deactivate") } else { tr!("Reactivate") };
             ghost(p, ("admin-active", id as u64), label).on_click(cx.listener(move |this, _, _, cx| {
                 if !active {
-                    return this.set_active(id, true, cx);
+                    let c = this.client.clone();
+                return this.account_call(None, async move { admin::set_active(&c, id, true).await }, cx);
                 }
                 this.confirm(
                     tr!("Deactivate {name}", name = name.clone()),
                     tr!("They are signed out everywhere and can't sign in. Their messages stay. You can reactivate them later."),
                     tr!("Deactivate"),
-                    move |this, _, cx| this.set_active(id, false, cx),
+                    move |this, _, cx| {
+                        let c = this.client.clone();
+                        this.account_call(None, async move { admin::set_active(&c, id, false).await }, cx)
+                    },
                     cx,
                 );
             }))
@@ -118,25 +124,59 @@ impl Settings {
                             .text_size(px(14.5))
                             .font_weight(FontWeight::SEMIBOLD)
                             .child(u.display_name.clone())
-                            .when(u.is_admin, |d| d.child(div().text_color(p.accent).child(tr!("Admin")))),
+                            .when(u.is_admin, |d| {
+                                let tag = if u.is_owner { tr!("Owner") } else { tr!("Admin") };
+                                d.child(div().text_color(p.accent).child(tag))
+                            }),
                     )
                     .child(div().text_size(px(12.5)).text_color(p.muted).truncate().child(w.email.clone()))
                     .child(div().text_size(px(12.5)).text_color(p.faint).child(about)),
             )
+            .children(hand_on)
             .children(password)
             .children(activity)
     }
 
-    fn set_active(&mut self, user_id: i64, active: bool, cx: &mut Context<Self>) {
-        let client = self.client.clone();
+    /// The owner's offer to hand the server to this admin.
+    fn hand_on_button(&self, p: &Palette, id: i64, name: &str, cx: &mut Context<Self>) -> gpui_kit::Stateful<Div> {
+        let name = name.to_owned();
+        ghost(p, ("admin-owner", id as u64), tr!("Make owner")).on_click(cx.listener(move |this, _, _, cx| {
+            let named = name.clone();
+            this.confirm(
+                tr!("Hand the server to {name}", name = name.clone()),
+                tr!("{name} becomes the server's owner, whom no other admin can remove. You stay an admin, and only they can hand it back.", name = name.clone()),
+                tr!("Make owner"),
+                move |this, _, cx| {
+                    this.me.is_owner = false;
+                    let done = tr!("{name} owns the server now.", name = named.clone());
+                    let c = this.client.clone();
+                    this.account_call(Some(done), async move { admin::transfer_owner(&c, id).await }, cx)
+                },
+                cx,
+            );
+        }))
+    }
+
+    /// An admin's change to someone's account, then the list again, with
+    /// `notice` once it is done.
+    fn account_call(
+        &mut self,
+        notice: Option<String>,
+        call: impl Future<Output = flaq_core::api::ApiResult<()>> + Send + 'static,
+        cx: &mut Context<Self>,
+    ) {
+        (self.error, self.notice) = (None, None);
         cx.spawn(async move |this, cx| {
-            let done = io(async move { admin::set_active(&client, user_id, active).await }).await;
-            let _ = this.update(cx, |this, cx| match done {
-                Ok(()) => this.load_accounts(cx),
-                Err(err) => {
-                    this.error = Some(err.message);
-                    cx.notify();
+            let done = io(call).await;
+            let _ = this.update(cx, |this, cx| {
+                match done {
+                    Ok(()) => {
+                        this.notice = notice;
+                        this.load_accounts(cx);
+                    }
+                    Err(err) => this.error = Some(err.message),
                 }
+                cx.notify();
             });
         })
         .detach();

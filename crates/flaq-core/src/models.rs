@@ -27,6 +27,8 @@ pub struct User {
     pub nickname: String,
     pub title: String,
     pub is_admin: bool,
+    /// The server's owner: the admin no other admin can remove.
+    pub is_owner: bool,
     pub is_bot: bool,
     pub is_active: bool,
     /// The roles they hold (docs/API.md#roles).
@@ -140,6 +142,9 @@ pub struct Role {
     pub everyone: bool,
     /// Admin, which the server's admins hold: giving it makes an admin.
     pub admin: bool,
+    /// Owner, which the server's owner holds: it moves only when they hand
+    /// the server to another admin.
+    pub owner: bool,
 }
 
 /// What a category or channel allows and denies a role, or one person.

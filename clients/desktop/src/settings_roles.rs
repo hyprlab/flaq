@@ -229,7 +229,7 @@ impl Settings {
                 })))
         });
         let role_name = r.name.clone();
-        let delete = (!r.everyone && !r.admin).then(|| {
+        let delete = (!r.everyone && !r.admin && !r.owner).then(|| {
             ghost(p, "role-delete", tr!("Delete Role")).text_color(p.danger).on_click(cx.listener(
                 move |this, _, _, cx| {
                     this.confirm(
@@ -293,7 +293,7 @@ impl Settings {
     }
 
     fn role_permissions(&self, r: &Role, p: &Palette, cx: &mut Context<Self>) -> Div {
-        if r.admin {
+        if r.admin || r.owner {
             return hint(
                 p,
                 tr!(
@@ -318,12 +318,13 @@ impl Settings {
     }
 
     fn role_members(&self, r: &Role, p: &Palette, cx: &mut Context<Self>) -> Div {
-        let (role, admin) = (r.id, r.admin);
-        // Only an admin makes or unmakes admins, and not themselves.
-        let may = !admin || self.me.is_admin;
+        let (role, admin, owner) = (r.id, r.admin, r.owner);
+        // Only an admin makes or unmakes admins, not themselves and not the
+        // owner; Owner moves only when the owner hands the server on.
+        let may = !owner && (!admin || self.me.is_admin);
         let rows = self.people.iter().filter(|u| u.is_active).map(|u| {
             let (uid, holds) = (u.id, u.role_ids.contains(&role));
-            let may = may && !(admin && uid == self.me.id);
+            let may = may && !(admin && (uid == self.me.id || u.is_owner));
             div()
                 .flex()
                 .items_center()
@@ -342,7 +343,11 @@ impl Settings {
                     )
                 })
         });
-        let about = if admin {
+        let about = if owner {
+            tr!(
+                "Whoever owns the server: an admin no other admin can remove. The owner can hand the server to another admin in Server admin > Accounts."
+            )
+        } else if admin {
             tr!(
                 "Whoever holds this role is an admin and runs the server from Server admin. Only an admin can add or remove someone."
             )

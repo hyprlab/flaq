@@ -39,6 +39,7 @@ fn action_words(action: &str) -> String {
         "role.create" => tr!("created a role"),
         "role.update" => tr!("changed a role"),
         "role.delete" => tr!("deleted a role"),
+        "server.owner" => tr!("handed the server to"),
         "channel.rename" => tr!("renamed a channel"),
         "channel.slowmode" => tr!("set slowmode"),
         "emoji.create" => tr!("added an emoji"),
