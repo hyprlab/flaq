@@ -196,9 +196,10 @@ mod tests {
 
     #[test]
     fn hidden_words_keep_no_letters() {
-        let rule = hidden(&["bad", "free money"]);
+        // Words with letters no hex digit has, so a digest can't hold them by chance.
+        let rule = hidden(&["spam", "worm hole"]);
         assert_eq!(rule.words.len(), 2);
-        assert!(rule.words.iter().all(|w| is_hidden(w) && !w.contains("bad")));
+        assert!(rule.words.iter().all(|w| is_hidden(w) && !w.contains("spam") && !w.contains("worm")));
         assert_ne!(hidden(&["bad"]).words, hidden(&["bad"]).words, "each rule has its own salt");
         // docs/API.md#automod
         assert_eq!(digest("0123456789abcdef", "=bad"), "#d8563bbf00e3d27fbd40695e2cdb62c1");
