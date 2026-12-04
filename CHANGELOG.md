@@ -8,7 +8,7 @@ version. The format follows
 
 ## Unreleased
 
-## [1.0.0-beta.10] — 2026-12-03
+## [1.0.0-beta.11] — 2026-12-04
 
 ### Added
 - Desktop app: the app says when a newer Flaq is out, with a button on the rail and in App settings > About that updates it from inside the app, and a notice over a server's conversations when the server runs a newer Flaq than the app, whose new features need the update. On Linux the AppImage downloads and checks the new version and restarts into it; on Windows the installer runs as before. Looking for updates can be turned off in About
