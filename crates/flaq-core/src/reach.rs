@@ -562,7 +562,7 @@ pub async fn find(typed: &str, connects: &[String]) -> crate::api::ApiResult<(St
                     Client::new(&probed.origin, None).get(&format!("/api/v1/invites/{code}")).await?;
                 info.invite = Some(code.to_owned());
             }
-            return Ok((probed.origin, info));
+            return Ok((probed.origin, *info));
         }
         WellKnown::Connect { .. } if !CONNECT => {
             return Err(ApiError::new(tr!(
@@ -587,7 +587,7 @@ pub async fn find(typed: &str, connects: &[String]) -> crate::api::ApiResult<(St
         }
     };
     match Client::new(&label, None).get::<WellKnown>("/.well-known/flaq").await? {
-        WellKnown::Server(info) => Ok((label, info)),
+        WellKnown::Server(info) => Ok((label, *info)),
         WellKnown::Connect { .. } => Err(ApiError::new(tr!("That invite led to another Connect, not a Flaq server."))),
     }
 }

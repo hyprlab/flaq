@@ -479,15 +479,38 @@ builds it from the tag with `tools/build-windows.sh` over ssh
   toasts and taskbar button use), and the `flaq:` links. It closes a running
   copy, installs, and opens the app again. Its version is the release's
   numbers only, so same-version upgrades are allowed for the betas.
-- **Updates** come from flaq.dev through WinSparkle (`updates.rs`): a beta
-  follows the beta feed, a stable the stable one, and each installer must be
-  signed by flaq.dev's key, built into the app. A copy run from cargo has no
-  WinSparkle beside it and doesn't update.
+- **Updates** are installed by WinSparkle (`updates_windows.rs`): the app
+  reads flaq.dev's feed itself (a beta the beta feed, a stable the stable
+  one), and on Update WinSparkle downloads the installer, which must be
+  signed by flaq.dev's key, built into the app. WinSparkle's own daily look
+  is off. A copy run from cargo has no WinSparkle beside it and sends you to
+  flaq.dev instead. [Updates](#updates) has the rest.
 - **Notifications** are Windows toasts (GPUI's); a click opens the
   conversation.
 - **The app's files** (accounts, keys, pinned security codes) are in
   `%LOCALAPPDATA%\Hyprlab\Flaq\config`, the local folder, never the roaming one.
 - **Builds aren't signed yet**, so SmartScreen warns on the first run.
+
+## Updates
+
+Every few hours (`updates.rs`), unless App settings > About turns it off,
+the app asks flaq.dev for the newest Flaq on its channel: a beta follows the
+betas and the stable releases, a stable release the stable ones. A newer one
+puts an update button above the gear at the rail's foot, and About says
+which version it is, links to its release notes, and has Update now. When a
+server runs a newer Flaq than the app (`version` in `GET /api/v1/server`), a
+notice over its conversations says that the app needs updating for the
+server's new features; closed, it stays away until the server's next
+version (`update_ui.rs`). A build from main between releases is 0.0.0 and
+does none of this.
+
+On Linux an AppImage updates itself (`updates_linux.rs`): flaq.dev's zsync
+file for the channel (`/download/beta/Flaq-x86_64.AppImage.zsync`) names the
+newest AppImage, its size and its SHA-1; the app downloads it beside the
+running one, replaces the running file only when both match, and starts
+again from the same path, so the desktop entry and the start at sign-in
+keep working. The check is the hash over HTTPS from flaq.dev, not a
+signature as on Windows. Outside an AppImage, Update opens flaq.dev.
 
 ## Links and one copy
 

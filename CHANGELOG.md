@@ -11,6 +11,8 @@ version. The format follows
 ## [1.0.0-beta.10] — 2026-12-03
 
 ### Added
+- Desktop app: the app says when a newer Flaq is out, with a button on the rail and in App settings > About that updates it from inside the app, and a notice over a server's conversations when the server runs a newer Flaq than the app, whose new features need the update. On Linux the AppImage downloads and checks the new version and restarts into it; on Windows the installer runs as before. Looking for updates can be turned off in About
+- The server's version is in `GET /api/v1/server`, so the apps can tell when they are older than it
 - Desktop app: for admins, Server settings ends with a Server admin group that does what the admin console does: the server's numbers, creating accounts and setting a new password for someone who asks, deactivating, sign-up, the largest upload, background work, GIFs, email and which homes' accounts may join. The Server admin menu entry is gone; only turning Turnstile on still opens the console in the browser
 - An Admin role that the server's admins hold: it shows on their profile card, in the member list and in Account settings, giving it to someone makes them an admin, and it can't be deleted
 - Desktop app: the roles beside each person in Server settings > Members carry their role's color
@@ -130,6 +132,7 @@ version. The format follows
 
 ### Fixed
 
+- Desktop app: a click on a server in the rail always returns to its conversations, closing its Account settings, Server settings, a profile card or the picture viewer
 - Desktop app: a click on Home, a server or the plus in the rail closes app settings and goes there; Home stayed under the settings
 - Desktop app: with app settings open, only the gear is marked in the rail, not the server under it as well
 - Desktop app: signed out of every server, or before the first, the server rail stays, with Home, Add a server and app settings, instead of a sign-in screen with no way out

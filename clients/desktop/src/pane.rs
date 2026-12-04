@@ -216,6 +216,7 @@ impl Workspace {
             .flex_col()
             .flex_1()
             .min_w_0()
+            .children(self.newer_server_notice(p, cx))
             .children(self.trust_banner(p, cx))
             .child(
                 div().relative().flex().flex_col().flex_1().min_h_0().child(messages).children(self.present_bar(p, cx)),

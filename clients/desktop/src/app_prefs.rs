@@ -41,7 +41,7 @@ impl FlaqApp {
     }
 
     /// A switch for one preference: `words` are its id, name and note.
-    fn toggle(
+    pub(crate) fn toggle(
         &self,
         p: &Palette,
         words: (&'static str, String, String),

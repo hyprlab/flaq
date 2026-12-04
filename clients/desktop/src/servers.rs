@@ -2,13 +2,14 @@
 //! shows them, like Discord's: each one's icon, or its initials on a color
 //! of its own, the one on screen marked, unread and mention counts on the
 //! others, and a plus that signs in to one more. Flaq's mark heads it, and
-//! a gear at its foot opens the app's settings.
+//! a gear at its foot opens the app's settings, under the update button
+//! when there's a newer Flaq (update_ui.rs).
 
 use std::sync::Arc;
 
 use flaq_core::models::ServerInfo;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Image, ObjectFit, Pixels, SharedString, Stateful, div, img, white};
+use gpui_kit::{Context, Div, FontWeight, Hsla, Image, ObjectFit, Pixels, SharedString, Stateful, div, img, white};
 
 use crate::app::FlaqApp;
 use crate::chrome::{drag_region, owns_press};
@@ -21,7 +22,7 @@ use crate::zoom::px;
 /// How far a folder's places sit in from the rail's edges.
 const FOLDER_INSET: f32 = 12.;
 /// A place's face, and the part of Flaq's mark that is drawn: 34 of its 40.
-const FACE: f32 = 44.;
+pub const FACE: f32 = 44.;
 const MARK_DRAWN: f32 = 34.;
 
 /// The address without its scheme: flaq.example.com.
@@ -145,6 +146,21 @@ fn slot(p: &Palette, id: SharedString, on_screen: bool, unread: bool, inner: Div
         .child(inner)
 }
 
+/// A round button on the rail, squarer under the pointer or while its
+/// place is open: `glyph`, an icon and its color, on `bg`.
+pub fn button_slot(p: &Palette, id: &'static str, on: bool, bg: Hsla, glyph: (&str, Hsla)) -> Stateful<Div> {
+    let face = div()
+        .size(px(FACE))
+        .rounded(px(if on { 14. } else { 22. }))
+        .group_hover(id, |s| s.rounded(px(14.)))
+        .bg(bg)
+        .flex()
+        .items_center()
+        .justify_center()
+        .child(icon(glyph.0, 22., glyph.1));
+    slot(p, id.into(), on, false, face)
+}
+
 impl FlaqApp {
     /// A server's place, `inset` in from the rail's edge (in a folder).
     fn entry_slot(&self, p: &Palette, ix: usize, e: Entry, inset: f32, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -163,7 +179,7 @@ impl FlaqApp {
         let target = e.server.clone();
         let wash = p.wash;
         let place = slot(p, id.clone(), on_screen, e.unread, inner)
-            .on_click(cx.listener(move |this, _, _, cx| this.select(ix, cx)))
+            .on_click(cx.listener(move |this, _, window, cx| this.open_server(ix, window, cx)))
             .on_drag(dragged, |d, _, _, cx| cx.new(|_| ServerPreview(d.entry_label.clone())))
             .drag_over::<DraggedServer>(move |s, _, _, _| s.bg(wash))
             .on_drop(cx.listener(move |this, d: &DraggedServer, _, cx| this.drop_onto(d, target.clone(), cx)))
@@ -238,16 +254,8 @@ impl FlaqApp {
 
     fn add_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         let on = self.adding.is_some();
-        let plus = div()
-            .size(px(FACE))
-            .rounded(px(if on { 14. } else { 22. }))
-            .group_hover("server-add", |s| s.rounded(px(14.)))
-            .bg(if on { p.accent_fill } else { p.hover })
-            .flex()
-            .items_center()
-            .justify_center()
-            .child(icon("plus", 22., if on { p.accent_ink } else { p.accent }));
-        let place = slot(p, "server-add".into(), on, false, plus)
+        let glyph = ("plus", if on { p.accent_ink } else { p.accent });
+        let place = button_slot(p, "server-add", on, if on { p.accent_fill } else { p.hover }, glyph)
             .on_click(cx.listener(|this, _, window, cx| this.start_adding(window, cx)));
         self.rail_pop(place, "server-add".into(), tr!("Add a server"), reach(0., FACE), None, cx)
     }
@@ -255,18 +263,11 @@ impl FlaqApp {
     /// The app's settings, at the rail's foot: what isn't any one server's.
     fn settings_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         let on = self.app_settings.is_some();
-        let gear = div()
-            .size(px(FACE))
-            .rounded(px(if on { 14. } else { 22. }))
-            .group_hover("app-settings", |s| s.rounded(px(14.)))
-            .bg(if on { p.selected } else { p.hover })
-            .flex()
-            .items_center()
-            .justify_center()
-            .child(icon("settings", 22., if on { p.ink } else { p.muted }));
-        let place = slot(p, "app-settings".into(), on, false, gear).on_click(cx.listener(|this, _, window, cx| {
-            this.open_app_settings(crate::app_settings::AppSection::Appearance, window, cx)
-        }));
+        let glyph = ("settings", if on { p.ink } else { p.muted });
+        let place =
+            button_slot(p, "app-settings", on, if on { p.selected } else { p.hover }, glyph).on_click(cx.listener(
+                |this, _, window, cx| this.open_app_settings(crate::app_settings::AppSection::Appearance, window, cx),
+            ));
         self.rail_pop(place, "app-settings".into(), tr!("App settings"), reach(0., FACE), None, cx)
     }
 
@@ -315,6 +316,15 @@ impl FlaqApp {
                     .children(slots)
                     .child(self.add_slot(&p, cx)),
             )
-            .child(div().flex_none().pb(px(12.)).child(self.settings_slot(&p, cx)))
+            .child(
+                div()
+                    .flex_none()
+                    .flex()
+                    .flex_col()
+                    .gap(px(8.))
+                    .pb(px(12.))
+                    .children(self.update_slot(&p, cx))
+                    .child(self.settings_slot(&p, cx)),
+            )
     }
 }
