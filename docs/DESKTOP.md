@@ -385,6 +385,12 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   (`stream_audio_windows.rs`): everything but Flaq's process tree for a
   screen, the window's own application for a window. It is a track of
   its own, heard only while watching, at a volume of its own.
+- Stage channels (`stage_view.rs`): the topic (the channel's status), the
+  speakers as tiles and the audience below, a hand beside anyone asking to
+  speak. The audience raises a hand or leaves quietly; speakers have the
+  call's controls and Move to Audience; a stage's moderators (Manage
+  Channels, Mute Members and Move Members there) invite people up or move
+  them down from the menu on someone.
 - A call's media goes through LiveKit inside the server's image, connected
   with the LiveKit Rust SDK through `/rtc` on the server's own address, and
   sealed end to end with the call key (docs/ENCRYPTION.md#calls), made
@@ -400,8 +406,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 the shop, quests, Activities and server discovery. Not built yet, or
 different:
 
-- Calls have voice, cameras and Go Live so far; stage channels and the
-  soundboard come next. Push to talk works while Flaq is
+- Calls have voice, cameras, Go Live and stage channels so far; the
+  soundboard comes next. Push to talk works while Flaq is
   in front.
 
 - An HEVC video plays in place only once converted, which the sender's

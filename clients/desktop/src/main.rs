@@ -122,6 +122,7 @@ mod sidebar;
 mod sign_in;
 mod sign_in_view;
 mod sounds;
+mod stage_view;
 mod status_dialog;
 mod sticker_picker;
 mod stream_audio;

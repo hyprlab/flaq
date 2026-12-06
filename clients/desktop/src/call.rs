@@ -453,9 +453,8 @@ async fn run_room(
         ..Default::default()
     };
     let mic = LocalTrack::Audio(track);
-    if let Err(err) = room.local_participant().publish_track(mic.clone(), publish.clone()).await {
-        let _ = tx.send(Update::Status(Status::Failed(err.to_string())));
-    }
+    // Refused for a stage's audience: it goes out once they're invited up.
+    let _ = room.local_participant().publish_track(mic.clone(), publish.clone()).await;
     spawn(send_microphone(source, frames));
     crate::call_stream::subscribe_all(&room, &feeds.watching);
     let _ = tx.send(Update::Connected(room.clone()));

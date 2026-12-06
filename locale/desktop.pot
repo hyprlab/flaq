@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 19:44+0000\n"
+"POT-Creation-Date: 2026-12-06 20:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -454,63 +454,63 @@ msgstr ""
 msgid "{name} is live"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:78
+#: clients/desktop/src/call_view.rs:81
 msgid "Hide Chat"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:78
+#: clients/desktop/src/call_view.rs:81
 msgid "Show Chat"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:91
+#: clients/desktop/src/call_view.rs:94
 msgid "Start Voice Call"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:140
+#: clients/desktop/src/call_view.rs:143
 msgid "No one is currently in voice"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:272
+#: clients/desktop/src/call_view.rs:281
 msgid "Turn Off Camera"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:272
+#: clients/desktop/src/call_view.rs:281
 msgid "Turn On Camera"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:289
+#: clients/desktop/src/call_view.rs:298
 msgid "Stop Streaming"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:289
+#: clients/desktop/src/call_view.rs:298
 msgid "Share Your Screen"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:311
+#: clients/desktop/src/call_view.rs:320
 msgid "Join Call"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:311
+#: clients/desktop/src/call_view.rs:320
 msgid "Join Voice"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:337
+#: clients/desktop/src/call_view.rs:346
 msgid "LIVE"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:341
+#: clients/desktop/src/call_view.rs:350
 msgid "Starting…"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:355
+#: clients/desktop/src/call_view.rs:364
 msgid "Watch Stream"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:375
+#: clients/desktop/src/call_view.rs:384
 msgid "Stop Watching"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:388
+#: clients/desktop/src/call_view.rs:397
 #, python-brace-format
 msgid "{name}'s stream"
 msgstr ""
@@ -1878,45 +1878,53 @@ msgstr ""
 msgid "Hang out together with voice, with a chat beside it"
 msgstr ""
 
+#: clients/desktop/src/new_channel.rs:30
+msgid "Stage"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:30
+msgid "A few speak and everyone else listens, raising a hand to join in"
+msgstr ""
+
 #. an example of a channel's name, in lower case.
-#: clients/desktop/src/new_channel.rs:55
+#: clients/desktop/src/new_channel.rs:56
 msgid "plans"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:56
+#: clients/desktop/src/new_channel.rs:57
 msgid "What it is for (optional)"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:76
+#: clients/desktop/src/new_channel.rs:77
 msgid "Give the channel a name."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:109
+#: clients/desktop/src/new_channel.rs:110
 msgid "Private"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:114
+#: clients/desktop/src/new_channel.rs:115
 msgid "Only the people added can find it and read it."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:150 clients/desktop/src/settings_accounts.rs:95
+#: clients/desktop/src/new_channel.rs:151 clients/desktop/src/settings_accounts.rs:95
 msgid "Creating…"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:150
+#: clients/desktop/src/new_channel.rs:151
 msgid "Create channel"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:156 clients/desktop/src/settings_emoji.rs:134
+#: clients/desktop/src/new_channel.rs:157 clients/desktop/src/settings_emoji.rs:134
 #: clients/desktop/src/settings_pictures.rs:219
 msgid "Name"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:157
+#: clients/desktop/src/new_channel.rs:158
 msgid "Purpose"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:174 clients/desktop/src/views.rs:228
+#: clients/desktop/src/new_channel.rs:175 clients/desktop/src/views.rs:228
 msgid "New channel"
 msgstr ""
 
@@ -4027,6 +4035,31 @@ msgstr ""
 msgid "Use another server"
 msgstr ""
 
+#: clients/desktop/src/stage_view.rs:45
+msgid "SPEAKERS"
+msgstr ""
+
+#: clients/desktop/src/stage_view.rs:52
+#, python-brace-format
+msgid "IN THE AUDIENCE — {n}"
+msgstr ""
+
+#: clients/desktop/src/stage_view.rs:106
+msgid "Lower Hand"
+msgstr ""
+
+#: clients/desktop/src/stage_view.rs:106
+msgid "Raise Hand"
+msgstr ""
+
+#: clients/desktop/src/stage_view.rs:107 clients/desktop/src/voice_menu.rs:148
+msgid "Move to Audience"
+msgstr ""
+
+#: clients/desktop/src/stage_view.rs:143
+msgid "Leave Quietly"
+msgstr ""
+
 #: clients/desktop/src/status_dialog.rs:24
 msgid "Having a meal"
 msgstr ""
@@ -4544,6 +4577,10 @@ msgstr ""
 #: clients/desktop/src/voice_menu.rs:133
 #, python-brace-format
 msgid "Move to {channel}"
+msgstr ""
+
+#: clients/desktop/src/voice_menu.rs:148
+msgid "Invite to Speak"
 msgstr ""
 
 #: clients/desktop/src/voice_settings.rs:160 clients/desktop/src/voice_settings.rs:191

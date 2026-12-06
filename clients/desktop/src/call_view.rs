@@ -42,6 +42,9 @@ fn control(p: &Palette, id: &'static str, name: &str, fill: Hsla, ink: Hsla) -> 
 impl Workspace {
     /// A voice channel's pane: the call, or the way into it.
     pub fn render_voice_stage(&self, conv_id: i64, cx: &mut Context<Self>) -> Div {
+        if self.convs.get(&conv_id).is_some_and(|c| c.channel_type() == "stage") {
+            return self.render_stage(conv_id, cx);
+        }
         div().flex().flex_col().flex_1().min_w_0().size_full().bg(stage()).child(self.call_tiles(conv_id, 1., cx))
     }
 
@@ -174,7 +177,13 @@ impl Workspace {
 
     /// Someone in the call: their camera, or their face; a click puts
     /// them in focus.
-    fn tile(&self, s: &VoiceState, speaking: bool, (w, h): (f32, f32), cx: &mut Context<Self>) -> Stateful<Div> {
+    pub(crate) fn tile(
+        &self,
+        s: &VoiceState,
+        speaking: bool,
+        (w, h): (f32, f32),
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
         let p = palette(cx);
         let user = self.user(s.user_id);
         let name = user.map(|u| u.display_name.clone()).unwrap_or_default();
@@ -235,7 +244,7 @@ impl Workspace {
             .child(tag)
     }
 
-    fn call_controls(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+    pub(crate) fn call_controls(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         let v = crate::prefs::prefs(cx).voice.clone();
         let (muted, deafened) = (v.muted || v.deafened, v.deafened);
         let off = gpui_kit::hsla(0., 0., 1., 0.12);
@@ -297,7 +306,7 @@ impl Workspace {
         div().flex().gap(px(12.)).child(video).child(screen).child(mute).child(deafen).child(leave)
     }
 
-    fn join_button(&self, p: &Palette, conv_id: i64, cx: &mut Context<Self>) -> Stateful<Div> {
+    pub(crate) fn join_button(&self, p: &Palette, conv_id: i64, cx: &mut Context<Self>) -> Stateful<Div> {
         let direct = self.convs.get(&conv_id).is_some_and(|c| c.is_direct());
         clickable(div().id("join-voice"), p.hover)
             .px(px(22.))

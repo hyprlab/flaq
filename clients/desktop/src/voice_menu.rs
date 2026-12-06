@@ -140,6 +140,25 @@ impl Workspace {
                 ));
             }
         }
+        let stage = here.filter(|c| c.channel_type() == "stage");
+        let moderates = stage
+            .is_some_and(|c| ["manage_channels", "mute_members", "move_members"].iter().all(|n| self.can(Some(c), n)));
+        if let (Some(c), true) = (stage, moderates) {
+            let up = state.as_ref().is_some_and(|(_, s)| s.suppress);
+            let (conv_id, text) = (c.id, if up { tr!("Invite to Speak") } else { tr!("Move to Audience") });
+            moderation.insert(
+                0,
+                menu_item(p, "vm-stage", if up { "stage" } else { "volume" }, text, false).on_click(cx.listener(
+                    move |this, _, _, cx| {
+                        let client = this.client.clone();
+                        crate::io::spawn(async move {
+                            let _ = flaq_core::call::set_speaker(&client, conv_id, user_id, up).await;
+                        });
+                        this.close_popover(cx);
+                    },
+                )),
+            );
+        }
         if !moderation.is_empty() {
             panel = panel.when(!me, |d| d.child(menu_separator(p))).children(moderation);
         }

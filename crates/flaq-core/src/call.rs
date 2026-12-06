@@ -124,6 +124,17 @@ pub async fn decline(client: &Client, conv_id: i64) -> ApiResult<()> {
     client.act(Method::POST, &format!("/api/v1/calls/{conv_id}/decline"), Some(&json!({}))).await
 }
 
+/// A stage's audience asking to speak, or not any more.
+pub async fn raise_hand(client: &Client, conv_id: i64, raised: bool) -> ApiResult<()> {
+    client.act(Method::POST, &format!("/api/v1/calls/{conv_id}/hand"), Some(&json!({"raised": raised}))).await
+}
+
+/// Up on a stage, or down to its audience.
+pub async fn set_speaker(client: &Client, conv_id: i64, user_id: i64, speaker: bool) -> ApiResult<()> {
+    let path = format!("/api/v1/calls/{conv_id}/speakers/{user_id}");
+    client.act(Method::PATCH, &path, Some(&json!({"speaker": speaker}))).await
+}
+
 /// Server mute or deafen (`{"mute": true}`), or move (`{"channel_id": id}`,
 /// null to disconnect).
 pub async fn moderate(client: &Client, user_id: i64, change: Value) -> ApiResult<()> {
