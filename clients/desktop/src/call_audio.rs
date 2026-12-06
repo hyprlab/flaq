@@ -292,6 +292,16 @@ fn config_of(device: &cpal::Device, input: bool) -> Option<cpal::SupportedStream
     if input { device.default_input_config().ok() } else { device.default_output_config().ok() }
 }
 
+/// A config for `config`'s device with a 20 ms buffer where the device
+/// takes one: left to its default, PulseAudio buffers two seconds.
+fn low_latency(config: &cpal::SupportedStreamConfig) -> cpal::StreamConfig {
+    let mut chosen = config.config();
+    if let cpal::SupportedBufferSize::Range { min, max } = *config.buffer_size() {
+        chosen.buffer_size = cpal::BufferSize::Fixed((config.sample_rate() / 50).clamp(min, max));
+    }
+    chosen
+}
+
 fn open_input(device: &cpal::Device, captured: Queue) -> Option<cpal::Stream> {
     let config = config_of(device, true)?;
     let channels = config.channels() as usize;
@@ -305,9 +315,11 @@ fn open_input(device: &cpal::Device, captured: Queue) -> Option<cpal::Stream> {
     };
     let fail = |err| eprintln!("flaq: microphone: {err}");
     let stream = match config.sample_format() {
-        cpal::SampleFormat::F32 => device.build_input_stream(config.into(), move |d: &[f32], _| take(d), fail, None),
+        cpal::SampleFormat::F32 => {
+            device.build_input_stream(low_latency(&config), move |d: &[f32], _| take(d), fail, None)
+        }
         cpal::SampleFormat::I16 => device.build_input_stream(
-            config.into(),
+            low_latency(&config),
             move |d: &[i16], _| take(&d.iter().map(|s| *s as f32 / 32_768.).collect::<Vec<_>>()),
             fail,
             None,
@@ -339,7 +351,7 @@ fn open_output(device: &cpal::Device, voices: Voices, played: Queue, c: Arc<Cont
     let fail = |err| eprintln!("flaq: speakers: {err}");
     let stream = match config.sample_format() {
         cpal::SampleFormat::F32 => device.build_output_stream(
-            config.into(),
+            low_latency(&config),
             move |d: &mut [f32], _| {
                 let mono = fill(d.len() / channels);
                 d.chunks_mut(channels).zip(mono).for_each(|(f, s)| f.fill(s));
@@ -348,7 +360,7 @@ fn open_output(device: &cpal::Device, voices: Voices, played: Queue, c: Arc<Cont
             None,
         ),
         cpal::SampleFormat::I16 => device.build_output_stream(
-            config.into(),
+            low_latency(&config),
             move |d: &mut [i16], _| {
                 let mono = fill(d.len() / channels);
                 d.chunks_mut(channels).zip(mono).for_each(|(f, s)| f.fill((s * 32_767.) as i16));
