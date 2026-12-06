@@ -18,6 +18,7 @@ version. The format follows
 - Desktop app: Toggle Mute, Toggle Deafen and Push to Talk keybinds
 - Desktop app: cameras in calls, as Discord has them: Video turns yours on, everyone's shows in their tile, a click puts a tile in focus, and App settings > Voice & Video chooses the camera and shows it with Test Video; at most 25 cameras are on in one call
 - Desktop app: Go Live, as Discord has it: share a window or a screen from a picker with a picture of each (on Wayland, the desktop's own picker), at a resolution up to Source and up to 60 frames a second; others see a LIVE tile and choose Watch Stream, and hear about it in a notification
+- Desktop app: Go Live shares sound too, as Discord does: everything the computer plays but Flaq, or on Windows a shared window's own application
 - In the admin console, the highest resolution and frame rate Go Live may send
 - Desktop app: the app says when a newer Flaq is out, with a button on the rail and in App settings > About that updates it from inside the app, and a notice over a server's conversations when the server runs a newer Flaq than the app, whose new features need the update. On Linux the AppImage downloads and checks the new version and restarts into it; on Windows the installer runs as before. Looking for updates can be turned off in About
 - The server's version is in `GET /api/v1/server`, so the apps can tell when they are older than it

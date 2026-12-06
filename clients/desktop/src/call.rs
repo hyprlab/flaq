@@ -72,6 +72,7 @@ pub struct Call {
     pub(crate) camera: Option<crate::call_video::Camera>,
     /// Go Live (call_stream.rs): your stream, and whose you watch.
     pub(crate) share: Option<crate::call_screen::Share>,
+    pub(crate) stream_sound: Option<crate::stream_audio::StreamSound>,
     pub(crate) watching: crate::call_stream::Watching,
     pub focused: Option<i64>,
     pub(crate) me: i64,
@@ -138,6 +139,7 @@ impl Call {
             seen: Default::default(),
             camera: None,
             share: None,
+            stream_sound: None,
             watching: Default::default(),
             focused: None,
             me: ws.me.id,
@@ -366,6 +368,7 @@ impl Call {
     fn end(&mut self, cx: &mut Context<Self>) {
         self.camera = None;
         self.share = None;
+        self.stream_sound = None;
         if let Some(room) = self.room.take() {
             spawn(async move {
                 let _ = room.close().await;

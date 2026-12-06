@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 19:09+0000\n"
+"POT-Creation-Date: 2026-12-06 19:44+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -366,7 +366,7 @@ msgstr ""
 msgid "This server"
 msgstr ""
 
-#: clients/desktop/src/bots_ui.rs:141 clients/desktop/src/call_stream.rs:174
+#: clients/desktop/src/bots_ui.rs:141 clients/desktop/src/call_stream.rs:239
 #: clients/desktop/src/channel_perms.rs:103 clients/desktop/src/forum.rs:241
 #: clients/desktop/src/forward_ui.rs:125 clients/desktop/src/friends_ui.rs:189
 #: clients/desktop/src/home_page.rs:93 clients/desktop/src/inbox.rs:89 clients/desktop/src/inbox.rs:117
@@ -449,7 +449,7 @@ msgstr ""
 msgid "Screen {n}"
 msgstr ""
 
-#: clients/desktop/src/call_stream.rs:176
+#: clients/desktop/src/call_stream.rs:241
 #, python-brace-format
 msgid "{name} is live"
 msgstr ""
@@ -1196,15 +1196,19 @@ msgstr ""
 msgid "Frame Rate"
 msgstr ""
 
-#: clients/desktop/src/go_live.rs:191
+#: clients/desktop/src/go_live.rs:177
+msgid "Share sound"
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:200
 msgid "Your desktop asks which screen or window to share after you choose Go Live."
 msgstr ""
 
-#: clients/desktop/src/go_live.rs:203
+#: clients/desktop/src/go_live.rs:212
 msgid "Go Live"
 msgstr ""
 
-#: clients/desktop/src/go_live.rs:209
+#: clients/desktop/src/go_live.rs:218
 msgid "Screen Share"
 msgstr ""
 

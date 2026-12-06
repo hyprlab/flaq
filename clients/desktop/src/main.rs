@@ -124,6 +124,9 @@ mod sign_in_view;
 mod sounds;
 mod status_dialog;
 mod sticker_picker;
+mod stream_audio;
+#[cfg(windows)]
+mod stream_audio_windows;
 mod switcher;
 mod thread;
 mod threads_ui;

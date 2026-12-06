@@ -376,6 +376,15 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   the screen with it. Someone going live in a conversation you follow
   shows a notification. On X11 an Xlib error inside the capturer is let
   pass rather than ending the app.
+- A stream's sound (`stream_audio.rs`), with Share sound in the picker:
+  everything the computer plays but Flaq, as Discord shares it. On Linux
+  each application's output is recorded apart with `parec
+  --monitor-stream` (PulseAudio and PipeWire's pulse server both offer it,
+  found with `pactl`) and mixed; any Flaq, and the sounds Flaq plays
+  itself, are left out. On Windows it is WASAPI's process loopback
+  (`stream_audio_windows.rs`): everything but Flaq's process tree for a
+  screen, the window's own application for a window. It is a track of
+  its own, heard only while watching, at a volume of its own.
 - A call's media goes through LiveKit inside the server's image, connected
   with the LiveKit Rust SDK through `/rtc` on the server's own address, and
   sealed end to end with the call key (docs/ENCRYPTION.md#calls), made
@@ -391,8 +400,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 the shop, quests, Activities and server discovery. Not built yet, or
 different:
 
-- Calls have voice, cameras and Go Live so far; a stream's sound, stage
-  channels and the soundboard come next. Push to talk works while Flaq is
+- Calls have voice, cameras and Go Live so far; stage channels and the
+  soundboard come next. Push to talk works while Flaq is
   in front.
 
 - An HEVC video plays in place only once converted, which the sender's

@@ -15,6 +15,7 @@ use livekit::webrtc::video_source::{RtcVideoSource, VideoResolution};
 use crate::call::{Call, user_of};
 use crate::call_screen::{Pick, Share};
 use crate::io::spawn;
+use crate::stream_audio::{self, StreamSound};
 use crate::workspace::Workspace;
 
 /// A stream's resolution, as its lines (720, 1080, 1440, or 2160 for
@@ -23,6 +24,8 @@ use crate::workspace::Workspace;
 pub struct Quality {
     pub lines: u32,
     pub fps: u32,
+    /// With its sound.
+    pub sound: bool,
 }
 
 impl Quality {
@@ -83,18 +86,25 @@ impl Call {
 
     /// Goes live with `pick` at `quality`, or stops (None).
     pub fn go_live(&mut self, pick: Option<(Pick, Quality)>, cx: &mut Context<Self>) {
-        self.share = None;
+        (self.share, self.stream_sound) = (None, None);
         if let Some(room) = self.room.clone() {
-            spawn(unpublish(room, TrackSource::Screenshare));
+            spawn(async move {
+                unpublish(room.clone(), TrackSource::Screenshare).await;
+                unpublish(room, TrackSource::ScreenshareAudio).await;
+            });
         }
         let live = pick.is_some();
         if let Some((pick, quality)) = pick {
             let (w, h) = quality.size();
             let source = crate::io::within(|| NativeVideoSource::new(VideoResolution { width: w, height: h }, true));
             let shown = stream_key(self.me);
+            let only = only_app(&pick);
             self.share = Some(Share::start(pick, (w, h), quality.fps, source.clone(), self.feed.clone(), shown));
             if let Some(room) = self.room.clone() {
-                spawn(publish(room, source, quality, self.generation));
+                spawn(publish(room.clone(), source, quality, self.generation));
+                if quality.sound {
+                    self.stream_sound = Some(share_sound(room, only, self.generation));
+                }
             }
         }
         let (client, conv_id) = (self.client.clone(), self.conv_id);
@@ -128,6 +138,66 @@ impl Call {
     }
 }
 
+/// The application whose sound a stream carries alone: a window's, on Windows.
+fn only_app(pick: &Pick) -> Option<u32> {
+    #[cfg(windows)]
+    if let Pick::Window(id) = pick {
+        return crate::stream_audio_windows::process_of_window(*id);
+    }
+    let _ = pick;
+    None
+}
+
+/// The stream's sound, recorded and sent as a track of its own.
+fn share_sound(room: Arc<Room>, only: Option<u32>, generation: i64) -> StreamSound {
+    use livekit::options::AudioEncoding;
+    use livekit::webrtc::audio_source::native::NativeAudioSource;
+    use livekit::webrtc::audio_source::{AudioSourceOptions, RtcAudioSource};
+    use livekit::webrtc::prelude::AudioFrame;
+
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel::<Vec<i16>>();
+    let sound = StreamSound::start(only, tx);
+    let source = crate::io::within(|| {
+        NativeAudioSource::new(AudioSourceOptions::default(), stream_audio::RATE, stream_audio::CHANNELS, 100)
+    });
+    let track = LocalAudioTrack::create_audio_track("screen-audio", RtcAudioSource::Native(source.clone()));
+    spawn(async move {
+        let options = TrackPublishOptions {
+            source: TrackSource::ScreenshareAudio,
+            audio_encoding: Some(AudioEncoding { max_bitrate: 128_000 }),
+            ..Default::default()
+        };
+        if room.local_participant().publish_track(LocalTrack::Audio(track), options).await.is_ok() {
+            key_local(&room, generation);
+        }
+        let per = stream_audio::RATE / 100;
+        while let Some(samples) = rx.recv().await {
+            let frame = AudioFrame {
+                data: samples.into(),
+                sample_rate: stream_audio::RATE,
+                num_channels: stream_audio::CHANNELS,
+                samples_per_channel: per,
+            };
+            if source.capture_frame(&frame).await.is_err() {
+                break;
+            }
+        }
+    });
+    sound
+}
+
+/// This app's tracks sent under the current call key.
+fn key_local(room: &Room, generation: i64) {
+    if generation > 0 {
+        let me = room.local_participant().identity();
+        for ((identity, _), cryptor) in room.e2ee_manager().frame_cryptors() {
+            if identity == me {
+                cryptor.set_key_index((generation % 16) as i32);
+            }
+        }
+    }
+}
+
 async fn publish(room: Arc<Room>, source: NativeVideoSource, quality: Quality, generation: i64) {
     let track = LocalVideoTrack::create_video_track("screen", RtcVideoSource::Native(source));
     let options = TrackPublishOptions {
@@ -135,13 +205,8 @@ async fn publish(room: Arc<Room>, source: NativeVideoSource, quality: Quality, g
         video_encoding: Some(VideoEncoding { max_bitrate: quality.bitrate(), max_framerate: quality.fps as f64 }),
         ..Default::default()
     };
-    if room.local_participant().publish_track(LocalTrack::Video(track), options).await.is_ok() && generation > 0 {
-        let me = room.local_participant().identity();
-        for ((identity, _), cryptor) in room.e2ee_manager().frame_cryptors() {
-            if identity == me {
-                cryptor.set_key_index((generation % 16) as i32);
-            }
-        }
+    if room.local_participant().publish_track(LocalTrack::Video(track), options).await.is_ok() {
+        key_local(&room, generation);
     }
 }
 

@@ -41,7 +41,7 @@ impl GoLive {
     pub fn new(caps: (u32, u32), window: &mut Window, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
-        let quality = Quality { lines: caps.0.min(1080), fps: caps.1.min(30) };
+        let quality = Quality { lines: caps.0.min(1080), fps: caps.1.min(30), sound: true };
         let mut this = Self { screens: false, found: None, chosen: None, quality, caps, focus };
         if portal_only() {
             this.chosen = Some(Pick::Portal);
@@ -174,6 +174,15 @@ impl GoLive {
             .child(row(&LINES, self.caps.0, true, cx))
             .child(label(p, tr!("Frame Rate")))
             .child(row(&RATES, self.caps.1, false, cx))
+            .child(crate::ui::switch(p, "live-sound", tr!("Share sound"), self.quality.sound, {
+                let this = cx.entity().downgrade();
+                move |_, _, cx| {
+                    let _ = this.update(cx, |this, cx| {
+                        this.quality.sound = !this.quality.sound;
+                        cx.notify();
+                    });
+                }
+            }))
     }
 }
 
