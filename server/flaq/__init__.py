@@ -64,6 +64,7 @@ from . import (
     serverkey,
     setup,
     site,
+    stage,
     stickers,
     templating,
     threads,
@@ -135,6 +136,7 @@ BLUEPRINTS = (
     call_ring.bp,
     voice_moderation.bp,
     rtc_proxy.bp,
+    stage.bp,
 )
 
 

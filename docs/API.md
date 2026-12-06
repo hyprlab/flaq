@@ -533,12 +533,17 @@ server never holds (docs/ENCRYPTION.md#calls).
 | `GET /api/v1/calls/<conv>/key` | `{call_id, gen, envelope}`: the current key, wrapped for you |
 | `POST /api/v1/calls/<conv>/ring` | `{user_ids}` (direct and group messages, from someone in the call): ring them again, or everyone not in it |
 | `POST /api/v1/calls/<conv>/decline` | Stop ringing you |
+| `POST /api/v1/calls/<conv>/hand` | `{raised}` (stage channels, Request to Speak): in the audience, asking to speak (`request_to_speak_at`), or not |
+| `PATCH /api/v1/calls/<conv>/speakers/<user_id>` | `{speaker}` (stage channels): up on the stage or down to the audience; anyone may step down, the rest is the stage's moderators' (Manage Channels, Mute Members and Move Members there) |
 | `PATCH /api/v1/voice/<user_id>` | `{mute, deaf}`: server mute or deafen, on or off (Mute Members, Deafen Members), which stays until lifted; `{channel_id}`: move them to that voice channel, or null to disconnect them (Move Members). Each goes in the audit log |
 
 A `call` is `{id, conversation_id, started_by, started_at, ringing, rung_at,
 key_gen, voice_states}`. Each voice state is `{user_id, keys_version, joined_at, self_mute,
 self_deaf, self_video, self_stream, mute, deaf, suppress,
-request_to_speak_at}`; `mute` and `deaf` are the server's. A call in a direct
+request_to_speak_at}`; `mute` and `deaf` are the server's. In a stage
+channel `suppress` marks the audience, who send nothing: joining a stage
+puts you there unless you moderate it, and a stage's topic is its
+`voice_status`. A call in a direct
 or group message rings everyone else in it for a minute (`ringing`, from
 `rung_at`) and puts a system message `{"type": "call"}` in its history,
 which gains `seconds` and `joined` (who was in it) when the call ends.

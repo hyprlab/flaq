@@ -9,7 +9,7 @@ import secrets
 from flask import Blueprint, current_app, jsonify
 from flask_login import current_user, login_required
 
-from . import access, call_state, epochs, events, livekit_api, permissions
+from . import access, call_state, epochs, events, livekit_api, permissions, stage
 from .call_state import active_call, ids, joined
 from .i18n import _
 from .models import Call, CallKey, Conversation, User, VoiceState, db
@@ -38,8 +38,11 @@ def _callable(conv_id: int) -> Conversation:
     return conv
 
 
-def sources(conv: Conversation, user, muted: bool) -> list[str]:
-    """What the person may send in this call, by their permissions."""
+def sources(conv: Conversation, user, muted: bool, suppressed: bool = False) -> list[str]:
+    """What the person may send in this call, by their permissions: nothing
+    from a stage's audience."""
+    if suppressed:
+        return []
     found = ["microphone"] if permissions.can(user, conv, "speak") and not muted else []
     if permissions.can(user, conv, "stream"):
         found += ["camera", "screen_share", "screen_share_audio"]
@@ -89,6 +92,8 @@ def join(conv_id):
         session=secrets.token_hex(8),
         self_mute=bool(data.get("self_mute")),
         self_deaf=bool(data.get("self_deaf")),
+        # A stage's audience listens; its moderators come in as speakers.
+        suppress=conv.channel_type == "stage" and not stage.moderates(current_user, conv),
     )
     db.session.add(state)
     call.ringing = joined(i for i in ids(call.ringing) if i != current_user.id)
@@ -102,7 +107,7 @@ def join(conv_id):
     token = livekit_api.join_token(
         conv.id,
         call_state.identity(state),
-        sources(conv, current_user, bool(mute and mute.mute)),
+        sources(conv, current_user, bool(mute and mute.mute), state.suppress),
         not (mute and mute.deaf),
     )
     return jsonify(call=call_state.call_json(call), token=token, identity=call_state.identity(state))

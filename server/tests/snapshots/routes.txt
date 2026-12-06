@@ -211,3 +211,5 @@
 /rtc/v1/validate GET rtc_proxy.validate
 /rtc/validate GET rtc_proxy.validate
 /api/v1/calls GET calls.listing
+/api/v1/calls/<int:conv_id>/hand POST stage.hand
+/api/v1/calls/<int:conv_id>/speakers/<int:user_id> PATCH stage.speaker

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 19:09+0000\n"
+"POT-Creation-Date: 2026-12-06 20:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -433,28 +433,28 @@ msgstr ""
 msgid "You don't have permission to join this channel."
 msgstr ""
 
-#: server/flaq/calls.py:57
+#: server/flaq/calls.py:60
 msgid "This channel is full."
 msgstr ""
 
-#: server/flaq/calls.py:114
+#: server/flaq/calls.py:119
 msgid "You're not in this call."
 msgstr ""
 
-#: server/flaq/calls.py:134
+#: server/flaq/calls.py:139
 #, python-format
 msgid "%(n)s cameras are on in this call already, the most there can be."
 msgstr ""
 
-#: server/flaq/calls.py:152
+#: server/flaq/calls.py:157
 msgid "There is no key for you yet."
 msgstr ""
 
-#: server/flaq/calls.py:167
+#: server/flaq/calls.py:172
 msgid "Someone else changed the call key first."
 msgstr ""
 
-#: server/flaq/calls.py:169
+#: server/flaq/calls.py:174
 msgid "The people in the call changed; make the key again."
 msgstr ""
 
@@ -1529,6 +1529,18 @@ msgstr ""
 
 #: server/flaq/setup.py:119
 msgid "Anything that does not fit elsewhere."
+msgstr ""
+
+#: server/flaq/stage.py:29
+msgid "They're not on this stage."
+msgstr ""
+
+#: server/flaq/stage.py:49
+msgid "You don't have permission to ask to speak here."
+msgstr ""
+
+#: server/flaq/stage.py:65
+msgid "Only the stage's moderators can do that."
 msgstr ""
 
 #: server/flaq/stickers.py:52

@@ -31,7 +31,7 @@ def _apply_mute(user: User, state: VoiceState | None, data: dict) -> None:
     db.session.merge(row)
     db.session.commit()
     if state is not None and conv is not None:
-        mic = calls.sources(conv, user, row.mute)
+        mic = calls.sources(conv, user, row.mute, state.suppress)
         livekit_api.set_permission(conv.id, call_state.identity(state), mic, not row.deaf)
 
 
