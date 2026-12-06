@@ -150,3 +150,54 @@ docker compose logs -f flaq               # what it is doing
 
 Anything about running the server day to day is under
 [Troubleshooting](DOCUMENTATION.md#troubleshooting).
+
+## On a VPS
+
+A rented server with a public IPv4 address of its own, such as a
+DigitalOcean droplet, is the simplest home for Flaq: there is no router to
+forward ports through, and the address people's apps send call media to is
+the provider's, not your home's. Install as above, with these differences.
+
+- **Size.** 2 vCPUs and 2 to 4 GB of memory carry a community of a few
+  hundred with calls, the database and Redis on the same machine. Calls
+  cost little CPU, since the server passes media on sealed and never
+  re-encodes it; what they cost is outgoing traffic (below).
+- **DNS.** Point the domain's A record at the droplet's address. If the
+  domain is on Cloudflare, set the record to DNS only (the grey cloud):
+  Cloudflare's proxy carries no call media, and the droplet's address is
+  shown to everyone in a call anyway.
+- **Keep port 8105 off the internet.** Docker opens the ports it publishes
+  ahead of `ufw`, so a host firewall does not close them. In
+  `docker-compose.yml`, publish the web port on the loopback only, where
+  Caddy reaches it:
+
+  ```yaml
+      - "127.0.0.1:8105:8000"
+  ```
+
+- **Firewall.** Use DigitalOcean's Cloud Firewall, which sits in front of
+  the droplet and so covers Docker's ports too. Allow 22/tcp (from your own
+  address if you can), 80/tcp and 443/tcp for Caddy and its certificate,
+  7881/tcp and 7882/udp for calls; nothing else.
+- **`.env`.** As in step 2, with `CALL_PUBLIC_IP` set to the droplet's
+  public IPv4 address. The server finds it by itself on a droplet, but
+  setting it saves a lookup at each start and holds if the lookup fails.
+
+  ```
+  TRUST_PROXY=1
+  SESSION_COOKIE_SECURE=1
+  PUBLIC_URL=https://chat.example.com
+  CALL_PUBLIC_IP=203.0.113.10
+  ```
+
+- **Traffic.** The server sends each stream to everyone receiving it: a
+  1080p Go Live at 60 frames a second is about 7 Mbit/s, so watched by
+  ten people it leaves the droplet at about 70 Mbit/s; a voice is a voice
+  channel's bitrate (64 kbit/s unless changed) for each listener. Each droplet includes a monthly transfer allowance; beyond it,
+  outgoing traffic is billed by the gigabyte. The admin console caps Go
+  Live's resolution and frame rate (Server settings) if the bill matters.
+
+Backups matter more on a rented machine: keep the database dump and the
+`flaq-data` volume somewhere off the droplet
+([DOCUMENTATION.md](DOCUMENTATION.md#backups)). DigitalOcean's own droplet
+backups copy the whole disk, which covers both.
