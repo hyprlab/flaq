@@ -23,9 +23,12 @@ pub const EDGE: f32 = 14.;
 /// shows in the same place.
 pub const ACCOUNT_H: f32 = 56.;
 
-/// The short accent bar touching a chosen row's left edge from outside.
+/// The short accent bar beside a chosen row, halfway between its left edge
+/// and the sidebar's.
 fn active_bar(p: &Palette) -> Div {
-    div().absolute().left(px(-3.)).top(relative(0.2)).bottom(relative(0.2)).w(px(3.)).rounded_full().bg(p.accent)
+    const W: f32 = 3.;
+    let left = -(EDGE + W) / 2.;
+    div().absolute().left(px(left)).top(relative(0.2)).bottom(relative(0.2)).w(px(W)).rounded_full().bg(p.accent)
 }
 
 /// A sidebar row's shape; `clickable` makes it work.

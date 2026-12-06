@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-03 21:51+0000\n"
+"POT-Creation-Date: 2026-12-06 10:32+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3518,17 +3518,17 @@ msgstr ""
 msgid "The apps signed in to your account. Signing one out removes its keys from it."
 msgstr ""
 
-#: clients/desktop/src/sidebar.rs:138
+#: clients/desktop/src/sidebar.rs:141
 #, python-brace-format
 msgid "Viewing as {role}"
 msgstr ""
 
-#: clients/desktop/src/sidebar.rs:147 clients/desktop/src/sign_in_view.rs:261
+#: clients/desktop/src/sidebar.rs:150 clients/desktop/src/sign_in_view.rs:261
 #: clients/desktop/src/welcome.rs:169
 msgid "Back"
 msgstr ""
 
-#: clients/desktop/src/sidebar.rs:159
+#: clients/desktop/src/sidebar.rs:162
 msgid "Direct messages"
 msgstr ""
 
