@@ -130,7 +130,18 @@ impl Call {
             keys,
             generation: 0,
             keyed_for: Vec::new(),
-            _tasks: vec![join, cx.spawn(async move |this, cx| listen_for_speaking(this, cx).await)],
+            _tasks: vec![
+                join,
+                cx.spawn(async move |this, cx| listen_for_speaking(this, cx).await),
+                cx.spawn(async move |this, cx| {
+                    loop {
+                        cx.background_executor().timer(Duration::from_secs(2)).await;
+                        if this.update(cx, |call, cx| call.check_keys(cx)).is_err() {
+                            break;
+                        }
+                    }
+                }),
+            ],
         }
     }
 
@@ -224,12 +235,27 @@ impl Call {
         }
         self.keyed_for = people;
         let (keyring, client, info) = (self.keyring.clone(), self.client.clone(), self.info.clone());
-        self._tasks.push(cx.spawn(async move |this, cx| {
+        cx.spawn(async move |this, cx| {
             let made = io(async move { flaq_core::call::rekey(&keyring, &client, &info).await }).await;
-            if let Ok((generation, key)) = made {
-                let _ = this.update(cx, |call, cx| call.set_key(generation, key, cx));
-            }
-        }));
+            let _ = this.update(cx, |call, cx| match made {
+                Ok((generation, key)) => call.set_key(generation, key, cx),
+                // Refused or lost: the watch below tries again.
+                Err(_) => call.keyed_for.clear(),
+            });
+        })
+        .detach();
+    }
+
+    /// Every couple of seconds: the keeper has keyed for everyone, and this
+    /// app holds the newest key, fetched if its event went astray.
+    fn check_keys(&mut self, cx: &mut Context<Self>) {
+        if self.room.is_none() {
+            return;
+        }
+        self.rekey_if_keeper(cx);
+        if self.info.key_gen > self.generation {
+            self.fetch_key(cx);
+        }
     }
 
     /// A key sent to this app (call.key).
@@ -238,23 +264,25 @@ impl Call {
             return;
         }
         let (keyring, info) = (self.keyring.clone(), self.info.clone());
-        self._tasks.push(cx.spawn(async move |this, cx| {
+        cx.spawn(async move |this, cx| {
             let opened =
                 io(async move { flaq_core::call::open_key(&keyring, &info, generation, &envelope).await }).await;
             if let Ok(key) = opened {
                 let _ = this.update(cx, |call, cx| call.set_key(generation, key, cx));
             }
-        }));
+        })
+        .detach();
     }
 
     fn fetch_key(&mut self, cx: &mut Context<Self>) {
         let (client, conv_id) = (self.client.clone(), self.conv_id);
-        self._tasks.push(cx.spawn(async move |this, cx| {
+        cx.spawn(async move |this, cx| {
             let got = io(async move { flaq_core::call::fetch_key(&client, conv_id).await }).await;
             if let Ok((generation, envelope)) = got {
                 let _ = this.update(cx, |call, cx| call.take_key(generation, envelope, cx));
             }
-        }));
+        })
+        .detach();
     }
 
     /// Hears with the key at once; sends with it a second later, by when
@@ -270,10 +298,11 @@ impl Call {
             self.send_with_current_key();
             return;
         }
-        self._tasks.push(cx.spawn(async move |this, cx| {
+        cx.spawn(async move |this, cx| {
             cx.background_executor().timer(Duration::from_secs(1)).await;
             let _ = this.update(cx, |call, _| call.send_with_current_key());
-        }));
+        })
+        .detach();
     }
 
     fn send_with_current_key(&self) {
