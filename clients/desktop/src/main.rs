@@ -31,6 +31,8 @@ mod call_screen;
 mod call_stream;
 mod call_video;
 mod call_view;
+mod camera_background;
+mod camera_pictures;
 mod categories;
 mod category_menu;
 mod channel_perms;
@@ -182,6 +184,7 @@ fn main() {
         cx.set_app_identity("org.hyprlab.Flaq", "Flaq");
         assets::load_fonts(cx);
         ptt_global::init(cx);
+        camera_background::init(cx);
         // Before the window, which shows where updates stand.
         updates::start(cx);
         // The app draws its own title bar and window controls (chrome.rs),

@@ -48,6 +48,8 @@ pub struct VoiceSettings {
     pub(crate) preview_feed: crate::call_video::Pictures,
     pub(crate) preview_seen: std::collections::HashMap<i64, u64>,
     pub(crate) preview_image: Option<std::sync::Arc<gpui_kit::RenderImage>>,
+    /// Why a picture chosen for the background could not be used.
+    pub(crate) error: Option<String>,
     _subs: Vec<Subscription>,
     _meter: Option<Task<()>>,
 }
@@ -97,6 +99,7 @@ impl VoiceSettings {
             preview_feed: Default::default(),
             preview_seen: Default::default(),
             preview_image: None,
+            error: None,
             test: None,
             _subs: subs,
             _meter: None,

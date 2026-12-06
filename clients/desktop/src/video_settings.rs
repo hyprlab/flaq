@@ -1,14 +1,16 @@
 //! App settings > Voice & Video's Video Settings, as Discord's: the camera,
-//! and Test Video, which shows what it sees before anyone else does.
+//! Test Video, which shows what it sees before anyone else does, and Video
+//! Background (camera_background.rs).
 
 use std::sync::Arc;
 use std::time::Duration;
 
 use flaq_core::vault::Voice;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, ObjectFit, RenderImage, div, img};
+use gpui_kit::{Context, Div, FontWeight, ObjectFit, PathPromptOptions, RenderImage, Stateful, div, img};
 
 use crate::call_video::Camera;
+use crate::camera_pictures::{self, CUSTOM, PRESETS};
 use crate::palette::Palette;
 use crate::ui::{clickable, icon, label};
 use crate::voice_settings::{Kind, VoiceSettings};
@@ -53,6 +55,105 @@ impl VoiceSettings {
             .child(div().max_w(px(480.)).child(self.device(p, Kind::Camera, &v.camera_device, cx)))
             .child(stage)
             .child(div().flex().child(button))
+            .child(div().pt(px(10.)).child(label(p, tr!("Video Background"))))
+            .child(self.backgrounds(p, &v.video_background, cx))
+    }
+
+    /// None, Blur, the app's pictures, yours, and a tile to choose yours.
+    fn backgrounds(&self, p: &Palette, chosen: &str, cx: &mut Context<Self>) -> Div {
+        let mut tiles = vec![
+            self.background_tile(p, "", tr!("None"), None, chosen, cx),
+            self.background_tile(p, "blur", tr!("Blur"), None, chosen, cx),
+        ];
+        let pictures = PRESETS.iter().zip(camera_pictures::preset_thumbnails());
+        for ((name, shown, _, _), picture) in pictures {
+            tiles.push(self.background_tile(p, name, tr_dyn!(shown), Some(picture.clone()), chosen, cx));
+        }
+        if let Some(yours) = camera_pictures::custom_tile() {
+            tiles.push(self.background_tile(p, CUSTOM, tr!("Yours"), Some(yours), chosen, cx));
+        }
+        let add = clickable(div().id("background-add"), p.hover)
+            .w(px(112.))
+            .h(px(63.))
+            .flex()
+            .flex_col()
+            .items_center()
+            .justify_center()
+            .gap(px(4.))
+            .rounded(px(8.))
+            .border_1()
+            .border_color(p.line)
+            .text_size(px(12.5))
+            .on_click(cx.listener(|this, _, _, cx| this.choose_background(cx)))
+            .child(icon("plus", 18., p.ink))
+            .child(tr!("Choose a picture"));
+        let error = self.error.clone().map(|e| div().text_size(px(13.5)).text_color(p.danger).child(e));
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .child(div().flex().flex_wrap().gap(px(10.)).max_w(px(500.)).children(tiles).child(add))
+            .children(error)
+    }
+
+    fn background_tile(
+        &self,
+        p: &Palette,
+        name: &'static str,
+        shown: String,
+        picture: Option<Arc<RenderImage>>,
+        chosen: &str,
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let face = match picture {
+            Some(picture) => img(picture).size_full().object_fit(ObjectFit::Cover).into_any_element(),
+            None => div()
+                .size_full()
+                .flex()
+                .items_center()
+                .justify_center()
+                .bg(p.wash)
+                .text_size(px(13.))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(shown.clone())
+                .into_any_element(),
+        };
+        clickable(div().id(("background", name.len() as u64 * 31 + name.bytes().map(u64::from).sum::<u64>())), p.hover)
+            .w(px(112.))
+            .h(px(63.))
+            .rounded(px(8.))
+            .overflow_hidden()
+            .border_2()
+            .border_color(if chosen == name { p.accent } else { gpui_kit::transparent_black() })
+            .on_click(cx.listener(move |this, _, _, cx| this.set_background(name, cx)))
+            .child(face)
+    }
+
+    /// A background chosen: it shows in the preview at once.
+    fn set_background(&mut self, name: &'static str, cx: &mut Context<Self>) {
+        crate::voice_settings::change_voice(move |v| v.video_background = name.to_owned(), cx);
+        if self.preview.is_none() && !name.is_empty() {
+            self.toggle_preview(cx);
+        }
+    }
+
+    fn choose_background(&mut self, cx: &mut Context<Self>) {
+        let options = PathPromptOptions { files: true, directories: false, multiple: false, prompt: None };
+        let chosen = cx.prompt_for_paths(options);
+        cx.spawn(async move |this, cx| {
+            let Ok(Ok(Some(paths))) = chosen.await else { return };
+            let Some(path) = paths.into_iter().next() else { return };
+            let saved = crate::io::io(async move { camera_pictures::save_custom(&path) }).await;
+            let _ = this.update(cx, |this, cx| {
+                this.error = saved.clone().err();
+                if saved.is_ok() {
+                    crate::camera_background::changed();
+                    this.set_background(CUSTOM, cx);
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     fn toggle_preview(&mut self, cx: &mut Context<Self>) {

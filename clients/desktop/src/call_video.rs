@@ -2,7 +2,7 @@
 //! Foundation on Windows) and sent at up to 720p and 30 frames a second;
 //! and everyone's pictures, made small enough for their tiles. With
 //! FLAQ_TEST_CAMERA set, a moving test pattern is a camera too, for trying
-//! calls on a machine without one.
+//! calls on a machine without one; set to a picture's path, that picture.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -123,7 +123,9 @@ impl Camera {
         std::thread::Builder::new()
             .name("flaq-camera".into())
             .spawn(move || {
+                let mut background = crate::camera_background::Effect::default();
                 let mut send = |frame: I420Buffer, n: u64| {
+                    let frame = background.apply(frame);
                     if n.is_multiple_of(2) {
                         pictures.put(me, picture_of(&frame, SHOWN));
                     }
@@ -134,7 +136,10 @@ impl Camera {
                     }
                 };
                 if name == TEST_PATTERN {
-                    test_pattern(&halt, &mut send);
+                    match std::env::var("FLAQ_TEST_CAMERA").ok().and_then(|p| image::open(p).ok()) {
+                        Some(still) => test_picture(&still.to_rgb8(), &halt, &mut send),
+                        None => test_pattern(&halt, &mut send),
+                    }
                 } else if let Err(err) = capture(&name, &halt, &mut send) {
                     eprintln!("flaq: camera: {err}");
                 }
@@ -229,6 +234,24 @@ fn expand(data: &[u8], format: FrameFormat, width: u32, height: u32) -> Option<V
         _ => data.get(..pixels * 3)?.as_chunks::<3>().0.iter().for_each(|p| out.extend([p[0], p[1], p[2], 255])),
     }
     Some(out)
+}
+
+/// FLAQ_TEST_CAMERA set to a picture: that picture, thirty times a second.
+fn test_picture(still: &image::RgbImage, stop: &AtomicBool, send: &mut dyn FnMut(I420Buffer, u64)) {
+    let frame = crate::camera_pictures::to_i420(still, WIDTH, HEIGHT);
+    let (mut n, start) = (0u64, Instant::now());
+    while !stop.load(Ordering::Relaxed) {
+        let mut copy = I420Buffer::new(WIDTH, HEIGHT);
+        let (dy, du, dv) = copy.data_mut();
+        let (y, u, v) = frame.data();
+        dy.copy_from_slice(y);
+        du.copy_from_slice(u);
+        dv.copy_from_slice(v);
+        send(copy, n);
+        n += 1;
+        let next = start + Duration::from_millis(n * 1000 / FPS as u64);
+        std::thread::sleep(next.saturating_duration_since(Instant::now()));
+    }
 }
 
 /// Colour bars that slide along, 640 by 360, thirty times a second.

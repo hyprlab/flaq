@@ -396,6 +396,17 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   call's controls and Move to Audience; a stage's moderators (Manage
   Channels, Mute Members and Move Members there) invite people up or move
   them down from the menu on someone.
+- Camera backgrounds (`camera_background.rs`, `camera_pictures.rs`), in
+  App settings > Voice & Video under the camera: None, Blur, four pictures
+  of the app's own (soft gradients made in code, so nothing ships), or a
+  picture of yours, kept in the config folder cropped to 720p. MediaPipe's
+  selfie segmentation model (`models/`, 447 KB, built into the app) finds
+  you in every other frame, run on the CPU with tract in about 17 ms on
+  saginaw; the mask is blended with the last one and the frame composited
+  in I420 on the camera's thread, so the preview and the call both get
+  the changed frame and nothing else leaves the computer. A blur is the
+  frame shrunk to a fortieth and grown again. `FLAQ_TEST_CAMERA` set to a
+  picture's path makes the test camera that picture.
 - The soundboard (`soundboard.rs`), from the call's bar or the Voice
   Connected panel: a grid of Flaq's own sounds (made in the app, as its
   chimes are) and the server's, which Server settings > Soundboard adds
@@ -420,9 +431,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 the shop, quests, Activities and server discovery. Not built yet, or
 different:
 
-- Calls have voice, cameras, Go Live, stage channels and the soundboard
-  so far; camera backgrounds come next. On a Wayland desktop without the
-  GlobalShortcuts portal, push to talk works only while Flaq is in front.
+- On a Wayland desktop without the GlobalShortcuts portal, push to talk
+  works only while Flaq is in front.
 
 - An HEVC video plays in place only once converted, which the sender's
   computer can do when it reads HEVC itself (GStreamer with an HEVC decoder

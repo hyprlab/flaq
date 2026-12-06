@@ -76,6 +76,9 @@ pub struct Voice {
     pub input_device: String,
     pub output_device: String,
     pub camera_device: String,
+    /// Behind you on camera: "" for nothing, "blur", one of the app's own
+    /// pictures by name, or "custom" for the one you chose.
+    pub video_background: String,
     /// Shares of the usual: 1.0 is 100%, up to 2.0.
     pub input_volume: f32,
     pub output_volume: f32,
@@ -104,6 +107,7 @@ impl Default for Voice {
             input_device: String::new(),
             output_device: String::new(),
             camera_device: String::new(),
+            video_background: String::new(),
             input_volume: 1.0,
             output_volume: 1.0,
             push_to_talk: false,

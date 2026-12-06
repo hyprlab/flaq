@@ -42,6 +42,8 @@ serde = "1"
 serde_json = "1"
 symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "mkv", "vorbis", "ogg", "wav", "pcm"] }
 tokio = { version = "1", features = ["fs", "rt-multi-thread", "sync"] }
+# Camera backgrounds: MediaPipe's selfie segmentation model, run in pure Rust.
+tract-onnx = "0.23"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # PulseAudio (and PipeWire's) devices by their names, in pure Rust.

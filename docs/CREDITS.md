@@ -24,6 +24,13 @@ No outside contributions yet.
 - [rav1d](https://github.com/memorysafety/rav1d), the Rust port of dav1d by
   VideoLAN and the dav1d and rav1d authors, under the BSD 2-Clause license:
   AV1 decoding in the desktop app.
+- [MediaPipe](https://github.com/google-ai-edge/mediapipe)'s Selfie
+  Segmentation model by Google, under the Apache License 2.0, as converted
+  to ONNX by Katsuya Hyodo in
+  [PINTO_model_zoo](https://github.com/PINTO0309/PINTO_model_zoo) (MIT):
+  camera backgrounds in the desktop app (`clients/desktop/models/`).
+- [tract](https://github.com/sonos/tract) by Sonos, under the MIT and
+  Apache 2.0 licenses: runs that model in the desktop app.
 - [OpenH264](https://www.openh264.org) by Cisco, under the BSD 2-Clause
   license: the desktop app downloads Cisco's own build to play and convert
   H.264 video, and doesn't ship it.
