@@ -366,7 +366,7 @@ impl Render for VoiceSettings {
                     &p,
                     tr!("{ms} ms after you let go of the key. Set the key in Keybinds.", ms = v.release_ms),
                 ))
-                .child(hint(&p, tr!("Push to talk works while Flaq is in front.")))
+                .child(hint(&p, background_hint()))
         } else {
             div()
                 .flex()
@@ -394,5 +394,16 @@ impl Render for VoiceSettings {
             .child(label(&p, tr!("Voice Processing")))
             .child(self.toggles(&p, &v))
             .child(self.video_section(&p, &v, cx))
+    }
+}
+
+/// Where push to talk works: Wayland asks the desktop (ptt_global.rs).
+fn background_hint() -> String {
+    if crate::call_screen::portal_only() {
+        tr!(
+            "It works while Flaq is in the background too: the first time, your desktop asks to allow it, and its own settings change the key after that."
+        )
+    } else {
+        tr!("It works while Flaq is in the background too.")
     }
 }

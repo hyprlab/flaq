@@ -91,6 +91,7 @@ mod popover;
 mod prefs;
 mod presence;
 mod profile;
+mod ptt_global;
 mod rail_folders;
 mod rail_menu;
 mod rail_pop;
@@ -180,6 +181,7 @@ fn main() {
         // and its toasts carry it (notifications.rs).
         cx.set_app_identity("org.hyprlab.Flaq", "Flaq");
         assets::load_fonts(cx);
+        ptt_global::init(cx);
         // Before the window, which shows where updates stand.
         updates::start(cx);
         // The app draws its own title bar and window controls (chrome.rs),

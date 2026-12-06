@@ -20,7 +20,7 @@ pub const ACTIONS: [(&str, &str, &str); 12] = [
     ("member_list", "ctrl-u", tr_noop!("Show or hide the member list")),
     ("toggle_mute", "ctrl-shift-m", tr_noop!("Toggle Mute")),
     ("toggle_deafen", "ctrl-shift-d", tr_noop!("Toggle Deafen")),
-    ("push_to_talk", "ctrl-`", tr_noop!("Push to Talk, while Flaq is in front")),
+    ("push_to_talk", "ctrl-`", tr_noop!("Push to Talk")),
 ];
 
 /// A keystroke as a key's name: "ctrl-alt-shift-x".

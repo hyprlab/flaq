@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 20:35+0000\n"
+"POT-Creation-Date: 2026-12-06 20:54+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1455,8 +1455,9 @@ msgstr ""
 msgid "Toggle Deafen"
 msgstr ""
 
-#: clients/desktop/src/keybinds.rs:23
-msgid "Push to Talk, while Flaq is in front"
+#: clients/desktop/src/keybinds.rs:23 clients/desktop/src/ptt_global.rs:272
+#: clients/desktop/src/voice_settings.rs:269
+msgid "Push to Talk"
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:30
@@ -4657,10 +4658,6 @@ msgstr ""
 msgid "Voice Activity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:269
-msgid "Push to Talk"
-msgstr ""
-
 #: clients/desktop/src/voice_settings.rs:282
 msgid "Echo Cancellation"
 msgstr ""
@@ -4714,10 +4711,6 @@ msgstr ""
 msgid "{ms} ms after you let go of the key. Set the key in Keybinds."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:369
-msgid "Push to talk works while Flaq is in front."
-msgstr ""
-
 #: clients/desktop/src/voice_settings.rs:375
 msgid "Input Sensitivity"
 msgstr ""
@@ -4736,6 +4729,16 @@ msgstr ""
 
 #: clients/desktop/src/voice_settings.rs:394
 msgid "Voice Processing"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:403
+msgid ""
+"It works while Flaq is in the background too: the first time, your desktop asks to allow it, and "
+"its own settings change the key after that."
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:407
+msgid "It works while Flaq is in the background too."
 msgstr ""
 
 #: clients/desktop/src/voice_ui.rs:57

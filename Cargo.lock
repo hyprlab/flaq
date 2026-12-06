@@ -2441,6 +2441,7 @@ name = "flaq-desktop"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "ashpd",
  "base64 0.22.1",
  "bzip2",
  "chrono",

@@ -354,7 +354,12 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   the microphone and speakers and their volumes, tests the microphone (you
   hear yourself), and switches between voice activity, with its
   sensitivity worked out or set, and push to talk, whose key is in
-  Keybinds with Toggle Mute and Toggle Deafen.
+  Keybinds with Toggle Mute and Toggle Deafen. Push to talk works while
+  Flaq is in the background too (`ptt_global.rs`): on Windows and X11 the
+  key's state is read every 15 ms during a call; on Wayland, where no app
+  may read the keyboard, the GlobalShortcuts portal (GNOME 48 and later,
+  KDE Plasma) says when it goes down and up, after the desktop asks once to
+  allow it, and its own settings change the key from then on.
 - Cameras in calls (`call_camera.rs`, `call_video.rs`): Video in the call's
   bar and the Voice Connected panel turns yours on, sent at up to 720p
   with smaller layers for small tiles and sealed like the voice; everyone's
@@ -416,8 +421,8 @@ the shop, quests, Activities and server discovery. Not built yet, or
 different:
 
 - Calls have voice, cameras, Go Live, stage channels and the soundboard
-  so far; camera backgrounds come next. Push to talk works while Flaq is
-  in front.
+  so far; camera backgrounds come next. On a Wayland desktop without the
+  GlobalShortcuts portal, push to talk works only while Flaq is in front.
 
 - An HEVC video plays in place only once converted, which the sender's
   computer can do when it reads HEVC itself (GStreamer with an HEVC decoder

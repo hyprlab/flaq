@@ -394,7 +394,7 @@ struct Gate {
 impl Gate {
     fn open(&mut self, c: &Controls, level: f32) -> bool {
         if c.push_to_talk.load(Ordering::Relaxed) || c.forced_ptt.load(Ordering::Relaxed) {
-            if c.held.load(Ordering::Relaxed) {
+            if c.held.load(Ordering::Relaxed) || crate::ptt_global::held() {
                 self.held_at = Some(Instant::now());
             }
             let release = Duration::from_millis(c.release_ms.load(Ordering::Relaxed) as u64);
