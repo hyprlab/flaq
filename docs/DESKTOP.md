@@ -364,6 +364,18 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   reaches cameras (V4L2 on Linux, Media Foundation on Windows), and with
   `FLAQ_TEST_CAMERA` set a moving test pattern is a camera too, which
   `dev/calls.sh` uses.
+- Go Live (`go_live.rs`, `call_screen.rs`, `call_stream.rs`): Screen in the
+  call's bar and the Voice Connected panel opens the picker, with
+  Applications and Screens and a picture of each, then the resolution
+  (720p to Source) and frame rate (15 to 60), up to the highest the admin
+  allows. WebRTC's own capturer does the capturing: Windows Graphics
+  Capture or DXGI on Windows, X11 on Linux, and on Wayland the desktop
+  portal's picker, which then chooses what is shared, so the picker asks
+  only how. A stream shows as a tile of its own with LIVE; as on Discord,
+  it arrives only once you choose Watch Stream, and a double click fills
+  the screen with it. Someone going live in a conversation you follow
+  shows a notification. On X11 an Xlib error inside the capturer is let
+  pass rather than ending the app.
 - A call's media goes through LiveKit inside the server's image, connected
   with the LiveKit Rust SDK through `/rtc` on the server's own address, and
   sealed end to end with the call key (docs/ENCRYPTION.md#calls), made
@@ -379,7 +391,7 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 the shop, quests, Activities and server discovery. Not built yet, or
 different:
 
-- Calls have voice and cameras so far: Go Live (screen sharing), stage
+- Calls have voice, cameras and Go Live so far; a stream's sound, stage
   channels and the soundboard come next. Push to talk works while Flaq is
   in front.
 

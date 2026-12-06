@@ -102,25 +102,22 @@ impl Workspace {
         let states = self.calls.get(&conv_id).map(|c| c.voice_states.clone()).unwrap_or_default();
         let speaking = self.speaking_in(conv_id, cx);
         let joined = self.in_call(conv_id, cx);
-        let focused = self
-            .my_call(cx)
-            .filter(|_| joined)
-            .and_then(|c| c.read(cx).focused)
-            .filter(|id| states.iter().any(|s| s.user_id == *id));
-        let (w, h) = match (focused, states.len()) {
+        // A tile for each person, and one for each stream (their id, negated).
+        let keys: Vec<i64> =
+            states.iter().flat_map(|s| [Some(s.user_id), s.self_stream.then_some(-s.user_id)]).flatten().collect();
+        let focused =
+            self.my_call(cx).filter(|_| joined).and_then(|c| c.read(cx).focused).filter(|id| keys.contains(id));
+        let (w, h) = match (focused, keys.len()) {
             (Some(_), _) => (160., 90.),
             (None, 0..=2) => (420., 236.),
             (None, 3..=4) => (320., 180.),
             _ => (240., 135.),
         };
-        let mut tiles: Vec<Stateful<Div>> = states
-            .iter()
-            .filter(|s| Some(s.user_id) != focused)
-            .map(|s| self.tile(s, speaking.contains(&s.user_id), (w * scale, h * scale), cx))
-            .collect();
-        let big = focused
-            .and_then(|id| states.iter().find(|s| s.user_id == id))
-            .map(|s| self.tile(s, speaking.contains(&s.user_id), (880. * scale, 495. * scale), cx));
+        let mut tiles: Vec<Stateful<Div>> = Vec::new();
+        for key in keys.iter().filter(|k| Some(**k) != focused) {
+            tiles.push(self.any_tile(&states, *key, &speaking, (w * scale, h * scale), cx));
+        }
+        let big = focused.map(|key| self.any_tile(&states, key, &speaking, (880. * scale, 495. * scale), cx));
         let rung = self.calls.get(&conv_id).map(|c| c.ringing.clone()).unwrap_or_default();
         for uid in rung {
             let ringing = VoiceState { user_id: uid, ..Default::default() };
@@ -161,6 +158,18 @@ impl Workspace {
             .children(big)
             .child(div().flex().flex_wrap().justify_center().gap(px(10.)).children(tiles))
             .child(bar)
+    }
+
+    fn any_tile(
+        &self,
+        states: &[VoiceState],
+        key: i64,
+        speaking: &[i64],
+        size: (f32, f32),
+        cx: &mut Context<Self>,
+    ) -> Stateful<Div> {
+        let s = states.iter().find(|s| s.user_id == key.abs()).cloned().unwrap_or_default();
+        if key < 0 { self.stream_tile(&s, size, cx) } else { self.tile(&s, speaking.contains(&s.user_id), size, cx) }
     }
 
     /// Someone in the call: their camera, or their face; a click puts
@@ -273,7 +282,19 @@ impl Workspace {
                 call.update(cx, |call, cx| call.hang_up(cx));
             }
         }));
-        div().flex().gap(px(12.)).child(video).child(mute).child(deafen).child(leave)
+        let streaming = self.my_call(cx).is_some_and(|c| c.read(cx).streaming());
+        let screen = control(p, "call-screen", "screen", if streaming { p.online } else { off }, white)
+            .when(!can_video, |d| d.opacity(0.4))
+            .tooltip(move |window, cx| {
+                let tip = if streaming { tr!("Stop Streaming") } else { tr!("Share Your Screen") };
+                gpui_kit::component::tooltip::Tooltip::new(tip).build(window, cx)
+            })
+            .on_click(cx.listener(move |this, _, window, cx| {
+                if can_video {
+                    crate::go_live::share_screen(this, window, cx);
+                }
+            }));
+        div().flex().gap(px(12.)).child(video).child(screen).child(mute).child(deafen).child(leave)
     }
 
     fn join_button(&self, p: &Palette, conv_id: i64, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -288,5 +309,109 @@ impl Workspace {
             .font_weight(FontWeight::SEMIBOLD)
             .on_click(cx.listener(move |this, _, _, cx| this.join_call(conv_id, cx)))
             .child(if direct { tr!("Join Call") } else { tr!("Join Voice") })
+    }
+}
+
+impl Workspace {
+    /// Someone's stream: what it shows while watched (yours, always), or
+    /// Watch Stream; LIVE in red either way, as on Discord.
+    fn stream_tile(&self, s: &VoiceState, (w, h): (f32, f32), cx: &mut Context<Self>) -> Stateful<Div> {
+        let uid = s.user_id;
+        let mine = uid == self.me.id;
+        let call = self.my_call(cx);
+        let watching = mine || call.as_ref().is_some_and(|c| c.read(cx).is_watching(uid));
+        let picture =
+            call.as_ref().and_then(|c| c.read(cx).pictures.get(&crate::call_stream::stream_key(uid)).cloned());
+        let name = self.user(uid).map(|u| u.display_name.clone()).unwrap_or_default();
+        let live = div()
+            .absolute()
+            .top(px(8.))
+            .left(px(8.))
+            .px(px(6.))
+            .py(px(1.))
+            .rounded(px(5.))
+            .bg(gpui_kit::rgb(0xED4245))
+            .text_size(px(11.))
+            .font_weight(FontWeight::BOLD)
+            .text_color(gpui_kit::white())
+            .child(tr!("LIVE"));
+        let shown = match picture.filter(|_| watching) {
+            Some(image) => img(image).absolute().size_full().object_fit(ObjectFit::Contain).into_any_element(),
+            None if watching => {
+                div().text_color(gpui_kit::hsla(0., 0., 1., 0.6)).child(tr!("Starting…")).into_any_element()
+            }
+            None => clickable(div().id(("watch", uid as u64)), gpui_kit::hsla(0., 0., 1., 0.2))
+                .px(px(14.))
+                .py(px(8.))
+                .rounded(px(10.))
+                .bg(gpui_kit::hsla(0., 0., 1., 0.12))
+                .text_color(gpui_kit::white())
+                .font_weight(FontWeight::SEMIBOLD)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    if let Some(call) = this.my_call(cx) {
+                        call.update(cx, |call, cx| call.watch(uid, true, cx));
+                    }
+                }))
+                .child(tr!("Watch Stream"))
+                .into_any_element(),
+        };
+        let stop = (watching && !mine).then(|| {
+            clickable(div().id(("unwatch", uid as u64)), gpui_kit::hsla(0., 0., 0., 0.8))
+                .absolute()
+                .top(px(8.))
+                .right(px(8.))
+                .px(px(8.))
+                .py(px(3.))
+                .rounded(px(8.))
+                .bg(gpui_kit::hsla(0., 0., 0., 0.55))
+                .text_size(px(12.))
+                .text_color(gpui_kit::white())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    if let Some(call) = this.my_call(cx) {
+                        call.update(cx, |call, cx| call.watch(uid, false, cx));
+                    }
+                }))
+                .child(tr!("Stop Watching"))
+        });
+        let tag = div()
+            .absolute()
+            .left(px(8.))
+            .bottom(px(8.))
+            .px(px(8.))
+            .py(px(3.))
+            .rounded(px(8.))
+            .bg(gpui_kit::hsla(0., 0., 0., 0.55))
+            .text_size(px(13.))
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_color(gpui_kit::white())
+            .child(tr!("{name}'s stream", name = name));
+        let key = -uid;
+        div()
+            .id(("stream", uid as u64))
+            .relative()
+            .w(px(w))
+            .h(px(h))
+            .flex()
+            .items_center()
+            .justify_center()
+            .rounded(px(12.))
+            .overflow_hidden()
+            .cursor_pointer()
+            .bg(gpui_kit::black())
+            .on_click(cx.listener(move |this, ev: &gpui_kit::ClickEvent, window, cx| {
+                // A double click fills the screen with it, as Discord's does.
+                if ev.click_count() == 2 {
+                    window.toggle_fullscreen();
+                    return;
+                }
+                if let Some(call) = this.my_call(cx) {
+                    call.update(cx, |call, cx| call.focus(key, cx));
+                }
+            }))
+            .child(shown)
+            .child(live)
+            .children(stop)
+            .child(tag)
     }
 }

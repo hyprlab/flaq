@@ -46,6 +46,10 @@ tokio = { version = "1", features = ["fs", "rt-multi-thread", "sync"] }
 [target.'cfg(target_os = "linux")'.dependencies]
 # PulseAudio (and PipeWire's) devices by their names, in pure Rust.
 cpal = { version = "0.18", features = ["pulseaudio"] }
+# Go Live on Wayland: the desktop portal's picker, which needs a GLib loop.
+livekit = { version = "0.12", default-features = false, features = ["glib-main-loop"] }
+# Go Live on X11: an Xlib error in WebRTC's capturer must not end the app.
+x11-dl = "2"
 ksni = "0.3"
 sha1 = "0.11"
 

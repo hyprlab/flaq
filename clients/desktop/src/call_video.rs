@@ -73,12 +73,24 @@ impl Pictures {
 
 /// A frame at most `widest` across, for the screen.
 pub fn picture_of(buffer: &dyn VideoBuffer, widest: u32) -> Picture {
-    let (w, h) = (buffer.width(), buffer.height());
-    let scale = (widest as f32 / w.max(1) as f32).min(1.);
-    let (width, height) = (((w as f32 * scale) as u32).max(2) & !1, ((h as f32 * scale) as u32).max(2) & !1);
-    let mut bgra = vec![0u8; (width * height * 4) as usize];
+    let (w, h) = (buffer.width() & !1, buffer.height() & !1);
     // libyuv's "ARGB" is B, G, R, A in memory: what GPUI draws.
-    buffer.to_argb(VideoFormatType::ARGB, &mut bgra, width * 4, width as i32, height as i32);
+    let mut full = vec![0u8; (w * h * 4) as usize];
+    buffer.to_argb(VideoFormatType::ARGB, &mut full, w * 4, w as i32, h as i32);
+    if w <= widest {
+        return Picture { width: w, height: h, bgra: full };
+    }
+    // to_argb only converts; the scaling is I420's.
+    let mut i420 = I420Buffer::new(w, h);
+    let (sy, su, sv) = i420.strides();
+    let (y, u, v) = i420.data_mut();
+    yuv_helper::argb_to_i420(&full, w * 4, y, sy, u, su, v, sv, w as i32, h as i32);
+    let (width, height) = (widest & !1, ((h as u64 * widest as u64 / w as u64) as u32).max(2) & !1);
+    let small = i420.scale(width as i32, height as i32);
+    let (sy, su, sv) = small.strides();
+    let (y, u, v) = small.data();
+    let mut bgra = vec![0u8; (width * height * 4) as usize];
+    yuv_helper::i420_to_argb(y, sy, u, su, v, sv, &mut bgra, width * 4, width as i32, height as i32);
     Picture { width, height, bgra }
 }
 

@@ -145,6 +145,8 @@ pub struct Workspace {
     /// channel's chat shown beside its call, and the call watched for redraws.
     pub calls: HashMap<i64, flaq_core::call::Call>,
     pub calls_on: bool,
+    /// Go Live's highest resolution (lines) and frame rate, as the admin allows.
+    pub stream_caps: (u32, u32),
     pub voice_chat: bool,
     pub call_watch: Option<Subscription>,
     _tasks: Vec<Task<()>>,
@@ -295,6 +297,7 @@ impl Workspace {
             viewing_as: None,
             calls: HashMap::new(),
             calls_on: false,
+            stream_caps: (2160, 60),
             voice_chat: false,
             call_watch: None,
             _tasks: Vec::new(),
@@ -346,6 +349,8 @@ impl Workspace {
         self.load_events(cx);
         let gifs = boot.features.gifs;
         self.calls_on = boot.features.calls;
+        let cap = |key: &str, most: u64| boot.limits[key].as_u64().unwrap_or(most) as u32;
+        self.stream_caps = (cap("stream_height", 2160), cap("stream_fps", 60));
         self.composer.update(cx, |c, cx| {
             c.gifs = gifs;
             cx.notify();

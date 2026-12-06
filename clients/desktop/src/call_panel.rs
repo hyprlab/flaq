@@ -174,6 +174,26 @@ impl Workspace {
             }))
             .child(icon(if camera { "video" } else { "video-off" }, 16., p.ink))
             .child(tr!("Video"));
+        let streaming = c.streaming();
+        let screen = clickable(div().id("panel-screen"), p.hover)
+            .flex()
+            .flex_1()
+            .items_center()
+            .justify_center()
+            .gap(px(6.))
+            .py(px(6.))
+            .rounded(px(9.))
+            .bg(if streaming { p.selected } else { p.wash })
+            .text_size(px(12.5))
+            .font_weight(FontWeight::SEMIBOLD)
+            .when(!connected, |d| d.opacity(0.5))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                if connected {
+                    crate::go_live::share_screen(this, window, cx);
+                }
+            }))
+            .child(icon("screen", 16., if streaming { p.online } else { p.ink }))
+            .child(tr!("Screen"));
         let top = div()
             .flex()
             .items_center()
@@ -203,7 +223,7 @@ impl Workspace {
                 .border_color(p.line)
                 .bg(p.bg)
                 .child(top)
-                .child(div().flex().gap(px(6.)).child(video)),
+                .child(div().flex().gap(px(6.)).child(video).child(screen)),
         )
     }
 

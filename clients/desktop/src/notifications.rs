@@ -85,10 +85,16 @@ impl Workspace {
         let many = conv.is_channel() || conv.kind == "group";
         // Translators: a notification's text, in a conversation of more than two: who said what.
         let shown = if many { tr!("{name}: {message}", name = sender, message = said) } else { said };
+        let tag = format!("{}#{}#{}", self.client.server(), m.conversation_id, m.id);
+        self.show_notification(title, shown, tag, cx);
+    }
+
+    /// A notification on the desktop; `tag` (`server#conversation#message`)
+    /// says where a click on it goes, on Windows.
+    pub fn show_notification(&self, title: String, shown: String, tag: String, cx: &mut Context<Self>) {
         if cfg!(target_os = "windows") {
-            let tag = format!("{}#{}#{}", self.client.server(), m.conversation_id, m.id).into();
             cx.show_system_notification(SystemNotification {
-                tag,
+                tag: tag.into(),
                 title: title.into(),
                 body: shown.into(),
                 actions: vec![],

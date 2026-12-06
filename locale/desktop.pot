@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 18:41+0000\n"
+"POT-Creation-Date: 2026-12-06 19:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -366,16 +366,16 @@ msgstr ""
 msgid "This server"
 msgstr ""
 
-#: clients/desktop/src/bots_ui.rs:141 clients/desktop/src/channel_perms.rs:103
-#: clients/desktop/src/forum.rs:241 clients/desktop/src/forward_ui.rs:125
-#: clients/desktop/src/friends_ui.rs:189 clients/desktop/src/home_page.rs:93
-#: clients/desktop/src/inbox.rs:89 clients/desktop/src/inbox.rs:117 clients/desktop/src/inbox.rs:122
-#: clients/desktop/src/lists_view.rs:82 clients/desktop/src/lists_view.rs:94
-#: clients/desktop/src/member_list.rs:106 clients/desktop/src/messages.rs:102
-#: clients/desktop/src/messages.rs:245 clients/desktop/src/moderation_ui.rs:115
-#: clients/desktop/src/moderation_ui.rs:142 clients/desktop/src/notifications.rs:74
-#: clients/desktop/src/popover.rs:298 clients/desktop/src/profile.rs:216
-#: clients/desktop/src/settings_moderation.rs:66
+#: clients/desktop/src/bots_ui.rs:141 clients/desktop/src/call_stream.rs:174
+#: clients/desktop/src/channel_perms.rs:103 clients/desktop/src/forum.rs:241
+#: clients/desktop/src/forward_ui.rs:125 clients/desktop/src/friends_ui.rs:189
+#: clients/desktop/src/home_page.rs:93 clients/desktop/src/inbox.rs:89 clients/desktop/src/inbox.rs:117
+#: clients/desktop/src/inbox.rs:122 clients/desktop/src/lists_view.rs:82
+#: clients/desktop/src/lists_view.rs:94 clients/desktop/src/member_list.rs:106
+#: clients/desktop/src/messages.rs:102 clients/desktop/src/messages.rs:245
+#: clients/desktop/src/moderation_ui.rs:115 clients/desktop/src/moderation_ui.rs:142
+#: clients/desktop/src/notifications.rs:74 clients/desktop/src/popover.rs:298
+#: clients/desktop/src/profile.rs:216 clients/desktop/src/settings_moderation.rs:66
 msgid "Someone"
 msgstr ""
 
@@ -440,6 +440,20 @@ msgstr ""
 msgid "Video"
 msgstr ""
 
+#: clients/desktop/src/call_panel.rs:196
+msgid "Screen"
+msgstr ""
+
+#: clients/desktop/src/call_screen.rs:79
+#, python-brace-format
+msgid "Screen {n}"
+msgstr ""
+
+#: clients/desktop/src/call_stream.rs:176
+#, python-brace-format
+msgid "{name} is live"
+msgstr ""
+
 #: clients/desktop/src/call_view.rs:78
 msgid "Hide Chat"
 msgstr ""
@@ -452,24 +466,53 @@ msgstr ""
 msgid "Start Voice Call"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:143
+#: clients/desktop/src/call_view.rs:140
 msgid "No one is currently in voice"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:263
+#: clients/desktop/src/call_view.rs:272
 msgid "Turn Off Camera"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:263
+#: clients/desktop/src/call_view.rs:272
 msgid "Turn On Camera"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:290
+#: clients/desktop/src/call_view.rs:289
+msgid "Stop Streaming"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:289
+msgid "Share Your Screen"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:311
 msgid "Join Call"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:290
+#: clients/desktop/src/call_view.rs:311
 msgid "Join Voice"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:337
+msgid "LIVE"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:341
+msgid "Starting…"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:355
+msgid "Watch Stream"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:375
+msgid "Stop Watching"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:388
+#, python-brace-format
+msgid "{name}'s stream"
 msgstr ""
 
 #: clients/desktop/src/categories.rs:148 clients/desktop/src/settings_admin.rs:156
@@ -1120,6 +1163,51 @@ msgstr ""
 msgid "GIFs"
 msgstr ""
 
+#: clients/desktop/src/go_live.rs:95
+msgid "Applications"
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:97
+msgid "Screens"
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:105
+msgid "Looking…"
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:114
+msgid "Nothing to share was found."
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:152
+msgid "Source"
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:154
+#, python-brace-format
+msgid "{fps} FPS"
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:173
+msgid "Resolution"
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:175
+msgid "Frame Rate"
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:191
+msgid "Your desktop asks which screen or window to share after you choose Go Live."
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:203
+msgid "Go Live"
+msgstr ""
+
+#: clients/desktop/src/go_live.rs:209
+msgid "Screen Share"
+msgstr ""
+
 #: clients/desktop/src/h264.rs:36
 msgid "Videos can't play in the app on this kind of computer."
 msgstr ""
@@ -1516,7 +1604,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:271 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:439
+#: clients/desktop/src/workspace.rs:444
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -4643,29 +4731,29 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:213
+#: clients/desktop/src/workspace.rs:215
 msgid "Their username, such as ada"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:220
+#: clients/desktop/src/workspace.rs:222
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:465
+#: clients/desktop/src/workspace.rs:470
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:467
+#: clients/desktop/src/workspace.rs:472
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:469
+#: clients/desktop/src/workspace.rs:474
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:536
+#: clients/desktop/src/workspace.rs:541
 #, python-brace-format
 msgid "Blocked by AutoMod ({rule}): your message wasn't sent. It is copied, to change and send again."
 msgstr ""

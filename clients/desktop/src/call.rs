@@ -70,6 +70,9 @@ pub struct Call {
     pub(crate) feed: crate::call_video::Pictures,
     pub(crate) seen: std::collections::HashMap<i64, u64>,
     pub(crate) camera: Option<crate::call_video::Camera>,
+    /// Go Live (call_stream.rs): your stream, and whose you watch.
+    pub(crate) share: Option<crate::call_screen::Share>,
+    pub(crate) watching: crate::call_stream::Watching,
     pub focused: Option<i64>,
     pub(crate) me: i64,
     pub(crate) client: Client,
@@ -134,6 +137,8 @@ impl Call {
             feed: Default::default(),
             seen: Default::default(),
             camera: None,
+            share: None,
+            watching: Default::default(),
             focused: None,
             me: ws.me.id,
             client: ws.client.clone(),
@@ -185,6 +190,7 @@ impl Call {
         let feeds = Feeds {
             voices: self.engine.voices.clone(),
             pictures: self.feed.clone(),
+            watching: self.watching.clone(),
             full_video: conv.as_ref().is_some_and(|c| c.video_quality == "full"),
             kbps: conv.map_or(64, |c| c.bitrate).max(8) as u64,
         };
@@ -236,7 +242,18 @@ impl Call {
         c.muted.store(v.muted || v.deafened || held.0 || held.1, std::sync::atomic::Ordering::Relaxed);
         c.deafened.store(v.deafened || held.1, std::sync::atomic::Ordering::Relaxed);
         let joined_at = self.info.state(self.me).is_some();
+        // A stream that ended is no longer watched: its next needs Watch again.
+        let ended: Vec<i64> = self
+            .info
+            .voice_states
+            .iter()
+            .filter(|s| s.self_stream && !info.state(s.user_id).is_some_and(|now| now.self_stream))
+            .map(|s| s.user_id)
+            .collect();
         self.info = info;
+        for user_id in ended {
+            self.watch(user_id, false, cx);
+        }
         if joined_at && after != before {
             sound(if after > before { Sound::Join } else { Sound::Leave }, cx);
         }
@@ -348,6 +365,7 @@ impl Call {
     /// The call is over here: the room closed, the devices let go.
     fn end(&mut self, cx: &mut Context<Self>) {
         self.camera = None;
+        self.share = None;
         if let Some(room) = self.room.take() {
             spawn(async move {
                 let _ = room.close().await;
@@ -397,6 +415,7 @@ pub fn sound(which: Sound, cx: &App) {
 struct Feeds {
     voices: crate::call_audio::Voices,
     pictures: crate::call_video::Pictures,
+    watching: crate::call_stream::Watching,
     full_video: bool,
     kbps: u64,
 }
@@ -410,6 +429,8 @@ async fn run_room(
     tx: UnboundedSender<Update>,
 ) {
     let mut options = RoomOptions::default();
+    // Streams arrive only when watched (call_stream.rs); the rest is asked for below.
+    options.auto_subscribe = false;
     options.encryption = Some(E2eeOptions { encryption_type: EncryptionType::Gcm, key_provider: keys });
     let (room, mut events) = match Room::connect(&url, &token, options).await {
         Ok(found) => found,
@@ -433,6 +454,7 @@ async fn run_room(
         let _ = tx.send(Update::Status(Status::Failed(err.to_string())));
     }
     spawn(send_microphone(source, frames));
+    crate::call_stream::subscribe_all(&room, &feeds.watching);
     let _ = tx.send(Update::Connected(room.clone()));
     while let Some(event) = events.recv().await {
         // A server mute lifted: LiveKit took the microphone away, so it goes back.
@@ -463,17 +485,29 @@ async fn send_microphone(source: NativeAudioSource, mut frames: UnboundedReceive
 fn on_room_event(event: RoomEvent, feeds: &Feeds, tx: &UnboundedSender<Update>) {
     let voices = &feeds.voices;
     match event {
+        RoomEvent::TrackPublished { publication, participant } => {
+            let user_id = user_of(&participant.identity());
+            publication.set_subscribed(crate::call_stream::wanted(publication.source(), user_id, &feeds.watching));
+        }
         RoomEvent::TrackSubscribed { track: RemoteTrack::Video(video), publication, participant } => {
-            if feeds.full_video {
+            let user_id = user_of(&participant.identity());
+            let stream = publication.source() == TrackSource::Screenshare;
+            if feeds.full_video || stream {
                 publication.set_video_quality(livekit::track::VideoQuality::High);
             }
-            crate::call_camera::watch(video, user_of(&participant.identity()), feeds.pictures.clone());
+            let key = if stream { crate::call_stream::stream_key(user_id) } else { user_id };
+            crate::call_camera::watch(video, key, feeds.pictures.clone());
         }
-        RoomEvent::TrackUnsubscribed { track: RemoteTrack::Video(_), participant, .. } => {
-            feeds.pictures.remove(user_of(&participant.identity()));
+        RoomEvent::TrackUnsubscribed { track: RemoteTrack::Video(_), publication, participant } => {
+            let user_id = user_of(&participant.identity());
+            let stream = publication.source() == TrackSource::Screenshare;
+            feeds.pictures.remove(if stream { crate::call_stream::stream_key(user_id) } else { user_id });
         }
-        RoomEvent::TrackSubscribed { track: RemoteTrack::Audio(audio), participant, .. } => {
-            let (uid, voices) = (user_of(&participant.identity()), voices.clone());
+        RoomEvent::TrackSubscribed { track: RemoteTrack::Audio(audio), publication, participant } => {
+            let uid = user_of(&participant.identity());
+            // A stream's sound plays at a volume of its own.
+            let uid = if publication.source() == TrackSource::ScreenshareAudio { -uid } else { uid };
+            let voices = voices.clone();
             spawn(async move {
                 let mut stream = NativeAudioStream::new(audio.rtc_track(), RATE as i32, 1);
                 while let Some(frame) = stream.next().await {
@@ -482,8 +516,11 @@ fn on_room_event(event: RoomEvent, feeds: &Feeds, tx: &UnboundedSender<Update>) 
             });
         }
         RoomEvent::ParticipantDisconnected(p) => {
-            voices.remove(user_of(&p.identity()));
-            feeds.pictures.remove(user_of(&p.identity()));
+            let uid = user_of(&p.identity());
+            voices.remove(uid);
+            voices.remove(-uid);
+            feeds.pictures.remove(uid);
+            feeds.pictures.remove(crate::call_stream::stream_key(uid));
         }
         RoomEvent::ConnectionQualityChanged { quality, participant: Participant::Local(_) } => {
             let _ = tx.send(Update::Quality(quality));
@@ -517,6 +554,8 @@ impl Workspace {
     /// what that changes.
     pub fn on_call_updated(&mut self, conv_id: i64, info: Option<Info>, cx: &mut Context<Self>) {
         let rang = self.ringing(cx).is_some();
+        let before = self.calls.get(&conv_id).cloned();
+        self.tell_who_went_live(before.as_ref(), info.as_ref(), cx);
         match &info {
             Some(found) => self.calls.insert(conv_id, found.clone()),
             None => self.calls.remove(&conv_id),
