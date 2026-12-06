@@ -68,6 +68,7 @@ def _calls_tidy() -> None:
     from . import call_ring, call_state
 
     call_state.reap()
+    call_state.reconcile()
     call_ring.stop_ringing()
 
 

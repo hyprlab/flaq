@@ -9,7 +9,7 @@ from datetime import timedelta
 from flask import Blueprint, current_app, request
 
 from . import events, livekit_api, messaging
-from .models import Call, CallKey, Conversation, Message, VoiceMute, VoiceState, db, utcnow
+from .models import Call, CallKey, Conversation, Message, User, VoiceMute, VoiceState, db, utcnow
 from .models.base import iso
 
 bp = Blueprint("call_state", __name__)
@@ -40,9 +40,11 @@ def mutes(user_ids) -> dict[int, VoiceMute]:
     return {m.user_id: m for m in rows}
 
 
-def state_json(s: VoiceState, mute: VoiceMute | None) -> dict:
+def state_json(s: VoiceState, mute: VoiceMute | None, keys_version: int = 0) -> dict:
+    """keys_version: the identity the person's call key is wrapped for."""
     return {
         "user_id": s.user_id,
+        "keys_version": keys_version,
         "joined_at": iso(s.joined_at),
         "self_mute": s.self_mute,
         "self_deaf": s.self_deaf,
@@ -58,6 +60,8 @@ def state_json(s: VoiceState, mute: VoiceMute | None) -> dict:
 def call_json(call: Call) -> dict:
     states = VoiceState.query.filter_by(call_id=call.id).order_by(VoiceState.joined_at).all()
     found = mutes([s.user_id for s in states])
+    users = [s.user_id for s in states]
+    versions = dict(db.session.query(User.id, User.keys_version).filter(User.id.in_(users))) if users else {}
     return {
         "id": call.id,
         "conversation_id": call.conversation_id,
@@ -66,7 +70,7 @@ def call_json(call: Call) -> dict:
         "ringing": ids(call.ringing),
         "rung_at": iso(call.rung_at),
         "key_gen": call.key_gen,
-        "voice_states": [state_json(s, found.get(s.user_id)) for s in states],
+        "voice_states": [state_json(s, found.get(s.user_id), versions.get(s.user_id, 0)) for s in states],
     }
 
 
@@ -154,6 +158,25 @@ def _finished(room: str) -> None:
     if not VoiceState.query.filter_by(call_id=call.id).count():
         end(call)
     publish(call.conversation_id)
+
+
+def reconcile() -> None:
+    """Lets go of anyone LiveKit no longer has, as after a restart, when its
+    rooms are gone and no webhook said so."""
+    if not current_app.config["CALLS"]:
+        return
+    settled = utcnow() - UNCONFIRMED
+    for call in Call.query.filter(Call.ended_at.is_(None)).all():
+        present = livekit_api.participants(call.conversation_id)
+        if present is None:
+            return  # LiveKit can't be asked: change nothing
+        gone = [
+            s
+            for s in VoiceState.query.filter_by(call_id=call.id, confirmed=True)
+            if identity(s) not in present and s.joined_at < settled
+        ]
+        for state in gone:
+            leave(state, disconnect=False)
 
 
 def reap() -> None:

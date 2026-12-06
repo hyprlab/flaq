@@ -61,6 +61,14 @@ def _room_for(conv: Conversation) -> Call:
     return call
 
 
+@bp.get("/calls")
+@login_required
+def listing():
+    """The calls going on in your conversations, as bootstrap has them: for
+    an app catching up after its socket was away."""
+    return jsonify(calls=call_state.calls_json(current_user.id))
+
+
 @bp.post("/calls/<int:conv_id>/join")
 @login_required
 def join(conv_id):

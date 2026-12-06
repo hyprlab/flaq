@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 16:19+0000\n"
+"POT-Creation-Date: 2026-12-06 17:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -429,19 +429,19 @@ msgstr ""
 msgid "This channel is full."
 msgstr ""
 
-#: server/flaq/calls.py:104
+#: server/flaq/calls.py:112
 msgid "You're not in this call."
 msgstr ""
 
-#: server/flaq/calls.py:135
+#: server/flaq/calls.py:143
 msgid "There is no key for you yet."
 msgstr ""
 
-#: server/flaq/calls.py:150
+#: server/flaq/calls.py:158
 msgid "Someone else changed the call key first."
 msgstr ""
 
-#: server/flaq/calls.py:152
+#: server/flaq/calls.py:160
 msgid "The people in the call changed; make the key again."
 msgstr ""
 

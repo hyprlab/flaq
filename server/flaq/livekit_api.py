@@ -115,21 +115,35 @@ def room_service(method: str, payload: dict) -> dict | None:
     is no error, and a call failing must not undo what was committed."""
     if not current_app.config["CALLS"]:
         return None
+    resp = _post(method, payload)
+    if resp is None or resp.status_code != 200:
+        if resp is not None and resp.status_code != 404:
+            log.warning("LiveKit %s answered %s: %s", method, resp.status_code, resp.text[:200])
+        return None
+    return resp.json()
+
+
+def participants(conv_id: int) -> set[str] | None:
+    """Who LiveKit has in the conversation's room: their identities, none for
+    a room it doesn't have, or None when LiveKit can't be asked."""
+    resp = _post("ListParticipants", {"room": room(conv_id)})
+    if resp is None or resp.status_code not in (200, 404):
+        return None
+    found = resp.json().get("participants", []) if resp.status_code == 200 else []
+    return {str(p.get("identity", "")) for p in found}
+
+
+def _post(method: str, payload: dict):
     key, secret = credentials()
     now = int(time.time())
     grant = {"roomAdmin": True, "roomList": True, "room": payload.get("room", "")}
     token = jwt({"iss": key, "nbf": now - 10, "exp": now + 60, "video": grant}, secret)
     url = f"{current_app.config['LIVEKIT_URL']}/twirp/livekit.RoomService/{method}"
     try:
-        resp = requests.post(url, json=payload, headers={"Authorization": f"Bearer {token}"}, timeout=5)
+        return requests.post(url, json=payload, headers={"Authorization": f"Bearer {token}"}, timeout=5)
     except requests.RequestException as exc:
         log.warning("LiveKit %s failed: %s", method, exc)
         return None
-    if resp.status_code != 200:
-        if resp.status_code != 404:
-            log.warning("LiveKit %s answered %s: %s", method, resp.status_code, resp.text[:200])
-        return None
-    return resp.json()
 
 
 def remove(conv_id: int, identity: str) -> None:

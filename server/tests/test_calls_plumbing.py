@@ -182,3 +182,37 @@ def test_what_the_call_routes_refuse(app, livekit, calls_on):
     assert ada.refused("POST", f"/api/v1/calls/{talk['id']}/ring", {}, 403) == "Join the call first."
     ada.ok("PATCH", f"/api/v1/conversations/{lounge['id']}", {"archived": True})
     assert ada.refused("POST", f"{base}/join", {}, 403) == "This channel is archived."
+
+
+def test_livekit_says_who_is_in_a_room(app, monkeypatch):
+    answers = [Answer(200, {"participants": [{"identity": "1:abc"}]}), Answer(404), Answer(500)]
+    monkeypatch.setattr(requests, "post", lambda url, json, headers, timeout: answers.pop(0))
+    with app.test_request_context():
+        assert livekit_api.participants(3) == {"1:abc"}
+        assert livekit_api.participants(3) == set()
+        assert livekit_api.participants(3) is None
+
+
+def test_people_livekit_no_longer_has_are_let_go(app, livekit, monkeypatch):
+    from datetime import timedelta
+
+    from flaq import call_state
+    from flaq.models import VoiceState, db
+
+    ada, grace = team(app)
+    lounge = voice_channel(ada)
+    kept = join(ada, lounge["id"])["identity"]
+    gone = join(grace, lounge["id"])["identity"]
+    for who in (kept, gone):
+        webhook(app, app.test_client(), participant("participant_joined", who))
+    with app.app_context():
+        for state in VoiceState.query.all():
+            state.joined_at -= timedelta(minutes=2)
+        db.session.commit()
+        monkeypatch.setattr(livekit_api, "participants", lambda conv_id: None)
+        call_state.reconcile()
+        assert VoiceState.query.count() == 2, "LiveKit unreachable: nothing changes"
+        monkeypatch.setattr(livekit_api, "participants", lambda conv_id: {kept})
+        call_state.reconcile()
+    assert people_in(ada, lounge["id"]) == [ada.id]
+    assert [c["conversation_id"] for c in grace.ok("GET", "/api/v1/calls")["calls"]] == [lounge["id"]]

@@ -525,6 +525,7 @@ server never holds (docs/ENCRYPTION.md#calls).
 
 | Route | |
 | --- | --- |
+| `GET /api/v1/calls` | `{calls}`: the calls going on in your conversations, as the bootstrap has them, for catching up after a reconnect |
 | `POST /api/v1/calls/<conv>/join` | `{self_mute, self_deaf}` → `{call, token, identity}`; Connect, and room under the channel's user limit (Move Members goes past it). Leaves any other call first. Connect with a LiveKit SDK to the server's own address with `wss://`, as `wss://<server>`, which relays `/rtc` to LiveKit, and the `token` |
 | `POST /api/v1/calls/<conv>/leave` | Out of the call |
 | `PATCH /api/v1/calls/<conv>/state` | `{self_mute, self_deaf, self_video, self_stream}`: as the others see you |
@@ -535,7 +536,7 @@ server never holds (docs/ENCRYPTION.md#calls).
 | `PATCH /api/v1/voice/<user_id>` | `{mute, deaf}`: server mute or deafen, on or off (Mute Members, Deafen Members), which stays until lifted; `{channel_id}`: move them to that voice channel, or null to disconnect them (Move Members). Each goes in the audit log |
 
 A `call` is `{id, conversation_id, started_by, started_at, ringing, rung_at,
-key_gen, voice_states}`. Each voice state is `{user_id, joined_at, self_mute,
+key_gen, voice_states}`. Each voice state is `{user_id, keys_version, joined_at, self_mute,
 self_deaf, self_video, self_stream, mute, deaf, suppress,
 request_to_speak_at}`; `mute` and `deaf` are the server's. A call in a direct
 or group message rings everyone else in it for a minute (`ringing`, from
