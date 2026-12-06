@@ -18,6 +18,15 @@ def max_bitrate() -> int:
     return int_setting("max_voice_kbps", 384)
 
 
+def stream_limits() -> dict:
+    """Go Live's highest resolution (lines: 720, 1080, 1440 or 2160) and frame
+    rate (15, 30 or 60), admin settings, both the most by default."""
+    return {
+        "stream_height": int_setting("max_stream_height", 2160),
+        "stream_fps": int_setting("max_stream_fps", 60),
+    }
+
+
 def _check(conv: Conversation, mine, data: dict) -> set[str]:
     """Who may change what: Manage Channels for the settings; the status,
     anyone in the call with Set Voice Channel Status, or a manager."""

@@ -46,6 +46,14 @@
         <span class="field-label">{{ _("Highest voice bitrate (kbps)") }}</span>
         <input type="number" id="inst-voice" min="8" max="384" step="1" value="{{ inst_voice }}">
       </label>
+      <label class="field">
+        <span class="field-label">{{ _("Highest stream resolution (lines)") }}</span>
+        <input type="number" id="inst-stream-height" min="720" max="2160" step="360" value="{{ inst_stream_height }}">
+      </label>
+      <label class="field">
+        <span class="field-label">{{ _("Highest stream frame rate") }}</span>
+        <input type="number" id="inst-stream-fps" min="15" max="60" step="15" value="{{ inst_stream_fps }}">
+      </label>
     </div>
     <p class="hint">{{ _("Background work clears statuses whose time is up and removes files that "
       "were uploaded but never sent. 0 turns it off. A change takes effect "

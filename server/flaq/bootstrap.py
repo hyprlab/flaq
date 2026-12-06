@@ -46,6 +46,7 @@ def bootstrap() -> dict:
         "limits": {
             "upload_mb": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),
             "voice_kbps": voice_channels.max_bitrate(),
+            **voice_channels.stream_limits(),
         },
         "server": instance.server_json(),
         "features": {"gifs": gifs.on(), "calls": current_app.config["CALLS"]},

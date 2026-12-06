@@ -197,7 +197,7 @@ screen:
 | `custom_emoji` | `[{"name", "url"}]` |
 | `categories` | `[{"id", "name", "position"}]`: the sidebar's categories, in order |
 | `commands` | The slash commands, for autocomplete |
-| `limits` | `{"upload_mb": 1024, "voice_kbps": 384}`: the largest upload, and the highest bitrate a voice channel may have |
+| `limits` | `{"upload_mb": 1024, "voice_kbps": 384, "stream_height": 2160, "stream_fps": 60}`: the largest upload, the highest bitrate a voice channel may have, and the highest resolution (lines) and frame rate Go Live may send, which the admin sets |
 | `features` | `{"gifs": true}` when the server offers [GIF search](#gifs); `"calls"`, whether it has [calls](#calls) |
 | `calls` | The [calls](#calls) going on in your conversations, each with its people |
 | `stickers` | The server's [stickers](#stickers) |

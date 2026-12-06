@@ -78,6 +78,7 @@ def settings():
         inst_worker=int_setting("worker_minutes", current_app.config["WORKER_MINUTES"]),
         inst_upload=int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),
         inst_voice=voice_channels.max_bitrate(),
+        **{f"inst_{k}": v for k, v in voice_channels.stream_limits().items()},
         server=instance.server_json(),
         mail=mail.settings_json(),
         gifs_on=gifs.on(),

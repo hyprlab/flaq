@@ -80,3 +80,13 @@ def test_a_kick_takes_them_out_of_the_call(app, livekit):
     join(grace, lounge["id"])
     ada.ok("POST", f"/api/v1/users/{grace.id}/kick", {})
     assert people_in(ada, lounge["id"]) == []
+
+
+def test_go_live_limits_are_admin_settings(app, livekit):
+    (ada,) = team(app, 1)
+    limits = ada.ok("GET", "/api/v1/bootstrap")["limits"]
+    assert (limits["stream_height"], limits["stream_fps"]) == (2160, 60)
+    ada.ok("POST", "/admin/instance", {"max_stream_height": 1080, "max_stream_fps": 30})
+    limits = ada.ok("GET", "/api/v1/bootstrap")["limits"]
+    assert (limits["stream_height"], limits["stream_fps"]) == (1080, 30)
+    assert "frame rate" in ada.refused("POST", "/admin/instance", {"max_stream_fps": 120})

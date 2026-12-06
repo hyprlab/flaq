@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 18:42+0000\n"
+"POT-Creation-Date: 2026-12-06 19:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -89,42 +89,50 @@ msgstr ""
 msgid "The highest voice bitrate"
 msgstr ""
 
-#: server/flaq/admin.py:115
-msgid "Give a handle such as @ana@chat.example.org."
+#: server/flaq/admin.py:38
+msgid "The highest stream resolution"
+msgstr ""
+
+#: server/flaq/admin.py:39
+msgid "The highest stream frame rate"
 msgstr ""
 
 #: server/flaq/admin.py:117
+msgid "Give a handle such as @ana@chat.example.org."
+msgstr ""
+
+#: server/flaq/admin.py:119
 #, python-format
 msgid "@%(name)s@%(home)s is already here."
 msgstr ""
 
-#: server/flaq/admin.py:141
+#: server/flaq/admin.py:143
 msgid "The server's owner changes their password in their own account settings."
 msgstr ""
 
-#: server/flaq/admin.py:143
+#: server/flaq/admin.py:145
 #, python-format
 msgid "Only their home, %(home)s, can reset their password."
 msgstr ""
 
-#: server/flaq/admin.py:156
+#: server/flaq/admin.py:158
 msgid "Choose which homes to take accounts from."
 msgstr ""
 
-#: server/flaq/admin.py:162
+#: server/flaq/admin.py:164
 #, python-format
 msgid "%(home)s is not a host name, such as chat.example.org."
 msgstr ""
 
-#: server/flaq/admin.py:176 server/flaq/roles.py:213
+#: server/flaq/admin.py:178 server/flaq/roles.py:213
 msgid "You cannot change your own admin status."
 msgstr ""
 
-#: server/flaq/admin.py:189
+#: server/flaq/admin.py:191
 msgid "You cannot deactivate your own account."
 msgstr ""
 
-#: server/flaq/admin.py:190
+#: server/flaq/admin.py:192
 msgid "The server's owner can't be deactivated."
 msgstr ""
 
@@ -148,7 +156,7 @@ msgstr ""
 msgid "Flaq Connect"
 msgstr ""
 
-#: server/flaq/admin_pages.py:32 server/flaq/templates/admin/settings.html:85
+#: server/flaq/admin_pages.py:32 server/flaq/templates/admin/settings.html:93
 msgid "Security"
 msgstr ""
 
@@ -1695,27 +1703,27 @@ msgstr ""
 msgid "%(setting)s must be a number."
 msgstr ""
 
-#: server/flaq/voice_channels.py:27
+#: server/flaq/voice_channels.py:36
 msgid "Only voice and stage channels have these settings."
 msgstr ""
 
-#: server/flaq/voice_channels.py:34
+#: server/flaq/voice_channels.py:43
 msgid "Join the channel to set its status."
 msgstr ""
 
-#: server/flaq/voice_channels.py:36 server/flaq/voice_moderation.py:19
+#: server/flaq/voice_channels.py:45 server/flaq/voice_moderation.py:19
 msgid "You don't have permission to do that."
 msgstr ""
 
-#: server/flaq/voice_channels.py:44
+#: server/flaq/voice_channels.py:53
 msgid "The bitrate"
 msgstr ""
 
-#: server/flaq/voice_channels.py:46
+#: server/flaq/voice_channels.py:55
 msgid "The user limit"
 msgstr ""
 
-#: server/flaq/voice_channels.py:49
+#: server/flaq/voice_channels.py:58
 msgid "Choose a video quality from the list."
 msgstr ""
 
@@ -2082,7 +2090,7 @@ msgstr ""
 msgid "Create link"
 msgstr ""
 
-#: server/flaq/static/js/admin-invites.js:100 server/flaq/static/js/admin.js:75
+#: server/flaq/static/js/admin-invites.js:100 server/flaq/static/js/admin.js:77
 #: server/flaq/templates/admin/people.html:29 server/flaq/templates/admin/people.html:57
 msgid "Creating…"
 msgstr ""
@@ -2205,7 +2213,7 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
-#: server/flaq/templates/admin/security.html:43 server/flaq/templates/admin/settings.html:68
+#: server/flaq/templates/admin/security.html:43 server/flaq/templates/admin/settings.html:76
 msgid "Turn off"
 msgstr ""
 
@@ -2300,16 +2308,24 @@ msgid "Highest voice bitrate (kbps)"
 msgstr ""
 
 #: server/flaq/templates/admin/settings.html:50
+msgid "Highest stream resolution (lines)"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:54
+msgid "Highest stream frame rate"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:58
 msgid ""
 "Background work clears statuses whose time is up and removes files that were uploaded but never "
 "sent. 0 turns it off. A change takes effect after the current wait."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:53
+#: server/flaq/templates/admin/settings.html:61
 msgid "GIFs"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:55
+#: server/flaq/templates/admin/settings.html:63
 #, python-format
 msgid ""
 "With an API key from %(klipy)s, the apps get a GIF picker. Searches and the pictures shown go "
@@ -2317,64 +2333,64 @@ msgid ""
 " A GIF sent is encrypted like any picture."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:60
+#: server/flaq/templates/admin/settings.html:68
 msgid "KLIPY API key"
 msgstr ""
 
-#: server/flaq/static/js/admin-gifs.js:19 server/flaq/templates/admin/settings.html:62
+#: server/flaq/static/js/admin-gifs.js:19 server/flaq/templates/admin/settings.html:70
 msgid "Saved. Enter a new one to replace it."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:66 server/flaq/templates/admin/settings.html:112
+#: server/flaq/templates/admin/settings.html:74 server/flaq/templates/admin/settings.html:120
 msgid "Save"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:71 server/flaq/templates/auth/login.html:6
+#: server/flaq/templates/admin/settings.html:79 server/flaq/templates/auth/login.html:6
 #: server/flaq/templates/setup.html:41
 msgid "Email"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:72
+#: server/flaq/templates/admin/settings.html:80
 msgid ""
 "With a mail server set, people who forget their password can ask the app for a link that sets a "
 "new one. Without one, an admin sets it on the People page."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:77
+#: server/flaq/templates/admin/settings.html:85
 msgid "Mail server"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:81
+#: server/flaq/templates/admin/settings.html:89
 msgid "Port"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:87
+#: server/flaq/templates/admin/settings.html:95
 msgid "None, for a mail server on this machine"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:93
+#: server/flaq/templates/admin/settings.html:101
 msgid "Username"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:97 server/flaq/templates/auth/login.html:12
+#: server/flaq/templates/admin/settings.html:105 server/flaq/templates/auth/login.html:12
 #: server/flaq/templates/setup.html:45
 msgid "Password"
 msgstr ""
 
-#: server/flaq/static/js/admin-mail.js:13 server/flaq/templates/admin/settings.html:99
+#: server/flaq/static/js/admin-mail.js:13 server/flaq/templates/admin/settings.html:107
 msgid "Saved. Leave it empty to keep it."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:102
+#: server/flaq/templates/admin/settings.html:110
 msgid "Sender"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:108
+#: server/flaq/templates/admin/settings.html:116
 #, python-format
 msgid "Links in email open %(address)s, the address this page was saved from."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:116
+#: server/flaq/templates/admin/settings.html:124
 msgid "Send me a test message"
 msgstr ""
 
@@ -2885,7 +2901,15 @@ msgstr ""
 msgid "Highest voice bitrate saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:79
+#: server/flaq/static/js/admin.js:36
+msgid "Highest stream resolution saved"
+msgstr ""
+
+#: server/flaq/static/js/admin.js:37
+msgid "Highest stream frame rate saved"
+msgstr ""
+
+#: server/flaq/static/js/admin.js:81
 #, python-format
 msgid "Account created for %(email)s"
 msgstr ""
