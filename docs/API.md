@@ -528,7 +528,7 @@ server never holds (docs/ENCRYPTION.md#calls).
 | `GET /api/v1/calls` | `{calls}`: the calls going on in your conversations, as the bootstrap has them, for catching up after a reconnect |
 | `POST /api/v1/calls/<conv>/join` | `{self_mute, self_deaf}` → `{call, token, identity}`; Connect, and room under the channel's user limit (Move Members goes past it). Leaves any other call first. Connect with a LiveKit SDK to the server's own address with `wss://`, as `wss://<server>`, which relays `/rtc` to LiveKit, and the `token` |
 | `POST /api/v1/calls/<conv>/leave` | Out of the call |
-| `PATCH /api/v1/calls/<conv>/state` | `{self_mute, self_deaf, self_video, self_stream}`: as the others see you |
+| `PATCH /api/v1/calls/<conv>/state` | `{self_mute, self_deaf, self_video, self_stream}`: as the others see you; at most 25 cameras are on in one call (403 past that) |
 | `POST /api/v1/calls/<conv>/keys` | `{gen, keys: {user id: envelope}}`: a new call key for exactly the people in the call, `gen` one past the call's `key_gen`; 409 when someone else made it first or the people changed |
 | `GET /api/v1/calls/<conv>/key` | `{call_id, gen, envelope}`: the current key, wrapped for you |
 | `POST /api/v1/calls/<conv>/ring` | `{user_ids}` (direct and group messages, from someone in the call): ring them again, or everyone not in it |

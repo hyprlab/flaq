@@ -137,3 +137,18 @@ def test_a_full_channel_turns_people_away(app, livekit):
     join(grace, lounge["id"])
     assert alan.refused("POST", f"/api/v1/calls/{lounge['id']}/join", {}, 403) == "This channel is full."
     join(ada, lounge["id"])  # Move Members goes past the limit, as on Discord
+
+
+def test_at_most_twenty_five_cameras_are_on(app, livekit, monkeypatch):
+    from flaq import calls
+
+    monkeypatch.setattr(calls, "MOST_CAMERAS", 1)
+    ada, grace = team(app)
+    lounge = voice_channel(ada)
+    join(ada, lounge["id"])
+    join(grace, lounge["id"])
+    ada.ok("PATCH", f"/api/v1/calls/{lounge['id']}/state", {"self_video": True})
+    assert "1 cameras" in grace.refused(
+        "PATCH", f"/api/v1/calls/{lounge['id']}/state", {"self_video": True}, 403
+    )
+    ada.ok("PATCH", f"/api/v1/calls/{lounge['id']}/state", {"self_video": True})  # already on: fine

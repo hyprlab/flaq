@@ -19,6 +19,8 @@ from .validation import json_body, refuse
 bp = Blueprint("calls", __name__, url_prefix="/api/v1")
 
 SELF = ("self_mute", "self_deaf", "self_video", "self_stream")
+# Cameras on at once in one call, as Discord allows.
+MOST_CAMERAS = 25
 
 
 def _callable(conv_id: int) -> Conversation:
@@ -125,6 +127,13 @@ def leave(conv_id):
 def update_state(conv_id):
     """Your own mute, deafen, camera and stream, as the others see them."""
     state, data = _mine(conv_id), json_body()
+    if data.get("self_video") and not state.self_video:
+        on = VoiceState.query.filter_by(call_id=state.call_id, self_video=True).count()
+        if on >= MOST_CAMERAS:
+            refuse(
+                _("%(n)s cameras are on in this call already, the most there can be.") % {"n": MOST_CAMERAS},
+                403,
+            )
     for field in SELF:
         if field in data:
             setattr(state, field, bool(data[field]))

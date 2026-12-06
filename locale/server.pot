@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 17:39+0000\n"
+"POT-Creation-Date: 2026-12-06 18:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -409,39 +409,44 @@ msgstr ""
 msgid "Join the call first."
 msgstr ""
 
-#: server/flaq/calls.py:27
+#: server/flaq/calls.py:29
 msgid "Calls are turned off on this server."
 msgstr ""
 
-#: server/flaq/calls.py:30
+#: server/flaq/calls.py:32
 msgid "This is not a voice channel."
 msgstr ""
 
-#: server/flaq/calls.py:32 server/flaq/conversations.py:133 server/flaq/conversations.py:156
+#: server/flaq/calls.py:34 server/flaq/conversations.py:133 server/flaq/conversations.py:156
 msgid "This channel is archived."
 msgstr ""
 
-#: server/flaq/calls.py:34
+#: server/flaq/calls.py:36
 msgid "You don't have permission to join this channel."
 msgstr ""
 
-#: server/flaq/calls.py:55
+#: server/flaq/calls.py:57
 msgid "This channel is full."
 msgstr ""
 
-#: server/flaq/calls.py:112
+#: server/flaq/calls.py:114
 msgid "You're not in this call."
 msgstr ""
 
-#: server/flaq/calls.py:143
+#: server/flaq/calls.py:134
+#, python-format
+msgid "%(n)s cameras are on in this call already, the most there can be."
+msgstr ""
+
+#: server/flaq/calls.py:152
 msgid "There is no key for you yet."
 msgstr ""
 
-#: server/flaq/calls.py:158
+#: server/flaq/calls.py:167
 msgid "Someone else changed the call key first."
 msgstr ""
 
-#: server/flaq/calls.py:160
+#: server/flaq/calls.py:169
 msgid "The people in the call changed; make the key again."
 msgstr ""
 
