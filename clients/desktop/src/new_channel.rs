@@ -1,5 +1,5 @@
 //! A new channel, as Discord asks for one: what kind (text, announcement,
-//! forum or media), its name, what it's for, and whether only the people
+//! forum, media or voice), its name, what it's for, and whether only the people
 //! added can find it; in the category whose plus opened it. It opens once
 //! made.
 
@@ -16,7 +16,7 @@ use crate::zoom::px;
 
 /// The kinds a channel can be: the server's name, the icon, what it's
 /// called and what it is for (marked with tr_noop!).
-const TYPES: [(&str, &str, &str, &str); 4] = [
+const TYPES: [(&str, &str, &str, &str); 5] = [
     ("text", "hash", tr_noop!("Text"), tr_noop!("Messages, pictures and files, and threads")),
     (
         "announcement",
@@ -26,6 +26,7 @@ const TYPES: [(&str, &str, &str, &str); 4] = [
     ),
     ("forum", "forum", tr_noop!("Forum"), tr_noop!("Every message starts a post with a title, its replies under it")),
     ("media", "image", tr_noop!("Media"), tr_noop!("A forum of pictures and videos, shown as a grid")),
+    ("voice", "volume", tr_noop!("Voice"), tr_noop!("Hang out together with voice, with a chat beside it")),
 ];
 
 pub struct NewChannel {

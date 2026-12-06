@@ -1,0 +1,356 @@
+//! App settings > Voice & Video, as Discord lays it out: the microphone and
+//! speakers and their volumes, a microphone test you hear yourself in,
+//! voice activity or push to talk with its sensitivity, WebRTC's echo
+//! cancellation, noise suppression and automatic gain, and the call sounds.
+
+use std::sync::atomic::Ordering;
+use std::time::Duration;
+
+use flaq_core::vault::Voice;
+use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
+use gpui_kit::prelude::*;
+use gpui_kit::{App, Context, Div, Entity, FontWeight, Render, Subscription, Task, Window, div};
+
+use crate::call_audio::{Engine, SELF_TEST};
+use crate::palette::{Palette, palette};
+use crate::settings_frame::hint;
+use crate::ui::{chip, clickable, icon, label, switch};
+use crate::zoom::px;
+
+#[derive(Clone, Copy, PartialEq)]
+enum Slide {
+    Input,
+    Output,
+    Sensitivity,
+    Release,
+}
+
+pub struct VoiceSettings {
+    sliders: Vec<(Slide, Entity<SliderState>)>,
+    /// The device lists, and which is open for choosing.
+    inputs: Vec<String>,
+    outputs: Vec<String>,
+    choosing: Option<bool>,
+    /// The microphone test, while it runs.
+    test: Option<Engine>,
+    _subs: Vec<Subscription>,
+    _meter: Option<Task<()>>,
+}
+
+fn voice(cx: &App) -> Voice {
+    crate::prefs::prefs(cx).voice.clone()
+}
+
+/// Changes App settings' voice settings, keeps them, and gives them to the
+/// call going on.
+pub fn change_voice(change: impl FnOnce(&mut Voice) + 'static, cx: &mut App) {
+    cx.defer(move |cx| {
+        let Some(app) = crate::links::app(cx) else { return };
+        app.update(cx, |app, cx| app.change_prefs(|p| change(&mut p.voice), cx));
+        let v = voice(cx);
+        if let Some(call) = crate::call::current(cx) {
+            call.read(cx).engine.controls.apply(&v);
+        }
+    });
+}
+
+impl VoiceSettings {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        let v = voice(cx);
+        let made = [
+            (Slide::Input, 0., 200., v.input_volume * 100.),
+            (Slide::Output, 0., 200., v.output_volume * 100.),
+            (Slide::Sensitivity, -100., 0., v.sensitivity_db),
+            (Slide::Release, 0., 2000., v.release_ms as f32),
+        ];
+        let mut subs = Vec::new();
+        let sliders = made
+            .into_iter()
+            .map(|(which, min, max, value)| {
+                let state = cx.new(|_| SliderState::new().min(min).max(max).step(1.).default_value(value));
+                subs.push(cx.subscribe(&state, move |this, _, ev: &SliderEvent, cx| this.slid(which, ev, cx)));
+                (which, state)
+            })
+            .collect();
+        Self {
+            sliders,
+            inputs: crate::call_audio::device_names(true),
+            outputs: crate::call_audio::device_names(false),
+            choosing: None,
+            test: None,
+            _subs: subs,
+            _meter: None,
+        }
+    }
+
+    fn slider(&self, which: Slide) -> Entity<SliderState> {
+        self.sliders.iter().find(|(w, _)| *w == which).map(|(_, s)| s.clone()).expect("every slider is made")
+    }
+
+    fn slid(&mut self, which: Slide, ev: &SliderEvent, cx: &mut Context<Self>) {
+        let SliderEvent::Release(value) = ev else { return };
+        let value = value.start();
+        change_voice(
+            move |v| match which {
+                Slide::Input => v.input_volume = value / 100.,
+                Slide::Output => v.output_volume = value / 100.,
+                Slide::Sensitivity => v.sensitivity_db = value,
+                Slide::Release => v.release_ms = value as u32,
+            },
+            cx,
+        );
+        if let Some(test) = &self.test {
+            let mut now = voice(cx);
+            match which {
+                Slide::Input => now.input_volume = value / 100.,
+                Slide::Output => now.output_volume = value / 100.,
+                Slide::Sensitivity => now.sensitivity_db = value,
+                Slide::Release => now.release_ms = value as u32,
+            }
+            test.controls.apply(&now);
+        }
+    }
+
+    /// "Let's Check": hear yourself, and see the meter move.
+    fn toggle_test(&mut self, cx: &mut Context<Self>) {
+        if self.test.take().is_some() {
+            self._meter = None;
+            cx.notify();
+            return;
+        }
+        let (sink, _) = tokio::sync::mpsc::unbounded_channel();
+        let mut v = voice(cx);
+        (v.muted, v.deafened) = (false, false);
+        let engine = Engine::start(&v, sink);
+        engine.controls.loopback.store(true, Ordering::Relaxed);
+        engine.voices.set_volume(SELF_TEST, 1.);
+        self.test = Some(engine);
+        self._meter = Some(cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(Duration::from_millis(60)).await;
+                if this.update(cx, |_, cx| cx.notify()).is_err() {
+                    break;
+                }
+            }
+        }));
+        cx.notify();
+    }
+
+    fn device(&self, p: &Palette, input: bool, now: &str, cx: &mut Context<Self>) -> Div {
+        let shown = if now.is_empty() { tr!("Default") } else { now.to_owned() };
+        let open = self.choosing == Some(input);
+        let head = clickable(div().id(if input { "input-device" } else { "output-device" }), p.hover)
+            .flex()
+            .items_center()
+            .justify_between()
+            .px(px(12.))
+            .py(px(9.))
+            .rounded(px(10.))
+            .border_1()
+            .border_color(p.line_strong)
+            .bg(p.field)
+            .text_size(px(14.))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.choosing = if this.choosing == Some(input) { None } else { Some(input) };
+                cx.notify();
+            }))
+            .child(div().truncate().child(shown))
+            .child(icon(if open { "chevron-up" } else { "chevron-down" }, 14., p.muted));
+        let names = if input { &self.inputs } else { &self.outputs };
+        let rows = std::iter::once(String::new()).chain(names.iter().cloned()).map(|name| {
+            let chosen = name == now;
+            let text = if name.is_empty() { tr!("Default") } else { name.clone() };
+            let key = gpui_kit::SharedString::from(format!("dev-{input}-{name}"));
+            clickable(div().id(key), p.hover)
+                .px(px(12.))
+                .py(px(7.))
+                .rounded(px(8.))
+                .text_size(px(13.5))
+                .when(chosen, |d| d.bg(p.selected).font_weight(FontWeight::SEMIBOLD))
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let name = name.clone();
+                    change_voice(move |v| if input { v.input_device = name } else { v.output_device = name }, cx);
+                    this.choosing = None;
+                    this.restart_test(cx);
+                    cx.notify();
+                }))
+                .child(text)
+        });
+        let list = open.then(|| {
+            div().mt(px(4.)).p(px(4.)).rounded(px(10.)).border_1().border_color(p.line).bg(p.surface).children(rows)
+        });
+        div().flex().flex_col().flex_1().min_w_0().child(head).children(list)
+    }
+
+    fn restart_test(&mut self, cx: &mut Context<Self>) {
+        if self.test.is_some() {
+            self.test = None;
+            self.toggle_test(cx);
+        }
+    }
+
+    /// The level meter: the microphone's level, and where the sensitivity cuts.
+    fn meter(&self, p: &Palette, v: &Voice) -> Div {
+        let level = self.test.as_ref().map_or(-100., |t| t.controls.level_db());
+        let open = self.test.as_ref().is_some_and(|t| t.controls.open.load(Ordering::Relaxed));
+        let share = |db: f32| ((db + 100.) / 100.).clamp(0., 1.);
+        div()
+            .relative()
+            .h(px(8.))
+            .rounded_full()
+            .bg(p.line)
+            .overflow_hidden()
+            .child(div().absolute().left_0().top_0().bottom_0().w(gpui_kit::relative(share(level))).bg(if open {
+                p.online
+            } else {
+                p.idle
+            }))
+            .when(!v.auto_sensitivity && !v.push_to_talk, |d| {
+                d.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .bottom_0()
+                        .w(px(2.))
+                        .left(gpui_kit::relative(share(v.sensitivity_db)))
+                        .bg(p.ink),
+                )
+            })
+    }
+
+    fn mode(&self, p: &Palette, v: &Voice, cx: &mut Context<Self>) -> Div {
+        let choice = |id: &'static str, text: String, ptt: bool, cx: &mut Context<Self>| {
+            chip(p, id, v.push_to_talk == ptt, text)
+                .on_click(cx.listener(move |_, _, _, cx| change_voice(move |v| v.push_to_talk = ptt, cx)))
+        };
+        div().flex().gap(px(6.)).child(choice("mode-vad", tr!("Voice Activity"), false, cx)).child(choice(
+            "mode-ptt",
+            tr!("Push to Talk"),
+            true,
+            cx,
+        ))
+    }
+
+    fn toggles(&self, p: &Palette, v: &Voice) -> Div {
+        let row = |id: &'static str, text: String, on: bool, flip: fn(&mut Voice)| {
+            switch(p, id, text, on, move |_, _, cx| change_voice(flip, cx))
+        };
+        div()
+            .flex()
+            .flex_col()
+            .child(row("echo", tr!("Echo Cancellation"), v.echo_cancellation, |v| {
+                v.echo_cancellation = !v.echo_cancellation
+            }))
+            .child(row("noise", tr!("Noise Suppression"), v.noise_suppression, |v| {
+                v.noise_suppression = !v.noise_suppression
+            }))
+            .child(row("gain", tr!("Automatic Gain Control"), v.auto_gain, |v| v.auto_gain = !v.auto_gain))
+            .child(row("call-sounds", tr!("Join, leave, mute and deafen sounds"), !v.call_sounds_off, |v| {
+                v.call_sounds_off = !v.call_sounds_off
+            }))
+    }
+}
+
+impl Render for VoiceSettings {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let p = palette(cx);
+        let v = voice(cx);
+        let slider = |which| Slider::new(&self.slider(which));
+        let testing = self.test.is_some();
+        let test = clickable(div().id("mic-test"), p.hover)
+            .px(px(14.))
+            .py(px(8.))
+            .rounded(px(10.))
+            .bg(if testing { p.selected } else { p.accent_fill })
+            .text_color(if testing { p.ink } else { p.accent_ink })
+            .text_size(px(14.))
+            .font_weight(FontWeight::SEMIBOLD)
+            .on_click(cx.listener(|this, _, _, cx| this.toggle_test(cx)))
+            .child(if testing { tr!("Stop Testing") } else { tr!("Let's Check") });
+        let auto = switch(
+            &p,
+            "auto-sensitivity",
+            tr!("Automatically determine input sensitivity"),
+            v.auto_sensitivity,
+            |_, _, cx| change_voice(|v| v.auto_sensitivity = !v.auto_sensitivity, cx),
+        );
+        let devices = div()
+            .flex()
+            .gap(px(16.))
+            .child(
+                div().flex().flex_col().flex_1().gap(px(6.)).child(label(&p, tr!("Input Device"))).child(self.device(
+                    &p,
+                    true,
+                    &v.input_device,
+                    cx,
+                )),
+            )
+            .child(
+                div().flex().flex_col().flex_1().gap(px(6.)).child(label(&p, tr!("Output Device"))).child(self.device(
+                    &p,
+                    false,
+                    &v.output_device,
+                    cx,
+                )),
+            );
+        let volumes = div()
+            .flex()
+            .gap(px(16.))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .gap(px(8.))
+                    .child(label(&p, tr!("Input Volume")))
+                    .child(slider(Slide::Input)),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .gap(px(8.))
+                    .child(label(&p, tr!("Output Volume")))
+                    .child(slider(Slide::Output)),
+            );
+        let sensitivity = if v.push_to_talk {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .child(label(&p, tr!("Push to Talk Release Delay")))
+                .child(slider(Slide::Release))
+                .child(hint(
+                    &p,
+                    tr!("{ms} ms after you let go of the key. Set the key in Keybinds.", ms = v.release_ms),
+                ))
+                .child(hint(&p, tr!("Push to talk works while Flaq is in front.")))
+        } else {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .child(label(&p, tr!("Input Sensitivity")))
+                .child(auto)
+                .when(!v.auto_sensitivity, |d| d.child(slider(Slide::Sensitivity)))
+        };
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(14.))
+            .child(devices)
+            .child(volumes)
+            .child(label(&p, tr!("Mic Test")))
+            .child(hint(
+                &p,
+                tr!("Having mic issues? Start a test and say something fun. We'll play your voice back to you."),
+            ))
+            .child(div().flex().items_center().gap(px(14.)).child(test).child(div().flex_1().child(self.meter(&p, &v))))
+            .child(label(&p, tr!("Input Mode")))
+            .child(self.mode(&p, &v, cx))
+            .child(sensitivity)
+            .child(label(&p, tr!("Voice Processing")))
+            .child(self.toggles(&p, &v))
+    }
+}

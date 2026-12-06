@@ -1,5 +1,7 @@
 //! Flaq's own sounds, made here rather than recorded: a soft two-note
-//! chime for a message and a brighter three-note one for a mention. Each is
+//! chime for a message and a brighter three-note one for a mention; in a
+//! call, rising notes for someone joining and falling ones for leaving,
+//! short blips for mute and deafen, and the ring of a call coming in. Each is
 //! written once as a WAV file in the cache and played by the system: on
 //! Linux by PipeWire's or PulseAudio's player, on Windows by PlaySound, so
 //! no audio library is bundled and both sound alike.
@@ -13,6 +15,13 @@ const RATE: u32 = 44_100;
 pub enum Sound {
     Message,
     Mention,
+    Join,
+    Leave,
+    Mute,
+    Unmute,
+    Deafen,
+    Undeafen,
+    Ring,
 }
 
 impl Sound {
@@ -21,6 +30,13 @@ impl Sound {
         match self {
             Sound::Message => &[(880.0, 0.0), (1318.5, 0.09)],
             Sound::Mention => &[(987.8, 0.0), (1318.5, 0.08), (1760.0, 0.16)],
+            Sound::Join => &[(587.3, 0.0), (880.0, 0.1)],
+            Sound::Leave => &[(880.0, 0.0), (587.3, 0.1)],
+            Sound::Mute => &[(698.5, 0.0), (523.3, 0.06)],
+            Sound::Unmute => &[(523.3, 0.0), (698.5, 0.06)],
+            Sound::Deafen => &[(523.3, 0.0), (392.0, 0.07), (329.6, 0.14)],
+            Sound::Undeafen => &[(329.6, 0.0), (392.0, 0.07), (523.3, 0.14)],
+            Sound::Ring => &[(659.3, 0.0), (830.6, 0.14), (987.8, 0.28), (1318.5, 0.42), (987.8, 0.7), (1318.5, 0.84)],
         }
     }
 
@@ -28,13 +44,25 @@ impl Sound {
         match self {
             Sound::Message => "message",
             Sound::Mention => "mention",
+            Sound::Join => "join",
+            Sound::Leave => "leave",
+            Sound::Mute => "mute",
+            Sound::Unmute => "unmute",
+            Sound::Deafen => "deafen",
+            Sound::Undeafen => "undeafen",
+            Sound::Ring => "ring",
         }
+    }
+
+    /// How long it rings out, in seconds.
+    fn length(self) -> f32 {
+        if matches!(self, Sound::Ring) { 1.4 } else { 0.6 }
     }
 }
 
 /// The sound as 16-bit mono WAV.
 fn wav(sound: Sound) -> Vec<u8> {
-    let length = 0.6;
+    let length = sound.length();
     let count = (RATE as f32 * length) as usize;
     let mut samples = vec![0f32; count];
     for (freq, start) in sound.notes() {

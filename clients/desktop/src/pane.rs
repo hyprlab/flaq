@@ -31,7 +31,7 @@ impl Workspace {
         let glyph = conv.filter(|c| c.is_channel()).map(|c| icon(crate::categories::channel_icon(c), 19., p.muted));
         let topic = conv.and_then(|c| c.topic.clone()).filter(|t| !t.trim().is_empty());
         let listing = self.member_list;
-        let members = conv.filter(|c| c.kind != "dm").map(|_| {
+        let members = conv.filter(|c| c.kind != "dm" && !c.is_call_channel()).map(|_| {
             clickable(iconbtn(&p, "members", "people", 20.), p.hover)
                 .when(listing, |d| d.bg(p.selected))
                 .tooltip(move |window, cx| {
@@ -92,6 +92,7 @@ impl Workspace {
                             .child(div().min_w_0().truncate().text_size(px(13.5)).text_color(p.muted).child(t))
                     })),
             )
+            .children(self.call_button(&p, conv, cx))
             .children(members)
             .children(security)
             .children(conv.filter(|c| c.is_channel()).map(|_| {
@@ -177,17 +178,38 @@ impl Workspace {
                 this.composer.update(cx, |c, cx| paths.into_iter().for_each(|path| c.attach(path, cx)));
             }))
             .child(self.topbar(corner, cx))
-            .child(
+            .children(self.active.and_then(|id| self.render_call_strip_for(id, cx)))
+            .child(self.pane_main(&p, corner, messages, forum.is_some(), side, cx))
+            .into_any_element()
+    }
+
+    /// Under the bar: the messages and the member list, or a voice
+    /// channel's call with its chat beside it when shown.
+    fn pane_main(
+        &self,
+        p: &Palette,
+        corner: Pixels,
+        messages: gpui_kit::AnyElement,
+        forum: bool,
+        side: Option<Div>,
+        cx: &mut Context<Self>,
+    ) -> Div {
+        let main = div().flex().flex_1().min_h_0().rounded_br(corner).overflow_hidden();
+        let voice = self.active.filter(|id| self.convs.get(id).is_some_and(|c| c.is_call_channel()));
+        let Some(conv_id) = voice else {
+            return main.child(self.pane_body(p, messages, forum, cx)).children(side);
+        };
+        main.child(self.render_voice_stage(conv_id, cx)).when(self.voice_chat, |d| {
+            d.child(
                 div()
                     .flex()
-                    .flex_1()
-                    .min_h_0()
-                    .rounded_br(corner)
-                    .overflow_hidden()
-                    .child(self.pane_body(&p, messages, forum.is_some(), cx))
-                    .children(side),
+                    .flex_none()
+                    .w(px(400.))
+                    .border_l_1()
+                    .border_color(p.line)
+                    .child(self.pane_body(p, messages, false, cx)),
             )
-            .into_any_element()
+        })
     }
 
     fn pane_body(&self, p: &Palette, messages: gpui_kit::AnyElement, forum: bool, cx: &mut Context<Self>) -> Div {
@@ -284,9 +306,11 @@ impl Render for Workspace {
             .flex()
             .size_full()
             .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
+            .capture_key_up(cx.listener(|this, ev: &gpui_kit::KeyUpEvent, _, cx| this.on_key_up(ev, cx)))
             .child(self.render_sidebar(cx))
             .child(self.render_pane(corner, side, cx))
             .children(if self.view.is_none() { self.render_thread(corner, cx) } else { None })
+            .children(self.render_ring(cx))
             .children(self.render_popover(window, cx))
             .children(self.render_viewer(window, cx))
             .children(self.overlay.as_ref().map(|(view, _)| view.clone()))

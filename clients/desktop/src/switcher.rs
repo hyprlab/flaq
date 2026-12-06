@@ -284,10 +284,21 @@ impl Workspace {
             }
             Some("search") => self.show_view(crate::views::View::Search, window, cx),
             Some("member_list") => self.toggle_member_list(cx),
+            Some("toggle_mute") => crate::call_panel::toggle_mute(cx),
+            Some("toggle_deafen") => crate::call_panel::toggle_deafen(cx),
+            Some("push_to_talk") => crate::call_panel::push_to_talk(true, cx),
             _ => {}
         }
         if handled {
             cx.stop_propagation();
+        }
+    }
+
+    /// Letting go of the push-to-talk key closes the microphone.
+    pub fn on_key_up(&mut self, ev: &gpui_kit::KeyUpEvent, cx: &mut Context<Self>) {
+        let ptt = crate::keybinds::key_of(&crate::prefs::prefs(cx).keys, "push_to_talk").to_owned();
+        if ptt.rsplit('-').next() == Some(ev.keystroke.key.as_str()) {
+            crate::call_panel::push_to_talk(false, cx);
         }
     }
 }

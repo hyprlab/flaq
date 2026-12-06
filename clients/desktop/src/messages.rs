@@ -102,7 +102,7 @@ fn system_line(ws: &Workspace, row: &Row, p: &Palette) -> Div {
     let name = row.m.user_id.and_then(|id| ws.user(id)).map_or_else(|| tr!("Someone"), |u| u.display_name.clone());
     let when = time::parse(&row.m.created_at).map(|t| time::clock(&t)).unwrap_or_default();
     let channel = ws.convs.get(&row.m.conversation_id).is_some_and(|c| c.is_channel());
-    let (before, after) = system_line::sentence(&row.m, channel);
+    let (before, after) = system_line::sentence(&row.m, channel, ws.me.id);
     div()
         .flex()
         .items_baseline()

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 10:32+0000\n"
+"POT-Creation-Date: 2026-12-06 17:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,24 +16,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: clients/desktop/src/app.rs:190
+#: clients/desktop/src/app.rs:193
 #, python-brace-format
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:312
+#: clients/desktop/src/app.rs:315
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:397
+#: clients/desktop/src/app.rs:400
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:400 clients/desktop/src/update_ui.rs:103
+#: clients/desktop/src/app.rs:403 clients/desktop/src/update_ui.rs:103
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:403
+#: clients/desktop/src/app.rs:406
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
@@ -42,7 +42,7 @@ msgstr ""
 #: clients/desktop/src/settings_integrations.rs:100 clients/desktop/src/settings_integrations.rs:104
 #: clients/desktop/src/settings_onboarding.rs:101 clients/desktop/src/settings_pictures.rs:189
 #: clients/desktop/src/settings_profile.rs:29 clients/desktop/src/settings_profile.rs:35
-#: clients/desktop/src/settings_roles.rs:351 clients/desktop/src/settings_server.rs:101
+#: clients/desktop/src/settings_roles.rs:371 clients/desktop/src/settings_server.rs:101
 msgid "Remove"
 msgstr ""
 
@@ -55,7 +55,7 @@ msgid "Checking…"
 msgstr ""
 
 #: clients/desktop/src/app_connects.rs:81 clients/desktop/src/settings_admin_people.rs:52
-#: clients/desktop/src/settings_roles.rs:351
+#: clients/desktop/src/settings_roles.rs:371
 msgid "Add"
 msgstr ""
 
@@ -205,140 +205,144 @@ msgstr ""
 msgid "Change presses the new key, with Ctrl or Alt. These keys are the same on Linux and Windows."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:36
+#: clients/desktop/src/app_settings.rs:37
 msgid "Appearance"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:37
-msgid "Accessibility"
-msgstr ""
-
-#: clients/desktop/src/app_settings.rs:38 clients/desktop/src/settings.rs:71
-msgid "Notifications"
+#: clients/desktop/src/app_settings.rs:38
+msgid "Voice & Video"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:39
-msgid "Keybinds"
+msgid "Accessibility"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:40
-msgid "Language"
+#: clients/desktop/src/app_settings.rs:40 clients/desktop/src/settings.rs:71
+msgid "Notifications"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:41
-msgid "Window"
+msgid "Keybinds"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:42
-msgid "Streamer Mode"
+msgid "Language"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:43
-msgid "Advanced"
+msgid "Window"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:44
-msgid "Servers"
+msgid "Streamer Mode"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:45 crates/flaq-core/src/reach.rs:575
-msgid "Flaq Connect"
+#: clients/desktop/src/app_settings.rs:45
+msgid "Advanced"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:46
+msgid "Servers"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:47 crates/flaq-core/src/reach.rs:575
+msgid "Flaq Connect"
+msgstr ""
+
+#: clients/desktop/src/app_settings.rs:48
 msgid "About"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:52
+#: clients/desktop/src/app_settings.rs:54
 msgid "Light"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:52
+#: clients/desktop/src/app_settings.rs:54
 msgid "Dark"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:52
+#: clients/desktop/src/app_settings.rs:54
 msgid "System"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:110
+#: clients/desktop/src/app_settings.rs:115
 msgid "Theme"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:114
+#: clients/desktop/src/app_settings.rs:119
 msgid "For every server in this app. System follows this computer."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:118
+#: clients/desktop/src/app_settings.rs:123
 msgid "Chat"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:123
+#: clients/desktop/src/app_settings.rs:128
 msgid "Show link previews"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:129
+#: clients/desktop/src/app_settings.rs:134
 msgid ""
 "Previews of links in messages. Your app makes them for yours by visiting each page you link, so "
 "the people reading never reach it."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:144
+#: clients/desktop/src/app_settings.rs:149
 msgid "Connected"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:145 clients/desktop/src/new_dm.rs:112
+#: clients/desktop/src/app_settings.rs:150 clients/desktop/src/new_dm.rs:112
 msgid "Opening…"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:146
+#: clients/desktop/src/app_settings.rs:151
 msgid "Signed out. Select it on the left to sign in again."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:172 clients/desktop/src/app_settings.rs:199
+#: clients/desktop/src/app_settings.rs:177 clients/desktop/src/app_settings.rs:204
 #: clients/desktop/src/settings_view.rs:268
 msgid "Sign out"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:184
+#: clients/desktop/src/app_settings.rs:189
 msgid "The Flaq servers this app is signed in to, in the rail's order."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:188 clients/desktop/src/servers.rs:260
+#: clients/desktop/src/app_settings.rs:193 clients/desktop/src/servers.rs:260
 msgid "Add a server"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:204 clients/desktop/src/home_view.rs:56
+#: clients/desktop/src/app_settings.rs:209 clients/desktop/src/home_view.rs:56
 #: clients/desktop/src/me_menu.rs:224 clients/desktop/src/settings_view.rs:40
 msgid "Account settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:207
+#: clients/desktop/src/app_settings.rs:212
 msgid "Move to another home"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:222
+#: clients/desktop/src/app_settings.rs:227
 msgid "Your account: you sign in to it once, and join servers that take it."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:237
+#: clients/desktop/src/app_settings.rs:242
 msgid "Flaq for desktop"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:239
+#: clients/desktop/src/app_settings.rs:244
 #, python-brace-format
 msgid "Version {version}"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:240
+#: clients/desktop/src/app_settings.rs:245
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:249 clients/desktop/src/servers.rs:271
+#: clients/desktop/src/app_settings.rs:254 clients/desktop/src/servers.rs:271
 msgid "App settings"
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:249
+#: clients/desktop/src/app_settings.rs:254
 msgid "For every server"
 msgstr ""
 
@@ -370,7 +374,7 @@ msgstr ""
 #: clients/desktop/src/member_list.rs:106 clients/desktop/src/messages.rs:102
 #: clients/desktop/src/messages.rs:245 clients/desktop/src/moderation_ui.rs:115
 #: clients/desktop/src/moderation_ui.rs:142 clients/desktop/src/notifications.rs:74
-#: clients/desktop/src/popover.rs:295 clients/desktop/src/profile.rs:216
+#: clients/desktop/src/popover.rs:298 clients/desktop/src/profile.rs:216
 #: clients/desktop/src/settings_moderation.rs:66
 msgid "Someone"
 msgstr ""
@@ -392,7 +396,71 @@ msgstr ""
 msgid "Not end-to-end encrypted: sent by a webhook"
 msgstr ""
 
-#: clients/desktop/src/categories.rs:145 clients/desktop/src/settings_admin.rs:156
+#: clients/desktop/src/call_panel.rs:98 clients/desktop/src/voice_menu.rs:80
+msgid "Unmute"
+msgstr ""
+
+#: clients/desktop/src/call_panel.rs:98 clients/desktop/src/voice_menu.rs:80
+msgid "Mute"
+msgstr ""
+
+#: clients/desktop/src/call_panel.rs:101
+msgid "Undeafen"
+msgstr ""
+
+#: clients/desktop/src/call_panel.rs:101
+msgid "Deafen"
+msgstr ""
+
+#: clients/desktop/src/call_panel.rs:104
+msgid "User Settings"
+msgstr ""
+
+#: clients/desktop/src/call_panel.rs:123
+msgid "Voice Connected"
+msgstr ""
+
+#: clients/desktop/src/call_panel.rs:124
+msgid "Connecting"
+msgstr ""
+
+#: clients/desktop/src/call_panel.rs:125
+msgid "Reconnecting"
+msgstr ""
+
+#: clients/desktop/src/call_panel.rs:126
+msgid "No Route"
+msgstr ""
+
+#: clients/desktop/src/call_panel.rs:150 clients/desktop/src/voice_menu.rs:122
+msgid "Disconnect"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:78
+msgid "Hide Chat"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:78
+msgid "Show Chat"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:91
+msgid "Start Voice Call"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:131
+msgid "No one is currently in voice"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:232
+msgid "Join Call"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:232
+msgid "Join Voice"
+msgstr ""
+
+#: clients/desktop/src/categories.rs:148 clients/desktop/src/settings_admin.rs:156
 #: clients/desktop/src/views.rs:38
 msgid "Channels"
 msgstr ""
@@ -443,7 +511,7 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:151 clients/desktop/src/popover.rs:201
+#: clients/desktop/src/category_menu.rs:151 clients/desktop/src/popover.rs:204
 msgid "Create Thread"
 msgstr ""
 
@@ -490,69 +558,108 @@ msgstr ""
 msgid "Roles and people"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:70
+#: clients/desktop/src/channel_settings.rs:72
 msgid "What's being talked about now"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:71
+#: clients/desktop/src/channel_settings.rs:73
 msgid "What this channel is for"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:149 clients/desktop/src/message_dialogs.rs:131
+#: clients/desktop/src/channel_settings.rs:155 clients/desktop/src/message_dialogs.rs:131
 #: clients/desktop/src/settings_profile.rs:96 clients/desktop/src/settings_server.rs:72
 #: clients/desktop/src/status_dialog.rs:175
 msgid "Saving…"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:149 clients/desktop/src/settings_profile.rs:96
+#: clients/desktop/src/channel_settings.rs:155 clients/desktop/src/settings_profile.rs:96
 #: clients/desktop/src/settings_server.rs:72
 msgid "Save changes"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:151 clients/desktop/src/channel_settings.rs:157
+#: clients/desktop/src/channel_settings.rs:157 clients/desktop/src/channel_settings.rs:163
 msgid "Channel name"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:159
+#: clients/desktop/src/channel_settings.rs:165
 msgid "Only its owner or an admin can rename it."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:169 clients/desktop/src/thread.rs:141
+#: clients/desktop/src/channel_settings.rs:175 clients/desktop/src/thread.rs:141
 msgid "Archive"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:172
+#: clients/desktop/src/channel_settings.rs:178
 msgid "Archiving hides the channel from everyone's sidebar and stops new messages. Its history stays."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:178
+#: clients/desktop/src/channel_settings.rs:184
 msgid "Archive channel"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:190
+#: clients/desktop/src/channel_settings.rs:196
 msgid "Topic"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:191 clients/desktop/src/events_ui.rs:251
+#: clients/desktop/src/channel_settings.rs:197 clients/desktop/src/events_ui.rs:251
 msgid "Description"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:220
+#: clients/desktop/src/channel_settings.rs:227
 msgid "Category settings"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:221
+#: clients/desktop/src/channel_settings.rs:228
 msgid "Channel settings"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:225 clients/desktop/src/channel_settings.rs:230
+#: clients/desktop/src/channel_settings.rs:232 clients/desktop/src/channel_settings.rs:237
 #: clients/desktop/src/settings.rs:75
 msgid "Overview"
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:227 clients/desktop/src/channel_settings.rs:229
-#: clients/desktop/src/settings_roles.rs:207
+#: clients/desktop/src/channel_settings.rs:234 clients/desktop/src/channel_settings.rs:236
+#: clients/desktop/src/settings_roles.rs:227
 msgid "Permissions"
+msgstr ""
+
+#: clients/desktop/src/channel_voice.rs:63 clients/desktop/src/settings_community.rs:45
+msgid "No limit"
+msgstr ""
+
+#: clients/desktop/src/channel_voice.rs:63
+#, python-brace-format
+msgid "{n} user"
+msgid_plural "{n} users"
+msgstr[0] ""
+msgstr[1] ""
+
+#: clients/desktop/src/channel_voice.rs:76
+msgid "Bitrate"
+msgstr ""
+
+#: clients/desktop/src/channel_voice.rs:82
+msgid "Higher sounds better and takes more of everyone's connection. 64 kbps suits most."
+msgstr ""
+
+#: clients/desktop/src/channel_voice.rs:84
+msgid "User Limit"
+msgstr ""
+
+#: clients/desktop/src/channel_voice.rs:86
+msgid "How many may be in the channel at once. Move Members goes past it."
+msgstr ""
+
+#: clients/desktop/src/channel_voice.rs:87
+msgid "Video Quality"
+msgstr ""
+
+#: clients/desktop/src/channel_voice.rs:88
+msgid "Auto"
+msgstr ""
+
+#: clients/desktop/src/channel_voice.rs:91
+msgid "720p"
 msgstr ""
 
 #: clients/desktop/src/community_ui.rs:30
@@ -856,7 +963,7 @@ msgid "Choose up to five."
 msgstr ""
 
 #: clients/desktop/src/forward_ui.rs:119 clients/desktop/src/msgbar.rs:62
-#: clients/desktop/src/popover.rs:194
+#: clients/desktop/src/popover.rs:197
 msgid "Forward"
 msgstr ""
 
@@ -976,7 +1083,7 @@ msgstr ""
 
 #: clients/desktop/src/gif_picker.rs:122 clients/desktop/src/inbox.rs:102
 #: clients/desktop/src/lists_view.rs:161 clients/desktop/src/members.rs:301
-#: clients/desktop/src/popover.rs:256 clients/desktop/src/settings_admin.rs:189
+#: clients/desktop/src/popover.rs:259 clients/desktop/src/settings_admin.rs:189
 #: clients/desktop/src/settings_admin.rs:265 clients/desktop/src/settings_admin_people.rs:37
 #: clients/desktop/src/settings_admin_people.rs:206 clients/desktop/src/settings_community.rs:122
 #: clients/desktop/src/settings_community.rs:176 clients/desktop/src/settings_community.rs:300
@@ -1185,7 +1292,7 @@ msgstr ""
 msgid "Mark All Read"
 msgstr ""
 
-#: clients/desktop/src/inbox.rs:205 clients/desktop/src/pane.rs:117
+#: clients/desktop/src/inbox.rs:205 clients/desktop/src/pane.rs:118
 msgid "Inbox"
 msgstr ""
 
@@ -1227,6 +1334,18 @@ msgstr ""
 
 #: clients/desktop/src/keybinds.rs:20
 msgid "Show or hide the member list"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:21
+msgid "Toggle Mute"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:22
+msgid "Toggle Deafen"
+msgstr ""
+
+#: clients/desktop/src/keybinds.rs:23
+msgid "Push to Talk, while Flaq is in front"
 msgstr ""
 
 #: clients/desktop/src/lists_view.rs:30
@@ -1385,7 +1504,7 @@ msgid "Admin"
 msgstr ""
 
 #: clients/desktop/src/members.rs:271 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:425
+#: clients/desktop/src/workspace.rs:439
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -1395,7 +1514,7 @@ msgid "Add people"
 msgstr ""
 
 #: clients/desktop/src/members.rs:312 clients/desktop/src/settings.rs:79
-#: clients/desktop/src/settings_roles.rs:208
+#: clients/desktop/src/settings_roles.rs:228
 msgid "Members"
 msgstr ""
 
@@ -1415,7 +1534,7 @@ msgstr ""
 #: clients/desktop/src/settings_community.rs:218 clients/desktop/src/settings_community.rs:223
 #: clients/desktop/src/settings_emoji.rs:107 clients/desktop/src/settings_integrations.rs:204
 #: clients/desktop/src/settings_integrations.rs:209 clients/desktop/src/settings_pictures.rs:195
-#: clients/desktop/src/settings_roles.rs:249
+#: clients/desktop/src/settings_roles.rs:269
 msgid "Delete"
 msgstr ""
 
@@ -1587,7 +1706,7 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:54 clients/desktop/src/popover.rs:191
+#: clients/desktop/src/msgbar.rs:54 clients/desktop/src/popover.rs:194
 msgid "Reply"
 msgstr ""
 
@@ -1647,45 +1766,53 @@ msgstr ""
 msgid "A forum of pictures and videos, shown as a grid"
 msgstr ""
 
+#: clients/desktop/src/new_channel.rs:29
+msgid "Voice"
+msgstr ""
+
+#: clients/desktop/src/new_channel.rs:29
+msgid "Hang out together with voice, with a chat beside it"
+msgstr ""
+
 #. an example of a channel's name, in lower case.
-#: clients/desktop/src/new_channel.rs:54
+#: clients/desktop/src/new_channel.rs:55
 msgid "plans"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:55
+#: clients/desktop/src/new_channel.rs:56
 msgid "What it is for (optional)"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:75
+#: clients/desktop/src/new_channel.rs:76
 msgid "Give the channel a name."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:108
+#: clients/desktop/src/new_channel.rs:109
 msgid "Private"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:113
+#: clients/desktop/src/new_channel.rs:114
 msgid "Only the people added can find it and read it."
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:149 clients/desktop/src/settings_accounts.rs:95
+#: clients/desktop/src/new_channel.rs:150 clients/desktop/src/settings_accounts.rs:95
 msgid "Creating…"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:149
+#: clients/desktop/src/new_channel.rs:150
 msgid "Create channel"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:155 clients/desktop/src/settings_emoji.rs:134
+#: clients/desktop/src/new_channel.rs:156 clients/desktop/src/settings_emoji.rs:134
 #: clients/desktop/src/settings_pictures.rs:219
 msgid "Name"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:156
+#: clients/desktop/src/new_channel.rs:157
 msgid "Purpose"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:173 clients/desktop/src/views.rs:228
+#: clients/desktop/src/new_channel.rs:174 clients/desktop/src/views.rs:228
 msgid "New channel"
 msgstr ""
 
@@ -1774,19 +1901,20 @@ msgstr ""
 msgid "Security code"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:99 clients/desktop/src/threads_ui.rs:135 clients/desktop/src/views.rs:35
+#: clients/desktop/src/pane.rs:100 clients/desktop/src/threads_ui.rs:135
+#: clients/desktop/src/views.rs:35
 msgid "Threads"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:108 clients/desktop/src/popover.rs:253
+#: clients/desktop/src/pane.rs:109 clients/desktop/src/popover.rs:256
 msgid "Pinned Messages"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:267
+#: clients/desktop/src/pane.rs:289
 msgid "Only some people post here. Reply to a post in its thread."
 msgstr ""
 
-#: clients/desktop/src/pane.rs:269
+#: clients/desktop/src/pane.rs:291
 msgid "You don't have permission to post in this channel."
 msgstr ""
 
@@ -1890,63 +2018,63 @@ msgstr ""
 msgid "Choose one answer"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:169
+#: clients/desktop/src/popover.rs:172
 msgid "Copy Message ID"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:188
+#: clients/desktop/src/popover.rs:191
 msgid "Add Reaction"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:197
+#: clients/desktop/src/popover.rs:200
 msgid "Edit Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:209
+#: clients/desktop/src/popover.rs:212
 msgid "Reply in Thread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:224
+#: clients/desktop/src/popover.rs:227
 msgid "Copy Text"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:229
+#: clients/desktop/src/popover.rs:232
 msgid "Mark Unread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:230
+#: clients/desktop/src/popover.rs:233
 msgid "Copy Message Link"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:239
+#: clients/desktop/src/popover.rs:242
 msgid "Delete Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:257
+#: clients/desktop/src/popover.rs:260
 msgid "Nothing is pinned here yet. Pin a message from its menu to keep it here."
 msgstr ""
 
-#: clients/desktop/src/popover.rs:322
+#: clients/desktop/src/popover.rs:325
 msgid "Jump"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:333
+#: clients/desktop/src/popover.rs:336
 msgid "Unpin"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:357
+#: clients/desktop/src/popover.rs:360
 msgid "Unpin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:357
+#: clients/desktop/src/popover.rs:360
 msgid "Pin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:361
+#: clients/desktop/src/popover.rs:364
 msgid "Remove from Saved"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:361
+#: clients/desktop/src/popover.rs:364
 msgid "Save Message"
 msgstr ""
 
@@ -2064,6 +2192,10 @@ msgstr ""
 
 #: clients/desktop/src/rich.rs:99
 msgid "deleted-role"
+msgstr ""
+
+#: clients/desktop/src/ring_ui.rs:108
+msgid "Incoming Call"
 msgstr ""
 
 #: clients/desktop/src/search_view.rs:95
@@ -2567,10 +2699,6 @@ msgstr ""
 
 #: clients/desktop/src/settings_community.rs:41 clients/desktop/src/settings_community.rs:311
 msgid "Never"
-msgstr ""
-
-#: clients/desktop/src/settings_community.rs:45
-msgid "No limit"
 msgstr ""
 
 #: clients/desktop/src/settings_community.rs:49
@@ -3310,92 +3438,180 @@ msgstr ""
 msgid "Change the server's name and icon."
 msgstr ""
 
+#: clients/desktop/src/settings_roles.rs:63
+msgid "Connect"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:63
+msgid "Join voice channels and hear others."
+msgstr ""
+
 #: clients/desktop/src/settings_roles.rs:64
-msgid "Administrator"
+msgid "Speak"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:64
+msgid "Talk in voice channels."
 msgstr ""
 
 #: clients/desktop/src/settings_roles.rs:65
+msgid "Video"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:65
+msgid "Share their camera or their screen in voice channels."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:66
+msgid "Use Soundboard"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:66
+msgid "Play sounds from the server's soundboard in voice channels."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:68
+msgid "Use Voice Activity"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:69
+msgid "Speak in voice channels just by talking. Without it, push to talk is required."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:72
+msgid "Priority Speaker"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:72
+msgid "Be heard more easily: others are quieter while they speak."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:74
+msgid "Mute Members"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:74
+msgid "Mute others in voice channels, for everyone."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:75
+msgid "Deafen Members"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:75
+msgid "Deafen others in voice channels, so they hear nothing."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:77
+msgid "Move Members"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:77
+msgid "Disconnect others from voice, or move them between voice channels."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:80
+msgid "Set Voice Channel Status"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:80
+msgid "Set the status of a voice channel they're in."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:82
+msgid "Request to Speak"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:82
+msgid "Ask to speak in stage channels."
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:84
+msgid "Administrator"
+msgstr ""
+
+#: clients/desktop/src/settings_roles.rs:85
 msgid "Every permission, everywhere but channels hidden from them. Give it with care."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:173
+#: clients/desktop/src/settings_roles.rs:193
 msgid "Create Role"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:175
+#: clients/desktop/src/settings_roles.rs:195
 msgid "new role"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:206
+#: clients/desktop/src/settings_roles.rs:226
 msgid "Display"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:236
+#: clients/desktop/src/settings_roles.rs:256
 msgid "Role name"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:237
+#: clients/desktop/src/settings_roles.rs:257
 msgid "Rename"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:244
+#: clients/desktop/src/settings_roles.rs:264
 msgid "Delete Role"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:247
+#: clients/desktop/src/settings_roles.rs:267
 #, python-brace-format
 msgid "Delete {role}"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:248
+#: clients/desktop/src/settings_roles.rs:268
 msgid "Everyone who holds it loses it, with the permissions it gave. This can't be undone."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:259
+#: clients/desktop/src/settings_roles.rs:279
 msgid "View Server As Role"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:273
+#: clients/desktop/src/settings_roles.rs:293
 msgid "Color"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:280
+#: clients/desktop/src/settings_roles.rs:300
 msgid "Everyone on the server holds @everyone. Its permissions are where everyone starts."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:287
+#: clients/desktop/src/settings_roles.rs:307
 msgid "Show its members apart in the member list"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:296
+#: clients/desktop/src/settings_roles.rs:316
 msgid "Let anyone @mention this role"
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:310
+#: clients/desktop/src/settings_roles.rs:330
 msgid ""
 "Admins have every permission on the server. A private channel stays hidden from them until "
 "someone lets them in."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:328
+#: clients/desktop/src/settings_roles.rs:348
 msgid ""
 "What holding this role lets someone do, on the whole server. A channel's permissions can change "
 "it there."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:358
+#: clients/desktop/src/settings_roles.rs:378
 msgid ""
 "Whoever owns the server: an admin no other admin can remove. The owner can hand the server to "
 "another admin in Server admin > Accounts."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:362
+#: clients/desktop/src/settings_roles.rs:382
 msgid ""
 "Whoever holds this role is an admin and runs the server from Server admin. Only an admin can add "
 "or remove someone."
 msgstr ""
 
-#: clients/desktop/src/settings_roles.rs:366
+#: clients/desktop/src/settings_roles.rs:386
 msgid "Who holds this role."
 msgstr ""
 
@@ -4193,6 +4409,120 @@ msgstr[1] ""
 msgid "No channels match."
 msgstr ""
 
+#: clients/desktop/src/voice_menu.rs:71
+msgid "User Volume"
+msgstr ""
+
+#: clients/desktop/src/voice_menu.rs:111
+msgid "Server Unmute"
+msgstr ""
+
+#: clients/desktop/src/voice_menu.rs:111
+msgid "Server Mute"
+msgstr ""
+
+#: clients/desktop/src/voice_menu.rs:115
+msgid "Server Undeafen"
+msgstr ""
+
+#: clients/desktop/src/voice_menu.rs:115
+msgid "Server Deafen"
+msgstr ""
+
+#: clients/desktop/src/voice_menu.rs:133
+#, python-brace-format
+msgid "Move to {channel}"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:140 clients/desktop/src/voice_settings.rs:162
+msgid "Default"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:226
+msgid "Voice Activity"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:228
+msgid "Push to Talk"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:241
+msgid "Echo Cancellation"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:244
+msgid "Noise Suppression"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:247
+msgid "Automatic Gain Control"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:248
+msgid "Join, leave, mute and deafen sounds"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:269
+msgid "Stop Testing"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:269
+msgid "Let's Check"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:273
+msgid "Automatically determine input sensitivity"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:281
+msgid "Input Device"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:289
+msgid "Output Device"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:305
+msgid "Input Volume"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:314
+msgid "Output Volume"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:322
+msgid "Push to Talk Release Delay"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:326
+#, python-brace-format
+msgid "{ms} ms after you let go of the key. Set the key in Keybinds."
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:328
+msgid "Push to talk works while Flaq is in front."
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:334
+msgid "Input Sensitivity"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:344
+msgid "Mic Test"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:347
+msgid "Having mic issues? Start a test and say something fun. We'll play your voice back to you."
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:350
+msgid "Input Mode"
+msgstr ""
+
+#: clients/desktop/src/voice_settings.rs:353
+msgid "Voice Processing"
+msgstr ""
+
 #: clients/desktop/src/voice_ui.rs:57
 msgid "No sound came from the microphone. Check it's connected and allowed."
 msgstr ""
@@ -4293,29 +4623,29 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:207
+#: clients/desktop/src/workspace.rs:213
 msgid "Their username, such as ada"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:214
+#: clients/desktop/src/workspace.rs:220
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:451
+#: clients/desktop/src/workspace.rs:465
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:453
+#: clients/desktop/src/workspace.rs:467
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:455
+#: clients/desktop/src/workspace.rs:469
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:522
+#: clients/desktop/src/workspace.rs:536
 #, python-brace-format
 msgid "Blocked by AutoMod ({rule}): your message wasn't sent. It is copied, to change and send again."
 msgstr ""
@@ -4509,74 +4839,107 @@ msgstr ""
 msgid "Your current password is not right."
 msgstr ""
 
-#. {name} is the person, drawn in bold, wherever it goes in the sentence.
+#: crates/flaq-core/src/system_line.rs:27
+msgid "a few seconds"
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:28
+#, python-brace-format
+msgid "a minute"
+msgid_plural "{n} minutes"
+msgstr[0] ""
+msgstr[1] ""
+
 #: crates/flaq-core/src/system_line.rs:29
+#, python-brace-format
+msgid "an hour"
+msgid_plural "{n} hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crates/flaq-core/src/system_line.rs:36
+#, python-brace-format
+msgid "{name} started a call."
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:38
+#, python-brace-format
+msgid "{name} started a call that lasted {duration}."
+msgstr ""
+
+#: crates/flaq-core/src/system_line.rs:40
+#, python-brace-format
+msgid "You missed a call from {name} that lasted {duration}."
+msgstr ""
+
+#. {name} is the person, drawn in bold, wherever it goes in the sentence.
+#: crates/flaq-core/src/system_line.rs:50
 #, python-brace-format
 msgid "{name} joined"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:30
+#: crates/flaq-core/src/system_line.rs:51
 #, python-brace-format
 msgid "{name} left"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:31
+#: crates/flaq-core/src/system_line.rs:52
 #, python-brace-format
 msgid "{name} was removed"
 msgstr ""
 
 #. {channel} is the channel's new name, after the #.
-#: crates/flaq-core/src/system_line.rs:33
+#: crates/flaq-core/src/system_line.rs:54
 #, python-brace-format
 msgid "{name} renamed the channel to #{channel}"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:34
+#: crates/flaq-core/src/system_line.rs:55
 #, python-brace-format
 msgid "{name} cleared the channel topic"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:35
+#: crates/flaq-core/src/system_line.rs:56
 #, python-brace-format
 msgid "{name} set the channel topic: {topic}"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:36
+#: crates/flaq-core/src/system_line.rs:57
 #, python-brace-format
 msgid "{name} cleared the conversation topic"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:37
+#: crates/flaq-core/src/system_line.rs:58
 #, python-brace-format
 msgid "{name} set the conversation topic: {topic}"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:38
+#: crates/flaq-core/src/system_line.rs:59
 #, python-brace-format
 msgid "{name} cleared the channel description"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:40
+#: crates/flaq-core/src/system_line.rs:61
 #, python-brace-format
 msgid "{name} set the channel description: {description}"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:42
+#: crates/flaq-core/src/system_line.rs:63
 #, python-brace-format
 msgid "{name} cleared the conversation description"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:44
+#: crates/flaq-core/src/system_line.rs:65
 #, python-brace-format
 msgid "{name} set the conversation description: {description}"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:46
+#: crates/flaq-core/src/system_line.rs:67
 #, python-brace-format
 msgid "{name} archived the channel"
 msgstr ""
 
-#: crates/flaq-core/src/system_line.rs:47
+#: crates/flaq-core/src/system_line.rs:68
 #, python-brace-format
 msgid "{name} unarchived the channel"
 msgstr ""

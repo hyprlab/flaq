@@ -14,15 +14,19 @@ path = "src/main.rs"
 anyhow = "1"
 base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+cpal = "0.18"
 directories = "6"
 flaq-core = { path = "../../crates/flaq-core" }
 flaq-i18n = { path = "../../crates/flaq-i18n", features = ["formats"] }
 flaq-vpx = { path = "../../crates/flaq-vpx" }
 flaq-proto = { path = "../../crates/flaq-proto" }
+futures-util = "0.3"
 gpui-kit = "0.11"
 notify-rust = "4"
 bzip2 = "0.6"
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+# Calls: the room, its media sealed end to end, WebRTC's audio processing.
+livekit = { version = "0.12", default-features = false, features = ["native", "rustls-tls-native-roots"] }
 matroska-demuxer = "0.8"
 mp4 = "0.14"
 openh264 = { version = "0.9", default-features = false, features = ["libloading"] }
@@ -38,6 +42,8 @@ symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac
 tokio = { version = "1", features = ["fs", "rt-multi-thread", "sync"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
+# PulseAudio (and PipeWire's) devices by their names, in pure Rust.
+cpal = { version = "0.18", features = ["pulseaudio"] }
 ksni = "0.3"
 sha1 = "0.11"
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Inside the build container: the release binary, laid out as an AppDir,
-# then the AppImage. The libraries it links (xcb, xkbcommon) are on every
-# Linux desktop; bundling Ubuntu 22.04's xkbcommon broke compose keys on
+# then the AppImage. The libraries it links (xcb, xkbcommon, and ALSA's
+# libasound for calls' devices) are on every Linux desktop; bundling Ubuntu 22.04's xkbcommon broke compose keys on
 # newer systems, whose keyboard data it is too old to read.
 set -eu
 cargo build --release --locked -p flaq-desktop

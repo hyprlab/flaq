@@ -176,7 +176,8 @@ impl Workspace {
             .child(head)
             .children(viewing)
             .child(scroll)
-            .child(self.account_row(cx).mt(px(10.)))
+            .children(self.render_call_panel(cx).map(|panel| panel.mt(px(10.))))
+            .child(self.account_row(cx).mt(px(if crate::call::current(cx).is_some() { 0. } else { 10. })))
     }
 
     pub fn conversation_row(&self, c: &Conversation, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -208,7 +209,12 @@ impl Workspace {
             .font_weight(weight)
             .when(unread && !muted, |d| d.text_color(p.ink))
             .when(muted && !active, |d| d.opacity(0.55))
-            .on_click(cx.listener(move |this, _, window, cx| this.open(id, window, cx)))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                if this.convs.get(&id).is_some_and(|c| c.is_call_channel()) {
+                    this.join_call(id, cx);
+                }
+                this.open(id, window, cx);
+            }))
             .on_mouse_down(
                 gpui_kit::MouseButton::Right,
                 cx.listener(move |this, ev: &gpui_kit::MouseDownEvent, window, cx| {
@@ -218,6 +224,7 @@ impl Workspace {
             )
             .child(face)
             .child(div().flex_1().min_w_0().truncate().child(self.title(c)))
+            .children(self.voice_count(c, &p))
             .when(mentions > 0, |d| d.child(badge(&p, mentions)))
     }
 
@@ -283,9 +290,6 @@ impl Workspace {
                     .child(face)
                     .child(meta),
             )
-            .child(
-                clickable(iconbtn(&p, "sign-out", "sign-out", 20.), p.hover)
-                    .on_click(cx.listener(|this, _, _, cx| this.sign_out(cx))),
-            )
+            .child(self.voice_buttons(cx))
     }
 }

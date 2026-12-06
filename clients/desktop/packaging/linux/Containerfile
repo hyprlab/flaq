@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential ca-certificates curl file pkg-config \
       libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev \
       libvulkan-dev libfontconfig-dev libfreetype-dev \
+      libasound2-dev libglib2.0-dev \
     && rm -rf /var/lib/apt/lists/*
 RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
 ENV PATH=/root/.cargo/bin:$PATH

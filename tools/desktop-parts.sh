@@ -5,7 +5,7 @@
 # the emoji list the app's picker embeds, the translations, and the console
 # look Connect builds in.
 # shellcheck disable=SC2034
-PARTS=(Cargo.toml Cargo.lock rustfmt.toml crates clients/desktop gate connect relay tools locale
+PARTS=(Cargo.toml Cargo.lock .cargo rustfmt.toml crates clients/desktop gate connect relay tools locale
     server/flaq/__init__.py server/flaq/passports.py server/flaq/webhook_crypto.py server/flaq/icons.py server/flaq/static/emoji/emoji.json
     server/flaq/static/css
     server/flaq/static/fonts server/flaq/static/img server/flaq/static/js)

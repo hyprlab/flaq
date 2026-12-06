@@ -60,6 +60,26 @@ fn about(name: &str) -> (String, String) {
         "moderate_members" => (tr!("Time Out Members"), tr!("Stop someone posting for a while.")),
         "view_audit_log" => (tr!("View Audit Log"), tr!("See who changed what on the server.")),
         "manage_server" => (tr!("Manage Server"), tr!("Change the server's name and icon.")),
+        "connect" => (tr!("Connect"), tr!("Join voice channels and hear others.")),
+        "speak" => (tr!("Speak"), tr!("Talk in voice channels.")),
+        "stream" => (tr!("Video"), tr!("Share their camera or their screen in voice channels.")),
+        "use_soundboard" => (tr!("Use Soundboard"), tr!("Play sounds from the server's soundboard in voice channels.")),
+        "use_vad" => (
+            tr!("Use Voice Activity"),
+            tr!("Speak in voice channels just by talking. Without it, push to talk is required."),
+        ),
+        "priority_speaker" => {
+            (tr!("Priority Speaker"), tr!("Be heard more easily: others are quieter while they speak."))
+        }
+        "mute_members" => (tr!("Mute Members"), tr!("Mute others in voice channels, for everyone.")),
+        "deafen_members" => (tr!("Deafen Members"), tr!("Deafen others in voice channels, so they hear nothing.")),
+        "move_members" => {
+            (tr!("Move Members"), tr!("Disconnect others from voice, or move them between voice channels."))
+        }
+        "set_voice_channel_status" => {
+            (tr!("Set Voice Channel Status"), tr!("Set the status of a voice channel they're in."))
+        }
+        "request_to_speak" => (tr!("Request to Speak"), tr!("Ask to speak in stage channels.")),
         _ => (
             tr!("Administrator"),
             tr!("Every permission, everywhere but channels hidden from them. Give it with care."),

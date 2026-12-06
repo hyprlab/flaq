@@ -63,6 +63,8 @@ pub struct FlaqApp {
     pub adding: Option<Entity<SignIn>>,
     /// The app's settings, when open (app_settings.rs).
     pub app_settings: Option<AppSection>,
+    /// App settings > Voice & Video, while open (voice_settings.rs).
+    pub voice_view: Option<Entity<crate::voice_settings::VoiceSettings>>,
     pub settings_focus: FocusHandle,
     /// App settings > Flaq Connect: the Connect being added, and what went wrong.
     pub connect_input: Entity<gpui_kit::component::input::InputState>,
@@ -133,6 +135,7 @@ impl FlaqApp {
             active: 0,
             adding: None,
             app_settings: None,
+            voice_view: None,
             settings_focus,
             connect_input,
             connect_note: None,

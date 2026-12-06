@@ -48,6 +48,8 @@ pub struct ChannelSettings {
     busy: bool,
     pub(crate) error: Option<String>,
     focus: FocusHandle,
+    /// A voice channel's bitrate and user limit (channel_voice.rs).
+    pub(crate) voice: Option<crate::channel_voice::VoiceSliders>,
 }
 
 impl EventEmitter<DialogEvent> for ChannelSettings {}
@@ -73,7 +75,8 @@ impl ChannelSettings {
         let focus = cx.focus_handle();
         focus.focus(window, cx);
         let overwrites = conv.overwrites.clone();
-        Self {
+        let voice = (conv.is_call_channel() && manage).then(|| crate::channel_voice::VoiceSliders::new(&conv, cx));
+        let mut this = Self {
             client,
             conv,
             section: ChannelSection::Overview,
@@ -91,7 +94,10 @@ impl ChannelSettings {
             busy: false,
             error: None,
             focus,
-        }
+            voice: None,
+        };
+        this.voice = voice;
+        this
     }
 
     /// A category's settings: its permissions alone, for its channels.
@@ -112,7 +118,7 @@ impl ChannelSettings {
         this
     }
 
-    fn patch(&mut self, body: Value, then_close: bool, cx: &mut Context<Self>) {
+    pub(crate) fn patch(&mut self, body: Value, then_close: bool, cx: &mut Context<Self>) {
         if self.busy {
             return;
         }
@@ -189,6 +195,7 @@ impl ChannelSettings {
             .child(name)
             .child(field(p, tr!("Topic"), &self.topic))
             .child(field(p, tr!("Description"), &self.purpose))
+            .children(self.voice_settings(p, cx))
             .child(
                 div().flex().child(
                     primary_button(p, "channel-save", saving, self.busy)
