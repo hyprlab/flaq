@@ -213,3 +213,54 @@ mod tests {
         assert_eq!(rtc_url(&Client::new("http://10.0.1.14:8105", None)), "ws://10.0.1.14:8105");
     }
 }
+
+/// A sound of the server's soundboard (docs/API.md#soundboard).
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Sound {
+    pub id: i64,
+    pub name: String,
+    pub emoji: String,
+    /// 0 to 1.
+    pub volume: f32,
+    /// Its file, a path on the server.
+    pub url: String,
+    pub user_id: Option<i64>,
+}
+
+/// A sound to play: the server's, or one the apps ship, by name.
+#[derive(Clone, Debug, PartialEq)]
+pub enum SoundRef {
+    Server(i64),
+    Default(String),
+}
+
+pub async fn play_sound(client: &Client, conv_id: i64, sound: &SoundRef) -> ApiResult<()> {
+    let body = match sound {
+        SoundRef::Server(id) => json!({"sound_id": id}),
+        SoundRef::Default(name) => json!({"default": name}),
+    };
+    client.act(Method::POST, &format!("/api/v1/calls/{conv_id}/sound"), Some(&body)).await
+}
+
+pub async fn sounds(client: &Client) -> ApiResult<Vec<Sound>> {
+    #[derive(Deserialize)]
+    struct Got {
+        sounds: Vec<Sound>,
+    }
+    Ok(client.get::<Got>("/api/v1/soundboard").await?.sounds)
+}
+
+/// `bytes` in `mime` (audio/mpeg, audio/ogg or audio/wav), named.
+pub async fn add_sound(client: &Client, name: &str, emoji: &str, bytes: Vec<u8>, mime: &str) -> ApiResult<()> {
+    let part = reqwest::multipart::Part::bytes(bytes).file_name("sound").mime_str(mime).map_err(ApiError::from)?;
+    let form = reqwest::multipart::Form::new()
+        .text("name", name.to_owned())
+        .text("emoji", emoji.to_owned())
+        .part("sound", part);
+    client.upload::<Value>("/api/v1/soundboard", form).await.map(|_| ())
+}
+
+pub async fn remove_sound(client: &Client, id: i64) -> ApiResult<()> {
+    client.act(Method::DELETE, &format!("/api/v1/soundboard/{id}"), None).await
+}

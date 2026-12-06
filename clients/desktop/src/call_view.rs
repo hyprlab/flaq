@@ -303,7 +303,15 @@ impl Workspace {
                     crate::go_live::share_screen(this, window, cx);
                 }
             }));
-        div().flex().gap(px(12.)).child(video).child(screen).child(mute).child(deafen).child(leave)
+        let sounds = control(p, "call-sounds", "soundboard", off, white)
+            .when(!can_video, |d| d.opacity(0.4))
+            .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(tr!("Soundboard")).build(window, cx))
+            .on_click(cx.listener(move |this, ev: &gpui_kit::ClickEvent, window, cx| {
+                if can_video {
+                    this.open_soundboard(ev.position(), window, cx);
+                }
+            }));
+        div().flex().gap(px(12.)).child(video).child(screen).child(sounds).child(mute).child(deafen).child(leave)
     }
 
     pub(crate) fn join_button(&self, p: &Palette, conv_id: i64, cx: &mut Context<Self>) -> Stateful<Div> {

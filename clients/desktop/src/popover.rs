@@ -44,6 +44,8 @@ pub enum Popover {
     Member { user_id: i64, at: Point<Pixels>, timeouts: bool },
     /// Someone in voice: their volume for you and what may be done (voice_menu.rs).
     Voice { user_id: i64, at: Point<Pixels>, volume: gpui_kit::Entity<gpui_kit::component::slider::SliderState> },
+    /// The soundboard's grid (soundboard.rs).
+    Soundboard { at: Point<Pixels> },
 }
 
 /// Copy ID, in developer mode (App settings > Advanced).
@@ -114,6 +116,7 @@ impl Workspace {
                 (self.member_menu(*user_id, *at, *timeouts, &p, cx), *at, Anchor::TopLeft)
             }
             Popover::Voice { user_id, at, volume } => (self.voice_menu(*user_id, volume, &p, cx), *at, Anchor::TopLeft),
+            Popover::Soundboard { at } => (self.soundboard_panel(&p, cx), *at, Anchor::BottomLeft),
             Popover::Inbox(inbox) => (self.inbox_panel(inbox, &p, cx), inbox.at, Anchor::TopRight),
             Popover::Profile(card) => {
                 let corner = if card.left { Anchor::TopRight } else { Anchor::TopLeft };

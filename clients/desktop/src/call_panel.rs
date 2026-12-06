@@ -194,6 +194,22 @@ impl Workspace {
             }))
             .child(icon("screen", 16., if streaming { p.online } else { p.ink }))
             .child(tr!("Screen"));
+        let sounds = clickable(div().id("panel-sounds"), p.hover)
+            .flex()
+            .items_center()
+            .justify_center()
+            .px(px(10.))
+            .py(px(6.))
+            .rounded(px(9.))
+            .bg(p.wash)
+            .when(!connected, |d| d.opacity(0.5))
+            .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(tr!("Soundboard")).build(window, cx))
+            .on_click(cx.listener(move |this, ev: &gpui_kit::ClickEvent, window, cx| {
+                if connected {
+                    this.open_soundboard(ev.position(), window, cx);
+                }
+            }))
+            .child(icon("soundboard", 16., p.ink));
         let top = div()
             .flex()
             .items_center()
@@ -223,7 +239,7 @@ impl Workspace {
                 .border_color(p.line)
                 .bg(p.bg)
                 .child(top)
-                .child(div().flex().gap(px(6.)).child(video).child(screen)),
+                .child(div().flex().gap(px(6.)).child(video).child(screen).child(sounds)),
         )
     }
 

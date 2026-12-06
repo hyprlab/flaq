@@ -400,8 +400,9 @@ pub struct Bootstrap {
     pub community: crate::moderation::Community,
     pub automod: Vec<crate::moderation::Rule>,
     pub app_commands: Vec<crate::bots::AppCommand>,
-    /// The calls going on in your conversations.
+    /// The calls going on in your conversations, and the soundboard's sounds.
     pub calls: Vec<crate::call::Call>,
+    pub soundboard: Vec<crate::call::Sound>,
 }
 
 /// What this server offers that it may not: GIF search (with a KLIPY key),

@@ -391,6 +391,13 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   call's controls and Move to Audience; a stage's moderators (Manage
   Channels, Mute Members and Move Members there) invite people up or move
   them down from the menu on someone.
+- The soundboard (`soundboard.rs`), from the call's bar or the Voice
+  Connected panel: a grid of Flaq's own sounds (made in the app, as its
+  chimes are) and the server's, which Server settings > Soundboard adds
+  (`settings_soundboard.rs`: an MP3, OGG or WAV of five seconds at most).
+  The server tells everyone in the call which sound was played, and each
+  app plays it mixed into the call's sound, so a deafened person hears
+  none.
 - A call's media goes through LiveKit inside the server's image, connected
   with the LiveKit Rust SDK through `/rtc` on the server's own address, and
   sealed end to end with the call key (docs/ENCRYPTION.md#calls), made
@@ -398,7 +405,9 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   leaves. The app does its own sound (`call_audio.rs`): cpal reaches the
   devices (PulseAudio's or PipeWire's on Linux, by name, WASAPI on
   Windows), WebRTC's audio processing cancels echo, suppresses noise and
-  evens out the level, and everyone is mixed at their own volume. The SDK
+  evens out the level, and everyone is mixed at their own volume. The
+  devices are opened with a 20 ms buffer; left to its default, PulseAudio
+  buffers two seconds. The SDK
   brings libwebrtc, which holds a libvpx of its own, so `crates/flaq-vpx`
   gives every libvpx symbol of its own a prefix (`vpx_rename.h`).
 
@@ -406,8 +415,8 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 the shop, quests, Activities and server discovery. Not built yet, or
 different:
 
-- Calls have voice, cameras, Go Live and stage channels so far; the
-  soundboard comes next. Push to talk works while Flaq is
+- Calls have voice, cameras, Go Live, stage channels and the soundboard
+  so far; camera backgrounds come next. Push to talk works while Flaq is
   in front.
 
 - An HEVC video plays in place only once converted, which the sender's
