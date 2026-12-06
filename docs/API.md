@@ -201,6 +201,7 @@ screen:
 | `features` | `{"gifs": true}` when the server offers [GIF search](#gifs); `"calls"`, whether it has [calls](#calls) |
 | `calls` | The [calls](#calls) going on in your conversations, each with its people |
 | `stickers` | The server's [stickers](#stickers) |
+| `soundboard` | The server's [soundboard](#soundboard) sounds |
 | `server` | The server's own name, icon and id: `{name, icon_url, id, registration, version}`, `icon_url` null without one; `version` is Flaq's version on the server, which `/healthz` also gives, and an app older than it offers to update. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console, or by an admin's app with `POST /admin/server/name` `{name}` and `POST`/`DELETE /admin/server/icon` (multipart `file`) |
 
 Then open the socket ([Events](#events)). After a reconnect, fetch
@@ -555,6 +556,23 @@ to 99, 0 for anyone), `video_quality` (`auto` or `full`) and `voice_status`,
 set with `PATCH /api/v1/conversations/<id>`: the first three by Manage
 Channels, the status by anyone in the call with Set Voice Channel Status.
 
+## Soundboard
+
+Short sounds anyone in a call with Use Soundboard plays to everyone in it,
+as on Discord. The server keeps them like custom emoji, as uploaded; the
+apps keep them to five seconds and ship sounds of their own (`ding`,
+`tada`, `boing`, `applause`).
+
+| Route | |
+| --- | --- |
+| `GET /api/v1/soundboard` | `{sounds: [{id, name, emoji, volume, url, user_id}]}`; `volume` is 0 to 1 |
+| `GET /api/v1/soundboard/<id>` | The sound as uploaded |
+| `POST /api/v1/soundboard` | multipart: `sound` (MP3, OGG or WAV, at most 512 KB), `name`, `emoji`, `volume` → 201 |
+| `DELETE /api/v1/soundboard/<id>` | Its uploader, or Manage Emoji and Stickers |
+| `POST /api/v1/calls/<conv>/sound` | `{sound_id}` or `{default}`: plays it to everyone in the call (`call.sound`) |
+
+A change sends `soundboard.changed`; fetch the list again.
+
 ## Moderation
 
 Each route needs its permission, and a highest role above the other
@@ -716,6 +734,8 @@ a ping of your own or ignore it.
 | `call.updated` | `conversation_id`, `call`: someone joined or left, muted, rang; null when it ended |
 | `call.key` | `conversation_id`, `call_id`, `gen`, `envelope`: a new call key, wrapped for you |
 | `call.move` | `conversation_id`: you were moved to this voice channel; join it |
+| `call.sound` | `conversation_id`, `user_id`, and `sound_id` or `default`: someone in your call played a sound |
+| `soundboard.changed` | Sounds were added or removed: fetch them again |
 | `session.ended` | Your account was deactivated: sign out |
 
 A socket refused for want of a sign-in closes with code 4401. A client that

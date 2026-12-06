@@ -64,6 +64,7 @@ from . import (
     serverkey,
     setup,
     site,
+    soundboard,
     stage,
     stickers,
     templating,
@@ -137,6 +138,7 @@ BLUEPRINTS = (
     voice_moderation.bp,
     rtc_proxy.bp,
     stage.bp,
+    soundboard.bp,
 )
 
 

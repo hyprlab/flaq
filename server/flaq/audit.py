@@ -50,6 +50,8 @@ ACTIONS = {
     "voice.move": N_("moved to another voice channel"),
     "voice.disconnect": N_("disconnected from voice"),
     "channel.voice": N_("changed a voice channel's settings"),
+    "sound.create": N_("added a sound"),
+    "sound.delete": N_("removed a sound"),
 }
 
 

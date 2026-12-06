@@ -73,3 +73,19 @@ class CallKey(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     gen = db.Column(db.Integer, nullable=False)
     envelope = db.Column(db.Text, nullable=False)
+
+
+class SoundboardSound(db.Model):
+    """A sound for the soundboard: a short clip anyone in a call may play to
+    everyone in it, kept like custom emoji, as uploaded."""
+
+    __tablename__ = "soundboard_sounds"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(32), nullable=False)
+    emoji = db.Column(db.String(64), default="", nullable=False)
+    volume = db.Column(db.Float, default=1.0, nullable=False)
+    audio = db.Column(db.LargeBinary, nullable=False)
+    mime = db.Column(db.String(40), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"))
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)

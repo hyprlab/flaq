@@ -16,6 +16,7 @@ from . import (
     layout,
     permissions,
     roles,
+    soundboard,
     stickers,
     unreads,
     voice_channels,
@@ -42,6 +43,7 @@ def bootstrap() -> dict:
         "thread_unreads": unreads.thread_unreads(current_user.id),
         "custom_emoji": emoji.custom_emoji_json(),
         "stickers": stickers.stickers_json(),
+        "soundboard": soundboard.sounds_json(),
         "commands": listed_commands(),
         "limits": {
             "upload_mb": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),

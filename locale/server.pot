@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 20:00+0000\n"
+"POT-Creation-Date: 2026-12-06 20:35+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -320,7 +320,15 @@ msgstr ""
 msgid "changed a voice channel's settings"
 msgstr ""
 
-#: server/flaq/audit.py:87
+#: server/flaq/audit.py:53
+msgid "added a sound"
+msgstr ""
+
+#: server/flaq/audit.py:54
+msgid "removed a sound"
+msgstr ""
+
+#: server/flaq/audit.py:89
 msgid "You need View Audit Log to see it."
 msgstr ""
 
@@ -437,7 +445,7 @@ msgstr ""
 msgid "This channel is full."
 msgstr ""
 
-#: server/flaq/calls.py:119
+#: server/flaq/calls.py:119 server/flaq/soundboard.py:119
 msgid "You're not in this call."
 msgstr ""
 
@@ -1529,6 +1537,30 @@ msgstr ""
 
 #: server/flaq/setup.py:119
 msgid "Anything that does not fit elsewhere."
+msgstr ""
+
+#: server/flaq/soundboard.py:76
+msgid "Give the sound a name."
+msgstr ""
+
+#: server/flaq/soundboard.py:79
+msgid "Choose an MP3, OGG or WAV file."
+msgstr ""
+
+#: server/flaq/soundboard.py:82
+msgid "Sounds are limited to 512 KB."
+msgstr ""
+
+#: server/flaq/soundboard.py:103 server/flaq/soundboard.py:130
+msgid "That sound does not exist."
+msgstr ""
+
+#: server/flaq/soundboard.py:105
+msgid "Only the person who added this sound, or an admin, can remove it."
+msgstr ""
+
+#: server/flaq/soundboard.py:122
+msgid "You don't have permission to use the soundboard here."
 msgstr ""
 
 #: server/flaq/stage.py:29

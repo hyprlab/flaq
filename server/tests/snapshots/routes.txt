@@ -213,3 +213,8 @@
 /api/v1/calls GET calls.listing
 /api/v1/calls/<int:conv_id>/hand POST stage.hand
 /api/v1/calls/<int:conv_id>/speakers/<int:user_id> PATCH stage.speaker
+/api/v1/soundboard GET soundboard.listing
+/api/v1/soundboard POST soundboard.create
+/api/v1/soundboard/<int:sound_id> GET soundboard.audio
+/api/v1/soundboard/<int:sound_id> DELETE soundboard.delete
+/api/v1/calls/<int:conv_id>/sound POST soundboard.play

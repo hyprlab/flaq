@@ -7,7 +7,7 @@ apps and are stored as the ciphertext they are (docs/ENCRYPTION.md).
 
 from .base import Setting, db, get_setting, int_setting, set_setting, utcnow
 from .bots import BotCommand, Webhook
-from .calls import Call, CallKey, VoiceMute, VoiceState
+from .calls import Call, CallKey, SoundboardSound, VoiceMute, VoiceState
 from .conversations import (
     CALL_TYPES,
     CHANNEL_TYPES,
@@ -72,6 +72,7 @@ __all__ = [
     "Role",
     "SavedItem",
     "SearchToken",
+    "SoundboardSound",
     "Setting",
     "ThreadFollow",
     "User",
