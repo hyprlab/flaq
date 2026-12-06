@@ -355,6 +355,15 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   hear yourself), and switches between voice activity, with its
   sensitivity worked out or set, and push to talk, whose key is in
   Keybinds with Toggle Mute and Toggle Deafen.
+- Cameras in calls (`call_camera.rs`, `call_video.rs`): Video in the call's
+  bar and the Voice Connected panel turns yours on, sent at up to 720p
+  with smaller layers for small tiles and sealed like the voice; everyone's
+  shows in their tile, and a click puts a tile in focus, the rest in a row
+  under it. A channel set to 720p video quality always asks for the full
+  size. App settings > Voice & Video chooses the camera and tests it. nokhwa
+  reaches cameras (V4L2 on Linux, Media Foundation on Windows), and with
+  `FLAQ_TEST_CAMERA` set a moving test pattern is a camera too, which
+  `dev/calls.sh` uses.
 - A call's media goes through LiveKit inside the server's image, connected
   with the LiveKit Rust SDK through `/rtc` on the server's own address, and
   sealed end to end with the call key (docs/ENCRYPTION.md#calls), made
@@ -370,7 +379,7 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 the shop, quests, Activities and server discovery. Not built yet, or
 different:
 
-- Calls are voice only so far: cameras, Go Live (screen sharing), stage
+- Calls have voice and cameras so far: Go Live (screen sharing), stage
   channels and the soundboard come next. Push to talk works while Flaq is
   in front.
 
@@ -447,7 +456,7 @@ GNOME's own apps (libadwaita).
 
 Rust (stable), a C compiler (for libvpx), and, on Linux, the development
 packages for xkbcommon, xcb, Wayland, Vulkan, fontconfig, freetype, ALSA and
-GLib (calls). The LiveKit SDK downloads a prebuilt libwebrtc the first time
+GLib (calls), and libclang (the camera crate's V4L2 bindings). The LiveKit SDK downloads a prebuilt libwebrtc the first time
 it builds; on Windows it is built with the static C runtime, so
 `.cargo/config.toml` builds the whole app that way.
 
@@ -593,7 +602,8 @@ cargo run -p flaq-desktop                         # sign in as admin@example.com
 To try a call: a fresh server from the image (calls need its LiveKit),
 seeded with Ada, Bob and a voice channel, then both apps on one machine,
 each on a virtual display with a private PipeWire standing in for devices.
-Ada's microphone hears a tone; `heard` measures Bob's speakers.
+Ada's microphone hears a tone; `heard` measures Bob's speakers; each
+camera is the test pattern.
 
 ```
 docker run -d --name flaq-calltest -p 8196:8000 -p 7895:7895 -p 7896:7896/udp \

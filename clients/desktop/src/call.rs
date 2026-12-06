@@ -64,12 +64,19 @@ pub struct Call {
     /// Who is heard now, you included while your microphone is open.
     pub speaking: Vec<i64>,
     pub engine: Engine,
-    me: i64,
-    client: Client,
+    /// Cameras (call_camera.rs): each person's newest picture on screen,
+    /// what the room fills them from, your camera, and the tile in focus.
+    pub pictures: std::collections::HashMap<i64, Arc<gpui_kit::RenderImage>>,
+    pub(crate) feed: crate::call_video::Pictures,
+    pub(crate) seen: std::collections::HashMap<i64, u64>,
+    pub(crate) camera: Option<crate::call_video::Camera>,
+    pub focused: Option<i64>,
+    pub(crate) me: i64,
+    pub(crate) client: Client,
     keyring: Arc<Keyring>,
-    room: Option<Arc<Room>>,
+    pub(crate) room: Option<Arc<Room>>,
     keys: KeyProvider,
-    generation: i64,
+    pub(crate) generation: i64,
     /// Who the last key this app made was for.
     keyed_for: Vec<(i64, i64)>,
     _tasks: Vec<Task<()>>,
@@ -123,6 +130,11 @@ impl Call {
             quality: None,
             speaking: Vec::new(),
             engine,
+            pictures: Default::default(),
+            feed: Default::default(),
+            seen: Default::default(),
+            camera: None,
+            focused: None,
             me: ws.me.id,
             client: ws.client.clone(),
             keyring: ws.keyring.clone(),
@@ -133,6 +145,7 @@ impl Call {
             _tasks: vec![
                 join,
                 cx.spawn(async move |this, cx| listen_for_speaking(this, cx).await),
+                cx.spawn(async move |this, cx| crate::call_camera::show_pictures(this, cx).await),
                 cx.spawn(async move |this, cx| {
                     loop {
                         cx.background_executor().timer(Duration::from_secs(2)).await;
@@ -166,11 +179,16 @@ impl Call {
 
     fn connect(&mut self, joined: Joined, frames: UnboundedReceiver<Vec<i16>>, cx: &mut Context<Self>) {
         self.info = joined.call;
-        let bitrate = self.workspace.upgrade().and_then(|ws| ws.read(cx).convs.get(&self.conv_id).map(|c| c.bitrate));
+        let conv = self.workspace.upgrade().and_then(|ws| ws.read(cx).convs.get(&self.conv_id).cloned());
         let (tx, mut rx) = unbounded_channel();
         let url = flaq_core::call::rtc_url(&self.client);
-        let (keys, voices) = (self.keys.clone(), self.engine.voices.clone());
-        spawn(run_room(url, joined.token, keys, voices, frames, bitrate.unwrap_or(64).max(8) as u64, tx));
+        let feeds = Feeds {
+            voices: self.engine.voices.clone(),
+            pictures: self.feed.clone(),
+            full_video: conv.as_ref().is_some_and(|c| c.video_quality == "full"),
+            kbps: conv.map_or(64, |c| c.bitrate).max(8) as u64,
+        };
+        spawn(run_room(url, joined.token, self.keys.clone(), feeds, frames, tx));
         self._tasks.push(cx.spawn(async move |this, cx| {
             while let Some(update) = rx.recv().await {
                 if this.update(cx, |call, cx| call.apply(update, cx)).is_err() {
@@ -305,7 +323,7 @@ impl Call {
         .detach();
     }
 
-    fn send_with_current_key(&self) {
+    pub(crate) fn send_with_current_key(&self) {
         let Some(room) = &self.room else { return };
         if self.generation == 0 {
             return;
@@ -329,6 +347,7 @@ impl Call {
 
     /// The call is over here: the room closed, the devices let go.
     fn end(&mut self, cx: &mut Context<Self>) {
+        self.camera = None;
         if let Some(room) = self.room.take() {
             spawn(async move {
                 let _ = room.close().await;
@@ -373,13 +392,21 @@ pub fn sound(which: Sound, cx: &App) {
 
 /// The room, on the I/O runtime: connects, sends the microphone, and plays
 /// whoever is heard, until it closes.
+/// What the room fills as it hears and sees: voices, camera pictures; and
+/// how it sends and asks: the channel's bitrate, and 720p always or not.
+struct Feeds {
+    voices: crate::call_audio::Voices,
+    pictures: crate::call_video::Pictures,
+    full_video: bool,
+    kbps: u64,
+}
+
 async fn run_room(
     url: String,
     token: String,
     keys: KeyProvider,
-    voices: crate::call_audio::Voices,
+    feeds: Feeds,
     frames: UnboundedReceiver<Vec<i16>>,
-    kbps: u64,
     tx: UnboundedSender<Update>,
 ) {
     let mut options = RoomOptions::default();
@@ -398,7 +425,7 @@ async fn run_room(
         source: TrackSource::Microphone,
         dtx: true,
         red: true,
-        audio_encoding: Some(AudioEncoding { max_bitrate: kbps * 1000 }),
+        audio_encoding: Some(AudioEncoding { max_bitrate: feeds.kbps * 1000 }),
         ..Default::default()
     };
     let mic = LocalTrack::Audio(track);
@@ -418,7 +445,7 @@ async fn run_room(
                 });
             }
         }
-        on_room_event(event, &voices, &tx);
+        on_room_event(event, &feeds, &tx);
     }
     let _ = tx.send(Update::Closed);
 }
@@ -433,8 +460,18 @@ async fn send_microphone(source: NativeAudioSource, mut frames: UnboundedReceive
     }
 }
 
-fn on_room_event(event: RoomEvent, voices: &crate::call_audio::Voices, tx: &UnboundedSender<Update>) {
+fn on_room_event(event: RoomEvent, feeds: &Feeds, tx: &UnboundedSender<Update>) {
+    let voices = &feeds.voices;
     match event {
+        RoomEvent::TrackSubscribed { track: RemoteTrack::Video(video), publication, participant } => {
+            if feeds.full_video {
+                publication.set_video_quality(livekit::track::VideoQuality::High);
+            }
+            crate::call_camera::watch(video, user_of(&participant.identity()), feeds.pictures.clone());
+        }
+        RoomEvent::TrackUnsubscribed { track: RemoteTrack::Video(_), participant, .. } => {
+            feeds.pictures.remove(user_of(&participant.identity()));
+        }
         RoomEvent::TrackSubscribed { track: RemoteTrack::Audio(audio), participant, .. } => {
             let (uid, voices) = (user_of(&participant.identity()), voices.clone());
             spawn(async move {
@@ -444,7 +481,10 @@ fn on_room_event(event: RoomEvent, voices: &crate::call_audio::Voices, tx: &Unbo
                 }
             });
         }
-        RoomEvent::ParticipantDisconnected(p) => voices.remove(user_of(&p.identity())),
+        RoomEvent::ParticipantDisconnected(p) => {
+            voices.remove(user_of(&p.identity()));
+            feeds.pictures.remove(user_of(&p.identity()));
+        }
         RoomEvent::ConnectionQualityChanged { quality, participant: Participant::Local(_) } => {
             let _ = tx.send(Update::Quality(quality));
         }

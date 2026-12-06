@@ -2,8 +2,8 @@
 # Two people in a call on one machine, each the app on a virtual display of
 # its own, with a private PipeWire (its own runtime directory, so the
 # desktop's sound is untouched) whose null sinks stand in for devices: Ada's
-# microphone hears a 440 Hz tone, and what Bob's speakers play can be
-# recorded and measured.
+# microphone hears a 440 Hz tone, what Bob's speakers play can be recorded
+# and measured, and each camera is the moving test pattern.
 #
 #   clients/desktop/dev/calls.sh start URL     sign Ada and Bob in to URL (call_seed.py) and start both
 #   clients/desktop/dev/calls.sh click N X Y   click at X, Y on display N (78 Ada, 79 Bob)
@@ -41,7 +41,8 @@ sign() {
 import json, sys
 path, mic, speakers = sys.argv[1:]
 saved = json.load(open(path))
-saved.setdefault("prefs", {}).setdefault("voice", {}).update({"input_device": mic, "output_device": speakers})
+voice = {"input_device": mic, "output_device": speakers, "camera_device": "Test pattern"}
+saved.setdefault("prefs", {}).setdefault("voice", {}).update(voice)
 json.dump(saved, open(path, "w"))
 PY
 }
@@ -49,7 +50,7 @@ PY
 run() {
     Xvfb ":$2" -screen 0 1280x800x24 >"$STATE/xvfb$2.log" 2>&1 & echo $! >"$STATE/xvfb$2.pid"
     sleep 1
-    DISPLAY=":$2" WAYLAND_DISPLAY= FLAQ_CONFIG_DIR="$STATE/$1" XDG_RUNTIME_DIR="$PW" \
+    DISPLAY=":$2" WAYLAND_DISPLAY= FLAQ_CONFIG_DIR="$STATE/$1" XDG_RUNTIME_DIR="$PW" FLAQ_TEST_CAMERA=1 \
       VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json \
       "$BIN" >"$STATE/$1.log" 2>&1 & echo $! >"$STATE/$1.pid"
 }

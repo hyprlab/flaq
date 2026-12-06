@@ -153,10 +153,47 @@ impl Workspace {
                     call.update(cx, |call, cx| call.hang_up(cx));
                 }
             }));
+        let camera = c.camera_on();
+        let connected = c.status == Status::Connected;
+        let video = clickable(div().id("panel-video"), p.hover)
+            .flex()
+            .flex_1()
+            .items_center()
+            .justify_center()
+            .gap(px(6.))
+            .py(px(6.))
+            .rounded(px(9.))
+            .bg(if camera { p.selected } else { p.wash })
+            .text_size(px(12.5))
+            .font_weight(FontWeight::SEMIBOLD)
+            .when(!connected, |d| d.opacity(0.5))
+            .on_click(cx.listener(move |_, _, _, cx| {
+                if let Some(call) = current(cx).filter(|_| connected) {
+                    call.update(cx, |call, cx| call.set_camera(!camera, cx));
+                }
+            }))
+            .child(icon(if camera { "video" } else { "video-off" }, 16., p.ink))
+            .child(tr!("Video"));
+        let top = div()
+            .flex()
+            .items_center()
+            .gap(px(8.))
+            .child(icon("signal", 18., color))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_1()
+                    .min_w_0()
+                    .child(div().text_size(px(13.5)).font_weight(FontWeight::SEMIBOLD).text_color(color).child(status))
+                    .children(reason.map(|r| div().text_size(px(11.5)).text_color(p.danger).truncate().child(r)))
+                    .child(line),
+            )
+            .child(hang_up);
         Some(
             div()
                 .flex()
-                .items_center()
+                .flex_col()
                 .gap(px(8.))
                 .mb(px(6.))
                 .px(px(10.))
@@ -165,20 +202,8 @@ impl Workspace {
                 .border_1()
                 .border_color(p.line)
                 .bg(p.bg)
-                .child(icon("signal", 18., color))
-                .child(
-                    div()
-                        .flex()
-                        .flex_col()
-                        .flex_1()
-                        .min_w_0()
-                        .child(
-                            div().text_size(px(13.5)).font_weight(FontWeight::SEMIBOLD).text_color(color).child(status),
-                        )
-                        .children(reason.map(|r| div().text_size(px(11.5)).text_color(p.danger).truncate().child(r)))
-                        .child(line),
-                )
-                .child(hang_up),
+                .child(top)
+                .child(div().flex().gap(px(6.)).child(video)),
         )
     }
 

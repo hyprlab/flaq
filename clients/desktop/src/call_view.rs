@@ -5,7 +5,7 @@
 
 use flaq_core::call::VoiceState;
 use gpui_kit::prelude::*;
-use gpui_kit::{Context, Div, FontWeight, Hsla, Stateful, div};
+use gpui_kit::{Context, Div, FontWeight, Hsla, ObjectFit, Stateful, div, img};
 
 use crate::call::current;
 use crate::call_panel::{toggle_deafen, toggle_mute};
@@ -102,13 +102,25 @@ impl Workspace {
         let states = self.calls.get(&conv_id).map(|c| c.voice_states.clone()).unwrap_or_default();
         let speaking = self.speaking_in(conv_id, cx);
         let joined = self.in_call(conv_id, cx);
-        let (w, h) = match states.len() {
-            0..=2 => (420., 236.),
-            3..=4 => (320., 180.),
+        let focused = self
+            .my_call(cx)
+            .filter(|_| joined)
+            .and_then(|c| c.read(cx).focused)
+            .filter(|id| states.iter().any(|s| s.user_id == *id));
+        let (w, h) = match (focused, states.len()) {
+            (Some(_), _) => (160., 90.),
+            (None, 0..=2) => (420., 236.),
+            (None, 3..=4) => (320., 180.),
             _ => (240., 135.),
         };
-        let mut tiles: Vec<Div> =
-            states.iter().map(|s| self.tile(s, speaking.contains(&s.user_id), (w * scale, h * scale), cx)).collect();
+        let mut tiles: Vec<Stateful<Div>> = states
+            .iter()
+            .filter(|s| Some(s.user_id) != focused)
+            .map(|s| self.tile(s, speaking.contains(&s.user_id), (w * scale, h * scale), cx))
+            .collect();
+        let big = focused
+            .and_then(|id| states.iter().find(|s| s.user_id == id))
+            .map(|s| self.tile(s, speaking.contains(&s.user_id), (880. * scale, 495. * scale), cx));
         let rung = self.calls.get(&conv_id).map(|c| c.ringing.clone()).unwrap_or_default();
         for uid in rung {
             let ringing = VoiceState { user_id: uid, ..Default::default() };
@@ -146,15 +158,32 @@ impl Workspace {
             .gap(px(16.))
             .p(px(16.))
             .children(empty)
+            .children(big)
             .child(div().flex().flex_wrap().justify_center().gap(px(10.)).children(tiles))
             .child(bar)
     }
 
-    fn tile(&self, s: &VoiceState, speaking: bool, (w, h): (f32, f32), cx: &mut Context<Self>) -> Div {
+    /// Someone in the call: their camera, or their face; a click puts
+    /// them in focus.
+    fn tile(&self, s: &VoiceState, speaking: bool, (w, h): (f32, f32), cx: &mut Context<Self>) -> Stateful<Div> {
         let p = palette(cx);
         let user = self.user(s.user_id);
         let name = user.map(|u| u.display_name.clone()).unwrap_or_default();
-        let face = avatar(user, s.user_id, (h * 0.42).clamp(40., 96.), cx).rounded_full();
+        // Only while their camera is on: a track that just stopped may leave a dark frame behind.
+        let picture = self.my_call(cx).and_then(|c| {
+            let c = c.read(cx);
+            let on = if s.user_id == self.me.id { c.camera_on() } else { s.self_video };
+            on.then(|| c.pictures.get(&s.user_id).cloned()).flatten()
+        });
+        let face = match picture {
+            Some(image) => img(image).absolute().size_full().object_fit(ObjectFit::Cover).into_any_element(),
+            // A small tile's face sits higher, clear of the name.
+            None => avatar(user, s.user_id, (h * 0.42).clamp(28., 96.), cx)
+                .rounded_full()
+                .when(h < 120., |d| d.mb(px(h * 0.2)))
+                .into_any_element(),
+        };
+        let uid = s.user_id;
         let tag = div()
             .absolute()
             .left(px(8.))
@@ -175,6 +204,7 @@ impl Workspace {
             })
             .child(name);
         div()
+            .id(("tile", uid as u64))
             .relative()
             .w(px(w))
             .h(px(h))
@@ -182,6 +212,13 @@ impl Workspace {
             .items_center()
             .justify_center()
             .rounded(px(12.))
+            .overflow_hidden()
+            .cursor_pointer()
+            .on_click(cx.listener(move |this, _, _, cx| {
+                if let Some(call) = this.my_call(cx) {
+                    call.update(cx, |call, cx| call.focus(uid, cx));
+                }
+            }))
             .bg(tile_bg())
             .border_2()
             .border_color(if speaking { p.online } else { gpui_kit::transparent_black() })
@@ -210,12 +247,33 @@ impl Workspace {
             if deafened { p.danger } else { white },
         )
         .on_click(cx.listener(|_, _, _, cx| toggle_deafen(cx)));
+        let (camera, can_video) = self.my_call(cx).map_or((false, false), |c| {
+            let c = c.read(cx);
+            (c.camera_on(), c.status == crate::call::Status::Connected)
+        });
+        let video = control(
+            p,
+            "call-camera",
+            if camera { "video" } else { "video-off" },
+            if camera { white } else { off },
+            if camera { gpui_kit::black() } else { white },
+        )
+        .when(!can_video, |d| d.opacity(0.4))
+        .tooltip(move |window, cx| {
+            let tip = if camera { tr!("Turn Off Camera") } else { tr!("Turn On Camera") };
+            gpui_kit::component::tooltip::Tooltip::new(tip).build(window, cx)
+        })
+        .on_click(cx.listener(move |_, _, _, cx| {
+            if let Some(call) = current(cx).filter(|_| can_video) {
+                call.update(cx, |call, cx| call.set_camera(!camera, cx));
+            }
+        }));
         let leave = control(p, "call-leave", "phone-off", p.danger, white).on_click(cx.listener(|_, _, _, cx| {
             if let Some(call) = current(cx) {
                 call.update(cx, |call, cx| call.hang_up(cx));
             }
         }));
-        div().flex().gap(px(12.)).child(mute).child(deafen).child(leave)
+        div().flex().gap(px(12.)).child(video).child(mute).child(deafen).child(leave)
     }
 
     fn join_button(&self, p: &Palette, conv_id: i64, cx: &mut Context<Self>) -> Stateful<Div> {

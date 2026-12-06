@@ -27,6 +27,8 @@ bzip2 = "0.6"
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
 # Calls: the room, its media sealed end to end, WebRTC's audio processing.
 livekit = { version = "0.12", default-features = false, features = ["native", "rustls-tls-native-roots"] }
+# Cameras: V4L2 on Linux, Media Foundation on Windows; MJPEG decoded by image.
+nokhwa = { version = "0.10", default-features = false, features = ["input-native"] }
 matroska-demuxer = "0.8"
 mp4 = "0.14"
 openh264 = { version = "0.9", default-features = false, features = ["libloading"] }

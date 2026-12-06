@@ -1,7 +1,8 @@
 //! App settings > Voice & Video, as Discord lays it out: the microphone and
 //! speakers and their volumes, a microphone test you hear yourself in,
 //! voice activity or push to talk with its sensitivity, WebRTC's echo
-//! cancellation, noise suppression and automatic gain, and the call sounds.
+//! cancellation, noise suppression and automatic gain, the call sounds, and
+//! the camera (video_settings.rs).
 
 use std::sync::atomic::Ordering;
 use std::time::Duration;
@@ -17,6 +18,14 @@ use crate::settings_frame::hint;
 use crate::ui::{chip, clickable, icon, label, switch};
 use crate::zoom::px;
 
+/// Which device a picker chooses.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Kind {
+    Input,
+    Output,
+    Camera,
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Slide {
     Input,
@@ -30,9 +39,15 @@ pub struct VoiceSettings {
     /// The device lists, and which is open for choosing.
     inputs: Vec<String>,
     outputs: Vec<String>,
-    choosing: Option<bool>,
+    pub(crate) cameras: Vec<String>,
+    choosing: Option<Kind>,
     /// The microphone test, while it runs.
     test: Option<Engine>,
+    /// Test Video: the camera, what it shows, and its picture (video_settings.rs).
+    pub(crate) preview: Option<crate::call_video::Camera>,
+    pub(crate) preview_feed: crate::call_video::Pictures,
+    pub(crate) preview_seen: std::collections::HashMap<i64, u64>,
+    pub(crate) preview_image: Option<std::sync::Arc<gpui_kit::RenderImage>>,
     _subs: Vec<Subscription>,
     _meter: Option<Task<()>>,
 }
@@ -76,7 +91,12 @@ impl VoiceSettings {
             sliders,
             inputs: crate::call_audio::device_names(true),
             outputs: crate::call_audio::device_names(false),
+            cameras: crate::call_video::camera_names(),
             choosing: None,
+            preview: None,
+            preview_feed: Default::default(),
+            preview_seen: Default::default(),
+            preview_image: None,
             test: None,
             _subs: subs,
             _meter: None,
@@ -136,10 +156,15 @@ impl VoiceSettings {
         cx.notify();
     }
 
-    fn device(&self, p: &Palette, input: bool, now: &str, cx: &mut Context<Self>) -> Div {
+    pub(crate) fn device(&self, p: &Palette, kind: Kind, now: &str, cx: &mut Context<Self>) -> Div {
         let shown = if now.is_empty() { tr!("Default") } else { now.to_owned() };
-        let open = self.choosing == Some(input);
-        let head = clickable(div().id(if input { "input-device" } else { "output-device" }), p.hover)
+        let open = self.choosing == Some(kind);
+        let id = match kind {
+            Kind::Input => "input-device",
+            Kind::Output => "output-device",
+            Kind::Camera => "camera-device",
+        };
+        let head = clickable(div().id(id), p.hover)
             .flex()
             .items_center()
             .justify_between()
@@ -151,16 +176,20 @@ impl VoiceSettings {
             .bg(p.field)
             .text_size(px(14.))
             .on_click(cx.listener(move |this, _, _, cx| {
-                this.choosing = if this.choosing == Some(input) { None } else { Some(input) };
+                this.choosing = if this.choosing == Some(kind) { None } else { Some(kind) };
                 cx.notify();
             }))
             .child(div().truncate().child(shown))
             .child(icon(if open { "chevron-up" } else { "chevron-down" }, 14., p.muted));
-        let names = if input { &self.inputs } else { &self.outputs };
+        let names = match kind {
+            Kind::Input => &self.inputs,
+            Kind::Output => &self.outputs,
+            Kind::Camera => &self.cameras,
+        };
         let rows = std::iter::once(String::new()).chain(names.iter().cloned()).map(|name| {
             let chosen = name == now;
             let text = if name.is_empty() { tr!("Default") } else { name.clone() };
-            let key = gpui_kit::SharedString::from(format!("dev-{input}-{name}"));
+            let key = gpui_kit::SharedString::from(format!("dev-{id}-{name}"));
             clickable(div().id(key), p.hover)
                 .px(px(12.))
                 .py(px(7.))
@@ -169,9 +198,21 @@ impl VoiceSettings {
                 .when(chosen, |d| d.bg(p.selected).font_weight(FontWeight::SEMIBOLD))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let name = name.clone();
-                    change_voice(move |v| if input { v.input_device = name } else { v.output_device = name }, cx);
+                    let chosen = name.clone();
+                    change_voice(
+                        move |v| match kind {
+                            Kind::Input => v.input_device = chosen,
+                            Kind::Output => v.output_device = chosen,
+                            Kind::Camera => v.camera_device = chosen,
+                        },
+                        cx,
+                    );
                     this.choosing = None;
-                    this.restart_test(cx);
+                    if kind == Kind::Camera {
+                        this.restart_preview(&name, cx);
+                    } else {
+                        this.restart_test(cx);
+                    }
                     cx.notify();
                 }))
                 .child(text)
@@ -280,7 +321,7 @@ impl Render for VoiceSettings {
             .child(
                 div().flex().flex_col().flex_1().gap(px(6.)).child(label(&p, tr!("Input Device"))).child(self.device(
                     &p,
-                    true,
+                    Kind::Input,
                     &v.input_device,
                     cx,
                 )),
@@ -288,7 +329,7 @@ impl Render for VoiceSettings {
             .child(
                 div().flex().flex_col().flex_1().gap(px(6.)).child(label(&p, tr!("Output Device"))).child(self.device(
                     &p,
-                    false,
+                    Kind::Output,
                     &v.output_device,
                     cx,
                 )),
@@ -352,5 +393,6 @@ impl Render for VoiceSettings {
             .child(sensitivity)
             .child(label(&p, tr!("Voice Processing")))
             .child(self.toggles(&p, &v))
+            .child(self.video_section(&p, &v, cx))
     }
 }

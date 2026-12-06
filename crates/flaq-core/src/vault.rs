@@ -72,9 +72,10 @@ pub struct Prefs {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Voice {
-    /// Devices by name; empty for the computer's default.
+    /// Devices by name; empty for the computer's default (the first camera).
     pub input_device: String,
     pub output_device: String,
+    pub camera_device: String,
     /// Shares of the usual: 1.0 is 100%, up to 2.0.
     pub input_volume: f32,
     pub output_volume: f32,
@@ -102,6 +103,7 @@ impl Default for Voice {
         Self {
             input_device: String::new(),
             output_device: String::new(),
+            camera_device: String::new(),
             input_volume: 1.0,
             output_volume: 1.0,
             push_to_talk: false,

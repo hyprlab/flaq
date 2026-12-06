@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 17:39+0000\n"
+"POT-Creation-Date: 2026-12-06 18:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -436,6 +436,10 @@ msgstr ""
 msgid "Disconnect"
 msgstr ""
 
+#: clients/desktop/src/call_panel.rs:176 clients/desktop/src/settings_roles.rs:65
+msgid "Video"
+msgstr ""
+
 #: clients/desktop/src/call_view.rs:78
 msgid "Hide Chat"
 msgstr ""
@@ -448,15 +452,23 @@ msgstr ""
 msgid "Start Voice Call"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:131
+#: clients/desktop/src/call_view.rs:143
 msgid "No one is currently in voice"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:232
+#: clients/desktop/src/call_view.rs:263
+msgid "Turn Off Camera"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:263
+msgid "Turn On Camera"
+msgstr ""
+
+#: clients/desktop/src/call_view.rs:290
 msgid "Join Call"
 msgstr ""
 
-#: clients/desktop/src/call_view.rs:232
+#: clients/desktop/src/call_view.rs:290
 msgid "Join Voice"
 msgstr ""
 
@@ -3455,10 +3467,6 @@ msgid "Talk in voice channels."
 msgstr ""
 
 #: clients/desktop/src/settings_roles.rs:65
-msgid "Video"
-msgstr ""
-
-#: clients/desktop/src/settings_roles.rs:65
 msgid "Share their camera or their screen in voice channels."
 msgstr ""
 
@@ -4344,6 +4352,18 @@ msgstr ""
 msgid "This video isn't H.264."
 msgstr ""
 
+#: clients/desktop/src/video_settings.rs:46
+msgid "Stop Video"
+msgstr ""
+
+#: clients/desktop/src/video_settings.rs:46
+msgid "Test Video"
+msgstr ""
+
+#: clients/desktop/src/video_settings.rs:52
+msgid "Camera"
+msgstr ""
+
 #: clients/desktop/src/video_ui.rs:320
 msgid "Open in your video player"
 msgstr ""
@@ -4434,92 +4454,92 @@ msgstr ""
 msgid "Move to {channel}"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:140 clients/desktop/src/voice_settings.rs:162
+#: clients/desktop/src/voice_settings.rs:160 clients/desktop/src/voice_settings.rs:191
 msgid "Default"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:226
+#: clients/desktop/src/voice_settings.rs:267
 msgid "Voice Activity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:228
+#: clients/desktop/src/voice_settings.rs:269
 msgid "Push to Talk"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:241
+#: clients/desktop/src/voice_settings.rs:282
 msgid "Echo Cancellation"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:244
+#: clients/desktop/src/voice_settings.rs:285
 msgid "Noise Suppression"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:247
+#: clients/desktop/src/voice_settings.rs:288
 msgid "Automatic Gain Control"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:248
+#: clients/desktop/src/voice_settings.rs:289
 msgid "Join, leave, mute and deafen sounds"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:269
+#: clients/desktop/src/voice_settings.rs:310
 msgid "Stop Testing"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:269
+#: clients/desktop/src/voice_settings.rs:310
 msgid "Let's Check"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:273
+#: clients/desktop/src/voice_settings.rs:314
 msgid "Automatically determine input sensitivity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:281
+#: clients/desktop/src/voice_settings.rs:322
 msgid "Input Device"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:289
+#: clients/desktop/src/voice_settings.rs:330
 msgid "Output Device"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:305
+#: clients/desktop/src/voice_settings.rs:346
 msgid "Input Volume"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:314
+#: clients/desktop/src/voice_settings.rs:355
 msgid "Output Volume"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:322
+#: clients/desktop/src/voice_settings.rs:363
 msgid "Push to Talk Release Delay"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:326
+#: clients/desktop/src/voice_settings.rs:367
 #, python-brace-format
 msgid "{ms} ms after you let go of the key. Set the key in Keybinds."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:328
+#: clients/desktop/src/voice_settings.rs:369
 msgid "Push to talk works while Flaq is in front."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:334
+#: clients/desktop/src/voice_settings.rs:375
 msgid "Input Sensitivity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:344
+#: clients/desktop/src/voice_settings.rs:385
 msgid "Mic Test"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:347
+#: clients/desktop/src/voice_settings.rs:388
 msgid "Having mic issues? Start a test and say something fun. We'll play your voice back to you."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:350
+#: clients/desktop/src/voice_settings.rs:391
 msgid "Input Mode"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:353
+#: clients/desktop/src/voice_settings.rs:394
 msgid "Voice Processing"
 msgstr ""
 
