@@ -1,6 +1,6 @@
 # Installing Flaq
 
-Step by step, from an empty machine to people chatting: the Messaging Server,
+Step by step, from an empty machine to people chatting: the Flaq Server,
 at its own domain. Everything runs with Docker Compose from the published
 image. Day-to-day running (every setting, backups, commands, troubleshooting)
 is in [DOCUMENTATION.md](DOCUMENTATION.md).
@@ -9,7 +9,7 @@ is in [DOCUMENTATION.md](DOCUMENTATION.md).
 
 | Part | Who runs it | You need it when |
 | --- | --- | --- |
-| **Messaging Server** (`hyprlab/flaq`) | Anyone hosting a group | Always: it is where accounts and the encrypted messages live |
+| **Flaq Server** (`hyprlab/flaq`) | Anyone hosting a group | Always: it is where accounts and the encrypted messages live |
 
 Flaq Connect, for servers at home without a domain, and Flaq Relay are
 paused and not released; how to run them is kept in
@@ -30,7 +30,7 @@ only for setup and the admin console.
   `docker compose version` prints a version. Docker's own
   [install guide](https://docs.docker.com/engine/install/) covers each
   distribution.
-- For the Messaging Server: one CPU and 1 GB of memory carry a group of a
+- For the Flaq Server: one CPU and 1 GB of memory carry a group of a
   few hundred; disk for the files people send.
 - For a relay or a Connect: a rented server (VPS) with a public IPv4 address,
   a domain name you control, and TCP port 80 free for the certificate.
@@ -38,7 +38,7 @@ only for setup and the admin console.
 Each part lives in a directory of its own, with its `docker-compose.yml` and
 a `.env` beside it. The commands below assume a shell in that directory.
 
-## The Messaging Server
+## The Flaq Server
 
 ### 1. Download and configure
 

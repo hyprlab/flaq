@@ -1,4 +1,4 @@
-/* What Connect's console adds to the Messaging Server's stylesheets. */
+/* What Connect's console adds to the Flaq Server's stylesheets. */
 .connect-form { display: grid; gap: 14px; max-width: 520px; }
 .connect-form .field .hint { display: block; margin-top: 6px; }
 .connect-form + .setting-label, .connect-note + .setting-label { margin-top: 28px; }

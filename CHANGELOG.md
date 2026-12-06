@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Flaq are documented here: the Messaging Server, the
+All notable changes to Flaq are documented here: the Flaq Server, the
 desktop app, Flaq Connect and Flaq Relay, which are released together on one
 version. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
@@ -54,7 +54,7 @@ version. The format follows
 - Link previews, as Discord shows them: a link's page title, description and picture under the message. The sender's app makes them, so the people reading never reach the site, and they stay end-to-end encrypted. A link written `<https://...>` gets none, the author can remove one, Show link previews in App settings turns them off, and the new Embed Links permission decides who may post them
 - Desktop app: the composer suggests as you type, as Discord does: people, roles, @everyone and @here after `@`, channels after `#`, emoji after `:`; a role named mentions everyone holding it, in an edit too. The formatting buttons wrap what is selected
 - Desktop app: custom emoji, drawn as pictures in messages and reactions, large in a message of nothing else, and in the emoji picker; added and removed in Account settings > Emoji. Standard shortcodes such as `:tada:` show their emoji
-- The Messaging Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
+- The Flaq Server, the `hyprlab/flaq` image: private conversations for any group, in channels, direct and group messages and threads, end to end encrypted with nothing to set up. The server never sees a password, a message, a file name or a search word
 - The setup wizard, which creates the first admin, and a public page at `/` that says which server this is and how to join it from the app
 - The admin console at `/admin`, with its own sign-in: an overview of the server, People, Server settings with the server's own name and icon, Security, and Flaq Connect
 - Signing up from the apps when the server takes new accounts, limited by `SIGN_UPS_PER_HOUR` from each address; Turnstile protects the admin console's sign-in
@@ -71,7 +71,7 @@ version. The format follows
 - A name on each Flaq Connect, for invite links short enough to say aloud, such as `connect.flaq.dev/anas-place`. Names belong to the server's own key, first come, first served
 - Desktop app: joining a server by its invite link, or by its name alone on the Connects in App settings > Flaq Connect, and finding it on your own network so it opens at home without the internet
 - **Flaq Relay**, the `hyprlab/flaq-relay` image, and Hide my home address on the admin console's Flaq Connect page: everything goes through a relay of your choosing, so apps, and Connect, see only the relay's address
-- Compose files and `.env` examples for the Messaging Server, Flaq Connect and Flaq Relay, and an installation guide that walks through each, in docs/INSTALL.md
+- Compose files and `.env` examples for the Flaq Server, Flaq Connect and Flaq Relay, and an installation guide that walks through each, in docs/INSTALL.md
 - Flaq Connect's console at `/admin`: what it is doing, the servers listed and their names, blocking a server, suspending or releasing a name, its settings and admins. The first admin is made with a one-time link Connect writes to its log; it never shows where a server or app connects from
 - Flaq Connect's home page, and plain pages for addresses that lead nowhere
 - Accounts across servers: every account has a handle, `@name@domain`, and an admin can let accounts from other servers join theirs on the console's Security page, or add one by handle on the People page. Your server's accounts may join others unless its admin turns that off. Security codes are now the same on every server you share with someone; codes compared before this need comparing again
@@ -79,12 +79,12 @@ version. The format follows
 - Flaq Connect's home accounts can have handles at another domain than its own, such as `@ana@example.com` on `connect.example.com`, with `CONNECT_HANDLE_DOMAIN`; the desktop app signs in at the Connect when given such a handle
 - Desktop app: signing in at your home server signs you in to every server you joined with that account, and a server that takes your home's accounts offers Join as @you@home, with no password. Type a Flaq Connect's address, or your handle, to sign in to an account there
 - Desktop app: moving your account to another home, a Flaq server or a Connect, from App settings > Servers: your keys, security code and servers come with it, and each server follows you to the new handle
-- Email for the Messaging Server, set on the console's Server settings page with a test message: with a mail server set, people who forget their password get a link that sets a new one. Without one, an admin still sets it on the People page
+- Email for the Flaq Server, set on the console's Server settings page with a test message: with a mail server set, people who forget their password get a link that sets a new one. Without one, an admin still sets it on the People page
 - Desktop app: Forgot your password? at sign-in on any server that emails a link, not only a Flaq Connect
 - Choosing your username when you create an account, on a server or a Flaq Connect, with the handle it makes shown as you type; before, it was made from your email address
 - Desktop app: a welcome the first time it opens, with three ways to start: an invite link, an account you already have, or a new Flaq account, which it explains first: one account for every server that takes Flaq accounts, kept at Flaq Connect, never your messages, and when you don't need one. A server from an invite that takes Flaq accounts offers to make one first
 - Desktop app: signed in at a Flaq Connect with no server yet, the window guides the next steps: confirm your email, with the email sent again if it didn't come, then join your first server by pasting its invite link. Account settings (your password and signed-in devices) and Use another account are there too, and the rail with App settings stays
-- Flaq can be translated: the desktop app, the Messaging Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. Channel events such as "Ada renamed the channel" and dates, times, numbers and file sizes follow each reader's language too. English is the only language so far; docs/TRANSLATING.md says how to add one
+- Flaq can be translated: the desktop app, the Flaq Server's pages and messages, and Flaq Connect carry their text in gettext catalogs (`locale/`), shown in the language of the computer or the browser. Channel events such as "Ada renamed the channel" and dates, times, numbers and file sizes follow each reader's language too. English is the only language so far; docs/TRANSLATING.md says how to add one
 - Desktop app: show as online, idle, do not disturb or invisible, from the menu under your name; everyone's picture carries a mark for how they show, and do not disturb also stops notifications
 - Desktop app: a member list beside channels and groups, grouped by hoisted role, then online and offline, shown or hidden from the bar
 - Desktop app: profile cards from a click on a name or picture, with banner, pronouns, About Me, roles (given and taken there by those allowed), when the person joined, a private note and a box to message them
@@ -128,6 +128,7 @@ version. The format follows
 - Flaq Connect and Flaq Relay are paused: their images are no longer published, the admin console shows the Flaq Connect page only with `FLAQ_CONNECT=1`, and the desktop app offers no Flaq accounts, finds no server by name and follows no Connect invite links. Their code stays, so they can return. A server at its own domain makes its own invite links instead
 - Desktop app: the welcome is shorter, with "Sign into a server" in place of "I already have an account", a lock beside "Messages are end-to-end encrypted", and a link to the guide to self-hosting a server
 - Desktop app: the accent bar beside the chosen conversation in the sidebar stands apart from it, halfway to the sidebar's edge
+- The Messaging Server is now called the Flaq Server, in the setup wizard, the docs and on flaq.dev
 
 ### Fixed
 

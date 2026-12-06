@@ -220,9 +220,9 @@ as for any server's.
 Turning this on also changes the [Names](CONNECT.md#names) section's "a
 Connect keeps no accounts": a Connect with home accounts keeps them. The
 console gets an Accounts page, and sign-ups are limited per address, as on
-the Messaging Server.
+the Flaq Server.
 
-A Connect that is a home answers the Messaging Server's account routes
+A Connect that is a home answers the Flaq Server's account routes
 ([API.md](API.md#signing-in)): prelogin, register, token, the identity,
 `/api/v1/me/passport`, `/api/v1/me/servers`, `/api/v1/me/password` and
 `/api/v1/me/confirm` (the confirmation email again), so

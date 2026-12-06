@@ -13,7 +13,7 @@ says where each piece travels; ENCRYPTION.md says how each is made, and
 ## Finding the server
 
 `GET /.well-known/flaq`, which needs no sign-in, says what an address is
-([CONNECT.md](CONNECT.md#the-addresses-people-type)). A Messaging Server
+([CONNECT.md](CONNECT.md#the-addresses-people-type)). A Flaq Server
 answers `{"kind": "server", "id", "name", "icon_url", "registration"}`:
 `registration` is `"open"` when it takes new accounts (then the app offers
 Create account beside Sign in) and `"closed"` when it doesn't. A server from

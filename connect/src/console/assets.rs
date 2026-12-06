@@ -1,5 +1,5 @@
 //! The console's files, built into the binary. The stylesheets, fonts,
-//! icons, the api.js and toast.js modules and the reset page's script are the Messaging Server's own
+//! icons, the api.js and toast.js modules and the reset page's script are the Flaq Server's own
 //! (server/flaq/static), so both consoles look and work alike; console.js,
 //! theme.js and connect.css are the console's.
 
@@ -60,7 +60,7 @@ pub async fn serve(Path(path): Path<String>) -> Response {
 mod tests {
     use super::FILES;
 
-    /// The console's own files; every other one is the Messaging Server's.
+    /// The console's own files; every other one is the Flaq Server's.
     const OWN: &[&str] = &["css/connect.css", "js/console.js", "js/theme.js"];
 
     /// Every file taken from the server is let into Connect's image build

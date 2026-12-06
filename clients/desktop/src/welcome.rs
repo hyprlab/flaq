@@ -102,7 +102,7 @@ fn start_lede(p: &Palette) -> Div {
     lede(p, div().flex().flex_col().gap(px(4.)).child(tr!("Join a server to get started")).child(sealed))
 }
 
-/// The guide to running a Messaging Server of your own, on flaq.dev.
+/// The guide to running a Flaq Server of your own, on flaq.dev.
 fn self_host(p: &Palette) -> Stateful<Div> {
     div()
         .id("welcome-self-host")

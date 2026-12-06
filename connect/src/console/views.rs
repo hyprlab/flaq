@@ -1,5 +1,5 @@
 //! The console's pages, rendered from templates/ with minijinja: the same
-//! Jinja, classes and stylesheets as the Messaging Server's console, in the
+//! Jinja, classes and stylesheets as the Flaq Server's console, in the
 //! asker's language (crate::i18n says how templates mark their text).
 
 use std::collections::HashMap;

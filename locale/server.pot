@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-03 21:27+0000\n"
+"POT-Creation-Date: 2026-12-06 12:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2324,7 +2324,7 @@ msgid "Welcome to %(app)s"
 msgstr ""
 
 #: server/flaq/templates/setup.html:16
-msgid "A self-hosted, encrypted messaging server. Setup takes about a minute."
+msgid "A self-hosted, encrypted Flaq Server. Setup takes about a minute."
 msgstr ""
 
 #: server/flaq/templates/setup.html:19

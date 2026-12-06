@@ -60,7 +60,7 @@ def server():
 
 @bp.get("/.well-known/flaq")
 def well_known():
-    """What this address is: a Messaging Server (a Connect answers "connect")."""
+    """What this address is: a Flaq Server (a Connect answers "connect")."""
     return jsonify(kind="server", **server_json())
 
 

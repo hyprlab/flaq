@@ -6,7 +6,7 @@
 !locale
 **/target
 !connect
-# The console's look is the Messaging Server's own (connect/src/console/assets.rs).
+# The console's look is the Flaq Server's own (connect/src/console/assets.rs).
 !server/flaq/icons.py
 !server/flaq/static/css
 !server/flaq/static/fonts

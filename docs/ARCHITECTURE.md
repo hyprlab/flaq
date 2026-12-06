@@ -1,6 +1,6 @@
 # Architecture
 
-Flaq's Messaging Server is a Flask app that keeps a WebSocket open to every
+The Flaq Server is a Flask app that keeps a WebSocket open to every
 app, stores its data in PostgreSQL (or SQLite for a small install), and fans
 events out between web workers through Redis. Messages and files are
 end-to-end encrypted: the apps seal and open them, and the server stores and
@@ -15,7 +15,7 @@ The repository holds each part of Flaq in its own directory, released on its
 own version line:
 
 ```
-server/            the Messaging Server (this page): the Python package, its
+server/            the Flaq Server (this page): the Python package, its
                    tests, the Dockerfile and the compose files
 clients/desktop/   the desktop app in Rust and GPUI; see DESKTOP.md
 crates/flaq-core/  the desktop app's core (API, socket, encryption, reaching

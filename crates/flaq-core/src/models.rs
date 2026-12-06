@@ -431,7 +431,7 @@ pub struct UserReply {
 #[serde(default)]
 pub struct ServerInfo {
     /// "connect" for a Flaq Connect that is a home, signed in to for its
-    /// accounts alone; empty for a Messaging Server.
+    /// accounts alone; empty for a Flaq Server.
     pub kind: String,
     pub name: String,
     pub icon_url: Option<String>,
@@ -502,7 +502,7 @@ impl ServerInfo {
 }
 
 /// What an address answers at `/.well-known/flaq` (docs/CONNECT.md): a
-/// Messaging Server, or a Flaq Connect directory.
+/// Flaq Server, or a Flaq Connect directory.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum WellKnown {

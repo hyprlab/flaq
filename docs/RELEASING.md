@@ -30,7 +30,7 @@ maintainer decides; a mismatch has to be a decision, not an accident. A week
 with no features is a patch, not a minor.
 
 A version never counts backwards, and a released version is never reused. The
-first release is 1.0.0. **Flaq is released as one:** the Messaging Server, the
+first release is 1.0.0. **Flaq is released as one:** the Flaq Server, the
 desktop app, Flaq Connect and Flaq Relay share each version, each tag
 `vX.Y.Z` and one `CHANGELOG.md`. The version is `__version__` in
 `server/flaq/__init__.py` and the Cargo workspace's `[workspace.package]
@@ -48,7 +48,7 @@ call it, nothing else. The newest `CHANGELOG.md` section must match it
 | Stable | `main` | `X.Y.Z` | `:X.Y.Z`, `:X.Y`, `:latest` | release, with the AppImage and the MSI |
 | Urgent patch | `stable-X.Y` | `X.Y.Z+1` | as stable | release, with the AppImage and the MSI |
 
-Every release pushes its tags to `hyprlab/flaq`, the Messaging Server (the
+Every release pushes its tags to `hyprlab/flaq`, the Flaq Server (the
 gate inside). While Flaq Connect and the relay are paused
 ([CONNECT.md](CONNECT.md)), `hyprlab/flaq-connect` and `hyprlab/flaq-relay`
 are pushed only with `WITH_CONNECT=1`; their code is still checked with

@@ -189,7 +189,7 @@ def update() -> int:
     return 0
 
 
-TITLES = {"desktop": "The desktop app", "server": "The Messaging Server", "connect": "Flaq Connect"}
+TITLES = {"desktop": "The desktop app", "server": "The Flaq Server", "connect": "Flaq Connect"}
 
 
 def markdown(domains: list[str]) -> int:

@@ -1,6 +1,6 @@
 """What the server says about itself: its name and icon, set by an admin and
 read by anyone; its id, from its key; whether it takes new accounts; and
-/.well-known/flaq, which tells an app this is a Messaging Server."""
+/.well-known/flaq, which tells an app this is a Flaq Server."""
 
 import io
 
