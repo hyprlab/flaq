@@ -26,6 +26,7 @@ here.
 | Search terms (a blind index the server can't reverse) | Who a message mentions, so it can badge and notify them |
 | Each person's private keys (a backup sealed by their password) | Reactions, pins, saves, read positions |
 | Notes you keep about people | Friends, friend requests and blocks; whether you have a note about someone |
+| Calls' voice, video and screen sharing | Who is in which call and since when; mute, deafen, camera and stream on or off; how much each sends, and when |
 | | Channel names, topics and descriptions; people's names, statuses, avatars, banners, pronouns and About Me; who shows as online, idle or do not disturb, and that someone chose invisible; custom emoji and stickers (which sticker a message sends is sealed) |
 | | System lines such as "joined" and "renamed the channel" |
 | | Bots' slash commands' names, descriptions and options; who a message is shown to alone |
@@ -274,6 +275,34 @@ before this, kept in plain, is sealed again the same way.
 copies, held together by the test vectors. A service that must be end-to-end
 from its own side posts through a bot instead (docs/BOTS.md), which seals
 before sending.
+
+## Calls
+
+A call's voice, video and screen sharing pass through LiveKit, inside the
+server's image, which forwards them without being able to open them. Each
+frame is sealed by the sender's app with LiveKit's frame encryption
+(AES-GCM through WebRTC's FrameCryptor, with LiveKit's own key derivation
+from the key it is given).
+
+Every call has numbered **generations**, each with a random 32-byte
+`callkey`, made by an app in the call and wrapped for each person in it
+with an envelope as above, under its own label:
+
+```
+label     = "flaq/call|<conversation id>|<call id>|<generation>|<recipient id>|<recipient keys_version>"
+mediakey  = HKDF(callkey, info "flaq/media|<conversation id>|<call id>|<generation>", 32 bytes)
+```
+
+`mediakey` is what LiveKit is given, as the shared key at index `generation
+mod 16`. The app that has been in the call longest makes the next generation
+whenever someone joins or leaves, as Discord's DAVE changes its key, so
+someone who left can't follow what comes after and a newcomer can't hear
+what came before. The server accepts `generation = current + 1` only, with
+envelopes for exactly the people in the call (409 otherwise, and the app
+tries again), and passes each on (`call.key`). An app starts sending under a
+new generation a second after it arrives, so everyone has it by then; it
+checks the wrapper's signature and that the wrapper is in the call before
+using a key.
 
 ## Search
 

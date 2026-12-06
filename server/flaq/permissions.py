@@ -47,6 +47,18 @@ NAMES = (
     # Added since; a new one goes last, so the bits above keep their meaning.
     "embed_links",
     "manage_webhooks",
+    # Voice and stage channels, and calls (calls.py).
+    "connect",
+    "speak",
+    "stream",
+    "use_vad",
+    "priority_speaker",
+    "mute_members",
+    "deafen_members",
+    "move_members",
+    "request_to_speak",
+    "use_soundboard",
+    "set_voice_channel_status",
 )
 BIT = {name: 1 << n for n, name in enumerate(NAMES)}
 ALL = (1 << len(NAMES)) - 1
@@ -61,10 +73,14 @@ def bits(names: str) -> int:
 # What @everyone may do on a new server, as Discord sets it, and pinning.
 EVERYONE = bits(
     "view_channel send_messages send_in_threads create_threads attach_files embed_links add_reactions "
-    "mention_everyone read_history pin_messages change_nickname create_invite"
+    "mention_everyone read_history pin_messages change_nickname create_invite "
+    "connect speak stream use_vad request_to_speak use_soundboard set_voice_channel_status"
 )
 # In a direct or group message, everyone may do what a conversation allows.
-DIRECT = ALL & ~sum(BIT[n] for n in ("manage_channels", "manage_roles", "administrator", "manage_webhooks"))
+DIRECT = ALL & ~bits(
+    "manage_channels manage_roles administrator manage_webhooks priority_speaker mute_members deafen_members "
+    "move_members set_voice_channel_status"
+)
 
 
 # How many of NAMES a server's @everyone has had its defaults for: 23 before

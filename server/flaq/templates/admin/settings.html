@@ -42,6 +42,10 @@
         <span class="field-label">{{ _("Background work every (minutes)") }}</span>
         <input type="number" id="inst-worker" min="0" max="1440" step="1" value="{{ inst_worker }}">
       </label>
+      <label class="field">
+        <span class="field-label">{{ _("Highest voice bitrate (kbps)") }}</span>
+        <input type="number" id="inst-voice" min="8" max="384" step="1" value="{{ inst_voice }}">
+      </label>
     </div>
     <p class="hint">{{ _("Background work clears statuses whose time is up and removes files that "
       "were uploaded but never sent. 0 turns it off. A change takes effect "

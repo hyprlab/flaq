@@ -263,6 +263,15 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("ALTER TABLE roles ADD COLUMN is_owner_role BOOLEAN NOT NULL DEFAULT FALSE"))
         db.session.commit()
         app.logger.info("migrated: added roles.is_owner_role")
+
+    # 1.1: voice and stage channels' settings.
+    if "bitrate" not in columns("conversations"):
+        for column in ("bitrate INTEGER NOT NULL DEFAULT 64", "user_limit INTEGER NOT NULL DEFAULT 0",
+                       "video_quality VARCHAR(8) NOT NULL DEFAULT 'auto'",
+                       "voice_status VARCHAR(500) NOT NULL DEFAULT ''"):
+            db.session.execute(text(f"ALTER TABLE conversations ADD COLUMN {column}"))
+        db.session.commit()
+        app.logger.info("migrated: added voice channels' bitrate, user limit, video quality and status")
     # fmt: on
 
     while _LATER:

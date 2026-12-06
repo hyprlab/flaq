@@ -197,3 +197,16 @@
 /api/v1/users/<int:user_id>/nickname PUT moderation.nickname
 /api/v1/messages/<int:msg_id>/embeds PUT previews.embeds
 /api/v1/messages/<int:msg_id>/seal POST previews.seal
+/api/v1/calls/<int:conv_id>/decline POST call_ring.decline
+/api/v1/calls/<int:conv_id>/join POST calls.join
+/api/v1/calls/<int:conv_id>/key GET calls.my_key
+/api/v1/calls/<int:conv_id>/keys POST calls.new_key
+/api/v1/calls/<int:conv_id>/leave POST calls.leave
+/api/v1/calls/<int:conv_id>/ring POST call_ring.ring
+/api/v1/calls/<int:conv_id>/state PATCH calls.update_state
+/api/v1/voice/<int:user_id> PATCH voice_moderation.moderate
+/internal/livekit POST call_state.livekit_webhook
+/rtc GET __flask_sock.rtc
+/rtc/v1 GET __flask_sock.rtc_v1
+/rtc/v1/validate GET rtc_proxy.validate
+/rtc/validate GET rtc_proxy.validate

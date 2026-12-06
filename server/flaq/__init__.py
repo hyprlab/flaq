@@ -22,6 +22,9 @@ from . import (
     automod,
     bootstrap,
     bots,
+    call_ring,
+    call_state,
+    calls,
     cli,
     commands,
     community,
@@ -54,6 +57,7 @@ from . import (
     previews,
     realtime,
     roles,
+    rtc_proxy,
     scheduled,
     search,
     security,
@@ -65,6 +69,7 @@ from . import (
     threads,
     tokens,
     turnstile,
+    voice_moderation,
     webhooks,
     worker,
 )
@@ -125,6 +130,11 @@ BLUEPRINTS = (
     scheduled.bp,
     invites_app.bp,
     moderation.bp,
+    calls.bp,
+    call_state.bp,
+    call_ring.bp,
+    voice_moderation.bp,
+    rtc_proxy.bp,
 )
 
 

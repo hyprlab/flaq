@@ -25,12 +25,12 @@ def to_public_url():
     path and all: the app can't encrypt on an insecure page. A request already
     addressed to the public host stays put unless a trusted proxy says how it
     arrived, so a proxy that hides its scheme can't make a loop. The health
-    check and the gate's own questions are left alone: they come over plain
-    HTTP on this machine."""
+    check, the gate's own questions and LiveKit's webhooks are left alone: they
+    come over plain HTTP on this machine."""
     public = current_app.config["PUBLIC_URL"]
     if not public.startswith("https://") or request.scheme != "http" or request.path == "/healthz":
         return None
-    if request.path.startswith("/internal/gate/"):
+    if request.path.startswith("/internal/"):
         return None
     if request.host == urlsplit(public).netloc and not current_app.config["TRUST_PROXY"]:
         return None
@@ -40,8 +40,15 @@ def to_public_url():
 
 
 # Routes a request with no session may POST to: the native apps' sign-in,
-# and asking for a link to set a new password.
-CSRF_EXEMPT = {"tokens.create", "tokens.register", "joining.join", "forgot.forgot", "webhooks.execute"}
+# asking for a link to set a new password, and LiveKit's signed webhooks.
+CSRF_EXEMPT = {
+    "tokens.create",
+    "tokens.register",
+    "joining.join",
+    "forgot.forgot",
+    "webhooks.execute",
+    "call_state.livekit_webhook",
+}
 
 
 def check_csrf():

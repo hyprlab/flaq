@@ -46,6 +46,10 @@ fn main() {
     .unwrap();
     let said = json!({"webhook": {"id": 4, "name": "CI"}, "content": TEXT, "embeds": []});
     let hook = flaq_core::webhook::seal(&said, CONV, 9, &[(BOB, 1, &bpk)]).unwrap();
+    let call = flaq_core::call_key::Generation { conv_id: CONV, call_id: 5, generation: 2 };
+    let call_secret = new_secret();
+    let by = Wrapper { id: ALICE, version: 1, identity: &alice };
+    let call_envelope = flaq_core::call_key::wrap(&call_secret, call, &to, &by).unwrap();
     let out = json!({
         "auth": auth,
         "alice": {"public_key": apk, "signing_key": ask},
@@ -61,6 +65,8 @@ fn main() {
         "servers": seal_servers(&derive_all("correct horse battery staple", &salt, 1000).listk, &aid, SERVERS),
         "note": bob.seal_note(ALICE, "Met at the café; prefers mornings"),
         "webhook": {"sealed": hook.0, "key": hook.1[0].1},
+        "call_envelope": call_envelope,
+        "media_key": b64e(&flaq_core::call_key::media_key(&call_secret, call)),
     });
     println!("{}", serde_json::to_string_pretty(&out).unwrap());
 }

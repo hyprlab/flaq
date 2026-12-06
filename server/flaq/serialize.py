@@ -131,6 +131,10 @@ def conversation_json(c: Conversation, mine: Membership | None, member_ids=None,
         "channel_type": c.channel_type,
         "slowmode": c.slowmode,
         "forum_tags": json.loads(c.forum_tags or "[]"),
+        "bitrate": c.bitrate,
+        "user_limit": c.user_limit,
+        "video_quality": c.video_quality,
+        "voice_status": c.voice_status,
         "membership": membership_json(mine),
         # What the person it is for may do in it, and the channel's overwrites
         # (docs/API.md#roles).

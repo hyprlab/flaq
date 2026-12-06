@@ -9,6 +9,9 @@ version. The format follows
 ## Unreleased
 
 ### Added
+- Voice and stage channels, and calls in direct and group messages, carried by LiveKit inside the server's image with the voice end-to-end encrypted: calls need ports 7881/tcp and 7882/udp opened to the server (docs/INSTALL.md#calls)
+- Voice permissions as Discord has them (Connect, Speak, Video, Use Voice Activity, Priority Speaker, Mute, Deafen and Move Members, Request to Speak, Use Soundboard, Set Voice Channel Status), server mute and deafen, moving and disconnecting people, each in the audit log
+- A voice channel's bitrate, user limit, video quality and status, and in the admin console the highest bitrate a voice channel may have
 - Desktop app: the app says when a newer Flaq is out, with a button on the rail and in App settings > About that updates it from inside the app, and a notice over a server's conversations when the server runs a newer Flaq than the app, whose new features need the update. On Linux the AppImage downloads and checks the new version and restarts into it; on Windows the installer runs as before. Looking for updates can be turned off in About
 - The server's version is in `GET /api/v1/server`, so the apps can tell when they are older than it
 - Desktop app: for admins, Server settings ends with a Server admin group that does what the admin console does: the server's numbers, creating accounts and setting a new password for someone who asks, deactivating, sign-up, the largest upload, background work, GIFs, email and which homes' accounts may join. The Server admin menu entry is gone; only turning Turnstile on still opens the console in the browser

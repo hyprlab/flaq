@@ -52,10 +52,23 @@ def _heartbeat(app: Flask) -> None:
         time.sleep(HEARTBEAT)
         try:
             broker.touch(hub.user_ids())
-            for uid in broker.reap():
-                _gone(uid)
+            with app.app_context():
+                for uid in broker.reap():
+                    _gone(uid)
+                if broker.lock("calls", HEARTBEAT - 5):
+                    _calls_tidy()
         except Exception:
             log.exception("presence heartbeat failed")
+        finally:
+            with app.app_context():
+                db.session.remove()
+
+
+def _calls_tidy() -> None:
+    from . import call_ring, call_state
+
+    call_state.reap()
+    call_ring.stop_ringing()
 
 
 def presence_map() -> dict:

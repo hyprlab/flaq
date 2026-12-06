@@ -60,7 +60,7 @@ def test_a_new_channel_goes_last_in_its_category(app):
     second = made(ada, "two", category_id=work["id"], channel_type="forum")
     assert (first["position"], second["position"], second["channel_type"]) == (1, 2, "forum")
     assert first["channel_type"] == "text"
-    assert "not a kind" in ada.refused("POST", "/api/v1/channels", {"name": "x", "channel_type": "voice"})
+    assert "not a kind" in ada.refused("POST", "/api/v1/channels", {"name": "x", "channel_type": "radio"})
     assert "does not exist" in ada.refused("POST", "/api/v1/channels", {"name": "y", "category_id": 99}, 404)
 
 

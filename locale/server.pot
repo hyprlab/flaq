@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 12:40+0000\n"
+"POT-Creation-Date: 2026-12-06 16:19+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,42 +85,46 @@ msgstr ""
 msgid "The largest upload"
 msgstr ""
 
-#: server/flaq/admin.py:114
+#: server/flaq/admin.py:37
+msgid "The highest voice bitrate"
+msgstr ""
+
+#: server/flaq/admin.py:115
 msgid "Give a handle such as @ana@chat.example.org."
 msgstr ""
 
-#: server/flaq/admin.py:116
+#: server/flaq/admin.py:117
 #, python-format
 msgid "@%(name)s@%(home)s is already here."
 msgstr ""
 
-#: server/flaq/admin.py:140
+#: server/flaq/admin.py:141
 msgid "The server's owner changes their password in their own account settings."
 msgstr ""
 
-#: server/flaq/admin.py:142
+#: server/flaq/admin.py:143
 #, python-format
 msgid "Only their home, %(home)s, can reset their password."
 msgstr ""
 
-#: server/flaq/admin.py:155
+#: server/flaq/admin.py:156
 msgid "Choose which homes to take accounts from."
 msgstr ""
 
-#: server/flaq/admin.py:161
+#: server/flaq/admin.py:162
 #, python-format
 msgid "%(home)s is not a host name, such as chat.example.org."
 msgstr ""
 
-#: server/flaq/admin.py:175 server/flaq/roles.py:213
+#: server/flaq/admin.py:176 server/flaq/roles.py:213
 msgid "You cannot change your own admin status."
 msgstr ""
 
-#: server/flaq/admin.py:188
+#: server/flaq/admin.py:189
 msgid "You cannot deactivate your own account."
 msgstr ""
 
-#: server/flaq/admin.py:189
+#: server/flaq/admin.py:190
 msgid "The server's owner can't be deactivated."
 msgstr ""
 
@@ -144,7 +148,7 @@ msgstr ""
 msgid "Flaq Connect"
 msgstr ""
 
-#: server/flaq/admin_pages.py:32 server/flaq/templates/admin/settings.html:81
+#: server/flaq/admin_pages.py:32 server/flaq/templates/admin/settings.html:85
 msgid "Security"
 msgstr ""
 
@@ -188,7 +192,127 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
-#: server/flaq/audit.py:53
+#: server/flaq/audit.py:23
+msgid "kicked"
+msgstr ""
+
+#: server/flaq/audit.py:24
+msgid "banned"
+msgstr ""
+
+#: server/flaq/audit.py:25
+msgid "unbanned"
+msgstr ""
+
+#: server/flaq/audit.py:26
+msgid "timed out"
+msgstr ""
+
+#: server/flaq/audit.py:27
+msgid "pruned members"
+msgstr ""
+
+#: server/flaq/audit.py:28
+msgid "changed the roles of"
+msgstr ""
+
+#: server/flaq/audit.py:29
+msgid "created the role"
+msgstr ""
+
+#: server/flaq/audit.py:30
+msgid "changed the role"
+msgstr ""
+
+#: server/flaq/audit.py:31
+msgid "deleted the role"
+msgstr ""
+
+#: server/flaq/audit.py:32
+msgid "renamed a channel to"
+msgstr ""
+
+#: server/flaq/audit.py:33
+msgid "set slowmode in a channel"
+msgstr ""
+
+#: server/flaq/audit.py:34
+msgid "added an emoji"
+msgstr ""
+
+#: server/flaq/audit.py:35
+msgid "removed an emoji"
+msgstr ""
+
+#: server/flaq/audit.py:36
+msgid "made an invite"
+msgstr ""
+
+#: server/flaq/audit.py:37
+msgid "revoked an invite"
+msgstr ""
+
+#: server/flaq/audit.py:38
+msgid "set the vanity code"
+msgstr ""
+
+#: server/flaq/audit.py:39
+msgid "made the bot"
+msgstr ""
+
+#: server/flaq/audit.py:40
+msgid "removed the bot"
+msgstr ""
+
+#: server/flaq/audit.py:41
+msgid "made the webhook"
+msgstr ""
+
+#: server/flaq/audit.py:42
+msgid "deleted the webhook"
+msgstr ""
+
+#: server/flaq/audit.py:43
+msgid "created the event"
+msgstr ""
+
+#: server/flaq/audit.py:44
+msgid "changed the community settings"
+msgstr ""
+
+#: server/flaq/audit.py:45
+msgid "handed the server to"
+msgstr ""
+
+#: server/flaq/audit.py:46
+msgid "server muted"
+msgstr ""
+
+#: server/flaq/audit.py:47
+msgid "server unmuted"
+msgstr ""
+
+#: server/flaq/audit.py:48
+msgid "server deafened"
+msgstr ""
+
+#: server/flaq/audit.py:49
+msgid "server undeafened"
+msgstr ""
+
+#: server/flaq/audit.py:50
+msgid "moved to another voice channel"
+msgstr ""
+
+#: server/flaq/audit.py:51
+msgid "disconnected from voice"
+msgstr ""
+
+#: server/flaq/audit.py:52
+msgid "changed a voice channel's settings"
+msgstr ""
+
+#: server/flaq/audit.py:87
 msgid "You need View Audit Log to see it."
 msgstr ""
 
@@ -277,11 +401,55 @@ msgstr ""
 msgid "A command's name is lower-case letters, numbers, dashes and underscores."
 msgstr ""
 
+#: server/flaq/call_ring.py:25
+msgid "There is no call here."
+msgstr ""
+
+#: server/flaq/call_ring.py:37
+msgid "Join the call first."
+msgstr ""
+
+#: server/flaq/calls.py:27
+msgid "Calls are turned off on this server."
+msgstr ""
+
+#: server/flaq/calls.py:30
+msgid "This is not a voice channel."
+msgstr ""
+
+#: server/flaq/calls.py:32 server/flaq/conversations.py:133 server/flaq/conversations.py:156
+msgid "This channel is archived."
+msgstr ""
+
+#: server/flaq/calls.py:34
+msgid "You don't have permission to join this channel."
+msgstr ""
+
+#: server/flaq/calls.py:55
+msgid "This channel is full."
+msgstr ""
+
+#: server/flaq/calls.py:104
+msgid "You're not in this call."
+msgstr ""
+
+#: server/flaq/calls.py:135
+msgid "There is no key for you yet."
+msgstr ""
+
+#: server/flaq/calls.py:150
+msgid "Someone else changed the call key first."
+msgstr ""
+
+#: server/flaq/calls.py:152
+msgid "The people in the call changed; make the key again."
+msgstr ""
+
 #: server/flaq/channels.py:29
 msgid "Channel names use lower-case letters, numbers, dashes and underscores, up to 80 characters."
 msgstr ""
 
-#: server/flaq/channels.py:34 server/flaq/conversations.py:196
+#: server/flaq/channels.py:34 server/flaq/conversations.py:198
 msgid "Choose who to add."
 msgstr ""
 
@@ -491,40 +659,36 @@ msgstr ""
 msgid "A name has 3 to 32 lower-case letters, digits and single hyphens, and is not a word Connects keep."
 msgstr ""
 
-#: server/flaq/conversations.py:133 server/flaq/conversations.py:154
-msgid "This channel is archived."
-msgstr ""
-
-#: server/flaq/conversations.py:152
+#: server/flaq/conversations.py:154
 msgid "Only public channels can be joined. Ask someone in it to add you."
 msgstr ""
 
-#: server/flaq/conversations.py:169
+#: server/flaq/conversations.py:171
 msgid "Direct messages can be closed, not left."
 msgstr ""
 
-#: server/flaq/conversations.py:193
+#: server/flaq/conversations.py:195
 msgid "Start a new group message to add people."
 msgstr ""
 
-#: server/flaq/conversations.py:205
+#: server/flaq/conversations.py:207
 msgid "Leave the channel instead."
 msgstr ""
 
-#: server/flaq/conversations.py:208
+#: server/flaq/conversations.py:210
 #, python-format
 msgid "Everyone is in #%(name)s."
 msgstr ""
 
-#: server/flaq/conversations.py:228
+#: server/flaq/conversations.py:230
 msgid "A mute"
 msgstr ""
 
-#: server/flaq/conversations.py:240
+#: server/flaq/conversations.py:242
 msgid "Say which conversations were read."
 msgstr ""
 
-#: server/flaq/conversations.py:255
+#: server/flaq/conversations.py:257
 msgid "Say which message was read."
 msgstr ""
 
@@ -689,7 +853,7 @@ msgstr ""
 msgid "Your message could not be delivered. One of you has blocked the other."
 msgstr ""
 
-#: server/flaq/friends.py:79 server/flaq/moderation.py:40
+#: server/flaq/friends.py:79 server/flaq/moderation.py:40 server/flaq/voice_moderation.py:63
 msgid "That person is not on this server."
 msgstr ""
 
@@ -1064,136 +1228,44 @@ msgstr ""
 msgid "Their highest role is as high as yours, or higher."
 msgstr ""
 
-#: server/flaq/moderation.py:83 server/flaq/moderation.py:198
+#: server/flaq/moderation.py:88 server/flaq/moderation.py:203
 msgid "You need Kick Members to do that."
 msgstr ""
 
-#: server/flaq/moderation.py:108 server/flaq/moderation.py:125 server/flaq/moderation.py:138
+#: server/flaq/moderation.py:113 server/flaq/moderation.py:130 server/flaq/moderation.py:143
 msgid "You need Ban Members to do that."
 msgstr ""
 
-#: server/flaq/moderation.py:112
+#: server/flaq/moderation.py:117
 msgid "Choose how much of what they said to delete."
 msgstr ""
 
-#: server/flaq/moderation.py:156
+#: server/flaq/moderation.py:161
 msgid "You need Change Nickname to do that."
 msgstr ""
 
-#: server/flaq/moderation.py:159
+#: server/flaq/moderation.py:164
 msgid "You need Manage Nicknames to do that."
 msgstr ""
 
-#: server/flaq/moderation.py:172
+#: server/flaq/moderation.py:177
 msgid "You need Timeout Members to do that."
 msgstr ""
 
-#: server/flaq/moderation.py:176
+#: server/flaq/moderation.py:181
 msgid "Choose how long the timeout lasts."
 msgstr ""
 
-#: server/flaq/moderation.py:190
+#: server/flaq/moderation.py:195
 #, python-format
 msgid "You're timed out until %(time)s."
 msgstr ""
 
-#: server/flaq/moderation.py:202
+#: server/flaq/moderation.py:207
 msgid "Choose 7 or 30 days."
 msgstr ""
 
-#: server/flaq/moderation.py:227
-msgid "kicked"
-msgstr ""
-
-#: server/flaq/moderation.py:228
-msgid "banned"
-msgstr ""
-
-#: server/flaq/moderation.py:229
-msgid "unbanned"
-msgstr ""
-
-#: server/flaq/moderation.py:230
-msgid "timed out"
-msgstr ""
-
-#: server/flaq/moderation.py:231
-msgid "pruned members"
-msgstr ""
-
-#: server/flaq/moderation.py:232
-msgid "changed the roles of"
-msgstr ""
-
-#: server/flaq/moderation.py:233
-msgid "created the role"
-msgstr ""
-
-#: server/flaq/moderation.py:234
-msgid "changed the role"
-msgstr ""
-
-#: server/flaq/moderation.py:235
-msgid "deleted the role"
-msgstr ""
-
-#: server/flaq/moderation.py:236
-msgid "renamed a channel to"
-msgstr ""
-
-#: server/flaq/moderation.py:237
-msgid "set slowmode in a channel"
-msgstr ""
-
-#: server/flaq/moderation.py:238
-msgid "added an emoji"
-msgstr ""
-
-#: server/flaq/moderation.py:239
-msgid "removed an emoji"
-msgstr ""
-
-#: server/flaq/moderation.py:240
-msgid "made an invite"
-msgstr ""
-
-#: server/flaq/moderation.py:241
-msgid "revoked an invite"
-msgstr ""
-
-#: server/flaq/moderation.py:242
-msgid "set the vanity code"
-msgstr ""
-
-#: server/flaq/moderation.py:243
-msgid "made the bot"
-msgstr ""
-
-#: server/flaq/moderation.py:244
-msgid "removed the bot"
-msgstr ""
-
-#: server/flaq/moderation.py:245
-msgid "made the webhook"
-msgstr ""
-
-#: server/flaq/moderation.py:246
-msgid "deleted the webhook"
-msgstr ""
-
-#: server/flaq/moderation.py:247
-msgid "created the event"
-msgstr ""
-
-#: server/flaq/moderation.py:248
-msgid "changed the community settings"
-msgstr ""
-
-#: server/flaq/moderation.py:249
-msgid "handed the server to"
-msgstr ""
-
-#: server/flaq/moderation.py:286
+#: server/flaq/moderation.py:265
 msgid "Someone"
 msgstr ""
 
@@ -1426,7 +1498,7 @@ msgstr ""
 msgid "That search is too long. Search for fewer words."
 msgstr ""
 
-#: server/flaq/security.py:57
+#: server/flaq/security.py:64
 msgid "Your session expired. Reload the page and try again."
 msgstr ""
 
@@ -1606,10 +1678,48 @@ msgstr ""
 msgid "%(setting)s must be between %(low)s and %(high)s MB."
 msgstr ""
 
+#. %(setting)s is a setting's name, such as "The bitrate".
+#: server/flaq/validation.py:81
+#, python-format
+msgid "%(setting)s must be between %(low)s and %(high)s kbps."
+msgstr ""
+
 #. %(setting)s is a setting's name, such as "The largest upload".
-#: server/flaq/validation.py:91
+#: server/flaq/validation.py:93
 #, python-format
 msgid "%(setting)s must be a number."
+msgstr ""
+
+#: server/flaq/voice_channels.py:27
+msgid "Only voice and stage channels have these settings."
+msgstr ""
+
+#: server/flaq/voice_channels.py:34
+msgid "Join the channel to set its status."
+msgstr ""
+
+#: server/flaq/voice_channels.py:36 server/flaq/voice_moderation.py:19
+msgid "You don't have permission to do that."
+msgstr ""
+
+#: server/flaq/voice_channels.py:44
+msgid "The bitrate"
+msgstr ""
+
+#: server/flaq/voice_channels.py:46
+msgid "The user limit"
+msgstr ""
+
+#: server/flaq/voice_channels.py:49
+msgid "Choose a video quality from the list."
+msgstr ""
+
+#: server/flaq/voice_moderation.py:49
+msgid "They can't join that channel."
+msgstr ""
+
+#: server/flaq/voice_moderation.py:70
+msgid "They're not in a voice channel."
 msgstr ""
 
 #: server/flaq/webhooks.py:44
@@ -1967,7 +2077,7 @@ msgstr ""
 msgid "Create link"
 msgstr ""
 
-#: server/flaq/static/js/admin-invites.js:100 server/flaq/static/js/admin.js:74
+#: server/flaq/static/js/admin-invites.js:100 server/flaq/static/js/admin.js:75
 #: server/flaq/templates/admin/people.html:29 server/flaq/templates/admin/people.html:57
 msgid "Creating…"
 msgstr ""
@@ -2090,7 +2200,7 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
-#: server/flaq/templates/admin/security.html:43 server/flaq/templates/admin/settings.html:64
+#: server/flaq/templates/admin/security.html:43 server/flaq/templates/admin/settings.html:68
 msgid "Turn off"
 msgstr ""
 
@@ -2181,16 +2291,20 @@ msgid "Background work every (minutes)"
 msgstr ""
 
 #: server/flaq/templates/admin/settings.html:46
+msgid "Highest voice bitrate (kbps)"
+msgstr ""
+
+#: server/flaq/templates/admin/settings.html:50
 msgid ""
 "Background work clears statuses whose time is up and removes files that were uploaded but never "
 "sent. 0 turns it off. A change takes effect after the current wait."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:49
+#: server/flaq/templates/admin/settings.html:53
 msgid "GIFs"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:51
+#: server/flaq/templates/admin/settings.html:55
 #, python-format
 msgid ""
 "With an API key from %(klipy)s, the apps get a GIF picker. Searches and the pictures shown go "
@@ -2198,64 +2312,64 @@ msgid ""
 " A GIF sent is encrypted like any picture."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:56
+#: server/flaq/templates/admin/settings.html:60
 msgid "KLIPY API key"
 msgstr ""
 
-#: server/flaq/static/js/admin-gifs.js:19 server/flaq/templates/admin/settings.html:58
+#: server/flaq/static/js/admin-gifs.js:19 server/flaq/templates/admin/settings.html:62
 msgid "Saved. Enter a new one to replace it."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:62 server/flaq/templates/admin/settings.html:108
+#: server/flaq/templates/admin/settings.html:66 server/flaq/templates/admin/settings.html:112
 msgid "Save"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:67 server/flaq/templates/auth/login.html:6
+#: server/flaq/templates/admin/settings.html:71 server/flaq/templates/auth/login.html:6
 #: server/flaq/templates/setup.html:41
 msgid "Email"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:68
+#: server/flaq/templates/admin/settings.html:72
 msgid ""
 "With a mail server set, people who forget their password can ask the app for a link that sets a "
 "new one. Without one, an admin sets it on the People page."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:73
+#: server/flaq/templates/admin/settings.html:77
 msgid "Mail server"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:77
+#: server/flaq/templates/admin/settings.html:81
 msgid "Port"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:83
+#: server/flaq/templates/admin/settings.html:87
 msgid "None, for a mail server on this machine"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:89
+#: server/flaq/templates/admin/settings.html:93
 msgid "Username"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:93 server/flaq/templates/auth/login.html:12
+#: server/flaq/templates/admin/settings.html:97 server/flaq/templates/auth/login.html:12
 #: server/flaq/templates/setup.html:45
 msgid "Password"
 msgstr ""
 
-#: server/flaq/static/js/admin-mail.js:13 server/flaq/templates/admin/settings.html:95
+#: server/flaq/static/js/admin-mail.js:13 server/flaq/templates/admin/settings.html:99
 msgid "Saved. Leave it empty to keep it."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:98
+#: server/flaq/templates/admin/settings.html:102
 msgid "Sender"
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:104
+#: server/flaq/templates/admin/settings.html:108
 #, python-format
 msgid "Links in email open %(address)s, the address this page was saved from."
 msgstr ""
 
-#: server/flaq/templates/admin/settings.html:112
+#: server/flaq/templates/admin/settings.html:116
 msgid "Send me a test message"
 msgstr ""
 
@@ -2762,7 +2876,11 @@ msgstr ""
 msgid "Largest upload saved"
 msgstr ""
 
-#: server/flaq/static/js/admin.js:78
+#: server/flaq/static/js/admin.js:35
+msgid "Highest voice bitrate saved"
+msgstr ""
+
+#: server/flaq/static/js/admin.js:79
 #, python-format
 msgid "Account created for %(email)s"
 msgstr ""

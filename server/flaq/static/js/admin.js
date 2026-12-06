@@ -31,7 +31,8 @@ if (regOpen) {
 }
 
 [["inst-worker", "worker_minutes", _("Background interval saved")],
- ["inst-upload", "max_upload_mb", _("Largest upload saved")]].forEach(function (spec) {
+ ["inst-upload", "max_upload_mb", _("Largest upload saved")],
+ ["inst-voice", "max_voice_kbps", _("Highest voice bitrate saved")]].forEach(function (spec) {
   var input = document.getElementById(spec[0]);
   if (!input) return;
   input.addEventListener("change", function () {

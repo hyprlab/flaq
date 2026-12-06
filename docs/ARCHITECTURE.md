@@ -92,12 +92,26 @@ desktop / phone app ──HTTPS──▶ reverse proxy ──▶ gunicorn (geven
         └──────────── WebSocket /api/v1/ws ─────────────worker 2 ─┤── PostgreSQL (data)
                                                          ...      └── Redis (events, presence)
                                                          /data volume (files, keys)
+        └──── calls' media, UDP 7882 / TCP 7881 ────▶ LiveKit (in the same container)
 ```
 
 Every request that changes something goes over HTTP and is answered with the
 result. What happens next, to everyone it concerns, travels down the
 WebSockets: a message posted, edited, reacted to, a channel renamed, someone
 typing or going away. A client that reconnects catches up over HTTP.
+
+### Calls
+
+Voice, video and screen sharing go through [LiveKit](https://livekit.io),
+an open-source media server (Apache 2.0) that `start.sh` runs beside the web
+workers, so an install is still one image. Joining a call (`calls.py`)
+answers with a LiveKit token whose rights follow the person's permissions;
+the app connects through `/rtc` on the server's own address, which
+`rtc_proxy.py` relays to LiveKit, then sends its media to LiveKit's UDP or
+TCP port. LiveKit forwards frames the apps sealed (ENCRYPTION.md#calls).
+Who is in which call lives in the database (`call_state.py`); LiveKit's
+signed webhooks have the last word on who is connected, and the server asks
+LiveKit to drop or limit someone (`livekit_api.py`) for moderation.
 
 ## Decisions
 
@@ -211,7 +225,8 @@ makes #general and #random.
 | A browser page's script | Its own entry module in `static/js/`, set as `entry` in its template |
 | An icon | `icons.py`: `{{ icon("name") }}` in templates, `icon("name")` from `static/js/icons.js`; the desktop app's in `clients/desktop/assets/icons/` |
 | A style | The stylesheet for its part, linked in order by `base.html` |
-| Periodic work | `_work()` in `worker.py` |
+| Periodic work | `_work()` in `worker.py`; every few seconds, the presence heartbeat in `realtime.py` |
+| Anything about calls | `calls.py` (joining, keys), `call_state.py` (who is in them, webhooks), `call_ring.py`, `voice_moderation.py`, `voice_channels.py`; LiveKit itself through `livekit_api.py` |
 | A command | `cli.py` |
 | A test | `server/tests/test_<concern>.py`; the browser pages in `server/tests/browser/` |
 | A desktop feature | Its network and encryption side in `crates/flaq-core`, its view in `clients/desktop` ([DESKTOP.md](DESKTOP.md#layout)) |

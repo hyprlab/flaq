@@ -84,6 +84,23 @@ Start the server and open `https://chat.example.com`:
 docker compose up -d
 ```
 
+### Calls: the ports to open
+
+Voice, video and screen sharing reach the server straight, not through the
+reverse proxy or Cloudflare, which carry neither. Open and forward these to
+the machine, each on the same number outside and in:
+
+| Port | For |
+| --- | --- |
+| 7882/udp | Calls' media (`CALL_UDP_PORT`) |
+| 7881/tcp | Calls' media where UDP is blocked (`CALL_TCP_PORT`) |
+
+The server looks up its public address by itself; behind NAT, such as at
+home, set it in `.env` as `CALL_PUBLIC_IP` (your public IP), or the LAN
+address for calls only on your network. `FLAQ_CALLS=0` turns calls off.
+Joining a call goes through the server's own address (`/rtc`), so the proxy
+needs nothing new.
+
 ### 3. The setup wizard
 
 The first visit opens the setup wizard. It creates the admin account (there

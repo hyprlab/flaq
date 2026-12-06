@@ -197,8 +197,9 @@ screen:
 | `custom_emoji` | `[{"name", "url"}]` |
 | `categories` | `[{"id", "name", "position"}]`: the sidebar's categories, in order |
 | `commands` | The slash commands, for autocomplete |
-| `limits` | `{"upload_mb": 1024}` |
-| `features` | `{"gifs": true}` when the server offers [GIF search](#gifs) |
+| `limits` | `{"upload_mb": 1024, "voice_kbps": 384}`: the largest upload, and the highest bitrate a voice channel may have |
+| `features` | `{"gifs": true}` when the server offers [GIF search](#gifs); `"calls"`, whether it has [calls](#calls) |
+| `calls` | The [calls](#calls) going on in your conversations, each with its people |
 | `stickers` | The server's [stickers](#stickers) |
 | `server` | The server's own name, icon and id: `{name, icon_url, id, registration, version}`, `icon_url` null without one; `version` is Flaq's version on the server, which `/healthz` also gives, and an app older than it offers to update. Also at `GET /api/v1/server`, which needs no sign-in, and the icon at `GET /api/v1/server/icon` (WebP); the name and icon are set in the admin console, or by an admin's app with `POST /admin/server/name` `{name}` and `POST`/`DELETE /admin/server/icon` (multipart `file`) |
 
@@ -301,7 +302,8 @@ can't. `:shortcode:` emoji are drawn by the app. Up to 40,000 characters.
 
 A channel's `channel_type` says what it is for: `text`; `announcement`,
 where only its owner or an admin starts a conversation and everyone else
-replies in threads; `forum`; or `media`. Channels carry `category_id` and
+replies in threads; `forum`; `media`; `voice`, a call anyone allowed may
+join, with a chat beside it; or `stage` ([Calls](#calls)). Channels carry `category_id` and
 `position`, their place in the sidebar; the bootstrap carries the
 `categories`. A forum or media channel carries its `forum_tags`
 (`[{id, name, emoji}]`), and every message posted in it starts a post: it
@@ -455,7 +457,11 @@ Permissions are bits, in this order from 1: `view_channel`,
 `manage_messages`, `manage_threads`, `manage_channels`, `manage_roles`,
 `manage_emoji`, `manage_nicknames`, `change_nickname`, `create_invite`,
 `kick_members`, `ban_members`, `moderate_members`, `view_audit_log`,
-`manage_server`, `administrator`, `embed_links`. A permission added later
+`manage_server`, `administrator`, `embed_links`, `manage_webhooks`,
+`connect`, `speak`, `stream` (Video: the camera and screen sharing),
+`use_vad` (voice activity; without it, push to talk), `priority_speaker`,
+`mute_members`, `deafen_members`, `move_members`, `request_to_speak`,
+`use_soundboard`, `set_voice_channel_status`. A permission added later
 takes the next bit, and @everyone is given it once where Discord's defaults
 have it.
 
@@ -509,6 +515,39 @@ like any picture.
 A desktop app notifies from the socket's events while it runs. Phone apps
 will use their platforms' push services (APNs, FCM), carrying no message
 content; that is not in the API yet.
+
+## Calls
+
+Voice and stage channels, and direct and group messages, have calls, as on
+Discord: one at a time per person. The media goes through LiveKit, which
+runs inside the server's image, sealed by the apps with a call key the
+server never holds (docs/ENCRYPTION.md#calls).
+
+| Route | |
+| --- | --- |
+| `POST /api/v1/calls/<conv>/join` | `{self_mute, self_deaf}` → `{call, token, identity}`; Connect, and room under the channel's user limit (Move Members goes past it). Leaves any other call first. Connect with a LiveKit SDK to the server's own address with `wss://`, as `wss://<server>`, which relays `/rtc` to LiveKit, and the `token` |
+| `POST /api/v1/calls/<conv>/leave` | Out of the call |
+| `PATCH /api/v1/calls/<conv>/state` | `{self_mute, self_deaf, self_video, self_stream}`: as the others see you |
+| `POST /api/v1/calls/<conv>/keys` | `{gen, keys: {user id: envelope}}`: a new call key for exactly the people in the call, `gen` one past the call's `key_gen`; 409 when someone else made it first or the people changed |
+| `GET /api/v1/calls/<conv>/key` | `{call_id, gen, envelope}`: the current key, wrapped for you |
+| `POST /api/v1/calls/<conv>/ring` | `{user_ids}` (direct and group messages, from someone in the call): ring them again, or everyone not in it |
+| `POST /api/v1/calls/<conv>/decline` | Stop ringing you |
+| `PATCH /api/v1/voice/<user_id>` | `{mute, deaf}`: server mute or deafen, on or off (Mute Members, Deafen Members), which stays until lifted; `{channel_id}`: move them to that voice channel, or null to disconnect them (Move Members). Each goes in the audit log |
+
+A `call` is `{id, conversation_id, started_by, started_at, ringing, rung_at,
+key_gen, voice_states}`. Each voice state is `{user_id, joined_at, self_mute,
+self_deaf, self_video, self_stream, mute, deaf, suppress,
+request_to_speak_at}`; `mute` and `deaf` are the server's. A call in a direct
+or group message rings everyone else in it for a minute (`ringing`, from
+`rung_at`) and puts a system message `{"type": "call"}` in its history,
+which gains `seconds` and `joined` (who was in it) when the call ends.
+
+What may be sent follows the permissions: Speak for the microphone, Video
+for the camera and screen sharing. A voice or stage channel carries
+`bitrate` (8 to the admin's highest, 384 by default, kbps), `user_limit` (0
+to 99, 0 for anyone), `video_quality` (`auto` or `full`) and `voice_status`,
+set with `PATCH /api/v1/conversations/<id>`: the first three by Manage
+Channels, the status by anyone in the call with Set Voice Channel Status.
 
 ## Moderation
 
@@ -668,6 +707,9 @@ a ping of your own or ignore it.
 | `keys.needed` | Someone lacks keys your app may hold: ask `GET /api/v1/keys/requests` |
 | `conversation.epoch` | `conversation_id`, `epoch`: messages are now sealed under this epoch |
 | `conversation.rotate` | `conversation_id`: someone can no longer be trusted with what follows; the next sender makes a new epoch |
+| `call.updated` | `conversation_id`, `call`: someone joined or left, muted, rang; null when it ended |
+| `call.key` | `conversation_id`, `call_id`, `gen`, `envelope`: a new call key, wrapped for you |
+| `call.move` | `conversation_id`: you were moved to this voice channel; join it |
 | `session.ended` | Your account was deactivated: sign out |
 
 A socket refused for want of a sign-in closes with code 4401. A client that

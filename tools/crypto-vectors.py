@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import flaqcall  # noqa: E402
 import flaqcrypto as fc  # noqa: E402
 import flaqproto as fp  # noqa: E402
 
@@ -33,6 +34,7 @@ FILE_SIZES = (0, 10, 65536, 70000)
 SERVERS = b'[{"id":"q3k7m2","address":"https://chat.example"}]'
 NOTE = "Met at the café; prefers mornings"
 HOOK_MSG = 9
+CALL = (5, 2)  # a call id and a key generation
 SAID = {"webhook": {"id": 4, "name": "CI"}, "content": TEXT, "embeds": []}
 
 
@@ -50,6 +52,7 @@ def write(path: str) -> None:
     secret = fc.new_secret()
     msgkey, searchkey = fc.keys_for(secret, CONV, EPOCH)
     filekey = fc.new_secret()
+    call_secret = fc.new_secret()
     vectors = {
         "auth": auth,
         "alice": {"public_key": alice.public_key, "signing_key": alice.signing_key},
@@ -71,6 +74,9 @@ def write(path: str) -> None:
         ),
         "note": fp.seal_note(bob, ALICE, NOTE),
         "webhook": _webhook(*fc.seal_webhook(SAID, CONV, HOOK_MSG, {BOB: (1, bob.public_key)})),
+        "call_secret": fc.b64e(call_secret),
+        "call_envelope": flaqcall.wrap(call_secret, CONV, *CALL, BOB, 1, bob.public_key, alice, ALICE, 1),
+        "media_key": fc.b64e(flaqcall.media_key(call_secret, CONV, *CALL)),
     }
     Path(path).write_text(json.dumps(vectors, indent=1) + "\n")
 
@@ -104,6 +110,8 @@ def check(path: str) -> None:
     assert fc.open_webhook(hook["sealed"], hook["key"], CONV, HOOK_MSG, BOB, bob.ecdh) == SAID, (
         "webhook differs"
     )
+    call_secret = flaqcall.unwrap(v["call_envelope"], CONV, *CALL, BOB, 1, bob, v["alice"]["signing_key"])
+    assert fc.b64e(flaqcall.media_key(call_secret, CONV, *CALL)) == v["media_key"], "call key differs"
     print(f"{path}: the reference opens everything")
 
 

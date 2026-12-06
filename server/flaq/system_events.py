@@ -17,6 +17,7 @@ ENGLISH = {
     "renamed": "renamed the channel to #{name}",
     "archived": "archived the channel",
     "unarchived": "unarchived the channel",
+    "call": "started a call",
 }
 NOTES = ("topic", "description")  # the two texts a channel or conversation carries
 

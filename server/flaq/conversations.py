@@ -7,7 +7,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 from sqlalchemy import func, select
 
-from . import access, actions, channels, events, unreads
+from . import access, actions, channels, events, unreads, voice_channels
 from .channels import id_list
 from .i18n import N_, _
 from .models import Conversation, Membership, User, db, utcnow
@@ -141,6 +141,8 @@ def update(conv_id):
         channels.archive(conv, bool(data["archived"]))
     if "slowmode" in data:
         channels.set_slowmode(conv, mine, data["slowmode"])
+    if voice_channels.FIELDS & data.keys():
+        voice_channels.update(conv, mine, data)
     return jsonify(conversation=_json(conv, access.membership(conv.id)))
 
 
