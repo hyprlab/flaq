@@ -231,8 +231,9 @@ pub fn client() -> reqwest::Client {
 }
 
 /// The newest AppImage a zsync file names: its version, from the file's
-/// name (Flaq-<version>-x86_64.AppImage), and where it is, its size and
-/// its SHA-1, from the lines before the checksums.
+/// name (Flaq-<version>-x86_64.AppImage, or aarch64 on ARM: only this
+/// machine's), and where it is, its size and its SHA-1, from the lines
+/// before the checksums.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub fn from_zsync(data: &[u8]) -> Option<Found> {
     let end = data.windows(2).position(|w| w == b"\n\n")?;
@@ -249,7 +250,8 @@ pub fn from_zsync(data: &[u8]) -> Option<Found> {
             _ => {}
         }
     }
-    let version = name?.strip_prefix("Flaq-")?.strip_suffix("-x86_64.AppImage")?;
+    let suffix = format!("-{}.AppImage", std::env::consts::ARCH);
+    let version = name?.strip_prefix("Flaq-")?.strip_suffix(suffix.as_str())?;
     semver::Version::parse(version).ok()?;
     let (url, sha1, length) = (url?.to_owned(), sha1?, length?);
     let hex = sha1.len() == 40 && sha1.bytes().all(|b| b.is_ascii_hexdigit());
@@ -257,12 +259,25 @@ pub fn from_zsync(data: &[u8]) -> Option<Found> {
         .then(|| Found { version: version.to_owned(), file: Some(File { url, sha1, length }) })
 }
 
-/// The newest version a WinSparkle feed offers.
+/// What a WinSparkle feed calls this machine's processor (sparkle:os).
+fn appcast_os() -> &'static str {
+    match std::env::consts::ARCH {
+        "aarch64" => "windows-arm64",
+        "x86" => "windows-x86",
+        _ => "windows-x64",
+    }
+}
+
+/// The newest version a WinSparkle feed offers this machine: an item for
+/// another processor is left out, as WinSparkle leaves it out.
 #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
 pub fn from_appcast(xml: &str) -> Option<String> {
-    xml.split("<sparkle:version>")
+    let mine = format!("{}\"", appcast_os());
+    xml.split("<item>")
         .skip(1)
-        .filter_map(|s| s.split_once("</sparkle:version>").map(|(v, _)| v.trim()))
+        .filter(|item| item.split_once("sparkle:os=\"").is_none_or(|(_, os)| os.starts_with(&mine)))
+        .filter_map(|item| item.split_once("<sparkle:version>")?.1.split_once("</sparkle:version>"))
+        .map(|(v, _)| v.trim())
         .filter_map(|v| semver::Version::parse(v).ok())
         .max()
         .map(|v| v.to_string())
@@ -284,12 +299,22 @@ mod tests {
 
     #[test]
     fn a_zsync_file_names_the_appimage() {
-        let data = b"zsync: 0.6.2\nFilename: Flaq-1.0.0-beta.10-x86_64.AppImage\nBlocksize: 2048\nLength: 42310136\nURL: https://flaq.dev/appimage/9/Flaq-1.0.0-beta.10-x86_64.AppImage\nSHA-1: 4DA72E20F94DF8BDD92116AF4F814F5B5D4813DD\n\n\x00\x9f binary";
-        let found = from_zsync(data).expect("a zsync file");
+        let zsync = |arch: &str| {
+            let name = format!("Flaq-1.0.0-beta.10-{arch}.AppImage");
+            let head = format!(
+                "zsync: 0.6.2\nFilename: {name}\nBlocksize: 2048\nLength: 42310136\nURL: https://flaq.dev/appimage/9/{name}\nSHA-1: 4DA72E20F94DF8BDD92116AF4F814F5B5D4813DD\n\n"
+            );
+            [head.as_bytes(), b"\x00\x9f binary"].concat()
+        };
+        let arch = std::env::consts::ARCH;
+        let found = from_zsync(&zsync(arch)).expect("a zsync file");
         assert_eq!(found.version, "1.0.0-beta.10");
         let file = found.file.expect("its file");
-        assert_eq!(file.url, "https://flaq.dev/appimage/9/Flaq-1.0.0-beta.10-x86_64.AppImage");
+        assert_eq!(file.url, format!("https://flaq.dev/appimage/9/Flaq-1.0.0-beta.10-{arch}.AppImage"));
         assert_eq!((file.sha1.as_str(), file.length), ("4da72e20f94df8bdd92116af4f814f5b5d4813dd", 42310136));
+        // Another processor's AppImage is never this machine's update.
+        let other = if arch == "aarch64" { "x86_64" } else { "aarch64" };
+        assert!(from_zsync(&zsync(other)).is_none());
     }
 
     #[test]
@@ -305,5 +330,19 @@ mod tests {
                    <item><sparkle:version>1.0.0-beta.2</sparkle:version></item>";
         assert_eq!(from_appcast(xml).as_deref(), Some("1.0.0-beta.10"));
         assert_eq!(from_appcast("<rss/>"), None);
+    }
+
+    #[test]
+    fn an_appcast_offers_only_this_machines_build() {
+        let item = |version: &str, os: &str| {
+            format!("<item><sparkle:version>{version}</sparkle:version><enclosure sparkle:os=\"{os}\"/></item>")
+        };
+        let xml = [item("1.0.0", "windows-x64"), item("1.1.0", "windows-arm64"), item("1.2.0", "windows-x86")].concat();
+        let mine = match appcast_os() {
+            "windows-arm64" => "1.1.0",
+            "windows-x86" => "1.2.0",
+            _ => "1.0.0",
+        };
+        assert_eq!(from_appcast(&xml).as_deref(), Some(mine));
     }
 }

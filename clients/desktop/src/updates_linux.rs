@@ -17,15 +17,18 @@ use sha1::{Digest, Sha1};
 use crate::io::io;
 use crate::updates::{File, Found, Step, beta, fetch, from_zsync, newer, set_step};
 
-const STABLE: &str = "https://flaq.dev/download/Flaq-x86_64.AppImage.zsync";
-const BETA: &str = "https://flaq.dev/download/beta/Flaq-x86_64.AppImage.zsync";
+/// The zsync file of a channel's AppImage for this machine: x86_64 or
+/// aarch64, so an ARM computer is never offered the Intel/AMD build.
+fn feed(channel: &str) -> String {
+    format!("https://flaq.dev/download/{channel}Flaq-{}.AppImage.zsync", std::env::consts::ARCH)
+}
 
 /// The newest AppImage on the app's channel: a beta reads both.
 pub async fn latest() -> Result<Option<Found>, String> {
-    let feeds: &[&str] = if beta() { &[STABLE, BETA] } else { &[STABLE] };
+    let channels: &[&str] = if beta() { &["", "beta/"] } else { &[""] };
     let mut best: Option<Found> = None;
-    for feed in feeds {
-        let Some(found) = fetch(feed).await?.as_deref().and_then(from_zsync) else { continue };
+    for channel in channels {
+        let Some(found) = fetch(&feed(channel)).await?.as_deref().and_then(from_zsync) else { continue };
         if best.as_ref().is_none_or(|b| newer(&b.version, &found.version)) {
             best = Some(found);
         }
