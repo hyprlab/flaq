@@ -8,7 +8,7 @@ version. The format follows
 
 ## Unreleased
 
-## [1.0.0-beta.12] — 2026-12-07
+## [1.0.0-beta.13] — 2026-12-07
 
 ### Added
 - Desktop app: builds for ARM computers, an AppImage for 64-bit ARM Linux and an installer for Windows on ARM, beside the Intel/AMD ones; the app updates itself from its own processor's build
