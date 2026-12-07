@@ -48,7 +48,8 @@ services:
       # 0 leaves out the gate, which lists the server on Flaq Connect.
       - FLAQ_GATE=${FLAQ_GATE:-1}
       # Calls (docs/INSTALL.md#calls). 0 turns them off. CALL_PUBLIC_IP is
-      # the address the apps send calls' media to; unset, it is looked up.
+      # the address the apps send calls' media to; unset, it is looked up,
+      # and again every five minutes in case it changes.
       - FLAQ_CALLS=${FLAQ_CALLS:-1}
       - CALL_PUBLIC_IP=${CALL_PUBLIC_IP:-}
       - CALL_TCP_PORT=${CALL_TCP_PORT:-7881}

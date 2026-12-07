@@ -160,12 +160,13 @@ def set_permission(conv_id: int, identity: str, sources: list[str], subscribe: b
     room_service("UpdateParticipant", {"room": room(conv_id), "identity": identity, "permission": permission})
 
 
-def config_yaml(data_dir: Path) -> str:
+def config_yaml(data_dir: Path, public_ip: str | None = None) -> str:
     """LiveKit's configuration: signaling on 7880 for the web workers to relay
-    (rtc_proxy.py), media on one UDP port and one TCP port, at the public
-    address CALL_PUBLIC_IP names or STUN finds."""
+    (rtc_proxy.py), media on one UDP port and one TCP port, at `public_ip`
+    (by default CALL_PUBLIC_IP), or where LiveKit's own STUN lookup finds."""
     key, secret = credentials(data_dir)
-    public_ip = os.environ.get("CALL_PUBLIC_IP", "").strip()
+    if public_ip is None:
+        public_ip = os.environ.get("CALL_PUBLIC_IP", "").strip()
     rtc = [
         f"  tcp_port: {int(os.environ.get('CALL_TCP_PORT', 7881))}",
         f"  udp_port: {int(os.environ.get('CALL_UDP_PORT', 7882))}",
@@ -192,8 +193,8 @@ def config_yaml(data_dir: Path) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_config(target: str) -> None:
+def write_config(target: str, public_ip: str | None = None) -> None:
     path = Path(target)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w") as f:
-        f.write(config_yaml(Path(os.environ.get("DATA_DIR", path.parent))))
+        f.write(config_yaml(Path(os.environ.get("DATA_DIR", path.parent)), public_ip))

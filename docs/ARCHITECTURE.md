@@ -112,6 +112,8 @@ TCP port. LiveKit forwards frames the apps sealed (ENCRYPTION.md#calls).
 Who is in which call lives in the database (`call_state.py`); LiveKit's
 signed webhooks have the last word on who is connected, and the server asks
 LiveKit to drop or limit someone (`livekit_api.py`) for moderation.
+`livekit_supervisor.py` runs LiveKit, at the public address it looks up
+over STUN, and starts it again at the new one when that address moves.
 
 ## Decisions
 
@@ -226,7 +228,7 @@ makes #general and #random.
 | An icon | `icons.py`: `{{ icon("name") }}` in templates, `icon("name")` from `static/js/icons.js`; the desktop app's in `clients/desktop/assets/icons/` |
 | A style | The stylesheet for its part, linked in order by `base.html` |
 | Periodic work | `_work()` in `worker.py`; every few seconds, the presence heartbeat in `realtime.py` |
-| Anything about calls | `calls.py` (joining, keys), `call_state.py` (who is in them, webhooks), `call_ring.py`, `voice_moderation.py`, `voice_channels.py`; LiveKit itself through `livekit_api.py` |
+| Anything about calls | `calls.py` (joining, keys), `call_state.py` (who is in them, webhooks), `call_ring.py`, `voice_moderation.py`, `voice_channels.py`; LiveKit itself through `livekit_api.py`, kept running by `livekit_supervisor.py` |
 | A command | `cli.py` |
 | A test | `server/tests/test_<concern>.py`; the browser pages in `server/tests/browser/` |
 | A desktop feature | Its network and encryption side in `crates/flaq-core`, its view in `clients/desktop` ([DESKTOP.md](DESKTOP.md#layout)) |

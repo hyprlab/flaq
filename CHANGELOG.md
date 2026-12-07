@@ -10,6 +10,7 @@ version. The format follows
 
 ### Added
 - Voice and stage channels, and calls in direct and group messages, carried by LiveKit inside the server's image with the voice end-to-end encrypted: calls need ports 7881/tcp and 7882/udp opened to the server (docs/INSTALL.md#calls)
+- Calls follow the server's public address when it changes, as a home connection's can: the server looks it up every five minutes, so `CALL_PUBLIC_IP` can stay unset
 - Voice permissions as Discord has them (Connect, Speak, Video, Use Voice Activity, Priority Speaker, Mute, Deafen and Move Members, Request to Speak, Use Soundboard, Set Voice Channel Status), server mute and deafen, moving and disconnecting people, each in the audit log
 - A voice channel's bitrate, user limit, video quality and status, and in the admin console the highest bitrate a voice channel may have
 - Desktop app: voice channels and voice calls in direct and group messages, as Discord has them: the call in the pane with everyone's tiles outlined green while they speak, the Voice Connected panel, Mute, Deafen and settings beside your name, the people in each voice channel under it in the sidebar, a ringing card for an incoming call, and a line in the history saying how long each call lasted or that you missed it

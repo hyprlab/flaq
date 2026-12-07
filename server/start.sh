@@ -9,7 +9,8 @@ fi
 if [ "${FLAQ_CALLS:-1}" != "0" ]; then
     python -c 'import sys; from flaq.livekit_api import write_config; write_config(sys.argv[1])' \
         "$DATA_DIR/livekit.yaml" || exit 1
-    # Started again if it stops: a call drops, the next join reconnects.
-    (while :; do livekit-server --config "$DATA_DIR/livekit.yaml"; sleep 2; done) &
+    # Started again if it stops (a call drops, the next join reconnects), and
+    # when the public address it gives the apps changes, as a home's can.
+    python -m flaq.livekit_supervisor "$DATA_DIR/livekit.yaml" &
 fi
 exec gunicorn --config gunicorn.conf.py "flaq:create_app()"
