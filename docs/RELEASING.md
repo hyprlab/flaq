@@ -101,9 +101,10 @@ app from the tag ([The desktop app](#the-desktop-app)) and publish:
 BUILD_HOST=user@host tools/build-desktop.sh X.Y.0-beta.K
 WIN_HOST=user@host tools/build-windows.sh X.Y.0-beta.K
 git push origin main beta vX.Y.0-beta.K
+tools/arm-builds.sh X.Y.0-beta.K       # waits for the tag's ARM builds and fetches them
 tools/release-notes.sh X.Y.0-beta.K > /tmp/notes.md
 gh release create vX.Y.0-beta.K --prerelease --title "vX.Y.0-beta.K" --notes-file /tmp/notes.md \
-    clients/desktop/dist/Flaq-X.Y.0-beta.K-x86_64.AppImage clients/desktop/dist/Flaq-X.Y.0-beta.K-x86_64.msi
+    clients/desktop/dist/Flaq-X.Y.0-beta.K-{x86_64,aarch64}.{AppImage,msi}
 tools/publish-image.sh X.Y.0-beta.K
 git checkout main
 ```
@@ -130,9 +131,10 @@ the desktop app from the tag and publish:
 BUILD_HOST=user@host tools/build-desktop.sh X.Y.Z
 WIN_HOST=user@host tools/build-windows.sh X.Y.Z
 git push origin main vX.Y.Z
+tools/arm-builds.sh X.Y.Z       # waits for the tag's ARM builds and fetches them
 tools/release-notes.sh X.Y.Z > /tmp/notes.md
 gh release create vX.Y.Z --title "vX.Y.Z" --notes-file /tmp/notes.md \
-    clients/desktop/dist/Flaq-X.Y.Z-x86_64.AppImage clients/desktop/dist/Flaq-X.Y.Z-x86_64.msi
+    clients/desktop/dist/Flaq-X.Y.Z-{x86_64,aarch64}.{AppImage,msi}
 tools/publish-image.sh X.Y.Z
 docker compose pull && docker compose up -d     # the maintainer's own instance
 ```
@@ -146,9 +148,9 @@ superseded releases (below).
 ## The desktop app
 
 The desktop app ships in every release, beta and stable, at the release's
-version: its AppImage and its Windows installer (`.msi`) are attached to the
-GitHub release, and both are uploaded to flaq.dev, where the apps update
-from. The MSI goes up with the release's version given (`-F
+version: its AppImage and its Windows installer (`.msi`), each for x86_64
+and for ARM (aarch64), are attached to the GitHub release, and all four are
+uploaded to flaq.dev, where the apps update from. The MSI goes up with the release's version given (`-F
 version=X.Y.Z`), since Windows Installer keeps only its numbers. A change to
 the app adds its line to `CHANGELOG.md`, starting "Desktop app:".
 
@@ -161,6 +163,12 @@ for the MSI on `WIN_HOST`, a Windows machine with OpenSSH, Rust and WiX 5
 ([DESKTOP.md](DESKTOP.md#windows)). Neither publishes anything; push only once
 both pass. If one fails, fix on main, then delete the tag, drop the release
 commit and prepare again.
+
+The ARM builds come from GitHub's ARM machines: pushing the tag starts
+`.github/workflows/arm.yml`, and `tools/arm-builds.sh` waits for that run and
+puts its AppImage and MSI in `clients/desktop/dist` beside the x86_64 ones,
+before the release is created. If it fails, the tag is already out: fix on
+main and ship the next beta, without creating this one's release.
 
 ## Urgent patches
 

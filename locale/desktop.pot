@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 23:29+0000\n"
+"POT-Creation-Date: 2026-12-07 18:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4539,24 +4539,24 @@ msgstr ""
 msgid "flaq.dev couldn't be reached. Check your connection and try again."
 msgstr ""
 
-#: clients/desktop/src/updates_linux.rs:72
+#: clients/desktop/src/updates_linux.rs:75
 msgid "Only the AppImage updates itself."
 msgstr ""
 
-#: clients/desktop/src/updates_linux.rs:80
+#: clients/desktop/src/updates_linux.rs:83
 msgid "The download didn't match what flaq.dev published, so it wasn't used. Try again."
 msgstr ""
 
-#: clients/desktop/src/updates_linux.rs:94 clients/desktop/src/updates_linux.rs:110
+#: clients/desktop/src/updates_linux.rs:97 clients/desktop/src/updates_linux.rs:113
 msgid "The download from flaq.dev stopped. Try again."
 msgstr ""
 
-#: clients/desktop/src/updates_linux.rs:97
+#: clients/desktop/src/updates_linux.rs:100
 #, python-brace-format
 msgid "Flaq couldn't write beside {path}: {err}"
 msgstr ""
 
-#: clients/desktop/src/updates_linux.rs:118
+#: clients/desktop/src/updates_linux.rs:121
 #, python-brace-format
 msgid "Flaq couldn't replace {path}: {err}"
 msgstr ""

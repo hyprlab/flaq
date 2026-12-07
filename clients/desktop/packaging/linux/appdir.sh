@@ -17,5 +17,7 @@ cp "$P/org.hyprlab.Flaq.metainfo.xml" "$APPDIR/usr/share/metainfo/"
 cp /src/clients/desktop/assets/img/icon-512.png "$APPDIR/org.hyprlab.Flaq.png"
 ln -sf org.hyprlab.Flaq.png "$APPDIR/.DirIcon"
 cd /src/clients/desktop/dist
-ARCH=x86_64 appimagetool --appimage-extract-and-run --no-appstream \
-  --runtime-file /usr/local/share/appimage-runtime-x86_64 "$APPDIR" "Flaq-$VERSION-x86_64.AppImage" >/dev/null
+# x86_64 or aarch64: the container's own machine (build-appimage.sh).
+ARCH="$(uname -m)"
+ARCH="$ARCH" appimagetool --appimage-extract-and-run --no-appstream \
+  --runtime-file /usr/local/share/appimage-runtime "$APPDIR" "Flaq-$VERSION-$ARCH.AppImage" >/dev/null

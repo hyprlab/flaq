@@ -529,10 +529,14 @@ From the repository's root:
 cargo run -p flaq-desktop             # the app
 cargo test -p flaq-core               # the core, interop included
 clients/desktop/packaging/linux/build-appimage.sh   # clients/desktop/dist/Flaq-<version>-x86_64.AppImage
+ARCH=aarch64 clients/desktop/packaging/linux/build-appimage.sh   # Flaq-<version>-aarch64.AppImage, for ARM
 ```
 
 The AppImage is built in an Ubuntu 22.04 container (podman or docker), so it
-runs on any distribution with glibc 2.35 or newer. It links only xcb,
+runs on any distribution with glibc 2.35 or newer. The ARM one is built in
+the arm64 image of the same container, on an ARM machine: a release's on
+GitHub's (`.github/workflows/arm.yml`). An x86_64 machine can run it under
+emulation (`qemu-user-static`), but slowly. It links only xcb,
 xkbcommon and ALSA's libasound, which every Linux desktop has, and loads
 Wayland or X11, Vulkan and the fonts it needs at run time.
 
@@ -565,9 +569,13 @@ cargo run -p flaq-desktop
 powershell -ExecutionPolicy Bypass -File clients\desktop\packaging\windows\build-msi.ps1
 ```
 
-The second leaves `clients/desktop/dist/Flaq-<version>-x86_64.msi`. A release
-builds it from the tag with `tools/build-windows.sh` over ssh
-([RELEASING.md](RELEASING.md#the-desktop-app)).
+The second leaves `clients/desktop/dist/Flaq-<version>-x86_64.msi`; with
+`-Arch aarch64`, `Flaq-<version>-aarch64.msi`, for Windows on ARM. That
+needs Rust's `aarch64-pc-windows-msvc` target and Visual Studio's MSVC ARM64
+and C++ Clang components (clang assembles ring's and aws-lc's ARM64 code);
+it builds on Windows on ARM, or cross-compiled on x64. A release builds the
+x64 one from the tag with `tools/build-windows.sh` over ssh, and the ARM64
+one on GitHub's Windows on ARM ([RELEASING.md](RELEASING.md#the-desktop-app)).
 
 - **The installer** (`flaq.wxs`) installs for the one user, with no
   administrator, to `%LOCALAPPDATA%\Programs\Flaq`: the app, WinSparkle, a
@@ -578,7 +586,9 @@ builds it from the tag with `tools/build-windows.sh` over ssh
 - **Updates** are installed by WinSparkle (`updates_windows.rs`): the app
   reads flaq.dev's feed itself (a beta the beta feed, a stable the stable
   one), and on Update WinSparkle downloads the installer, which must be
-  signed by flaq.dev's key, built into the app. WinSparkle's own daily look
+  signed by flaq.dev's key, built into the app. The feed has an installer for
+each processor (`sparkle:os`), and the app and WinSparkle each read only
+their own machine's. WinSparkle's own daily look
   is off. A copy run from cargo has no WinSparkle beside it and sends you to
   flaq.dev instead. [Updates](#updates) has the rest.
 - **Notifications** are Windows toasts (GPUI's); a click opens the
@@ -601,8 +611,8 @@ version (`update_ui.rs`). A build from main between releases is 0.0.0 and
 does none of this.
 
 On Linux an AppImage updates itself (`updates_linux.rs`): flaq.dev's zsync
-file for the channel (`/download/beta/Flaq-x86_64.AppImage.zsync`) names the
-newest AppImage, its size and its SHA-1; the app downloads it beside the
+file for the channel and this machine (`/download/beta/Flaq-x86_64.AppImage.zsync`,
+or `Flaq-aarch64` on ARM) names the newest AppImage, its size and its SHA-1; the app downloads it beside the
 running one, replaces the running file only when both match, and starts
 again from the same path, so the desktop entry and the start at sign-in
 keep working. The check is the hash over HTTPS from flaq.dev, not a
