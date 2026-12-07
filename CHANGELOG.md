@@ -8,7 +8,7 @@ version. The format follows
 
 ## Unreleased
 
-## [1.0.0-beta.11] — 2026-12-04
+## [1.0.0-beta.12] — 2026-12-07
 
 ### Added
 - Voice and stage channels, and calls in direct and group messages, carried by LiveKit inside the server's image with the voice end-to-end encrypted: calls need ports 7881/tcp and 7882/udp opened to the server (docs/INSTALL.md#calls)
