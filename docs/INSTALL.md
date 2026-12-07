@@ -95,9 +95,10 @@ the machine, each on the same number outside and in:
 | 7882/udp | Calls' media (`CALL_UDP_PORT`) |
 | 7881/tcp | Calls' media where UDP is blocked (`CALL_TCP_PORT`) |
 
-The server looks up its public address by itself; behind NAT, such as at
-home, set it in `.env` as `CALL_PUBLIC_IP` (your public IP), or the LAN
-address for calls only on your network. `FLAQ_CALLS=0` turns calls off.
+The server looks up its public address by itself each time it starts,
+behind a home router too, so leave `CALL_PUBLIC_IP` unset where that
+address changes. Set it only to pin a fixed address, or to the LAN address
+for calls only on your network. `FLAQ_CALLS=0` turns calls off.
 If something else behind the same router already has 7881 and 7882, such
 as another LiveKit, give Flaq a pair of its own in `.env` (say
 `CALL_TCP_PORT=7891` and `CALL_UDP_PORT=7892`) and forward those to it.
