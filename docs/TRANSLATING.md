@@ -5,7 +5,7 @@ from the code by `tools/i18n.py`:
 
 | Template | What it holds | Shown in the language of |
 | --- | --- | --- |
-| `locale/server.pot` | The Messaging Server's pages (setup, the public page, the admin console) and the messages the apps show from it | The browser's, or the app's, as it asks (`Accept-Language`) |
+| `locale/server.pot` | The Flaq Server's pages (setup, the public page, the admin console) and the messages the apps show from it | The browser's, or the app's, as it asks (`Accept-Language`) |
 | `locale/desktop.pot` | The desktop app | The computer's (`LC_ALL`, `LC_MESSAGES`, `LANG`) |
 | `locale/connect.pot` | Flaq Connect's pages and its console | The browser's |
 

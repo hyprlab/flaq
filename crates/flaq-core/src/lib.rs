@@ -12,6 +12,8 @@ pub mod admin;
 pub mod api;
 pub mod automod;
 pub mod bots;
+pub mod call;
+pub mod call_key;
 pub mod conversation;
 pub mod embeds;
 pub mod emoji;

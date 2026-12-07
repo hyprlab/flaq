@@ -18,7 +18,7 @@ use serde::Serialize;
 
 use crate::store::Store;
 
-/// PBKDF2 rounds for a new password: the Messaging Server's own.
+/// PBKDF2 rounds for a new password: the Flaq Server's own.
 const ROUNDS: u32 = if cfg!(test) { 1_000 } else { 600_000 };
 const SESSION_DAYS: i64 = 30;
 const LINK_HOURS: i64 = 24;

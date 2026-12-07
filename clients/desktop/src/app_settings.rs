@@ -18,6 +18,7 @@ use crate::zoom::px;
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum AppSection {
     Appearance,
+    Voice,
     Accessibility,
     Notifications,
     Keybinds,
@@ -34,6 +35,7 @@ impl AppSection {
     fn about(self) -> (&'static str, &'static str) {
         match self {
             AppSection::Appearance => (tr_noop!("Appearance"), "sliders"),
+            AppSection::Voice => (tr_noop!("Voice & Video"), "mic"),
             AppSection::Accessibility => (tr_noop!("Accessibility"), "eye"),
             AppSection::Notifications => (tr_noop!("Notifications"), "bell"),
             AppSection::Keybinds => (tr_noop!("Keybinds"), "code"),
@@ -58,12 +60,15 @@ impl FlaqApp {
             ws.clone().update(cx, |ws, cx| ws.close_overlay(window, cx));
         }
         self.app_settings = Some(section);
+        self.voice_view = (section == AppSection::Voice)
+            .then(|| self.voice_view.clone().unwrap_or_else(|| cx.new(crate::voice_settings::VoiceSettings::new)));
         self.settings_focus.focus(window, cx);
         cx.notify();
     }
 
     fn close_app_settings(&mut self, cx: &mut Context<Self>) {
         self.app_settings = None;
+        self.voice_view = None;
         cx.notify();
     }
 
@@ -71,7 +76,7 @@ impl FlaqApp {
     /// window (the app's, or the home account's) close; whether any were open.
     pub fn leave_settings(&mut self) -> bool {
         let open = self.app_settings.is_some() || self.home_settings.is_some();
-        (self.app_settings, self.home_settings) = (None, None);
+        (self.app_settings, self.home_settings, self.voice_view) = (None, None, None);
         open
     }
 
@@ -250,6 +255,7 @@ impl FlaqApp {
             .children(
                 [
                     AppSection::Appearance,
+                    AppSection::Voice,
                     AppSection::Accessibility,
                     AppSection::Notifications,
                     AppSection::Keybinds,
@@ -269,6 +275,7 @@ impl FlaqApp {
             .child(self.nav(&p, AppSection::About, cx));
         let body = match section {
             AppSection::Appearance => self.appearance(&p, cx),
+            AppSection::Voice => div().children(self.voice_view.clone()),
             AppSection::Accessibility => self.accessibility_section(&p, cx),
             AppSection::Notifications => self.notifications_section(&p, cx),
             AppSection::Keybinds => self.keybinds_section(&p, cx),

@@ -1,6 +1,6 @@
 # Installing Flaq
 
-Step by step, from an empty machine to people chatting: the Messaging Server,
+Step by step, from an empty machine to people chatting: the Flaq Server,
 at its own domain. Everything runs with Docker Compose from the published
 image. Day-to-day running (every setting, backups, commands, troubleshooting)
 is in [DOCUMENTATION.md](DOCUMENTATION.md).
@@ -9,7 +9,7 @@ is in [DOCUMENTATION.md](DOCUMENTATION.md).
 
 | Part | Who runs it | You need it when |
 | --- | --- | --- |
-| **Messaging Server** (`hyprlab/flaq`) | Anyone hosting a group | Always: it is where accounts and the encrypted messages live |
+| **Flaq Server** (`hyprlab/flaq`) | Anyone hosting a group | Always: it is where accounts and the encrypted messages live |
 
 Flaq Connect, for servers at home without a domain, and Flaq Relay are
 paused and not released; how to run them is kept in
@@ -30,7 +30,7 @@ only for setup and the admin console.
   `docker compose version` prints a version. Docker's own
   [install guide](https://docs.docker.com/engine/install/) covers each
   distribution.
-- For the Messaging Server: one CPU and 1 GB of memory carry a group of a
+- For the Flaq Server: one CPU and 1 GB of memory carry a group of a
   few hundred; disk for the files people send.
 - For a relay or a Connect: a rented server (VPS) with a public IPv4 address,
   a domain name you control, and TCP port 80 free for the certificate.
@@ -38,7 +38,7 @@ only for setup and the admin console.
 Each part lives in a directory of its own, with its `docker-compose.yml` and
 a `.env` beside it. The commands below assume a shell in that directory.
 
-## The Messaging Server
+## The Flaq Server
 
 ### 1. Download and configure
 
@@ -83,6 +83,29 @@ Start the server and open `https://chat.example.com`:
 ```sh
 docker compose up -d
 ```
+
+### Calls: the ports to open
+
+Voice, video and screen sharing reach the server straight, not through the
+reverse proxy or Cloudflare, which carry neither. Open and forward these to
+the machine, each on the same number outside and in:
+
+| Port | For |
+| --- | --- |
+| 7882/udp | Calls' media (`CALL_UDP_PORT`) |
+| 7881/tcp | Calls' media where UDP is blocked (`CALL_TCP_PORT`) |
+
+The server looks up its public address by itself, behind a home router
+too, and looks again every five minutes: when a home connection's address
+changes, calls move to the new one (calls in progress drop and the apps
+join again). So leave `CALL_PUBLIC_IP` unset where the address changes; set
+it only to pin a fixed address, or to the LAN address for calls only on
+your network. `FLAQ_CALLS=0` turns calls off.
+If something else behind the same router already has 7881 and 7882, such
+as another LiveKit, give Flaq a pair of its own in `.env` (say
+`CALL_TCP_PORT=7891` and `CALL_UDP_PORT=7892`) and forward those to it.
+Joining a call goes through the server's own address (`/rtc`), so the proxy
+needs nothing new.
 
 ### 3. The setup wizard
 
@@ -133,3 +156,54 @@ docker compose logs -f flaq               # what it is doing
 
 Anything about running the server day to day is under
 [Troubleshooting](DOCUMENTATION.md#troubleshooting).
+
+## On a VPS
+
+A rented server with a public IPv4 address of its own, such as a
+DigitalOcean droplet, is the simplest home for Flaq: there is no router to
+forward ports through, and the address people's apps send call media to is
+the provider's, not your home's. Install as above, with these differences.
+
+- **Size.** 2 vCPUs and 2 to 4 GB of memory carry a community of a few
+  hundred with calls, the database and Redis on the same machine. Calls
+  cost little CPU, since the server passes media on sealed and never
+  re-encodes it; what they cost is outgoing traffic (below).
+- **DNS.** Point the domain's A record at the droplet's address. If the
+  domain is on Cloudflare, set the record to DNS only (the grey cloud):
+  Cloudflare's proxy carries no call media, and the droplet's address is
+  shown to everyone in a call anyway.
+- **Keep port 8105 off the internet.** Docker opens the ports it publishes
+  ahead of `ufw`, so a host firewall does not close them. In
+  `docker-compose.yml`, publish the web port on the loopback only, where
+  Caddy reaches it:
+
+  ```yaml
+      - "127.0.0.1:8105:8000"
+  ```
+
+- **Firewall.** Use DigitalOcean's Cloud Firewall, which sits in front of
+  the droplet and so covers Docker's ports too. Allow 22/tcp (from your own
+  address if you can), 80/tcp and 443/tcp for Caddy and its certificate,
+  7881/tcp and 7882/udp for calls; nothing else.
+- **`.env`.** As in step 2, with `CALL_PUBLIC_IP` set to the droplet's
+  public IPv4 address. The server finds it by itself on a droplet, but
+  setting it saves a lookup at each start and holds if the lookup fails.
+
+  ```
+  TRUST_PROXY=1
+  SESSION_COOKIE_SECURE=1
+  PUBLIC_URL=https://chat.example.com
+  CALL_PUBLIC_IP=203.0.113.10
+  ```
+
+- **Traffic.** The server sends each stream to everyone receiving it: a
+  1080p Go Live at 60 frames a second is about 7 Mbit/s, so watched by
+  ten people it leaves the droplet at about 70 Mbit/s; a voice is a voice
+  channel's bitrate (64 kbit/s unless changed) for each listener. Each droplet includes a monthly transfer allowance; beyond it,
+  outgoing traffic is billed by the gigabyte. The admin console caps Go
+  Live's resolution and frame rate (Server settings) if the bill matters.
+
+Backups matter more on a rented machine: keep the database dump and the
+`flaq-data` volume somewhere off the droplet
+([DOCUMENTATION.md](DOCUMENTATION.md#backups)). DigitalOcean's own droplet
+backups copy the whole disk, which covers both.

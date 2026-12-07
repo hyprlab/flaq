@@ -69,7 +69,7 @@ def password_problem(password: str) -> str | None:
     return None
 
 
-# The range a setting must fall in, by its unit ("", " minutes" or " MB").
+# The range a setting must fall in, by its unit ("", " minutes", " MB" or " kbps").
 BETWEEN = {
     # Translators: %(setting)s is a setting's name, such as "The largest upload".
     "": N_("%(setting)s must be between %(low)s and %(high)s."),
@@ -77,6 +77,8 @@ BETWEEN = {
     " minutes": N_("%(setting)s must be between %(low)s and %(high)s minutes."),
     # Translators: %(setting)s is a setting's name, such as "The largest upload".
     " MB": N_("%(setting)s must be between %(low)s and %(high)s MB."),
+    # Translators: %(setting)s is a setting's name, such as "The bitrate".
+    " kbps": N_("%(setting)s must be between %(low)s and %(high)s kbps."),
 }
 
 

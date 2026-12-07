@@ -35,3 +35,10 @@ where
 {
     runtime().spawn(fut);
 }
+
+/// Runs `f` here, inside the I/O runtime, for what must be made in one (a
+/// call's video source starts a task of its own).
+pub fn within<T>(f: impl FnOnce() -> T) -> T {
+    let _inside = runtime().enter();
+    f()
+}

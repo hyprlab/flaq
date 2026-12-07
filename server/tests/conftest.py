@@ -142,3 +142,13 @@ def people(app, admin):
         return person(app, email).register(name)
 
     return make
+
+
+@pytest.fixture()
+def livekit(monkeypatch):
+    """What the server asks of LiveKit, recorded instead of sent."""
+    from flaq import livekit_api
+
+    asked: list[tuple[str, dict]] = []
+    monkeypatch.setattr(livekit_api, "room_service", lambda method, payload: asked.append((method, payload)))
+    return asked

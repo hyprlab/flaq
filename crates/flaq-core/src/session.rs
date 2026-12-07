@@ -219,7 +219,7 @@ pub(crate) async fn move_in(
         sign: old.sign.clone(),
         keys_version: old.keys_version,
     };
-    // A Messaging Server as the new home is one to talk on too.
+    // A Flaq Server as the new home is one to talk on too.
     let server_id = Some(info.id.clone()).filter(|id| !id.is_empty());
     let session = if info.is_home_only() {
         None

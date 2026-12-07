@@ -56,6 +56,12 @@ pub fn message_of(link: &str) -> Option<(String, i64, i64)> {
 struct Handler(WeakEntity<FlaqApp>);
 impl Global for Handler {}
 
+/// The app itself, for what changes it from inside a view (a call keeping
+/// your mute in the preferences).
+pub fn app(cx: &App) -> Option<gpui_kit::Entity<FlaqApp>> {
+    cx.try_global::<Handler>().and_then(|h| h.0.upgrade())
+}
+
 /// Opens a link clicked in a message: a message's link in the app, anything
 /// else in the browser.
 pub fn open(url: &str, window: &mut Window, cx: &mut App) {

@@ -2,7 +2,7 @@
 //! off until an admin turns it on in the console. It keeps each person's
 //! sign-in check, sealed key backup and sealed list of servers, signs the
 //! passports they join servers with, and emails them (mail.rs). It speaks
-//! the Messaging Server's account API (docs/API.md), so the apps sign in
+//! the Flaq Server's account API (docs/API.md), so the apps sign in
 //! here as they do there. Never a message, a password, or where its
 //! people's servers are.
 

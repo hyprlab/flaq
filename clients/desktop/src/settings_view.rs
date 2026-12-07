@@ -43,6 +43,7 @@ impl Settings {
             .when(self.can_roles, |d| d.child(self.nav(p, Section::Roles, cx)))
             .child(self.nav(p, Section::Emoji, cx))
             .child(self.nav(p, Section::Stickers, cx))
+            .child(self.nav(p, Section::Soundboard, cx))
             .when(self.may("kick_members") || self.may("ban_members") || self.may("moderate_members"), |d| {
                 d.child(self.nav(p, Section::Members, cx))
             })
@@ -305,6 +306,7 @@ impl Settings {
             Section::Privacy => self.privacy(p, cx),
             Section::Emoji => self.pictures_pane(p, crate::settings_pictures::Kind::Emoji, cx),
             Section::Stickers => self.pictures_pane(p, crate::settings_pictures::Kind::Sticker, cx),
+            Section::Soundboard => self.soundboard_pane(p, cx),
             Section::Overview => self.server_pane(p, cx),
             Section::Roles => self.roles_pane(p, cx),
             Section::Members => self.members_pane(p, cx),

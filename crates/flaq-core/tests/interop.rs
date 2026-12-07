@@ -95,6 +95,24 @@ fn opens_everything_the_reference_sealed() {
 }
 
 #[test]
+fn opens_the_reference_call_key() {
+    use flaq_core::call_key::{Generation, media_key, unwrap as unwrap_call};
+
+    let v = vectors();
+    let (_, backupk) = derive(PASSWORD, &salt(), ITERATIONS);
+    let bob = Identity::from_backup(s(&v, &["bob_backup"]), &backupk, BOB).expect("backup opens");
+    let env: Envelope = serde_json::from_value(v["call_envelope"].clone()).unwrap();
+    let at = Generation { conv_id: CONV, call_id: 5, generation: 2 };
+    let alice_signing = s(&v, &["alice", "signing_key"]);
+    let secret = unwrap_call(&env, at, BOB, 1, &bob, alice_signing).expect("the call key opens");
+    assert_eq!(secret, key32(&b64d(s(&v, &["call_secret"])).unwrap()).unwrap());
+    assert_eq!(b64d(s(&v, &["media_key"])).unwrap(), media_key(&secret, at));
+    let other = Generation { generation: 3, ..at };
+    assert!(unwrap_call(&env, other, BOB, 1, &bob, alice_signing).is_err(), "a key is for one generation");
+    assert!(unwrap(&env, CONV, 5, BOB, 1, &bob, alice_signing).is_err(), "a call key is no epoch's");
+}
+
+#[test]
 fn refuses_a_tampered_message() {
     let v = vectors();
     let (_, backupk) = derive(PASSWORD, &salt(), ITERATIONS);

@@ -5,7 +5,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 
 | File | What is in it |
 | --- | --- |
-| [INSTALL.md](INSTALL.md) | Installing the Messaging Server, a Flaq Relay and a Flaq Connect, step by step, with their compose files |
+| [INSTALL.md](INSTALL.md) | Installing the Flaq Server, a Flaq Relay and a Flaq Connect, step by step, with their compose files |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | Running the server: configuration, reverse proxies, backups, commands, troubleshooting |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the pieces fit together, and why they are the way they are |
 | [API.md](API.md) | The HTTP and WebSocket API the apps are built on |

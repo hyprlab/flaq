@@ -12,7 +12,7 @@ use serde::Serialize;
 use crate::console::accounts::{fingerprint, hash_password, password_holds};
 use crate::store::Store;
 
-/// PBKDF2 iterations the apps derive with: the Messaging Server's own.
+/// PBKDF2 iterations the apps derive with: the Flaq Server's own.
 pub const ITERATIONS: u32 = if cfg!(test) { 1_000 } else { 600_000 };
 const LINK_HOURS: i64 = 1;
 
@@ -103,7 +103,7 @@ pub fn salt_for(store: &Store, who: &str) -> String {
 /// Names a handle can't take: on a server they already mean a group of people.
 const RESERVED: [&str; 3] = ["channel", "here", "everyone"];
 
-/// Why a handle someone chose can't be theirs: the Messaging Server's rules
+/// Why a handle someone chose can't be theirs: the Flaq Server's rules
 /// for usernames, and free here. None when it can.
 pub fn name_problem(store: &Store, name: &str) -> Option<(bool, String)> {
     let mut chars = name.chars();

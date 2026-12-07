@@ -1,6 +1,6 @@
 # Flaq Connect
 
-Flaq has three parts: **Messaging Servers**, which hold a group's encrypted
+Flaq has three parts: **Flaq Servers**, which hold a group's encrypted
 messages; **clients**, the apps people use; and **Flaq Connect**, an optional
 directory that helps a client find a server that has no domain of its own,
 such as one running on a computer at home. A fourth piece, the **relay**, is
@@ -68,7 +68,7 @@ The app's address box takes one URL:
 | `https://connect.example/ana#k=<secret>` | A server listed on a Connect under a name, with an invite secret; without one, only a public server lets the app in |
 | `https://connect.example/s/<id>#k=<secret>` | A server listed on a Connect, with an invite secret: an invite link |
 
-The app asks the address's origin `GET /.well-known/flaq`. A Messaging Server
+The app asks the address's origin `GET /.well-known/flaq`. A Flaq Server
 answers:
 
 ```
@@ -501,7 +501,7 @@ kept in the `relay-data` volume.
 
 #### Turning the relay on
 
-On the Messaging Server's admin console, Flaq Connect, under **Hide my home
+On the Flaq Server's admin console, Flaq Connect, under **Hide my home
 address**: enter the relay's address with its port (`relay.example.com:7443`)
 and the access key, then tick **Send everything through a relay**. Status
 then reads "Through the relay, at" the relay's address, with the traffic used

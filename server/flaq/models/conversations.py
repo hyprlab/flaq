@@ -8,8 +8,11 @@ from .base import db, utcnow
 KINDS = ("channel", "private", "dm", "group")
 # What a channel is for (docs/API.md#conversations): text; announcement, where
 # only its owner or an admin starts a conversation; forum, whose every message
-# starts a post, a thread with a title; media, a forum shown as pictures.
-CHANNEL_TYPES = ("text", "announcement", "forum", "media")
+# starts a post, a thread with a title; media, a forum shown as pictures;
+# voice, a call anyone allowed may join, with a chat beside it; stage, a call
+# where a few speak and the rest listen.
+CHANNEL_TYPES = ("text", "announcement", "forum", "media", "voice", "stage")
+CALL_TYPES = ("voice", "stage")
 NOTIFY_LEVELS = ("default", "all", "mentions", "none")
 
 
@@ -55,12 +58,22 @@ class Conversation(db.Model):
     # A forum's tags, JSON [{id, name, emoji}]: names its managers chose,
     # server-visible like the channel's own name.
     forum_tags = db.Column(db.Text, default="[]", nullable=False)
+    # Voice and stage channels: the audio bitrate in kbps, how many may join
+    # (0: anyone), the camera quality (auto or full, 720p), and a status line.
+    bitrate = db.Column(db.Integer, default=64, nullable=False)
+    user_limit = db.Column(db.Integer, default=0, nullable=False)
+    video_quality = db.Column(db.String(8), default="auto", nullable=False)
+    voice_status = db.Column(db.String(500), default="", nullable=False)
 
     memberships = db.relationship("Membership", backref="conversation", cascade="all, delete-orphan")
 
     @property
     def is_channel(self) -> bool:
         return self.kind in ("channel", "private")
+
+    @property
+    def is_call_channel(self) -> bool:
+        return self.is_channel and self.channel_type in CALL_TYPES
 
     @property
     def is_direct(self) -> bool:

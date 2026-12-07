@@ -14,15 +14,21 @@ path = "src/main.rs"
 anyhow = "1"
 base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+cpal = "0.18"
 directories = "6"
 flaq-core = { path = "../../crates/flaq-core" }
 flaq-i18n = { path = "../../crates/flaq-i18n", features = ["formats"] }
 flaq-vpx = { path = "../../crates/flaq-vpx" }
 flaq-proto = { path = "../../crates/flaq-proto" }
+futures-util = "0.3"
 gpui-kit = "0.11"
 notify-rust = "4"
 bzip2 = "0.6"
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+# Calls: the room, its media sealed end to end, WebRTC's audio processing.
+livekit = { version = "0.12", default-features = false, features = ["native", "rustls-tls-native-roots"] }
+# Cameras: V4L2 on Linux, Media Foundation on Windows; MJPEG decoded by image.
+nokhwa = { version = "0.10", default-features = false, features = ["input-native"] }
 matroska-demuxer = "0.8"
 mp4 = "0.14"
 openh264 = { version = "0.9", default-features = false, features = ["libloading"] }
@@ -36,15 +42,32 @@ serde = "1"
 serde_json = "1"
 symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "mkv", "vorbis", "ogg", "wav", "pcm"] }
 tokio = { version = "1", features = ["fs", "rt-multi-thread", "sync"] }
+# Camera backgrounds: MediaPipe's selfie segmentation model, run in pure Rust.
+tract-onnx = "0.23"
 
 [target.'cfg(target_os = "linux")'.dependencies]
+# PulseAudio (and PipeWire's) devices by their names, in pure Rust.
+cpal = { version = "0.18", features = ["pulseaudio"] }
+# Go Live on Wayland: the desktop portal's picker, which needs a GLib loop.
+livekit = { version = "0.12", default-features = false, features = ["glib-main-loop"] }
+# Go Live on X11: an Xlib error in WebRTC's capturer must not end the app.
+x11-dl = "2"
+# Push to talk in the background on Wayland: the GlobalShortcuts portal.
+ashpd = { version = "0.13", default-features = false, features = ["async-io", "global_shortcuts"] }
 ksni = "0.3"
 sha1 = "0.11"
 
 [target.'cfg(windows)'.dependencies]
+# The stream's sound: a COM handler of our own, which its `implement` macro makes.
+windows-core = "0.61"
 libloading = "0.8"
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
-windows = { version = "0.61", features = ["Win32_Media_MediaFoundation", "Win32_System_Com"] }
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.61", features = [
+    "Win32_Media_MediaFoundation", "Win32_System_Com",
+    # A stream's sound: process loopback.
+    "Win32_Media_Audio", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_Threading",
+    "Win32_Security", "Win32_UI_WindowsAndMessaging",
+] }
 
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1"

@@ -63,6 +63,67 @@ pub struct Prefs {
     pub keys: std::collections::BTreeMap<String, String>,
     /// No looking for a newer Flaq on flaq.dev every few hours.
     pub updates_off: bool,
+    /// App settings > Voice & Video, and your own mute and deafen.
+    pub voice: Voice,
+}
+
+/// How calls sound (App settings > Voice & Video), kept across calls as
+/// Discord keeps them.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Voice {
+    /// Devices by name; empty for the computer's default (the first camera).
+    pub input_device: String,
+    pub output_device: String,
+    pub camera_device: String,
+    /// Behind you on camera: "" for nothing, "blur", one of the app's own
+    /// pictures by name, or "custom" for the one you chose.
+    pub video_background: String,
+    /// Shares of the usual: 1.0 is 100%, up to 2.0.
+    pub input_volume: f32,
+    pub output_volume: f32,
+    pub push_to_talk: bool,
+    /// How long the microphone stays open after the key is let go.
+    pub release_ms: u32,
+    /// Voice activity: the sensitivity worked out, or set by hand in dB.
+    pub auto_sensitivity: bool,
+    pub sensitivity_db: f32,
+    pub echo_cancellation: bool,
+    pub noise_suppression: bool,
+    pub auto_gain: bool,
+    /// Join, leave, mute and deafen sounds off.
+    pub call_sounds_off: bool,
+    pub muted: bool,
+    pub deafened: bool,
+    /// Each person's volume, by "<server>|<user id>": 0.0 to 2.0.
+    pub volumes: std::collections::BTreeMap<String, f32>,
+    /// People muted for you alone, by "<server>|<user id>".
+    pub hushed: std::collections::BTreeSet<String>,
+}
+
+impl Default for Voice {
+    fn default() -> Self {
+        Self {
+            input_device: String::new(),
+            output_device: String::new(),
+            camera_device: String::new(),
+            video_background: String::new(),
+            input_volume: 1.0,
+            output_volume: 1.0,
+            push_to_talk: false,
+            release_ms: 20,
+            auto_sensitivity: true,
+            sensitivity_db: -50.0,
+            echo_cancellation: true,
+            noise_suppression: true,
+            auto_gain: true,
+            call_sounds_off: false,
+            muted: false,
+            deafened: false,
+            volumes: Default::default(),
+            hushed: Default::default(),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

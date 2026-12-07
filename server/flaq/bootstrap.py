@@ -7,6 +7,7 @@ from flask_login import current_user, login_required
 from . import (
     automod,
     bots,
+    call_state,
     community,
     conversations,
     emoji,
@@ -15,8 +16,10 @@ from . import (
     layout,
     permissions,
     roles,
+    soundboard,
     stickers,
     unreads,
+    voice_channels,
 )
 from .commands import listed as listed_commands
 from .messages import saved_ids
@@ -40,10 +43,16 @@ def bootstrap() -> dict:
         "thread_unreads": unreads.thread_unreads(current_user.id),
         "custom_emoji": emoji.custom_emoji_json(),
         "stickers": stickers.stickers_json(),
+        "soundboard": soundboard.sounds_json(),
         "commands": listed_commands(),
-        "limits": {"upload_mb": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"])},
+        "limits": {
+            "upload_mb": int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),
+            "voice_kbps": voice_channels.max_bitrate(),
+            **voice_channels.stream_limits(),
+        },
         "server": instance.server_json(),
-        "features": {"gifs": gifs.on()},
+        "features": {"gifs": gifs.on(), "calls": current_app.config["CALLS"]},
+        "calls": call_state.calls_json(current_user.id),
         "community": community.settings(),
         "automod": automod.rules_json(),
         "app_commands": bots.commands_json(),

@@ -41,12 +41,17 @@ fn signed(label: &str, by: i64, kv: i64, eph: &[u8], nonce: &[u8], ct: &[u8]) ->
 }
 
 pub fn wrap(secret: &[u8; 32], conv_id: i64, epoch: i64, to: &Recipient, by: &Wrapper) -> Result<Envelope> {
+    wrap_labeled(secret, &label(conv_id, epoch, to.id, to.version), to, by)
+}
+
+/// An envelope under any label: a conversation's (above) or a call's
+/// (crate::call_key).
+pub fn wrap_labeled(secret: &[u8; 32], label: &str, to: &Recipient, by: &Wrapper) -> Result<Envelope> {
     let eph = new_key();
-    let label = label(conv_id, epoch, to.id, to.version);
-    let kek = hkdf(&ecdh(&eph, &load_public(to.public_key)?), &label);
+    let kek = hkdf(&ecdh(&eph, &load_public(to.public_key)?), label);
     let (nonce, ct) = gcm_seal(&kek, secret, label.as_bytes());
     let eph_spki = spki(&eph.public_key());
-    let data = signed(&label, by.id, by.version, &b64d(&eph_spki)?, &nonce, &ct);
+    let data = signed(label, by.id, by.version, &b64d(&eph_spki)?, &nonce, &ct);
     Ok(Envelope {
         eph: eph_spki,
         iv: b64e(&nonce),
@@ -69,10 +74,13 @@ pub fn unwrap(
     me: &Identity,
     wrapper_signing_key: &str,
 ) -> Result<[u8; 32]> {
-    let label = label(conv_id, epoch, me_id, version);
+    unwrap_labeled(env, &label(conv_id, epoch, me_id, version), me, wrapper_signing_key)
+}
+
+pub fn unwrap_labeled(env: &Envelope, label: &str, me: &Identity, wrapper_signing_key: &str) -> Result<[u8; 32]> {
     let (nonce, ct, eph) = (b64d(&env.iv)?, b64d(&env.ct)?, b64d(&env.eph)?);
-    verify(wrapper_signing_key, &signed(&label, env.by, env.kv, &eph, &nonce, &ct), &env.sig)?;
-    let kek = hkdf(&ecdh(&me.ecdh, &load_public(&env.eph)?), &label);
+    verify(wrapper_signing_key, &signed(label, env.by, env.kv, &eph, &nonce, &ct), &env.sig)?;
+    let kek = hkdf(&ecdh(&me.ecdh, &load_public(&env.eph)?), label);
     key32(&gcm_open(&kek, &nonce, &ct, label.as_bytes())?).map_err(|_| Refused::Malformed("secret"))
 }
 

@@ -9,7 +9,7 @@ use crate::api::{ApiResult, Client, Method};
 use crate::models::{Overwrite, Role};
 
 /// The permissions, in the server's order: bit n is the nth.
-pub const NAMES: [&str; 25] = [
+pub const NAMES: [&str; 36] = [
     "view_channel",
     "send_messages",
     "send_in_threads",
@@ -36,10 +36,21 @@ pub const NAMES: [&str; 25] = [
     // Added since; a new one goes last, so the bits above keep their meaning.
     "embed_links",
     "manage_webhooks",
+    "connect",
+    "speak",
+    "stream",
+    "use_vad",
+    "priority_speaker",
+    "mute_members",
+    "deafen_members",
+    "move_members",
+    "request_to_speak",
+    "use_soundboard",
+    "set_voice_channel_status",
 ];
 
 /// The permissions in the order the settings list them, as Discord does.
-pub const SHOWN: [&str; 25] = [
+pub const SHOWN: [&str; 36] = [
     "view_channel",
     "send_messages",
     "send_in_threads",
@@ -62,6 +73,17 @@ pub const SHOWN: [&str; 25] = [
     "kick_members",
     "ban_members",
     "moderate_members",
+    "connect",
+    "speak",
+    "stream",
+    "use_soundboard",
+    "use_vad",
+    "priority_speaker",
+    "mute_members",
+    "deafen_members",
+    "move_members",
+    "set_voice_channel_status",
+    "request_to_speak",
     "view_audit_log",
     "manage_server",
     "administrator",
@@ -132,6 +154,8 @@ mod tests {
         assert_eq!(bit("administrator"), 1 << 22);
         assert_eq!(bit("embed_links"), 1 << 23);
         assert_eq!(bit("manage_webhooks"), 1 << 24);
+        assert_eq!(bit("connect"), 1 << 25);
+        assert_eq!(bit("set_voice_channel_status"), 1 << 35);
         assert!(has(3, "send_messages") && !has(3, "manage_roles"));
     }
 

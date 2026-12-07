@@ -1,5 +1,5 @@
 [tool.pytest.ini_options]
-# The Messaging Server and its tests live in server/; the repository's tools
+# The Flaq Server and its tests live in server/; the repository's tools
 # stay at the root, beside this file, since they serve every part.
 testpaths = ["server/tests"]
 pythonpath = ["server"]

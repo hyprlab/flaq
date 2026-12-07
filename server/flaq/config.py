@@ -157,6 +157,10 @@ def _runtime(data_dir: Path) -> dict:
         # Flaq Connect is paused (docs/CONNECT.md): 1 shows its admin page,
         # to list the server on a Connect, as before.
         "FLAQ_CONNECT": _flag("FLAQ_CONNECT", "0"),
+        # Calls, through the LiveKit server start.sh runs beside the web
+        # workers (livekit_api.py); FLAQ_CALLS=0 leaves both out.
+        "CALLS": _flag("FLAQ_CALLS", "1"),
+        "LIVEKIT_URL": os.environ.get("LIVEKIT_URL", "http://127.0.0.1:7880").rstrip("/"),
     }
 
 

@@ -37,6 +37,7 @@ pub enum Section {
     Roles,
     Emoji,
     Stickers,
+    Soundboard,
     Members,
     Bans,
     AuditLog,
@@ -76,6 +77,7 @@ impl Section {
             Section::Roles => (tr_noop!("Roles"), "people", true),
             Section::Emoji => (tr_noop!("Emoji"), "emoji", true),
             Section::Stickers => (tr_noop!("Stickers"), "sticker", true),
+            Section::Soundboard => (tr_noop!("Soundboard"), "volume", true),
             Section::Members => (tr_noop!("Members"), "people", true),
             Section::Bans => (tr_noop!("Bans"), "block", true),
             Section::AuditLog => (tr_noop!("Audit Log"), "list", true),
@@ -119,6 +121,10 @@ pub struct Settings {
     /// Stickers: the same.
     pub stickers: Option<Vec<crate::settings_pictures::Named>>,
     pub sticker_name: Entity<InputState>,
+    /// Soundboard: the server's sounds, and the name and emoji for a new one.
+    pub sounds: Option<Vec<flaq_core::call::Sound>>,
+    pub sound_name: Entity<InputState>,
+    pub sound_emoji: Entity<InputState>,
     /// Overview (admins): the server's name.
     pub server_name: Entity<InputState>,
     /// Roles (Manage Roles): the server's roles once fetched, the one open,
@@ -170,6 +176,7 @@ impl Settings {
             input("", String::new()),
         );
         let pronouns = input(&me.pronouns, tr!("they/them"));
+        let (sound_name, sound_emoji) = (input("", tr!("Drum roll")), input("", "🥁".into()));
         let bio = cx.new(|cx| {
             TextareaState::new(window, cx)
                 .auto_grow(3, 8)
@@ -197,6 +204,9 @@ impl Settings {
             emoji_name,
             stickers: None,
             sticker_name,
+            sounds: None,
+            sound_name,
+            sound_emoji,
             server_name,
             roles: None,
             role_open: None,
@@ -237,6 +247,9 @@ impl Settings {
         }
         if section == Section::Stickers {
             self.load_pictures(crate::settings_pictures::Kind::Sticker, cx);
+        }
+        if section == Section::Soundboard {
+            self.load_sounds(cx);
         }
         if matches!(section, Section::Roles | Section::Members | Section::Account) && self.home_handle.is_none() {
             self.load_roles(cx);

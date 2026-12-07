@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use gpui_kit::Keystroke;
 
 /// (action, its key by default, what it does: marked for translation).
-pub const ACTIONS: [(&str, &str, &str); 9] = [
+pub const ACTIONS: [(&str, &str, &str); 12] = [
     ("switcher", "ctrl-k", tr_noop!("Find or start a conversation")),
     ("shortcuts", "ctrl-/", tr_noop!("The sheet of shortcuts")),
     ("previous", "alt-up", tr_noop!("The conversation above")),
@@ -18,6 +18,9 @@ pub const ACTIONS: [(&str, &str, &str); 9] = [
     ("inbox", "ctrl-i", tr_noop!("Open the Inbox")),
     ("search", "ctrl-f", tr_noop!("Search")),
     ("member_list", "ctrl-u", tr_noop!("Show or hide the member list")),
+    ("toggle_mute", "ctrl-shift-m", tr_noop!("Toggle Mute")),
+    ("toggle_deafen", "ctrl-shift-d", tr_noop!("Toggle Deafen")),
+    ("push_to_talk", "ctrl-`", tr_noop!("Push to Talk")),
 ];
 
 /// A keystroke as a key's name: "ctrl-alt-shift-x".

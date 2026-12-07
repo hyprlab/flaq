@@ -18,7 +18,7 @@ other members' apps quietly share what a newcomer needs to read the history.
 
 Flaq has two parts:
 
-- **The Messaging Server** (`server/`) keeps a group's encrypted messages
+- **The Flaq Server** (`server/`) keeps a group's encrypted messages
   and files and passes them on live. It runs in Docker with PostgreSQL and
   Redis, holds hundreds of people connected at once, and has an admin
   console in the browser. It never sees a message, a file or a password.

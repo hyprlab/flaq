@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build a tagged version's Docker images and push them to Docker Hub: the
-# Messaging Server (hyprlab/flaq, the gate inside), and, with WITH_CONNECT=1,
+# Flaq Server (hyprlab/flaq, the gate inside), and, with WITH_CONNECT=1,
 # Flaq Connect (hyprlab/flaq-connect) and Flaq Relay (hyprlab/flaq-relay),
 # all at the release's one version. Connect and the relay are paused
 # (docs/CONNECT.md), so by default only the server is published.

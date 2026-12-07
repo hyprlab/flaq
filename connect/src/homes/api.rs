@@ -1,4 +1,4 @@
-//! The account API of a Connect that is a home: the Messaging Server's own
+//! The account API of a Connect that is a home: the Flaq Server's own
 //! routes for signing up and in, the identity, the passport and the sealed
 //! list of servers (docs/API.md), answered the same way.
 

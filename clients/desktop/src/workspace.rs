@@ -141,6 +141,16 @@ pub struct Workspace {
     pub film: Option<crate::video_ui::Film>,
     /// View Server As Role: the role the server is shown as, for an admin.
     pub viewing_as: Option<i64>,
+    /// The calls going on in your conversations (call.rs), the voice
+    /// channel's chat shown beside its call, and the call watched for redraws.
+    pub calls: HashMap<i64, flaq_core::call::Call>,
+    pub calls_on: bool,
+    /// The server's soundboard sounds (soundboard.rs).
+    pub soundboard: Vec<flaq_core::call::Sound>,
+    /// Go Live's highest resolution (lines) and frame rate, as the admin allows.
+    pub stream_caps: (u32, u32),
+    pub voice_chat: bool,
+    pub call_watch: Option<Subscription>,
     _tasks: Vec<Task<()>>,
 }
 
@@ -287,8 +297,15 @@ impl Workspace {
             clips: HashMap::new(),
             film: None,
             viewing_as: None,
+            calls: HashMap::new(),
+            calls_on: false,
+            soundboard: Vec::new(),
+            stream_caps: (2160, 60),
+            voice_chat: false,
+            call_watch: None,
             _tasks: Vec::new(),
         };
+        cx.observe_global::<crate::call::Calling>(|this, cx| this.watch_call(cx)).detach();
         cx.observe_window_activation(window, |this, window, _| this.window_active = window.is_window_active()).detach();
         submit.detach();
         reply.detach();
@@ -322,6 +339,8 @@ impl Workspace {
             self.take_conversation(c);
         }
         self.presence = crate::presence::from_map(&boot.presence);
+        self.calls = boot.calls.into_iter().map(|c| (c.conversation_id, c)).collect();
+        self.refresh_call(cx);
         self.saved = boot.saved_ids.into_iter().collect();
         self.categories = boot.categories;
         self.roles = boot.roles;
@@ -332,6 +351,10 @@ impl Workspace {
         (self.community, self.automod, self.app_commands) = (boot.community, boot.automod, boot.app_commands);
         self.load_events(cx);
         let gifs = boot.features.gifs;
+        self.calls_on = boot.features.calls;
+        self.soundboard = boot.soundboard;
+        let cap = |key: &str, most: u64| boot.limits[key].as_u64().unwrap_or(most) as u32;
+        self.stream_caps = (cap("stream_height", 2160), cap("stream_fps", 60));
         self.composer.update(cx, |c, cx| {
             c.gifs = gifs;
             cx.notify();

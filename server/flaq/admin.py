@@ -34,6 +34,9 @@ INSTANCE_SETTINGS = {
     # key: (lowest, highest, how the error names it; bounded_int translates it)
     "worker_minutes": (0, 1440, N_("The background interval")),
     "max_upload_mb": (1, 4096, N_("The largest upload")),
+    "max_voice_kbps": (8, 384, N_("The highest voice bitrate")),
+    "max_stream_height": (720, 2160, N_("The highest stream resolution")),
+    "max_stream_fps": (15, 60, N_("The highest stream frame rate")),
 }
 
 

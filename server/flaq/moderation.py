@@ -14,7 +14,7 @@ from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 
 from . import audit, epochs, events, people_status, permissions
-from .i18n import N_, _
+from .i18n import _
 from .models import ApiToken, Ban, Conversation, MemberRole, Membership, Message, User, db, utcnow
 from .models.base import iso
 from .validation import json_body, refuse
@@ -51,9 +51,14 @@ def _reason() -> str:
 
 def remove(user: User) -> None:
     """Deactivated: signed out everywhere, now; what follows sealed under keys
-    their devices don't hold. The caller commits first."""
+    their devices don't hold, and out of any call. The caller commits first."""
+    from . import call_state
+    from .models import VoiceState
+
     ApiToken.query.filter_by(user_id=user.id).delete()
     db.session.commit()
+    if (state := db.session.get(VoiceState, user.id)) is not None:
+        call_state.leave(state)
     people_status.publish_user(user)
     events.to_user(user.id, {"type": "session.ended"})
     epochs.needs_rotation(
@@ -222,33 +227,6 @@ def prune():
 
 # ———— the admin console's Moderation page (admin_pages.py) ————
 
-# What each audit entry's action reads as, after who did it.
-ACTIONS = {
-    "member.kick": N_("kicked"),
-    "member.ban": N_("banned"),
-    "member.unban": N_("unbanned"),
-    "member.timeout": N_("timed out"),
-    "member.prune": N_("pruned members"),
-    "member.roles": N_("changed the roles of"),
-    "role.create": N_("created the role"),
-    "role.update": N_("changed the role"),
-    "role.delete": N_("deleted the role"),
-    "channel.rename": N_("renamed a channel to"),
-    "channel.slowmode": N_("set slowmode in a channel"),
-    "emoji.create": N_("added an emoji"),
-    "emoji.delete": N_("removed an emoji"),
-    "invite.create": N_("made an invite"),
-    "invite.revoke": N_("revoked an invite"),
-    "invite.vanity": N_("set the vanity code"),
-    "bot.create": N_("made the bot"),
-    "bot.delete": N_("removed the bot"),
-    "webhook.create": N_("made the webhook"),
-    "webhook.delete": N_("deleted the webhook"),
-    "event.create": N_("created the event"),
-    "server.community": N_("changed the community settings"),
-    "server.owner": N_("handed the server to"),
-}
-
 
 def _names(ids) -> dict[int, str]:
     rows = User.query.filter(User.id.in_({i for i in ids if i})).all() if ids else []
@@ -274,6 +252,7 @@ def bans_shown() -> list[dict]:
 def audit_shown(limit: int = 100) -> list[dict]:
     import json
 
+    from .audit import ACTIONS
     from .formats import short_date
     from .models import AuditEntry
 
@@ -287,7 +266,7 @@ def audit_shown(limit: int = 100) -> list[dict]:
         shown.append(
             {
                 "actor": actor,
-                "action": e.action,
+                "action": _(ACTIONS[e.action]) if e.action in ACTIONS else e.action,
                 "target": target,
                 "reason": details.get("reason"),
                 "when": short_date(e.created_at),

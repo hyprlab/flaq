@@ -120,6 +120,12 @@ pub struct Conversation {
     pub channel_type: String,
     /// A forum's tags.
     pub forum_tags: Vec<ForumTag>,
+    /// Voice and stage channels: the audio bitrate in kbps, how many may
+    /// join (0: anyone), the camera quality ("auto" or "full") and a status.
+    pub bitrate: i64,
+    pub user_limit: i64,
+    pub video_quality: String,
+    pub voice_status: String,
     /// What you may do in it, as bits (docs/API.md#roles); none from a
     /// server older than roles.
     pub permissions: Option<i64>,
@@ -184,6 +190,16 @@ impl Conversation {
     /// What the channel is for: "text" unless the server says otherwise.
     pub fn channel_type(&self) -> &str {
         if self.channel_type.is_empty() { "text" } else { &self.channel_type }
+    }
+
+    /// A voice or stage channel, which is a call to join.
+    pub fn is_call_channel(&self) -> bool {
+        self.is_channel() && matches!(self.channel_type(), "voice" | "stage")
+    }
+
+    /// A direct or group message, which may have a call too.
+    pub fn is_direct(&self) -> bool {
+        self.kind == "dm" || self.kind == "group"
     }
 }
 
@@ -327,6 +343,9 @@ pub struct Event {
     pub kind: String,
     pub name: String,
     pub value: String,
+    /// A call: how long it lasted, once over, and who was in it.
+    pub seconds: Option<i64>,
+    pub joined: Vec<i64>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -381,13 +400,18 @@ pub struct Bootstrap {
     pub community: crate::moderation::Community,
     pub automod: Vec<crate::moderation::Rule>,
     pub app_commands: Vec<crate::bots::AppCommand>,
+    /// The calls going on in your conversations, and the soundboard's sounds.
+    pub calls: Vec<crate::call::Call>,
+    pub soundboard: Vec<crate::call::Sound>,
 }
 
-/// What this server offers that it may not: GIF search (with a KLIPY key).
+/// What this server offers that it may not: GIF search (with a KLIPY key),
+/// and calls.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default)]
 pub struct Features {
     pub gifs: bool,
+    pub calls: bool,
 }
 
 /// A thread (GET /api/v1/messages/<id>/replies).
@@ -431,7 +455,7 @@ pub struct UserReply {
 #[serde(default)]
 pub struct ServerInfo {
     /// "connect" for a Flaq Connect that is a home, signed in to for its
-    /// accounts alone; empty for a Messaging Server.
+    /// accounts alone; empty for a Flaq Server.
     pub kind: String,
     pub name: String,
     pub icon_url: Option<String>,
@@ -502,7 +526,7 @@ impl ServerInfo {
 }
 
 /// What an address answers at `/.well-known/flaq` (docs/CONNECT.md): a
-/// Messaging Server, or a Flaq Connect directory.
+/// Flaq Server, or a Flaq Connect directory.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum WellKnown {

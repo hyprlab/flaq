@@ -11,7 +11,7 @@ in admin.py and turnstile.py, so apps and scripts can use them too.
 
 from flask import Blueprint, abort, current_app, render_template, url_for
 
-from . import admin, gifs, home, instance, mail, serverkey, turnstile
+from . import admin, gifs, home, instance, mail, serverkey, turnstile, voice_channels
 from . import connect as connect_settings
 from .auth import registration_open
 from .i18n import N_, _
@@ -77,6 +77,8 @@ def settings():
         "settings",
         inst_worker=int_setting("worker_minutes", current_app.config["WORKER_MINUTES"]),
         inst_upload=int_setting("max_upload_mb", current_app.config["MAX_UPLOAD_MB"]),
+        inst_voice=voice_channels.max_bitrate(),
+        **{f"inst_{k}": v for k, v in voice_channels.stream_limits().items()},
         server=instance.server_json(),
         mail=mail.settings_json(),
         gifs_on=gifs.on(),

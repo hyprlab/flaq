@@ -59,6 +59,8 @@ pub fn channel_icon(c: &Conversation) -> &'static str {
         "announcement" => "announce",
         "forum" => "forum",
         "media" => "image",
+        "voice" => "volume",
+        "stage" => "stage",
         _ if is_private(c) => "lock",
         _ => "hash",
     }
@@ -135,6 +137,7 @@ impl Workspace {
                 if shown {
                     out.push(self.draggable(self.conversation_row(c, cx), c, cx));
                 }
+                out.extend(self.voice_rows(c, cx).map(|rows| rows.into_any_element()));
             }
         }
         out

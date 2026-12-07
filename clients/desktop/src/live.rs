@@ -48,6 +48,11 @@ impl Workspace {
                     self.take_conversation(c);
                 }
             }
+            "call.updated" => self.on_call_updated(id("conversation_id"), parse(&e["call"]), cx),
+            "call.key" => self.on_call_key(e, cx),
+            "call.move" => self.join_call(id("conversation_id"), cx),
+            "call.sound" => self.on_call_sound(e, cx),
+            "soundboard.changed" => self.load_soundboard(cx),
             "conversation.removed" => {
                 self.convs.remove(&id("conversation_id"));
             }

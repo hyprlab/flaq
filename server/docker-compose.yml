@@ -10,6 +10,11 @@ services:
     ports:
       # host:container. Change the left side if 8105 is taken on your host.
       - "8105:8000"
+      # Calls' media, which the apps send straight here, not through a
+      # reverse proxy: open both on your firewall and router. Each side of
+      # a pair must be the same number (CALL_TCP_PORT, CALL_UDP_PORT).
+      - "${CALL_TCP_PORT:-7881}:${CALL_TCP_PORT:-7881}"
+      - "${CALL_UDP_PORT:-7882}:${CALL_UDP_PORT:-7882}/udp"
       # For Flaq Connect (the admin console's Flaq Connect page): the apps reach
       # the server's gate here, from the internet, over UDP.
       # - "4433:4433/udp"
@@ -42,6 +47,13 @@ services:
       - APP_DOWNLOAD_URL=${APP_DOWNLOAD_URL:-https://flaq.dev/#install}
       # 0 leaves out the gate, which lists the server on Flaq Connect.
       - FLAQ_GATE=${FLAQ_GATE:-1}
+      # Calls (docs/INSTALL.md#calls). 0 turns them off. CALL_PUBLIC_IP is
+      # the address the apps send calls' media to; unset, it is looked up,
+      # and again every five minutes in case it changes.
+      - FLAQ_CALLS=${FLAQ_CALLS:-1}
+      - CALL_PUBLIC_IP=${CALL_PUBLIC_IP:-}
+      - CALL_TCP_PORT=${CALL_TCP_PORT:-7881}
+      - CALL_UDP_PORT=${CALL_UDP_PORT:-7882}
     volumes:
       - flaq-data:/data
     depends_on:

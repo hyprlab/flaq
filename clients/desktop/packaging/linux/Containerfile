@@ -8,7 +8,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential ca-certificates curl file pkg-config \
       libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev libwayland-dev \
       libvulkan-dev libfontconfig-dev libfreetype-dev \
+      libasound2-dev libglib2.0-dev \
     && rm -rf /var/lib/apt/lists/*
+# libwebrtc (calls) is built against Chromium's own libc++, which needs a
+# clang at least as new as 21 for its C++ glue: LLVM's own packages.
+RUN curl -sSfL -o /etc/apt/trusted.gpg.d/apt.llvm.org.asc https://apt.llvm.org/llvm-snapshot.gpg.key \
+    && echo "deb http://apt.llvm.org/jammy/ llvm-toolchain-jammy-21 main" > /etc/apt/sources.list.d/llvm.list \
+    && apt-get update && apt-get install -y --no-install-recommends clang-21 libclang-21-dev \
+    && rm -rf /var/lib/apt/lists/*
+# libclang too, for the camera crate's bindings to V4L2, made at build time.
+ENV CXX=clang++-21 LIBCLANG_PATH=/usr/lib/llvm-21/lib
 RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
 ENV PATH=/root/.cargo/bin:$PATH
 RUN curl -sSfL -o /usr/local/bin/appimagetool \

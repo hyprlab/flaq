@@ -156,8 +156,13 @@ def _signed_wrap(label: str, by: int, kv: int, eph: bytes, nonce: bytes, ct: byt
 def wrap(
     secret, conv_id, epoch, recipient_id, version, recipient_public, wrapper: Identity, wrapper_id, wrapper_kv
 ) -> dict:
-    eph = ec.generate_private_key(ec.SECP256R1())
     label = _wrap_label(conv_id, epoch, recipient_id, version)
+    return wrap_labeled(label, secret, version, recipient_public, wrapper, wrapper_id, wrapper_kv)
+
+
+def wrap_labeled(label, secret, version, recipient_public, wrapper: Identity, wrapper_id, wrapper_kv) -> dict:
+    """An envelope under any label: a conversation's (above) or a call's (flaqcall.py)."""
+    eph = ec.generate_private_key(ec.SECP256R1())
     kek = hkdf(eph.exchange(ec.ECDH(), load_public(recipient_public)), label)
     nonce, ct = _gcm_seal(kek, secret, label.encode())
     eph_spki = spki(eph.public_key())
@@ -175,7 +180,10 @@ def wrap(
 
 def unwrap(env: dict, conv_id, epoch, me_id, version, me: Identity, wrapper_signing_key: str) -> bytes:
     """wrapper_signing_key: the signing key of identity env["kv"] of env["by"]."""
-    label = _wrap_label(conv_id, epoch, me_id, version)
+    return unwrap_labeled(env, _wrap_label(conv_id, epoch, me_id, version), me, wrapper_signing_key)
+
+
+def unwrap_labeled(env: dict, label: str, me: Identity, wrapper_signing_key: str) -> bytes:
     nonce, ct = b64d(env["iv"]), b64d(env["ct"])
     verify(
         wrapper_signing_key,

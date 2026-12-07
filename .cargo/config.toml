@@ -1,0 +1,5 @@
+# The LiveKit SDK's libwebrtc, which carries calls, is built with Windows'
+# static C runtime (/MT), so everything links against that one there; the
+# app then needs no Visual C++ runtime installed beside it.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

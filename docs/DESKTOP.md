@@ -340,10 +340,99 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   keys changed marked, adding people to a channel, and removing someone for
   the channel's owner or an admin.
 
-**Where it stops short of Discord.** Left out on purpose: calls (voice and
-video channels, DM calls, screen share, stage channels, the soundboard), and
-Nitro, boosts, the shop, quests, Activities and server discovery. Not built
-yet, or different:
+- Calls, as Discord has them (`call.rs` and the files beside it): clicking
+  a voice channel joins it and shows the call in the pane, everyone a tile
+  outlined green while heard, with the channel's chat beside it on request;
+  a direct or group message has a call button, rings the others with a
+  card and a ringtone for a minute, and keeps a line in its history saying
+  how long the call lasted or that you missed it. The Voice Connected panel
+  sits above your name, which gains Mute, Deafen and App settings; the
+  people in each voice channel are listed under it with their mute and
+  deafen. Right-clicking someone in voice sets their volume for you (0 to
+  200%), mutes them for you alone, and for those allowed, server mutes,
+  deafens, disconnects or moves them. App settings > Voice & Video chooses
+  the microphone and speakers and their volumes, tests the microphone (you
+  hear yourself), and switches between voice activity, with its
+  sensitivity worked out or set, and push to talk, whose key is in
+  Keybinds with Toggle Mute and Toggle Deafen. Push to talk works while
+  Flaq is in the background too (`ptt_global.rs`): on Windows and X11 the
+  key's state is read every 15 ms during a call; on Wayland, where no app
+  may read the keyboard, the GlobalShortcuts portal (GNOME 48 and later,
+  KDE Plasma) says when it goes down and up, after the desktop asks once to
+  allow it, and its own settings change the key from then on.
+- Cameras in calls (`call_camera.rs`, `call_video.rs`): Video in the call's
+  bar and the Voice Connected panel turns yours on, sent at up to 720p
+  with smaller layers for small tiles and sealed like the voice; everyone's
+  shows in their tile, and a click puts a tile in focus, the rest in a row
+  under it. A channel set to 720p video quality always asks for the full
+  size. App settings > Voice & Video chooses the camera and tests it. nokhwa
+  reaches cameras (V4L2 on Linux, Media Foundation on Windows), and with
+  `FLAQ_TEST_CAMERA` set a moving test pattern is a camera too, which
+  `dev/calls.sh` uses.
+- Go Live (`go_live.rs`, `call_screen.rs`, `call_stream.rs`): Screen in the
+  call's bar and the Voice Connected panel opens the picker, with
+  Applications and Screens and a picture of each, then the resolution
+  (720p to Source) and frame rate (15 to 60), up to the highest the admin
+  allows. WebRTC's own capturer does the capturing: Windows Graphics
+  Capture or DXGI on Windows, X11 on Linux, and on Wayland the desktop
+  portal's picker, which then chooses what is shared, so the picker asks
+  only how. A stream shows as a tile of its own with LIVE; as on Discord,
+  it arrives only once you choose Watch Stream, and a double click fills
+  the screen with it. Someone going live in a conversation you follow
+  shows a notification. On X11 an Xlib error inside the capturer is let
+  pass rather than ending the app.
+- A stream's sound (`stream_audio.rs`), with Share sound in the picker:
+  everything the computer plays but Flaq, as Discord shares it. On Linux
+  each application's output is recorded apart with `parec
+  --monitor-stream` (PulseAudio and PipeWire's pulse server both offer it,
+  found with `pactl`) and mixed; any Flaq, and the sounds Flaq plays
+  itself, are left out. On Windows it is WASAPI's process loopback
+  (`stream_audio_windows.rs`): everything but Flaq's process tree for a
+  screen, the window's own application for a window. It is a track of
+  its own, heard only while watching, at a volume of its own.
+- Stage channels (`stage_view.rs`): the topic (the channel's status), the
+  speakers as tiles and the audience below, a hand beside anyone asking to
+  speak. The audience raises a hand or leaves quietly; speakers have the
+  call's controls and Move to Audience; a stage's moderators (Manage
+  Channels, Mute Members and Move Members there) invite people up or move
+  them down from the menu on someone.
+- Camera backgrounds (`camera_background.rs`, `camera_pictures.rs`), in
+  App settings > Voice & Video under the camera: None, Blur, four pictures
+  of the app's own (soft gradients made in code, so nothing ships), or a
+  picture of yours, kept in the config folder cropped to 720p. MediaPipe's
+  selfie segmentation model (`models/`, 447 KB, built into the app) finds
+  you in every other frame, run on the CPU with tract in about 17 ms on
+  saginaw; the mask is blended with the last one and the frame composited
+  in I420 on the camera's thread, so the preview and the call both get
+  the changed frame and nothing else leaves the computer. A blur is the
+  frame shrunk to a fortieth and grown again. `FLAQ_TEST_CAMERA` set to a
+  picture's path makes the test camera that picture.
+- The soundboard (`soundboard.rs`), from the call's bar or the Voice
+  Connected panel: a grid of Flaq's own sounds (made in the app, as its
+  chimes are) and the server's, which Server settings > Soundboard adds
+  (`settings_soundboard.rs`: an MP3, OGG or WAV of five seconds at most).
+  The server tells everyone in the call which sound was played, and each
+  app plays it mixed into the call's sound, so a deafened person hears
+  none.
+- A call's media goes through LiveKit inside the server's image, connected
+  with the LiveKit Rust SDK through `/rtc` on the server's own address, and
+  sealed end to end with the call key (docs/ENCRYPTION.md#calls), made
+  again by whoever has been in the call longest each time someone joins or
+  leaves. The app does its own sound (`call_audio.rs`): cpal reaches the
+  devices (PulseAudio's or PipeWire's on Linux, by name, WASAPI on
+  Windows), WebRTC's audio processing cancels echo, suppresses noise and
+  evens out the level, and everyone is mixed at their own volume. The
+  devices are opened with a 20 ms buffer; left to its default, PulseAudio
+  buffers two seconds. The SDK
+  brings libwebrtc, which holds a libvpx of its own, so `crates/flaq-vpx`
+  gives every libvpx symbol of its own a prefix (`vpx_rename.h`).
+
+**Where it stops short of Discord.** Left out on purpose: Nitro, boosts,
+the shop, quests, Activities and server discovery. Not built yet, or
+different:
+
+- On a Wayland desktop without the GlobalShortcuts portal, push to talk
+  works only while Flaq is in front.
 
 - An HEVC video plays in place only once converted, which the sender's
   computer can do when it reads HEVC itself (GStreamer with an HEVC decoder
@@ -398,22 +487,29 @@ clients/desktop/          the GPUI app; assets/ holds Inter (static weights made
                           desktop entry and the AppStream metadata
   packaging/windows/      the installer (WiX), its build script and the icon
   dev/                    a seeded throwaway server, a script that sends a
-                          message as someone else, and headless runners: Xvfb,
-                          and GNOME Shell for the window's own frame
+                          message as someone else, headless runners (Xvfb,
+                          and GNOME Shell for the window's own frame), and two
+                          people in a call on one machine (calls.sh)
 ```
 
 `flaq-core` is everything without a screen, for every app: `keyring.rs` holds
 the keys, `conversation.rs` opens what arrives and `outgoing.rs` seals what
-is sent, `markup.rs` reads Flaq's formatting, `session.rs` signs in and up.
+is sent, `markup.rs` reads Flaq's formatting, `session.rs` signs in and up,
+`call.rs` and `call_key.rs` join calls and make and open their keys.
 The views follow [DESIGN.md](DESIGN.md): `sidebar.rs` is the sidebar,
 `messages.rs` and `rich.rs` the conversation, `composer.rs` the composer, and
-`palette.rs` holds the tokens. `chrome.rs`, the window's frame, follows
+`palette.rs` holds the tokens. A call is `call.rs` (the session, one at a
+time), `call_audio.rs` (its sound), `call_panel.rs` and `call_view.rs` (how it
+looks), `voice_menu.rs`, `ring_ui.rs` and `voice_settings.rs`. `chrome.rs`, the window's frame, follows
 GNOME's own apps (libadwaita).
 
 ## Building
 
 Rust (stable), a C compiler (for libvpx), and, on Linux, the development
-packages for xkbcommon, xcb, Wayland, Vulkan, fontconfig and freetype.
+packages for xkbcommon, xcb, Wayland, Vulkan, fontconfig, freetype, ALSA and
+GLib (calls), and libclang (the camera crate's V4L2 bindings). The LiveKit SDK downloads a prebuilt libwebrtc the first time
+it builds; on Windows it is built with the static C runtime, so
+`.cargo/config.toml` builds the whole app that way.
 
 `crates/flaq-vpx/libvpx/` is the part of libvpx 1.15.2 (the WebM Project's
 release tarball, SHA-256 `26fcd3db…b4636aa`) that its VP8 and VP9 decoders
@@ -436,9 +532,9 @@ clients/desktop/packaging/linux/build-appimage.sh   # clients/desktop/dist/Flaq-
 ```
 
 The AppImage is built in an Ubuntu 22.04 container (podman or docker), so it
-runs on any distribution with glibc 2.35 or newer. It links only xcb and
-xkbcommon, which every Linux desktop has, and loads Wayland or X11, Vulkan
-and the fonts it needs at run time.
+runs on any distribution with glibc 2.35 or newer. It links only xcb,
+xkbcommon and ALSA's libasound, which every Linux desktop has, and loads
+Wayland or X11, Vulkan and the fonts it needs at run time.
 
 Desktops find a window's icon, and the app for `flaq://` links, through a
 desktop file named for the app's id, which an AppImage carries only inside
@@ -552,6 +648,22 @@ To try the app against a server with data in it:
 .venv/bin/python clients/desktop/dev/demo_server.py      # prints its address
 cargo run -p flaq-desktop                         # sign in as admin@example.com, password1
 .venv/bin/python clients/desktop/dev/say.py URL bob@example.com "Hello"   # arrives live
+```
+
+To try a call: a fresh server from the image (calls need its LiveKit),
+seeded with Ada, Bob and a voice channel, then both apps on one machine,
+each on a virtual display with a private PipeWire standing in for devices.
+Ada's microphone hears a tone; `heard` measures Bob's speakers; each
+camera is the test pattern.
+
+```
+docker run -d --name flaq-calltest -p 8196:8000 -p 7895:7895 -p 7896:7896/udp \
+  -e CALL_PUBLIC_IP=<this machine> -e CALL_TCP_PORT=7895 -e CALL_UDP_PORT=7896 hyprlab/flaq:beta
+.venv/bin/python clients/desktop/dev/call_seed.py http://<this machine>:8196
+clients/desktop/dev/calls.sh start http://<this machine>:8196
+clients/desktop/dev/calls.sh click 78 150 492; clients/desktop/dev/calls.sh click 79 150 492   # both join #lounge
+clients/desktop/dev/calls.sh heard        # Bob hears: rms 2900, about 440 Hz
+clients/desktop/dev/calls.sh stop
 ```
 
 Xvfb (`clients/desktop/dev/headless.sh`) has no compositor, so the desktop draws the

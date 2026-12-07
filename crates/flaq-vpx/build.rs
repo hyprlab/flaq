@@ -1,6 +1,7 @@
 //! Builds libvpx's VP8 and VP9 decoders from the C source in libvpx/, in
 //! plain C with no assembly, so it builds the same on Linux and Windows with
-//! nothing but a C compiler.
+//! nothing but a C compiler. Every global symbol takes a prefix
+//! (generated/vpx_rename.h), so another libvpx can link beside it.
 
 use std::path::PathBuf;
 
@@ -17,6 +18,7 @@ fn main() {
         .replace("@MSVC@", if msvc { "1" } else { "0" });
     std::fs::write(out.join("vpx_config.h"), config).unwrap();
     let sources = std::fs::read_to_string(vpx.join("sources.txt")).unwrap();
+    let rename = vpx.join("generated/vpx_rename.h").display().to_string();
     let mut build = cc::Build::new();
     build
         .include(&out)
@@ -24,6 +26,7 @@ fn main() {
         .include(&vpx)
         .files(sources.lines().filter(|l| !l.is_empty()).map(|l| vpx.join(l)))
         .file(here.join("shim.c"))
+        .flag(if msvc { format!("/FI{rename}") } else { format!("-include{rename}") })
         .define("NDEBUG", None)
         // Decoding is too slow unoptimized, even in a debug build.
         .opt_level(2)
