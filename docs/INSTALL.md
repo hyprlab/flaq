@@ -98,6 +98,9 @@ the machine, each on the same number outside and in:
 The server looks up its public address by itself; behind NAT, such as at
 home, set it in `.env` as `CALL_PUBLIC_IP` (your public IP), or the LAN
 address for calls only on your network. `FLAQ_CALLS=0` turns calls off.
+If something else behind the same router already has 7881 and 7882, such
+as another LiveKit, give Flaq a pair of its own in `.env` (say
+`CALL_TCP_PORT=7891` and `CALL_UDP_PORT=7892`) and forward those to it.
 Joining a call goes through the server's own address (`/rtc`), so the proxy
 needs nothing new.
 
