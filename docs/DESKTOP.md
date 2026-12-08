@@ -189,6 +189,12 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - GIFs (`gif_picker.rs`, flaq-core's `gifs`): the composer's GIF button,
   when the server has a KLIPY key, opens trending GIFs and results as you
   type, all through the server; a click uploads the GIF sealed and sends it.
+- Motion (`motion.rs`, `workspace_motion.rs`): the shared timings (150 ms
+  for menus and toolbars, 240 ms for panels, sheets and pages), the
+  ease-out curve and helpers to arrive, fade in, slide a panel open and
+  ease to a value with a spring. Popovers and the member list keep what is
+  leaving for a moment so it can fade or slide out. Reduce motion sets
+  GPUI's `reduce_motion`, which holds every animation at its end.
 - Animated pictures (`animated.rs`): a GIF or WebP up to 10 MB is
   downloaded whole the first time it is drawn and plays over its still
   preview; the viewer plays it too, and animated custom emoji move.

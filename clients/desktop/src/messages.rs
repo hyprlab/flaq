@@ -8,6 +8,7 @@ use flaq_core::system_line;
 use gpui_kit::prelude::*;
 use gpui_kit::{AnyElement, App, Div, FontWeight, MouseButton, div, relative, rgb};
 
+use crate::motion::{SMOOTH, arrive};
 use crate::msgbar::toolbar;
 use crate::palette::{Palette, palette};
 use crate::rich::{Names, body};
@@ -16,6 +17,9 @@ use crate::timeline::{Row, Timeline};
 use crate::ui::avatar;
 use crate::workspace::Workspace;
 use crate::zoom::px;
+
+/// How long after a message arrives it may still ease in, when first drawn.
+const FRESH: std::time::Duration = std::time::Duration::from_secs(2);
 
 fn day_divider(p: &Palette, label: String) -> Div {
     div()
@@ -264,7 +268,8 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         .children(crate::reactions::chips(ws, m, &p, cx))
         .when(starts_thread(ws, m) && !in_thread, |d| d.child(crate::threads_ui::thread_chip(ws, row, &p, cx)));
     let hover = p.msg_hover;
-    let (weak, menu_for) = (ws.weak.clone(), m.clone());
+    let (weak, menu_for, pointer) = (ws.weak.clone(), m.clone(), ws.weak.clone());
+    let id = m.id;
     let flash = ws.flash == Some(m.id);
     let replied = crate::replies::reply_line(ws, m, &p, cx);
     let mut out = div()
@@ -281,6 +286,9 @@ fn message(ws: &Workspace, row: &Row, continued: bool, in_thread: bool, cx: &App
         .when(flash, |d| d.bg(p.wash))
         .on_mouse_down(MouseButton::Right, move |ev, window, cx| {
             let _ = weak.update(cx, |ws, cx| ws.message_menu_at(&menu_for, ev.position, in_thread, window, cx));
+        })
+        .on_hover(move |over, _, cx| {
+            let _ = pointer.update(cx, |ws, cx| ws.hover_message(id, *over, cx));
         })
         .children(replied)
         .child(div().flex().gap(px(10.)).w_full().child(gutter).child(main))
@@ -306,6 +314,11 @@ pub fn render_row(ws: &Workspace, t: &Timeline, ix: usize, in_thread: bool, cx: 
     } else {
         let continued = row.continues(prev) && divider.is_none() && !(in_thread && ix == 1);
         message(ws, row, continued, in_thread, cx)
+    };
+    // One that just arrived rises into place as it fades in.
+    let item = match row.arrived.filter(|at| at.elapsed() < FRESH) {
+        Some(_) => arrive(div().child(item), ("arrived", row.m.id as u64), 8., SMOOTH).into_any_element(),
+        None => item,
     };
     // In a thread, a line under its first message counts the replies.
     let replies = (in_thread && ix == 0 && t.rows.len() > 1).then(|| {

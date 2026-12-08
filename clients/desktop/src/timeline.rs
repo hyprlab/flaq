@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::Instant;
 
 use flaq_core::conversation::Body;
 use flaq_core::markup::Block;
@@ -22,6 +23,8 @@ pub struct Row {
     pub thumbs: HashMap<i64, Arc<Image>>,
     /// Spoiler pictures' blurred stand-ins, by file id.
     pub veils: HashMap<i64, Arc<Image>>,
+    /// When it arrived live, at the end: it eases in (messages.rs).
+    pub arrived: Option<Instant>,
 }
 
 impl Row {
@@ -51,7 +54,7 @@ impl Row {
             .filter(|f| f.spoiler)
             .filter_map(|f| Some((f.id, Arc::new(Image::from_bytes(ImageFormat::Jpeg, veiled(f.thumb.as_deref()?)?)))))
             .collect();
-        Self { m, body, blocks, thumbs, veils }
+        Self { m, body, blocks, thumbs, veils, arrived: None }
     }
 
     /// Follows the one before it closely enough to drop the name and face.
@@ -143,7 +146,7 @@ impl Timeline {
         self.more_after = false;
         self.loading_newer = false;
         for row in newer {
-            self.upsert(row);
+            self.put(row, false);
         }
         self.more_after = more_after;
     }
@@ -158,10 +161,16 @@ impl Timeline {
     /// Adds a message, or replaces the copy already here. A new one past
     /// the end waits while newer messages are still on the server.
     pub fn upsert(&mut self, row: Row) {
+        self.put(row, true);
+    }
+
+    /// `upsert`; one `live` that lands at the end notes when, to ease in.
+    fn put(&mut self, mut row: Row, live: bool) {
         if self.more_after && self.rows.last().is_some_and(|r| r.m.id < row.m.id) {
             return;
         }
         if let Some(i) = self.rows.iter().position(|r| r.m.id == row.m.id) {
+            row.arrived = self.rows[i].arrived;
             self.rows[i] = row;
             self.list.splice(i..i + 1, 1);
             // The row after may now continue it, or not.
@@ -171,6 +180,9 @@ impl Timeline {
             return;
         }
         let at = self.rows.iter().position(|r| r.m.id > row.m.id).unwrap_or(self.rows.len());
+        if live && at == self.rows.len() {
+            row.arrived = Some(Instant::now());
+        }
         self.rows.insert(at, row);
         // The row before is measured again: it may have been the last, with
         // the list's bottom padding, or now be continued by this one.

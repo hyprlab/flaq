@@ -147,6 +147,10 @@ version. The format follows
 - Desktop app: the welcome is shorter, with "Sign into a server" in place of "I already have an account", a lock beside "Messages are end-to-end encrypted", and a link to the guide to self-hosting a server
 - Desktop app: the accent bar beside the chosen conversation in the sidebar stands apart from it, halfway to the sidebar's edge
 - The Messaging Server is now called the Flaq Server, in the setup wizard, the docs and on flaq.dev
+- Desktop app: menus, settings and other windows, pages, the picture viewer and the incoming call card fade and slide into place instead of appearing at once, and menus close with a short fade
+- Desktop app: the member list and a thread slide open beside the conversation, and the member list slides shut when hidden
+- Desktop app: a new message eases into place as it arrives, and a message's toolbar drops in under the pointer
+- Desktop app: the server icons on the rail ease from round to rounded squares under the pointer, and the bar beside them grows and shrinks smoothly; Reduce motion holds all of it still
 
 ### Fixed
 - Desktop app: the member list and a call's stage follow the window's rounded bottom-right corner instead of poking out past it

@@ -6,14 +6,15 @@ use flaq_core::conversation::{Body, open_all};
 use flaq_core::models::{Message, MessagePage};
 use gpui_kit::prelude::*;
 use gpui_kit::{
-    Anchor, AnyElement, App, ClipboardItem, Context, Div, FontWeight, MouseButton, Pixels, Point, SharedString, Window,
-    anchored, deferred, div, point,
+    Anchor, Animation, AnimationExt, AnyElement, App, ClipboardItem, Context, Div, FontWeight, MouseButton, Pixels,
+    Point, SharedString, Window, anchored, deferred, div, point,
 };
 
 use crate::dialog::on_escape;
 use crate::emoji_picker::QUICK;
 use crate::io::io;
 use crate::messages::content;
+use crate::motion::{self, LEAVE, Leaving, ease_out, inert};
 use crate::msgbar::Action;
 use crate::palette::{Palette, palette};
 use crate::time;
@@ -21,6 +22,9 @@ use crate::timeline::Row;
 use crate::ui::{avatar, clickable, icon, menu_item, menu_panel, menu_separator, shown_on_hover};
 use crate::workspace::Workspace;
 use crate::zoom::px;
+
+/// How far a popover travels as it opens.
+const RISE: f32 = 6.;
 
 pub enum Popover {
     /// A message's menu, at the pointer.
@@ -48,6 +52,27 @@ pub enum Popover {
     Soundboard { at: Point<Pixels> },
 }
 
+impl Popover {
+    /// Names the popover's opening, so a new one plays it again: which
+    /// kind it is and where it opened.
+    fn key(&self) -> SharedString {
+        let (kind, at) = match self {
+            Popover::Message { at, .. } => ("message", *at),
+            Popover::Pins { at, .. } => ("pins", *at),
+            Popover::Conversation { at, .. } => ("conversation", *at),
+            Popover::Threads { at, .. } => ("threads", *at),
+            Popover::Category { at, .. } => ("category", *at),
+            Popover::Profile(card) => ("profile", card.at),
+            Popover::Inbox(inbox) => ("inbox", inbox.at),
+            Popover::Events { at } => ("events", *at),
+            Popover::Member { at, .. } => ("member", *at),
+            Popover::Voice { at, .. } => ("voice", *at),
+            Popover::Soundboard { at } => ("soundboard", *at),
+        };
+        format!("popover-{kind}-{}-{}", f32::from(at.x), f32::from(at.y)).into()
+    }
+}
+
 /// Copy ID, in developer mode (App settings > Advanced).
 pub fn copy_id(
     p: &Palette,
@@ -66,13 +91,20 @@ impl Workspace {
     pub fn show_popover(&mut self, popover: Popover, window: &mut Window, cx: &mut Context<Self>) {
         self.menu_focus.focus(window, cx);
         self.popover = Some(popover);
+        self.popover_leaving = None;
         cx.notify();
     }
 
+    /// Closes what is open; it fades out (workspace_motion.rs).
     pub fn close_popover(&mut self, cx: &mut Context<Self>) {
         self.keep_note(cx);
-        self.popover = None;
+        self.popover_leaving = self.popover.take().map(Leaving::new);
         cx.notify();
+    }
+
+    /// What is open, or what is fading out.
+    pub fn popover_shown(&self) -> Option<&Popover> {
+        self.popover.as_ref().or(self.popover_leaving.as_ref().map(|l| &l.what))
     }
 
     pub fn open_pins(&mut self, at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
@@ -101,9 +133,11 @@ impl Workspace {
         .detach();
     }
 
-    /// What is open, over everything, with the layer that closes it.
+    /// What is open, over everything, with the layer that closes it: it
+    /// fades in as it slides the last few pixels away from where it was
+    /// opened, and out when it closes.
     pub fn render_popover(&self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let popover = self.popover.as_ref()?;
+        let popover = self.popover_shown()?;
         let p = palette(cx);
         let (panel, at, corner) = match popover {
             Popover::Message { m, at, in_thread } => (self.message_menu(m, *in_thread, &p, cx), *at, Anchor::TopLeft),
@@ -127,6 +161,29 @@ impl Workspace {
                 (crate::conversation_menu::menu(self, *conv_id, &p, window, cx)?, *at, Anchor::TopLeft)
             }
         };
+        let panel = panel
+            .occlude()
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
+        // It opens RISE short of its place, toward the point it opens from.
+        let below = matches!(corner, Anchor::TopLeft | Anchor::TopRight);
+        let start = at + point(px(0.), px(if below { -RISE } else { RISE }));
+        let shift = move |el: Div, t: f32| if below { el.pt(px(RISE * t)) } else { el.pb(px(RISE * t)) };
+        let shown = match &self.popover_leaving {
+            Some(leaving) if self.popover.is_none() => {
+                shift(div().relative().child(panel).child(inert()), 1.).opacity(leaving.left(LEAVE)).into_any_element()
+            }
+            _ => div()
+                .child(panel)
+                .with_animation(popover.key(), Animation::new(motion::QUICK).with_easing(ease_out), move |el, t| {
+                    shift(el, t).opacity(t)
+                })
+                .into_any_element(),
+        };
+        let placed = anchored().position(start).anchor(corner).snap_to_window_with_margin(px(8.)).child(shown);
+        if self.popover.is_none() {
+            return Some(deferred(placed).with_priority(1).into_any_element());
+        }
         let size = window.viewport_size();
         let layer = div()
             .w(size.width)
@@ -134,17 +191,11 @@ impl Workspace {
             .occlude()
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.close_popover(cx)))
             .on_mouse_down(MouseButton::Right, cx.listener(|this, _, _, cx| this.close_popover(cx)));
-        let panel = panel
-            .occlude()
-            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation());
         let weak = cx.entity().downgrade();
         let escape = move |_: &mut Window, cx: &mut App| {
             let _ = weak.update(cx, |this, cx| this.close_popover(cx));
         };
-        let both = div()
-            .child(anchored().position(point(px(0.), px(0.))).child(layer))
-            .child(anchored().position(at).anchor(corner).snap_to_window_with_margin(px(8.)).child(panel));
+        let both = div().child(anchored().position(point(px(0.), px(0.))).child(layer)).child(placed);
         Some(deferred(on_escape(both, &self.menu_focus, escape)).with_priority(1).into_any_element())
     }
 

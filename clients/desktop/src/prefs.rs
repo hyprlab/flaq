@@ -54,6 +54,8 @@ pub fn set(prefs: Prefs, cx: &mut App) {
     crate::zoom::set(prefs.zoom, prefs.chat_size);
     ROLE_COLORS_OFF.store(prefs.role_colors_off, Ordering::Relaxed);
     REDUCED_MOTION.store(prefs.reduced_motion, Ordering::Relaxed);
+    // GPUI's own animations hold still too (motion.rs).
+    cx.set_reduce_motion(prefs.reduced_motion);
     COMPACT.store(prefs.compact, Ordering::Relaxed);
     DEVELOPER.store(prefs.developer_mode, Ordering::Relaxed);
     STREAMER.store(prefs.streamer_mode, Ordering::Relaxed);

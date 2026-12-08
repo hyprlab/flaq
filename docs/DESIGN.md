@@ -26,7 +26,11 @@ inline SVG from `icons.py`, drawn from a sprite the page carries once.
   and dialogs, `--field` for inputs.
 - **Motion explains where something went.** A dialog rises a little as it
   opens; the reaction drawer slides open from the reactions it already shows.
-  Every animation is off under `prefers-reduced-motion`.
+  In the desktop app menus fade in a few pixels from where they were opened
+  and fade out as they close, side panels slide open, and what the pointer
+  changes (a rail icon's corners, its bar) eases with a soft spring instead
+  of snapping; nothing pops in or out. Every animation is off under
+  `prefers-reduced-motion`, and in the app under Reduce motion.
 - **Nothing shifts.** List rows keep their places when a marker hides; the
   settings window keeps its size between sections.
 - **Self-contained.** Inter is embedded, icons are SVG, and nothing is loaded

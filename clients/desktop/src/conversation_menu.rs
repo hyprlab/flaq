@@ -25,7 +25,7 @@ pub fn menu(ws: &Workspace, conv_id: i64, p: &Palette, _: &mut Window, cx: &mut 
             this.mark_read(conv_id, cx);
         }))
     });
-    let more = match &ws.popover {
+    let more = match ws.popover_shown() {
         Some(crate::popover::Popover::Conversation { more, .. }) => *more,
         _ => 0,
     };

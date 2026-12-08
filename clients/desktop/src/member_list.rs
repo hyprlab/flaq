@@ -8,9 +8,10 @@ use std::collections::HashMap;
 
 use flaq_core::members;
 use gpui_kit::prelude::*;
-use gpui_kit::{AnyElement, Context, Div, FontWeight, div, point, uniform_list};
+use gpui_kit::{AnyElement, Context, FontWeight, Pixels, div, point, uniform_list};
 
 use crate::io::io;
+use crate::motion::{Leaving, SMOOTH, slide_open};
 use crate::palette::{Palette, palette};
 use crate::presence::corner;
 use crate::ui::{avatar, clickable, icon};
@@ -29,11 +30,19 @@ enum Item {
 impl Workspace {
     /// Whether the list shows beside what is open now.
     pub fn member_list_shown(&self) -> bool {
-        let conv = self.active.and_then(|id| self.convs.get(&id));
-        self.member_list && self.view.is_none() && self.thread.is_none() && conv.is_some_and(|c| c.kind != "dm")
+        self.member_list && self.member_list_fits()
     }
 
+    /// Whether what is open has room for the list: a channel or group,
+    /// with no thread or view beside it.
+    fn member_list_fits(&self) -> bool {
+        let conv = self.active.and_then(|id| self.convs.get(&id));
+        self.view.is_none() && self.thread.is_none() && conv.is_some_and(|c| c.kind != "dm")
+    }
+
+    /// Shows or hides the list; it slides open and shut.
     pub fn toggle_member_list(&mut self, cx: &mut Context<Self>) {
+        self.member_leaving = self.member_list_shown().then(|| Leaving::new(()));
         self.member_list = !self.member_list;
         cx.notify();
     }
@@ -163,8 +172,11 @@ impl Workspace {
             .into_any_element()
     }
 
-    pub fn render_member_list(&mut self, cx: &mut Context<Self>) -> Option<Div> {
-        if !self.member_list_shown() {
+    /// The list, rounding the window's corner `corner`: sliding open as it
+    /// appears, or shut while it leaves.
+    pub fn render_member_list(&mut self, corner: Pixels, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let leaving = self.member_leaving.as_ref().filter(|_| !self.member_list).map(|l| l.left(SMOOTH));
+        if !self.member_list_fits() || !(self.member_list || leaving.is_some()) {
             return None;
         }
         let conv_id = self.active?;
@@ -210,18 +222,23 @@ impl Workspace {
         })
         .flex_1()
         .pb(px(12.));
-        Some(
-            div()
-                .flex()
-                .flex_col()
-                .flex_none()
-                .w(px(WIDTH))
-                .h_full()
-                .bg(p.panel)
-                .border_l_1()
-                .border_color(p.line)
-                .children(manage)
-                .child(list),
-        )
+        let panel = div()
+            .flex()
+            .flex_col()
+            .flex_none()
+            .w(px(WIDTH))
+            .h_full()
+            .bg(p.panel)
+            .border_l_1()
+            .border_color(p.line)
+            .rounded_br(corner)
+            .children(manage)
+            .child(list);
+        Some(match leaving {
+            Some(left) => {
+                div().flex_none().h_full().overflow_hidden().w(px(WIDTH * left)).child(panel).into_any_element()
+            }
+            None => slide_open(panel, "member-list", WIDTH).into_any_element(),
+        })
     }
 }

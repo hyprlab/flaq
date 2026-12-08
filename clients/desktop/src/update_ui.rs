@@ -11,7 +11,7 @@ use crate::app::FlaqApp;
 use crate::app_settings::AppSection;
 use crate::palette::Palette;
 use crate::rail_pop::reach;
-use crate::servers::{FACE, button_slot};
+use crate::servers::{FACE, Marks, button_slot};
 use crate::settings_frame::hint;
 use crate::ui::{clickable, ghost, icon, primary_button};
 use crate::updates::{self, Step, VERSION};
@@ -33,7 +33,8 @@ impl FlaqApp {
             Step::Failed(_) => (tr!("The update didn't finish"), "alert"),
             _ => (tr!("Update to Flaq {version}", version = version), "download"),
         };
-        let place = button_slot(p, "app-update", false, p.accent_fill, (glyph, p.accent_ink)).on_click(cx.listener(
+        let marks = Marks { hovered: self.rail_lit("app-update"), ..Marks::default() };
+        let place = button_slot(p, "app-update", marks, p.accent_fill, (glyph, p.accent_ink)).on_click(cx.listener(
             move |this, _, window, cx| {
                 if failed {
                     this.open_app_settings(AppSection::About, window, cx);

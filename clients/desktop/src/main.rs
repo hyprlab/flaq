@@ -79,6 +79,7 @@ mod message_dialogs;
 mod message_files;
 mod messages;
 mod moderation_ui;
+mod motion;
 mod msgbar;
 mod new_channel;
 mod new_dm;
@@ -159,6 +160,7 @@ mod voice_settings;
 mod voice_ui;
 mod welcome;
 mod workspace;
+mod workspace_motion;
 mod zoom;
 
 use crate::zoom::px;

@@ -80,6 +80,10 @@ pub struct Workspace {
     pub drafts: HashMap<i64, String>,
     /// The menu or popout open over everything, if one is (popover.rs).
     pub popover: Option<crate::popover::Popover>,
+    /// The one just closed, fading out (workspace_motion.rs).
+    pub popover_leaving: Option<crate::motion::Leaving<crate::popover::Popover>>,
+    /// The message under the pointer, which shows its toolbar (msgbar.rs).
+    pub hovered_msg: Option<i64>,
     /// The messages you saved for later.
     pub saved: HashSet<i64>,
     /// A message just jumped to, lit for a moment.
@@ -113,6 +117,8 @@ pub struct Workspace {
     /// The member list shows beside channels and groups; who is in each,
     /// with the member count it was fetched at (-1 while fetching).
     pub member_list: bool,
+    /// The member list just hidden, sliding shut (workspace_motion.rs).
+    pub member_leaving: Option<crate::motion::Leaving<()>>,
     pub members: HashMap<i64, (i64, Option<Vec<i64>>)>,
     /// Friends, requests and blocks, and your notes about people (friends_ui.rs).
     pub relations: HashMap<i64, flaq_core::people::Kind>,
@@ -261,6 +267,8 @@ impl Workspace {
             say,
             drafts: HashMap::new(),
             popover: None,
+            popover_leaving: None,
+            hovered_msg: None,
             saved: HashSet::new(),
             flash: None,
             custom_emoji: HashMap::new(),
@@ -278,6 +286,7 @@ impl Workspace {
             categories: Vec::new(),
             collapsed: HashSet::new(),
             member_list: true,
+            member_leaving: None,
             members: HashMap::new(),
             relations: HashMap::new(),
             notes: HashMap::new(),
