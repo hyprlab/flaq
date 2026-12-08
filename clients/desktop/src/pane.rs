@@ -197,9 +197,12 @@ impl Workspace {
         let main = div().flex().flex_1().min_h_0().rounded_br(corner).overflow_hidden();
         let voice = self.active.filter(|id| self.convs.get(id).is_some_and(|c| c.is_call_channel()));
         let Some(conv_id) = voice else {
+            // Clipping is square: the member list rounds the window's corner itself.
+            let side = side.map(|s| s.rounded_br(corner));
             return main.child(self.pane_body(p, messages, forum, cx)).children(side);
         };
-        main.child(self.render_voice_stage(conv_id, cx)).when(self.voice_chat, |d| {
+        let stage = self.render_voice_stage(conv_id, cx).when(!self.voice_chat, |d| d.rounded_br(corner));
+        main.child(stage).when(self.voice_chat, |d| {
             d.child(
                 div()
                     .flex()
