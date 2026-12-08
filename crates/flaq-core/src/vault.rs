@@ -63,6 +63,10 @@ pub struct Prefs {
     pub keys: std::collections::BTreeMap<String, String>,
     /// No looking for a newer Flaq on flaq.dev every few hours.
     pub updates_off: bool,
+    /// No downloading a newer Flaq by itself: the app asks first.
+    pub updates_manual: bool,
+    /// The version "Skip this version" passed over.
+    pub skipped_update: String,
     /// App settings > Voice & Video, and your own mute and deafen.
     pub voice: Voice,
 }

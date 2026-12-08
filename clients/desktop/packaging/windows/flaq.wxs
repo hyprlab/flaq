@@ -4,8 +4,8 @@
      Per user, with no administrator: the app goes to
      %LOCALAPPDATA%\Programs\Flaq, so its updates install without asking.
      It adds a Start menu entry carrying the app's identity (its toasts and
-     taskbar button, main.rs), registers flaq: links (links.rs), and puts
-     WinSparkle beside the app for its updates (updates.rs). The
+     taskbar button, main.rs) and registers flaq: links (links.rs). The
+     app downloads its updates and runs them (updates_windows.rs). The
      upgrade code never changes. The MSI version is the release's numbers
      only, so a beta and the stable of one version are the same to Windows:
      same-version upgrades are allowed. The account files in
@@ -40,12 +40,6 @@
                        Type="string" KeyPath="yes" />
         <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
         <RemoveFolder Id="RemoveUserPrograms" Directory="UserPrograms" On="uninstall" />
-      </Component>
-      <Component Id="Updates" Guid="6AF66266-D914-47AC-B533-11A044C582EF">
-        <File Id="WinSparkleDll" Source="$(WinSparkle)\WinSparkle.dll" Name="WinSparkle.dll" />
-        <File Id="WinSparkleCopying" Source="$(WinSparkle)\COPYING" Name="WinSparkle-COPYING.txt" />
-        <RegistryValue Root="HKCU" Key="Software\Hyprlab\Flaq" Name="Updates" Type="integer" Value="1"
-                       KeyPath="yes" />
       </Component>
       <Component Id="Links">
         <RegistryKey Root="HKCU" Key="Software\Classes\flaq">

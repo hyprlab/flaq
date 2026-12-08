@@ -23,13 +23,14 @@ impl FlaqApp {
     /// it, then starts it; after a failure it opens About, which says why.
     pub fn update_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Option<Stateful<Div>> {
         let u = updates::state(cx);
-        let version = u.found.as_ref()?.version.clone();
+        let version = u.found.as_ref().filter(|_| !updates::skipped(cx))?.version.clone();
         let failed = matches!(u.step, Step::Failed(_));
         let (name, glyph) = match u.step {
             Step::Getting(done) => {
                 (tr!("Downloading Flaq {version}: {done}%", version = version, done = done), "loading")
             }
             Step::Ready => (tr!("Restart to finish updating"), "refresh"),
+            Step::Installing => (tr!("Installing Flaq {version}", version = version), "loading"),
             Step::Failed(_) => (tr!("The update didn't finish"), "alert"),
             _ => (tr!("Update to Flaq {version}", version = version), "download"),
         };
@@ -54,7 +55,7 @@ impl FlaqApp {
         }
         let u = updates::state(cx);
         let found = u.found.as_ref().map(|f| f.version.clone());
-        let busy = matches!(u.step, Step::Checking | Step::Getting(_));
+        let busy = matches!(u.step, Step::Checking | Step::Getting(_) | Step::Installing);
         let (line, action) = status(&u.step, found.as_deref());
         let act =
             action.map(|label| primary_button(p, "update-now", label, busy).on_click(|_, _, cx| updates::install(cx)));
@@ -82,6 +83,17 @@ impl FlaqApp {
                 |s| s.updates_off = !s.updates_off,
                 cx,
             )))
+            .child(self.toggle(
+                p,
+                (
+                    "pref-updates-download",
+                    tr!("Download updates automatically"),
+                    tr!("A new version downloads in the background, then the app asks to restart. If you don't, it installs when you quit Flaq."),
+                ),
+                |s| !s.updates_manual,
+                |s| s.updates_manual = !s.updates_manual,
+                cx,
+            ))
     }
 }
 
@@ -97,6 +109,7 @@ fn status(step: &Step, found: Option<&str>) -> (String, Option<String>) {
     };
     match step {
         Step::Getting(done) => (tr!("Downloading Flaq {version}: {done}%", version = version, done = done), None),
+        Step::Installing => (tr!("Installing Flaq {version}", version = version), None),
         Step::Ready => (
             tr!("Flaq {version} is downloaded. Restart Flaq to finish updating.", version = version),
             Some(tr!("Restart Flaq")),

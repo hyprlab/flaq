@@ -2559,6 +2559,7 @@ dependencies = [
  "rand_core 0.6.4",
  "rav1d",
  "reqwest 0.13.5",
+ "ring",
  "rust-embed",
  "semver",
  "serde",

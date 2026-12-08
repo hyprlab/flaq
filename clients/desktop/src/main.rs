@@ -142,6 +142,9 @@ mod timeline;
 mod tray;
 mod typing;
 mod ui;
+mod update_feed;
+mod update_get;
+mod update_prompt;
 mod update_ui;
 mod updates;
 #[cfg(target_os = "linux")]

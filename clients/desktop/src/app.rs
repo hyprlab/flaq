@@ -445,7 +445,7 @@ impl Render for FlaqApp {
             .bg(p.bg)
             .rounded(corner)
             .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, _, cx| {
-                if this.capture_key(ev, cx) {
+                if this.capture_key(ev, cx) || this.update_prompt_key(ev, cx) {
                     cx.stop_propagation();
                 }
             }))
@@ -453,5 +453,6 @@ impl Render for FlaqApp {
             .child(self.rail(inner_radius(window), cx))
             .child(main)
             .children(self.render_rail_layer(window, cx))
+            .children(self.update_prompt(&p, corner, cx))
     }
 }
