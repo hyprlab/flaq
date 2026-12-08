@@ -1,0 +1,82 @@
+# A demo Hyprlab community for screenshots (docs/DESKTOP.md): its own data,
+# reachable only from this machine. From this folder:
+#   podman compose up -d flaq                (or docker compose)
+#   podman compose run --rm tools python /src/clients/desktop/dev/demo/seed.py
+#   podman compose up -d life
+# ./assets holds the server's picture and the generated faces (seed.py), and
+# is not in the repository.
+name: flaq-demo
+
+services:
+  flaq:
+    image: docker.io/hyprlab/flaq:beta
+    container_name: flaq-demo
+    ports:
+      - "127.0.0.1:8190:8000"
+      - "127.0.0.1:7897:7897"
+      - "127.0.0.1:7898:7898/udp"
+    environment:
+      - DATABASE_URL=postgresql://flaq:flaq-demo@flaq-demo-db:5432/flaq
+      - REDIS_URL=redis://flaq-demo-redis:6379/0
+      - FLAQ_GATE=0
+      - SIGN_UPS_PER_HOUR=1000
+      - CALL_PUBLIC_IP=127.0.0.1
+      - CALL_TCP_PORT=7897
+      - CALL_UDP_PORT=7898
+    volumes:
+      - flaq-demo-data:/data
+    depends_on:
+      - flaq-demo-db
+      - flaq-demo-redis
+    restart: unless-stopped
+
+  flaq-demo-db:
+    image: docker.io/library/postgres:16-alpine
+    container_name: flaq-demo-db
+    environment:
+      - POSTGRES_USER=flaq
+      - POSTGRES_PASSWORD=flaq-demo
+      - POSTGRES_DB=flaq
+    volumes:
+      - flaq-demo-db:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  flaq-demo-redis:
+    image: docker.io/library/redis:7-alpine
+    container_name: flaq-demo-redis
+    restart: unless-stopped
+
+  # One-off runs of the demo tool, from this repository:
+  #   podman compose run --rm tools python /src/clients/desktop/dev/demo/seed.py
+  tools:
+    image: docker.io/hyprlab/flaq:beta
+    profiles: ["tools"]
+    user: root
+    working_dir: /app
+    environment:
+      - DATABASE_URL=postgresql://flaq:flaq-demo@flaq-demo-db:5432/flaq
+      - PYTHONPATH=/app
+    volumes:
+      - ../../../..:/src:ro,Z
+      - ./assets:/assets:Z
+    depends_on:
+      - flaq
+
+  # Keeps some members online and someone typing now and then (life.py).
+  life:
+    image: docker.io/hyprlab/flaq:beta
+    container_name: flaq-demo-life
+    user: root
+    working_dir: /app
+    command: ["python", "/src/clients/desktop/dev/demo/life.py"]
+    environment:
+      - PYTHONPATH=/app
+    volumes:
+      - ../../../..:/src:ro,Z
+    depends_on:
+      - flaq
+    restart: unless-stopped
+
+volumes:
+  flaq-demo-data:
+  flaq-demo-db:

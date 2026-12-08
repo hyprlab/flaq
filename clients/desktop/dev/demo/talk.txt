@@ -1,0 +1,379 @@
+# The demo Hyprlab community's conversations (talk.py reads this).
+#
+#   == <channel key>            a channel (seed.py's CHANNELS), == dm a,b a direct or group
+#                               message with the viewer, == forum <key> a forum's posts
+#   @ <days ago> <HH:MM>        the clock, local time; @ -<N>m is N minutes ago; @ +<N> moves it on N minutes
+#   who: text {opts}            a message, a few minutes after the one before
+#     > who: text {opts}        a reply in the thread the message above starts
+#
+# Forum and media posts stay within the last week: older ones are archived, and leave the list.
+# opts, separated by ";": react <emoji> a,b,c   pin   image <picsum id>[,<id>]   reply <N back>
+#   edited   thread <name>   title <forum post title>   tags <tag>,<tag>   poll <question> | <answer>=a,b | ...
+# In text, @handle and #channel become mentions and links; \n is a new line.
+
+== welcome
+@ 120 10:00
+elena: **Welcome to Hyprlab!** 👋\nThis is the community for everyone who uses, tests or builds Hyprlab's self-hosted apps: Flaq, Flatout and friends.\n\n• Say hi in #introductions\n• Questions go in #help, one post each\n• Release news lands in #announcements\n• Be kind. Moderators wear the teal names. {pin; react ❤️ daniel,priya,mei,sofia,jordan,claire,tom,chloe,ruth,paul}
+@ +3
+elena: Everything here is end-to-end encrypted: not even this server can read it. Yes, we run Hyprlab on Flaq. 😄 {react 🔒 oskar,daniel,leo,noor; react 😄 sofia,kai}
+
+== announcements
+@ 13 16:05
+elena: 📣 **Flaq 1.0.0-beta.11** is out: the desktop app now tells you when an update is ready and installs it from inside the app. Update from App settings › About. {react 🎉 daniel,priya,sofia,tom,chloe,kai,marco,leo; react 🙌 jordan,claire}
+@ 6 18:30
+daniel: 📣 **Calls are here!** Flaq 1.0.0-beta.12 brings voice and stage channels, cameras, Go Live screen sharing with sound, and a soundboard. All end-to-end encrypted, all on your own server.\nServer admins: open ports **7881/tcp** and **7882/udp**. Details in the install guide. {pin; react 🎉 elena,priya,lukas,mei,sofia,jordan,claire,felix,kai,tom,amara,nico,marco,chloe,leo,malik,noor; react 🔥 felix,kai,tom,leo,dev; react :flaq: sofia,jordan,claire}
+@ 1 17:45
+elena: 📣 **Flaq 1.0.0-beta.13** adds builds for ARM computers: an AppImage for 64-bit ARM Linux and an installer for Windows on ARM. Your app updates itself from the build for its own processor. {react 🎉 daniel,priya,lukas,mei,nico,tom,ingrid,leo; react 💪 nico,oskar}
+@ 0 09:10
+mei: 🗓️ Community call this Thursday at 18:00 UTC in **Town Hall**: a demo of calls and Go Live, then questions. Hit *Interested* in Events so you get a reminder. {react 👍 sofia,jordan,chloe,marco,tala,noor}
+
+== introductions
+@ 11 12:20
+noor: Hi all! I'm Noor, I test apps with screen readers and I'm curious how Flaq does with Orca. Happy to file issues. 👋 {react 👋 sofia,elena,mei,claire; react 💜 priya}
+sofia: Welcome Noor! Accessibility testers are gold, please file everything. {reply 1}
+@ 9 20:02
+malik: Hey, Malik here. Moved our rec league chat off a certain big platform last month. 14 people, zero complaints so far. {react 🏀 kai,jordan; react 👋 elena,tala}
+jordan: Love that. Board game club here, same story.
+@ 7 08:47
+ingrid: Hei from Bergen! Running Flaq on an ARM board, so beta.13 made my week. {react 🇳🇴 claire; react 👋 sofia,nico}
+nico: Fellow ARM person 🤝 {reply 1}
+@ 3 14:15
+dev: Hello! Dev, backend developer, here because a friend invited me and the setup took ten minutes. Didn't expect that. {react 👋 elena,mei; react ⚡ daniel}
+@ 0 11:32
+lena: Hi everyone, Lena. Our family server just hit 3 years of photos of the cat. 🐈 {react 🐈 chloe,ruth,maggie,tala; react 👋 sofia}
+
+== general
+@ 16 09:30
+paul: Morning! Updated to the new beta before coffee, which is either brave or foolish ☕ {react 😂 sofia,tom}
+sofia: Brave. Definitely brave. {reply 1}
+@ 16 14:12
+leo: Anyone have a good guide for putting Caddy in front of Flaq?
+tom: The install guide has the whole Caddyfile, it's three lines. {reply 1}
+leo: oh wow, that was it. HTTPS working 🎉 {react 🎉 tom,sofia,daniel}
+@ 15 10:45
+greta: Hello from Stockholm! Long time lurker, finally moved our book club over.
+sofia: Welcome Greta! What are you reading? {reply 1}
+greta: The Left Hand of Darkness. Second time. 📚 {react 📚 ruth,maggie,chloe,mei}
+@ 15 20:30
+kai: Is there a way to mute a channel for just a few hours?
+jordan: Right click the channel, Mute, then pick 15 minutes to 24 hours. {reply 1}
+kai: 🙏 game night channel noise solved
+@ 14 08:10
+ruth: My grandkids set up Flaq for the whole family. I can see everyone's photos in one place and nobody is selling ads to us. Wonderful. 💜 {react 💜 elena,priya,mei,chloe,maggie,sofia,lena}
+@ 14 16:55
+oskar: Reminder that the security code in someone's profile is how you check you're really talking to them. Compare it in person once.
+leo: TIL. Just compared with my brother over a video call 👍 {reply 1}
+@ 13 11:20
+frank: Ham radio club is trying Flaq next month. Average age 67. Wish us luck. 📻 {react 📻 paul,ben; react 🍀 sofia,ruth,chloe}
+paul: You'll be fine, the app's simpler than a repeater config {reply 1; react 😂 frank,tom}
+
+@ 12 08:55
+sofia: Morning all ☀️ anyone else woken up by their UPS beeping at 6am?
+tom: every. single. time. the power flickers {react 😂 sofia,kai,marco}
+marco: Mine sends me an email now. Through the school's mail server. Which is also on the UPS. {react 🧠 tom,sofia}
+@ 12 13:40
+kai: Hot take: self-hosting is just gardening for people who like terminals {react 😂 chloe,priya,sofia,leo,tala; react 💯 tom}
+chloe: As someone who does both: accurate. Both die if you go on holiday. 🌱 {reply 1; react 😂 kai,ruth}
+@ 11 19:22
+jordan: Our board game club voted to keep using Flaq after the trial month. 31 to 2. The two want a dark theme on their phones, which, fair.
+priya: Phone apps are on the list, I promise. 📱 {reply 1; react 🙏 jordan,malik,ruth}
+@ 10 09:05
+daniel: Server folks: if you're on beta.11, the database migration in beta.12 takes a few seconds on big installs. Nothing to do, just don't panic when it pauses.
+paul: Noted. My 9 users and I will brace ourselves. 😄 {react 😂 daniel,sofia}
+@ 10 16:48
+leo: is it normal that I spent my whole Sunday reading the encryption doc for fun
+oskar: Yes. Welcome. There is no way out. {reply 1; react 🔐 leo,daniel,elena; react 😂 kai,sofia,tom}
+oskar: Seriously though, the "keys follow who can see a channel" part is the clever bit. Most apps get that wrong.
+elena: That one took us three rewrites. Glad it reads clearly now. {reply 1}
+@ 9 12:10
+ruth: Family chat update: grandma has discovered custom emoji. We now have 40 pictures of her dog as emoji. {react 🐶 chloe,maggie,tala,lena; react 😂 sofia,kai,priya,jordan,marco}
+maggie: Our knitting circle has 12 different yarn emoji, so I understand completely. 🧶 {react 🧶 ruth,chloe}
+@ 8 10:30
+tala: Quick poll for the community call time ⬇️ {poll What time works for the monthly community call? | 16:00 UTC=sofia,claire,ingrid,oskar | 18:00 UTC=tala,marco,jordan,kai,malik,noor,leo,chloe,tom | 20:00 UTC=paul,frank,lena}
+mei: 18:00 it is, thanks everyone! I'll put it in Events. {reply 1; react 👍 tala,sofia}
+@ 7 15:15
+felix: The soundboard PR is merged 🎺 thanks @daniel for the reviews {react 🎺 kai,tom,sofia,leo; react 🎉 daniel,elena,priya}
+daniel: Thank *you*, the five-second limit idea was yours. {reply 1}
+kai: I'm going to make the 🥁 ba-dum-tss sound and nobody can stop me
+sofia: As a moderator I can stop you {reply 1; react 😂 kai,felix,tom,jordan,chloe,leo}
+@ 6 19:02
+marco: Tried calls with my brother in Lisbon tonight. Clear as a phone call, no lag. Running it on a ten year old NUC. {react 🔥 daniel,elena,tom,kai; react 🇵🇹 sofia}
+lukas: That's the dream, thanks for testing 🙌 {reply 1}
+@ 5 11:44
+chloe: Does anyone have a good backup routine for the Flaq volume? Mine is "copy the folder sometimes" 😬 {thread Backup routines
+  > sofia: restic to a USB drive nightly, then rclone to a friend's server weekly. Database dump first, then the volume.
+  > tom: Same but borg. The important file is server-key.pem, lose that and the server looks like a different one to every app.
+  > chloe: oh no I did not know that, thank you both 🙏
+  > daniel: The backups page in the docs has the exact commands. And yes, keep server-key.pem safe.
+  > marco: I do a zfs snapshot every hour and keep 48 of them. Cheap and easy.}
+@ 4 08:20
+paul: Coffee count: 2. Updates applied: 4. Things broken: 0. Good morning. ☕ {react ☕ tala,sofia,kai,frank}
+frank: Same stats here except things broken: 1 (the coffee machine)
+@ 4 14:36
+amara: First French and Japanese strings are in, merci @claire and ありがとう @yuki! {react 🇫🇷 claire; react 🇯🇵 yuki; react 🎉 mei,elena,priya}
+claire: Avec plaisir! A few strings were longer than the buttons, I left notes. {reply 1}
+@ 3 17:10
+nico: Windows on ARM report: beta.13 installs, calls work, camera works, Go Live works. The Snapdragon laptop is happy. ✅ {react ✅ lukas,elena,daniel,tom; react 🚀 kai,leo}
+lukas: Huge, thank you! First real ARM hardware we've heard from. {reply 1}
+@ 2 21:15
+kai: Gaming night tomorrow? I'll be in Lounge from 20:00, Go Live for anyone who wants to watch me lose {react 🎮 malik,leo,tala,sofia; react 😂 jordan}
+malik: I'm in {reply 1}
+leo: in, but I'm bad {reply 2}
+kai: perfect, you'll fit right in
+@ 1 09:30
+ingrid: Took the laptop on a hike and answered a support question from a mountain. Not proud. Somewhat proud. ⛰️ {react 😂 sofia,chloe,tala,tom; react ⛰️ viktor,paul}
+@ 1 16:20
+priya: New emoji just dropped: :hyprlab: and :flaq: 😎 {react :hyprlab: elena,daniel,sofia,kai,tom,chloe; react :flaq: mei,lukas,jordan}
+@ 0 08:40
+sofia: Morning! Who's coming to the community call Thursday?
+tala: me! with questions about Go Live 🎥 {reply 1}
+jordan: I'll be there, bringing the board game club's wishlist
+@ -95m
+marco: @elena small thing: the invite link page shows the old server picture for a few minutes after changing it. Cache maybe? {react 👀 daniel}
+daniel: Probably the CDN. I'll look after lunch. {reply 1}
+@ -40m
+kai: has anyone tried the soundboard in a stage channel yet
+felix: Works for speakers, audience can't play sounds. On purpose.
+@ -12m
+chloe: @elena are the community call slides going to be shared after? asking for the people in Asia time zones 🌏
+tala: +1, would love a recording too {reply 1}
+@ -3m
+noor: Just tested the new member list with Orca, every role heading is announced. Really nice work. 💜 {react 💜 priya}
+
+== off-topic
+@ 12 21:03
+viktor: Fog this morning was unreal {image 229; react 😍 chloe,sofia,ingrid,tala; react 📷 paul}
+@ 11 18:40
+chloe: My monstera has a new leaf and I am unreasonably happy about it 🌱 {react 🌱 ruth,maggie,priya,tala,lena}
+@ 10 12:55
+ben: Finished the desk. Walnut, no screws, and a cable tray for the server. {react 🪵 frank,paul,tom; react 😍 chloe,priya}
+@ 9 20:40
+leo: what's everyone listening to while coding
+kai: lo-fi beats, the classic {reply 1}
+lukas: Bach. Somehow fixes borrow checker errors. {reply 2; react 😂 leo,daniel,tom}
+priya: video game soundtracks only 🎮 {reply 3}
+@ 8 07:58
+paul: Found my old rangefinder in a box in the attic. Film is so expensive now. {image 250; react 📷 viktor,ingrid,elena; react 😍 chloe}
+viktor: That's a beauty. Shoot a roll of black and white! {reply 1}
+@ 6 13:22
+rosa: Weekend trip to the coast, the pelicans were not shy {image 244; react 🐦 chloe,ruth,tala; react 😍 ingrid}
+@ 5 22:15
+tala: Tea people, what's the move: loose leaf or bags {image 225}
+maggie: loose leaf, always. bags are for emergencies {reply 1; react 🫖 ruth,chloe}
+tom: bags. I have three seconds of patience in the morning {reply 2; react 😂 tala,kai}
+@ 4 19:10
+ingrid: Made it to the ridge before the clouds came in {image 231; react ⛰️ viktor,paul,sofia,nico; react 😍 chloe,tala,priya}
+@ 3 10:02
+chloe: Introducing Pepper, newest member of the household 🐾 {image 237; react 😍 ruth,maggie,tala,priya,sofia,lena,amara,rosa; react 🐶 kai,jordan,malik}
+ruth: PEPPER 😭 {reply 1}
+lena: the cat would not approve but I do {reply 2; react 😂 chloe}
+@ 2 18:45
+frank: Took the old keyboard apart to clean it. Putting it back together is the hard part. {image 252; react 😂 tom,ben,kai; react 🔧 paul}
+@ 1 21:30
+viktor: City nights {image 274,249; react 🌃 sofia,ingrid,tala; react 📷 paul,elena}
+@ -2h
+malik: GG last night @kai, rematch Saturday {react 🎮 leo,tala}
+kai: you got lucky 😤 {reply 1}
+
+== show-and-tell
+@ 6 17:00
+sofia: Weekend at the harbour, finally away from the server rack 😄 {image 211; react 🔥 tom,marco,kai,paul; react 😍 chloe
+  > tom: Did you check the uptime dashboard from the boat? Be honest
+  > sofia: ...twice 🙈
+  > chloe: Those colors! Where is this?
+  > sofia: Little fishing town up the coast, an hour from home}
+@ 5 11:20
+ingrid: Snow came early this year {image 256; react ❄️ nico,viktor,paul,tala
+  > viktor: That light on the ridge 👌
+  > nico: Meanwhile it's 14 degrees and raining here
+  > ingrid: Come visit, we have plenty ⛷️}
+@ 3 16:40
+amara: The cactus that survived three apartments 🌵 {image 248; react 🌵 chloe,ruth,priya,tala,lena
+  > chloe: The true survivor of this community
+  > priya: Mine died in one apartment. Teach me
+  > amara: Ignore it completely. That's the whole secret 😄}
+@ 2 12:00
+viktor: Last light over the water {image 213; react 😍 ingrid,paul,elena
+  > paul: Film or digital?
+  > viktor: Digital this time, the film one is still at the lab
+  > elena: Can we use this as a wallpaper on the site? 😍
+  > viktor: Of course!}
+
+== flaq
+@ 12 10:15
+lukas: Desktop app status: camera backgrounds are working. Blur, presets, or your own picture. Runs on the CPU, about 17 ms a frame. {react 🔥 elena,priya,daniel,kai,tom; react 🤯 leo}
+priya: The preset gradients are the Hyprlab palette, if anyone wonders 💜 {reply 1; react 💜 elena,amara}
+@ 11 15:30
+oskar: Question about call keys: a new key generation on every join and leave, by whoever has been in the call longest. What happens if that person drops at the same moment?
+daniel: The next longest takes over after a short wait, and the app asks again if a change was missed. There's a fix in beta.12 for exactly that race. {reply 1}
+oskar: 👍 that's what I hoped. Nice.
+@ 10 13:05
+tom: Packaging note: the AppImage is built on Ubuntu 22.04, so glibc 2.35 or newer. Should cover anything from the last few years.
+@ 9 10:40
+noor: Bug, I think: in the call view, the mute button isn't announced as a toggle by the screen reader. {thread Screen reader: call buttons
+  > lukas: Good catch, the button is drawn without its pressed state. Looking now.
+  > lukas: Fixed on main, it'll be in the next beta. Thank you!
+  > noor: That was fast 😮 thank you}
+@ 8 14:10
+felix: Soundboard sounds are capped at 5 seconds and 512 KB. If you want longer, you want a music bot, not a soundboard 😄 {react 😂 kai,sofia}
+@ 7 09:50
+marco: Is there a way to see who's in a voice channel without joining? For moderating.
+sofia: Yes, they show under the channel in the sidebar, with mute and camera icons. {reply 1}
+marco: oh! I had the category collapsed 🤦 {reply 1; react 😂 sofia,jordan}
+@ 6 20:30
+leo: The Go Live picker with app audio is so good. Shared a game with sound for the first time and it just worked.
+@ 5 10:15
+nico: Is there an ARM build coming for Windows? I have a Surface Pro X that's begging.
+lukas: Working on it. GitHub's ARM runners make it painless. Give us a few days. {reply 1; react 🙏 nico,ingrid}
+@ 3 11:00
+dev: How does push to talk work when Flaq is in the background on Wayland? Other apps can't see your keyboard there.
+lukas: Through the desktop's GlobalShortcuts portal: GNOME asks you once to allow the shortcut, then it works anywhere. {reply 1}
+dev: That's the right way to do it, nice {reply 1}
+@ 2 15:40
+claire: The French translation is complete for the desktop app 🇫🇷 Next: the server's pages.
+mei: Merci Claire! It'll ship with the next beta. {reply 1; react 🇫🇷 elena,amara,priya}
+@ 1 13:25
+sofia: Push to talk in the background works perfectly on X11 here. Release key, mic closes instantly. 👌
+@ 0 10:05
+tom: The ARM AppImage runs on my Pi 5 with 8 GB. Video calls are a bit much for it, voice is fine. {react 🍓 ingrid,nico,sofia}
+@ -55m
+jordan: @elena would it be possible to have a slowmode per thread? Our trading thread gets wild on game nights 😅
+@ -20m
+daniel: @elena the read replicas question from yesterday: I wrote up the options in the team channel.
+
+== flatout
+@ 11 11:00
+mei: Flatout 2.22 is out: What's new and the release notes page now include AppImages and installers, not only Flatpaks. flaq.dev uses it already. {react 🎉 elena,tom,priya}
+@ 9 14:25
+tom: Moved my little app's downloads to Flatout. The install dialog picking the right file for ARM vs Intel is so nice.
+@ 6 10:50
+amara: Can the install dialog have a different title for the beta?
+mei: Yes, Beta install dialog in the site editor, it can have its own title, formats and small print. {reply 1}
+@ 2 09:15
+paul: Flatout's backup page saved me today. Restored the whole site to a new VM in five minutes. {react 🙌 mei,tom,elena}
+
+== design
+@ 12 15:00
+priya: New icons for calls: phone, phone-off, headphones, screen and hand. Feedback welcome! {react 😍 elena,amara,lukas; react 🎨 kai}
+amara: The hand is perfect. Maybe slightly heavier stroke on headphones? {reply 1}
+priya: Good eye, it's 1.5 instead of 1.75. Fixed. {reply 1}
+@ 10 11:30
+priya: Speaking rings use the presence green, LIVE badges are red. Everything else stays violet. {thread Call colors
+  > elena: Love it. Red only for LIVE keeps it meaningful.
+  > noor: Can we make sure the speaking ring isn't the only signal? Color alone doesn't work for everyone.
+  > priya: Yes! The tile also shows a small sound icon while someone speaks.
+  > noor: 💜}
+@ 7 16:05
+lukas: Camera backgrounds tile row in settings, take a look {react 😍 priya,elena; react 👀 amara}
+priya: Can the tiles have 8 px corners like the rest of settings? {reply 1}
+lukas: Done ✅ {reply 1}
+@ 4 13:20
+amara: Dark mode check on the new member list: the hoisted role headings are a touch too dim. #ffffff at 60% maybe?
+priya: 64%, to match the sidebar's category names. {reply 1; react 👍 amara,lukas}
+@ 1 10:40
+priya: Mockups for the phone apps' call screen are in the design board. Very early. 📱 {react 👀 elena,lukas,jordan,ruth; react 🔥 kai,amara}
+
+== team
+@ 12 09:00
+elena: Week plan: Daniel on calls server side, Lukas on the desktop call view, Priya on icons and the voice settings page, Mei on docs. {pin}
+@ 8 17:30
+daniel: LiveKit inside the image is solid. Webhooks keep voice state honest after restarts.
+elena: 🙌 let's ship beta.12 Monday then {reply 1}
+@ 5 09:15
+mei: Draft of the "On a VPS" guide is up for review.
+elena: Reviewed, two small notes, otherwise ship it. {reply 1}
+@ 1 15:50
+lukas: ARM builds green on GitHub's runners: 14 minutes Linux, 24 Windows. 🟢 {react 🎉 elena,daniel,priya,mei}
+@ -30m
+daniel: Read replicas: we don't need them for a long time. One Postgres carries thousands of people at once; I'd rather spend the time on phone apps. {react 👍 priya}
+
+== forum help
+@ 6 18:20
+marco: Calls connect but there's no audio, behind a home router. Ports 7881 and 7882 forwarded. {title No audio in calls behind a router; tags Calls,Solved
+  > daniel: Is the UDP one forwarded as UDP? Some routers default to TCP only.
+  > marco: ...it was TCP. Changed to UDP, works now. Thank you!
+  > sofia: Classic 😄 marking solved.}
+@ 5 11:05
+hannah: Can I run Flaq on a Synology NAS? {title Flaq on a Synology NAS; tags Server,Question
+  > tom: Yes, with Container Manager. Use the compose file from the install guide.
+  > hannah: Got it running, thanks! The setup wizard is lovely.}
+@ 4 21:40
+siobhan: The desktop app won't start on my old laptop, nothing happens when I click it. {title App doesn't start on an older laptop; tags Desktop app,Bug
+  > lukas: What does running it from a terminal print? Probably Vulkan on an older GPU.
+  > siobhan: "No supported GPU adapter found"
+  > lukas: Yes, that GPU has no Vulkan driver. A newer Mesa might help, I'll add it to the troubleshooting page.}
+@ 3 12:30
+julia: How do I move my Flaq server to a new machine without losing history? {title Moving a server to a new machine; tags Server,Question,Solved
+  > daniel: Stop it, copy both volumes (database and flaq-data), start it on the new machine. The server key is in flaq-data, so apps see the same server.
+  > julia: Worked perfectly, took 10 minutes.}
+@ 2 19:10
+gemma: Is there a way to export a channel? {title Exporting a channel's messages; tags Question
+  > sofia: Not yet in the app. Since messages are encrypted, an export has to happen in the app, not on the server.
+  > gemma: Makes sense. I'll keep an eye on the changelog.}
+@ 0 09:45
+isla: Notifications on Windows don't open the conversation when clicked {title Windows notifications don't open the conversation; tags Desktop app,Bug
+  > nico: Which version? That was fixed in beta.10 for me.
+  > isla: Ah, beta.9. Updating now.}
+
+== dm daniel
+@ 3 18:10
+daniel: Do you have a minute tomorrow to go through the calls load test?
+elena: Sure, 10am?
+daniel: 👍
+@ 0 08:55
+daniel: Load test results: 300 people in one call room, CPU at 40%. We're fine.
+elena: Amazing. Let's mention it at the community call. {react 🎉 daniel}
+
+== dm priya
+@ 2 14:00
+priya: Can you look at the call view mockups before Thursday?
+elena: Yes! Tonight.
+@ -25m
+priya: Updated the voice settings page with your notes, take a look when you can 🙏
+priya: Also: I think the soundboard needs a search field once servers have more than 20 sounds
+
+== dm sofia
+@ 5 20:15
+sofia: Heads up, someone posted an invite link to another server in #general, I removed it.
+elena: Thanks Sofia 🙏 good call.
+@ 1 11:10
+sofia: Should we add a rule about Go Live spoilers for game nights? 😄
+elena: Ha, yes please. Write it up?
+
+== dm lukas,priya,mei
+@ 4 16:30
+mei: Release notes for beta.13 draft is in the team channel
+lukas: Reviewed, all good
+priya: 👍 shipping tonight?
+elena: Tonight. Thanks all! {react 🚀 lukas,priya,mei}
+@ -70m
+lukas: Community call demo plan: I'll do Go Live, Priya does camera backgrounds, Mei hosts.
+mei: Perfect, and I'll make the slides 📊
+
+== dm jordan
+@ 6 19:40
+jordan: The board game club wants to know if they can have stickers of their meeples 😄
+elena: Ha, yes! Server settings › Stickers, anyone can add one.
+jordan: You've made 31 people very happy {react 😂 elena}
+
+== dm tom
+@ 4 11:15
+tom: Packaging question: is the AppImage zsync file signed?
+elena: Checked against SHA-1 over HTTPS from flaq.dev, not signed like the Windows feed. Daniel can tell you more.
+@ -4h
+tom: Got the ARM AppImage running on my Pi, sending you a picture later
+
+== dm chloe
+@ 3 10:20
+chloe: Thank you for the backup tips the other day, I finally have a routine
+elena: Love to hear it 🌱
+
+== dm sofia,jordan,claire
+@ 9 21:00
+sofia: Mod sync: anything we should watch this week?
+claire: Calls launch next week, expect lots of questions in #help
+jordan: I'll write a pinned post on ports and routers
+elena: Thank you all, you're the best 💜 {react 💜 sofia,jordan,claire}
+@ 1 20:15
+sofia: Quiet week, two link spam posts removed, that's it
+claire: 👍

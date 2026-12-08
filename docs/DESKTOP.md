@@ -660,6 +660,23 @@ cargo run -p flaq-desktop                         # sign in as admin@example.com
 .venv/bin/python clients/desktop/dev/say.py URL bob@example.com "Hello"   # arrives live
 ```
 
+For screenshots, `clients/desktop/dev/demo/` makes a whole community: a
+server named Hyprlab with about fifty made-up members, their pictures,
+roles, categories and channels of every kind, and two weeks of conversation
+(`talk.txt`, `people.txt`), all sealed as the apps seal it, then moved to
+when it happened. It runs inside the server's image, against an empty
+server (`compose.yml` there starts one on 127.0.0.1:8190); `life.py` keeps some members online and typing, and `refresh.py`
+brings the history up to the present on a later day. The pictures of faces
+are generated and not in the repository: `seed.py` says where they go. Sign
+in as elena@example.com from an app with a profile of its own
+(`FLAQ_CONFIG_DIR`), unpacked from the AppImage so it leaves the installed
+app's desktop entry alone.
+
+```
+podman compose run --rm tools python /src/clients/desktop/dev/demo/seed.py
+podman compose up -d life
+```
+
 To try a call: a fresh server from the image (calls need its LiveKit),
 seeded with Ada, Bob and a voice channel, then both apps on one machine,
 each on a virtual display with a private PipeWire standing in for devices.
