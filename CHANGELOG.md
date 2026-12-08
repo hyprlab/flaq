@@ -154,6 +154,7 @@ version. The format follows
 
 ### Fixed
 - Desktop app: the member list and a call's stage follow the window's rounded bottom-right corner instead of poking out past it
+- Desktop app: the device menus in Voice & Video settings open over the settings below them instead of pushing them down
 
 - Desktop app: a click on a server in the rail always returns to its conversations, closing its Account settings, Server settings, a profile card or the picture viewer
 - Desktop app: a click on Home, a server or the plus in the rail closes app settings and goes there; Home stayed under the settings

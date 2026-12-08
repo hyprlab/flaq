@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-08 12:03+0000\n"
+"POT-Creation-Date: 2026-12-08 20:56+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1480,7 +1480,7 @@ msgid "Toggle Deafen"
 msgstr ""
 
 #: clients/desktop/src/keybinds.rs:23 clients/desktop/src/ptt_global.rs:272
-#: clients/desktop/src/voice_settings.rs:272
+#: clients/desktop/src/voice_settings.rs:295
 msgid "Push to Talk"
 msgstr ""
 
@@ -4691,94 +4691,94 @@ msgstr ""
 msgid "Invite to Speak"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:163 clients/desktop/src/voice_settings.rs:194
+#: clients/desktop/src/voice_settings.rs:166 clients/desktop/src/voice_settings.rs:202
 msgid "Default"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:270
+#: clients/desktop/src/voice_settings.rs:293
 msgid "Voice Activity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:285
+#: clients/desktop/src/voice_settings.rs:308
 msgid "Echo Cancellation"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:288
+#: clients/desktop/src/voice_settings.rs:311
 msgid "Noise Suppression"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:291
+#: clients/desktop/src/voice_settings.rs:314
 msgid "Automatic Gain Control"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:292
+#: clients/desktop/src/voice_settings.rs:315
 msgid "Join, leave, mute and deafen sounds"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:313
+#: clients/desktop/src/voice_settings.rs:336
 msgid "Stop Testing"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:313
+#: clients/desktop/src/voice_settings.rs:336
 msgid "Let's Check"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:317
+#: clients/desktop/src/voice_settings.rs:340
 msgid "Automatically determine input sensitivity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:325
+#: clients/desktop/src/voice_settings.rs:348
 msgid "Input Device"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:333
+#: clients/desktop/src/voice_settings.rs:356
 msgid "Output Device"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:349
+#: clients/desktop/src/voice_settings.rs:372
 msgid "Input Volume"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:358
+#: clients/desktop/src/voice_settings.rs:381
 msgid "Output Volume"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:366
+#: clients/desktop/src/voice_settings.rs:389
 msgid "Push to Talk Release Delay"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:370
+#: clients/desktop/src/voice_settings.rs:393
 #, python-brace-format
 msgid "{ms} ms after you let go of the key. Set the key in Keybinds."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:378
+#: clients/desktop/src/voice_settings.rs:401
 msgid "Input Sensitivity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:388
+#: clients/desktop/src/voice_settings.rs:411
 msgid "Mic Test"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:391
+#: clients/desktop/src/voice_settings.rs:414
 msgid "Having mic issues? Start a test and say something fun. We'll play your voice back to you."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:394
+#: clients/desktop/src/voice_settings.rs:417
 msgid "Input Mode"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:397
+#: clients/desktop/src/voice_settings.rs:420
 msgid "Voice Processing"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:406
+#: clients/desktop/src/voice_settings.rs:429
 msgid ""
 "It works while Flaq is in the background too: the first time, your desktop asks to allow it, and "
 "its own settings change the key after that."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:410
+#: clients/desktop/src/voice_settings.rs:433
 msgid "It works while Flaq is in the background too."
 msgstr ""
 

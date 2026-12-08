@@ -10,9 +10,12 @@ use std::time::Duration;
 use flaq_core::vault::Voice;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::prelude::*;
-use gpui_kit::{App, Context, Div, Entity, FontWeight, Render, Subscription, Task, Window, div};
+use gpui_kit::{
+    App, Context, Div, Entity, FontWeight, MouseButton, Render, SharedString, Subscription, Task, Window, deferred, div,
+};
 
 use crate::call_audio::{Engine, SELF_TEST};
+use crate::motion::{QUICK, arrive};
 use crate::palette::{Palette, palette};
 use crate::settings_frame::hint;
 use crate::ui::{chip, clickable, icon, label, switch};
@@ -178,10 +181,15 @@ impl VoiceSettings {
             .border_color(p.line_strong)
             .bg(p.field)
             .text_size(px(14.))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                this.choosing = if this.choosing == Some(kind) { None } else { Some(kind) };
-                cx.notify();
-            }))
+            // On the press, and from what was drawn: the open list's
+            // press-outside has already closed it by now.
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(move |this, _, _, cx| {
+                    this.choosing = (!open).then_some(kind);
+                    cx.notify();
+                }),
+            )
             .child(div().truncate().child(shown))
             .child(icon(if open { "chevron-up" } else { "chevron-down" }, 14., p.muted));
         let names = match kind {
@@ -192,7 +200,7 @@ impl VoiceSettings {
         let rows = std::iter::once(String::new()).chain(names.iter().cloned()).map(|name| {
             let chosen = name == now;
             let text = if name.is_empty() { tr!("Default") } else { name.clone() };
-            let key = gpui_kit::SharedString::from(format!("dev-{id}-{name}"));
+            let key = SharedString::from(format!("dev-{id}-{name}"));
             clickable(div().id(key), p.hover)
                 .px(px(12.))
                 .py(px(7.))
@@ -220,10 +228,25 @@ impl VoiceSettings {
                 }))
                 .child(text)
         });
+        // Over what follows, not pushing it down.
         let list = open.then(|| {
-            div().mt(px(4.)).p(px(4.)).rounded(px(10.)).border_1().border_color(p.line).bg(p.surface).children(rows)
+            let rows = div()
+                .p(px(4.))
+                .rounded(px(10.))
+                .border_1()
+                .border_color(p.line)
+                .bg(p.surface)
+                .shadow_lg()
+                .occlude()
+                .on_mouse_down_out(cx.listener(|this, _, _, cx| {
+                    this.choosing = None;
+                    cx.notify();
+                }))
+                .children(rows);
+            let over = div().absolute().top_full().left_0().right_0().pt(px(4.));
+            deferred(over.child(arrive(rows, SharedString::from(format!("{id}-list")), -4., QUICK))).with_priority(1)
         });
-        div().flex().flex_col().flex_1().min_w_0().child(head).children(list)
+        div().relative().flex().flex_col().flex_1().min_w_0().child(head).children(list)
     }
 
     fn restart_test(&mut self, cx: &mut Context<Self>) {
