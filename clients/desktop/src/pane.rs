@@ -5,6 +5,7 @@ use gpui_kit::{Context, Div, FontWeight, Pixels, div, list};
 
 use crate::chrome::{WindowBar, inner_radius, owns_press};
 use crate::messages::render_row;
+use crate::motion::{QUICK, SMOOTH, arrive, fade_in, slide_open};
 use crate::palette::{Palette, palette};
 use crate::sidebar::iconbtn;
 use crate::ui::{clickable, icon};
@@ -129,7 +130,12 @@ impl Workspace {
     }
 
     /// The pane, with `side` (the member list) beside all but its bar.
-    pub fn render_pane(&self, corner: Pixels, side: Option<Div>, cx: &mut Context<Self>) -> gpui_kit::AnyElement {
+    pub fn render_pane(
+        &self,
+        corner: Pixels,
+        side: Option<gpui_kit::AnyElement>,
+        cx: &mut Context<Self>,
+    ) -> gpui_kit::AnyElement {
         if let Some(view) = self.view {
             return self.render_view(view, corner, cx).into_any_element();
         }
@@ -191,15 +197,17 @@ impl Workspace {
         corner: Pixels,
         messages: gpui_kit::AnyElement,
         forum: bool,
-        side: Option<Div>,
+        side: Option<gpui_kit::AnyElement>,
         cx: &mut Context<Self>,
     ) -> Div {
         let main = div().flex().flex_1().min_h_0().rounded_br(corner).overflow_hidden();
         let voice = self.active.filter(|id| self.convs.get(id).is_some_and(|c| c.is_call_channel()));
         let Some(conv_id) = voice else {
+            // Clipping is square: the member list rounds the window's corner itself.
             return main.child(self.pane_body(p, messages, forum, cx)).children(side);
         };
-        main.child(self.render_voice_stage(conv_id, cx)).when(self.voice_chat, |d| {
+        let stage = self.render_voice_stage(conv_id, cx).when(!self.voice_chat, |d| d.rounded_br(corner));
+        main.child(stage).when(self.voice_chat, |d| {
             d.child(
                 div()
                     .flex()
@@ -241,9 +249,21 @@ impl Workspace {
             .children(self.newer_server_notice(p, cx))
             .children(self.trust_banner(p, cx))
             .child(
-                div().relative().flex().flex_col().flex_1().min_h_0().child(messages).children(self.present_bar(p, cx)),
+                // A conversation's messages fade in as it opens.
+                fade_in(
+                    div()
+                        .relative()
+                        .flex()
+                        .flex_col()
+                        .flex_1()
+                        .min_h_0()
+                        .child(messages)
+                        .children(self.present_bar(p, cx)),
+                    gpui_kit::SharedString::from(format!("conv-{}", self.active.unwrap_or_default())),
+                    QUICK,
+                ),
             )
-            .children(banner)
+            .children(banner.map(|b| arrive(div().child(b), "error-banner", -6., QUICK)))
             .when(!forum, |d| {
                 d.child(
                     div()
@@ -300,7 +320,8 @@ impl Render for Workspace {
             self.post_title.update(cx, |t, cx| t.set_value("", window, cx));
         }
         let corner = inner_radius(window);
-        let side = self.render_member_list(cx);
+        self.keep_moving(window);
+        let side = self.render_member_list(corner, cx);
         div()
             .relative()
             .flex()
@@ -309,8 +330,11 @@ impl Render for Workspace {
             .capture_key_up(cx.listener(|this, ev: &gpui_kit::KeyUpEvent, _, cx| this.on_key_up(ev, cx)))
             .child(self.render_sidebar(cx))
             .child(self.render_pane(corner, side, cx))
-            .children(if self.view.is_none() { self.render_thread(corner, cx) } else { None })
-            .children(self.render_ring(cx))
+            .children(self.view.is_none().then(|| self.render_thread(corner, cx)).flatten().map(|thread| {
+                // It slides open beside the conversation.
+                slide_open(thread, "thread-pane", crate::thread::WIDTH)
+            }))
+            .children(self.render_ring(cx).map(|ring| arrive(ring, "ring", -12., SMOOTH)))
             .children(self.render_popover(window, cx))
             .children(self.render_viewer(window, cx))
             .children(self.overlay.as_ref().map(|(view, _)| view.clone()))

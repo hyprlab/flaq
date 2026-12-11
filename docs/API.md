@@ -49,7 +49,9 @@ Authorization: Bearer flaq_...
 through Flaq Connect ([CONNECT.md](CONNECT.md#reaching-a-server-admission));
 an app keeps the secret with its token.
 
-**Identity**: `public_key`, `signing_key`, `key_backup` (null for an account
+**Identity**: `public_key`, `signing_key`, `kem_key` and `kem_sig` (the
+ML-KEM key and the identity's signature over it; null for an identity made
+before ML-KEM until an app adds it), `key_backup` (null for an account
 that has never signed in, or after a reset: then the app makes the identity
 with `PUT /api/v1/keys/identity`), `keys_version`.
 
@@ -348,14 +350,18 @@ the copy it drew while sending.
 | Route | |
 | --- | --- |
 | `GET /api/v1/keys/identity` | Your identity, backup included |
-| `PUT /api/v1/keys/identity` | `{public_key, signing_key, key_backup}`: the first identity, or the next after a reset; 409 while one is in place |
+| `PUT /api/v1/keys/identity` | `{public_key, signing_key, kem_key, kem_sig, key_backup}`: the first identity, or the next after a reset; 409 while one is in place |
+| `PUT /api/v1/keys/kem` | `{kem_key, kem_sig, key_backup}`: the ML-KEM key of an identity made without one, signed by it, with the backup sealed again to hold it (left out where the server keeps no backup: an account from another home). The same key again is a no-op; another is 409 |
 | `POST /api/v1/keys/unlock` | `{auth}` → your identity: for an app signed in that has lost its keys. Throttled like signing in |
-| `GET /api/v1/users/<id>/keys` | Every identity a person has had: `[{version, public_key, signing_key}]`, to check old signatures |
+| `GET /api/v1/users/<id>/keys` | Every identity a person has had: `[{version, public_key, signing_key, kem_key, kem_sig}]`, to check old signatures and wrap keys |
 | `GET /api/v1/keys?after=<id>` | Your envelopes for your current identity: `[{id, conversation_id, epoch, envelope}]`, 1000 a page, with `more` |
-| `GET /api/v1/conversations/<id>/keys` | `{current_epoch, needs_rotation, recipients: [{user_id, keys_version}], keys: [{epoch, envelope}]}`: what sending needs |
+| `GET /api/v1/conversations/<id>/keys` | `{current_epoch, needs_rotation, classic, recipients: [{user_id, keys_version}], keys: [{epoch, envelope}]}`: what sending needs. `classic`: someone holds the current epoch in an envelope without ML-KEM though every recipient now has an ML-KEM key, so the next sender makes a new epoch |
 | `POST /api/v1/conversations/<id>/epochs` | `{epoch, envelopes: {user id: envelope}}`: the next epoch, with an envelope for exactly the `recipients`; 409 if another app got there first |
 | `GET /api/v1/keys/requests` | `[{conversation_id, epoch, user_id, keys_version}]`: keys your app holds that members lack |
 | `POST /api/v1/keys/share` | `{envelopes: [{conversation_id, epoch, user_id, envelope}]}`, up to 500 |
+
+An envelope is `{eph, iv, ct, by, kv, rv, sig}`, with `kem`, the ML-KEM
+ciphertext, when the recipient has an ML-KEM key (docs/ENCRYPTION.md).
 
 An app answers `keys/requests` when it starts, after a reconnect, and on each
 `keys.needed` event, after a short random pause so a busy server isn't asked
@@ -678,7 +684,8 @@ one to a bot (a press on its button). See [BOTS.md](BOTS.md).
 A webhook's message has `kind` `webhook` and no cipher. The server seals it
 as it arrives (docs/ENCRYPTION.md#webhooks): `webhook` is
 `{webhook: {id, name}, sealed: {iv, ct}}`, and `webhook_key`
-`{for, eph, iv, ct, rv}` is the reader's wrapped key to it, given to that
+`{for, eph, iv, ct, rv}` (with `kem` where the reader has an ML-KEM key)
+is the reader's wrapped key to it, given to that
 reader alone over HTTP and null in socket events. Sealed is what came:
 `{webhook: {id, name}, content, embeds: [{title, description, url, color, fields: [{name, value, inline}], footer}]}`.
 Once a member's app seals it again, `webhook` is `{webhook: {id, name}}`,

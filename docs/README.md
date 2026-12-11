@@ -11,6 +11,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | [API.md](API.md) | The HTTP and WebSocket API the apps are built on |
 | [DESKTOP.md](DESKTOP.md) | The desktop app: what it does, its layout, building and packaging it |
 | [ENCRYPTION.md](ENCRYPTION.md) | What is encrypted, with which keys, and what that protects against |
+| [POST-QUANTUM.md](POST-QUANTUM.md) | How Flaq's encryption holds up against quantum computers, and what it doesn't cover yet |
 | [CONNECT.md](CONNECT.md) | Flaq Connect, the gate and the relay: finding a server with no domain, and who learns its address |
 | [IDENTITY.md](IDENTITY.md) | Planned: accounts with a home and an `@name@home` handle, signed in once for every server |
 | [BOTS.md](BOTS.md) | Bots, their slash commands and buttons, the Python bot library, and incoming webhooks |
@@ -32,6 +33,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 | A route, a JSON shape or a socket event | [API.md](API.md) |
 | Anything about the desktop app | [DESKTOP.md](DESKTOP.md) |
 | Anything about keys or what is encrypted | [ENCRYPTION.md](ENCRYPTION.md) |
+| Encryption against quantum computers, as an overview | [POST-QUANTUM.md](POST-QUANTUM.md) |
 | How apps find and reach a server through Connect | [CONNECT.md](CONNECT.md) |
 | Accounts across servers: homes, handles, passports | [IDENTITY.md](IDENTITY.md) |
 | Bots, slash commands and webhooks | [BOTS.md](BOTS.md) |

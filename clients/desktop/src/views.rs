@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 
 use crate::chrome::owns_press;
 use crate::io::io;
+use crate::motion::{SMOOTH, arrive};
 use crate::palette::{Palette, palette};
 use crate::pane::pane_bar;
 use crate::ui::{avatar, clickable, ghost, icon};
@@ -264,6 +265,11 @@ impl Workspace {
                     .child(crate::ui::text_box(&p, &self.view_query))
                     .when(view == View::Search, |d| d.child(self.search_tools(&p, cx))),
             )
-            .child(div().id("view-list").flex_1().min_h_0().overflow_y_scroll().px(px(26.)).pb(px(24.)).child(list))
+            .child(div().id("view-list").flex_1().min_h_0().overflow_y_scroll().px(px(26.)).pb(px(24.)).child(arrive(
+                div().child(list),
+                gpui_kit::SharedString::from(format!("view-{name}")),
+                10.,
+                SMOOTH,
+            )))
     }
 }

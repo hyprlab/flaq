@@ -37,19 +37,22 @@ Everything also travels over TLS.
 
 ## Building blocks
 
-Only primitives every platform has natively: WebCrypto in browsers,
-CryptoKit on Apple platforms, the JCA on Android, `cryptography` in Python.
+Only primitives every platform has natively: CryptoKit on Apple platforms,
+the JCA on Android, `cryptography` in Python, and, for what the admin
+console derives, WebCrypto in browsers.
 
 | | |
 | --- | --- |
-| Key agreement | ECDH on P-256 |
+| Key agreement | ECDH on P-256, with ML-KEM-768 (FIPS 203) beside it: hybrid, never ML-KEM alone ([POST-QUANTUM.md](POST-QUANTUM.md)) |
 | Signatures | ECDSA on P-256 with SHA-256 (the signature hashes the bytes given), encoded as `r ‖ s` (64 bytes) |
 | Encryption | AES-256-GCM, 96-bit random nonces, 128-bit tags |
 | Key derivation | HKDF-SHA256 with an empty salt; PBKDF2-SHA256 for passwords |
 | Search index | HMAC-SHA256, truncated to 8 bytes |
 
 Binary values travel as unpadded base64url; `eph SPKI` in a signed string is its DER bytes. Public keys are SubjectPublicKeyInfo
-(SPKI) DER; private keys in the backup are PKCS #8 DER. `‖` is concatenation,
+(SPKI) DER; private keys in the backup are PKCS #8 DER. An ML-KEM public key
+is its raw 1,184-byte encapsulation key, and its private key is the 64-byte
+seed FIPS 203 makes it from (`d ‖ z`). `‖` is concatenation,
 and `|` inside a quoted label is a literal character. Integers in labels are
 written in decimal.
 
@@ -69,13 +72,30 @@ The server stores a slow hash of `auth`, so it can check sign-ins without ever
 learning the password or `backupk`. Password length rules are the app's to
 enforce, since the server never sees the password.
 
-**The identity** is two key pairs per person: an ECDH key for receiving keys,
-and an ECDSA key for signing. They are made once, on the first sign-in, and
-uploaded with a backup of the private halves:
+**The identity** is three key pairs per person: an ECDH key and an ML-KEM
+key for receiving keys, and an ECDSA key for signing. They are made once,
+on the first sign-in, and uploaded with a backup of the private halves:
 
 ```
-backup = base64url(nonce ‖ AES-256-GCM(backupk, nonce, JSON{"ecdh": pkcs8, "sign": pkcs8}, aad "flaq/backup|<user id>"))
+backup  = base64url(nonce ‖ AES-256-GCM(backupk, nonce, JSON{"ecdh": pkcs8, "sign": pkcs8, "kem": seed},
+                                        aad "flaq/backup|<user id>"))
+kem_sig = ECDSA(sign_private, "flaq/kem|" ‖ kem public key)
 ```
+
+The ML-KEM public key goes to the server with the identity's signature over
+it (`kem_key`, `kem_sig`), and apps use it only once the signature checks
+out against the identity's signing key, so a server can't put its own in
+its place. It needs no new identity version and leaves the security code as
+it is: the signing key in the code vouches for it.
+
+**Identities made before ML-KEM** have no `"kem"` in their backup. The first
+app to hold the password afterwards, at a sign-in or by asking for it once
+on an app signed in from before, makes the seed, seals the backup again
+with it, and gives the server the public key (`PUT /api/v1/keys/kem`). An
+app that finds `"kem"` in the backup takes it from there; the vault keeps
+it beside the other keys. A server holding no backup for the person, one
+from another home ([IDENTITY.md](IDENTITY.md)), takes the signed key alone
+from any of their apps that has it.
 
 Signing in on another device fetches the backup and opens it with the
 password. The app then keeps both private keys in storage only the person
@@ -105,18 +125,28 @@ msgkey    = HKDF(secret, info "flaq/msg|<conversation id>|<epoch>", 32 bytes)   
 searchkey = HKDF(secret, info "flaq/search|<conversation id>|<epoch>", 32 bytes)   HMAC-SHA256
 ```
 
-**An envelope** carries an epoch's secret to one person:
+**An envelope** carries an epoch's secret to one person. Where the
+recipient's identity has an ML-KEM key, it is hybrid: the key that wraps
+the secret needs both exchanges, so opening it means breaking both P-256
+and ML-KEM.
 
 ```
 eph       = a fresh ECDH key pair
+(kct, kss)= ML-KEM-768.Encaps(recipient.kem_public)        only for a recipient with an ML-KEM key
 label     = "flaq/wrap|<conversation id>|<epoch>|<recipient id>|<recipient keys_version>"
-kek       = HKDF(ECDH(eph.private, recipient.ecdh_public), info label, 32 bytes)
+kek       = HKDF(ECDH(eph.private, recipient.ecdh_public) ‖ kss, info label, 32 bytes)
 ct        = AES-256-GCM(kek, nonce, secret, aad label)
 signer    = "|<wrapper id>|<wrapper keys_version>"
-sig       = ECDSA(wrapper.sign_private, label ‖ signer ‖ eph SPKI ‖ nonce ‖ ct)
+sig       = ECDSA(wrapper.sign_private, label ‖ signer ‖ eph SPKI ‖ kct ‖ nonce ‖ ct)
 envelope  = {"eph": SPKI, "iv": nonce, "ct": ct, "by": wrapper id, "kv": wrapper keys_version,
-             "rv": recipient keys_version, "sig": sig}
+             "rv": recipient keys_version, "sig": sig, "kem": kct}
 ```
+
+Without an ML-KEM key, `kct` and `kss` are empty and `"kem"` is left out:
+the envelope every version before ML-KEM made. The signature covers `kct`,
+so dropping it leaves an envelope that doesn't check out. Once an app has
+seen someone's ML-KEM key it remembers it (Trusting keys, below) and wraps
+for them only this way, even if the server stops listing it.
 
 The server refuses an envelope whose `rv` isn't the recipient's identity now
 (409): their password was reset while it was being made, and the app makes it
@@ -133,7 +163,11 @@ envelopes for every member who has an identity:
 - after a member leaves or is removed (the server sets `needs_rotation`), so
   they can't read what follows;
 - when the app about to send has no key for the current epoch (a newcomer
-  nobody has shared keys with yet), so it can post at once.
+  nobody has shared keys with yet), so it can post at once;
+- when every member with an identity has an ML-KEM key and someone still
+  holds the current epoch in an envelope without one (the server says
+  `classic`), so what follows is under a secret only hybrid envelopes
+  carry. An epoch is only as safe as its weakest envelope.
 
 The server accepts `epoch = current + 1` only, with envelopes for exactly the
 members who have identities; a second app rotating at the same moment gets
@@ -253,9 +287,13 @@ sealed    = {"iv": nonce, "ct": AES-256-GCM(key, nonce, said as JSON, aad label)
 said      = {"webhook": {"id", "name"}, "content", "embeds"}
 for each member with an identity:
   there   = label ‖ "|<member id>|<member keys_version>"
-  kek     = HKDF(ECDH(eph.private, member.ecdh_public), info there, 32 bytes)
-  wrapped = {"eph": SPKI, "iv": nonce, "ct": AES-256-GCM(kek, nonce, key, aad there), "rv": keys_version}
+  kek     = HKDF(ECDH(eph.private, member.ecdh_public) ‖ kss, info there, 32 bytes)
+  wrapped = {"eph": SPKI, "iv": nonce, "ct": AES-256-GCM(kek, nonce, key, aad there), "rv": keys_version,
+             "kem": kct}
 ```
+
+`kct` and `kss` come from the member's ML-KEM key as in an envelope, and
+are empty, with no `"kem"`, for a member without one.
 
 `eph` is a fresh key pair for each member. The wrapped key is unsigned: the
 server is the only one vouching for a webhook's words, as it is the only one
@@ -293,7 +331,8 @@ label     = "flaq/call|<conversation id>|<call id>|<generation>|<recipient id>|<
 mediakey  = HKDF(callkey, info "flaq/media|<conversation id>|<call id>|<generation>", 32 bytes)
 ```
 
-`mediakey` is what LiveKit is given, as the shared key at index `generation
+The envelope is hybrid where the recipient has an ML-KEM key, as an
+epoch's is. `mediakey` is what LiveKit is given, as the shared key at index `generation
 mod 16`. The app that has been in the call longest makes the next generation
 whenever someone joins or leaves, as Discord's DAVE changes its key, so
 someone who left can't follow what comes after and a newcomer can't hear
@@ -330,6 +369,10 @@ later answer with what it remembered:
   shows a warning there and in the security code until the two people
   compare codes.
 
+An ML-KEM key is pinned the first time it is seen with a good signature.
+A pinned one stands in for one the server stops listing, and another key
+for the same identity version is the unexpected change above.
+
 An app keeps what it pinned beside the keys, and forgets it at sign-out
 like the rest. It also checks that the keys the server lists for the person
 themselves are the ones it holds: a signature made with the private signing
@@ -362,6 +405,15 @@ decimal: the code its apps always made.
 - **A weak password.** Whoever has the database can try to guess passwords
   against the backup; PBKDF2's cost slows that, a strong password stops it.
 - **Metadata**, listed in the table above.
+- **A quantum computer, for what was sealed before ML-KEM.** An epoch whose
+  secret only ever went out in envelopes without ML-KEM can be opened by
+  whoever kept a copy of the server's data and later has a quantum
+  computer. Conversations move to hybrid epochs once every member has an
+  ML-KEM key; the epochs before stay as they were.
+- **Forged signatures, at the time someone has a quantum computer.**
+  Signatures are still ECDSA on P-256. They prove who sent what today; a
+  quantum computer could later forge new ones, but can't use them to open
+  anything recorded ([POST-QUANTUM.md](POST-QUANTUM.md)).
 - **A server that changes the admin console.** The console's page is code
   the server sends, so a compromised server could capture an admin's password
   as it is typed there. It never holds anyone's keys or messages: those are

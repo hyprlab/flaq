@@ -154,7 +154,12 @@ pub async fn rekey(keyring: &Keyring, client: &Client, call: &Call) -> ApiResult
     let mut keys = Map::new();
     for s in &call.voice_states {
         let them = keyring.identity_of(s.user_id, s.keys_version).await?;
-        let to = Recipient { id: s.user_id, version: s.keys_version, public_key: &them.public_key };
+        let to = Recipient {
+            id: s.user_id,
+            version: s.keys_version,
+            public_key: &them.public_key,
+            kem_key: them.kem_key.as_deref(),
+        };
         let env = wrap(&secret, at(call, next), &to, &me)?;
         keys.insert(s.user_id.to_string(), serde_json::to_value(env).expect("envelopes serialize"));
     }

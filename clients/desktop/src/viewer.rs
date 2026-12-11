@@ -3,6 +3,7 @@
 //! away. A click on it shows it at full size, scrolled; Escape closes it.
 //! Each picture is downloaded and opened with its message's key
 //! (flaq_core::uploads::download); its preview shows until it arrives.
+//! The viewer fades in.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -18,6 +19,7 @@ use gpui_kit::{
 use crate::dialog::on_escape;
 use crate::io::io;
 use crate::message_files::Fetch;
+use crate::motion::{QUICK, fade_in};
 use crate::pictures::format_of;
 use crate::ui::icon;
 use crate::workspace::Workspace;
@@ -210,7 +212,7 @@ impl Workspace {
             }))
             .child(stage)
             .child(foot);
-        let layer = on_escape(layer, &self.menu_focus, escape);
+        let layer = fade_in(on_escape(layer, &self.menu_focus, escape), "viewer", QUICK);
         Some(deferred(anchored().position(point(px(0.), px(0.))).child(layer)).with_priority(2).into_any_element())
     }
 }

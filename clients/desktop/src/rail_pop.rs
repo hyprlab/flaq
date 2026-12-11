@@ -1,7 +1,7 @@
 //! What shows beside a place on the rail, as Discord's: its name in a
 //! bubble the moment the pointer is over it, and its menu on a right click
 //! in place of the bubble, both pointing at it with the one arrow, drawn
-//! from the same spot.
+//! from the same spot. Each fades in.
 
 use gpui_kit::prelude::*;
 use gpui_kit::{
@@ -10,6 +10,7 @@ use gpui_kit::{
 };
 
 use crate::app::FlaqApp;
+use crate::motion::{QUICK, fade_in};
 use crate::palette::{Palette, palette};
 use crate::zoom::px;
 
@@ -73,6 +74,11 @@ pub fn reach(inset: f32, face: f32) -> f32 {
 }
 
 impl FlaqApp {
+    /// Whether the pointer is over the place on the rail named `id`.
+    pub fn rail_lit(&self, id: &str) -> bool {
+        self.rail_hover.as_deref() == Some(id)
+    }
+
     /// `slot`, a place on the rail whose face ends `reach` from its left
     /// edge, with its name beside it while the pointer is over it, or
     /// `menu` while open.
@@ -92,15 +98,19 @@ impl FlaqApp {
         let edge = tip + ARROW_W - 1.;
         let menus = self.rail_menu.is_some() || self.folder_menu.is_some();
         let panel = match menu {
-            Some(menu) => Some(place(menu.occlude(), Anchor::TopLeft, edge, MIDDLE - MENU_ARROW, 2, true)),
+            Some(menu) => {
+                let menu = fade_in(menu.occlude(), SharedString::from(format!("{id}-menu")), QUICK);
+                Some(place(menu, Anchor::TopLeft, edge, MIDDLE - MENU_ARROW, 2, true))
+            }
             None if !menus && self.rail_hover.as_ref() == Some(&id) => {
-                Some(place(bubble(&p, name), Anchor::LeftCenter, edge, MIDDLE, 2, false))
+                let bubble = fade_in(bubble(&p, name), SharedString::from(format!("{id}-bubble")), QUICK);
+                Some(place(bubble, Anchor::LeftCenter, edge, MIDDLE, 2, false))
             }
             None => None,
         };
         let shown = panel.map(|panel| {
             div().absolute().top_0().left_0().child(panel).child(place(
-                arrow(&p),
+                fade_in(arrow(&p), SharedString::from(format!("{id}-arrow")), QUICK),
                 Anchor::LeftCenter,
                 tip,
                 MIDDLE,

@@ -25,8 +25,12 @@ fn main() {
     let (alice, bob) = (Identity::generate(), Identity::generate());
     let secret = new_secret();
     let keys = keys_for(&secret, CONV, EPOCH);
-    let to = Recipient { id: BOB, version: 1, public_key: &bob.public_key() };
-    let envelope = wrap(&secret, CONV, EPOCH, &to, &Wrapper { id: ALICE, version: 1, identity: &alice }).unwrap();
+    let (bob_ecdh, bob_kem) = (bob.public_key(), bob.kem_key());
+    let to = Recipient { id: BOB, version: 1, public_key: &bob_ecdh, kem_key: bob_kem.as_deref() };
+    let classic = Recipient { kem_key: None, ..to };
+    let by = Wrapper { id: ALICE, version: 1, identity: &alice };
+    let envelope = wrap(&secret, CONV, EPOCH, &to, &by).unwrap();
+    let classic_envelope = wrap(&secret, CONV, EPOCH, &classic, &by).unwrap();
     let me = Sender { id: ALICE, version: 1, identity: &alice };
     let cipher = seal(&json!({"text": TEXT, "kind": "text", "files": []}), &keys, CONV, EPOCH, &me);
     let file_key = new_secret();
@@ -45,17 +49,18 @@ fn main() {
     )
     .unwrap();
     let said = json!({"webhook": {"id": 4, "name": "CI"}, "content": TEXT, "embeds": []});
-    let hook = flaq_core::webhook::seal(&said, CONV, 9, &[(BOB, 1, &bpk)]).unwrap();
+    let member = flaq_core::webhook::Member { id: BOB, version: 1, public_key: &bpk, kem_key: bob_kem.as_deref() };
+    let hook = flaq_core::webhook::seal(&said, CONV, 9, &[member]).unwrap();
     let call = flaq_core::call_key::Generation { conv_id: CONV, call_id: 5, generation: 2 };
     let call_secret = new_secret();
-    let by = Wrapper { id: ALICE, version: 1, identity: &alice };
     let call_envelope = flaq_core::call_key::wrap(&call_secret, call, &to, &by).unwrap();
     let out = json!({
         "auth": auth,
         "alice": {"public_key": apk, "signing_key": ask},
-        "bob": {"public_key": bpk, "signing_key": bsk},
+        "bob": {"public_key": bpk, "signing_key": bsk, "kem_key": bob_kem, "kem_sig": bob.kem_sig()},
         "bob_backup": bob.backup(&backupk, BOB),
         "envelope": envelope,
+        "classic_envelope": classic_envelope,
         "cipher": cipher,
         "tokens": index_tokens(TEXT, &keys.search),
         "query": query_words("cafe resu").iter().map(|w| query_token(w, &keys.search)).collect::<Vec<_>>(),

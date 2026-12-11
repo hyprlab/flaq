@@ -1,7 +1,6 @@
 # Builds Flaq-<version>-<arch>.msi in clients/desktop/dist on Windows: the
-# app in release mode, WinSparkle for its updates, then the installer
-# (flaq.wxs) with WiX 5. -Arch aarch64 builds the ARM64 one, cross-compiled
-# on an x64 machine.
+# app in release mode, then the installer (flaq.wxs) with WiX 5. -Arch
+# aarch64 builds the ARM64 one, cross-compiled on an x64 machine.
 #
 #   powershell -ExecutionPolicy Bypass -File clients\desktop\packaging\windows\build-msi.ps1 [-Arch aarch64]
 #
@@ -19,10 +18,10 @@ $Wix = if ($env:WIX) { $env:WIX } else { "wix" }
 $Version = (Select-String -Path "$Repo\Cargo.toml" -Pattern '^version = "(.*)"' | Select-Object -First 1).Matches[0].Groups[1].Value
 # Windows Installer takes numbers only: 1.2.0-beta.3 installs as 1.2.0.
 $MsiVersion = ($Version -split "-")[0]
-# Rust's target, WinSparkle's folder and WiX's name for each processor.
-$Triple, $SparkleArch, $WixArch = @{
-    x86_64 = @("x86_64-pc-windows-msvc", "x64", "x64")
-    aarch64 = @("aarch64-pc-windows-msvc", "ARM64", "arm64")
+# Rust's target and WiX's name for each processor.
+$Triple, $WixArch = @{
+    x86_64 = @("x86_64-pc-windows-msvc", "x64")
+    aarch64 = @("aarch64-pc-windows-msvc", "arm64")
 }[$Arch]
 if ($Arch -eq "aarch64" -and -not (Get-Command clang -ErrorAction SilentlyContinue)) {
     # ring and aws-lc assemble their ARM64 code with clang: Visual Studio's
@@ -39,22 +38,11 @@ try {
     cargo build --release --locked -p flaq-desktop --target $Triple
     if ($LASTEXITCODE) { throw "cargo build failed" }
     $Target = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { "$Repo\target" }
-    # WinSparkle, which updates the app (updates.rs): this release, checked.
-    $Sparkle = "0.9.4"
-    $SparkleSha256 = "6037df37fc263bd1650a1c4949681a9d40ffe991d01f35892a406cb5d103c976"
-    $SparkleDir = "$Target\winsparkle-$Sparkle-$SparkleArch"
-    if (-not (Test-Path "$SparkleDir\WinSparkle.dll")) {
-        $Zip = "$Target\winsparkle-$Sparkle.zip"
-        Invoke-WebRequest "https://github.com/vslavik/winsparkle/releases/download/v$Sparkle/WinSparkle-$Sparkle.zip" -OutFile $Zip
-        if ((Get-FileHash $Zip -Algorithm SHA256).Hash -ne $SparkleSha256) { throw "WinSparkle's download doesn't match its checksum" }
-        Expand-Archive $Zip "$SparkleDir\zip" -Force
-        Copy-Item "$SparkleDir\zip\WinSparkle-$Sparkle\$SparkleArch\Release\WinSparkle.dll", "$SparkleDir\zip\WinSparkle-$Sparkle\COPYING" $SparkleDir
-    }
     New-Item -ItemType Directory -Force "$Desktop\dist" | Out-Null
     $Msi = "$Desktop\dist\Flaq-$Version-$Arch.msi"
     & $Wix build "$Here\flaq.wxs" -arch $WixArch -o $Msi `
         -d "Version=$Version" -d "MsiVersion=$MsiVersion" `
-        -d "Exe=$Target\$Triple\release\flaq.exe" -d "Icon=$Here\flaq.ico" -d "WinSparkle=$SparkleDir"
+        -d "Exe=$Target\$Triple\release\flaq.exe" -d "Icon=$Here\flaq.ico"
     if ($LASTEXITCODE) { throw "wix build failed" }
     Remove-Item "$Desktop\dist\Flaq-$Version-$Arch.wixpdb" -ErrorAction SilentlyContinue
     $Msi

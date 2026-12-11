@@ -47,6 +47,9 @@ pub fn forget(server: &str, user_id: i64) {
 pub struct Pins {
     /// user id -> identity version -> [ECDH SPKI, signing SPKI].
     people: BTreeMap<i64, BTreeMap<i64, [String; 2]>>,
+    /// user id -> identity version -> ML-KEM key, once seen signed: a
+    /// server that stops listing it can't have apps wrap without it.
+    kems: BTreeMap<i64, BTreeMap<i64, String>>,
     /// user id -> the security code compared and found the same.
     verified: BTreeMap<i64, String>,
     /// People whose keys changed in a way that isn't expected.
@@ -78,12 +81,13 @@ impl Pins {
         }
     }
 
-    /// Pins what is new and flags a seen version whose keys differ.
-    pub fn note(&mut self, user_id: i64, versions: &[KeyVersion]) -> Seen {
+    /// Pins what is new and flags a seen version whose keys differ. An ML-KEM
+    /// key pinned before stands in for one the server no longer lists.
+    pub fn note(&mut self, user_id: i64, versions: &mut [KeyVersion]) -> Seen {
+        let (mut seen, mut pinned) = self.note_kems(user_id, versions);
         let known = self.people.entry(user_id).or_default();
         let (first, newest) = (known.is_empty(), known.keys().next_back().copied().unwrap_or(0));
-        let mut seen = Seen::Same;
-        for v in versions {
+        for v in versions.iter() {
             let keys = [v.public_key.clone(), v.signing_key.clone()];
             match known.get(&v.version) {
                 Some(pinned) if *pinned != keys => seen = Seen::Swapped,
@@ -93,16 +97,40 @@ impl Pins {
                         seen = Seen::Renewed;
                     }
                     known.insert(v.version, keys);
+                    pinned = true;
                 }
             }
         }
         match seen {
-            Seen::Swapped => self.changed.insert(user_id),
-            Seen::Renewed => self.renewed.insert(user_id),
-            Seen::Same => return seen,
-        };
+            Seen::Swapped => _ = self.changed.insert(user_id),
+            Seen::Renewed => _ = self.renewed.insert(user_id),
+            Seen::Same if !pinned => return seen,
+            Seen::Same => {}
+        }
         self.save();
         seen
+    }
+
+    /// The ML-KEM half of `note`: whether a key differs from the one pinned,
+    /// and whether one was pinned now.
+    fn note_kems(&mut self, user_id: i64, versions: &mut [KeyVersion]) -> (Seen, bool) {
+        let known = self.kems.entry(user_id).or_default();
+        let (mut seen, mut pinned) = (Seen::Same, false);
+        for v in versions.iter_mut() {
+            match (&v.kem_key, known.get(&v.version)) {
+                (Some(key), Some(was)) if key != was => {
+                    seen = Seen::Swapped;
+                    v.kem_key = Some(was.clone());
+                }
+                (Some(key), None) => {
+                    known.insert(v.version, key.clone());
+                    pinned = true;
+                }
+                (None, Some(was)) => v.kem_key = Some(was.clone()),
+                _ => {}
+            }
+        }
+        (seen, pinned)
     }
 
     pub fn changed(&self, user_id: i64) -> bool {
@@ -130,6 +158,12 @@ impl Pins {
         let known = self.people.entry(user_id).or_default();
         for v in now {
             known.insert(v.version, [v.public_key.clone(), v.signing_key.clone()]);
+        }
+        let kems = self.kems.entry(user_id).or_default();
+        for v in now {
+            if let Some(key) = &v.kem_key {
+                kems.insert(v.version, key.clone());
+            }
         }
         self.verified.insert(user_id, code.to_owned());
         self.changed.remove(&user_id);
@@ -196,27 +230,51 @@ mod tests {
     use super::*;
 
     fn kv(version: i64, k: &str) -> KeyVersion {
-        KeyVersion { version, public_key: format!("ecdh-{k}"), signing_key: format!("sign-{k}") }
+        KeyVersion {
+            version,
+            public_key: format!("ecdh-{k}"),
+            signing_key: format!("sign-{k}"),
+            kem_key: None,
+            kem_sig: None,
+        }
+    }
+
+    fn with_kem(mut v: KeyVersion, kem: &str) -> KeyVersion {
+        v.kem_key = Some(kem.to_owned());
+        v
+    }
+
+    #[test]
+    fn a_kem_key_once_seen_stays_and_another_is_a_swap() {
+        let mut pins = Pins::default();
+        assert_eq!(pins.note(4, &mut [kv(1, "a")]), Seen::Same, "made before ML-KEM");
+        assert_eq!(pins.note(4, &mut [with_kem(kv(1, "a"), "k1")]), Seen::Same, "added to the same identity");
+        let mut dropped = [kv(1, "a")];
+        assert_eq!(pins.note(4, &mut dropped), Seen::Same);
+        assert_eq!(dropped[0].kem_key.as_deref(), Some("k1"), "the pinned key stands in for one not listed");
+        let mut other = [with_kem(kv(1, "a"), "k2")];
+        assert_eq!(pins.note(4, &mut other), Seen::Swapped);
+        assert_eq!(other[0].kem_key.as_deref(), Some("k1"), "wrapped for the pinned key, not the new one");
     }
 
     #[test]
     fn a_first_look_with_several_versions_is_not_a_reset() {
         let mut pins = Pins::default();
-        assert_eq!(pins.note(3, &[kv(1, "a"), kv(2, "b")]), Seen::Same);
+        assert_eq!(pins.note(3, &mut [kv(1, "a"), kv(2, "b")]), Seen::Same);
         assert!(!pins.renewed(3));
     }
 
     #[test]
     fn a_reset_is_expected_and_a_swap_is_not() {
         let mut pins = Pins::default();
-        assert_eq!(pins.note(7, &[kv(1, "a")]), Seen::Same, "the first look");
-        assert_eq!(pins.note(7, &[kv(1, "a"), kv(2, "b")]), Seen::Renewed, "a password reset");
+        assert_eq!(pins.note(7, &mut [kv(1, "a")]), Seen::Same, "the first look");
+        assert_eq!(pins.note(7, &mut [kv(1, "a"), kv(2, "b")]), Seen::Renewed, "a password reset");
         assert!(pins.renewed(7) && !pins.changed(7));
         pins.dismiss_renewed(7);
-        assert_eq!(pins.note(7, &[kv(1, "evil"), kv(2, "b")]), Seen::Swapped, "seen before, other keys");
+        assert_eq!(pins.note(7, &mut [kv(1, "evil"), kv(2, "b")]), Seen::Swapped, "seen before, other keys");
         assert!(pins.changed(7) && !pins.renewed(7));
         pins.mark_verified(7, "12345", &[kv(1, "evil"), kv(2, "b")]);
         assert!(!pins.changed(7) && pins.verified(7, "12345") && !pins.verified(7, "99999"));
-        assert_eq!(pins.note(7, &[kv(1, "evil"), kv(2, "b")]), Seen::Same);
+        assert_eq!(pins.note(7, &mut [kv(1, "evil"), kv(2, "b")]), Seen::Same);
     }
 }

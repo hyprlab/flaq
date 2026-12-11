@@ -28,6 +28,8 @@ def test_signing_up(app, stranger):
     assert data["identity"] == {
         "public_key": None,
         "signing_key": None,
+        "kem_key": None,
+        "kem_sig": None,
         "key_backup": None,
         "keys_version": 0,
     }

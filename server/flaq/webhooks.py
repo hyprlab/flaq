@@ -111,8 +111,9 @@ def _seal(msg: Message, said: dict) -> None:
     """The words sealed for the members who have an identity, the key
     wrapped for each; only the webhook's name stays readable."""
     versions = epochs.recipients(msg.conversation_id)
-    keys = dict(db.session.query(User.id, User.public_key).filter(User.id.in_(versions)).all())
-    members = {uid: (version, keys[uid]) for uid, version in versions.items()}
+    rows = db.session.query(User.id, User.public_key, User.kem_key).filter(User.id.in_(versions))
+    keys = {uid: (public_key, kem_key) for uid, public_key, kem_key in rows}
+    members = {uid: (version, *keys[uid]) for uid, version in versions.items()}
     sealed, wrapped = webhook_crypto.seal(said, msg.conversation_id, msg.id, members)
     msg.event = json.dumps({"webhook": said["webhook"], "sealed": sealed})
     db.session.add_all(

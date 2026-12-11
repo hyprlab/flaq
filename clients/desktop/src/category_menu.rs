@@ -59,7 +59,7 @@ pub fn menu(ws: &Workspace, id: i64, p: &Palette, cx: &mut Context<Workspace>) -
             this.mark_many_read(ids.clone(), cx);
         }))
     });
-    let open = matches!(ws.popover, Some(crate::popover::Popover::Category { more: true, .. }));
+    let open = matches!(ws.popover_shown(), Some(crate::popover::Popover::Category { more: true, .. }));
     let mute = (!channels.is_empty()).then(|| {
         item("cat-mute", "bell-off", tr!("Mute Category"), false)
             .child(div().ml_auto().child(crate::ui::icon("chevron-down", 15., p.muted)))

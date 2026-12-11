@@ -5,7 +5,8 @@ An epoch is made by an app, with an envelope for every member who has an
 identity. Members' apps then share epochs with whoever lacks them (a
 newcomer, someone whose identity was reset), so the whole history stays
 readable. The server only decides who may receive what, and tells apps when
-there is something to share.
+there is something to share, or when an epoch should give way to one that
+only hybrid envelopes carry.
 """
 
 import base64
@@ -16,12 +17,13 @@ from cryptography.hazmat.primitives.serialization import load_der_public_key
 from flask_login import current_user
 from sqlalchemy.orm import aliased
 
-from . import events
+from . import events, kem, passports
 from .i18n import _
 from .models import Conversation, ConversationKey, Membership, User, db
 from .validation import refuse
 
 ENVELOPE_FIELDS = {"eph": 200, "iv": 24, "ct": 80, "sig": 100}
+KEM_FIELD = 1460  # 1088 bytes of ML-KEM-768 ciphertext, in base64url
 MAX_SHARE = 500
 
 
@@ -42,6 +44,17 @@ def clean_public_key(raw) -> str:
     return raw
 
 
+def clean_kem(raw_key, raw_sig, signing_key: str) -> tuple[str, str]:
+    """An ML-KEM-768 public key and the identity's signature over it, or a
+    refusal: what the server hands out as someone's key must be theirs."""
+    try:
+        kem.load_public(raw_key)
+        passports.verify(signing_key, kem.signed(raw_key), raw_sig)
+    except (ValueError, TypeError, passports.Refused):
+        refuse(_("That key is not a public key."))
+    return raw_key, raw_sig
+
+
 def clean_envelope(raw, recipient_version: int) -> str:
     """An envelope's fields, checked for shape (the server can't check more),
     signed by the person sending it, and wrapped for the recipient's identity
@@ -55,14 +68,15 @@ def clean_envelope(raw, recipient_version: int) -> str:
         refuse(_("That key envelope could not be read."))
     if raw.get("rv") != recipient_version or isinstance(raw.get("rv"), bool):
         refuse(_("Someone's keys changed while this was being made. Try again."), 409)
+    fields = {**ENVELOPE_FIELDS, **({"kem": KEM_FIELD} if "kem" in raw else {})}
     try:
-        for field, longest in ENVELOPE_FIELDS.items():
+        for field, longest in fields.items():
             if len(raw[field]) > longest:
                 raise ValueError
             _b64(raw[field])
     except (KeyError, ValueError, TypeError):
         refuse(_("That key envelope could not be read."))
-    return json.dumps({k: raw[k] for k in (*ENVELOPE_FIELDS, "by", "kv", "rv")}, separators=(",", ":"))
+    return json.dumps({k: raw[k] for k in (*fields, "by", "kv", "rv")}, separators=(",", ":"))
 
 
 def recipients(conv_id: int) -> dict[int, int]:
@@ -85,16 +99,39 @@ def holds(user: User, conv_id: int, epoch: int) -> bool:
     )
 
 
+def classic(conv: Conversation) -> bool:
+    """Whether the current epoch should give way to a new one: some member
+    holds it in an envelope without ML-KEM, and every member it must reach
+    now has an ML-KEM key, so the next one can be hybrid all through."""
+    wanted = recipients(conv.id)
+    if conv.current_epoch == 0 or not wanted:
+        return False
+    old = ConversationKey.query.filter(
+        ConversationKey.conversation_id == conv.id,
+        ConversationKey.epoch == conv.current_epoch,
+        ConversationKey.user_id.in_(list(wanted)),
+        ConversationKey.hybrid.is_(False),
+    )
+    lacking = User.query.filter(User.id.in_(list(wanted)), User.kem_key.is_(None))
+    return old.first() is not None and lacking.first() is None
+
+
 def _store(conv_id: int, epoch: int, user_id: int, version: int, envelope: str) -> None:
+    hybrid = "kem" in json.loads(envelope)
     row = ConversationKey.query.filter_by(conversation_id=conv_id, epoch=epoch, user_id=user_id).first()
     if row is None:
         db.session.add(
             ConversationKey(
-                conversation_id=conv_id, epoch=epoch, user_id=user_id, keys_version=version, envelope=envelope
+                conversation_id=conv_id,
+                epoch=epoch,
+                user_id=user_id,
+                keys_version=version,
+                envelope=envelope,
+                hybrid=hybrid,
             )
         )
     else:  # an envelope for an identity since replaced
-        row.keys_version, row.envelope = version, envelope
+        row.keys_version, row.envelope, row.hybrid = version, envelope, hybrid
 
 
 def _announce(conv_id: int, epoch: int, envelopes: dict[int, str]) -> None:

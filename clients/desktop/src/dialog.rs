@@ -1,6 +1,8 @@
 //! The app's windows (dialogs, settings) as sheets: each fills the main area
 //! beside the rail, dimming nothing, under a bar with a back arrow, its
-//! title and the window controls. The arrow and Escape close it.
+//! title and the window controls. The arrow and Escape close it. A sheet
+//! fades in over what it covers, and its body (each section's, in
+//! settings) rises the last few pixels into place.
 
 use std::rc::Rc;
 
@@ -13,6 +15,7 @@ use serde_json::Value;
 
 use crate::chrome::{WindowBar, inner_radius};
 use crate::io::io;
+use crate::motion::{SMOOTH, arrive, fade_in};
 use crate::palette::palette;
 use crate::sidebar::{SIDEBAR_W, iconbtn};
 use crate::ui::clickable;
@@ -85,6 +88,7 @@ impl RenderOnce for Sheet {
         // Back out at the top left, as Discord's settings do.
         let back = clickable(iconbtn(&p, "sheet-back", "back", 22.), p.hover)
             .on_click(move |_, window, cx| button(window, cx));
+        let key = SharedString::from(format!("{id}-{title}"));
         let head = div().flex_1().min_w_0().truncate().text_size(px(17.)).font_weight(FontWeight::BOLD).child(title);
         let bar = |ends: (bool, bool)| WindowBar::new().ends(ends.0, ends.1).h(px(58.)).px(px(10.)).gap(px(8.));
         let underlined = |bar: WindowBar| div().flex_none().border_b_1().border_color(p.line).child(bar);
@@ -102,14 +106,13 @@ impl RenderOnce for Sheet {
             }
             None => (None, bar((true, true)).child(back).child(head)),
         };
-        let scroller = div()
-            .id("sheet-body")
-            .flex_1()
-            .min_h_0()
-            .overflow_y_scroll()
-            .px(px(28.))
-            .py(px(22.))
-            .child(body.max_w(px(720.)));
+        let scroller =
+            div().id("sheet-body").flex_1().min_h_0().overflow_y_scroll().px(px(28.)).py(px(22.)).child(arrive(
+                body.max_w(px(720.)),
+                key,
+                10.,
+                SMOOTH,
+            ));
         let pane = div().flex().flex_col().flex_1().min_w_0().child(underlined(top)).child(scroller);
         let sheet = div()
             .size_full()
@@ -120,7 +123,12 @@ impl RenderOnce for Sheet {
             .rounded_br(corner)
             .children(side)
             .child(pane);
-        div().id(id).occlude().absolute().inset_0().child(on_escape(sheet, &focus, move |window, cx| close(window, cx)))
+        let sheet = on_escape(sheet, &focus, move |window, cx| close(window, cx));
+        div().id(id).occlude().absolute().inset_0().child(fade_in(
+            sheet,
+            SharedString::from(format!("{id}-in")),
+            SMOOTH,
+        ))
     }
 }
 

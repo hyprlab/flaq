@@ -94,6 +94,12 @@ pub struct FlaqApp {
     pub tray: Option<crate::tray::Tray>,
     /// A folder's menu on the rail: which, and its name being typed.
     pub folder_menu: Option<(usize, Entity<gpui_kit::component::input::InputState>)>,
+    /// The password, asked for once to take the ML-KEM key (kem_prompt.rs).
+    pub kem_ask: Option<crate::kem_prompt::KemAsk>,
+    /// Not now, for as long as the app is open.
+    pub kem_put_off: bool,
+    /// Keys on servers too old to keep an ML-KEM key, not asked about.
+    pub kem_skip: Vec<crate::kem_prompt::Target>,
 }
 
 fn notice(p: &Palette, text: String) -> Div {
@@ -152,6 +158,9 @@ impl FlaqApp {
             folder_menu: None,
             capturing: None,
             tray: None,
+            kem_ask: None,
+            kem_put_off: false,
+            kem_skip: Vec::new(),
         };
         for saved in this.vault.sessions.clone() {
             this.accounts.push(Account { server: saved.server.clone(), state: State::Opening });
@@ -167,6 +176,7 @@ impl FlaqApp {
             this.refresh_home(window, cx);
         }
         this.keep_renewing(window, cx);
+        this.check_kem(window, cx);
         this.start_tray(window, cx);
         this.open_notified(window, cx);
         this
@@ -329,7 +339,7 @@ impl FlaqApp {
         }
     }
 
-    fn retry(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn retry(&mut self, ix: usize, window: &mut Window, cx: &mut Context<Self>) {
         let server = self.accounts[ix].server.clone();
         let saved = self.vault.sessions.iter().find(|s| s.server == server).cloned();
         match saved.map(|s| restore(&s)) {
@@ -445,7 +455,7 @@ impl Render for FlaqApp {
             .bg(p.bg)
             .rounded(corner)
             .capture_key_down(cx.listener(|this, ev: &gpui_kit::KeyDownEvent, _, cx| {
-                if this.capture_key(ev, cx) {
+                if this.capture_key(ev, cx) || this.update_prompt_key(ev, cx) || this.kem_prompt_key(ev, cx) {
                     cx.stop_propagation();
                 }
             }))
@@ -453,5 +463,7 @@ impl Render for FlaqApp {
             .child(self.rail(inner_radius(window), cx))
             .child(main)
             .children(self.render_rail_layer(window, cx))
+            .children(self.update_prompt(&p, corner, cx))
+            .children(self.kem_prompt(&p, corner, cx))
     }
 }

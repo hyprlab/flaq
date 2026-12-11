@@ -13,6 +13,7 @@ use gpui_kit::{Context, Div, FontWeight, Hsla, Image, ObjectFit, Pixels, SharedS
 
 use crate::app::FlaqApp;
 use crate::chrome::{drag_region, owns_press};
+use crate::motion::ease_to;
 use crate::palette::{Palette, palette};
 use crate::rail_folders::{DraggedServer, ServerPreview};
 use crate::rail_pop::reach;
@@ -93,19 +94,37 @@ pub struct Entry {
     pub mentions: i64,
 }
 
+/// What the rail marks of a place: shown on screen, unread, and under the
+/// pointer (or its menu open).
+#[derive(Clone, Copy, Default)]
+pub struct Marks {
+    pub on_screen: bool,
+    pub unread: bool,
+    pub hovered: bool,
+}
+
 /// The bar touching the rail's left edge: tall for the server on screen,
-/// a dot for one with unread messages, half height under the pointer.
-fn pill(p: &Palette, group: &SharedString, on_screen: bool, unread: bool) -> Div {
-    let height = if on_screen {
-        36.
-    } else if unread {
-        8.
-    } else {
-        0.
+/// half height under the pointer, a dot for one with unread messages. It
+/// eases from one to the next.
+fn pill(p: &Palette, group: &SharedString, marks: Marks) -> Div {
+    let height = match marks {
+        Marks { on_screen: true, .. } => 36.,
+        Marks { hovered: true, .. } => 20.,
+        Marks { unread: true, .. } => 8.,
+        _ => 0.,
     };
-    let bar = div().w(px(4.)).h(px(height)).rounded_r(px(4.)).bg(p.ink);
-    let bar = if on_screen { bar } else { bar.group_hover(group.clone(), |s| s.h(px(20.))) };
+    let ink = p.ink;
+    let bar = ease_to(div(), SharedString::from(format!("{group}-pill")), height, move |el, h| {
+        el.w(px(4.)).h(px(h.max(0.))).rounded_r(px(4.)).bg(ink)
+    });
     div().absolute().left_0().top_0().bottom_0().flex().items_center().child(bar)
+}
+
+/// A face's corners: round, easing to a rounded square while its place is
+/// open, under the pointer or its menu is.
+fn squircle(id: &SharedString, lit: bool, face: impl FnOnce(f32) -> Div + 'static) -> Div {
+    let radius = if lit { 14. } else { 22. };
+    div().child(ease_to(div(), SharedString::from(format!("{id}-face")), radius, move |el, r| el.child(face(r))))
 }
 
 fn badge(p: &Palette, n: i64) -> Div {
@@ -131,7 +150,7 @@ fn badge(p: &Palette, n: i64) -> Div {
 
 /// One place on the rail: the pill, and `inner`. Its name shows beside it
 /// through `rail_pop`.
-fn slot(p: &Palette, id: SharedString, on_screen: bool, unread: bool, inner: Div) -> Stateful<Div> {
+fn slot(p: &Palette, id: SharedString, marks: Marks, inner: Div) -> Stateful<Div> {
     owns_press(div().id(id.clone()))
         .group(id.clone())
         .relative()
@@ -142,23 +161,16 @@ fn slot(p: &Palette, id: SharedString, on_screen: bool, unread: bool, inner: Div
         .justify_center()
         .items_center()
         .cursor_pointer()
-        .child(pill(p, &id, on_screen, unread))
+        .child(pill(p, &id, marks))
         .child(inner)
 }
 
 /// A round button on the rail, squarer under the pointer or while its
 /// place is open: `glyph`, an icon and its color, on `bg`.
-pub fn button_slot(p: &Palette, id: &'static str, on: bool, bg: Hsla, glyph: (&str, Hsla)) -> Stateful<Div> {
-    let face = div()
-        .size(px(FACE))
-        .rounded(px(if on { 14. } else { 22. }))
-        .group_hover(id, |s| s.rounded(px(14.)))
-        .bg(bg)
-        .flex()
-        .items_center()
-        .justify_center()
-        .child(icon(glyph.0, 22., glyph.1));
-    slot(p, id.into(), on, false, face)
+pub fn button_slot(p: &Palette, id: &'static str, marks: Marks, bg: Hsla, glyph: (&str, Hsla)) -> Stateful<Div> {
+    let face = div().size(px(FACE)).bg(bg).flex().items_center().justify_center().child(icon(glyph.0, 22., glyph.1));
+    let face = squircle(&id.into(), marks.on_screen || marks.hovered, move |r| face.rounded(px(r)));
+    slot(p, id.into(), marks, face)
 }
 
 impl FlaqApp {
@@ -172,13 +184,14 @@ impl FlaqApp {
         } else {
             format!("{} · {host}", e.label)
         };
-        let radius = if on_screen { 14. } else { 22. };
-        let shown = face(&e.label, &e.server, e.icon, FACE, radius).group_hover(id.clone(), |s| s.rounded(px(14.)));
+        let marks = Marks { on_screen, unread: e.unread, hovered: self.rail_lit(&id) || self.rail_menu == Some(ix) };
+        let (label, server, picture) = (e.label.clone(), e.server.clone(), e.icon.clone());
+        let shown = squircle(&id, on_screen || marks.hovered, move |r| face(&label, &server, picture, FACE, r));
         let inner = div().relative().child(shown).when(e.mentions > 0, |d| d.child(badge(p, e.mentions)));
         let dragged = DraggedServer { server: e.server.clone(), entry_label: e.label.clone() };
         let target = e.server.clone();
         let wash = p.wash;
-        let place = slot(p, id.clone(), on_screen, e.unread, inner)
+        let place = slot(p, id.clone(), marks, inner)
             .on_click(cx.listener(move |this, _, window, cx| this.open_server(ix, window, cx)))
             .on_drag(dragged, |d, _, _, cx| cx.new(|_| ServerPreview(d.entry_label.clone())))
             .drag_over::<DraggedServer>(move |s, _, _, _| s.bg(wash))
@@ -206,11 +219,11 @@ impl FlaqApp {
         let first = members.first().map(|(_, e)| e.server.clone()).unwrap_or_default();
         let (head, wash) =
             (if folder.open { self.folder_head(p, folder) } else { self.folder_face(p, folder, entries) }, p.wash);
+        let marks = Marks { on_screen: false, unread: unread && !folder.open, hovered: self.rail_lit(&id) };
         let head = slot(
             p,
             id.clone(),
-            false,
-            unread && !folder.open,
+            marks,
             div().relative().child(head).when(!folder.open && mentions > 0, |d| d.child(badge(p, mentions))),
         )
         .on_click(cx.listener(move |this, _, _, cx| this.toggle_folder(f, cx)))
@@ -247,7 +260,8 @@ impl FlaqApp {
     fn home_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         // With no server, the welcome or the home account is what shows.
         let on = (self.home_open || self.accounts.is_empty()) && self.place_shown();
-        let place = slot(p, "home".into(), on, false, div().child(mark(40.)))
+        let marks = Marks { on_screen: on, hovered: self.rail_lit("home"), ..Marks::default() };
+        let place = slot(p, "home".into(), marks, div().child(mark(40.)))
             .on_click(cx.listener(|this, _, _, cx| this.toggle_home(cx)));
         self.rail_pop(place, "home".into(), tr!("Home"), reach(0., MARK_DRAWN), None, cx)
     }
@@ -255,7 +269,8 @@ impl FlaqApp {
     fn add_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         let on = self.adding.is_some();
         let glyph = ("plus", if on { p.accent_ink } else { p.accent });
-        let place = button_slot(p, "server-add", on, if on { p.accent_fill } else { p.hover }, glyph)
+        let marks = Marks { on_screen: on, hovered: self.rail_lit("server-add"), ..Marks::default() };
+        let place = button_slot(p, "server-add", marks, if on { p.accent_fill } else { p.hover }, glyph)
             .on_click(cx.listener(|this, _, window, cx| this.start_adding(window, cx)));
         self.rail_pop(place, "server-add".into(), tr!("Add a server"), reach(0., FACE), None, cx)
     }
@@ -264,8 +279,9 @@ impl FlaqApp {
     fn settings_slot(&self, p: &Palette, cx: &mut Context<Self>) -> Stateful<Div> {
         let on = self.app_settings.is_some();
         let glyph = ("settings", if on { p.ink } else { p.muted });
+        let marks = Marks { on_screen: on, hovered: self.rail_lit("app-settings"), ..Marks::default() };
         let place =
-            button_slot(p, "app-settings", on, if on { p.selected } else { p.hover }, glyph).on_click(cx.listener(
+            button_slot(p, "app-settings", marks, if on { p.selected } else { p.hover }, glyph).on_click(cx.listener(
                 |this, _, window, cx| this.open_app_settings(crate::app_settings::AppSection::Appearance, window, cx),
             ));
         self.rail_pop(place, "app-settings".into(), tr!("App settings"), reach(0., FACE), None, cx)

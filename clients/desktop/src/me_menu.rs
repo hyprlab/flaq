@@ -12,6 +12,7 @@ use serde_json::{Value, json};
 
 use crate::dialog::on_escape;
 use crate::io::io;
+use crate::motion::{QUICK, arrive};
 use crate::palette::{Palette, palette};
 use crate::presence::{Shown, corner, mark};
 use crate::sidebar::{ACCOUNT_H, EDGE, SIDEBAR_W};
@@ -259,7 +260,7 @@ impl Workspace {
             .inset_0()
             .occlude()
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.close_me_menu(cx)))
-            .child(popover);
+            .child(arrive(popover, "me-menu", 6., QUICK));
         let this = cx.entity().downgrade();
         let close = move |_: &mut Window, cx: &mut App| {
             let _ = this.update(cx, |this, cx| this.close_me_menu(cx));

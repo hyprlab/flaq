@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-07 18:49+0000\n"
+"POT-Creation-Date: 2026-12-11 19:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,24 +16,25 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: clients/desktop/src/app.rs:193
+#: clients/desktop/src/app.rs:203
 #, python-brace-format
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:315
+#: clients/desktop/src/app.rs:325
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:400
+#: clients/desktop/src/app.rs:410
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:403 clients/desktop/src/update_ui.rs:103
+#: clients/desktop/src/app.rs:413 clients/desktop/src/update_prompt.rs:114
+#: clients/desktop/src/update_ui.rs:117
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:406
+#: clients/desktop/src/app.rs:416
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
@@ -70,139 +71,139 @@ msgstr ""
 msgid "Add a Connect"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:75
+#: clients/desktop/src/app_prefs.rs:77
 msgid "Desktop notifications"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:76
+#: clients/desktop/src/app_prefs.rs:78
 msgid "New messages that call for you, as each server's settings say. Do not disturb stops them too."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:88
+#: clients/desktop/src/app_prefs.rs:90
 msgid "Sounds"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:89
+#: clients/desktop/src/app_prefs.rs:91
 msgid "A sound with each notification, and a different one when you are mentioned."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:103
+#: clients/desktop/src/app_prefs.rs:105
 msgid "Reduce motion"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:103
+#: clients/desktop/src/app_prefs.rs:105
 msgid "GIFs and animated pictures stay still until opened."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:112
+#: clients/desktop/src/app_prefs.rs:114
 msgid "Show role colors in names"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:113
+#: clients/desktop/src/app_prefs.rs:115
 msgid "Names take the color of their highest role."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:147
+#: clients/desktop/src/app_prefs.rs:149
 msgid "Zoom"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:149
+#: clients/desktop/src/app_prefs.rs:151
 msgid "Everything in the window, larger or smaller."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:150
+#: clients/desktop/src/app_prefs.rs:152
 msgid "Chat text size"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:152
+#: clients/desktop/src/app_prefs.rs:154
 msgid "Messages' text alone."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:160
+#: clients/desktop/src/app_prefs.rs:162
 msgid "Compact messages"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:161
+#: clients/desktop/src/app_prefs.rs:163
 msgid "More messages on screen: no pictures beside them, and each line starts with its time."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:171
+#: clients/desktop/src/app_prefs.rs:173
 msgid "The computer's language"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:199
+#: clients/desktop/src/app_prefs.rs:201
 msgid "English is the only language so far. docs/TRANSLATING.md says how to add one."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:209
+#: clients/desktop/src/app_prefs.rs:211
 msgid "Open Flaq when you sign in to this computer"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:209
+#: clients/desktop/src/app_prefs.rs:211
 msgid "Flaq starts with your desktop session, signed in as you left it."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:216
+#: clients/desktop/src/app_prefs.rs:218
 msgid "Minimize instead of closing"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:216
+#: clients/desktop/src/app_prefs.rs:218
 msgid ""
 "The window's close button minimizes Flaq, so notifications keep coming. Quit from the system's "
 "own menu."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:229
+#: clients/desktop/src/app_prefs.rs:231
 msgid "Streamer mode"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:230
+#: clients/desktop/src/app_prefs.rs:232
 msgid "Hides email addresses, server addresses and invite links while you share your screen."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:243
+#: clients/desktop/src/app_prefs.rs:245
 msgid "Developer mode"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:244
+#: clients/desktop/src/app_prefs.rs:246
 msgid "Copy ID in the menus of messages, conversations and people, for bots and the API."
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:301
+#: clients/desktop/src/app_prefs.rs:303
 msgid "Press the new key…"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:305 clients/desktop/src/message_dialogs.rs:129
+#: clients/desktop/src/app_prefs.rs:307 clients/desktop/src/message_dialogs.rs:129
 #: clients/desktop/src/message_dialogs.rs:199 clients/desktop/src/settings_modal.rs:48
 #: clients/desktop/src/sign_in_view.rs:261 clients/desktop/src/status_dialog.rs:197
 msgid "Cancel"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:305
+#: clients/desktop/src/app_prefs.rs:307
 msgid "Change"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:311
+#: clients/desktop/src/app_prefs.rs:313
 msgid "Reset"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:324
+#: clients/desktop/src/app_prefs.rs:326
 msgid "Mark the conversation read, or close what is open"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:325
+#: clients/desktop/src/app_prefs.rs:327
 msgid "Edit your last message, in an empty composer"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:326
+#: clients/desktop/src/app_prefs.rs:328
 msgid "Send, or start a new line"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:331 clients/desktop/src/switcher.rs:224
+#: clients/desktop/src/app_prefs.rs:333 clients/desktop/src/switcher.rs:224
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: clients/desktop/src/app_prefs.rs:336
+#: clients/desktop/src/app_prefs.rs:338
 msgid "Change presses the new key, with Ctrl or Alt. These keys are the same on Linux and Windows."
 msgstr ""
 
@@ -309,12 +310,12 @@ msgstr ""
 msgid "The Flaq servers this app is signed in to, in the rail's order."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:193 clients/desktop/src/servers.rs:260
+#: clients/desktop/src/app_settings.rs:193 clients/desktop/src/servers.rs:275
 msgid "Add a server"
 msgstr ""
 
 #: clients/desktop/src/app_settings.rs:209 clients/desktop/src/home_view.rs:56
-#: clients/desktop/src/me_menu.rs:224 clients/desktop/src/settings_view.rs:40
+#: clients/desktop/src/me_menu.rs:225 clients/desktop/src/settings_view.rs:40
 msgid "Account settings"
 msgstr ""
 
@@ -339,7 +340,7 @@ msgstr ""
 msgid "Free software under the GNU AGPL-3.0. Built by Hyprlab."
 msgstr ""
 
-#: clients/desktop/src/app_settings.rs:254 clients/desktop/src/servers.rs:271
+#: clients/desktop/src/app_settings.rs:254 clients/desktop/src/servers.rs:287
 msgid "App settings"
 msgstr ""
 
@@ -372,10 +373,10 @@ msgstr ""
 #: clients/desktop/src/forward_ui.rs:125 clients/desktop/src/friends_ui.rs:189
 #: clients/desktop/src/home_page.rs:93 clients/desktop/src/inbox.rs:89 clients/desktop/src/inbox.rs:117
 #: clients/desktop/src/inbox.rs:122 clients/desktop/src/lists_view.rs:82
-#: clients/desktop/src/lists_view.rs:94 clients/desktop/src/member_list.rs:106
-#: clients/desktop/src/messages.rs:102 clients/desktop/src/messages.rs:245
+#: clients/desktop/src/lists_view.rs:94 clients/desktop/src/member_list.rs:115
+#: clients/desktop/src/messages.rs:106 clients/desktop/src/messages.rs:249
 #: clients/desktop/src/moderation_ui.rs:115 clients/desktop/src/moderation_ui.rs:142
-#: clients/desktop/src/notifications.rs:74 clients/desktop/src/popover.rs:301
+#: clients/desktop/src/notifications.rs:74 clients/desktop/src/popover.rs:352
 #: clients/desktop/src/profile.rs:216 clients/desktop/src/settings_moderation.rs:66
 msgid "Someone"
 msgstr ""
@@ -546,7 +547,7 @@ msgid "There is nowhere to keep the picture."
 msgstr ""
 
 #: clients/desktop/src/categories.rs:148 clients/desktop/src/settings_admin.rs:156
-#: clients/desktop/src/views.rs:38
+#: clients/desktop/src/views.rs:39
 msgid "Channels"
 msgstr ""
 
@@ -589,14 +590,14 @@ msgstr ""
 
 #: clients/desktop/src/category_menu.rs:150 clients/desktop/src/category_menu.rs:152
 #: clients/desktop/src/category_menu.rs:153 clients/desktop/src/category_menu.rs:154
-#: clients/desktop/src/message_dialogs.rs:131 clients/desktop/src/msgbar.rs:60
+#: clients/desktop/src/message_dialogs.rs:131 clients/desktop/src/msgbar.rs:61
 #: clients/desktop/src/settings_admin.rs:194 clients/desktop/src/settings_admin.rs:205
 #: clients/desktop/src/settings_admin.rs:278 clients/desktop/src/settings_admin_people.rs:221
 #: clients/desktop/src/settings_community.rs:357 clients/desktop/src/status_dialog.rs:175
 msgid "Save"
 msgstr ""
 
-#: clients/desktop/src/category_menu.rs:151 clients/desktop/src/popover.rs:207
+#: clients/desktop/src/category_menu.rs:151 clients/desktop/src/popover.rs:258
 msgid "Create Thread"
 msgstr ""
 
@@ -670,7 +671,7 @@ msgstr ""
 msgid "Only its owner or an admin can rename it."
 msgstr ""
 
-#: clients/desktop/src/channel_settings.rs:175 clients/desktop/src/thread.rs:141
+#: clients/desktop/src/channel_settings.rs:175 clients/desktop/src/thread.rs:144
 msgid "Archive"
 msgstr ""
 
@@ -1028,7 +1029,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: clients/desktop/src/forward_ui.rs:46 clients/desktop/src/keybinds.rs:19
-#: clients/desktop/src/views.rs:49 clients/desktop/src/views.rs:219
+#: clients/desktop/src/views.rs:50 clients/desktop/src/views.rs:220
 msgid "Search"
 msgstr ""
 
@@ -1048,8 +1049,8 @@ msgstr ""
 msgid "Choose up to five."
 msgstr ""
 
-#: clients/desktop/src/forward_ui.rs:119 clients/desktop/src/msgbar.rs:62
-#: clients/desktop/src/popover.rs:200
+#: clients/desktop/src/forward_ui.rs:119 clients/desktop/src/msgbar.rs:63
+#: clients/desktop/src/popover.rs:251
 msgid "Forward"
 msgstr ""
 
@@ -1078,7 +1079,7 @@ msgstr ""
 msgid "Block"
 msgstr ""
 
-#: clients/desktop/src/friends_ui.rs:182 clients/desktop/src/views.rs:39
+#: clients/desktop/src/friends_ui.rs:182 clients/desktop/src/views.rs:40
 msgid "Friends"
 msgstr ""
 
@@ -1098,8 +1099,8 @@ msgstr ""
 msgid "Remove Friend"
 msgstr ""
 
-#: clients/desktop/src/friends_ui.rs:290 clients/desktop/src/me_menu.rs:128
-#: clients/desktop/src/member_list.rs:98 clients/desktop/src/presence.rs:34
+#: clients/desktop/src/friends_ui.rs:290 clients/desktop/src/me_menu.rs:129
+#: clients/desktop/src/member_list.rs:107 clients/desktop/src/presence.rs:34
 msgid "Online"
 msgstr ""
 
@@ -1169,14 +1170,14 @@ msgstr ""
 
 #: clients/desktop/src/gif_picker.rs:122 clients/desktop/src/inbox.rs:102
 #: clients/desktop/src/lists_view.rs:161 clients/desktop/src/members.rs:301
-#: clients/desktop/src/popover.rs:262 clients/desktop/src/settings_admin.rs:189
+#: clients/desktop/src/popover.rs:313 clients/desktop/src/settings_admin.rs:189
 #: clients/desktop/src/settings_admin.rs:265 clients/desktop/src/settings_admin_people.rs:37
 #: clients/desktop/src/settings_admin_people.rs:206 clients/desktop/src/settings_community.rs:122
 #: clients/desktop/src/settings_community.rs:176 clients/desktop/src/settings_community.rs:300
 #: clients/desktop/src/settings_emoji.rs:118 clients/desktop/src/settings_moderation.rs:234
 #: clients/desktop/src/settings_moderation.rs:269 clients/desktop/src/settings_pictures.rs:207
 #: clients/desktop/src/settings_soundboard.rs:126 clients/desktop/src/settings_view.rs:280
-#: clients/desktop/src/threads_ui.rs:141 clients/desktop/src/views.rs:161
+#: clients/desktop/src/threads_ui.rs:141 clients/desktop/src/views.rs:162
 msgid "Loading…"
 msgstr ""
 
@@ -1353,7 +1354,7 @@ msgid ""
 "works for an hour."
 msgstr ""
 
-#: clients/desktop/src/home_view.rs:128 clients/desktop/src/views.rs:126
+#: clients/desktop/src/home_view.rs:128 clients/desktop/src/views.rs:127
 msgid "Join"
 msgstr ""
 
@@ -1427,7 +1428,7 @@ msgstr ""
 msgid "Mark All Read"
 msgstr ""
 
-#: clients/desktop/src/inbox.rs:205 clients/desktop/src/pane.rs:118
+#: clients/desktop/src/inbox.rs:205 clients/desktop/src/pane.rs:119
 msgid "Inbox"
 msgstr ""
 
@@ -1437,6 +1438,34 @@ msgstr ""
 
 #: clients/desktop/src/inbox.rs:208
 msgid "Unreads"
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:118 clients/desktop/src/sign_in.rs:304
+msgid "Enter your password."
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:164
+msgid ""
+"Flaq now also protects your messages against computers of the future that could break today's "
+"encryption. Enter your password once to turn this on here."
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:172 clients/desktop/src/settings_accounts.rs:88
+#: clients/desktop/src/settings_admin.rs:266 clients/desktop/src/sign_in_view.rs:126
+#: clients/desktop/src/sign_in_view.rs:129
+msgid "Password"
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:174
+msgid "Not now"
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:180
+msgid "Turn on"
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:183
+msgid "Stronger encryption"
 msgstr ""
 
 #: clients/desktop/src/keybinds.rs:12
@@ -1480,7 +1509,7 @@ msgid "Toggle Deafen"
 msgstr ""
 
 #: clients/desktop/src/keybinds.rs:23 clients/desktop/src/ptt_global.rs:272
-#: clients/desktop/src/voice_settings.rs:272
+#: clients/desktop/src/voice_settings.rs:295
 msgid "Push to Talk"
 msgstr ""
 
@@ -1502,7 +1531,7 @@ msgstr ""
 msgid "Messages you save show here."
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:37
+#: clients/desktop/src/lists_view.rs:79 clients/desktop/src/views.rs:38
 msgid "Saved"
 msgstr ""
 
@@ -1515,7 +1544,7 @@ msgstr ""
 msgid "{name} reacted"
 msgstr ""
 
-#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:126
+#: clients/desktop/src/lists_view.rs:85 clients/desktop/src/thread.rs:129
 #: clients/desktop/src/threads_ui.rs:168 clients/desktop/src/threads_ui.rs:209
 msgid "Thread"
 msgstr ""
@@ -1531,81 +1560,81 @@ msgstr[1] ""
 msgid "Nothing matches."
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:75 clients/desktop/src/me_menu.rs:131
+#: clients/desktop/src/me_menu.rs:76 clients/desktop/src/me_menu.rs:132
 msgid "Invisible"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:106
+#: clients/desktop/src/me_menu.rs:107
 msgid "Set a status…"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:129 clients/desktop/src/presence.rs:35
+#: clients/desktop/src/me_menu.rs:130 clients/desktop/src/presence.rs:35
 msgid "Idle"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:130 clients/desktop/src/presence.rs:36
+#: clients/desktop/src/me_menu.rs:131 clients/desktop/src/presence.rs:36
 msgid "Do Not Disturb"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:130
+#: clients/desktop/src/me_menu.rs:131
 msgid "You won't get notifications."
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:131
+#: clients/desktop/src/me_menu.rs:132
 msgid "You'll show as offline."
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:163 clients/desktop/src/status_dialog.rs:25
+#: clients/desktop/src/me_menu.rs:164 clients/desktop/src/status_dialog.rs:25
 #: clients/desktop/src/status_dialog.rs:34
 msgid "30 minutes"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:164 clients/desktop/src/polls_ui.rs:30
+#: clients/desktop/src/me_menu.rs:165 clients/desktop/src/polls_ui.rs:30
 #: clients/desktop/src/settings_community.rs:51 clients/desktop/src/status_dialog.rs:24
 #: clients/desktop/src/status_dialog.rs:35
 msgid "1 hour"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:165
+#: clients/desktop/src/me_menu.rs:166
 msgid "2 hours"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:166
+#: clients/desktop/src/me_menu.rs:167
 #, python-brace-format
 msgid "Until tomorrow, {time}"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:169
+#: clients/desktop/src/me_menu.rs:170
 msgid "Resume notifications"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:195
+#: clients/desktop/src/me_menu.rs:196
 #, python-brace-format
 msgid "Paused until {time}"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:196
+#: clients/desktop/src/me_menu.rs:197
 msgid "Pause notifications"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:212
+#: clients/desktop/src/me_menu.rs:213
 msgid "Clear status"
 msgstr ""
 
-#: clients/desktop/src/me_menu.rs:230 clients/desktop/src/settings_view.rs:42
+#: clients/desktop/src/me_menu.rs:231 clients/desktop/src/settings_view.rs:42
 msgid "Server settings"
 msgstr ""
 
-#: clients/desktop/src/member_list.rs:99 clients/desktop/src/presence.rs:37
+#: clients/desktop/src/member_list.rs:108 clients/desktop/src/presence.rs:37
 msgid "Offline"
 msgstr ""
 
-#: clients/desktop/src/member_list.rs:159 clients/desktop/src/messages.rs:249
+#: clients/desktop/src/member_list.rs:168 clients/desktop/src/messages.rs:253
 #: clients/desktop/src/profile.rs:248
 msgid "BOT"
 msgstr ""
 
-#: clients/desktop/src/member_list.rs:188
+#: clients/desktop/src/member_list.rs:200
 msgid "Manage members"
 msgstr ""
 
@@ -1639,8 +1668,8 @@ msgstr ""
 msgid "Admin"
 msgstr ""
 
-#: clients/desktop/src/members.rs:271 clients/desktop/src/views.rs:174
-#: clients/desktop/src/workspace.rs:448
+#: clients/desktop/src/members.rs:271 clients/desktop/src/views.rs:175
+#: clients/desktop/src/workspace.rs:457
 #, python-brace-format
 msgid "{name} (you)"
 msgstr ""
@@ -1666,7 +1695,7 @@ msgstr ""
 msgid "Deleting…"
 msgstr ""
 
-#: clients/desktop/src/message_dialogs.rs:200 clients/desktop/src/msgbar.rs:58
+#: clients/desktop/src/message_dialogs.rs:200 clients/desktop/src/msgbar.rs:59
 #: clients/desktop/src/settings_community.rs:218 clients/desktop/src/settings_community.rs:223
 #: clients/desktop/src/settings_emoji.rs:107 clients/desktop/src/settings_integrations.rs:204
 #: clients/desktop/src/settings_integrations.rs:209 clients/desktop/src/settings_pictures.rs:195
@@ -1682,7 +1711,7 @@ msgstr ""
 msgid "Delete message"
 msgstr ""
 
-#: clients/desktop/src/message_files.rs:94 clients/desktop/src/viewer.rs:81
+#: clients/desktop/src/message_files.rs:94 clients/desktop/src/viewer.rs:83
 #, python-brace-format
 msgid "Could not open the file: {error}"
 msgstr ""
@@ -1705,39 +1734,39 @@ msgstr ""
 msgid "Save {name} to Downloads"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:93
+#: clients/desktop/src/messages.rs:97
 msgid "This message will appear when another member's app is online to share its key."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:95
+#: clients/desktop/src/messages.rs:99
 msgid "This message could not be verified, so it is not shown."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:96
+#: clients/desktop/src/messages.rs:100
 msgid "This message was deleted."
 msgstr ""
 
-#: clients/desktop/src/messages.rs:176
+#: clients/desktop/src/messages.rs:180
 msgid "Show message"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:191
+#: clients/desktop/src/messages.rs:195
 msgid "Blocked message"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:197
+#: clients/desktop/src/messages.rs:201
 msgid "Blocked by AutoMod"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:250
+#: clients/desktop/src/messages.rs:254
 msgid "APP"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:260
+#: clients/desktop/src/messages.rs:264
 msgid "(edited)"
 msgstr ""
 
-#: clients/desktop/src/messages.rs:321
+#: clients/desktop/src/messages.rs:334
 #, python-brace-format
 msgid "{n} reply"
 msgid_plural "{n} replies"
@@ -1842,31 +1871,31 @@ msgstr ""
 msgid "Reason"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:54 clients/desktop/src/popover.rs:197
+#: clients/desktop/src/msgbar.rs:55 clients/desktop/src/popover.rs:248
 msgid "Reply"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:55
+#: clients/desktop/src/msgbar.rs:56
 msgid "Reply in thread"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:56 clients/desktop/src/reactions.rs:113
+#: clients/desktop/src/msgbar.rs:57 clients/desktop/src/reactions.rs:113
 msgid "Add a reaction"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:57
+#: clients/desktop/src/msgbar.rs:58
 msgid "Edit"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:59
+#: clients/desktop/src/msgbar.rs:60
 msgid "Pin"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:61
+#: clients/desktop/src/msgbar.rs:62
 msgid "Mark unread"
 msgstr ""
 
-#: clients/desktop/src/msgbar.rs:63
+#: clients/desktop/src/msgbar.rs:64
 msgid "More"
 msgstr ""
 
@@ -1956,7 +1985,7 @@ msgstr ""
 msgid "Purpose"
 msgstr ""
 
-#: clients/desktop/src/new_channel.rs:175 clients/desktop/src/views.rs:228
+#: clients/desktop/src/new_channel.rs:175 clients/desktop/src/views.rs:229
 msgid "New channel"
 msgstr ""
 
@@ -1972,7 +2001,7 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-#: clients/desktop/src/new_dm.rs:118 clients/desktop/src/views.rs:211
+#: clients/desktop/src/new_dm.rs:118 clients/desktop/src/views.rs:212
 msgid "No one matches."
 msgstr ""
 
@@ -2033,32 +2062,32 @@ msgstr ""
 msgid "Nothing"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:38
+#: clients/desktop/src/pane.rs:39
 msgid "Hide Member List"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:38
+#: clients/desktop/src/pane.rs:39
 msgid "Show Member List"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:53 clients/desktop/src/security_dialog.rs:171
+#: clients/desktop/src/pane.rs:54 clients/desktop/src/security_dialog.rs:171
 msgid "Security code"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:100 clients/desktop/src/threads_ui.rs:135
-#: clients/desktop/src/views.rs:35
+#: clients/desktop/src/pane.rs:101 clients/desktop/src/threads_ui.rs:135
+#: clients/desktop/src/views.rs:36
 msgid "Threads"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:109 clients/desktop/src/popover.rs:259
+#: clients/desktop/src/pane.rs:110 clients/desktop/src/popover.rs:310
 msgid "Pinned Messages"
 msgstr ""
 
-#: clients/desktop/src/pane.rs:289
+#: clients/desktop/src/pane.rs:309
 msgid "Only some people post here. Reply to a post in its thread."
 msgstr ""
 
-#: clients/desktop/src/pane.rs:291
+#: clients/desktop/src/pane.rs:311
 msgid "You don't have permission to post in this channel."
 msgstr ""
 
@@ -2162,63 +2191,63 @@ msgstr ""
 msgid "Choose one answer"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:175
+#: clients/desktop/src/popover.rs:226
 msgid "Copy Message ID"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:194
+#: clients/desktop/src/popover.rs:245
 msgid "Add Reaction"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:203
+#: clients/desktop/src/popover.rs:254
 msgid "Edit Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:215
+#: clients/desktop/src/popover.rs:266
 msgid "Reply in Thread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:230
+#: clients/desktop/src/popover.rs:281
 msgid "Copy Text"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:235
+#: clients/desktop/src/popover.rs:286
 msgid "Mark Unread"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:236
+#: clients/desktop/src/popover.rs:287
 msgid "Copy Message Link"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:245
+#: clients/desktop/src/popover.rs:296
 msgid "Delete Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:263
+#: clients/desktop/src/popover.rs:314
 msgid "Nothing is pinned here yet. Pin a message from its menu to keep it here."
 msgstr ""
 
-#: clients/desktop/src/popover.rs:328
+#: clients/desktop/src/popover.rs:379
 msgid "Jump"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:339
+#: clients/desktop/src/popover.rs:390
 msgid "Unpin"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:363
+#: clients/desktop/src/popover.rs:414
 msgid "Unpin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:363
+#: clients/desktop/src/popover.rs:414
 msgid "Pin Message"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:367
+#: clients/desktop/src/popover.rs:418
 msgid "Remove from Saved"
 msgstr ""
 
-#: clients/desktop/src/popover.rs:367
+#: clients/desktop/src/popover.rs:418
 msgid "Save Message"
 msgstr ""
 
@@ -2400,12 +2429,12 @@ msgstr ""
 msgid "Mark as verified"
 msgstr ""
 
-#: clients/desktop/src/servers.rs:37
+#: clients/desktop/src/servers.rs:38
 #, python-brace-format
 msgid "via {connect}"
 msgstr ""
 
-#: clients/desktop/src/servers.rs:252
+#: clients/desktop/src/servers.rs:266
 msgid "Home"
 msgstr ""
 
@@ -2508,11 +2537,6 @@ msgstr ""
 
 #: clients/desktop/src/settings_accounts.rs:87
 msgid "Display name"
-msgstr ""
-
-#: clients/desktop/src/settings_accounts.rs:88 clients/desktop/src/settings_admin.rs:266
-#: clients/desktop/src/sign_in_view.rs:126 clients/desktop/src/sign_in_view.rs:129
-msgid "Password"
 msgstr ""
 
 #: clients/desktop/src/settings_accounts.rs:89 clients/desktop/src/sign_in_view.rs:127
@@ -3967,10 +3991,6 @@ msgstr ""
 msgid "Enter your email."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:304
-msgid "Enter your password."
-msgstr ""
-
 #: clients/desktop/src/sign_in.rs:388
 msgid "Enter your email address first."
 msgstr ""
@@ -4254,23 +4274,23 @@ msgstr ""
 msgid "These shortcuts"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:38
+#: clients/desktop/src/thread.rs:41
 msgid "Reply…"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:133
+#: clients/desktop/src/thread.rs:136
 msgid "Name the thread"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:141
+#: clients/desktop/src/thread.rs:144
 msgid "Unarchive"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:157
+#: clients/desktop/src/thread.rs:160
 msgid "Following"
 msgstr ""
 
-#: clients/desktop/src/thread.rs:157
+#: clients/desktop/src/thread.rs:160
 msgid "Follow"
 msgstr ""
 
@@ -4444,7 +4464,68 @@ msgstr ""
 msgid "Not in the desktop app yet"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:30 clients/desktop/src/update_ui.rs:98
+#: clients/desktop/src/update_get.rs:61
+msgid "The download didn't match what flaq.dev published, so it wasn't used. Try again."
+msgstr ""
+
+#: clients/desktop/src/update_get.rs:74 clients/desktop/src/update_get.rs:92
+msgid "The download from flaq.dev stopped. Try again."
+msgstr ""
+
+#: clients/desktop/src/update_get.rs:76
+#, python-brace-format
+msgid "Flaq couldn't write {path}: {err}"
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:48
+#, python-brace-format
+msgid "Flaq {version} is ready"
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:49
+#, python-brace-format
+msgid "You have {mine}. Restart Flaq to finish updating, or it updates the next time you quit."
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:56
+msgid "A new version of Flaq is out"
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:57
+#, python-brace-format
+msgid "Flaq {version} is out, and you have {mine}."
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:71
+msgid "Read the full release notes"
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:103
+msgid "Skip this version"
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:109
+msgid "Later"
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:112
+msgid "Restart now"
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:113
+#, python-brace-format
+msgid "Downloading: {done}%"
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:115 clients/desktop/src/update_ui.rs:118
+msgid "Update now"
+msgstr ""
+
+#: clients/desktop/src/update_prompt.rs:116 clients/desktop/src/update_ui.rs:121
+msgid "Download it"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:30 clients/desktop/src/update_ui.rs:111
 #, python-brace-format
 msgid "Downloading Flaq {version}: {done}%"
 msgstr ""
@@ -4453,112 +4534,111 @@ msgstr ""
 msgid "Restart to finish updating"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:33
-msgid "The update didn't finish"
+#: clients/desktop/src/update_ui.rs:33 clients/desktop/src/update_ui.rs:112
+#, python-brace-format
+msgid "Installing Flaq {version}"
 msgstr ""
 
 #: clients/desktop/src/update_ui.rs:34
+msgid "The update didn't finish"
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:35
 #, python-brace-format
 msgid "Update to Flaq {version}"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:52
+#: clients/desktop/src/update_ui.rs:54
 msgid "A build between releases, which doesn't look for updates."
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:61
+#: clients/desktop/src/update_ui.rs:63
 #, python-brace-format
 msgid "What's new in {version}"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:65
+#: clients/desktop/src/update_ui.rs:67
 msgid "Check for updates"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:77
+#: clients/desktop/src/update_ui.rs:79
 msgid "Look for updates"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:78
+#: clients/desktop/src/update_ui.rs:80
 msgid ""
 "Every few hours the app asks flaq.dev for the newest version. It sends nothing about you or your "
 "servers."
 msgstr ""
 
+#: clients/desktop/src/update_ui.rs:90
+msgid "Download updates automatically"
+msgstr ""
+
 #: clients/desktop/src/update_ui.rs:91
+msgid ""
+"A new version downloads in the background, then the app asks to restart. If you don't, it "
+"installs when you quit Flaq."
+msgstr ""
+
+#: clients/desktop/src/update_ui.rs:104
 msgid "Looking for a newer Flaq…"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:92
+#: clients/desktop/src/update_ui.rs:105
 msgid "Flaq is up to date."
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:100
+#: clients/desktop/src/update_ui.rs:114
 #, python-brace-format
 msgid "Flaq {version} is downloaded. Restart Flaq to finish updating."
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:101 clients/desktop/src/update_ui.rs:125
+#: clients/desktop/src/update_ui.rs:115 clients/desktop/src/update_ui.rs:139
 msgid "Restart Flaq"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:104
+#: clients/desktop/src/update_ui.rs:118
 #, python-brace-format
 msgid "Flaq {version} is out."
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:104
-msgid "Update now"
-msgstr ""
-
-#: clients/desktop/src/update_ui.rs:106
+#: clients/desktop/src/update_ui.rs:120
 #, python-brace-format
 msgid "Flaq {version} is out. This copy of the app doesn't update itself."
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:107
-msgid "Download it"
-msgstr ""
-
-#: clients/desktop/src/update_ui.rs:126
+#: clients/desktop/src/update_ui.rs:140
 msgid "Update"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:127
+#: clients/desktop/src/update_ui.rs:141
 msgid "Download"
 msgstr ""
 
-#: clients/desktop/src/update_ui.rs:129
+#: clients/desktop/src/update_ui.rs:143
 #, python-brace-format
 msgid ""
 "{server} runs Flaq {version}, and this app is {mine}. Update the app to use everything the server"
 " offers."
 msgstr ""
 
-#: clients/desktop/src/updates.rs:215
+#: clients/desktop/src/updates.rs:299
 msgid "flaq.dev couldn't be reached. Check your connection and try again."
 msgstr ""
 
-#: clients/desktop/src/updates_linux.rs:75
+#: clients/desktop/src/updates_linux.rs:83
 msgid "Only the AppImage updates itself."
 msgstr ""
 
-#: clients/desktop/src/updates_linux.rs:83
-msgid "The download didn't match what flaq.dev published, so it wasn't used. Try again."
-msgstr ""
-
-#: clients/desktop/src/updates_linux.rs:97 clients/desktop/src/updates_linux.rs:113
-msgid "The download from flaq.dev stopped. Try again."
-msgstr ""
-
-#: clients/desktop/src/updates_linux.rs:100
-#, python-brace-format
-msgid "Flaq couldn't write beside {path}: {err}"
-msgstr ""
-
-#: clients/desktop/src/updates_linux.rs:121
+#: clients/desktop/src/updates_linux.rs:84
 #, python-brace-format
 msgid "Flaq couldn't replace {path}: {err}"
+msgstr ""
+
+#: clients/desktop/src/updates_windows.rs:65
+#, python-brace-format
+msgid "Windows couldn't start the installer: {err}"
 msgstr ""
 
 #: clients/desktop/src/video_mp4.rs:43
@@ -4609,56 +4689,56 @@ msgstr ""
 msgid "This video's kind can't play here, so it opens in your video player."
 msgstr ""
 
-#: clients/desktop/src/viewer.rs:182
+#: clients/desktop/src/viewer.rs:184
 #, python-brace-format
 msgid "{at} of {count}"
 msgstr ""
 
-#: clients/desktop/src/viewer.rs:188
+#: clients/desktop/src/viewer.rs:190
 msgid "Open in another app"
 msgstr ""
 
-#: clients/desktop/src/viewer.rs:191
+#: clients/desktop/src/viewer.rs:193
 msgid "Save to Downloads"
 msgstr ""
 
-#: clients/desktop/src/views.rs:36
+#: clients/desktop/src/views.rs:37
 msgid "Activity"
 msgstr ""
 
-#: clients/desktop/src/views.rs:45
+#: clients/desktop/src/views.rs:46
 msgid "Search threads"
 msgstr ""
 
-#: clients/desktop/src/views.rs:46
+#: clients/desktop/src/views.rs:47
 msgid "Search activity"
 msgstr ""
 
-#: clients/desktop/src/views.rs:47
+#: clients/desktop/src/views.rs:48
 msgid "Search saved"
 msgstr ""
 
-#: clients/desktop/src/views.rs:48
+#: clients/desktop/src/views.rs:49
 msgid "Search channels"
 msgstr ""
 
 #. from:, in:, has: and before: are typed as they are, in any language.
-#: clients/desktop/src/views.rs:51
+#: clients/desktop/src/views.rs:52
 msgid "Words to find, and filters such as from:@name in:#channel has:image"
 msgstr ""
 
-#: clients/desktop/src/views.rs:124
+#: clients/desktop/src/views.rs:125
 msgid "Joined"
 msgstr ""
 
-#: clients/desktop/src/views.rs:155
+#: clients/desktop/src/views.rs:156
 #, python-brace-format
 msgid "{n} member"
 msgid_plural "{n} members"
 msgstr[0] ""
 msgstr[1] ""
 
-#: clients/desktop/src/views.rs:168
+#: clients/desktop/src/views.rs:169
 msgid "No channels match."
 msgstr ""
 
@@ -4691,94 +4771,94 @@ msgstr ""
 msgid "Invite to Speak"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:163 clients/desktop/src/voice_settings.rs:194
+#: clients/desktop/src/voice_settings.rs:166 clients/desktop/src/voice_settings.rs:202
 msgid "Default"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:270
+#: clients/desktop/src/voice_settings.rs:293
 msgid "Voice Activity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:285
+#: clients/desktop/src/voice_settings.rs:308
 msgid "Echo Cancellation"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:288
+#: clients/desktop/src/voice_settings.rs:311
 msgid "Noise Suppression"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:291
+#: clients/desktop/src/voice_settings.rs:314
 msgid "Automatic Gain Control"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:292
+#: clients/desktop/src/voice_settings.rs:315
 msgid "Join, leave, mute and deafen sounds"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:313
+#: clients/desktop/src/voice_settings.rs:336
 msgid "Stop Testing"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:313
+#: clients/desktop/src/voice_settings.rs:336
 msgid "Let's Check"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:317
+#: clients/desktop/src/voice_settings.rs:340
 msgid "Automatically determine input sensitivity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:325
+#: clients/desktop/src/voice_settings.rs:348
 msgid "Input Device"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:333
+#: clients/desktop/src/voice_settings.rs:356
 msgid "Output Device"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:349
+#: clients/desktop/src/voice_settings.rs:372
 msgid "Input Volume"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:358
+#: clients/desktop/src/voice_settings.rs:381
 msgid "Output Volume"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:366
+#: clients/desktop/src/voice_settings.rs:389
 msgid "Push to Talk Release Delay"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:370
+#: clients/desktop/src/voice_settings.rs:393
 #, python-brace-format
 msgid "{ms} ms after you let go of the key. Set the key in Keybinds."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:378
+#: clients/desktop/src/voice_settings.rs:401
 msgid "Input Sensitivity"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:388
+#: clients/desktop/src/voice_settings.rs:411
 msgid "Mic Test"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:391
+#: clients/desktop/src/voice_settings.rs:414
 msgid "Having mic issues? Start a test and say something fun. We'll play your voice back to you."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:394
+#: clients/desktop/src/voice_settings.rs:417
 msgid "Input Mode"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:397
+#: clients/desktop/src/voice_settings.rs:420
 msgid "Voice Processing"
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:406
+#: clients/desktop/src/voice_settings.rs:429
 msgid ""
 "It works while Flaq is in the background too: the first time, your desktop asks to allow it, and "
 "its own settings change the key after that."
 msgstr ""
 
-#: clients/desktop/src/voice_settings.rs:410
+#: clients/desktop/src/voice_settings.rs:433
 msgid "It works while Flaq is in the background too."
 msgstr ""
 
@@ -4882,29 +4962,29 @@ msgid ""
 "can make a Flaq account later."
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:217
+#: clients/desktop/src/workspace.rs:223
 msgid "Their username, such as ada"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:224
+#: clients/desktop/src/workspace.rs:230
 msgid "What is it about?"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:474
+#: clients/desktop/src/workspace.rs:483
 msgid "Write the post's first message"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:476
+#: clients/desktop/src/workspace.rs:485
 #, python-brace-format
 msgid "Message #{channel}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:478
+#: clients/desktop/src/workspace.rs:487
 #, python-brace-format
 msgid "Message {name}"
 msgstr ""
 
-#: clients/desktop/src/workspace.rs:545
+#: clients/desktop/src/workspace.rs:554
 #, python-brace-format
 msgid "Blocked by AutoMod ({rule}): your message wasn't sent. It is copied, to change and send again."
 msgstr ""
@@ -4955,11 +5035,11 @@ msgstr ""
 msgid "This message can't be forwarded."
 msgstr ""
 
-#: crates/flaq-core/src/home.rs:99
+#: crates/flaq-core/src/home.rs:102
 msgid "Your list of servers could not be read."
 msgstr ""
 
-#: crates/flaq-core/src/keyring.rs:260
+#: crates/flaq-core/src/keyring.rs:303
 msgid "This conversation's key did not open."
 msgstr ""
 
@@ -5065,36 +5145,44 @@ msgstr ""
 msgid "That invite led to another Connect, not a Flaq server."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:58
+#: crates/flaq-core/src/session.rs:62
 msgid ""
 "This server's identity changed since you added it, so it may not be the same server. Ask its "
 "admin: if they set it up again, sign out of it and add it again."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:106
+#: crates/flaq-core/src/session.rs:110
 msgid "Your keys could not be opened with that password."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:116
+#: crates/flaq-core/src/session.rs:124
 msgid "The server did not number the new keys."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:127
+#: crates/flaq-core/src/session.rs:158
+msgid "Your keys are not set up yet. Sign in again."
+msgstr ""
+
+#: crates/flaq-core/src/session.rs:160
+msgid "That password is not right."
+msgstr ""
+
+#: crates/flaq-core/src/session.rs:178
 #, python-brace-format
 msgid "Passwords need at least {n} character."
 msgid_plural "Passwords need at least {n} characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/flaq-core/src/session.rs:133
+#: crates/flaq-core/src/session.rs:184
 msgid "Passwords do not match."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:200
+#: crates/flaq-core/src/session.rs:251
 msgid "That address is not a home for accounts."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:257
+#: crates/flaq-core/src/session.rs:311
 msgid "Your current password is not right."
 msgstr ""
 
@@ -5203,7 +5291,7 @@ msgstr ""
 msgid "{name} unarchived the channel"
 msgstr ""
 
-#: crates/flaq-core/src/trust.rs:160
+#: crates/flaq-core/src/trust.rs:194
 msgid "They have no keys yet."
 msgstr ""
 

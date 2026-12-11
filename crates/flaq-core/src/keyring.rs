@@ -2,7 +2,7 @@
 //! (docs/ENCRYPTION.md#conversation-keys), as every app does: envelopes opened into epoch keys, a new epoch made
 //! when sending needs one, and keys shared with members who lack them.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
 use reqwest::Method;
@@ -12,15 +12,32 @@ use serde_json::{Map, Value, json};
 use crate::api::{ApiResult, Client};
 use crate::envelope::{Envelope, Recipient, Wrapper, new_secret, unwrap, wrap};
 use crate::identity::Identity;
+use crate::kem;
 use crate::message::{EpochKeys, keys_for};
 use crate::trust::Pins;
 
-/// One identity a person has had.
+/// One identity a person has had. `kem_key` only once its signature checks
+/// out, or as pinned (crate::trust).
 #[derive(Clone, Debug, Deserialize)]
 pub struct KeyVersion {
     pub version: i64,
     pub public_key: String,
     pub signing_key: String,
+    #[serde(default)]
+    pub kem_key: Option<String>,
+    #[serde(default)]
+    pub kem_sig: Option<String>,
+}
+
+impl KeyVersion {
+    /// Drops an ML-KEM key the identity didn't sign: one the server made up.
+    fn checked(mut self) -> Self {
+        let signed = |k: &String| self.kem_sig.as_deref().is_some_and(|s| kem::check(&self.signing_key, k, s).is_ok());
+        if !self.kem_key.as_ref().is_some_and(signed) {
+            self.kem_key = None;
+        }
+        self
+    }
 }
 
 #[derive(Deserialize)]
@@ -54,6 +71,10 @@ struct EpochKey {
 struct SendInfo {
     current_epoch: i64,
     needs_rotation: bool,
+    /// The epoch is held in an envelope without ML-KEM though every member
+    /// now has an ML-KEM key: a new one makes it hybrid all through.
+    #[serde(default)]
+    classic: bool,
     recipients: Vec<RecipientRow>,
     keys: Vec<EpochKey>,
 }
@@ -78,6 +99,13 @@ pub struct Keyring {
     histories: Mutex<HashMap<i64, Vec<KeyVersion>>>,
     /// conversation id -> (current epoch, needs rotation), as last heard.
     epochs: Mutex<HashMap<i64, (i64, bool)>>,
+    /// Epochs this app holds without ML-KEM that the server said can't yet
+    /// be hybrid all through, until someone's keys change.
+    checked: Mutex<HashSet<Slot>>,
+    /// Conversations this app made a new epoch in to make it hybrid all
+    /// through: once a run each, so a server that keeps saying `classic`
+    /// can't have every message start one.
+    upgraded: Mutex<HashSet<i64>>,
     /// Everyone's keys as first seen (crate::trust).
     pub(crate) pins: Mutex<Pins>,
 }
@@ -93,6 +121,8 @@ impl Keyring {
             derived: Mutex::default(),
             histories: Mutex::default(),
             epochs: Mutex::default(),
+            checked: Mutex::default(),
+            upgraded: Mutex::default(),
             pins: Mutex::new(Pins::load(client.server(), user_id)),
         }
     }
@@ -142,6 +172,7 @@ impl Keyring {
     /// A person's identities changed (`user.updated`): fetch them afresh.
     pub fn forget_person(&self, user_id: i64) {
         self.histories.lock().unwrap().remove(&user_id);
+        self.checked.lock().unwrap().clear();
     }
 
     pub fn held_epochs(&self) -> Vec<Slot> {
@@ -159,9 +190,10 @@ impl Keyring {
             keys: Vec<KeyVersion>,
         }
         let got: Keys = self.client.get(&format!("/api/v1/users/{user_id}/keys")).await?;
-        self.pins.lock().unwrap().note(user_id, &got.keys);
-        self.histories.lock().unwrap().insert(user_id, got.keys.clone());
-        Ok(got.keys)
+        let mut keys: Vec<_> = got.keys.into_iter().map(KeyVersion::checked).collect();
+        self.pins.lock().unwrap().note(user_id, &mut keys);
+        self.histories.lock().unwrap().insert(user_id, keys.clone());
+        Ok(keys)
     }
 
     /// Identity `version` of a person, fetching again once if it is newer
@@ -198,6 +230,13 @@ impl Keyring {
         epoch > 0 && !needs_rotation && self.envelopes.lock().unwrap().contains_key(&(conv_id, epoch))
     }
 
+    /// An epoch this app holds without ML-KEM, though it has an ML-KEM key,
+    /// and hasn't asked the server whether everyone else has one now.
+    fn unchecked_classic(&self, conv_id: i64, epoch: i64) -> bool {
+        let classic = self.envelopes.lock().unwrap().get(&(conv_id, epoch)).is_some_and(|e| e.kem.is_none());
+        classic && self.identity.kem.is_some() && !self.checked.lock().unwrap().contains(&(conv_id, epoch))
+    }
+
     fn me(&self) -> Wrapper<'_> {
         Wrapper { id: self.user_id, version: self.version, identity: &self.identity }
     }
@@ -211,7 +250,7 @@ impl Keyring {
         version: i64,
     ) -> ApiResult<Envelope> {
         let them = self.identity_of(user_id, version).await?;
-        let to = Recipient { id: user_id, version, public_key: &them.public_key };
+        let to = Recipient { id: user_id, version, public_key: &them.public_key, kem_key: them.kem_key.as_deref() };
         Ok(wrap(secret, conv_id, epoch, &to, &self.me())?)
     }
 
@@ -237,7 +276,9 @@ impl Keyring {
         for k in &info.keys {
             self.envelopes.lock().unwrap().insert((conv_id, k.epoch), k.envelope.clone());
         }
-        if self.usable(conv_id, info.current_epoch, info.needs_rotation) {
+        let upgrade = info.classic && self.upgraded.lock().unwrap().insert(conv_id);
+        if self.usable(conv_id, info.current_epoch, info.needs_rotation) && !upgrade {
+            self.checked.lock().unwrap().insert((conv_id, info.current_epoch));
             return Ok(info.current_epoch);
         }
         self.rotate(conv_id, &info).await
@@ -249,7 +290,9 @@ impl Keyring {
     pub async fn send_key(&self, conv_id: i64) -> ApiResult<(i64, EpochKeys)> {
         let known = self.epochs.lock().unwrap().get(&conv_id).copied();
         let epoch = match known {
-            Some((epoch, rotate)) if self.usable(conv_id, epoch, rotate) => epoch,
+            Some((epoch, rotate)) if self.usable(conv_id, epoch, rotate) && !self.unchecked_classic(conv_id, epoch) => {
+                epoch
+            }
             _ => match self.fresh_send_key(conv_id).await {
                 Ok(epoch) => epoch,
                 Err(_) => self.fresh_send_key(conv_id).await?,
@@ -258,6 +301,23 @@ impl Keyring {
         self.note_epoch(conv_id, epoch);
         let keys = self.keys_for(conv_id, epoch).await;
         keys.map(|k| (epoch, k)).ok_or_else(|| crate::api::ApiError::new(tr!("This conversation's key did not open.")))
+    }
+
+    /// Gives the server this identity's ML-KEM key where it has none: an
+    /// account from another home, whose backup is kept there, or keys made
+    /// while the server was too old to take one. A backup the server keeps
+    /// goes back as it is, since this app's keys came from it or went into
+    /// it with the ML-KEM seed. Signed, so the server can only take it or
+    /// leave it.
+    pub async fn publish_kem(&self) -> ApiResult<()> {
+        let (Some(kem_key), Some(kem_sig)) = (self.identity.kem_key(), self.identity.kem_sig()) else { return Ok(()) };
+        let info: Value = self.client.get("/api/v1/keys/identity").await?;
+        // A server from before ML-KEM doesn't list the field at all.
+        if !info.get("kem_key").is_some_and(Value::is_null) {
+            return Ok(());
+        }
+        let body = json!({"kem_key": kem_key, "kem_sig": kem_sig, "key_backup": info["key_backup"]});
+        self.client.act(Method::PUT, "/api/v1/keys/kem", Some(&body)).await
     }
 
     /// Shares the keys this app holds with members who lack them.

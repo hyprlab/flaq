@@ -20,3 +20,6 @@ server/tests/browser/visual-diffs/
 # Rust builds, and the desktop app's packages.
 target/
 clients/desktop/dist/
+
+# The demo community's pictures (clients/desktop/dev/demo/compose.yml): generated, not ours to publish.
+clients/desktop/dev/demo/assets/

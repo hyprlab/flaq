@@ -36,8 +36,10 @@ opus-pure = "0.2"
 rav1d = { version = "1.1", default-features = false, features = ["bitdepth_8", "bitdepth_16"] }
 reqwest = "0.13"
 rand_core = { version = "0.6", features = ["getrandom"] }
+ring = "0.17"
 rust-embed = "8"
 semver = "1"
+sha1 = "0.11"
 serde = "1"
 serde_json = "1"
 symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "mkv", "vorbis", "ogg", "wav", "pcm"] }
@@ -55,7 +57,6 @@ x11-dl = "2"
 # Push to talk in the background on Wayland: the GlobalShortcuts portal.
 ashpd = { version = "0.13", default-features = false, features = ["async-io", "global_shortcuts"] }
 ksni = "0.3"
-sha1 = "0.11"
 
 [target.'cfg(windows)'.dependencies]
 # The stream's sound: a COM handler of our own, which its `implement` macro makes.

@@ -80,6 +80,8 @@ class Server:
             {
                 "public_key": account.identity.public_key,
                 "signing_key": account.identity.signing_key,
+                "kem_key": account.identity.kem_key,
+                "kem_sig": account.identity.kem_sig,
                 "key_backup": account.identity.backup(backupk, account.id),
             },
         )

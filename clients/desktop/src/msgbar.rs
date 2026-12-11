@@ -5,13 +5,14 @@ use flaq_core::conversation::Body;
 use flaq_core::models::Message;
 use flaq_core::outgoing::editable;
 use gpui_kit::prelude::*;
-use gpui_kit::{AppContext, Context, Div, Window, div};
+use gpui_kit::{AnimationElement, AppContext, Context, Div, Window, div};
 
 use crate::io::io;
 use crate::message_dialogs::{DeleteMessage, EditMessage, NameMaps, Said};
+use crate::motion::{QUICK, arrive};
 use crate::palette::Palette;
 use crate::timeline::Row;
-use crate::ui::{icon, shown_on_hover};
+use crate::ui::icon;
 use crate::workspace::Workspace;
 use crate::zoom::px;
 
@@ -91,8 +92,12 @@ fn actions(ws: &Workspace, row: &Row, in_thread: bool) -> Vec<Action> {
     out
 }
 
-/// Shown while the pointer is over its message ("msg" group).
-pub fn toolbar(ws: &Workspace, row: &Row, in_thread: bool, p: &Palette) -> Option<Div> {
+/// Shown while the pointer is over its message: it drops the last few
+/// pixels into place as it fades in.
+pub fn toolbar(ws: &Workspace, row: &Row, in_thread: bool, p: &Palette) -> Option<AnimationElement<Div>> {
+    if ws.hovered_msg != Some(row.m.id) {
+        return None;
+    }
     let acts = actions(ws, row, in_thread);
     if acts.is_empty() {
         return None;
@@ -118,24 +123,33 @@ pub fn toolbar(ws: &Workspace, row: &Row, in_thread: bool, p: &Palette) -> Optio
             })
             .child(icon(act.icon(), 17., p.muted))
     });
-    Some(
-        shown_on_hover("msg")
-            .absolute()
-            .top(px(-14.))
-            .right(px(20.))
-            .flex()
-            .gap(px(2.))
-            .p(px(3.))
-            .rounded(px(10.))
-            .bg(p.surface)
-            .border_1()
-            .border_color(p.line)
-            .shadow_sm()
-            .children(buttons),
-    )
+    let bar = div()
+        .absolute()
+        .top(px(-14.))
+        .right(px(20.))
+        .flex()
+        .gap(px(2.))
+        .p(px(3.))
+        .rounded(px(10.))
+        .bg(p.surface)
+        .border_1()
+        .border_color(p.line)
+        .shadow_sm()
+        .children(buttons);
+    Some(arrive(bar, ("msgbar", m.id as u64), -4., QUICK))
 }
 
 impl Workspace {
+    /// Notes the message the pointer is over, or that it left `id`.
+    pub fn hover_message(&mut self, id: i64, over: bool, cx: &mut Context<Self>) {
+        match (over, self.hovered_msg == Some(id)) {
+            (true, false) => self.hovered_msg = Some(id),
+            (false, true) => self.hovered_msg = None,
+            _ => return,
+        }
+        cx.notify();
+    }
+
     pub fn act_on(&mut self, act: Action, m: &Message, window: &mut Window, cx: &mut Context<Self>) {
         match act {
             Action::Thread => self.open_thread(m.conversation_id, m.id, window, cx),

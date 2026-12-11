@@ -16,9 +16,8 @@ def hook_said(person, conv_id: int) -> dict:
     m = person.history(conv_id)["messages"][-1]
     key = m["webhook_key"]
     assert key["for"] == person.id
-    return tc.open_webhook(
-        m["webhook"]["sealed"], key, conv_id, m["id"], person.id, person.keys.identity.ecdh
-    )
+    me = person.keys.identity
+    return tc.open_webhook(m["webhook"]["sealed"], key, conv_id, m["id"], person.id, me.ecdh, me.kem)
 
 
 def make_bot(admin, name="Helper"):

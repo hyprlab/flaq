@@ -19,6 +19,9 @@ use crate::ui::clickable;
 use crate::workspace::Workspace;
 use crate::zoom::px;
 
+/// The thread pane's width.
+pub const WIDTH: f32 = 400.;
+
 pub struct Thread {
     pub conv_id: i64,
     pub root_id: i64,
@@ -194,7 +197,7 @@ impl Workspace {
             div()
                 .flex()
                 .flex_col()
-                .w(px(400.))
+                .w(px(WIDTH))
                 .flex_none()
                 .h_full()
                 .bg(p.chat)

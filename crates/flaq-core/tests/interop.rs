@@ -6,6 +6,7 @@ use flaq_core::codec::{b64d, key32};
 use flaq_core::envelope::{Envelope, unwrap};
 use flaq_core::file::open_file;
 use flaq_core::identity::{Identity, derive, derive_all};
+use flaq_core::kem;
 use flaq_core::message::{Cipher, keys_for, open};
 use flaq_core::safety::{Person, safety_code};
 use flaq_core::search::{index_tokens, query_token, query_words};
@@ -48,10 +49,18 @@ fn opens_everything_the_reference_sealed() {
     assert_eq!(bob.public_key(), s(&v, &["bob", "public_key"]));
     assert_eq!(bob.signing_key(), s(&v, &["bob", "signing_key"]));
 
+    assert_eq!(bob.kem_key().as_deref(), Some(s(&v, &["bob", "kem_key"])), "the backup holds the ML-KEM key");
+    let bob_signing = s(&v, &["bob", "signing_key"]);
+    kem::check(bob_signing, s(&v, &["bob", "kem_key"]), s(&v, &["bob", "kem_sig"])).expect("Bob signed his ML-KEM key");
+
     let env: Envelope = serde_json::from_value(v["envelope"].clone()).unwrap();
+    assert!(env.kem.is_some(), "the envelope is hybrid");
     let alice_signing = s(&v, &["alice", "signing_key"]);
     let secret = unwrap(&env, CONV, EPOCH, BOB, 1, &bob, alice_signing).expect("envelope opens");
     assert_eq!(secret, key32(&b64d(s(&v, &["secret"])).unwrap()).unwrap());
+    let classic: Envelope = serde_json::from_value(v["classic_envelope"].clone()).unwrap();
+    assert!(classic.kem.is_none());
+    assert_eq!(unwrap(&classic, CONV, EPOCH, BOB, 1, &bob, alice_signing).expect("a classic envelope opens"), secret);
 
     let keys = keys_for(&secret, CONV, EPOCH);
     let cipher: Cipher = serde_json::from_value(v["cipher"].clone()).unwrap();
@@ -89,7 +98,8 @@ fn opens_everything_the_reference_sealed() {
     assert!(bob.open_note(BOB, s(&v, &["note"])).is_err(), "a note is about one person");
 
     let sealed = serde_json::from_value(v["webhook"]["sealed"].clone()).unwrap();
-    let key = serde_json::from_value(v["webhook"]["key"].clone()).unwrap();
+    let key: flaq_core::webhook::WrappedKey = serde_json::from_value(v["webhook"]["key"].clone()).unwrap();
+    assert!(key.kem.is_some(), "the webhook's key is hybrid");
     let said = flaq_core::webhook::open(&sealed, &key, CONV, 9, BOB, &bob).expect("the webhook's message opens");
     assert_eq!(said, serde_json::json!({"webhook": {"id": 4, "name": "CI"}, "content": TEXT, "embeds": []}));
 }
@@ -110,6 +120,19 @@ fn opens_the_reference_call_key() {
     let other = Generation { generation: 3, ..at };
     assert!(unwrap_call(&env, other, BOB, 1, &bob, alice_signing).is_err(), "a key is for one generation");
     assert!(unwrap(&env, CONV, 5, BOB, 1, &bob, alice_signing).is_err(), "a call key is no epoch's");
+}
+
+#[test]
+fn refuses_a_hybrid_envelope_without_its_ml_kem_half() {
+    let v = vectors();
+    let (_, backupk) = derive(PASSWORD, &salt(), ITERATIONS);
+    let bob = Identity::from_backup(s(&v, &["bob_backup"]), &backupk, BOB).unwrap();
+    let alice_signing = s(&v, &["alice", "signing_key"]);
+    let env: Envelope = serde_json::from_value(v["envelope"].clone()).unwrap();
+    let stripped = Envelope { kem: None, ..env.clone() };
+    assert!(unwrap(&stripped, CONV, EPOCH, BOB, 1, &bob, alice_signing).is_err(), "the signature covers it");
+    let without = Identity { kem: None, ..bob };
+    assert!(unwrap(&env, CONV, EPOCH, BOB, 1, &without, alice_signing).is_err(), "ECDH alone doesn't open it");
 }
 
 #[test]

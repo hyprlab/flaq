@@ -146,7 +146,7 @@ jobs:
           PYTHON: python
 
   # The desktop app's Windows side (its window frame, toasts, links and
-  # WinSparkle updates) compiles only there: lints, and the app's own tests.
+  # updates) compiles only there: lints, and the app's own tests.
   desktop-windows:
     needs: static
     if: needs.static.outputs.desktop == 'true'

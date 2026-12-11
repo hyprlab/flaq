@@ -64,7 +64,7 @@ def test_my_envelopes_page_by_id(app, monkeypatch):
     got = [(k["conversation_id"], k["epoch"]) for k in first["keys"] + rest["keys"]]
     assert got == [(general, 1), (general, 2), (random, 1)]
     env = rest["keys"][0]["envelope"]
-    assert set(env) == {"eph", "iv", "ct", "by", "kv", "rv", "sig"} and env["by"] == ada.id
+    assert set(env) == {"eph", "iv", "ct", "kem", "by", "kv", "rv", "sig"} and env["by"] == ada.id
     assert grace.keys._open(random, 1, env) == ada.keys.secrets[(random, 1)]
 
 
@@ -232,7 +232,7 @@ def test_keys_history_keeps_every_identity(app):
     history = ada.ok("GET", f"/api/v1/users/{grace.id}/keys")["keys"]
     assert [k["version"] for k in history] == [1, 2]
     assert history[1]["public_key"] == grace.keys.identity.public_key != history[0]["public_key"]
-    ada.keys.signers.clear()
+    ada.keys.known.clear()
     assert ada.keys.text(old) == "signed by the first identity"  # checked against version 1
     assert ada.ok("GET", "/api/v1/users/999/keys")["keys"] == []
 

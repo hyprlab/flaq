@@ -1,0 +1,54 @@
+# The demo community's members (people.py reads this), one a line:
+#   handle | name | face number or - | roles | pronouns | bio | status emoji | status text | accent color
+# Nobody here is a real person; the faces are generated pictures of nobody either.
+
+elena | Elena Marsh | 23 | team | she/her | Building Hyprlab. Coffee, synths and self-hosting. |  |  | #7C5CFF
+daniel | Daniel Haddad | 24 | team | he/him | Server side of Flaq. Ask me about Postgres. | 🛠️ | Shipping calls
+priya | Priya Nair | 17 | team | she/her | Design at Hyprlab. Pixels, type and too many plants. |  |  | #EC4899
+lukas | Lukas Brandt | 4 | team |  | Desktop app. Rust, GPUI, and the occasional bike ride.
+mei | Mei Lin | 1 | team | she/her | Docs, community and release notes. | 📚 | Writing docs
+sofia | Sofia Ramos | 21 | mod | she/her | Homelabber. Three Raspberry Pis and counting.
+jordan | Jordan Ellis | 6 | mod | they/them | Runs a Flaq server for a board game club.
+claire | Claire Dubois | 15 | mod,beta |  | Bonjour! Translating Flaq to French.
+felix | Felix Hartmann | 12 | contrib |  | Sent the first patch for the soundboard.
+kai | Kai Nakamura | 25 | contrib,beta |  |  | 🎧 | In the zone
+tom | Tom Kowalski | 8 | contrib |  | Packaging nerd. AppImage, Flatpak, whatever ships.
+amara | Amara Diallo | 27 | contrib,supporter | she/her | Frontend dev by day, translator by night.
+nico | Nico Romano | 37 | contrib |  | Windows on ARM tester extraordinaire.
+oskar | Oskar Berg | 45 | contrib,beta |  | Security reviews and strong opinions about cryptography.
+marco | Marco Silva | 5 | beta |  | Sysadmin for a small school district.
+chloe | Chloe Bennett | 2 | beta,supporter | she/her |  | 🌱 | Repotting everything
+hannah | Hannah Weber | 3 | beta
+paul | Paul Andersen | 7 | supporter |  | Retired network engineer. Still can't stop tinkering.
+ruth | Ruth Hammond | 9 | supporter | she/her | Keeps the family group chat alive.
+siobhan | Siobhan Kelly | 10 | beta
+alex | Alex Moreau | 11 |  | they/them
+leo | Leo Fischer | 13 | beta |  | CS student. Learning Rust the hard way.
+viktor | Viktor Petrov | 14 |  |  | Photographer. Mostly fog and trains.
+ana | Ana Ruiz | 16 | supporter
+ingrid | Ingrid Solberg | 18 | beta |  | Hiking, maps and Linux on everything.
+gemma | Gemma Price | 19
+tala | Tala Reyes | 20 | beta |  |  | ☕ | Second coffee
+maggie | Margaret Doyle | 22 | supporter |  | Knitting circle admin. Yes, we run our own server.
+amaru | Amaru Quispe | -
+beth | Beth Collins | 28
+julia | Julia Novak | 29 | beta | she/her
+karen | Karen Holt | 30
+linda | Linda Pearson | 32 | supporter
+noor | Noor Haddad | 33 | beta |  | Accessibility tester. Screen readers welcome.
+greta | Greta Lund | 34
+yuki | Yuki Tanaka | 35 | contrib |  | Japanese translation.
+malik | Malik Johnson | 36 | beta |  |  | 🏀 | Back after the game
+ben | Ben Carver | 38 |  |  | Woodworking and Wi-Fi access points.
+isla | Isla Grant | 39
+morgan | Morgan Reid | 40 |  | they/them
+rosa | Rosa Mendes | 41 | supporter
+frank | Frank DeLuca | 42 |  |  | Ham radio, homelab, grandkids.
+lena | Lena Park | 43 | beta
+omar | Omar Farah | 47
+sam | Sam Whitaker | 48
+quinn | Quinn Avery | -
+dev | Dev Kapoor | - | beta
+riley | Riley Adams | -
+hugo | Hugo Laurent | -
+zoe | Zoe Fletcher | -

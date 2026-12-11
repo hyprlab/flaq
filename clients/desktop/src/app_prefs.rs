@@ -26,6 +26,8 @@ impl FlaqApp {
         }
         self.save();
         crate::prefs::set(self.vault.prefs.clone(), cx);
+        // Downloading updates by itself may just have been allowed.
+        crate::updates::get_if_due(cx);
         // Sizes changed: every message list measures its rows again.
         for account in &self.accounts {
             if let crate::app::State::Ready(ws) = &account.state {

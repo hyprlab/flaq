@@ -23,6 +23,7 @@ pub mod forward;
 pub mod gifs;
 pub mod home;
 pub mod identity;
+pub mod kem;
 pub mod keyring;
 pub mod layout;
 pub mod lists;

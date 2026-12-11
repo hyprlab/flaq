@@ -11,6 +11,8 @@ version. The format follows
 ## [1.0.0-beta.13] — 2026-12-07
 
 ### Added
+- Post-quantum encryption: the keys to conversations, calls and webhooks' messages are now wrapped with ML-KEM-768 as well as P-256, so a quantum computer can't open messages copied from a server today; conversations move over once every member has the new key, and an app that was already signed in asks for the password once (docs/POST-QUANTUM.md)
+- Desktop app: updates download in the background, then a prompt shows the new version and what it changes, with Restart now, Later (it installs when you quit) and Skip this version; App settings > About can turn the background download off, so the prompt comes first
 - Desktop app: builds for ARM computers, an AppImage for 64-bit ARM Linux and an installer for Windows on ARM, beside the Intel/AMD ones; the app updates itself from its own processor's build
 - Voice and stage channels, and calls in direct and group messages, carried by LiveKit inside the server's image with the voice end-to-end encrypted: calls need ports 7881/tcp and 7882/udp opened to the server (docs/INSTALL.md#calls)
 - Calls follow the server's public address when it changes, as a home connection's can: the server looks it up every five minutes, so `CALL_PUBLIC_IP` can stay unset
@@ -149,8 +151,14 @@ version. The format follows
 - Desktop app: the welcome is shorter, with "Sign into a server" in place of "I already have an account", a lock beside "Messages are end-to-end encrypted", and a link to the guide to self-hosting a server
 - Desktop app: the accent bar beside the chosen conversation in the sidebar stands apart from it, halfway to the sidebar's edge
 - The Messaging Server is now called the Flaq Server, in the setup wizard, the docs and on flaq.dev
+- Desktop app: menus, settings and other windows, pages, the picture viewer and the incoming call card fade and slide into place instead of appearing at once, and menus close with a short fade
+- Desktop app: the member list and a thread slide open beside the conversation, and the member list slides shut when hidden
+- Desktop app: a new message eases into place as it arrives, and a message's toolbar drops in under the pointer
+- Desktop app: the server icons on the rail ease from round to rounded squares under the pointer, and the bar beside them grows and shrinks smoothly; Reduce motion holds all of it still
 
 ### Fixed
+- Desktop app: the member list and a call's stage follow the window's rounded bottom-right corner instead of poking out past it
+- Desktop app: the device menus in Voice & Video settings open over the settings below them instead of pushing them down
 
 - Desktop app: a click on a server in the rail always returns to its conversations, closing its Account settings, Server settings, a profile card or the picture viewer
 - Desktop app: a click on Home, a server or the plus in the rail closes app settings and goes there; Home stayed under the settings

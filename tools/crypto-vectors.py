@@ -11,6 +11,9 @@ the values every implementation must derive exactly (the sign-in secret,
 search hashes, the security code), a list of servers sealed with the
 key the password gives for it, a note Bob keeps about Alice, and a
 webhook's message sealed as the server seals one, with Bob's key to it.
+Bob's identity has an ML-KEM key, signed, so the envelopes, the call key
+and the webhook's key are hybrid; `classic_envelope` is one made for an
+identity without it, as before ML-KEM.
 """
 
 import base64
@@ -56,9 +59,15 @@ def write(path: str) -> None:
     vectors = {
         "auth": auth,
         "alice": {"public_key": alice.public_key, "signing_key": alice.signing_key},
-        "bob": {"public_key": bob.public_key, "signing_key": bob.signing_key},
+        "bob": {
+            "public_key": bob.public_key,
+            "signing_key": bob.signing_key,
+            "kem_key": bob.kem_key,
+            "kem_sig": bob.kem_sig,
+        },
         "bob_backup": bob.backup(backupk, BOB),
-        "envelope": fc.wrap(secret, CONV, EPOCH, BOB, 1, bob.public_key, alice, ALICE, 1),
+        "envelope": fc.wrap(secret, CONV, EPOCH, BOB, 1, bob.public_key, alice, ALICE, 1, bob.kem_key),
+        "classic_envelope": fc.wrap(secret, CONV, EPOCH, BOB, 1, bob.public_key, alice, ALICE, 1),
         "secret": fc.b64e(secret),
         "cipher": fc.seal({"text": TEXT, "kind": "text", "files": []}, secret, CONV, EPOCH, ALICE, alice, 1),
         "tokens": fc.index_tokens(TEXT, searchkey),
@@ -73,9 +82,11 @@ def write(path: str) -> None:
             (fc.account_id(bob.signing_key), bob.public_key, bob.signing_key),
         ),
         "note": fp.seal_note(bob, ALICE, NOTE),
-        "webhook": _webhook(*fc.seal_webhook(SAID, CONV, HOOK_MSG, {BOB: (1, bob.public_key)})),
+        "webhook": _webhook(*fc.seal_webhook(SAID, CONV, HOOK_MSG, {BOB: (1, bob.public_key, bob.kem_key)})),
         "call_secret": fc.b64e(call_secret),
-        "call_envelope": flaqcall.wrap(call_secret, CONV, *CALL, BOB, 1, bob.public_key, alice, ALICE, 1),
+        "call_envelope": flaqcall.wrap(
+            call_secret, CONV, *CALL, BOB, 1, bob.public_key, alice, ALICE, 1, bob.kem_key
+        ),
         "media_key": fc.b64e(flaqcall.media_key(call_secret, CONV, *CALL)),
     }
     Path(path).write_text(json.dumps(vectors, indent=1) + "\n")
@@ -88,7 +99,12 @@ def check(path: str) -> None:
     assert v["auth"] == auth, "sign-in secret differs"
     bob = fc.Identity.from_backup(v["bob_backup"], backupk, BOB)
     assert bob.public_key == v["bob"]["public_key"], "backup holds other keys"
+    assert bob.kem_key == v["bob"]["kem_key"], "backup holds another ML-KEM key"
+    fc.check_kem(v["bob"]["signing_key"], v["bob"]["kem_key"], v["bob"]["kem_sig"])
+    assert "kem" in v["envelope"] and "kem" not in v["classic_envelope"], "envelopes of the wrong kind"
     secret = fc.unwrap(v["envelope"], CONV, EPOCH, BOB, 1, bob, v["alice"]["signing_key"])
+    classic = fc.unwrap(v["classic_envelope"], CONV, EPOCH, BOB, 1, bob, v["alice"]["signing_key"])
+    assert classic == secret, "the two envelopes hold other secrets"
     payload = fc.open_message(v["cipher"], secret, CONV, ALICE, v["alice"]["signing_key"])
     assert payload["text"] == TEXT, "message text differs"
     _, searchkey = fc.keys_for(secret, CONV, EPOCH)
@@ -107,9 +123,11 @@ def check(path: str) -> None:
     assert fp.open_servers(listk, alice, v["servers"]) == SERVERS, "server list differs"
     assert fp.open_note(bob, ALICE, v["note"]) == NOTE, "note differs"
     hook = v["webhook"]
-    assert fc.open_webhook(hook["sealed"], hook["key"], CONV, HOOK_MSG, BOB, bob.ecdh) == SAID, (
+    assert "kem" in hook["key"], "the webhook's key isn't hybrid"
+    assert fc.open_webhook(hook["sealed"], hook["key"], CONV, HOOK_MSG, BOB, bob.ecdh, bob.kem) == SAID, (
         "webhook differs"
     )
+    assert "kem" in v["call_envelope"], "the call key isn't hybrid"
     call_secret = flaqcall.unwrap(v["call_envelope"], CONV, *CALL, BOB, 1, bob, v["alice"]["signing_key"])
     assert fc.b64e(flaqcall.media_key(call_secret, CONV, *CALL)) == v["media_key"], "call key differs"
     print(f"{path}: the reference opens everything")

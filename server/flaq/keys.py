@@ -22,6 +22,8 @@ def identity_json(user) -> dict:
     return {
         "public_key": user.public_key,
         "signing_key": user.signing_key,
+        "kem_key": user.kem_key,
+        "kem_sig": user.kem_sig,
         "key_backup": user.key_backup,
         "keys_version": user.keys_version,
     }
@@ -73,6 +75,8 @@ def make_identity():
     user.public_key = epochs.clean_public_key(data.get("public_key"))
     user.signing_key = epochs.clean_public_key(data.get("signing_key"))
     user.key_backup = clean_backup(data.get("key_backup"))
+    if data.get("kem_key") is not None:
+        user.kem_key, user.kem_sig = epochs.clean_kem(data["kem_key"], data.get("kem_sig"), user.signing_key)
     user.keys_version += 1
     # The account's permanent id comes from its first signing key, or moves
     # in with it from another home (docs/IDENTITY.md).
@@ -85,6 +89,8 @@ def make_identity():
             version=user.keys_version,
             public_key=user.public_key,
             signing_key=user.signing_key,
+            kem_key=user.kem_key,
+            kem_sig=user.kem_sig,
         )
     )
     db.session.commit()
@@ -94,13 +100,48 @@ def make_identity():
     return jsonify(identity_json(user))
 
 
+@bp.put("/keys/kem")
+@login_required
+def add_kem():
+    """The ML-KEM key of an identity made without one, added once, signed by
+    the identity. Where this server keeps the backup, it comes too, sealed
+    again to hold the key, so the account's other apps find it there."""
+    user = current_user._get_current_object()
+    if user.public_key is None:
+        refuse(_("Your keys are not set up yet. Sign in again."), 409)
+    data = json_body()
+    kem_key, kem_sig = epochs.clean_kem(data.get("kem_key"), data.get("kem_sig"), user.signing_key)
+    if user.kem_key is not None:
+        if user.kem_key != kem_key:
+            refuse(_("This account already has its keys."), 409)
+        return jsonify(identity_json(user))
+    if user.key_backup is not None:
+        user.key_backup = clean_backup(data.get("key_backup"))
+    user.kem_key, user.kem_sig = kem_key, kem_sig
+    UserKey.query.filter_by(user_id=user.id, version=user.keys_version).update(
+        {"kem_key": kem_key, "kem_sig": kem_sig}
+    )
+    db.session.commit()
+    people_status.publish_user(user)
+    return jsonify(identity_json(user))
+
+
 @bp.get("/users/<int:user_id>/keys")
 @login_required
 def history(user_id):
     """Every identity a person has had, oldest first, to check old signatures."""
     rows = UserKey.query.filter_by(user_id=user_id).order_by(UserKey.version)
     return jsonify(
-        keys=[{"version": k.version, "public_key": k.public_key, "signing_key": k.signing_key} for k in rows]
+        keys=[
+            {
+                "version": k.version,
+                "public_key": k.public_key,
+                "signing_key": k.signing_key,
+                "kem_key": k.kem_key,
+                "kem_sig": k.kem_sig,
+            }
+            for k in rows
+        ]
     )
 
 
@@ -137,7 +178,8 @@ def mine():
 @login_required
 def conversation_keys(conv_id):
     """What an app needs to send in a conversation: the current epoch, whether
-    it must make a new one, who a new one must reach, and its own envelopes."""
+    it must make a new one (or should, to make it hybrid all through), who a
+    new one must reach, and its own envelopes."""
     conv, _mine = access.member_conversation(conv_id)
     rows = ConversationKey.query.filter_by(
         conversation_id=conv.id, user_id=current_user.id, keys_version=current_user.keys_version
@@ -145,6 +187,7 @@ def conversation_keys(conv_id):
     return jsonify(
         current_epoch=conv.current_epoch,
         needs_rotation=conv.needs_rotation,
+        classic=epochs.classic(conv),
         recipients=[{"user_id": u, "keys_version": v} for u, v in epochs.recipients(conv.id).items()],
         keys=[{"epoch": k.epoch, "envelope": json.loads(k.envelope)} for k in rows],
     )

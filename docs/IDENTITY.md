@@ -71,7 +71,8 @@ domain:
 ## Keys
 
 Each account keeps the identity [ENCRYPTION.md](ENCRYPTION.md) describes, an
-ECDH key and a signing key, with **the same keys on every server.** The
+ECDH key, an ML-KEM key and a signing key, with **the same keys on every
+server.** The
 security code is then the same everywhere: verify Ana once, and she is
 verified on every server you share.
 
@@ -81,6 +82,10 @@ verified on every server you share.
 - **The backup** is sealed exactly as now, with the account's user id at its
   home, so every backup made before this still opens. Only the home stores
   it.
+- **The ML-KEM key** isn't in the passport. The account's app gives it to
+  each member server itself, signed by the identity (`PUT
+  /api/v1/keys/kem`), so a member server checks it against the signing key
+  it already holds.
 - **The security code** uses the account id in place of the per-server user
   id: `SHA-256("flaq/safety|<account id>|" ‖ ecdh SPKI ‖ signing SPKI)`, with the
   two halves in ascending order of account id. Codes verified before the

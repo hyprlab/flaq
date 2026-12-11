@@ -27,6 +27,10 @@ pub struct Saved {
     pub keys_version: i64,
     pub ecdh: String,
     pub sign: String,
+    /// The identity's ML-KEM seed; None in a session saved before ML-KEM,
+    /// until the password is typed once (add_kem).
+    #[serde(default)]
+    pub kem: Option<String>,
     /// For a server added through Flaq Connect: how to find it.
     #[serde(default)]
     pub via: Option<Via>,
@@ -104,17 +108,64 @@ async fn establish(
     if let (Some(backup), Some(version)) = (&info.key_backup, info.keys_version) {
         let identity = Identity::from_backup(backup, backupk, user_id)
             .map_err(|_| ApiError::new(tr!("Your keys could not be opened with that password.")))?;
-        return Ok((identity, version));
+        // A server too old to take an ML-KEM key leaves the identity as it was.
+        let completed = complete(client, user_id, identity.clone(), backupk).await;
+        return Ok((completed.unwrap_or(identity), version));
     }
     let identity = Identity::generate();
     let body = json!({
         "public_key": identity.public_key(),
         "signing_key": identity.signing_key(),
+        "kem_key": identity.kem_key(),
+        "kem_sig": identity.kem_sig(),
         "key_backup": identity.backup(backupk, user_id),
     });
     let made: IdentityInfo = client.put("/api/v1/keys/identity", &body).await?;
     let version = made.keys_version.ok_or_else(|| ApiError::new(tr!("The server did not number the new keys.")))?;
     Ok((identity, version))
+}
+
+/// An identity made before ML-KEM given an ML-KEM key, which goes into the
+/// backup, sealed again with `backupk`, and to the server, signed. One that
+/// has one already is as it was.
+async fn complete(client: &Client, user_id: i64, mut identity: Identity, backupk: &[u8; 32]) -> ApiResult<Identity> {
+    if identity.kem.is_some() {
+        return Ok(identity);
+    }
+    identity.kem = Some(crate::kem::new_seed());
+    let body = json!({
+        "kem_key": identity.kem_key(),
+        "kem_sig": identity.kem_sig(),
+        "key_backup": identity.backup(backupk, user_id),
+    });
+    client.act(Method::PUT, "/api/v1/keys/kem", Some(&body)).await?;
+    Ok(identity)
+}
+
+/// For an app signed in before ML-KEM: the password, typed once, opens the
+/// backup where the account's keys are kept (`client` is that server: the
+/// home, for an account from one), and the ML-KEM key comes from it, or is
+/// added to it now. The vault then keeps it, as it keeps the other keys.
+pub async fn add_kem(client: &Client, password: &str) -> ApiResult<Identity> {
+    #[derive(Deserialize)]
+    struct Me {
+        user: User,
+    }
+    let me = client.get::<Me>("/api/v1/me").await?.user;
+    let (user_id, email) = (me.id, me.email.unwrap_or_default());
+    let derived = derive_full(client, &email, password).await?;
+    let info: IdentityInfo = client.get("/api/v1/keys/identity").await?;
+    let backup = info.key_backup.ok_or_else(|| ApiError::new(tr!("Your keys are not set up yet. Sign in again.")))?;
+    let identity = Identity::from_backup(&backup, &derived.backupk, user_id)
+        .map_err(|_| ApiError::new(tr!("That password is not right.")))?;
+    complete(client, user_id, identity, &derived.backupk).await
+}
+
+/// Whether the server keeps identities' ML-KEM keys: one from before
+/// doesn't say, and an app signed in to it goes on without one.
+pub async fn takes_kem(client: &Client) -> bool {
+    let info = client.get::<serde_json::Value>("/api/v1/keys/identity").await;
+    info.is_ok_and(|i| i.get("kem_key").is_some())
 }
 
 /// The shortest password any app accepts; the server never sees the
@@ -204,6 +255,8 @@ pub(crate) async fn move_in(
     let body = json!({
         "public_key": identity.public_key(),
         "signing_key": identity.signing_key(),
+        "kem_key": identity.kem_key(),
+        "kem_sig": identity.kem_sig(),
         "key_backup": identity.backup(&derived.backupk, signed.user.id),
         "moving": moving,
     });
@@ -217,6 +270,7 @@ pub(crate) async fn move_in(
         listk: b64e(&derived.listk),
         ecdh: old.ecdh.clone(),
         sign: old.sign.clone(),
+        kem: identity.export_kem(),
         keys_version: old.keys_version,
     };
     // A Flaq Server as the new home is one to talk on too.
@@ -284,6 +338,7 @@ async fn opened(anon: Client, signed: Signed, derived: &Derived) -> ApiResult<Si
             listk: b64e(&derived.listk),
             ecdh,
             sign,
+            kem: identity.export_kem(),
             keys_version: version,
         }
     });
@@ -324,6 +379,7 @@ pub(crate) fn finish(
         keys_version: version,
         ecdh,
         sign,
+        kem: identity.export_kem(),
         via,
         server_id,
         home,
@@ -337,7 +393,7 @@ pub fn restore(saved: &Saved) -> ApiResult<Session> {
         crate::reach::bridge(via).map_err(|e| ApiError::new(crate::reach::no_local_connection(&e)))?;
     }
     let client = Client::new(&saved.server, Some(saved.token.clone()));
-    let identity = Identity::import(&saved.ecdh, &saved.sign)?;
+    let identity = Identity::import(&saved.ecdh, &saved.sign, saved.kem.as_deref())?;
     let keyring = Keyring::new(client.clone(), saved.user_id, saved.keys_version, identity);
     Ok(Session { client, user_id: saved.user_id, keyring: Arc::new(keyring), server_id: saved.server_id.clone() })
 }

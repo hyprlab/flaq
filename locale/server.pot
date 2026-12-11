@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-06 20:35+0000\n"
+"POT-Creation-Date: 2026-12-11 19:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -752,43 +752,43 @@ msgstr ""
 msgid "Only the person who added this emoji, or an admin, can remove it."
 msgstr ""
 
-#: server/flaq/epochs.py:39
+#: server/flaq/epochs.py:41 server/flaq/epochs.py:54
 msgid "That key is not a public key."
 msgstr ""
 
-#: server/flaq/epochs.py:41
+#: server/flaq/epochs.py:43
 msgid "Keys must be P-256."
 msgstr ""
 
-#: server/flaq/epochs.py:55 server/flaq/epochs.py:64
+#: server/flaq/epochs.py:68 server/flaq/epochs.py:78
 msgid "That key envelope could not be read."
 msgstr ""
 
-#: server/flaq/epochs.py:57
+#: server/flaq/epochs.py:70
 msgid "Someone's keys changed while this was being made. Try again."
 msgstr ""
 
-#: server/flaq/epochs.py:117
+#: server/flaq/epochs.py:154
 msgid "Someone else just changed this conversation's key. Try again."
 msgstr ""
 
-#: server/flaq/epochs.py:120
+#: server/flaq/epochs.py:157
 msgid "The members changed while the key was being made. Try again."
 msgstr ""
 
-#: server/flaq/epochs.py:167
+#: server/flaq/epochs.py:204
 msgid "That key share could not be read."
 msgstr ""
 
-#: server/flaq/epochs.py:175
+#: server/flaq/epochs.py:212
 msgid "That person is not in the conversation."
 msgstr ""
 
-#: server/flaq/epochs.py:177
+#: server/flaq/epochs.py:214
 msgid "You can only share keys you hold."
 msgstr ""
 
-#: server/flaq/epochs.py:187
+#: server/flaq/epochs.py:224
 msgid "Share at most 500 keys at a time."
 msgstr ""
 
@@ -1084,23 +1084,23 @@ msgstr ""
 msgid "That passport is for another account."
 msgstr ""
 
-#: server/flaq/keys.py:32
+#: server/flaq/keys.py:34
 msgid "That key backup could not be read."
 msgstr ""
 
-#: server/flaq/keys.py:59
+#: server/flaq/keys.py:61
 msgid "That password is not right."
 msgstr ""
 
-#: server/flaq/keys.py:71
+#: server/flaq/keys.py:73 server/flaq/keys.py:116
 msgid "This account already has its keys."
 msgstr ""
 
-#: server/flaq/keys.py:158
+#: server/flaq/keys.py:111 server/flaq/keys.py:201
 msgid "Your keys are not set up yet. Sign in again."
 msgstr ""
 
-#: server/flaq/keys.py:161
+#: server/flaq/keys.py:204
 msgid "Say which epoch this is."
 msgstr ""
 
@@ -1787,15 +1787,15 @@ msgstr ""
 msgid "Webhook"
 msgstr ""
 
-#: server/flaq/webhooks.py:138
+#: server/flaq/webhooks.py:139
 msgid "Unknown webhook."
 msgstr ""
 
-#: server/flaq/webhooks.py:140
+#: server/flaq/webhooks.py:141
 msgid "Too many messages. Slow down."
 msgstr ""
 
-#: server/flaq/webhooks.py:145
+#: server/flaq/webhooks.py:146
 msgid "Send content or embeds."
 msgstr ""
 
