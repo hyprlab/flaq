@@ -8,7 +8,7 @@ version. The format follows
 
 ## Unreleased
 
-## [1.0.0-beta.13] — 2026-12-07
+## [1.0.0-beta.14] — 2026-12-11
 
 ### Added
 - Post-quantum encryption: the keys to conversations, calls and webhooks' messages are now wrapped with ML-KEM-768 as well as P-256, so a quantum computer can't open messages copied from a server today; conversations move over once every member has the new key, and an app that was already signed in asks for the password once (docs/POST-QUANTUM.md)
