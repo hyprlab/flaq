@@ -39,6 +39,10 @@ class User(UserMixin, db.Model):
     signing_key = db.Column(db.Text)
     key_backup = db.Column(db.Text)
     keys_version = db.Column(db.Integer, nullable=False, default=0)
+    # The identity's ML-KEM key (docs/ENCRYPTION.md), signed by it; null for
+    # one made before, until an app with the password adds it.
+    kem_key = db.Column(db.Text)
+    kem_sig = db.Column(db.Text)
     # Accounts across servers (docs/IDENTITY.md): the account's permanent id,
     # from its first signing key; for an account from another home, that
     # home's domain and its name there (both null for this server's own).
@@ -162,7 +166,7 @@ class User(UserMixin, db.Model):
     def forget_identity(self) -> None:
         """After a reset nobody can open the old backup: the next sign-in
         makes a new identity, and other members share keys with it again."""
-        self.public_key = self.signing_key = self.key_backup = None
+        self.public_key = self.signing_key = self.key_backup = self.kem_key = self.kem_sig = None
 
     def check_password(self, password: str) -> bool:
         return check_password_hash(self.password_hash, password)
@@ -229,6 +233,8 @@ class UserKey(db.Model):
     version = db.Column(db.Integer, nullable=False)
     public_key = db.Column(db.Text, nullable=False)
     signing_key = db.Column(db.Text, nullable=False)
+    kem_key = db.Column(db.Text)
+    kem_sig = db.Column(db.Text)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
 
 

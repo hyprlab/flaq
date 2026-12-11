@@ -55,7 +55,7 @@ class Person:
         self.identity: tc.Identity | None = None
         self.version = 0
         self.secrets: dict[tuple[int, int], bytes] = {}
-        self.signers: dict[tuple[int, int], str] = {}  # an identity's keys never change
+        self.known: dict[tuple[int, int], dict] = {}  # identities, as /keys lists them
 
     # ———— requests ————
 
@@ -98,16 +98,10 @@ class Person:
             self.version = identity["keys_version"]
         else:
             self.identity = tc.Identity.generate()
-            made = self.ok(
-                "PUT",
-                "/api/v1/keys/identity",
-                {
-                    "public_key": self.identity.public_key,
-                    "signing_key": self.identity.signing_key,
-                    "key_backup": self.identity.backup(backupk, self.id),
-                },
-            )
-            self.version = made["keys_version"]
+            i = self.identity
+            body = {"public_key": i.public_key, "signing_key": i.signing_key, "kem_key": i.kem_key}
+            body.update(kem_sig=i.kem_sig, key_backup=i.backup(backupk, self.id))
+            self.version = self.ok("PUT", "/api/v1/keys/identity", body)["keys_version"]
         self.secrets.clear()
         return self
 
@@ -116,11 +110,19 @@ class Person:
     def user(self, user_id: int) -> dict:
         return self.ok("GET", f"/api/v1/users/{user_id}")["user"]
 
-    def signing_key(self, user_id: int, version: int) -> str:
-        if (user_id, version) not in self.signers:
+    def identity_of(self, user_id: int, version: int) -> dict:
+        """Identity `version` of a person; an ML-KEM key it didn't sign is dropped."""
+        if (user_id, version) not in self.known:
             for k in self.ok("GET", f"/api/v1/users/{user_id}/keys")["keys"]:
-                self.signers[(user_id, k["version"])] = k["signing_key"]
-        return self.signers[(user_id, version)]
+                try:
+                    k.get("kem_key") and tc.check_kem(k["signing_key"], k["kem_key"], k["kem_sig"])
+                except tc.Refused:
+                    k["kem_key"] = None
+                self.known[(user_id, k["version"])] = k
+        return self.known[(user_id, version)]
+
+    def signing_key(self, user_id: int, version: int) -> str:
+        return self.identity_of(user_id, version)["signing_key"]
 
     def _open(self, conv_id: int, epoch: int, env: dict) -> bytes:
         signer = self.signing_key(env["by"], env["kv"])
@@ -134,8 +136,8 @@ class Person:
         return info
 
     def _wrap(self, secret: bytes, conv_id: int, epoch: int, user_id: int, version: int) -> dict:
-        public = self.user(user_id)["public_key"]
-        return tc.wrap(secret, conv_id, epoch, user_id, version, public, self.identity, self.id, self.version)
+        k, me = self.identity_of(user_id, version), (self.identity, self.id, self.version)
+        return tc.wrap(secret, conv_id, epoch, user_id, version, k["public_key"], *me, k["kem_key"])
 
     def rotate(self, conv_id: int, info: dict) -> int:
         epoch, secret = info["current_epoch"] + 1, tc.new_secret()
@@ -151,7 +153,7 @@ class Person:
         """The epoch to seal with, made first if the conversation needs one."""
         info = self.load_keys(conv_id)
         epoch = info["current_epoch"]
-        if epoch == 0 or info["needs_rotation"] or (conv_id, epoch) not in self.secrets:
+        if epoch == 0 or info["needs_rotation"] or info["classic"] or (conv_id, epoch) not in self.secrets:
             epoch = self.rotate(conv_id, info)
         return epoch, self.secrets[(conv_id, epoch)]
 
@@ -266,14 +268,8 @@ class Person:
 
     def search_hashes(self, query: str) -> list[list[str]]:
         """One group a word, with its hash under every epoch this person holds."""
-        groups = []
-        for word in tc.words(query):
-            if len(word) < 2:
-                continue
-            groups.append(
-                [tc.query_tokens(word, tc.keys_for(s, c, e)[1])[0] for (c, e), s in self.secrets.items()]
-            )
-        return groups
+        held = [tc.keys_for(s, c, e)[1] for (c, e), s in self.secrets.items()]
+        return [[tc.query_tokens(word, key)[0] for key in held] for word in tc.words(query) if len(word) >= 2]
 
     def search(self, query: str, q: str = "", **extra) -> list[str]:
         body = {"q": q, "words": self.search_hashes(query), **extra}

@@ -9,6 +9,7 @@ version. The format follows
 ## Unreleased
 
 ### Added
+- Post-quantum encryption: the keys to conversations, calls and webhooks' messages are now wrapped with ML-KEM-768 as well as P-256, so a quantum computer can't open messages copied from a server today; conversations move over once every member has the new key, and an app that was already signed in asks for the password once (docs/POST-QUANTUM.md)
 - Desktop app: updates download in the background, then a prompt shows the new version and what it changes, with Restart now, Later (it installs when you quit) and Skip this version; App settings > About can turn the background download off, so the prompt comes first
 - Desktop app: builds for ARM computers, an AppImage for 64-bit ARM Linux and an installer for Windows on ARM, beside the Intel/AMD ones; the app updates itself from its own processor's build
 - Voice and stage channels, and calls in direct and group messages, carried by LiveKit inside the server's image with the voice end-to-end encrypted: calls need ports 7881/tcp and 7882/udp opened to the server (docs/INSTALL.md#calls)

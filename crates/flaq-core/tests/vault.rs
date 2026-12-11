@@ -13,6 +13,7 @@ fn saved(server: &str, token: &str) -> Saved {
         keys_version: 1,
         ecdh: String::new(),
         sign: String::new(),
+        kem: None,
         via: None,
         server_id: None,
         home: None,

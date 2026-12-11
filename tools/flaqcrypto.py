@@ -12,56 +12,32 @@ ciphertext.
 """
 
 import hashlib
-import hmac
-import importlib
-import importlib.util
 import json
 import os
-import re
 import struct
-import sys
-import unicodedata
 from dataclasses import dataclass
-from pathlib import Path
 
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-
-
-def _server_module(name: str):
-    """server/flaq/<name>.py: the server's own module where the server is
-    importable, as in its tests, so there is one copy loaded; otherwise
-    loaded from its file, which needs `cryptography` and nothing of the
-    server, so the tools run where Flask isn't installed."""
-    try:
-        return importlib.import_module(f"flaq.{name}")
-    except ImportError:
-        pass
-    if f"flaq_{name}" not in sys.modules:
-        path = Path(__file__).resolve().parent.parent / "server" / "flaq" / f"{name}.py"
-        spec = importlib.util.spec_from_file_location(f"flaq_{name}", path)
-        sys.modules[f"flaq_{name}"] = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(sys.modules[f"flaq_{name}"])
-    return sys.modules[f"flaq_{name}"]
-
+from flaqserver import server_module  # noqa: E402
 
 # The encodings and signatures every format shares, from the server's copy.
-passports = _server_module("passports")
+passports = server_module("passports")
 Refused, account_id, b64d, b64e = passports.Refused, passports.account_id, passports.b64d, passports.b64e
 load_public, sign, spki, verify = passports.load_public, passports.sign, passports.spki, passports.verify
+# Search's blind index, which needs nothing above (flaqsearch.py).
+from flaqsearch import MAX_WORD, _token, index_tokens, query_tokens, words  # noqa: E402, F401
+
+# ML-KEM-768, the quantum-safe half of every key exchange: the server's copy.
+kem = server_module("kem")
 # A webhook's message, sealed by the server as it arrives: the server's copy.
-webhooks = _server_module("webhook_crypto")
+webhooks = server_module("webhook_crypto")
 seal_webhook, open_webhook = webhooks.seal, webhooks.open_sealed
 
 CHUNK = 65536
 FILE_MAGIC = b"FLAQE1"
-MIN_PREFIX = 3
-MAX_WORD = 24
-MAX_TOKENS = 400
-MARKUP_RE = re.compile(r"<[@#!][^>]*>")
-WORD_RE = re.compile(r"[^\W_]+")
 
 
 # ———— encoding and derivation ————
@@ -99,14 +75,31 @@ def _gcm_open(key: bytes, nonce: bytes, ct: bytes, aad: bytes) -> bytes:
 
 @dataclass
 class Identity:
-    """A person's two key pairs."""
+    """A person's key pairs: ECDH and ML-KEM for receiving keys, ECDSA for
+    signing. `kem_seed` is None for an identity made before ML-KEM."""
 
     ecdh: ec.EllipticCurvePrivateKey
     signing: ec.EllipticCurvePrivateKey
+    kem_seed: bytes | None = None
 
     @classmethod
     def generate(cls) -> "Identity":
-        return cls(ec.generate_private_key(ec.SECP256R1()), ec.generate_private_key(ec.SECP256R1()))
+        return cls(
+            ec.generate_private_key(ec.SECP256R1()), ec.generate_private_key(ec.SECP256R1()), os.urandom(64)
+        )
+
+    @property
+    def kem(self):
+        return kem.from_seed(self.kem_seed) if self.kem_seed else None
+
+    @property
+    def kem_key(self) -> str | None:
+        return kem.public_key(self.kem) if self.kem_seed else None
+
+    @property
+    def kem_sig(self) -> str | None:
+        """The identity's signature over its ML-KEM key, which apps check."""
+        return sign(self.signing, kem.signed(self.kem_key)) if self.kem_seed else None
 
     @property
     def public_key(self) -> str:
@@ -127,6 +120,8 @@ class Identity:
             )
             for name, key in (("ecdh", self.ecdh), ("sign", self.signing))
         }
+        if self.kem_seed:
+            pkcs8["kem"] = b64e(self.kem_seed)
         nonce, ct = _gcm_seal(backupk, json.dumps(pkcs8).encode(), f"flaq/backup|{user_id}".encode())
         return b64e(nonce + ct)
 
@@ -135,7 +130,8 @@ class Identity:
         raw = b64d(backup)
         keys = json.loads(_gcm_open(backupk, raw[:12], raw[12:], f"flaq/backup|{user_id}".encode()))
         load = serialization.load_der_private_key
-        return cls(load(b64d(keys["ecdh"]), None), load(b64d(keys["sign"]), None))
+        seed = b64d(keys["kem"]) if "kem" in keys else None
+        return cls(load(b64d(keys["ecdh"]), None), load(b64d(keys["sign"]), None), seed)
 
 
 # ———— envelopes ————
@@ -149,33 +145,58 @@ def _wrap_label(conv_id: int, epoch: int, recipient_id: int, version: int) -> st
     return f"flaq/wrap|{conv_id}|{epoch}|{recipient_id}|{version}"
 
 
-def _signed_wrap(label: str, by: int, kv: int, eph: bytes, nonce: bytes, ct: bytes) -> bytes:
-    return label.encode() + f"|{by}|{kv}".encode() + eph + nonce + ct
+def _signed_wrap(label: str, by: int, kv: int, eph: bytes, kct: bytes, nonce: bytes, ct: bytes) -> bytes:
+    return label.encode() + f"|{by}|{kv}".encode() + eph + kct + nonce + ct
+
+
+def check_kem(signing_key: str, kem_key: str, kem_sig: str) -> None:
+    """Refused unless `kem_key` is an ML-KEM key the identity with
+    `signing_key` signed."""
+    try:
+        kem.load_public(kem_key)
+    except ValueError as err:
+        raise Refused("not an ML-KEM-768 key") from err
+    verify(signing_key, kem.signed(kem_key), kem_sig)
 
 
 def wrap(
-    secret, conv_id, epoch, recipient_id, version, recipient_public, wrapper: Identity, wrapper_id, wrapper_kv
+    secret,
+    conv_id,
+    epoch,
+    recipient_id,
+    version,
+    recipient_public,
+    wrapper: Identity,
+    wrapper_id,
+    wrapper_kv,
+    recipient_kem=None,
 ) -> dict:
     label = _wrap_label(conv_id, epoch, recipient_id, version)
-    return wrap_labeled(label, secret, version, recipient_public, wrapper, wrapper_id, wrapper_kv)
+    return wrap_labeled(
+        label, secret, version, recipient_public, wrapper, wrapper_id, wrapper_kv, recipient_kem
+    )
 
 
-def wrap_labeled(label, secret, version, recipient_public, wrapper: Identity, wrapper_id, wrapper_kv) -> dict:
-    """An envelope under any label: a conversation's (above) or a call's (flaqcall.py)."""
+def wrap_labeled(
+    label, secret, version, recipient_public, wrapper: Identity, wrapper_id, wrapper_kv, recipient_kem=None
+) -> dict:
+    """An envelope under any label: a conversation's (above) or a call's
+    (flaqcall.py); hybrid when the recipient has an ML-KEM key."""
     eph = ec.generate_private_key(ec.SECP256R1())
-    kek = hkdf(eph.exchange(ec.ECDH(), load_public(recipient_public)), label)
+    kct, kss = kem.encapsulate(recipient_kem) if recipient_kem else (b"", b"")
+    kek = hkdf(eph.exchange(ec.ECDH(), load_public(recipient_public)) + kss, label)
     nonce, ct = _gcm_seal(kek, secret, label.encode())
     eph_spki = spki(eph.public_key())
-    sig = sign(wrapper.signing, _signed_wrap(label, wrapper_id, wrapper_kv, b64d(eph_spki), nonce, ct))
-    return {
+    sig = sign(wrapper.signing, _signed_wrap(label, wrapper_id, wrapper_kv, b64d(eph_spki), kct, nonce, ct))
+    env = {
         "eph": eph_spki,
         "iv": b64e(nonce),
         "ct": b64e(ct),
         "by": wrapper_id,
         "kv": wrapper_kv,
         "rv": version,
-        "sig": sig,
     }
+    return {**env, "sig": sig, **({"kem": b64e(kct)} if kct else {})}
 
 
 def unwrap(env: dict, conv_id, epoch, me_id, version, me: Identity, wrapper_signing_key: str) -> bytes:
@@ -184,13 +205,19 @@ def unwrap(env: dict, conv_id, epoch, me_id, version, me: Identity, wrapper_sign
 
 
 def unwrap_labeled(env: dict, label: str, me: Identity, wrapper_signing_key: str) -> bytes:
-    nonce, ct = b64d(env["iv"]), b64d(env["ct"])
+    nonce, ct, kct = b64d(env["iv"]), b64d(env["ct"]), b64d(env.get("kem", ""))
     verify(
         wrapper_signing_key,
-        _signed_wrap(label, env["by"], env["kv"], b64d(env["eph"]), nonce, ct),
+        _signed_wrap(label, env["by"], env["kv"], b64d(env["eph"]), kct, nonce, ct),
         env["sig"],
     )
-    kek = hkdf(me.ecdh.exchange(ec.ECDH(), load_public(env["eph"])), label)
+    if kct and not me.kem_seed:
+        raise Refused("this identity has no ML-KEM key")
+    try:
+        kss = kem.decapsulate(me.kem, env["kem"]) if kct else b""
+    except ValueError as err:
+        raise Refused("not an ML-KEM-768 ciphertext") from err
+    kek = hkdf(me.ecdh.exchange(ec.ECDH(), load_public(env["eph"])) + kss, label)
     return _gcm_open(kek, nonce, ct, label.encode())
 
 
@@ -218,36 +245,6 @@ def open_message(cipher: dict, secret: bytes, conv_id: int, sender_id: int, send
     nonce, ct = b64d(cipher["iv"]), b64d(cipher["ct"])
     verify(sender_signing_key, aad + nonce + ct, cipher["sig"])
     return json.loads(_gcm_open(keys_for(secret, conv_id, epoch)[0], nonce, ct, aad))
-
-
-# ———— search ————
-
-
-def words(text: str) -> list[str]:
-    plain = unicodedata.normalize("NFKD", MARKUP_RE.sub(" ", text).lower())
-    plain = "".join(c for c in plain if not unicodedata.combining(c))
-    return WORD_RE.findall(plain)
-
-
-def _token(searchkey: bytes, term: str) -> str:
-    return hmac.new(searchkey, term.encode(), hashlib.sha256).hexdigest()[:16]
-
-
-def index_tokens(text: str, searchkey: bytes) -> list[str]:
-    terms: set[str] = set()
-    for word in words(text):
-        word = word[:MAX_WORD]
-        if len(word) < 2:
-            continue
-        terms.add(word)
-        terms.update(word[:n] for n in range(MIN_PREFIX, len(word)))
-        if len(terms) >= MAX_TOKENS:
-            break
-    return sorted(_token(searchkey, t) for t in terms)
-
-
-def query_tokens(query: str, searchkey: bytes) -> list[str]:
-    return [_token(searchkey, w[:MAX_WORD]) for w in dict.fromkeys(words(query)) if len(w) >= 2]
 
 
 # ———— files ————

@@ -27,6 +27,7 @@ impl Workspace {
                     self.catch_up(cx);
                 }
                 self.share_soon(cx);
+                self.publish_kem(cx);
             }
             Live::Disconnected => self.connected = false,
             Live::SignedOut => cx.emit(SignedOut),
@@ -251,6 +252,15 @@ impl Workspace {
             let _ = keyring.share_all().await;
         }))
         .detach();
+    }
+
+    /// The server takes this identity's ML-KEM key if it lacks it: one
+    /// updated since, or another home's account (flaq_core's `publish_kem`).
+    /// Each connect, so a server updated while the app is open learns it on
+    /// the reconnect after its restart.
+    fn publish_kem(&mut self, cx: &mut Context<Self>) {
+        let keyring = self.keyring.clone();
+        cx.background_spawn(io(async move { keyring.publish_kem().await })).detach();
     }
 
     /// After a reconnect: what may have changed while away.

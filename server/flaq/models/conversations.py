@@ -122,4 +122,6 @@ class ConversationKey(db.Model):
     # The identity it was wrapped for: one made after a reset can't open it.
     keys_version = db.Column(db.Integer, nullable=False)
     envelope = db.Column(db.Text, nullable=False)  # JSON, as the wrapping app sent it
+    # Wrapped with ML-KEM as well as ECDH (docs/ENCRYPTION.md).
+    hybrid = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)

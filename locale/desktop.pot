@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-08 22:26+0000\n"
+"POT-Creation-Date: 2026-12-11 19:46+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,25 +16,25 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.17.0\n"
 
-#: clients/desktop/src/app.rs:193
+#: clients/desktop/src/app.rs:203
 #, python-brace-format
 msgid "Signed in as {handle}. Add a server, and join it as you where it takes your account."
 msgstr ""
 
-#: clients/desktop/src/app.rs:315
+#: clients/desktop/src/app.rs:325
 msgid "This server signed you out. Sign in again."
 msgstr ""
 
-#: clients/desktop/src/app.rs:400
+#: clients/desktop/src/app.rs:410
 msgid "Opening your messages…"
 msgstr ""
 
-#: clients/desktop/src/app.rs:403 clients/desktop/src/update_prompt.rs:109
+#: clients/desktop/src/app.rs:413 clients/desktop/src/update_prompt.rs:114
 #: clients/desktop/src/update_ui.rs:117
 msgid "Try again"
 msgstr ""
 
-#: clients/desktop/src/app.rs:406
+#: clients/desktop/src/app.rs:416
 #, python-brace-format
 msgid "Could not open {server}: {err}"
 msgstr ""
@@ -1440,6 +1440,34 @@ msgstr ""
 msgid "Unreads"
 msgstr ""
 
+#: clients/desktop/src/kem_prompt.rs:118 clients/desktop/src/sign_in.rs:304
+msgid "Enter your password."
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:164
+msgid ""
+"Flaq now also protects your messages against computers of the future that could break today's "
+"encryption. Enter your password once to turn this on here."
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:172 clients/desktop/src/settings_accounts.rs:88
+#: clients/desktop/src/settings_admin.rs:266 clients/desktop/src/sign_in_view.rs:126
+#: clients/desktop/src/sign_in_view.rs:129
+msgid "Password"
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:174
+msgid "Not now"
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:180
+msgid "Turn on"
+msgstr ""
+
+#: clients/desktop/src/kem_prompt.rs:183
+msgid "Stronger encryption"
+msgstr ""
+
 #: clients/desktop/src/keybinds.rs:12
 msgid "Find or start a conversation"
 msgstr ""
@@ -2509,11 +2537,6 @@ msgstr ""
 
 #: clients/desktop/src/settings_accounts.rs:87
 msgid "Display name"
-msgstr ""
-
-#: clients/desktop/src/settings_accounts.rs:88 clients/desktop/src/settings_admin.rs:266
-#: clients/desktop/src/sign_in_view.rs:126 clients/desktop/src/sign_in_view.rs:129
-msgid "Password"
 msgstr ""
 
 #: clients/desktop/src/settings_accounts.rs:89 clients/desktop/src/sign_in_view.rs:127
@@ -3968,10 +3991,6 @@ msgstr ""
 msgid "Enter your email."
 msgstr ""
 
-#: clients/desktop/src/sign_in.rs:304
-msgid "Enter your password."
-msgstr ""
-
 #: clients/desktop/src/sign_in.rs:388
 msgid "Enter your email address first."
 msgstr ""
@@ -4458,51 +4477,51 @@ msgstr ""
 msgid "Flaq couldn't write {path}: {err}"
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:43
+#: clients/desktop/src/update_prompt.rs:48
 #, python-brace-format
 msgid "Flaq {version} is ready"
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:44
+#: clients/desktop/src/update_prompt.rs:49
 #, python-brace-format
 msgid "You have {mine}. Restart Flaq to finish updating, or it updates the next time you quit."
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:51
+#: clients/desktop/src/update_prompt.rs:56
 msgid "A new version of Flaq is out"
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:52
+#: clients/desktop/src/update_prompt.rs:57
 #, python-brace-format
 msgid "Flaq {version} is out, and you have {mine}."
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:66
+#: clients/desktop/src/update_prompt.rs:71
 msgid "Read the full release notes"
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:98
+#: clients/desktop/src/update_prompt.rs:103
 msgid "Skip this version"
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:104
+#: clients/desktop/src/update_prompt.rs:109
 msgid "Later"
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:107
+#: clients/desktop/src/update_prompt.rs:112
 msgid "Restart now"
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:108
+#: clients/desktop/src/update_prompt.rs:113
 #, python-brace-format
 msgid "Downloading: {done}%"
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:110 clients/desktop/src/update_ui.rs:118
+#: clients/desktop/src/update_prompt.rs:115 clients/desktop/src/update_ui.rs:118
 msgid "Update now"
 msgstr ""
 
-#: clients/desktop/src/update_prompt.rs:111 clients/desktop/src/update_ui.rs:121
+#: clients/desktop/src/update_prompt.rs:116 clients/desktop/src/update_ui.rs:121
 msgid "Download it"
 msgstr ""
 
@@ -5016,11 +5035,11 @@ msgstr ""
 msgid "This message can't be forwarded."
 msgstr ""
 
-#: crates/flaq-core/src/home.rs:99
+#: crates/flaq-core/src/home.rs:102
 msgid "Your list of servers could not be read."
 msgstr ""
 
-#: crates/flaq-core/src/keyring.rs:260
+#: crates/flaq-core/src/keyring.rs:303
 msgid "This conversation's key did not open."
 msgstr ""
 
@@ -5126,36 +5145,44 @@ msgstr ""
 msgid "That invite led to another Connect, not a Flaq server."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:58
+#: crates/flaq-core/src/session.rs:62
 msgid ""
 "This server's identity changed since you added it, so it may not be the same server. Ask its "
 "admin: if they set it up again, sign out of it and add it again."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:106
+#: crates/flaq-core/src/session.rs:110
 msgid "Your keys could not be opened with that password."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:116
+#: crates/flaq-core/src/session.rs:124
 msgid "The server did not number the new keys."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:127
+#: crates/flaq-core/src/session.rs:158
+msgid "Your keys are not set up yet. Sign in again."
+msgstr ""
+
+#: crates/flaq-core/src/session.rs:160
+msgid "That password is not right."
+msgstr ""
+
+#: crates/flaq-core/src/session.rs:178
 #, python-brace-format
 msgid "Passwords need at least {n} character."
 msgid_plural "Passwords need at least {n} characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: crates/flaq-core/src/session.rs:133
+#: crates/flaq-core/src/session.rs:184
 msgid "Passwords do not match."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:200
+#: crates/flaq-core/src/session.rs:251
 msgid "That address is not a home for accounts."
 msgstr ""
 
-#: crates/flaq-core/src/session.rs:257
+#: crates/flaq-core/src/session.rs:311
 msgid "Your current password is not right."
 msgstr ""
 
@@ -5264,7 +5291,7 @@ msgstr ""
 msgid "{name} unarchived the channel"
 msgstr ""
 
-#: crates/flaq-core/src/trust.rs:160
+#: crates/flaq-core/src/trust.rs:194
 msgid "They have no keys yet."
 msgstr ""
 

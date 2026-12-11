@@ -12,10 +12,22 @@ def label(conv_id: int, call_id: int, gen: int, recipient_id: int, version: int)
 
 
 def wrap(
-    secret, conv_id, call_id, gen, recipient_id, version, recipient_public, wrapper, wrapper_id, wrapper_kv
+    secret,
+    conv_id,
+    call_id,
+    gen,
+    recipient_id,
+    version,
+    recipient_public,
+    wrapper,
+    wrapper_id,
+    wrapper_kv,
+    recipient_kem=None,
 ):
     to = label(conv_id, call_id, gen, recipient_id, version)
-    return fc.wrap_labeled(to, secret, version, recipient_public, wrapper, wrapper_id, wrapper_kv)
+    return fc.wrap_labeled(
+        to, secret, version, recipient_public, wrapper, wrapper_id, wrapper_kv, recipient_kem
+    )
 
 
 def unwrap(env: dict, conv_id, call_id, gen, me_id, version, me, wrapper_signing_key: str) -> bytes:

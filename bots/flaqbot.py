@@ -19,6 +19,7 @@ buttons arrives as a message only the bot sees.
 """
 
 import json
+import os
 import sys
 import threading
 import time
@@ -88,24 +89,34 @@ class Bot:
         return register
 
     def _identity(self) -> None:
-        """The bot's keys: from its file, or made now and kept there."""
+        """The bot's keys: from its file, or made now and kept there. Keys
+        made before ML-KEM gain an ML-KEM key, once."""
         me = self.person.ok("GET", "/api/v1/me")["user"]
         self.person.id = me["id"]
         saved = json.loads(self.state_file.read_text()) if self.state_file.exists() else {}
         if saved.get("user_id") == me["id"] and me.get("public_key"):
-            self.person.identity = tc.Identity.from_backup(saved["backup"], tc.b64d(saved["key"]), me["id"])
-            self.person.version = me["keys_version"]
+            identity = tc.Identity.from_backup(saved["backup"], tc.b64d(saved["key"]), me["id"])
+            self.person.identity, self.person.version = identity, me["keys_version"]
+            if not identity.kem_seed:
+                identity.kem_seed = os.urandom(64)
+                self._keep(identity, tc.b64d(saved["key"]), "/api/v1/keys/kem")
             return
-        identity, key = tc.Identity.generate(), tc.new_secret()
-        backup = identity.backup(key, me["id"])
-        made = self.person.ok(
-            "PUT",
-            "/api/v1/keys/identity",
-            {"public_key": identity.public_key, "signing_key": identity.signing_key, "key_backup": backup},
-        )
+        identity = tc.Identity.generate()
+        made = self._keep(identity, tc.new_secret(), "/api/v1/keys/identity")
         self.person.identity, self.person.version = identity, made["keys_version"]
-        self.state_file.write_text(json.dumps({"user_id": me["id"], "backup": backup, "key": tc.b64e(key)}))
+
+    def _keep(self, identity, key: bytes, route: str) -> dict:
+        """Sends the keys to the server and keeps them in the bot's file."""
+        backup = identity.backup(key, self.person.id)
+        body = {"public_key": identity.public_key, "signing_key": identity.signing_key, "key_backup": backup}
+        made = self.person.ok(
+            "PUT", route, {**body, "kem_key": identity.kem_key, "kem_sig": identity.kem_sig}
+        )
+        self.state_file.write_text(
+            json.dumps({"user_id": self.person.id, "backup": backup, "key": tc.b64e(key)})
+        )
         self.state_file.chmod(0o600)
+        return made
 
     def _register(self) -> None:
         listed = [{"name": n, "description": d, "options": o} for n, (d, o, _) in self.commands.items()]

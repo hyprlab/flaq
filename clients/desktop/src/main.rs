@@ -67,6 +67,7 @@ mod home_sync;
 mod home_view;
 mod inbox;
 mod io;
+mod kem_prompt;
 mod keybinds;
 mod links;
 mod lists_view;

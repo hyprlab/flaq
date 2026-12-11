@@ -80,6 +80,7 @@
 /api/v1/keys GET keys.mine
 /api/v1/keys/identity GET keys.identity
 /api/v1/keys/identity PUT keys.make_identity
+/api/v1/keys/kem PUT keys.add_kem
 /api/v1/keys/requests GET keys.requests_
 /api/v1/keys/share POST keys.share
 /api/v1/keys/unlock POST keys.unlock

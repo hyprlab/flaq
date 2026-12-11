@@ -31,6 +31,11 @@ fn prompting(cx: &App) -> Option<String> {
     up.then(|| found.version.clone())
 }
 
+/// Whether the prompt is up, so another card waits its turn.
+pub fn showing(cx: &App) -> bool {
+    prompting(cx).is_some()
+}
+
 impl FlaqApp {
     /// The prompt over the whole window, whose corners are `corner`.
     pub fn update_prompt(&self, p: &Palette, corner: Pixels, cx: &mut Context<Self>) -> Option<impl IntoElement> {

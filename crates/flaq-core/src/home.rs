@@ -29,6 +29,8 @@ pub struct Home {
     /// The identity's private keys, as a session keeps them.
     pub ecdh: String,
     pub sign: String,
+    #[serde(default)]
+    pub kem: Option<String>,
     pub keys_version: i64,
 }
 
@@ -83,7 +85,8 @@ struct Me {
 }
 
 impl Home {
-    fn client(&self) -> Client {
+    /// Signed in at the home.
+    pub fn client(&self) -> Client {
         Client::new(&self.server, Some(self.token.clone()))
     }
 
@@ -147,7 +150,7 @@ async fn join_moving(
     let passport = home.passport().await?;
     let anon = Client::new(server, None);
     let asked: Challenge = anon.get("/api/v1/auth/passport").await?;
-    let identity = Identity::import(&home.ecdh, &home.sign)?;
+    let identity = Identity::import(&home.ecdh, &home.sign, home.kem.as_deref())?;
     let proof = join_proof(&load_private(&home.sign)?, &asked.server_id, &asked.nonce)?;
     let body = json!({
         "passport": passport, "nonce": asked.nonce, "ticket": asked.ticket, "proof": proof, "device": device,
@@ -193,7 +196,7 @@ pub async fn move_home(
     account: &crate::session::NewAccount<'_>,
     device: &str,
 ) -> ApiResult<(Home, Vec<(Session, Saved)>)> {
-    let identity = Identity::import(&old.ecdh, &old.sign)?;
+    let identity = Identity::import(&old.ecdh, &old.sign, old.kem.as_deref())?;
     let (new, at_home) = crate::session::move_in(server, account, device, old, &identity).await?;
     let list = old.servers().await?;
     new.keep_servers(&list).await?;
@@ -221,6 +224,7 @@ mod tests {
             keys_version: 1,
             ecdh: String::new(),
             sign: String::new(),
+            kem: None,
             via: None,
             server_id: None,
             home: home.map(str::to_owned),

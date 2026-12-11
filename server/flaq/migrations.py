@@ -272,6 +272,15 @@ def migrate(app: Flask) -> None:
             db.session.execute(text(f"ALTER TABLE conversations ADD COLUMN {column}"))
         db.session.commit()
         app.logger.info("migrated: added voice channels' bitrate, user limit, video quality and status")
+
+    # 1.1: identities' ML-KEM keys, and which envelopes use them.
+    if "kem_key" not in columns("users"):
+        for table in ("users", "user_keys"):
+            for column in ("kem_key", "kem_sig"):
+                db.session.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} TEXT"))
+        db.session.execute(text("ALTER TABLE conversation_keys ADD COLUMN hybrid BOOLEAN NOT NULL DEFAULT FALSE"))
+        db.session.commit()
+        app.logger.info("migrated: added identities' ML-KEM keys")
     # fmt: on
 
     while _LATER:

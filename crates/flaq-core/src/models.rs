@@ -438,6 +438,7 @@ pub struct MessagePage {
 pub struct IdentityInfo {
     pub public_key: Option<String>,
     pub signing_key: Option<String>,
+    pub kem_key: Option<String>,
     pub key_backup: Option<String>,
     pub keys_version: Option<i64>,
 }

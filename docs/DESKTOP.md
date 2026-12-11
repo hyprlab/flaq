@@ -28,7 +28,12 @@ Flatpak, RPM, macOS and Windows follow from the same code.
 - Signs in to any number of Flaq servers.
   Each server's token and opened keys are kept between runs, in a file only
   you can read (`~/.config/flaq/accounts.json` on Linux; the `session.json`
-  of earlier versions is taken over).
+  of earlier versions is taken over). A session saved before identities had
+  an ML-KEM key (docs/POST-QUANTUM.md) shows a card asking for the password
+  once (`kem_prompt.rs`): it opens the backup and takes the key from it, or
+  adds one, and every session with the same identity keeps it. Not now puts
+  it off until the app next opens; a server too old to keep the key never
+  asks.
 - The server rail at the window's left edge (`servers.rs`, like Discord's):
   each server's icon, or its initials on a color of its own, as its admin
   set them (`GET /api/v1/server`); the one on screen marked; unread dots and
