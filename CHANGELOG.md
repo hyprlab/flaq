@@ -132,6 +132,7 @@ version. The format follows
 - Nicknames, set by the person with Change Nickname or by moderators with Manage Nicknames, and the Manage Webhooks permission in role settings
 
 ### Changed
+- Desktop app: App settings > About links to the license and to Hyprlab, and has buttons for what's new in this version, the source code and reporting an issue
 
 - Desktop app: settings and every other window open across the whole area beside the server rail instead of floating over a dimmed app, with a back arrow at the top left; the rail and the window controls stay as they are
 - Desktop app: Account settings and Server settings are separate, each from its own item in the menu at your name and in a server's right-click menu on the rail

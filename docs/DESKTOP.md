@@ -302,7 +302,9 @@ Flatpak, RPM, macOS and Windows follow from the same code.
   the foot of the rail opens the app's (`app_settings.rs`): the theme, light,
   dark or the system's, kept on this computer for every server rather than
   on any account; the servers signed in to, each with Sign out, and adding
-  one; and About. Account settings and Server settings, separate sheets
+  one; and About (`about.rs`): the version, the license and Hyprlab as
+  links, the updates, and buttons to this version's release notes, the
+  source code and the issue tracker. Account settings and Server settings, separate sheets
   from the menu at your name or a server's on the rail, are that
   server's (`settings.rs`, `settings_profile.rs`): your profile there (picture, banner, accent color, name, username, pronouns, About Me, title), your password
   (Account: the keys stay the same, their backup sealed again under the new
