@@ -5,6 +5,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 
 | File | What is in it |
 | --- | --- |
+| [FEATURES.md](FEATURES.md) | Everything Flaq does, grouped by subject |
 | [INSTALL.md](INSTALL.md) | Installing the Flaq Server, a Flaq Relay and a Flaq Connect, step by step, with their compose files |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | Running the server: configuration, reverse proxies, backups, commands, troubleshooting |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the pieces fit together, and why they are the way they are |
@@ -26,7 +27,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 
 | What you have | Where it goes |
 | --- | --- |
-| A feature worth pitching | The README's feature list, only if it displaces a bullet already there |
+| A feature | [FEATURES.md](FEATURES.md); the README's short list only if it displaces a bullet already there |
 | How to install a part, from an empty machine | [INSTALL.md](INSTALL.md) |
 | How to configure or run the server | [DOCUMENTATION.md](DOCUMENTATION.md) |
 | A design decision and its reasoning | [ARCHITECTURE.md](ARCHITECTURE.md) |
