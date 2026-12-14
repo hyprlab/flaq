@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-14 00:08+0000\n"
+"POT-Creation-Date: 2026-12-14 12:09+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -607,32 +607,32 @@ msgstr ""
 msgid "Name who to invite: /invite @someone"
 msgstr ""
 
-#: server/flaq/commands.py:80
+#: server/flaq/commands.py:83
 msgid "There is no public channel by that name."
 msgstr ""
 
-#: server/flaq/commands.py:82
+#: server/flaq/commands.py:85
 msgid "That channel is archived."
 msgstr ""
 
-#: server/flaq/commands.py:91
+#: server/flaq/commands.py:94
 msgid "Muted."
 msgstr ""
 
-#: server/flaq/commands.py:91
+#: server/flaq/commands.py:94
 msgid "Unmuted."
 msgstr ""
 
-#: server/flaq/commands.py:97
+#: server/flaq/commands.py:100
 msgid "That command works in channels."
 msgstr ""
 
-#: server/flaq/commands.py:144
+#: server/flaq/commands.py:147
 #, python-format
 msgid "/%(name)s is not a command. To send it as a message, start it with a space."
 msgstr ""
 
-#: server/flaq/commands.py:147
+#: server/flaq/commands.py:150
 #, python-format
 msgid "/%(name)s works in the channel, not in a thread."
 msgstr ""
