@@ -15,6 +15,7 @@ from collections import defaultdict, deque
 
 from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
+from sqlalchemy import or_
 
 from . import access, audit, epochs, gates, permissions, webhook_crypto
 from .i18n import _
@@ -119,6 +120,37 @@ def _seal(msg: Message, said: dict) -> None:
     db.session.add_all(
         WebhookKey(message_id=msg.id, user_id=uid, wrapped=json.dumps(w)) for uid, w in wrapped.items()
     )
+
+
+def forget(msg: Message) -> None:
+    """A deleted webhook's message: only the webhook's name stays."""
+    if msg.kind != "webhook":
+        return
+    said = json.loads(msg.event or "{}")
+    msg.text, msg.event = "", json.dumps({"webhook": said.get("webhook") or {}})
+    WebhookKey.query.filter_by(message_id=msg.id).delete()
+
+
+def seal_plain() -> None:
+    """Webhooks' messages kept in plain before 1.0.0-beta.6, which sealed
+    them as they arrived, and not yet sealed by a member's app: sealed now as
+    a new one is, their plain words gone (deleted ones simply forgotten). A
+    conversation whose members have no identity yet gets a key for nobody."""
+    plain = Message.query.filter(
+        Message.kind == "webhook",
+        Message.cipher.is_(None),
+        or_(Message.text != "", Message.event.contains('"content"')),
+    )
+    for msg in plain.all():
+        said = json.loads(msg.event or "{}")
+        if msg.deleted_at is not None:
+            forget(msg)
+        elif "sealed" not in said:
+            hook = said.get("webhook") or {"id": None, "name": "Webhook"}
+            content = said.get("content") if isinstance(said.get("content"), str) else msg.text
+            _seal(msg, {"webhook": hook, "content": content, "embeds": said.get("embeds") or []})
+            msg.text = ""
+    db.session.commit()
 
 
 def _too_fast(hook_id: int) -> bool:

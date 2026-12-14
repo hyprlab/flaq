@@ -306,8 +306,11 @@ The first member's app to open it seals it again as a message of its own
 sealed and every wrapped key, keeps only the webhook's name, and records who
 sealed it (`sealed_by`). Readers check the signature against that member's
 key, and the app says who sealed it. Someone who joins before any member's
-app has done so has no key and sees the message once one has. A message from
-before this, kept in plain, is sealed again the same way.
+app has done so has no key and sees the message once one has. Deleting the
+message drops what the server sealed and the wrapped keys, keeping only the
+webhook's name. Messages kept in plain by 1.0.0-beta.5 and earlier are
+sealed this way by the server when it upgrades (deleted ones keep only the
+name), then by a member's app as any other.
 
 `server/flaq/webhook_crypto.py` and flaq-core's `webhook.rs` are the two
 copies, held together by the test vectors. A service that must be end-to-end

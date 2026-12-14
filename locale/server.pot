@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-11 19:30+0000\n"
+"POT-Creation-Date: 2026-12-14 00:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1779,23 +1779,23 @@ msgstr ""
 msgid "They're not in a voice channel."
 msgstr ""
 
-#: server/flaq/webhooks.py:44
+#: server/flaq/webhooks.py:45
 msgid "You need Manage Webhooks in this channel."
 msgstr ""
 
-#: server/flaq/webhooks.py:61
+#: server/flaq/webhooks.py:62
 msgid "Webhook"
 msgstr ""
 
-#: server/flaq/webhooks.py:139
+#: server/flaq/webhooks.py:171
 msgid "Unknown webhook."
 msgstr ""
 
-#: server/flaq/webhooks.py:141
+#: server/flaq/webhooks.py:173
 msgid "Too many messages. Slow down."
 msgstr ""
 
-#: server/flaq/webhooks.py:146
+#: server/flaq/webhooks.py:178
 msgid "Send content or embeds."
 msgstr ""
 

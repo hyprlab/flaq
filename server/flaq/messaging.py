@@ -11,7 +11,7 @@ import re
 
 from flask_login import current_user
 
-from . import events, gates, permissions, storage, system_events
+from . import events, gates, permissions, storage, system_events, webhooks
 from .i18n import _
 from .models import (
     Conversation,
@@ -285,7 +285,8 @@ def delete(msg: Message, conv: Conversation, force: bool = False) -> None:
         storage.delete(f.storage_key)
         db.session.delete(f)
     msg.reactions.clear()
-    msg.cipher, msg.deleted_at, msg.pinned_at = None, utcnow(), None
+    msg.cipher, msg.embed_cipher, msg.deleted_at, msg.pinned_at = None, None, utcnow(), None
+    webhooks.forget(msg)
     Mention.query.filter_by(message_id=msg.id).delete()
     SearchToken.query.filter_by(message_id=msg.id).delete()
     root = db.session.get(Message, msg.thread_id) if msg.thread_id else None
