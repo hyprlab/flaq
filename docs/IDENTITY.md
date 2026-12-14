@@ -157,7 +157,10 @@ home is.
 
 **The admin's choice**, a new setting on the Security page: **accounts from
 this server only** (the default), **this server and these homes** (a list,
-such as `connect.flaq.dev`), or **any Flaq home**.
+such as `connect.flaq.dev`), or **any Flaq home**. Since anyone can name a
+home in a passport, a home's key is fetched only from a public address, and
+a redirect is not followed. A home the admin named in the list may be on
+their own network, at a private address.
 
 An admin can deactivate a person from elsewhere, which removes them from this
 server only. Only their home can reset their password.

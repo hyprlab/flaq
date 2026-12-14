@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-14 12:09+0000\n"
+"POT-Creation-Date: 2026-12-14 12:17+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1042,45 +1042,45 @@ msgstr ""
 msgid "That code is taken."
 msgstr ""
 
-#: server/flaq/joining.py:55
+#: server/flaq/joining.py:56
 #, python-format
 msgid "%(home)s could not be reached, or is not a Flaq home."
 msgstr ""
 
-#: server/flaq/joining.py:86
+#: server/flaq/joining.py:87
 msgid "That passport could not be read."
 msgstr ""
 
-#: server/flaq/joining.py:88
+#: server/flaq/joining.py:89
 msgid "This is your home. Sign in here with your password."
 msgstr ""
 
-#: server/flaq/joining.py:90
+#: server/flaq/joining.py:91
 #, python-format
 msgid "This server does not take accounts from %(home)s."
 msgstr ""
 
-#: server/flaq/joining.py:94
+#: server/flaq/joining.py:95
 msgid "Your passport did not check out. Sign in at your home again."
 msgstr ""
 
-#: server/flaq/joining.py:103
+#: server/flaq/joining.py:104
 msgid "These keys are not the ones this server knows for this account."
 msgstr ""
 
-#: server/flaq/joining.py:106
+#: server/flaq/joining.py:107
 msgid "That passport is older than one this server has seen."
 msgstr ""
 
-#: server/flaq/joining.py:130
+#: server/flaq/joining.py:131
 msgid "This account is already here under another handle."
 msgstr ""
 
-#: server/flaq/joining.py:180
+#: server/flaq/joining.py:181
 msgid "That sign-in did not check out, or took too long. Try again."
 msgstr ""
 
-#: server/flaq/joining.py:196
+#: server/flaq/joining.py:197
 msgid "That passport is for another account."
 msgstr ""
 
