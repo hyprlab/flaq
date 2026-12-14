@@ -156,6 +156,7 @@ version. The format follows
 - Desktop app: the server icons on the rail ease from round to rounded squares under the pointer, and the bar beside them grows and shrinks smoothly; Reduce motion holds all of it still
 
 ### Fixed
+- GIF pictures come only from KLIPY itself: the server no longer follows a redirect from KLIPY's address to somewhere else
 - Signing in with an account from another home fetches that home's key only from a public address and follows no redirect, so a passport can't make the server ask its own network; a home on the admin's list may still be on a private address
 - `/join` no longer lets someone into a channel they can't see, one hidden from them by its permissions or that they were removed from; it answers as if no such channel existed, as joining from the channel list does
 - Webhooks' messages from 1.0.0-beta.5 and earlier that no member's app had opened yet were still stored in plain text on the server; the server now seals them when it upgrades, and deleting a webhook's message now erases its sealed words too

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-14 12:17+0000\n"
+"POT-Creation-Date: 2026-12-14 12:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -909,7 +909,7 @@ msgstr ""
 msgid "KLIPY did not accept the API key."
 msgstr ""
 
-#: server/flaq/gifs.py:58 server/flaq/gifs.py:130
+#: server/flaq/gifs.py:58 server/flaq/gifs.py:132
 msgid "KLIPY did not answer. Try again in a moment."
 msgstr ""
 
@@ -921,11 +921,11 @@ msgstr ""
 msgid "That picture is not one of KLIPY's."
 msgstr ""
 
-#: server/flaq/gifs.py:132
+#: server/flaq/gifs.py:134
 msgid "That GIF is too large."
 msgstr ""
 
-#: server/flaq/gifs.py:144
+#: server/flaq/gifs.py:146
 msgid "That doesn't look like a KLIPY API key."
 msgstr ""
 
