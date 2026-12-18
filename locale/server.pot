@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-17 20:45+0000\n"
+"POT-Creation-Date: 2026-12-18 18:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -985,7 +985,7 @@ msgid_plural "A server name has at most %(n)s characters."
 msgstr[0] ""
 msgstr[1] ""
 
-#: server/flaq/invites.py:30 server/flaq/templates/site/index.html:14
+#: server/flaq/invites.py:30 server/flaq/templates/site/index.html:16
 msgid "This server is not taking new accounts. Ask its admin for an invite link."
 msgstr ""
 
@@ -2620,25 +2620,29 @@ msgid "A %(app)s server: private messaging, end-to-end encrypted."
 msgstr ""
 
 #: server/flaq/templates/site/index.html:9
-#, python-format
-msgid "To join, get the %(app)s app and add this server by its address:"
+msgid "Server address"
 msgstr ""
 
 #: server/flaq/templates/site/index.html:12
+#, python-format
+msgid "To join, get the %(app)s app and add this server by its address."
+msgstr ""
+
+#: server/flaq/templates/site/index.html:14
 msgid "You can create your account in the app."
 msgstr ""
 
-#: server/flaq/templates/site/index.html:18 server/flaq/templates/site/invite.html:17
+#: server/flaq/templates/site/index.html:19 server/flaq/templates/site/invite.html:17
 #: server/flaq/templates/site/message.html:13
 #, python-format
 msgid "Get the %(app)s app"
 msgstr ""
 
-#: server/flaq/templates/site/index.html:19
+#: server/flaq/templates/site/index.html:20
 msgid "Admin console"
 msgstr ""
 
-#: server/flaq/templates/site/index.html:21
+#: server/flaq/templates/site/index.html:22
 msgid ""
 "Messages and files are end-to-end encrypted: only the people in a conversation can read it, not "
 "the server or its admins."

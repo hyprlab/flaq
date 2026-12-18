@@ -1,0 +1,8 @@
+{# The centered card of the sign-in and the pages about the server (site/):
+   Flaq's own look, in css/card.css alone, without the UI kit's stylesheets. #}
+{% extends "card.html" %}
+{% block stylesheets %}
+  {% for sheet in ("tokens", "card") %}
+  <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
+  {% endfor %}
+{% endblock %}

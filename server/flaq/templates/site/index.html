@@ -1,19 +1,20 @@
 {# The public page at / (site.py): what this server is, and how to join it
    from the app. The only browser pages are this, setup and the admin console. #}
-{% extends "card.html" %}
+{% extends "card_page.html" %}
 {% block title %}{{ server.name }}{% endblock %}
 {% block card %}
     {% set tag = _("A %(app)s server: private messaging, end-to-end encrypted.", app=app_name) %}
     {% include "partials/server_mark.html" %}
-    <div class="site-join">
-      <p class="site-step">{{ _("To join, get the %(app)s app and add this server by its address:", app=app_name) }}</p>
+    <div class="field">
+      <span class="field-label">{{ _("Server address") }}</span>
       <code class="site-address">{{ server_address() }}</code>
-      <p class="site-step">{% if server.registration == "open" -%}
+    </div>
+    <p class="site-step">{{ _("To join, get the %(app)s app and add this server by its address.", app=app_name) }}
+      {% if server.registration == "open" -%}
         {{ _("You can create your account in the app.") }}
       {%- else -%}
         {{ _("This server is not taking new accounts. Ask its admin for an invite link.") }}
       {%- endif %}</p>
-    </div>
     <div class="site-actions">
       <a class="btn btn--primary btn--block" href="{{ download_url }}">{{ _("Get the %(app)s app", app=app_name) }}</a>
       <a class="btn btn--block" href="{{ url_for('admin_pages.overview') }}">{{ _("Admin console") }}</a>

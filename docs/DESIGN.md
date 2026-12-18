@@ -5,12 +5,12 @@ everywhere, true neutral greys, and one accent color spent sparingly; Flaq's
 accent is violet, `#5F35F3`. The apps draw it: the desktop app's tokens are
 in `clients/desktop/src/palette.rs`, its icons in `clients/desktop/assets/icons/`,
 and each view names the part of the design it draws. The server's browser
-pages (setup, the public page and the admin console) wear the Hyprlab UI kit
-(below) with Flaq's violet. The kit's stylesheets come first, then Flaq's own
+pages wear the Hyprlab UI kit (below) with Flaq's violet, all but the sign-in
+and the pages about the server, which have Flaq's own card (`card.css`,
+below). The kit's stylesheets come first, then Flaq's own
 in `server/flaq/static/css/`, which hold only what Flaq adds, in this order:
 `tokens` (the accent), `base` (the accent behind text, the mark), `pages`
-(busy buttons, the public page, invite and message links, the sign-in's
-extras), `console` (avatars and settings rows) and `admin`. Their icons are
+(busy buttons, setup's and a new password's extras), `console` (avatars and settings rows) and `admin`. Their icons are
 inline SVG from `icons.py`, drawn from a sprite the page carries once.
 
 ## Principles
@@ -95,10 +95,15 @@ text there; `--accent-fill`, behind text (primary buttons, chips, the
 server's face), is `#5F35F3` in both, with white text on it. The admin
 console's rail wears the kit's sidebar: the brand, the sections and the
 account card with the public page and Sign out. On a phone it folds into a
-bar over the page. The setup and public pages are the kit's open column,
-with no card. The console's sign-in keeps Flaq's own look from before the
-kit (`.auth-body--signin` in `pages.css`): a centered card, uppercase
-labels and taller fields.
+bar over the page. Setup and the error pages are the kit's open column, with
+no card.
+
+The console's sign-in, the public page and the invite and message links'
+pages are Flaq's own: one centered card, with the mark or the server's face,
+a name and a line at its head, uppercase labels, tall fields and full-width
+buttons. They extend `card_page.html`, which loads `tokens.css` and
+`card.css` and none of the kit's stylesheets, so a kit sync never changes
+them; only the Inter files are shared.
 
 The desktop app keeps its own tokens in `palette.rs`.
 
@@ -126,7 +131,7 @@ Long-form text uses `.prose` at 16.5px and 1.72.
 | Dialogs | In the browser, over a scrim, closed with Escape or a click outside. In the desktop app, a sheet filling the area beside the server rail, dimming nothing, under a bar with a back arrow at its left, the title and the window controls; the arrow or Escape closes it (`dialog.rs`) |
 | Settings | A rail of sections beside the chosen one, on the same sheet for the app's settings and a server's |
 | Toasts | A confirmation or an error, with an optional action such as Undo |
-| Open pages | The browser's setup, public page and errors: the kit's open column; the sign-in is a centered card |
+| Open pages | The browser's setup and errors: the kit's open column; the sign-in and the pages about the server are a centered card |
 
 ## Interface rules
 
