@@ -5,10 +5,12 @@ everywhere, true neutral greys, and one accent color spent sparingly; Flaq's
 accent is violet, `#5F35F3`. The apps draw it: the desktop app's tokens are
 in `clients/desktop/src/palette.rs`, its icons in `clients/desktop/assets/icons/`,
 and each view names the part of the design it draws. The server's browser
-pages (setup, the public page and the admin console) use the same tokens in
-`server/flaq/static/css/tokens.css`, then `base` (the reset, type, icons and
-controls), `pages` (the card pages and busy buttons), `console` (the console's
-navigation, avatars, toasts and settings rows) and `admin`. Their icons are
+pages (setup, the public page and the admin console) wear the Hyprlab UI kit
+(below) with Flaq's violet. The kit's stylesheets come first, then Flaq's own
+in `server/flaq/static/css/`, which hold only what Flaq adds, in this order:
+`tokens` (the accent), `base` (the accent behind text, the mark), `pages`
+(busy buttons, the public page, invite and message links, the sign-in's
+extras), `console` (avatars and settings rows) and `admin`. Their icons are
 inline SVG from `icons.py`, drawn from a sprite the page carries once.
 
 ## Principles
@@ -39,8 +41,10 @@ inline SVG from `icons.py`, drawn from a sprite the page carries once.
 
 ## Tokens
 
-The same names in the desktop app's `Palette` (without the dashes) and, for
-the browser pages, on `:root` and per theme on `html[data-theme="light"|"dark"]`.
+The desktop app's `Palette` names them without the dashes. The browser pages
+take the kit's tokens of the same names, per theme on
+`html[data-theme="light"|"dark"]`, and only the accent is Flaq's; the last
+three rows are the desktop app's alone.
 
 | Token | Use |
 | --- | --- |
@@ -60,12 +64,43 @@ the browser pages, on `:root` and per theme on `html[data-theme="light"|"dark"]`
 | `--highlight` | A message that mentions you, and one jumped to |
 | `--online` | The presence dot of someone active |
 
-To rebrand, change the accent tokens in `palette.rs` and `tokens.css`, in both
-themes (the dark theme uses a slightly different accent for contrast):
-`accent`, `accent-fill`, `accent-ink`, `accent-glow`, and `wash`, which is the
-accent at low opacity. Then replace the icon files in
+To rebrand, change the accent tokens in `palette.rs`, in both themes (the
+dark theme uses a slightly different accent for contrast): `accent`,
+`accent-fill`, `accent-ink`, `accent-glow`, and `wash`, which is the accent at
+low opacity. In `tokens.css` change `--accent` in both themes and
+`--accent-fill`; the kit works out the rest. Then replace the icon files in
 `server/flaq/static/img/` and `clients/desktop/assets/img/`, all made from one
 artwork.
+
+## The UI kit
+
+The browser pages' look is the Hyprlab UI kit, shared by every Hyprlab app:
+the tokens, the type, the controls, the sidebar and its account card, the
+dialogs and toasts, and the sign-in, setup and error pages. It lives in
+`server/flaq/static/ui/` and `server/flaq/templates/ui/`, copied from Hyprapp
+(hyprlab/hyprapp) by `tools/ui-kit.py sync` there, and is never edited here:
+`server/tests/test_ui_kit.py` fails when a copy no longer matches `kit.json`.
+Its reference, with every token and component, is Hyprapp's `docs/DESIGN.md`,
+"The UI kit". The check of code shape and the scan of `url_for()` names skip
+it, since it is checked in Hyprapp.
+
+`templates/base.html` links the kit's stylesheets first and Flaq's after them.
+Every kit rule is in the `kit` cascade layer, so a rule of Flaq's always wins.
+Flaq keeps its own scripts and markup, on the kit's class names, so the kit's
+scripts and templates are unused here for now.
+
+Every color is the kit's but the accent, Flaq's violet: `--accent` is
+`#5F35F3` in the light theme and `#9D84F5` in the dark, lightened to read as
+text there; `--accent-fill`, behind text (primary buttons, chips, the
+server's face), is `#5F35F3` in both, with white text on it. The admin
+console's rail wears the kit's sidebar: the brand, the sections and the
+account card with the public page and Sign out. On a phone it folds into a
+bar over the page. The setup and public pages are the kit's open column,
+with no card. The console's sign-in keeps Flaq's own look from before the
+kit (`.auth-body--signin` in `pages.css`): a centered card, uppercase
+labels and taller fields.
+
+The desktop app keeps its own tokens in `palette.rs`.
 
 ## Type
 
@@ -91,7 +126,7 @@ Long-form text uses `.prose` at 16.5px and 1.72.
 | Dialogs | In the browser, over a scrim, closed with Escape or a click outside. In the desktop app, a sheet filling the area beside the server rail, dimming nothing, under a bar with a back arrow at its left, the title and the window controls; the arrow or Escape closes it (`dialog.rs`) |
 | Settings | A rail of sections beside the chosen one, on the same sheet for the app's settings and a server's |
 | Toasts | A confirmation or an error, with an optional action such as Undo |
-| Card pages | The browser's setup, public page, sign-in and errors |
+| Open pages | The browser's setup, public page and errors: the kit's open column; the sign-in is a centered card |
 
 ## Interface rules
 

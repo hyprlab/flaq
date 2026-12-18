@@ -13,7 +13,8 @@ No outside contributions yet.
 ## Third-party work
 
 - [Inter](https://rsms.me/inter/) by Rasmus Andersson, under the SIL Open Font
-  License 1.1, embedded in `server/flaq/static/fonts/` and the desktop app.
+  License 1.1, embedded in `server/flaq/static/ui/fonts/` (the Hyprlab UI kit's
+  copy) and the desktop app.
 - [Noto Color Emoji](https://github.com/googlefonts/noto-emoji) by Google,
   under the SIL Open Font License 1.1: its pictures, in the desktop app
   (`clients/desktop/assets/emoji.pack`), and the font itself, renamed, in

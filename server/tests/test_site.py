@@ -33,7 +33,7 @@ def test_every_admin_page_renders_for_an_admin(client, admin, path):
     assert resp.status_code == 200 and resp.mimetype == "text/html"
     html = resp.data.decode()
     assert f'class="navitem is-active" href="{path}" aria-current="page"' in html
-    assert '<form method="post" action="/admin/logout" class="admin-back">' in html
+    assert '<form method="post" action="/admin/logout" class="inline-form">' in html
 
 
 @pytest.mark.parametrize("path", ADMIN_PAGES)

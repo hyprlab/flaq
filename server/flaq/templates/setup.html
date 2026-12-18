@@ -53,7 +53,7 @@
       </div>
       <p class="form-error" id="wiz-error-1" hidden></p>
       <div class="wiz-nav">
-        <button class="btn btn--ghost" data-back>{{ _("Back") }}</button>
+        <button class="btn" data-back>{{ _("Back") }}</button>
         <button class="btn btn--primary" data-next>{{ _("Continue") }}</button>
       </div>
     </section>
@@ -80,7 +80,7 @@
       </div>
       <p class="form-error" id="wiz-error-2" hidden></p>
       <div class="wiz-nav">
-        <button class="btn btn--ghost" data-back>{{ _("Back") }}</button>
+        <button class="btn" data-back>{{ _("Back") }}</button>
         <button class="btn btn--primary" data-next>
           <span class="btn-label">{{ _("Create the server") }}</span>
           <span class="btn-busy" hidden><span class="btn-busy-text">{{ _("Setting up…") }}</span></span>
@@ -97,7 +97,7 @@
         app=app_name) }}</p>
       <div class="wiz-invite" id="wiz-invite">
         <code id="wiz-invite-url">{{ request.host_url.rstrip('/') }}</code>
-        <button class="btn btn--ghost btn--xs" type="button" id="wiz-copy">{{ _("Copy") }}</button>
+        <button class="btn btn--xs" type="button" id="wiz-copy">{{ _("Copy") }}</button>
       </div>
       <p class="hint" id="wiz-invite-open">{{ _("Share this address: anyone with it can create an account in the app. "
         "You can also add people in the admin console.") }}</p>

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-14 12:08+0000\n"
+"POT-Creation-Date: 2026-12-17 20:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1808,12 +1808,12 @@ msgstr ""
 msgid "Server admin"
 msgstr ""
 
-#: server/flaq/templates/admin/base.html:19
-msgid "Sign out"
+#: server/flaq/templates/admin/base.html:36
+msgid "Public page"
 msgstr ""
 
-#: server/flaq/templates/admin/base.html:31
-msgid "Public page"
+#: server/flaq/templates/admin/base.html:39
+msgid "Sign out"
 msgstr ""
 
 #: server/flaq/templates/admin/connect.html:2
