@@ -134,7 +134,6 @@ version. The format follows
 ### Changed
 - The setup, sign-in and public pages and the admin console take their look from the Hyprlab UI kit, shared with the other Hyprlab apps, and keep Flaq's violet: sentence-case field labels, the kit's greys and controls, open pages without a card, and the admin console's sections with an account card at the foot that holds the public page and Sign out
 - Desktop app: App settings > About links to the license and to Hyprlab, and has buttons for what's new in this version, the source code and reporting an issue
-
 - Desktop app: settings and every other window open across the whole area beside the server rail instead of floating over a dimmed app, with a back arrow at the top left; the rail and the window controls stay as they are
 - Desktop app: Account settings and Server settings are separate, each from its own item in the menu at your name and in a server's right-click menu on the rail
 - Desktop app: About Me is a box of several lines, and the profile card shows it as a message is shown, emoji as pictures and Markdown as in Discord; every text box has more room around its text
