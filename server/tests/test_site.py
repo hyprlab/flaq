@@ -68,3 +68,11 @@ def test_a_message_link_opens_the_app_and_tells_nothing(app, admin):
     assert 'href="flaq://chat.example/c/7/1234">Open in Flaq</a>' in page.data.decode()
     missing = app.test_client().get("/c/999/999", base_url="https://chat.example")
     assert missing.status_code == 200 and 'href="flaq://chat.example/c/999/999">' in missing.data.decode()
+
+
+def test_the_card_pages_are_flaqs_own_without_the_ui_kit(app, admin):
+    """A kit sync can't change the sign-in or the pages about the server."""
+    client = app.test_client()
+    for path in ("/", "/c/1/2", "/admin/login"):
+        html = client.get(path).get_data(as_text=True)
+        assert "/css/card.css" in html and "/ui/css/" not in html, path

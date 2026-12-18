@@ -1,7 +1,7 @@
 {# An invite link's page (invites.py): which server it is, a button that
    opens the app on it (flaq://), and how to join from the app by hand with
    this link. invite.js copies the address. #}
-{% extends "card.html" %}
+{% extends "card_page.html" %}
 {% set entry = "invite.js" %}
 {% block title %}{{ _("Join %(server)s", server=server.name) }}{% endblock %}
 {% block card %}

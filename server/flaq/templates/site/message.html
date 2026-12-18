@@ -1,6 +1,6 @@
 {# A message link's page (site.py): which server it is on, and a button that
    opens the app on the message (flaq://). It never shows the message. #}
-{% extends "card.html" %}
+{% extends "card_page.html" %}
 {% block title %}{{ server.name }}{% endblock %}
 {% block card %}
     {% set tag = _("This link opens a message on %(server)s in the %(app)s app, for the people in its conversation.", server=server.name, app=app_name) %}
