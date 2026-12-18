@@ -239,6 +239,7 @@ first time this comes up in a project.
 `tools/publish-image.sh` builds the images from the tag with `git
 archive`, not from the working tree, so each image is exactly what was
 released. It pushes
-`linux/amd64` only; set `PLATFORMS=linux/amd64,linux/arm64` once the host's
-buildx has an arm64 builder. Users pick a channel with `IMAGE_TAG` in their
-`.env`: `latest` (default), `beta`, or a version to pin.
+`linux/amd64` only, built on this machine; arm64 is never built or emulated
+here, only on GitHub's ARM runners (a workflow like Tiles' `arm-image.yml`).
+Users pick a channel with `IMAGE_TAG` in their `.env`: `latest` (default),
+`beta`, or a version to pin.
