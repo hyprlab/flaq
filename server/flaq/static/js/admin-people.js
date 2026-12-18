@@ -47,7 +47,7 @@ function actions(u, li) {
   box.appendChild(iconAction("key", _("Reset password"), function () { openReset(u, li); }));
   box.appendChild(iconAction(u.is_admin ? "shield" : "admin", u.is_admin ? _("Remove admin") : _("Make admin"),
     function () { toggleAdmin(u); }));
-  var act = el("button", "btn btn--ghost btn--xs", u.is_active ? _("Deactivate") : _("Reactivate"));
+  var act = el("button", "btn btn--xs", u.is_active ? _("Deactivate") : _("Reactivate"));
   act.type = "button";
   act.addEventListener("click", function () { setActive(u, !u.is_active); });
   box.appendChild(act);
@@ -107,7 +107,7 @@ function setActive(u, active, quiet) {
 }
 
 function passwordInput(u) {
-  var field = el("input");
+  var field = el("input", "input");
   field.type = "text";
   field.autocomplete = "off";
   field.spellcheck = false;
@@ -147,7 +147,7 @@ function resetForm(u, li) {
   var form = el("form", "person-reset"), field = passwordInput(u);
   var err = el("p", "form-error");
   err.hidden = true;
-  var cancel = el("button", "btn btn--ghost btn--xs", _("Cancel"));
+  var cancel = el("button", "btn btn--xs", _("Cancel"));
   cancel.type = "button";
   cancel.addEventListener("click", function () { form.remove(); });
   var note = el("p", "hint person-reset-note", _("This signs %(name)s out everywhere. " +

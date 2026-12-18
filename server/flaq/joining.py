@@ -11,7 +11,7 @@ from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
 from itsdangerous import BadSignature, URLSafeTimedSerializer
 
-from . import epochs, home, invites, moderation, passports, people_status, serverkey
+from . import epochs, home, invites, moderation, outbound, passports, people_status, serverkey
 from .auth import DEACTIVATED, THROTTLED, bearer_token
 from .channels import join_default_channels
 from .i18n import _
@@ -45,11 +45,12 @@ def accepts_json() -> dict:
 
 
 def fetch_key(domain: str) -> str:
-    """The key a home publishes at its /.well-known/flaq."""
+    """The key a home publishes at its /.well-known/flaq. Anyone can name a
+    home, so only a public address is asked, unless the admin named it."""
     try:
-        resp = requests.get(f"https://{domain}/.well-known/flaq", timeout=5)
-        said = resp.json().get("home") or {}
-    except (requests.RequestException, ValueError, AttributeError):
+        resp = outbound.get(f"https://{domain}/.well-known/flaq", timeout=5, private_ok=domain in accepted())
+        said = (resp.json().get("home") if resp.status_code == 200 else None) or {}
+    except (outbound.PrivateAddress, requests.RequestException, ValueError, AttributeError):
         said = {}
     if said.get("domain") != domain or not isinstance(said.get("key"), str):
         refuse(_("%(home)s could not be reached, or is not a Flaq home.") % {"home": domain}, 502)

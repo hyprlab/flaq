@@ -9,7 +9,7 @@
         <div class="manage-title"><b class="manage-name">{{ ban.name }}</b></div>
         <span class="manage-sub">{{ ban.reason or _("No reason given") }} · {{ ban.when }}</span>
         <div class="person-actions">
-          <button class="btn btn--ghost btn--xs" type="button" data-unban="{{ ban.user_id }}">{{ _("Unban") }}</button>
+          <button class="btn btn--xs" type="button" data-unban="{{ ban.user_id }}">{{ _("Unban") }}</button>
         </div>
       </li>
       {% endfor %}

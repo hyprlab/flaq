@@ -47,8 +47,7 @@ impl FlaqApp {
         Some(self.rail_pop(place, "app-update".into(), name, reach(0., FACE), None, cx))
     }
 
-    /// About's part on updates: where they stand, what to do, and whether
-    /// the app looks for them.
+    /// About's part on updates: where they stand, and what to do.
     pub fn about_updates(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
         if updates::dev() {
             return div().mt(px(14.)).child(hint(p, tr!("A build between releases, which doesn't look for updates.")));
@@ -72,7 +71,19 @@ impl FlaqApp {
             .mt(px(14.))
             .children((!line.is_empty()).then(|| div().text_size(px(14.)).child(line)))
             .child(div().flex().items_center().gap(px(8.)).children(act).children(notes).children(look))
-            .child(div().mt(px(6.)).child(self.toggle(
+    }
+
+    /// Whether the app looks for updates, and downloads them by itself.
+    pub fn update_prefs(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
+        if updates::dev() {
+            return div();
+        }
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(10.))
+            .mt(px(14.))
+            .child(self.toggle(
                 p,
                 (
                     "pref-updates",
@@ -82,7 +93,7 @@ impl FlaqApp {
                 |s| !s.updates_off,
                 |s| s.updates_off = !s.updates_off,
                 cx,
-            )))
+            ))
             .child(self.toggle(
                 p,
                 (

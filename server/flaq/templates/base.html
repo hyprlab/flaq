@@ -1,6 +1,7 @@
 {# Every page: the theme, the stylesheets, and the page's own script. A page
    sets `entry` (admin.js, e2e-auth.js, wizard.js) and gets that module and
    what it imports, preloaded; a page without one runs no script. #}
+{% from "ui/head.html" import stylesheets with context %}
 <!doctype html>
 <html lang="{{ language()|replace('_', '-') }}" data-theme-pref="{{ current_user.theme if current_user.is_authenticated else 'system' }}">
 <head>
@@ -15,7 +16,9 @@
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   <link rel="icon" href="{{ static_url('img/icon-64.png') }}" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ static_url('img/apple-touch-icon.png') }}">
-  {# In this order: each file's rules may override the ones before it. #}
+  {# The kit's stylesheets first (static/ui, synced from Hyprapp), then
+     Flaq's, in this order: each file's rules may override the ones before it. #}
+  {{ stylesheets() }}
   {% for sheet in ("tokens", "base", "pages", "console", "admin") %}
   <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
   {% endfor %}

@@ -3,6 +3,7 @@
 from datetime import timedelta
 
 from flaq.models import User, utcnow
+from flaq.permissions import VIEW
 
 from .core_support import query, team
 
@@ -122,6 +123,28 @@ def test_join_refuses_an_archived_channel(app):
     assert all(
         c["archived"] for c in grace.ok("GET", "/api/v1/conversations")["conversations"] if c["id"] == old
     )
+
+
+def test_join_refuses_a_channel_hidden_from_them(app):
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    plans = ada.ok("POST", "/api/v1/channels", {"name": "plans"})["conversation"]["id"]
+    everyone = ada.ok("GET", "/api/v1/roles")["roles"][-1]["id"]
+    hidden = [{"role_id": everyone, "allow": 0, "deny": VIEW}, {"user_id": ada.id, "allow": VIEW, "deny": 0}]
+    ada.ok("PUT", f"/api/v1/conversations/{plans}/overwrites", {"overwrites": hidden})
+    for text in ("/join #plans", f"/join <#{plans}>"):
+        assert error(grace, general, text) == "There is no public channel by that name."
+    grace.refused("GET", f"/api/v1/conversations/{plans}", status=404)
+
+
+def test_join_cannot_undo_a_removal(app):
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    team_id = ada.ok("POST", "/api/v1/channels", {"name": "team"})["conversation"]["id"]
+    ada.ok("DELETE", f"/api/v1/conversations/{team_id}/members/{grace.id}")
+    for text in ("/join team", f"/join <#{team_id}>"):
+        assert error(grace, general, text) == "There is no public channel by that name."
+    grace.refused("POST", f"/api/v1/conversations/{team_id}/join", status=404)
 
 
 def test_mute_toggles(app):

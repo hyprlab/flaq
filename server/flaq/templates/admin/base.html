@@ -8,16 +8,12 @@
 {{ sprite() }}
 <div class="admin-shell">
   <nav class="admin-rail" aria-label="{{ _("Server admin") }}">
-    <div class="admin-rail-head">
-      <a class="brand admin-brand" href="{{ url_for('admin_pages.overview') }}">
+    <div class="sidebar-head">
+      <a class="brand" href="{{ url_for('admin_pages.overview') }}">
         {% include "partials/mark.html" %}
         <span class="wordmark">{{ app_name }}</span>
         <span class="chip chip--muted">{{ _("Admin") }}</span>
       </a>
-      <form method="post" action="{{ url_for('auth.logout') }}" class="admin-back">
-        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-        <button class="btn btn--ghost" type="submit">{{ icon("sign-out") }}<span>{{ _("Sign out") }}</span></button>
-      </form>
     </div>
     <div class="nav-primary admin-nav">
       {% for href, name, label, icon_name in nav %}
@@ -27,8 +23,21 @@
       </a>
       {% endfor %}
     </div>
-    <div class="admin-rail-foot">
-      <a class="navitem" href="{{ url_for('site.index') }}">{{ icon("external") }}<span>{{ _("Public page") }}</span></a>
+    {# The account card, as in the kit's sidebar: who is signed in, the way
+       to the public page, and the way out, never further than one glance. #}
+    <div class="sidebar-foot">
+      <div class="user">
+        <span class="avatar">{{ current_user.display_name[:1]|upper }}</span>
+        <span class="user-meta">
+          <span class="user-name">{{ current_user.display_name }}</span>
+          <span class="user-email">{{ current_user.username }}</span>
+        </span>
+      </div>
+      <a class="iconbtn" href="{{ url_for('site.index') }}" aria-label="{{ _("Public page") }}" title="{{ _("Public page") }}">{{ icon("external") }}</a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="iconbtn" type="submit" aria-label="{{ _("Sign out") }}" title="{{ _("Sign out") }}">{{ icon("sign-out") }}</button>
+      </form>
     </div>
   </nav>
   <main class="admin-main">

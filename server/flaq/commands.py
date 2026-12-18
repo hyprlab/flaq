@@ -13,7 +13,7 @@ import re
 from flask import Blueprint, jsonify
 from flask_login import current_user, login_required
 
-from . import channels, people_status
+from . import channels, people_status, permissions
 from .i18n import N_, _
 from .models import Conversation, User, db
 from .validation import refuse
@@ -76,7 +76,10 @@ def _join(conv, mine, rest, _thread):
     ids = _ids(rest, r"<#(\d+)>")
     name = rest.strip().lstrip("#").lower()
     target = db.session.get(Conversation, ids[0]) if ids else Conversation.query.filter_by(name=name).first()
-    if target is None or target.kind != "channel":
+    # Overwrites can hide even a public channel; one hidden from them is,
+    # as in access.visible_conversation, not theirs to learn of.
+    hidden = target is not None and not permissions.can(current_user, target, "view_channel")
+    if target is None or target.kind != "channel" or hidden:
         refuse(_("There is no public channel by that name."))
     if target.archived_at is not None:
         refuse(_("That channel is archived."), 403)

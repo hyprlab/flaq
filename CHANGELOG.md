@@ -134,7 +134,8 @@ version. The format follows
 - Nicknames, set by the person with Change Nickname or by moderators with Manage Nicknames, and the Manage Webhooks permission in role settings
 
 ### Changed
-
+- The setup, sign-in and public pages and the admin console take their look from the Hyprlab UI kit, shared with the other Hyprlab apps, and keep Flaq's violet: sentence-case field labels, the kit's greys and controls, open pages without a card, and the admin console's sections with an account card at the foot that holds the public page and Sign out
+- Desktop app: App settings > About links to the license and to Hyprlab, and has buttons for what's new in this version, the source code and reporting an issue
 - Desktop app: settings and every other window open across the whole area beside the server rail instead of floating over a dimmed app, with a back arrow at the top left; the rail and the window controls stay as they are
 - Desktop app: Account settings and Server settings are separate, each from its own item in the menu at your name and in a server's right-click menu on the rail
 - Desktop app: About Me is a box of several lines, and the profile card shows it as a message is shown, emoji as pictures and Markdown as in Discord; every text box has more room around its text
@@ -157,6 +158,10 @@ version. The format follows
 - Desktop app: the server icons on the rail ease from round to rounded squares under the pointer, and the bar beside them grows and shrinks smoothly; Reduce motion holds all of it still
 
 ### Fixed
+- GIF pictures come only from KLIPY itself: the server no longer follows a redirect from KLIPY's address to somewhere else
+- Signing in with an account from another home fetches that home's key only from a public address and follows no redirect, so a passport can't make the server ask its own network; a home on the admin's list may still be on a private address
+- `/join` no longer lets someone into a channel they can't see, one hidden from them by its permissions or that they were removed from; it answers as if no such channel existed, as joining from the channel list does
+- Webhooks' messages from 1.0.0-beta.5 and earlier that no member's app had opened yet were still stored in plain text on the server; the server now seals them when it upgrades, and deleting a webhook's message now erases its sealed words too
 - Desktop app: the member list and a call's stage follow the window's rounded bottom-right corner instead of poking out past it
 - Desktop app: the device menus in Voice & Video settings open over the settings below them instead of pushing them down
 

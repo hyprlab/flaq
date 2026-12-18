@@ -1,6 +1,6 @@
 //! The app's own settings, from the gear at the foot of the server rail:
 //! its theme, the servers it's signed in to, the Flaq Connects it looks
-//! names up on (app_connects.rs), and its version and updates (update_ui.rs). A server's
+//! names up on (app_connects.rs), and its version and updates (about.rs). A server's
 //! settings (your profile and devices on it) are Account settings, in the
 //! menu from your name in its sidebar, instead (settings.rs).
 
@@ -12,7 +12,7 @@ use crate::dialog::keep_focus;
 use crate::palette::{Palette, palette};
 use crate::servers::{face, host};
 use crate::settings_frame::{Pane, card, hint, nav_row, rail};
-use crate::ui::{clickable, ghost, label, mark, switch};
+use crate::ui::{clickable, ghost, label, switch};
 use crate::zoom::px;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -230,20 +230,6 @@ impl FlaqApp {
                 .child(move_away)
                 .children(sign_out),
         )
-    }
-
-    fn about_app(&self, p: &Palette, cx: &mut Context<Self>) -> Div {
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(6.))
-            .child(mark(44.))
-            .child(
-                div().mt(px(8.)).text_size(px(18.)).font_weight(FontWeight::EXTRA_BOLD).child(tr!("Flaq for desktop")),
-            )
-            .child(hint(p, tr!("Version {version}", version = env!("CARGO_PKG_VERSION"))))
-            .child(hint(p, tr!("Free software under the GNU AGPL-3.0. Built by Hyprlab.")))
-            .child(self.about_updates(p, cx))
     }
 
     /// The app's settings over the whole window, when open.

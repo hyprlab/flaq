@@ -40,7 +40,7 @@ class Answer:
 def klipy(monkeypatch):
     asked = []
 
-    def get(url, params=None, timeout=None, stream=False):
+    def get(url, params=None, timeout=None, stream=False, allow_redirects=True):
         asked.append((url, params))
         if "/bad-key-0000/" in url:
             return Answer(401)
@@ -113,3 +113,7 @@ def test_a_picture_too_large_or_not_a_picture(app, monkeypatch):
     assert ada.call("GET", url).mimetype == "application/octet-stream"
     monkeypatch.setattr(gifs.requests, "get", lambda *a, **k: Answer(503))
     assert "did not answer" in ada.refused("GET", url, status=502)
+    asked = []  # a redirect could lead away from KLIPY: it isn't followed
+    monkeypatch.setattr(gifs.requests, "get", lambda *a, **k: asked.append(k) or Answer(302))
+    assert "did not answer" in ada.refused("GET", url, status=502)
+    assert asked[0]["allow_redirects"] is False

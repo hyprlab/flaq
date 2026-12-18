@@ -10,6 +10,7 @@ extern crate flaq_i18n;
 /// The catalog the app's text is in (docs/TRANSLATING.md).
 const I18N_DOMAIN: &str = "desktop";
 
+mod about;
 mod animated;
 mod app;
 mod app_connects;

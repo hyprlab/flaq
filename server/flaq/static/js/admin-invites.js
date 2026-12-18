@@ -34,14 +34,14 @@ function sub(inv) {
 }
 
 function button(label, fn) {
-  var b = el("button", "btn btn--ghost btn--xs", label);
+  var b = el("button", "btn btn--xs", label);
   b.type = "button";
   b.addEventListener("click", fn);
   return b;
 }
 
 function linkRow(inv) {
-  var box = el("div", "invite-row invite-link"), field = el("input");
+  var box = el("div", "invite-row invite-link"), field = el("input", "input");
   field.readOnly = true;
   field.value = inv.link;
   field.spellcheck = false;

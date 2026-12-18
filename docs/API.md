@@ -690,7 +690,9 @@ reader alone over HTTP and null in socket events. Sealed is what came:
 `{webhook: {id, name}, content, embeds: [{title, description, url, color, fields: [{name, value, inline}], footer}]}`.
 Once a member's app seals it again, `webhook` is `{webhook: {id, name}}`,
 the message has a cipher, and `sealed_by` says whose. A message from before
-sealing on arrival has the plain fields in `webhook` instead of `sealed`.
+sealing on arrival has the plain fields in `webhook` instead of `sealed`;
+a server seals those when it upgrades to 1.1, so apps meet them only on
+older servers. A deleted webhook message's `webhook` is `{webhook: {id, name}}`.
 
 | Route | |
 | --- | --- |

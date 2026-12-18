@@ -219,6 +219,59 @@ def test_a_plain_webhook_message_from_before_is_sealed_the_same_way(app):
         assert kept.text == "" and json.loads(kept.event) == {"webhook": {"id": 1, "name": "Old"}}
 
 
+def test_plain_webhook_messages_from_before_are_sealed_on_upgrade(app):
+    """Kept in plain by 1.0.0-beta.5 and earlier: sealed for the members, or
+    forgotten if deleted, and nothing left to read without a member's key."""
+    import json
+
+    from flaq.migrations import migrate
+    from flaq.models import Message, Setting, db, utcnow
+
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    with app.app_context():
+        said = {"webhook": {"id": 1, "name": "Old"}, "content": "Kept plain", "embeds": []}
+        rows = [
+            Message(conversation_id=general, kind="webhook", text="Kept", event=json.dumps(said)),
+            Message(conversation_id=general, kind="webhook", text="Deleted plain", event=json.dumps(said)),
+            Message(conversation_id=general, kind="webhook", text="Before events"),
+        ]
+        rows[1].deleted_at = utcnow()
+        db.session.add_all(rows)
+        db.session.delete(db.session.get(Setting, "plain_webhooks_sealed"))
+        db.session.commit()
+        ids = [m.id for m in rows]
+        migrate(app)
+        assert db.session.get(Setting, "plain_webhooks_sealed").value == "1"
+        left = " ".join((m.event or "") + m.text for m in Message.query)
+        assert not any(w in left for w in ("Kept", "Deleted plain", "Before events"))
+        assert json.loads(db.session.get(Message, ids[1]).event) == {"webhook": {"id": 1, "name": "Old"}}
+    opened = {m["id"]: m for m in grace.history(general)["messages"]}
+    me = grace.keys.identity
+    for msg_id, words in ((ids[0], "Kept plain"), (ids[2], "Before events")):
+        m = opened[msg_id]
+        got = tc.open_webhook(
+            m["webhook"]["sealed"], m["webhook_key"], general, msg_id, grace.id, me.ecdh, me.kem
+        )
+        assert got["content"] == words
+
+
+def test_a_deleted_webhook_message_keeps_only_its_name(app):
+    from flaq.models import Message, WebhookKey, db
+
+    ada, grace = team(app)
+    general = ada.channel("general")["id"]
+    hook = ada.ok("POST", f"/api/v1/conversations/{general}/webhooks", {"name": "CI"}, 201)["webhook"]
+    posted = app.test_client().post(
+        hook["url"].split("localhost", 1)[1] + "?wait=true", json={"text": "Built"}
+    )
+    msg_id = posted.get_json()["message"]["id"]
+    ada.ok("DELETE", f"/api/v1/messages/{msg_id}")
+    with app.app_context():
+        assert '"sealed"' not in db.session.get(Message, msg_id).event
+        assert WebhookKey.query.filter_by(message_id=msg_id).count() == 0
+
+
 def test_a_webhooks_pace_forgets_what_is_a_minute_old(monkeypatch):
     from flaq import webhooks
 

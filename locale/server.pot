@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-11 19:30+0000\n"
+"POT-Creation-Date: 2026-12-17 20:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -607,32 +607,32 @@ msgstr ""
 msgid "Name who to invite: /invite @someone"
 msgstr ""
 
-#: server/flaq/commands.py:80
+#: server/flaq/commands.py:83
 msgid "There is no public channel by that name."
 msgstr ""
 
-#: server/flaq/commands.py:82
+#: server/flaq/commands.py:85
 msgid "That channel is archived."
 msgstr ""
 
-#: server/flaq/commands.py:91
+#: server/flaq/commands.py:94
 msgid "Muted."
 msgstr ""
 
-#: server/flaq/commands.py:91
+#: server/flaq/commands.py:94
 msgid "Unmuted."
 msgstr ""
 
-#: server/flaq/commands.py:97
+#: server/flaq/commands.py:100
 msgid "That command works in channels."
 msgstr ""
 
-#: server/flaq/commands.py:144
+#: server/flaq/commands.py:147
 #, python-format
 msgid "/%(name)s is not a command. To send it as a message, start it with a space."
 msgstr ""
 
-#: server/flaq/commands.py:147
+#: server/flaq/commands.py:150
 #, python-format
 msgid "/%(name)s works in the channel, not in a thread."
 msgstr ""
@@ -909,7 +909,7 @@ msgstr ""
 msgid "KLIPY did not accept the API key."
 msgstr ""
 
-#: server/flaq/gifs.py:58 server/flaq/gifs.py:130
+#: server/flaq/gifs.py:58 server/flaq/gifs.py:132
 msgid "KLIPY did not answer. Try again in a moment."
 msgstr ""
 
@@ -921,11 +921,11 @@ msgstr ""
 msgid "That picture is not one of KLIPY's."
 msgstr ""
 
-#: server/flaq/gifs.py:132
+#: server/flaq/gifs.py:134
 msgid "That GIF is too large."
 msgstr ""
 
-#: server/flaq/gifs.py:144
+#: server/flaq/gifs.py:146
 msgid "That doesn't look like a KLIPY API key."
 msgstr ""
 
@@ -1042,45 +1042,45 @@ msgstr ""
 msgid "That code is taken."
 msgstr ""
 
-#: server/flaq/joining.py:55
+#: server/flaq/joining.py:56
 #, python-format
 msgid "%(home)s could not be reached, or is not a Flaq home."
 msgstr ""
 
-#: server/flaq/joining.py:86
+#: server/flaq/joining.py:87
 msgid "That passport could not be read."
 msgstr ""
 
-#: server/flaq/joining.py:88
+#: server/flaq/joining.py:89
 msgid "This is your home. Sign in here with your password."
 msgstr ""
 
-#: server/flaq/joining.py:90
+#: server/flaq/joining.py:91
 #, python-format
 msgid "This server does not take accounts from %(home)s."
 msgstr ""
 
-#: server/flaq/joining.py:94
+#: server/flaq/joining.py:95
 msgid "Your passport did not check out. Sign in at your home again."
 msgstr ""
 
-#: server/flaq/joining.py:103
+#: server/flaq/joining.py:104
 msgid "These keys are not the ones this server knows for this account."
 msgstr ""
 
-#: server/flaq/joining.py:106
+#: server/flaq/joining.py:107
 msgid "That passport is older than one this server has seen."
 msgstr ""
 
-#: server/flaq/joining.py:130
+#: server/flaq/joining.py:131
 msgid "This account is already here under another handle."
 msgstr ""
 
-#: server/flaq/joining.py:180
+#: server/flaq/joining.py:181
 msgid "That sign-in did not check out, or took too long. Try again."
 msgstr ""
 
-#: server/flaq/joining.py:196
+#: server/flaq/joining.py:197
 msgid "That passport is for another account."
 msgstr ""
 
@@ -1779,23 +1779,23 @@ msgstr ""
 msgid "They're not in a voice channel."
 msgstr ""
 
-#: server/flaq/webhooks.py:44
+#: server/flaq/webhooks.py:45
 msgid "You need Manage Webhooks in this channel."
 msgstr ""
 
-#: server/flaq/webhooks.py:61
+#: server/flaq/webhooks.py:62
 msgid "Webhook"
 msgstr ""
 
-#: server/flaq/webhooks.py:139
+#: server/flaq/webhooks.py:171
 msgid "Unknown webhook."
 msgstr ""
 
-#: server/flaq/webhooks.py:141
+#: server/flaq/webhooks.py:173
 msgid "Too many messages. Slow down."
 msgstr ""
 
-#: server/flaq/webhooks.py:146
+#: server/flaq/webhooks.py:178
 msgid "Send content or embeds."
 msgstr ""
 
@@ -1808,12 +1808,12 @@ msgstr ""
 msgid "Server admin"
 msgstr ""
 
-#: server/flaq/templates/admin/base.html:19
-msgid "Sign out"
+#: server/flaq/templates/admin/base.html:36
+msgid "Public page"
 msgstr ""
 
-#: server/flaq/templates/admin/base.html:31
-msgid "Public page"
+#: server/flaq/templates/admin/base.html:39
+msgid "Sign out"
 msgstr ""
 
 #: server/flaq/templates/admin/connect.html:2

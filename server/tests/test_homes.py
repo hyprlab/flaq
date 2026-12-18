@@ -171,24 +171,26 @@ def test_the_migration_gives_existing_accounts_their_ids(app, people):
 
 def test_a_home_is_fetched_from_its_well_known_address(app, monkeypatch):
     class Answer:
-        def __init__(self, said):
-            self.said = said
+        def __init__(self, said, status_code=200):
+            self.said, self.status_code = said, status_code
 
         def json(self):
             return self.said
 
     asked = []
 
-    def get(url, timeout):
-        asked.append(url)
-        return Answer({"home": {"domain": "home.example", "key": "KEY"}} if "home.example" in url else {})
+    def get(url, timeout, private_ok):
+        asked.append((url, private_ok))
+        said = {"home": {"domain": url.split("/")[2], "key": "KEY"}}
+        return Answer(said, 302 if "moved" in url else 200) if ".example" in url else Answer({})
 
-    monkeypatch.setattr(joining.requests, "get", get)
+    monkeypatch.setattr(joining.outbound, "get", get)
     with app.test_request_context():
         assert joining.fetch_key("home.example") == "KEY"
-        with pytest.raises(Exception, match="could not be reached"):
-            joining.fetch_key("elsewhere.example")
-    assert asked[0] == "https://home.example/.well-known/flaq"
+        for gone in ("elsewhere.test", "moved.example"):
+            with pytest.raises(Exception, match="could not be reached"):
+                joining.fetch_key(gone)
+    assert asked[0] == ("https://home.example/.well-known/flaq", False)
 
 
 def test_what_a_member_server_turns_down(app, people, visitor):

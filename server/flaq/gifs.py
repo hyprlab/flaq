@@ -123,8 +123,10 @@ def media():
     if not on() or address is None:
         refuse(_("That picture is not one of KLIPY's."), 404)
     try:
-        resp = requests.get(address, timeout=TIMEOUT, stream=True)
-        resp.raise_for_status()
+        # Not followed: a redirect could lead away from KLIPY.
+        resp = requests.get(address, timeout=TIMEOUT, stream=True, allow_redirects=False)
+        if resp.status_code != 200:
+            raise requests.HTTPError(str(resp.status_code))
         body = resp.raw.read(MOST_BYTES + 1, decode_content=True)
     except requests.RequestException:
         refuse(_("KLIPY did not answer. Try again in a moment."), 502)

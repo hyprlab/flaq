@@ -46,8 +46,9 @@ max-complexity = 10
 # What tools/check-code.py enforces, on every commit (tools/git-hooks/pre-commit),
 # in CI, and after each edit Claude Code makes. Raising a budget or adding an
 # exception is an edit here, in the open; never a skip in the code.
-# Every tracked file of a type it reads, wherever it is.
-paths = ["."]
+# Every tracked file of a type it reads, wherever it is, but the UI kit's,
+# which is checked in Hyprapp and repeats some of Flaq's own on purpose.
+paths = [".", ":(exclude)server/flaq/static/ui", ":(exclude)server/flaq/templates/ui"]
 max_function_lines = 50
 max_complexity = 10
 # A block this many normalized lines long, found twice, is duplication. CSS

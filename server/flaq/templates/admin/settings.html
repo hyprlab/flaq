@@ -12,11 +12,11 @@
           <input id="server-name" maxlength="60" required value="{{ server.name }}">
         </label>
         <div class="profile-photo-actions">
-          <label class="btn btn--ghost btn--xs profile-upload">
+          <label class="btn btn--xs profile-upload">
             {{ icon("camera") }}<span id="server-icon-label">{{ _("Upload an icon") }}</span>
             <input type="file" id="server-icon-file" accept="image/png,image/jpeg,image/gif,image/webp" class="visually-hidden">
           </label>
-          <button type="button" class="btn btn--ghost btn--xs" id="server-icon-remove" {% if not server.icon_url %}hidden{% endif %}>{{ _("Remove") }}</button>
+          <button type="button" class="btn btn--xs" id="server-icon-remove" {% if not server.icon_url %}hidden{% endif %}>{{ _("Remove") }}</button>
         </div>
       </div>
     </div>
@@ -73,7 +73,7 @@
       <div class="form-actions">
         <button class="btn btn--primary" type="submit"><span class="btn-label">{{ _("Save") }}</span>
           <span class="btn-busy" hidden><span class="btn-busy-text"></span></span></button>
-        <button class="btn btn--ghost" type="button" id="gifs-off" {% if not gifs_on %}hidden{% endif %}>{{ _("Turn off") }}</button>
+        <button class="btn" type="button" id="gifs-off" {% if not gifs_on %}hidden{% endif %}>{{ _("Turn off") }}</button>
       </div>
     </form>
     <p class="setting-label setting-label--spaced">{{ _("Email") }}</p>
@@ -120,7 +120,7 @@
           <span class="btn-label">{{ _("Save") }}</span>
           <span class="btn-busy" hidden><span class="btn-busy-text"></span></span>
         </button>
-        <button class="btn btn--ghost" type="button" id="mail-test" {% if not mail.host %}hidden{% endif %}>
+        <button class="btn" type="button" id="mail-test" {% if not mail.host %}hidden{% endif %}>
           <span class="btn-label">{{ _("Send me a test message") }}</span>
           <span class="btn-busy" hidden><span class="btn-busy-text"></span></span>
         </button>

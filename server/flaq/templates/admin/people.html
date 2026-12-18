@@ -3,7 +3,7 @@
     <section class="invites" aria-labelledby="invites-title">
       <div class="invites-head">
         <h2 class="setting-label" id="invites-title">{{ _("Invite links") }}</h2>
-        <button type="button" class="btn btn--ghost btn--xs" id="invite-toggle" aria-expanded="false" aria-controls="invite-new">
+        <button type="button" class="btn btn--xs" id="invite-toggle" aria-expanded="false" aria-controls="invite-new">
           {{ icon("plus") }}<span>{{ _("New link") }}</span>
         </button>
       </div>
@@ -23,7 +23,7 @@
           <input type="number" id="in-uses" min="1" max="10000" step="1" placeholder="{{ _("No limit") }}"></label>
         <p class="form-error" id="in-error" hidden></p>
         <div class="adduser-actions">
-          <button class="btn btn--ghost" type="button" id="in-cancel">{{ _("Cancel") }}</button>
+          <button class="btn" type="button" id="in-cancel">{{ _("Cancel") }}</button>
           <button class="btn btn--primary" type="submit">
             <span class="btn-label">{{ _("Create link") }}</span>
             <span class="btn-busy" hidden><span class="btn-busy-text">{{ _("Creating…") }}</span></span>
@@ -35,7 +35,7 @@
     </section>
     <div class="people-head">
       <p class="admin-lede">{{ _("Everyone with an account on this server.") }}</p>
-      <button type="button" class="btn btn--ghost btn--xs" id="admin-add-toggle" aria-expanded="false" aria-controls="admin-adduser">
+      <button type="button" class="btn btn--xs" id="admin-add-toggle" aria-expanded="false" aria-controls="admin-adduser">
         {{ icon("plus") }}<span>{{ _("Add a person") }}</span>
       </button>
     </div>
@@ -51,7 +51,7 @@
         {{ _("Someone from another server needs only their handle, such as @ana@chat.example.org: they sign in at their home.") }}</p>
       <p class="form-error" id="au-error" hidden></p>
       <div class="adduser-actions">
-        <button class="btn btn--ghost" type="button" id="au-cancel">{{ _("Cancel") }}</button>
+        <button class="btn" type="button" id="au-cancel">{{ _("Cancel") }}</button>
         <button class="btn btn--primary" type="submit">
           <span class="btn-label">{{ _("Create account") }}</span>
           <span class="btn-busy" hidden><span class="btn-busy-text">{{ _("Creating…") }}</span></span>
@@ -60,7 +60,7 @@
     </form>
     <label class="people-search">
       {{ icon("search") }}
-      <input type="search" id="admin-search" placeholder="{{ _("Search by name or email") }}" aria-label="{{ _("Search people") }}" autocomplete="off" spellcheck="false">
+      <input class="input" type="search" id="admin-search" placeholder="{{ _("Search by name or email") }}" aria-label="{{ _("Search people") }}" autocomplete="off" spellcheck="false">
     </label>
     <ul class="manage-list" id="admin-people" aria-busy="true" data-me="{{ current_user.id }}"></ul>
     <p class="hint people-empty" id="admin-people-empty" hidden>{{ _("No one matches that search.") }}</p>

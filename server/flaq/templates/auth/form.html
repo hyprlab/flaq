@@ -3,6 +3,7 @@
    the sign-in secret from the password and posts that instead. #}
 {% extends "card.html" %}
 {% set entry = "e2e-auth.js" %}
+{% block bodyclass %}auth-body auth-body--signin{% endblock %}
 {% block card %}
     {% include "partials/auth_head.html" %}
     <form method="post" class="auth-form" data-e2e="{{ e2e_form|default('login') }}">

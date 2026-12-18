@@ -229,6 +229,7 @@ makes #general and #random.
 | A style | The stylesheet for its part, linked in order by `base.html` |
 | Periodic work | `_work()` in `worker.py`; every few seconds, the presence heartbeat in `realtime.py` |
 | Anything about calls | `calls.py` (joining, keys), `call_state.py` (who is in them, webhooks), `call_ring.py`, `voice_moderation.py`, `voice_channels.py`; LiveKit itself through `livekit_api.py`, kept running by `livekit_supervisor.py` |
+| A request to an address someone outside the server chose | `outbound.get`: public addresses only, checked on the connection, no redirects |
 | A command | `cli.py` |
 | A test | `server/tests/test_<concern>.py`; the browser pages in `server/tests/browser/` |
 | A desktop feature | Its network and encryption side in `crates/flaq-core`, its view in `clients/desktop` ([DESKTOP.md](DESKTOP.md#layout)) |

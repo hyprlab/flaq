@@ -7,7 +7,7 @@ from flask import Flask
 from sqlalchemy import text
 
 from . import passports, system_events
-from .models import db
+from .models import db, get_setting, set_setting
 
 SCHEMA_LOCK = 0x7461636B  # "flaq"
 
@@ -68,6 +68,13 @@ def _roles_from_private_channels() -> None:
         for (uid,) in db.session.query(Membership.user_id).filter_by(conversation_id=conv_id):
             db.session.add(Overwrite(conversation_id=conv_id, user_id=uid, allow=permissions.VIEW, deny=0))
     _LATER.append(lambda: permissions.sync(quiet=True))
+
+
+def _seal_plain_webhooks() -> None:
+    from .webhooks import seal_plain
+
+    seal_plain()
+    set_setting("plain_webhooks_sealed", "1")
 
 
 def migrate(app: Flask) -> None:
@@ -281,6 +288,10 @@ def migrate(app: Flask) -> None:
         db.session.execute(text("ALTER TABLE conversation_keys ADD COLUMN hybrid BOOLEAN NOT NULL DEFAULT FALSE"))
         db.session.commit()
         app.logger.info("migrated: added identities' ML-KEM keys")
+
+    # 1.1: webhooks' messages from before they were sealed on arrival, sealed now.
+    if get_setting("plain_webhooks_sealed") is None:
+        _LATER.append(_seal_plain_webhooks)
     # fmt: on
 
     while _LATER:

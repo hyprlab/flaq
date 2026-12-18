@@ -37,7 +37,10 @@ def test_every_url_for_names_a_real_endpoint(app):
     """A renamed endpoint must take every caller with it."""
     endpoints = {rule.endpoint for rule in app.url_map.iter_rules()}
     package = Path(app.root_path)
-    sources = [*package.rglob("*.py"), *package.rglob("*.html")]
+    # The UI kit's templates (templates/ui, synced from Hyprapp) name the
+    # endpoints of an app built on its shell; Flaq renders none that do.
+    kit = package / "templates" / "ui"
+    sources = [*package.rglob("*.py"), *(p for p in package.rglob("*.html") if not p.is_relative_to(kit))]
     named = {
         (src.relative_to(ROOT), name)
         for src in sources
