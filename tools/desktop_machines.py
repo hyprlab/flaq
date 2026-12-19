@@ -1,7 +1,7 @@
-"""The two machines tools/desktop-shots.py draws the app on: Linux in Xvfb on
-the build host, and Windows in the signed-in session on the laptop, each
-building the app from this working tree and signing in to the server the
-tunnels reach on PORT, with a config folder of its own (FLAQ_CONFIG_DIR)."""
+"""The two machines tools/desktop-shots.py draws the app on: Linux here, in
+Xvfb, and Windows in the signed-in session on the laptop, each building the
+app from this working tree and signing in to the demo server on PORT (through
+a tunnel on Windows), with a config folder of its own (FLAQ_CONFIG_DIR)."""
 
 import shlex
 import subprocess
@@ -15,16 +15,15 @@ ROOT = Path(__file__).resolve().parent.parent
 PORT = 18197
 WIN_DIR = r"C:\flaq"
 WIN_SHOTS = r"C:\flaq-shots"
-LINUX_DIR = "Projects/flaq"
+LINUX_SHOTS = "/tmp/flaq-shots-linux"
 WIDTH, HEIGHT = 1280, 800
 
 
-def run(cmd: str, host: str | None = None, check: bool = True, **kw) -> str:
-    """A shell command here, or on `host` over SSH; its output."""
-    argv = ["ssh", host, cmd] if host else ["sh", "-c", cmd]
-    done = subprocess.run(argv, capture_output=True, text=True, **kw)
+def run(cmd: str, check: bool = True) -> str:
+    """A shell command here, from the repository's root; its output."""
+    done = subprocess.run(["sh", "-c", cmd], capture_output=True, text=True, cwd=ROOT)
     if check and done.returncode:
-        sys.exit(f"failed ({host or 'here'}): {cmd}\n{done.stdout[-2000:]}{done.stderr[-2000:]}")
+        sys.exit(f"failed: {cmd}\n{done.stdout[-2000:]}{done.stderr[-2000:]}")
     return done.stdout
 
 
@@ -38,32 +37,23 @@ def ps(host: str, script: str, check: bool = True) -> str:
 
 
 class Linux:
-    """Xvfb on the build host, as clients/desktop/dev/headless.sh runs it."""
+    """Xvfb on this machine, as clients/desktop/dev/headless.sh runs it."""
 
-    def __init__(self, host: str, scale: float, theme: str):
-        self.host, self.scale, self.theme = host, scale, theme
+    def __init__(self, scale: float, theme: str):
+        self.scale, self.theme = scale, theme
         self.env = (
-            "DISPLAY=:78 WAYLAND_DISPLAY= FLAQ_CONFIG_DIR=/tmp/flaq-shots/config TZ=America/New_York "
+            f"DISPLAY=:78 WAYLAND_DISPLAY= FLAQ_CONFIG_DIR={LINUX_SHOTS}/config TZ=America/New_York "
             f"LANG=en_US.UTF-8 GPUI_X11_SCALE_FACTOR={scale} "
             "VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json"
         )
 
     def prepare(self) -> None:
-        files = run("git ls-files -co --exclude-standard | grep -v '^temp/'", cwd=ROOT)
-        subprocess.run(
-            ["rsync", "-a", "--files-from=-", ".", f"{self.host}:{LINUX_DIR}/"],
-            input=files,
-            text=True,
-            cwd=ROOT,
-        )
-        cargo = f"cd {LINUX_DIR} && PATH=$HOME/.cargo/bin:$PATH"
-        run(f"{cargo} cargo build -q -p flaq-desktop -p flaq-core --examples --bins", self.host)
+        run("cargo build -q -p flaq-desktop -p flaq-core --examples --bins")
         run(
-            "rm -rf /tmp/flaq-shots && mkdir -p /tmp/flaq-shots && "
-            f"{cargo} {self.env} cargo run -q -p flaq-core --example sign-in -- "
+            f"rm -rf {LINUX_SHOTS} && mkdir -p {LINUX_SHOTS} && "
+            f"{self.env} cargo run -q -p flaq-core --example sign-in -- "
             f"http://127.0.0.1:{PORT} admin@example.com password1 && "
-            f'sed -i \'s/"theme":"[a-z]*"/"theme":"{self.theme}"/\' /tmp/flaq-shots/config/accounts.json',
-            self.host,
+            f'sed -i \'s/"theme":"[a-z]*"/"theme":"{self.theme}"/\' {LINUX_SHOTS}/config/accounts.json'
         )
 
     def start(self) -> None:
@@ -72,17 +62,14 @@ class Linux:
         # frame there, which draws nothing: no controls, square corners.
         w, h = round(WIDTH * self.scale) + 120, round(HEIGHT * self.scale) + 120
         run(
-            f"(Xvfb :78 -screen 0 {w}x{h}x24 >/tmp/flaq-shots/xvfb.log 2>&1 & echo $! >/tmp/flaq-shots/xvfb.pid); "
-            f"sleep 1; cd {LINUX_DIR} && ({self.env} target/debug/flaq >/tmp/flaq-shots/app.log 2>&1 & "
-            "echo $! >/tmp/flaq-shots/app.pid)",
-            self.host,
+            f"(Xvfb :78 -screen 0 {w}x{h}x24 >{LINUX_SHOTS}/xvfb.log 2>&1 & echo $! >{LINUX_SHOTS}/xvfb.pid); "
+            f"sleep 1; ({self.env} target/debug/flaq >{LINUX_SHOTS}/app.log 2>&1 & "
+            f"echo $! >{LINUX_SHOTS}/app.pid)"
         )
 
     def geometry(self) -> tuple[int, int, int, int]:
         """The window's place on the screen: x, y, width, height."""
-        place = run(
-            "DISPLAY=:78 xdotool search --onlyvisible --class flaq getwindowgeometry --shell", self.host
-        )
+        place = run("DISPLAY=:78 xdotool search --onlyvisible --class flaq getwindowgeometry --shell")
         geo = dict(line.split("=", 1) for line in place.split() if "=" in line)
         return int(geo["X"]), int(geo["Y"]), int(geo["WIDTH"]), int(geo["HEIGHT"])
 
@@ -92,22 +79,21 @@ class Linux:
             left, top, _, _ = self.geometry()
             x, y = (round(a * self.scale) for a in args)
             button = {"right": " click 3", "click": " click 1"}.get(kind, "")
-            run(f"DISPLAY=:78 xdotool mousemove {left + x} {top + y}{button}", self.host)
+            run(f"DISPLAY=:78 xdotool mousemove {left + x} {top + y}{button}")
         elif kind == "keys":
-            run(f"DISPLAY=:78 xdotool key {args[0]}", self.host)
+            run(f"DISPLAY=:78 xdotool key {args[0]}")
         else:
-            run(f"DISPLAY=:78 xdotool type --delay 40 {shlex.quote(args[0])}", self.host)
+            run(f"DISPLAY=:78 xdotool type --delay 40 {shlex.quote(args[0])}")
         time.sleep(0.8)
 
     def shot(self, out: Path) -> None:
-        run("DISPLAY=:78 import -window root /tmp/flaq-shots/shot.png", self.host)
-        subprocess.run(["scp", "-q", f"{self.host}:/tmp/flaq-shots/shot.png", str(out)], check=True)
+        run(f"DISPLAY=:78 import -window root {shlex.quote(str(out.resolve()))}")
         x, y, w, h = self.geometry()
         Image.open(out).convert("RGB").crop((x, y, x + w, y + h)).save(out)
 
     def stop(self) -> None:
-        pids = " ".join(f"/tmp/flaq-shots/{p}.pid" for p in ("app", "xvfb"))
-        run(f"kill $(cat {pids}) 2>/dev/null", self.host, check=False)
+        pids = " ".join(f"{LINUX_SHOTS}/{p}.pid" for p in ("app", "xvfb"))
+        run(f"kill $(cat {pids}) 2>/dev/null", check=False)
 
 
 class Windows:
@@ -118,7 +104,7 @@ class Windows:
         self.helpers = rf"{WIN_DIR}\clients\desktop\dev\windows"
 
     def prepare(self) -> None:
-        files = run("git ls-files -co --exclude-standard | grep -v '^temp/'", cwd=ROOT)
+        files = run("git ls-files -co --exclude-standard | grep -v '^temp/'")
         tar = subprocess.Popen(
             ["tar", "cf", "-", "-T", "-"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=ROOT
         )

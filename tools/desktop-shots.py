@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """The desktop app on Linux and on Windows, compared pixel by pixel.
 
-    BUILD_HOST=jason@10.0.1.23 WIN_HOST=jason@10.0.1.35 \\
-        .venv/bin/python tools/desktop-shots.py [--out DIR] [--scale 1.25] [--only NAME]
+    WIN_HOST=user@host .venv/bin/python tools/desktop-shots.py [--out DIR] [--scale 1.25] [--only NAME]
 
 A throwaway server (clients/desktop/dev/demo_server.py's) is seeded and
-reached from both machines through SSH tunnels. Each builds the app from this
-working tree, signs in with a config folder of its own (FLAQ_CONFIG_DIR), and
-draws the same scenes at the same size and scale: on Linux in Xvfb with
+reached from the Windows machine through an SSH tunnel. Linux is drawn on this
+machine, which needs Rust, Xvfb, xdotool and ImageMagick. Each builds the app
+from this working tree, signs in with a config folder of its own
+(FLAQ_CONFIG_DIR), and draws the same scenes at the same size and scale: on Linux in Xvfb with
 GPUI_X11_SCALE_FACTOR, on Windows in the signed-in session at its display
 scale, which --scale must match (the laptop's is 125%). Each scene is a few
 clicks and keys in logical pixels, the window being 1280 by 800.
@@ -65,21 +65,19 @@ SCENES = {
 }
 
 
-def start_server() -> tuple[subprocess.Popen, str]:
+def start_server() -> subprocess.Popen:
     demo = ROOT / "clients/desktop/dev/demo_server.py"
     proc = subprocess.Popen(
-        [sys.executable, str(demo)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
+        [sys.executable, str(demo), str(PORT)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
     )
-    url = proc.stdout.readline().strip()
-    if not url.startswith("http"):
+    if not proc.stdout.readline().startswith("http"):
         sys.exit("the demo server didn't start")
-    return proc, url
+    return proc
 
 
-def tunnel(host: str, url: str) -> subprocess.Popen:
-    port = url.rsplit(":", 1)[1]
+def tunnel(host: str) -> subprocess.Popen:
     return subprocess.Popen(
-        ["ssh", "-N", "-o", "ExitOnForwardFailure=yes", "-R", f"{PORT}:127.0.0.1:{port}", host],
+        ["ssh", "-N", "-o", "ExitOnForwardFailure=yes", "-R", f"{PORT}:127.0.0.1:{PORT}", host],
         stderr=subprocess.DEVNULL,
     )
 
@@ -130,12 +128,12 @@ def main() -> None:
     args.add_argument("--only", action="append")
     args.add_argument("--theme", choices=["dark", "light"], default="dark")
     opts = args.parse_args()
-    hosts = os.environ.get("BUILD_HOST"), os.environ.get("WIN_HOST")
-    if not all(hosts):
-        sys.exit("set BUILD_HOST and WIN_HOST")
-    server, url = start_server()
-    machines = [Linux(hosts[0], opts.scale, opts.theme), Windows(hosts[1], opts.scale, opts.theme)]
-    tunnels = [tunnel(h, url) for h in hosts]
+    host = os.environ.get("WIN_HOST")
+    if not host:
+        sys.exit("set WIN_HOST")
+    server = start_server()
+    machines = [Linux(opts.scale, opts.theme), Windows(host, opts.scale, opts.theme)]
+    windows_tunnel = tunnel(host)
     worst = 0.0
     try:
         for m in machines:
@@ -157,9 +155,9 @@ def main() -> None:
     finally:
         for m in machines:
             m.stop()
-        for t in tunnels:
-            t.terminate()
+        windows_tunnel.terminate()
         server.terminate()
+        server.wait()  # so the next run finds the port free
     if worst > opts.layout:
         sys.exit(f"the platforms differ: {worst:.2%} of the layout, more than {opts.layout:.2%}")
 

@@ -8,6 +8,7 @@ sealed as the apps seal it. Runs until interrupted.
 Sign in as admin@example.com or bob@example.com, password "password1".
 """
 
+import signal
 import sys
 import tempfile
 import time
@@ -21,9 +22,10 @@ from tests.browser.test_visual import populate  # noqa: E402
 
 
 def main() -> None:
-    with tempfile.TemporaryDirectory(prefix="flaq-demo-") as data, Server(Path(data)) as server:
-        if len(sys.argv) > 1:
-            print("the port is chosen for you; ignoring", sys.argv[1], file=sys.stderr)
+    # Stopped by another tool, it stops the server it started and cleans up too.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
+    port = int(sys.argv[1]) if len(sys.argv) > 1 else None  # a free one unless given
+    with tempfile.TemporaryDirectory(prefix="flaq-demo-") as data, Server(Path(data), port) as server:
         populate(server)
         print(server.url, flush=True)
         try:

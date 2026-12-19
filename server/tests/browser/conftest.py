@@ -49,9 +49,9 @@ def free_port() -> int:
 class Server:
     """The app in a gunicorn process of its own, with an empty data directory."""
 
-    def __init__(self, data_dir: Path, **env):
+    def __init__(self, data_dir: Path, port: int | None = None, **env):
         self.data_dir = data_dir
-        self.port = free_port()
+        self.port = port or free_port()
         self.url = f"http://127.0.0.1:{self.port}"
         self.env = {
             "DATA_DIR": str(data_dir),
