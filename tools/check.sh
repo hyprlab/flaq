@@ -7,7 +7,8 @@
 #
 #   static   ruff (lint, format), check-code.py, check-docs.py, commit messages
 #   tests    pytest without the browser, with the coverage floor
-#   browser  the Playwright suite, visual comparison included
+#   browser  the Playwright suite, then the visual comparison in CI's
+#            container (visual-tests.sh; needs podman or docker)
 #   postgres the API's tests against PostgreSQL: TEST_DATABASE_URL, or a
 #            throwaway container on port 55432
 #   image    docker build of the server's image
@@ -61,14 +62,16 @@ tests() {
 }
 
 browser() {
-    step "browser suite, with the visual comparison"
+    step "browser suite"
     # The suite skips itself without Playwright; here that is a failure.
     "$py" -c "import playwright.sync_api" 2>/dev/null || {
         echo "Playwright is not installed: pip install -r server/requirements-dev.txt," >&2
         echo "then $py -m playwright install chromium" >&2
         return 1
     }
-    "$py" -m pytest -q -m browser
+    "$py" -m pytest -q -m browser --ignore=server/tests/browser/test_visual.py
+    step "visual comparison"
+    PYTHON="$py" tools/visual-tests.sh
 }
 
 # The API and its rules, against the database production runs on. Tests that

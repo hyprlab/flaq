@@ -96,7 +96,7 @@ fi
 # is rendered in the About window, which main's Unreleased one never is.
 echo "==> tests, on the release as it will ship"
 if [ -x .venv/bin/python ]; then py=.venv/bin/python; else py=python3; fi
-if ! "$py" -m pytest -q; then
+if ! { "$py" -m pytest -q --ignore=server/tests/browser/test_visual.py && PYTHON="$py" tools/visual-tests.sh; }; then
     echo "Tests failed on $TAG as it would ship; nothing is committed." >&2
     echo "Back out with: git checkout -- . && git checkout $branch" >&2
     exit 1

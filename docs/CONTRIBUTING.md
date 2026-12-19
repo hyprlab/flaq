@@ -31,7 +31,7 @@ a stage can be run alone (`tools/check.sh static`).
 | --- | --- |
 | `static` | `ruff check`, `ruff format --check`, `tools/check-code.py`, `tools/check-docs.py`, and the commit message hook over the commits not yet on `main` |
 | `tests` | `pytest` without the browser, with the coverage floor |
-| `browser` | The Playwright suite in `server/tests/browser`, the visual comparison included |
+| `browser` | The Playwright suite in `server/tests/browser`, then the visual comparison (`tools/visual-tests.sh`, which needs podman or docker) |
 | `postgres` | The API's tests against PostgreSQL: `TEST_DATABASE_URL`, or a throwaway container on port 55432 |
 | `image` | `docker build` |
 
@@ -61,9 +61,11 @@ and joins the snapshot when it ships.
 **The visual comparison** checks screenshots of every browser page (setup,
 the public page, the console's sign-in and the admin console), on the
 desktop and a phone in both themes, against `server/tests/browser/baselines/`.
-When a change is meant to change the look, run
-`UPDATE_BASELINES=1 .venv/bin/python -m pytest server/tests/browser/test_visual.py`,
-look at the new screenshots, and commit them with the change. A change of
+`tools/visual-tests.sh` runs it in the container CI uses, where the baselines
+were drawn: another system's fonts draw each letter a little differently, so
+running the test with your own browser can fail every shot. When a change is
+meant to change the look, run `UPDATE_BASELINES=1 tools/visual-tests.sh`, look
+at the new screenshots, and commit them with the change. A change of
 more than 8 levels in any color, over more than 0.01% of a screenshot, fails.
 A failure writes the new screenshot and a diff to
 `server/tests/browser/visual-diffs/`, which CI uploads.
