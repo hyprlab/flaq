@@ -31,7 +31,7 @@ a stage can be run alone (`tools/check.sh static`).
 | --- | --- |
 | `static` | `ruff check`, `ruff format --check`, `tools/check-code.py`, `tools/check-docs.py`, and the commit message hook over the commits not yet on `main` |
 | `tests` | `pytest` without the browser, with the coverage floor |
-| `browser` | The Playwright suite in `server/tests/browser`, the visual comparison included |
+| `browser` | The Playwright suite in `server/tests/browser`, then the visual comparison (`tools/visual-tests.sh`, which needs podman or docker) |
 | `postgres` | The API's tests against PostgreSQL: `TEST_DATABASE_URL`, or a throwaway container on port 55432 |
 | `image` | `docker build` |
 
@@ -61,9 +61,11 @@ and joins the snapshot when it ships.
 **The visual comparison** checks screenshots of every browser page (setup,
 the public page, the console's sign-in and the admin console), on the
 desktop and a phone in both themes, against `server/tests/browser/baselines/`.
-When a change is meant to change the look, run
-`UPDATE_BASELINES=1 .venv/bin/python -m pytest server/tests/browser/test_visual.py`,
-look at the new screenshots, and commit them with the change. A change of
+`tools/visual-tests.sh` runs it in the container CI uses, where the baselines
+were drawn: another system's fonts draw each letter a little differently, so
+running the test with your own browser can fail every shot. When a change is
+meant to change the look, run `UPDATE_BASELINES=1 tools/visual-tests.sh`, look
+at the new screenshots, and commit them with the change. A change of
 more than 8 levels in any color, over more than 0.01% of a screenshot, fails.
 A failure writes the new screenshot and a diff to
 `server/tests/browser/visual-diffs/`, which CI uploads.
@@ -185,8 +187,8 @@ contributor; that can't be fixed after a tagged release without rewriting
 history.
 
 Add them to `data/CONTRIBUTORS` (their name and `@login`) and describe the
-work in [CREDITS.md](CREDITS.md). Close the pull request with a comment saying
-what was taken, what changed and what was left out.
+work in [CREDITS.md](CREDITS.md). How the pull request is closed is under
+[Issue replies](#issue-replies).
 
 In release notes an `@` is for people whose code, art or translation is in the
 release. Reporters and requesters are named without the `@`: an @ notifies
@@ -195,15 +197,30 @@ handle not in `data/CONTRIBUTORS`.
 
 ## Issue replies
 
-The maintainer answers issues in their own words: what changed, a screenshot,
-which build it will be in. An agent only announces that a build carrying the
-change is out, once its image is pushed, with exactly one of these lines after
-`*Bot reply:*` in italics and a blank line:
+This covers comments on issues and on pull requests, the one that closes a
+pull request included. People and agents follow different rules.
 
-- A beta: `X.Y.0-beta.K has been released with this feature.` (or `with
-  this fix.`) The issue stays open.
-- A stable: `X.Y.Z stable has been released with this feature.` (or `with
-  this fix.`), then close the issue.
+### People
+
+Write in your own words: what changed, a screenshot, which build it will be
+in. There is no set line, and `*Bot reply:*` is not for you: it only marks a
+comment an agent wrote.
+
+### Agents
+
+Every comment an agent posts, on an issue or a pull request, starts with
+`*Bot reply:*` in italics on its own line and a blank line, so it never reads
+as the maintainer's own words. An agent only announces that a build carrying
+the change is out, once that build is published, with exactly one of these
+lines:
+
+- An issue, at a beta: `X.Y.0-beta.K has been released with this feature.` (or
+  `with this fix.`). The issue stays open.
+- An issue, at a stable: `X.Y.Z stable has been released with this feature.`
+  (or `with this fix.`), then close the issue.
+- A pull request: `This PR has shipped in <version>`. Only a translation's
+  reply says more: the release it is in, what was changed and which strings
+  are still untranslated.
 
 ```
 *Bot reply:*
@@ -211,11 +228,7 @@ change is out, once its image is pushed, with exactly one of these lines after
 1.4.0 stable has been released with this fix.
 ```
 
-Nothing else: no description of the change, no update command, no code
-block, no thanks, no em dash. An agent writes any other reply only when the
+Nothing else: no description of the change, no update command, no code block,
+no thanks, no em dash. An agent writes any other reply only when the
 maintainer asks for it, and then keeps it brief, with anything the user has to
 do as a numbered list.
-
-Every comment an agent posts, on an issue or a pull request, starts with
-`*Bot reply:*` in italics and a blank line, so it never reads as the
-maintainer's own words.

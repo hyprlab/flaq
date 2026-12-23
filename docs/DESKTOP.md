@@ -476,7 +476,7 @@ build also carries Noto Color Emoji as one, renamed "Flaq Emoji"
 fallback after Inter; Windows falls back to Segoe UI Emoji.
 
 **The same on Linux and Windows.** `tools/desktop-shots.py` builds the app
-on saginaw and the Windows laptop, runs both against one seeded server at
+here and on the Windows laptop, runs both against one seeded server at
 the same size and scale (125%, the laptop's), steps through a set of
 scenes, and compares the screenshots: every pixel, and after shrinking
 both, which ignores most of the fraction of a pixel by which the two

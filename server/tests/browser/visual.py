@@ -10,7 +10,7 @@ icon, or a color token moved by more than 8 levels fails. On failure the new
 shot and a diff (differences in red over a faded baseline) are written to
 tests/browser/visual-diffs/, which CI uploads.
 
-    UPDATE_BASELINES=1 pytest tests/browser/test_visual.py   # accept new looks
+    UPDATE_BASELINES=1 tools/visual-tests.sh   # accept new looks, in CI's container
 
 A missing baseline is written and the test skipped, so a new shot (or a new
 app from the template) starts its own; in CI a missing baseline fails.
@@ -38,7 +38,7 @@ def compare(png: bytes, name: str) -> None:
         BASELINES.mkdir(exist_ok=True)
         baseline_path.write_bytes(png)
         if missing and os.environ.get("CI"):
-            pytest.fail(f"no baseline for {name}; run the visual tests locally and commit it")
+            pytest.fail(f"no baseline for {name}; run tools/visual-tests.sh and commit it")
         if missing:
             pytest.skip(f"wrote a new baseline for {name}; look at it and commit it")
         return

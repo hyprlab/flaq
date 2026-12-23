@@ -9,6 +9,7 @@ no seeded account and no default password.
 
 from flask import Blueprint, Flask, current_app, jsonify, redirect, render_template, request, url_for
 from flask_login import login_user
+from sqlalchemy import text
 
 from .i18n import N_, _
 from .models import User, db, set_setting
@@ -24,6 +25,8 @@ from .validation import (
 )
 
 bp = Blueprint("setup", __name__)
+
+FIRST_ACCOUNT_LOCK = 0x61646D6E  # "admn"
 
 NOT_SET_UP = N_(
     "This server is not set up yet. Its admin finishes setting it up in a browser, at its address."
@@ -80,10 +83,25 @@ def wizard():
     )
 
 
-@bp.route("/setup", methods=["POST"])
-def submit():
+def refuse_if_done() -> None:
     if not needs_setup():
         refuse(_("This server is already set up."), 409)
+
+
+def lock_first_account() -> None:
+    """One request in any worker makes the first account: the others wait
+    here until its transaction ends, then find the account."""
+    db.session.rollback()  # look again, not at what an earlier check saw
+    if db.engine.dialect.name == "postgresql":
+        db.session.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": FIRST_ACCOUNT_LOCK})
+    else:
+        # Any write takes SQLite's one write lock (database.py), even of no rows.
+        db.session.execute(text("UPDATE users SET id = id WHERE 1 = 0"))
+
+
+@bp.route("/setup", methods=["POST"])
+def submit():
+    refuse_if_done()
     data = json_body()
     username = clean_email(data.get("username"))
     check(email_problem(username))
@@ -99,6 +117,10 @@ def submit():
     if upload is not None:
         upload = bounded_int(upload, 1, 4096, N_("The largest upload"), " MB")
 
+    # The check at the top is stale by now: other requests ran while this one
+    # sent its body, which a client can delay for as long as it likes.
+    lock_first_account()
+    refuse_if_done()
     admin = User.create(username, auth, name=clean_name(data.get("name")), is_admin=True)
     login_user(admin, remember=True)
     first_channels()

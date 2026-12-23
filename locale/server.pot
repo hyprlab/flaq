@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-18 18:43+0000\n"
+"POT-Creation-Date: 2026-12-23 06:13-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -77,11 +77,11 @@ msgstr ""
 msgid "That is not a message."
 msgstr ""
 
-#: server/flaq/admin.py:35 server/flaq/setup.py:95
+#: server/flaq/admin.py:35 server/flaq/setup.py:113
 msgid "The background interval"
 msgstr ""
 
-#: server/flaq/admin.py:36 server/flaq/setup.py:100
+#: server/flaq/admin.py:36 server/flaq/setup.py:118
 msgid "The largest upload"
 msgstr ""
 
@@ -1523,19 +1523,19 @@ msgstr ""
 msgid "Your session expired. Reload the page and try again."
 msgstr ""
 
-#: server/flaq/setup.py:29
+#: server/flaq/setup.py:32
 msgid "This server is not set up yet. Its admin finishes setting it up in a browser, at its address."
 msgstr ""
 
-#: server/flaq/setup.py:86
+#: server/flaq/setup.py:88
 msgid "This server is already set up."
 msgstr ""
 
-#: server/flaq/setup.py:118
+#: server/flaq/setup.py:140
 msgid "Announcements and conversation for everyone."
 msgstr ""
 
-#: server/flaq/setup.py:119
+#: server/flaq/setup.py:141
 msgid "Anything that does not fit elsewhere."
 msgstr ""
 

@@ -1,10 +1,14 @@
 """The first-run wizard: shown while there are no users, then never again."""
 
+import io
+import json
+import threading
+
 import pytest
 
 from flaq.models import User, get_setting
 
-from .conftest import auth_for
+from .conftest import auth_for, token_for
 
 
 def submit(client, csrf, **fields):
@@ -138,3 +142,71 @@ def test_the_admin_made_by_setup_gets_keys_from_the_app(app, client, csrf):
     general = ada.ok("GET", "/api/v1/conversations")["conversations"][0]["id"]
     ada.send(general, "First words")
     assert ada.history(general)[-1] == "First words"
+
+
+class HeldBody(io.BytesIO):
+    """A request body that arrives only after something else has happened."""
+
+    def __init__(self, data, first):
+        super().__init__(data)
+        self.first = first
+
+    def _wait(self):
+        if self.first:
+            first, self.first = self.first, None
+            thread = threading.Thread(target=first)
+            thread.start()
+            thread.join()
+
+    def read(self, *args):
+        self._wait()
+        return super().read(*args)
+
+    def readinto(self, buffer):
+        self._wait()
+        return super().readinto(buffer)
+
+
+def another_worker():
+    """A second server process on the same database, as WEB_WORKERS runs."""
+    import flaq
+    import flaq.config
+
+    return flaq.create_app(flaq.config.Config)
+
+
+def test_a_request_held_open_during_setup_gets_no_account(app, client, csrf):
+    """Its headers came before the owner finished the wizard, its body after."""
+    late = another_worker().test_client()
+    token, codes = token_for(late), []
+    data = json.dumps({"username": "late@example.com", "auth": auth_for(app, "late@example.com")}).encode()
+    body = HeldBody(data, lambda: codes.append(submit(client, csrf).status_code))
+    held = late.post(
+        "/setup",
+        input_stream=body,
+        content_length=len(data),
+        content_type="application/json",
+        headers={"X-CSRF": token},
+    )
+    assert codes == [200] and held.status_code == 409
+    with app.app_context():
+        assert [u.username for u in User.query] == ["admin@example.com"]
+
+
+def test_requests_at_once_make_one_admin(app):
+    visitors = [app.test_client() for _ in range(6)]
+    ready = [(n, visitor, token_for(visitor)) for n, visitor in enumerate(visitors)]
+    together, codes = threading.Barrier(len(ready)), []
+
+    def go(n, visitor, token):
+        together.wait()
+        codes.append(submit(visitor, token, username=f"user{n}@example.com").status_code)
+
+    threads = [threading.Thread(target=go, args=each) for each in ready]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(codes) == [200, 409, 409, 409, 409, 409]
+    with app.app_context():
+        assert User.query.count() == 1
