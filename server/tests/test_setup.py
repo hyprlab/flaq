@@ -57,7 +57,7 @@ def test_setting_up(app, client, csrf):
     data = resp.get_json()
     # Signed in to the admin console; the admin's keys are made by the app.
     assert resp.status_code == 200 and data == {"ok": True, "user_id": 1}
-    assert client.get_cookie("remember_token") is not None
+    assert client.get_cookie(client.application.config["REMEMBER_COOKIE_NAME"]) is not None
     assert client.get("/admin").status_code == 200
     with app.app_context():
         admin = User.query.one()

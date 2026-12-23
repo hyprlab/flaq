@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-23 06:13-0500\n"
+"POT-Creation-Date: 2026-12-23 14:22-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -648,7 +648,7 @@ msgid_plural "You can post in %(n)s minutes."
 msgstr[0] ""
 msgstr[1] ""
 
-#: server/flaq/config.py:18
+#: server/flaq/config.py:19
 msgid "Private messaging on your own server, end-to-end encrypted."
 msgstr ""
 

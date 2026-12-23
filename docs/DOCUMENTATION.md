@@ -53,7 +53,7 @@ all), then `docker compose up -d` to apply.
 | `APP_NAME` | `Flaq` | What the app calls itself |
 | `APP_TAGLINE` | `Private messaging on your own server, end-to-end encrypted.` | The line under the name on the sign-in page and in About |
 | `POSTGRES_PASSWORD` | `flaq` | The database password, used by both containers |
-| `SECRET_KEY` | generated | Signs sessions. If unset, one is generated and kept in the volume |
+| `SECRET_KEY` | generated | Signs sessions. If unset, one is generated and kept in the volume. The sign-in cookies are named after it so that other apps at the same address don't sign this one out |
 | `KDF_ITERATIONS` | `600000` | PBKDF2 rounds for accounts made from now on ([ENCRYPTION.md](ENCRYPTION.md)) |
 | `WEB_WORKERS` | `2` | Web processes. Each holds thousands of open connections; add one per CPU core you want to use |
 | `SESSION_COOKIE_SECURE` | `0` | Set to `1` when the app is served over HTTPS |

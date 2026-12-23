@@ -50,7 +50,7 @@ def test_signing_in(stranger):
     client, token = stranger
     resp = login(client, token)
     assert resp.status_code == 200 and resp.get_json() == {"ok": True, "redirect": "/admin"}
-    assert client.get_cookie("remember_token") is None
+    assert client.get_cookie(client.application.config["REMEMBER_COOKIE_NAME"]) is None
     assert client.get("/admin").status_code == 200
 
 
@@ -84,7 +84,7 @@ def test_a_plain_form_post_says_javascript_is_needed(stranger):
 def test_keep_me_signed_in_sets_the_remember_cookie(stranger):
     client, token = stranger
     login(client, token, remember=True)
-    assert client.get_cookie("remember_token") is not None
+    assert client.get_cookie(client.application.config["REMEMBER_COOKIE_NAME"]) is not None
 
 
 def test_the_username_ignores_case_and_spaces(stranger):
