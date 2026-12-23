@@ -8,7 +8,7 @@ version. The format follows
 
 ## Unreleased
 
-## [1.0.0-beta.16] — 2026-12-18
+## [1.0.0-beta.17] — 2026-12-23
 
 ### Added
 - Post-quantum encryption: the keys to conversations, calls and webhooks' messages are now wrapped with ML-KEM-768 as well as P-256, so a quantum computer can't open messages copied from a server today; conversations move over once every member has the new key, and an app that was already signed in asks for the password once (docs/POST-QUANTUM.md)
@@ -181,3 +181,4 @@ version. The format follows
 
 ### Security
 - Setting up a server creates only one admin account. A request sent to a new server while its owner was finishing the setup could create another admin, which stayed after the setup
+
