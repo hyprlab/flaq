@@ -7,6 +7,7 @@ changes while the app runs live in the ``settings`` table instead (see
 defaults for those.
 """
 
+import hashlib
 import os
 import secrets
 from pathlib import Path
@@ -48,6 +49,13 @@ def _secret_key(data_dir: Path) -> str:
     return write_once(keyfile, secrets.token_hex(32).encode()).decode().strip()
 
 
+def _cookie_name(kind: str, key: str) -> str:
+    """Named after the secret key, so each install has its own. Browsers share
+    cookies between the ports of one host: under Flask's default names, any
+    other app at the same address signed this one out when it set its own."""
+    return f"flaq_{kind}_{hashlib.blake2b(key.encode(), digest_size=4).hexdigest()}"
+
+
 def _flag(name: str, default: str) -> bool:
     return os.environ.get(name, default).strip().lower() not in ("0", "false", "no", "")
 
@@ -78,6 +86,25 @@ def _engine_options() -> dict:
     return options
 
 
+def _sign_in(data_dir: Path) -> type:
+    """The settings for staying signed in: the key and the cookies it signs.
+    A base class of Config."""
+
+    class SignIn:
+        SECRET_KEY = _secret_key(data_dir)
+        # The session cookie; SESSION_COOKIE_SECURE=1 once it is served over HTTPS.
+        SESSION_COOKIE_NAME = _cookie_name("session", SECRET_KEY)
+        REMEMBER_COOKIE_NAME = _cookie_name("remember", SECRET_KEY)
+        SESSION_COOKIE_HTTPONLY = True
+        SESSION_COOKIE_SAMESITE = "Lax"
+        SESSION_COOKIE_SECURE = _flag("SESSION_COOKIE_SECURE", "0")
+        REMEMBER_COOKIE_HTTPONLY = True
+        REMEMBER_COOKIE_SAMESITE = "Lax"
+        REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
+
+    return SignIn
+
+
 def from_environment() -> type:
     """The configuration as the environment has it now. Config, below, is
     this read once at import; a test builds its own after setting variables."""
@@ -87,21 +114,13 @@ def from_environment() -> type:
     data_dir = Path(os.environ.get("DATA_DIR", BASE_DIR / "var"))
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    class Config:
+    class Config(_sign_in(data_dir)):
         APP_NAME = os.environ.get("APP_NAME", "Flaq")
         APP_TAGLINE = os.environ.get("APP_TAGLINE", TAGLINE)
 
-        SECRET_KEY = _secret_key(data_dir)
         SQLALCHEMY_DATABASE_URI = _database_url(data_dir)
         SQLALCHEMY_TRACK_MODIFICATIONS = False
         SQLALCHEMY_ENGINE_OPTIONS = _engine_options()
-        # The session cookie; SESSION_COOKIE_SECURE=1 once it is served over HTTPS.
-        SESSION_COOKIE_HTTPONLY = True
-        SESSION_COOKIE_SAMESITE = "Lax"
-        SESSION_COOKIE_SECURE = _flag("SESSION_COOKIE_SECURE", "0")
-        REMEMBER_COOKIE_HTTPONLY = True
-        REMEMBER_COOKIE_SAMESITE = "Lax"
-        REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
 
         # How many reverse proxies sit in front (Cloudflare Tunnel, Caddy...); 0
         # trusts no X-Forwarded-* header. Too high lets a client spoof its IP.

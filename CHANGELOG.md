@@ -157,6 +157,7 @@ version. The format follows
 - Desktop app: the server icons on the rail ease from round to rounded squares under the pointer, and the bar beside them grows and shrinks smoothly; Reduce motion holds all of it still
 
 ### Fixed
+- The admin console and another app at the same address on a different port no longer sign each other out. Admins sign in to it once more after this update
 - GIF pictures come only from KLIPY itself: the server no longer follows a redirect from KLIPY's address to somewhere else
 - Signing in with an account from another home fetches that home's key only from a public address and follows no redirect, so a passport can't make the server ask its own network; a home on the admin's list may still be on a private address
 - `/join` no longer lets someone into a channel they can't see, one hidden from them by its permissions or that they were removed from; it answers as if no such channel existed, as joining from the channel list does
