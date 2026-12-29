@@ -1,6 +1,7 @@
 {# The admin console's frame: a rail of sections (admin_pages.SECTIONS) and
    the page. Each section's template extends this and fills "page". #}
 {% extends "base.html" %}
+{% from "ui/popover.html" import popover %}
 {% set entry = "admin.js" %}
 {% block title %}{{ title }} · {{ _("Admin") }} · {{ app_name }}{% endblock %}
 {% block bodyclass %}admin-body{% endblock %}
@@ -34,12 +35,18 @@
         </span>
       </div>
       <a class="iconbtn" href="{{ url_for('site.index') }}" aria-label="{{ _("Public page") }}" title="{{ _("Public page") }}">{{ icon("external") }}</a>
-      <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+      {# The kit's sign_out() is in English; this is the same question in the page's language. #}
+      <button class="iconbtn" type="button" popovertarget="sign-out-ask" aria-label="{{ _("Sign out") }}" title="{{ _("Sign out") }}">{{ icon("sign-out") }}</button>
+      {% call popover("sign-out-ask", _("Sign out of %(app)s?", app=app_name), side="above", anchor=".sidebar-foot") %}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="popover-actions">
         <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
-        <button class="iconbtn" type="submit" aria-label="{{ _("Sign out") }}" title="{{ _("Sign out") }}">{{ icon("sign-out") }}</button>
+        <button class="btn" type="button" popovertarget="sign-out-ask" popovertargetaction="hide">{{ _("Cancel") }}</button>
+        <button class="btn btn--primary" autofocus>{{ _("Sign out") }}</button>
       </form>
+      {% endcall %}
     </div>
   </nav>
+  <script type="module" src="{{ static_url('ui/js/popover.js') }}"></script>
   <main class="admin-main">
     <header class="admin-head">
       <h1 class="admin-title">{{ title }}</h1>

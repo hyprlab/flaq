@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Flaq VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/hyprlab/flaq/issues\n"
-"POT-Creation-Date: 2026-12-23 14:22-0500\n"
+"POT-Creation-Date: 2026-12-28 22:24-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1799,21 +1799,31 @@ msgstr ""
 msgid "Send content or embeds."
 msgstr ""
 
-#: server/flaq/static/js/admin-people.js:28 server/flaq/templates/admin/base.html:5
-#: server/flaq/templates/admin/base.html:15 server/flaq/templates/auth/login.html:2
+#: server/flaq/static/js/admin-people.js:28 server/flaq/templates/admin/base.html:6
+#: server/flaq/templates/admin/base.html:16 server/flaq/templates/auth/login.html:2
 msgid "Admin"
 msgstr ""
 
-#: server/flaq/templates/admin/base.html:10
+#: server/flaq/templates/admin/base.html:11
 msgid "Server admin"
 msgstr ""
 
-#: server/flaq/templates/admin/base.html:36
+#: server/flaq/templates/admin/base.html:37
 msgid "Public page"
 msgstr ""
 
-#: server/flaq/templates/admin/base.html:39
+#: server/flaq/templates/admin/base.html:39 server/flaq/templates/admin/base.html:44
 msgid "Sign out"
+msgstr ""
+
+#: server/flaq/templates/admin/base.html:40
+#, python-format
+msgid "Sign out of %(app)s?"
+msgstr ""
+
+#: server/flaq/static/js/admin-people.js:150 server/flaq/templates/admin/base.html:43
+#: server/flaq/templates/admin/people.html:26 server/flaq/templates/admin/people.html:54
+msgid "Cancel"
 msgstr ""
 
 #: server/flaq/templates/admin/connect.html:2
@@ -2123,11 +2133,6 @@ msgstr ""
 
 #: server/flaq/templates/admin/people.html:23
 msgid "No limit"
-msgstr ""
-
-#: server/flaq/static/js/admin-people.js:150 server/flaq/templates/admin/people.html:26
-#: server/flaq/templates/admin/people.html:54
-msgid "Cancel"
 msgstr ""
 
 #: server/flaq/templates/admin/people.html:28
