@@ -112,6 +112,7 @@ def test_signing_in_and_out(new_page, server):
     page.get_by_role("button", name="Sign in").click()
     expect(page).to_have_url(server.url + "/admin/people")
     page.get_by_role("button", name="Sign out").click()
+    page.locator("#sign-out-ask").get_by_role("button", name="Sign out").click()
     expect(page).to_have_url(server.url + "/admin/login")
 
 

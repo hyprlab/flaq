@@ -240,6 +240,7 @@ def test_a_plain_account_cant_sign_in_to_the_console(new_page, api, server):
 def test_signing_out_of_the_console(page, server):
     console(page, "people")
     page.get_by_role("button", name="Sign out").click()
+    page.locator("#sign-out-ask").get_by_role("button", name="Sign out").click()
     expect(page).to_have_url(server.url + "/admin/login")
     page.goto("/admin")
     expect(page).to_have_url(server.url + "/admin/login?next=/admin")

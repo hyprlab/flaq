@@ -68,7 +68,10 @@ def test_each_page_loads_its_own_entry_and_what_it_imports(request, client, csrf
         client.post("/admin/logout", headers={"X-CSRF": csrf})
     mapping, preloads, entries = page(client, path)
     modules = reachable_from(ENTRIES[path])
-    assert entries == [versioned(ENTRIES[path])]
+    # In the console, the UI kit's popover too, for the sidebar's sign-out question.
+    popover = f"/static/ui/js/popover.js?v={int(os.path.getmtime(JS.parent / 'ui/js/popover.js'))}"
+    console = [popover] if ENTRIES[path] == "admin.js" else []
+    assert entries == [*console, versioned(ENTRIES[path])]
     assert sorted(preloads) == sorted(versioned(name) for name in modules)
     assert mapping == {f"/static/js/{m.name}": versioned(m.name) for m in JS.glob("*.js")}
 

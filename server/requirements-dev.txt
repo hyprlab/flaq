@@ -1,5 +1,5 @@
 -r requirements.txt
-pytest==8.3.3
+pytest==9.2.0
 # Coverage, with its floor in pyproject.toml.
 pytest-cov==7.1.0
 coverage==7.16.2

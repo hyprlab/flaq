@@ -134,6 +134,7 @@ version. The format follows
 - Nicknames, set by the person with Change Nickname or by moderators with Manage Nicknames, and the Manage Webhooks permission in role settings
 
 ### Changed
+- Admin console: Sign out asks first, just above your name in the sidebar
 - The public page and the pages of invite and message links are a centered card like the admin console's sign-in, with the server's address as a labelled field
 - The setup, sign-in and public pages and the admin console take their look from the Hyprlab UI kit, shared with the other Hyprlab apps, and keep Flaq's violet: sentence-case field labels, the kit's greys and controls, open pages without a card, and the admin console's sections with an account card at the foot that holds the public page and Sign out
 - Desktop app: App settings > About links to the license and to Hyprlab, and has buttons for what's new in this version, the source code and reporting an issue
@@ -179,6 +180,7 @@ version. The format follows
 - Desktop app for Windows: emoji show, drawn as pictures that look the same as on Linux
 - Desktop app: a file someone shared is saved under a name every system accepts, so its name can never place it outside Downloads
 - The compose files and `.env.example` files run the `beta` images until Flaq 1.0.0 is out, since there is no `latest` image before it; they started nothing before
+- Flask and requests are updated for their published security fixes
 
 ### Security
 - Setting up a server creates only one admin account. A request sent to a new server while its owner was finishing the setup could create another admin, which stayed after the setup
